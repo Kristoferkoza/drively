@@ -39,6 +39,9 @@ def _make_ready_setup():
     instructor.save(update_fields=["instructor_record_number"])
     lesson.vehicle.registration_number = "KR12345"
     lesson.vehicle.save(update_fields=["registration_number"])
+    # The shared fixture books 90 minutes as 2,00 units; a ready card needs them to agree.
+    lesson.practice_units = Decimal("1.50")
+    lesson.save(update_fields=["practice_units"])
 
     entry = _complete_lesson(lesson, instructor_user)
     entry.kilometers = Decimal("12.5")
@@ -251,3 +254,28 @@ def test_lesson_without_entry_names_its_date_and_hour():
         f"{_lesson_label(later.starts_at)}: zakończona jazda nie ma wpisu oficjalnego. "
         "Utwórz wpis przed eksportem."
     )
+
+
+def test_practice_units_out_of_line_with_the_duration_block_the_card_and_name_the_lesson():
+    enrollment, entry = _make_ready_setup()
+    entry.practice_units = Decimal("9.75")
+
+    result = evaluate_enrollment_documentation_completeness(enrollment=enrollment, entries=[entry])
+
+    assert result.status == CompletenessStatus.BLOCKED
+    issue = next(i for i in result.issues if i.code == "INCONSISTENT_PRACTICE_UNITS")
+    assert issue.severity == "blocked"
+    assert issue.record_id == str(entry.uuid)
+    assert issue.message == (
+        f"{_lesson_label(entry.started_at)}: jednostki praktyczne (9,75 godz.) nie zgadzają "
+        "się z godzinami jazdy (1,5 godz.). Popraw wpis."
+    )
+
+
+def test_practice_units_matching_the_duration_raise_nothing():
+    _enrollment, entry = _make_ready_setup()
+    entry.practice_units = Decimal("1.50")
+
+    issues = _entry_issues(entry, has_pending_amendment=False)
+
+    assert "INCONSISTENT_PRACTICE_UNITS" not in [issue.code for issue in issues]

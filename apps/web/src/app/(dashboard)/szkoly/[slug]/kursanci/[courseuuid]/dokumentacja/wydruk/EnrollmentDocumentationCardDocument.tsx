@@ -11,6 +11,7 @@ import { printTemplateLine } from '@/lib/print/template-version';
 import { formatOptionalText } from '@/lib/print/text';
 
 import {
+    describePracticeHoursReconciliation,
     formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
     formatTotalDuration,
     formatTotalKilometers,
@@ -86,9 +87,10 @@ export const EnrollmentDocumentationCardDocument = ({
         },
         {
             label: 'Zgodność liczników',
-            value: card.totals.practiceHoursReconciled
-                ? 'Zgodne'
-                : 'Rozbieżne, sprawdź brakujące wpisy oficjalne',
+            value: describePracticeHoursReconciliation(
+                card.totals.practiceHoursReconciled,
+                card.completeness.issues,
+            ),
         },
         {
             label: 'Suma kilometrów',

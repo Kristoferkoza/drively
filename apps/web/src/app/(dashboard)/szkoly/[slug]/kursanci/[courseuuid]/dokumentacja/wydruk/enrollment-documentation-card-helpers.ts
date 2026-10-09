@@ -4,6 +4,7 @@ import type {
     EnrollmentDocumentationCompletenessStatus,
 } from '@/lib/lesson/schemas/documentation-export';
 import { EMPTY_VALUE } from '@/lib/print/text';
+import { formatCountPl } from '@/utils/pluralize-pl';
 import { safeGet } from '@/utils/safe-get';
 
 const COMPLETENESS_ISSUE_SEVERITY_ORDER: Record<string, number> = {
@@ -71,6 +72,30 @@ export const groupEnrollmentDocumentationCompletenessIssues = (
 export const formatEnrollmentDocumentationCompletenessIssueSeverityLabel = (
     severity: string,
 ): string => safeGet(COMPLETENESS_ISSUE_SEVERITY_LABELS, severity) ?? severity;
+
+/**
+ * A record book that disagrees with the counter names the entry whose units
+ * caused it, instead of sending the reader after entries that are not missing.
+ */
+export const describePracticeHoursReconciliation = (
+    reconciled: boolean,
+    issues: EnrollmentDocumentationCompletenessIssue[],
+): string => {
+    if (reconciled) return 'Zgodne';
+    const mismatches = issues.filter(
+        (issue) => issue.code === 'INCONSISTENT_PRACTICE_UNITS',
+    );
+    const [first] = mismatches;
+    if (!first) return 'Rozbieżne, sprawdź brakujące wpisy oficjalne';
+    if (mismatches.length === 1) {
+        return `Rozbieżne: ${first.subject} ma jednostki niezgodne z godzinami jazdy`;
+    }
+    return `Rozbieżne: ${formatCountPl(mismatches.length, {
+        one: 'wpis ma',
+        few: 'wpisy mają',
+        many: 'wpisów ma',
+    })} jednostki niezgodne z godzinami jazdy, zobacz stronę kontrolną`;
+};
 
 /** Any non-ready status means the card is missing data an official export requires. */
 export const isEnrollmentDocumentationCardDraft = (

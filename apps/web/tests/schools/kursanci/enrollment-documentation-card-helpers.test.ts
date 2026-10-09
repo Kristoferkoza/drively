@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    describePracticeHoursReconciliation,
     formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
     formatTotalDuration,
     formatTotalKilometers,
@@ -173,6 +174,45 @@ describe('groupEnrollmentDocumentationCompletenessIssues', () => {
                 ],
                 ['Jazda 2', ['MISSING_INSTRUCTOR_SIGNATURE']],
             ],
+        );
+    });
+});
+
+describe('describePracticeHoursReconciliation', () => {
+    const unitsGap = (subject: string) =>
+        issue({
+            code: 'INCONSISTENT_PRACTICE_UNITS',
+            severity: 'blocked',
+            subject,
+        });
+
+    it('says the books agree when they do', () => {
+        assert.equal(describePracticeHoursReconciliation(true, []), 'Zgodne');
+    });
+
+    it('names the entry whose units broke the agreement', () => {
+        assert.equal(
+            describePracticeHoursReconciliation(false, [
+                unitsGap('Jazda z 02.10.2026, 10:00'),
+            ]),
+            'Rozbieżne: Jazda z 02.10.2026, 10:00 ma jednostki niezgodne z godzinami jazdy',
+        );
+    });
+
+    it('counts several such entries and points at the control page', () => {
+        assert.equal(
+            describePracticeHoursReconciliation(false, [
+                unitsGap('A'),
+                unitsGap('B'),
+            ]),
+            'Rozbieżne: 2 wpisy mają jednostki niezgodne z godzinami jazdy, zobacz stronę kontrolną',
+        );
+    });
+
+    it('keeps sending the reader after missing entries when no units are off', () => {
+        assert.equal(
+            describePracticeHoursReconciliation(false, []),
+            'Rozbieżne, sprawdź brakujące wpisy oficjalne',
         );
     });
 });

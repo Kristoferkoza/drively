@@ -263,6 +263,13 @@ a braki wpisów są zgrupowane pod jazdą, której dotyczą: „Jazda z 02.10.20
 godziną jazdy niesie każdy komunikat braku, także na karcie kursanta, więc nie
 trzeba dopasowywać go do wiersza tabeli.
 
+Jednostki praktyczne wpisu, które nie zgadzają się z godzinami jazdy (np.
+„15” wpisane zamiast „1,5”), zapisują się, bo korekta bywa zamierzonym rozjazdem
+licznika i książki, ale strona kontrolna pokazuje je jako „Blokujące” przy tej
+jeździe. Wiersz „Zgodność liczników” wskazuje wtedy ten wpis („Rozbieżne: Jazda z
+02.10.2026, 10:00 ma jednostki niezgodne z godzinami jazdy”) zamiast kazać
+szukać brakujących wpisów.
+
 ## Retencja dokumentacji szkoleniowej
 
 Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos

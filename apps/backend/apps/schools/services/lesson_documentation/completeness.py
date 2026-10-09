@@ -7,6 +7,9 @@ from dataclasses import dataclass, field
 
 from django.utils import timezone
 
+from ..lesson_practice_units import calculate_practice_units_from_time_range
+from ..readiness.payload import format_hours_pl
+
 DURATION_TOLERANCE_MINUTES = 1
 
 
@@ -99,6 +102,21 @@ def _entry_issues(entry, *, has_pending_amendment):
     duration_bad = (
         expected is not None and abs(expected - entry.duration_minutes) > DURATION_TOLERANCE_MINUTES
     )
+    # Saved on purpose (a correction may diverge the counter from the record
+    # book), but the official card cannot carry it unflagged: a typed "15" for
+    # "1,5" passed silently before. Held against the hours, like the duration.
+    expected_units = calculate_practice_units_from_time_range(entry.started_at, entry.ended_at)
+    if entry.practice_units != expected_units:
+        issues.append(
+            _entry_issue(
+                "INCONSISTENT_PRACTICE_UNITS",
+                IssueSeverity.BLOCKED,
+                entry,
+                f"jednostki praktyczne ({format_hours_pl(entry.practice_units)} godz.) "
+                f"nie zgadzają się z godzinami jazdy ({format_hours_pl(expected_units)} godz.). "
+                "Popraw wpis.",
+            )
+        )
     if duration_bad:
         issues.append(
             _entry_issue(

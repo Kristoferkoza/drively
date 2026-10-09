@@ -2,7 +2,7 @@
 and endpoint, with the completeness validator; the print view is tested elsewhere.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -103,9 +103,18 @@ def _add_lesson(*, enrollment, school, instructor, vehicle, days_ahead, practice
         vehicle=vehicle,
         category=LicenseCategory.objects.get(code="B"),
         starts_at=starts_at,
-        ends_at=starts_at.replace(hour=starts_at.hour + 1),
+        ends_at=starts_at.replace(hour=starts_at.hour + 2),  # two hours for its 2,00 units
         practice_units=Decimal(practice_units),
     )
+
+
+def _two_hour_lesson_fixture():
+    """The shared fixture books 90 minutes as 2,00 units; a ready card needs them to agree."""
+    fixture = create_lesson_fixture()
+    lesson = fixture[-1]
+    lesson.ends_at = lesson.starts_at + timedelta(hours=2)
+    lesson.save(update_fields=["ends_at"])
+    return fixture
 
 
 def _authorized_manager_client(school):
@@ -156,7 +165,7 @@ def _create_other_school_fixture():
         vehicle=vehicle,
         category=category,
         starts_at=starts_at,
-        ends_at=starts_at.replace(hour=starts_at.hour + 1),
+        ends_at=starts_at.replace(hour=starts_at.hour + 2),  # two hours for its 2,00 units
         practice_units=Decimal("2.00"),
     )
     return student, instructor_user, school, enrollment, instructor, lesson
@@ -181,7 +190,7 @@ def test_card_for_enrollment_without_completed_lessons_is_empty_and_incomplete()
 
 
 def test_card_with_single_fully_documented_lesson_is_ready():
-    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, enrollment, instructor, lesson = _two_hour_lesson_fixture()
     _make_ready(school, instructor, lesson.vehicle)
     lesson.start_location = "Plac manewrowy przy szkole"
     lesson.save(update_fields=["start_location"])
@@ -289,7 +298,7 @@ def test_card_reflects_approved_amendment_without_double_counting_entry():
 
 
 def test_card_completeness_is_blocked_when_signatures_and_kilometers_are_missing():
-    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, enrollment, instructor, lesson = _two_hour_lesson_fixture()
     _make_ready(school, instructor, lesson.vehicle)
     client, manager = _authorized_manager_client(school)
     entry = _complete(lesson, manager, topic_blank=True)
@@ -312,7 +321,7 @@ def test_card_completeness_is_blocked_when_signatures_and_kilometers_are_missing
 
 
 def test_card_completeness_is_warning_when_only_kilometers_are_missing():
-    _student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
+    _student, _instructor_user, school, enrollment, instructor, lesson = _two_hour_lesson_fixture()
     _make_ready(school, instructor, lesson.vehicle)
     client, manager = _authorized_manager_client(school)
     _complete(lesson, manager, sign=True)
