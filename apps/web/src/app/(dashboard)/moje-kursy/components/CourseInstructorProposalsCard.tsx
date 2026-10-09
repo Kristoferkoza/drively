@@ -16,6 +16,8 @@ interface CourseInstructorProposalsCardProps {
     courseUuid: string;
     proposals: MyCourse['instructorAssignmentProposals'];
     respondAction: (prev: FormState, formData: FormData) => Promise<FormState>;
+    /** Why the card stands where it does, e.g. above a calendar it leaves empty. */
+    note?: string;
 }
 
 const proposalStatusLabels = {
@@ -41,6 +43,7 @@ export const CourseInstructorProposalsCard = ({
     courseUuid,
     proposals,
     respondAction,
+    note,
 }: CourseInstructorProposalsCardProps) => {
     if (proposals.length === 0) return null;
 
@@ -50,6 +53,9 @@ export const CourseInstructorProposalsCard = ({
                 <IconText icon={UserRoundCheck} iconTone="primary">
                     <CardTitle>Propozycja instruktora</CardTitle>
                 </IconText>
+                {note && (
+                    <p className="text-muted-foreground text-sm">{note}</p>
+                )}
             </CardHeader>
             <CardContent className="space-y-3">
                 {proposals.map((proposal) => {

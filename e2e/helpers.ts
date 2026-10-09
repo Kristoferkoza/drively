@@ -180,6 +180,12 @@ export const demoFreshOwner = {
 
 export const FRESH_SCHOOL_SLUG = "warszawa-czysta-karta";
 
+/** A learner whose automatic B course waits on an instructor change proposal. */
+export const demoPaperwork = {
+  email: process.env.DRIVELY_E2E_PAPERWORK_EMAIL ?? "paperwork@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
+
 /**
  * How long a panel mutation may take to come back before a test calls it broken.
  *

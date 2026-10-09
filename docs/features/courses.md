@@ -358,6 +358,10 @@ dopiero po nim podaje nowe nazwisko, np. „Obecny instruktor, Jan Kowalski, nie
 ma wolnych terminów, dlatego szkoła proponuje:”. Powód opisuje więc dotychczasowe
 przypisanie (albo instruktora wskazanego przy zapisie), a nie proponowaną osobę.
 Powód organizacyjny i „inny” nie są przypisywane nikomu z nazwiska.
+Otwarta propozycja stoi też na górze zakładki **Jazdy**, nad kalendarzem, z
+„Akceptuję zmianę” i „Wolę poczekać” oraz zdaniem, że kalendarz pokazuje terminy
+obecnego instruktora i może być pusty. Kursant, który przewija puste dni, widzi
+od razu, na co czeka szkoła.
 
 **Karty jazd do podpisu** stoją na Przeglądzie kursu i na zakładce **Jazdy**,
 bo tam jest jazda, której karta dotyczy.

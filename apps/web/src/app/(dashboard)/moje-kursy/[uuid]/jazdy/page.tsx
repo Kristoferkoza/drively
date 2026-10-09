@@ -10,9 +10,13 @@ import { privatePageMetadata } from '@/lib/seo/metadata';
 import { firstSearchParam } from '@/utils/first-search-param';
 
 import { StudentCourseCalendar } from '../../calendar/StudentCourseCalendar';
+import { CourseInstructorProposalsCard } from '../../components/CourseInstructorProposalsCard';
 import { CourseLessonBookingCard } from '../../components/CourseLessonBookingCard';
 import { CourseLessonCardsToSignCard } from '../../components/CourseLessonCardsToSignCard';
-import { signMyCourseLessonCardAction } from '../../lib/actions/lessons';
+import {
+    respondToMyCourseInstructorProposalAction,
+    signMyCourseLessonCardAction,
+} from '../../lib/actions/lessons';
 import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api/courses';
 import { getMyCourseLessonCards } from '../../lib/api/lessons';
 
@@ -73,12 +77,24 @@ const MyCourseBookingPage = async ({
         );
     }
 
+    // An open proposal is why the current instructor's days stay empty, so the
+    // decision sits above the calendar instead of only on the overview.
+    const activeProposals = course.instructorAssignmentProposals.filter(
+        (proposal) => proposal.isActive,
+    );
+
     // A missing course-level instructor no longer suppresses the calendar: the
     // learner's own lessons render regardless. Only a genuine fetch failure
     // returns no calendar, and the booking card is its fallback.
     return (
         <div className="space-y-4">
             {cardsToSign}
+            <CourseInstructorProposalsCard
+                courseUuid={course.uuid}
+                proposals={activeProposals}
+                respondAction={respondToMyCourseInstructorProposalAction}
+                note="Kalendarz poniżej pokazuje wolne terminy obecnego instruktora, więc może być pusty. Po akceptacji zmiany pojawią się w nim terminy proponowanego instruktora."
+            />
             {calendar ? (
                 <StudentCourseCalendar
                     courseUuid={uuid}
