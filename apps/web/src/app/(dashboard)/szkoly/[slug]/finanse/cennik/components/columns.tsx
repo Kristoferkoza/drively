@@ -9,6 +9,7 @@ import { getCourseVariantTypeLabel } from '@/lib/course-variants';
 import { formatMoney } from '@/lib/formatters/money';
 import { schoolRoutes } from '@/lib/routes';
 
+import { getCourseOfferDeactivationCopy } from '../../lib/deactivation-copy';
 import { deactivateCourseOffer } from '../lib/actions';
 import { formatOfferHoursLabel } from '../lib/offer-hours-label';
 import type { CourseOffer } from '../lib/schemas';
@@ -134,7 +135,9 @@ export const getCourseOfferColumns = ({
                               action={deactivateCourseOffer}
                               schoolSlug={schoolSlug}
                               entityUuid={offer.uuid}
-                              successMessage="Oferta została dezaktywowana."
+                              copy={getCourseOfferDeactivationCopy(
+                                  offer.name || offer.categoryName,
+                              )}
                               errorMessage="Nie udało się dezaktywować oferty."
                               disabled={!offer.isActive}
                           />

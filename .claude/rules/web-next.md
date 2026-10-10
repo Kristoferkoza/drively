@@ -54,6 +54,10 @@ paths:
   `next build`: Turbopack reused its cached Tailwind output, the class never
   reached the CSS and the element rendered with no radius at all. Delete
   `apps/web/.next` before building to verify one; the image builds clean.
+- A new font size in `globals.css` (`--text-*` under a name Tailwind does not
+  ship) goes into `extendTailwindMerge` in `src/lib/cn.ts` too. tailwind-merge
+  reads an unknown `text-*` as a colour, so `cn()` silently dropped `text-label`
+  beside `text-muted-foreground` and every tile label rendered at 16px.
 - A user-visible change is not verified by check, test and build alone. It needs
   the working page looked at in a browser: the states, the responsive
   behaviour, and a console with no errors.

@@ -164,7 +164,8 @@ export const deactivateSchoolService = async (
         revalidate: () => getServicePaths(schoolSlug),
         success: () => ({
             success: true,
-            message: 'Usługa została dezaktywowana.',
+            message:
+                'Usługa dezaktywowana. Nie jest już dostępna dla nowych zamówień.',
         }),
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'deactivateSchoolService',

@@ -82,6 +82,8 @@ rabaty, ilosci oraz to, czy jest dostepna jako dodatek, osobno, czy wcale.
 Wycofana usluga nie znika z historii - zostaje oznaczona jako nieaktywna, zeby
 wczesniejsze zamowienia dalej na nia wskazywaly.
 
+„Dezaktywuj usługę” i „Dezaktywuj ofertę” w cenniku najpierw pytają, nazywając pozycję i skutek: kursanci nie kupią jej ani nie zapiszą się na nią, a istniejące zamówienia, zapisy i płatności zostają. Przycisk ma obrys, a nie czerwone wypełnienie, bo sam niczego jeszcze nie zmienia; czerwony jest dopiero przycisk w oknie potwierdzenia.
+
 Status realizacji jest niezalezny od statusu platnosci: oplacona usluga moze
 czekac na realizacje. Szkola sama ustawia status realizacji (oczekuje, w toku,
 zrealizowane, anulowane). Uslugi automatyczne, jak saldo godzin, sa oznaczane

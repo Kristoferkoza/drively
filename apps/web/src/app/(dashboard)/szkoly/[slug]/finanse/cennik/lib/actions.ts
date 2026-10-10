@@ -254,7 +254,8 @@ export const deactivateCourseOffer = async (
         revalidate: () => getPricingPaths(schoolSlug, offerUuid),
         success: () => ({
             success: true,
-            message: 'Oferta kursu została dezaktywowana.',
+            message:
+                'Oferta dezaktywowana. Nie jest już dostępna dla nowych zapisów.',
         }),
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'deactivateCourseOffer',

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import type { LicenseCategory } from '@/lib/category';
 import { formatMoney } from '@/lib/formatters/money';
 
+import { getSchoolServiceDeactivationCopy } from '../../lib/deactivation-copy';
 import { deactivateSchoolService } from '../lib/actions';
 import {
     getSchoolServiceFulfillmentLabel,
@@ -146,7 +147,9 @@ export const getServiceColumns = ({
                               action={deactivateSchoolService}
                               schoolSlug={schoolSlug}
                               entityUuid={service.uuid}
-                              successMessage="Usługa została dezaktywowana."
+                              copy={getSchoolServiceDeactivationCopy(
+                                  service.name,
+                              )}
                               errorMessage="Nie udało się dezaktywować usługi."
                               disabled={!service.isActive}
                           />
