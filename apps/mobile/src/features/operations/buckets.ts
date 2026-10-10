@@ -108,6 +108,8 @@ export const ITEM_ROUTES: Record<
     STAFF_CERTIFICATE_EXPIRING: (item) =>
         schoolRoutes.staffMember.format({ uuid: item.subjectUuid }),
     EXAM_UPCOMING: null,
+    SERVICE_ORDER_AWAITING_FULFILLMENT: null,
+    STAFF_JOIN_REQUEST_PENDING: null,
 };
 
 // A row that goes nowhere is better than a row that goes to a blank screen, so

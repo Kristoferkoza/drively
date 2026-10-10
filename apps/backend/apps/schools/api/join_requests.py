@@ -21,6 +21,7 @@ from ..serializers.staff.join_requests import (
     SchoolStaffJoinRequestSerializer,
 )
 from ..services.join_request_notifications import (
+    notify_school_about_join_request,
     notify_user_about_join_request_decision,
 )
 from ..services.membership import (
@@ -57,12 +58,14 @@ class SchoolStaffJoinRequestListCreateView(APIView):
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
-        join_request = serializer.save()
-        response_status = (
-            status.HTTP_201_CREATED
-            if getattr(serializer, "request_created", True)
-            else status.HTTP_200_OK
-        )
+        # One transaction: a request whose deciders were never told would stay
+        # silent, since a retry finds it waiting and tells nobody twice.
+        with transaction.atomic():
+            join_request = serializer.save()
+            request_created = getattr(serializer, "request_created", True)
+            if request_created:
+                notify_school_about_join_request(join_request)
+        response_status = status.HTTP_201_CREATED if request_created else status.HTTP_200_OK
         return Response(
             serializer.to_representation(join_request),
             status=response_status,

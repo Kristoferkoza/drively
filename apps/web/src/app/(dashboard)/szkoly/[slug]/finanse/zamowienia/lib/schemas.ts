@@ -15,6 +15,8 @@ const schoolServiceOrderSchema = serviceOrderBaseSchema.extend({
 const schoolServiceOrdersResponseSchema = z.object({
     orders: z.array(schoolServiceOrderSchema),
     ordersTotalCount: z.number().int().nonnegative(),
+    // Paid and not yet delivered, over every order the reader sees: the tab's count.
+    awaitingFulfillmentCount: z.number().int().nonnegative(),
 });
 
 export const rawSchoolServiceOrdersResponseSchema = createRawSchema(

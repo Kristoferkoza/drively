@@ -30,6 +30,10 @@ class UserNotificationType(models.TextChoices):
         "school_join_request_decided",
         "Decyzja w sprawie dołączenia do szkoły",
     )
+    SCHOOL_JOIN_REQUEST_RECEIVED = (
+        "school_join_request_received",
+        "Nowa prośba o dołączenie do szkoły",
+    )
     REQUIREMENT_MISSING = "requirement_missing", "Brak wymagania"
     DEADLINE_REMINDER = "deadline_reminder", "Przypomnienie o terminie"
     EXAM_SCHEDULED = "exam_scheduled", "Egzamin zaplanowany"

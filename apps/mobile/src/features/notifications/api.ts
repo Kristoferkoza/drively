@@ -16,6 +16,7 @@ const notificationTypeSchema = z
         'availability_request',
         'new_student_assigned',
         'school_join_request_decided',
+        'school_join_request_received',
         'instructor_assigned',
         'instructor_proposal',
         'instructor_proposal_response',

@@ -19,6 +19,8 @@ import {
 type SchoolAreaTabsProps = {
     schoolSlug: string;
     policy: SchoolPolicy;
+    /** Waiting work per tab, keyed by the tab's URL segment. */
+    badges?: Partial<Record<string, number>>;
     children: React.ReactNode;
 };
 
@@ -30,6 +32,7 @@ type SchoolAreaTabsResolver = (
 const SchoolAreaTabs = ({
     schoolSlug,
     policy,
+    badges,
     children,
     getOptions,
     ariaLabel,
@@ -37,7 +40,10 @@ const SchoolAreaTabs = ({
     getOptions: SchoolAreaTabsResolver;
     ariaLabel: string;
 }) => {
-    const options = getOptions(schoolSlug, policy);
+    const options = getOptions(schoolSlug, policy).map((option) => ({
+        ...option,
+        badge: badges?.[option.value],
+    }));
 
     return (
         <TabNav

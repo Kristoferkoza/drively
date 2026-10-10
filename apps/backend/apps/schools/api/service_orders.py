@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from apps.common.query_serializers import read_query
 
 from ..selectors.service_orders import (
+    awaiting_fulfillment_q,
     filter_service_orders,
     get_user_driving_hour_balances,
     get_user_service_order_details,
@@ -108,6 +109,10 @@ class SchoolServiceOrderListView(APIView):
         membership = get_school_finance_membership(request.user, school_uuid)
         queryset = self.get_queryset(membership)
         total_count = queryset.count()
+        # The orders tab's count: the inbox item's rule over what this reader sees.
+        awaiting_count = (
+            get_school_service_orders(membership).filter(awaiting_fulfillment_q()).count()
+        )
         offset, limit = self.query["offset"], self.query["limit"]
         serializer = SchoolServiceOrderManagementSerializer(
             queryset[offset : offset + limit],
@@ -117,6 +122,7 @@ class SchoolServiceOrderListView(APIView):
             {
                 "orders": serializer.data,
                 "ordersTotalCount": total_count,
+                "awaitingFulfillmentCount": awaiting_count,
             }
         )
 

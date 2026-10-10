@@ -151,6 +151,9 @@ SCHOOL_WIDE_BY_DESIGN = {
     "services/instructor_notifications.py": {
         "get_school_student_manager_users": "the school's own staff structure, which a narrower reach cannot weaken",
     },
+    "services/join_request_notifications.py": {
+        "notify_school_about_join_request": "who decides on a join request is the school's own staff structure, and nothing read reaches the requester",
+    },
     "services/lesson_daily_limit.py": {
         "describe_documented_daily_practice_excess": "the daily cap counts the learner's whole day, and a narrowed count would let them exceed it",
         "get_daily_practice_room": "the daily cap counts the learner's whole day, and a narrowed count would let them exceed it",

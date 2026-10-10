@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { paginatedSchema } from '@/lib/pagination';
-import { schoolRoutes } from '@/lib/routes';
+import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safe-get';
 
@@ -89,6 +89,8 @@ const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     STUDENT_WITHOUT_FIRST_LESSON: 'Zaplanuj pierwszą jazdę',
     STAFF_CERTIFICATE_EXPIRING: 'Odnów uprawnienia',
     STUDENT_MEDICAL_CERTIFICATE_EXPIRING: 'Uzupełnij orzeczenie',
+    SERVICE_ORDER_AWAITING_FULFILLMENT: 'Zrealizuj usługę',
+    STAFF_JOIN_REQUEST_PENDING: 'Rozpatrz prośbę',
 };
 
 const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
@@ -100,7 +102,10 @@ export const getOperationsInboxActionLabel = (eventType: string): string =>
 // documentation lands in the documentation centre. An unknown type gets no
 // link rather than a guessed route.
 export const getOperationsInboxItemHref = (
-    item: Pick<OperationsInboxItem, 'eventType' | 'subjectUuid' | 'lessonUuid'>,
+    item: Pick<
+        OperationsInboxItem,
+        'eventType' | 'subjectUuid' | 'lessonUuid' | 'student'
+    >,
     schoolSlug: string,
 ): string | null => {
     switch (item.eventType) {
@@ -155,6 +160,16 @@ export const getOperationsInboxItemHref = (
             return schoolRoutes.exams.format({ schoolSlug });
         case 'VEHICLE_DOCUMENT_EXPIRING':
             return getVehicleEditPath(schoolSlug, item.subjectUuid);
+        // The orders list has no single-order route, so it opens on the buyer's orders.
+        case 'SERVICE_ORDER_AWAITING_FULFILLMENT':
+            return appendQueryString(
+                schoolRoutes.serviceOrders.format({ schoolSlug }),
+                new URLSearchParams(
+                    item.student ? { szukaj: item.student.name } : {},
+                ),
+            );
+        case 'STAFF_JOIN_REQUEST_PENDING':
+            return schoolRoutes.staffRequests.format({ schoolSlug });
         case 'STUDENT_MEDICAL_CERTIFICATE_EXPIRING':
             return schoolRoutes.studentTab.format({
                 schoolSlug,

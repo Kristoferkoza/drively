@@ -33,6 +33,12 @@ from .operations_inbox_lessons import (
     _student_waiting_for_instructor_items,
     _student_without_first_lesson_items,
 )
+from .operations_inbox_office import (
+    _has_join_request_permission,
+    _has_service_order_permission,
+    _service_order_awaiting_fulfillment_items,
+    _staff_join_request_pending_items,
+)
 
 PROVIDERS = {
     OperationsInboxEventType.LESSON_DOCUMENTATION_MISSING: (
@@ -78,6 +84,14 @@ PROVIDERS = {
     OperationsInboxEventType.STUDENT_MEDICAL_CERTIFICATE_EXPIRING: (
         _has_student_permission,
         _student_medical_certificate_expiring_items,
+    ),
+    OperationsInboxEventType.SERVICE_ORDER_AWAITING_FULFILLMENT: (
+        _has_service_order_permission,
+        _service_order_awaiting_fulfillment_items,
+    ),
+    OperationsInboxEventType.STAFF_JOIN_REQUEST_PENDING: (
+        _has_join_request_permission,
+        _staff_join_request_pending_items,
     ),
 }
 

@@ -1,7 +1,27 @@
+from django.db.models import Q
+
 from apps.common.search import filter_by_words
 
-from ..models import DrivingHourBalance, DrivingHourBalanceStatus, SchoolServiceOrder
+from ..models import (
+    DrivingHourBalance,
+    DrivingHourBalanceStatus,
+    SchoolServiceOrder,
+    SchoolServiceOrderFulfillmentStatus,
+    SchoolServiceOrderStatus,
+)
 from .branch_scope import apply_branch_scope_or_unfiled
+
+
+def awaiting_fulfillment_q():
+    """Paid and not yet delivered: the inbox and the orders tab count this."""
+    return Q(
+        status=SchoolServiceOrderStatus.PAID,
+        fulfillment_status__in=(
+            SchoolServiceOrderFulfillmentStatus.PENDING,
+            SchoolServiceOrderFulfillmentStatus.IN_PROGRESS,
+        ),
+    )
+
 
 _ORDER_FILTERS = (
     ("status", "status"),

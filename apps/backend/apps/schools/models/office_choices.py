@@ -32,6 +32,14 @@ class OperationsInboxEventType(models.TextChoices):
         "STUDENT_MEDICAL_CERTIFICATE_EXPIRING",
         "Wygasające orzeczenie lekarskie kursanta",
     )
+    SERVICE_ORDER_AWAITING_FULFILLMENT = (
+        "SERVICE_ORDER_AWAITING_FULFILLMENT",
+        "Opłacona usługa do realizacji",
+    )
+    STAFF_JOIN_REQUEST_PENDING = (
+        "STAFF_JOIN_REQUEST_PENDING",
+        "Prośba o dołączenie do kadry",
+    )
     INSTRUCTOR_ABSENCE_AFFECTS_LESSONS = (
         "INSTRUCTOR_ABSENCE_AFFECTS_LESSONS",
         "Nieobecność instruktora wpływa na jazdy",

@@ -6,6 +6,15 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolFinancesTabs } from '../shared/components/SchoolAreaTabs';
+import { canAccessFinanceArea } from '../shared/lib/school-area-navigation-access';
+import { getSchoolServiceOrders } from './zamowienia/lib/api';
+
+// A count that failed shows no badge; the orders tab reports its own error.
+const getAwaitingOrdersCount = (schoolSlug: string) =>
+    getSchoolServiceOrders(schoolSlug, { limit: 1 }).then(
+        (response) => response.awaitingFulfillmentCount,
+        () => undefined,
+    );
 
 /** Keeping the header and tabs in the layout is what stops them disappearing while a tab loads. */
 const FinancesLayout = async ({
@@ -30,6 +39,11 @@ const FinancesLayout = async ({
         );
     }
 
+    const policy = toSchoolPolicy(access.schoolDetails);
+    const awaitingOrders = canAccessFinanceArea(policy)
+        ? await getAwaitingOrdersCount(slug)
+        : undefined;
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -43,7 +57,8 @@ const FinancesLayout = async ({
 
             <SchoolFinancesTabs
                 schoolSlug={slug}
-                policy={toSchoolPolicy(access.schoolDetails)}
+                policy={policy}
+                badges={{ zamowienia: awaitingOrders }}
             >
                 {children}
             </SchoolFinancesTabs>

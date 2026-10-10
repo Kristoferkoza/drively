@@ -12,7 +12,11 @@ const href = (
     eventType: string,
     subjectUuid = SUBJECT,
     lessonUuid: string | null = null,
-) => getOperationsInboxItemHref({ eventType, subjectUuid, lessonUuid }, slug);
+) =>
+    getOperationsInboxItemHref(
+        { eventType, subjectUuid, lessonUuid, student: null },
+        slug,
+    );
 
 // Every case leads to the work context that closes it;
 // an unknown type does not guess a route.
@@ -74,6 +78,25 @@ describe('getOperationsInboxItemHref', () => {
         assert.equal(
             href('STUDENT_WITHOUT_FIRST_LESSON'),
             `/szkoly/warszawa-autowera/kursanci/${SUBJECT}/lekcje`,
+        );
+    });
+
+    it('opens a paid service on the orders of its buyer and a join request on the waiting list', () => {
+        assert.equal(
+            getOperationsInboxItemHref(
+                {
+                    eventType: 'SERVICE_ORDER_AWAITING_FULFILLMENT',
+                    subjectUuid: SUBJECT,
+                    lessonUuid: null,
+                    student: { uuid: SUBJECT, name: 'Ola Kupująca' },
+                },
+                slug,
+            ),
+            '/szkoly/warszawa-autowera/finanse/zamowienia?szukaj=Ola+Kupuj%C4%85ca',
+        );
+        assert.equal(
+            href('STAFF_JOIN_REQUEST_PENDING'),
+            '/szkoly/warszawa-autowera/pracownicy/oczekujacy',
         );
     });
 

@@ -9,9 +9,11 @@ import {
     IdCard,
     Inbox,
     PenLine,
+    ShoppingBag,
     Stethoscope,
     UserRoundCheck,
     UserRoundCog,
+    UserRoundPlus,
     Wallet,
     type LucideIcon,
 } from 'lucide-react';
@@ -56,6 +58,8 @@ const OPERATIONS_INBOX_EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
     STUDENT_WITHOUT_FIRST_LESSON: CalendarPlus,
     STAFF_CERTIFICATE_EXPIRING: IdCard,
     STUDENT_MEDICAL_CERTIFICATE_EXPIRING: Stethoscope,
+    SERVICE_ORDER_AWAITING_FULFILLMENT: ShoppingBag,
+    STAFF_JOIN_REQUEST_PENDING: UserRoundPlus,
 };
 
 // A missed deadline promotes the call to action to the primary button, so red
