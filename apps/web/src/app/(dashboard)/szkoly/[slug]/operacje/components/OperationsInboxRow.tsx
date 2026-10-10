@@ -23,12 +23,13 @@ import { Button } from '@/components/ui/button';
 import { formatCountPl } from '@/utils/pluralize-pl';
 import { safeGet } from '@/utils/safe-get';
 
-import { getDocumentationCaseTiming } from '../lib/operations-inbox-params';
+import {
+    getDaysPastDue,
+    showsUrgentBadge,
+} from '../lib/operations-inbox-params';
 import type { OperationsInboxItem } from '../lib/schemas';
 import {
     getOperationsInboxActionLabel,
-    getOperationsInboxBadgeVariant,
-    getOperationsInboxEventTypeLabel,
     getOperationsInboxItemHref,
 } from '../lib/schemas';
 import { OperationsInboxAssignAction } from './OperationsInboxAssignAction';
@@ -73,11 +74,17 @@ export const OperationsInboxRow = ({
     const hasAssignAction =
         item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR' ||
         item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON';
-    const documentation =
+    // A documentation row is dated by its lesson, the deadline is a day later.
+    const lessonDay =
         item.eventType === 'LESSON_DOCUMENTATION_MISSING' ||
         item.eventType === 'LESSON_SIGNATURE_MISSING'
-            ? getDocumentationCaseTiming(item, new Date())
+            ? item.stateSince
             : null;
+    const daysLate = getDaysPastDue(item.dueAt, new Date());
+    const lateSuffix =
+        daysLate > 0
+            ? ` · ${formatCountPl(daysLate, { one: 'dzień', few: 'dni', many: 'dni' })} po terminie`
+            : '';
 
     // A vehicle-document item has no student, instructor or owner (it is not
     // a person's row), so without this a school with several vehicles due on
@@ -118,21 +125,23 @@ export const OperationsInboxRow = ({
                                 </span>
                             )}
                             <span className="tabular-nums">
-                                {documentation?.lessonDay ? (
+                                {lessonDay ? (
                                     <>
                                         Jazda z{' '}
                                         <DateTime
-                                            date={documentation.lessonDay}
+                                            date={lessonDay}
                                             format="date"
                                         />
-                                        {documentation.daysLate > 0 &&
-                                            ` · ${formatCountPl(documentation.daysLate, { one: 'dzień', few: 'dni', many: 'dni' })} po terminie`}
+                                        {lateSuffix}
                                     </>
                                 ) : item.dueAt ? (
-                                    <DateTime
-                                        date={item.dueAt}
-                                        format="datetime"
-                                    />
+                                    <>
+                                        <DateTime
+                                            date={item.dueAt}
+                                            format="datetime"
+                                        />
+                                        {lateSuffix}
+                                    </>
                                 ) : (
                                     'Bez terminu'
                                 )}
@@ -141,20 +150,12 @@ export const OperationsInboxRow = ({
                     </div>
                 </div>
 
-                <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-                    <Badge
-                        variant={getOperationsInboxBadgeVariant(item)}
-                        className="w-fit"
-                    >
-                        {getOperationsInboxEventTypeLabel(item.eventType)}
+                {/* Urgency gets a word, not only a tint and an aria-hidden glyph (DESIGN.md §5). */}
+                {showsUrgentBadge(item) && (
+                    <Badge variant="destructive" className="w-fit shrink-0">
+                        Pilne
                     </Badge>
-                    {/* Urgency gets a word, not only a tint and an aria-hidden glyph (DESIGN.md §5). */}
-                    {item.urgent && (
-                        <Badge variant="destructive" className="w-fit">
-                            Pilne
-                        </Badge>
-                    )}
-                </div>
+                )}
             </div>
 
             {hasAssignAction ? (

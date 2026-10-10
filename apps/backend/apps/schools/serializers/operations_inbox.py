@@ -40,6 +40,8 @@ class OperationsInboxItemSerializer(serializers.Serializer):
     # Present only on VEHICLE_DOCUMENT_EXPIRING: the subject is
     # a vehicle, which has no responsible person to carry it in the fields above.
     vehicle = OperationsInboxVehicleSerializer(allow_null=True)
+    # Present only on documentation items, which open that lesson's documentation.
+    lessonUuid = serializers.UUIDField(allow_null=True)
 
 
 class OperationsInboxBucketCountSerializer(serializers.Serializer):

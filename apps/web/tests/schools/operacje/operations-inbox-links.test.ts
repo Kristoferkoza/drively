@@ -1,40 +1,45 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-    getOperationsInboxEventTypeLabel,
-    getOperationsInboxItemHref,
-} from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/schemas';
+import { getOperationsInboxItemHref } from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/schemas';
 
 const slug = 'warszawa-autowera';
 const SUBJECT = '11111111-2222-3333-4444-555555555555';
 
-const href = (eventType: string, subjectUuid = SUBJECT) =>
-    getOperationsInboxItemHref({ eventType, subjectUuid }, slug);
+const LESSON = '66666666-7777-8888-9999-000000000000';
+
+const href = (
+    eventType: string,
+    subjectUuid = SUBJECT,
+    lessonUuid: string | null = null,
+) => getOperationsInboxItemHref({ eventType, subjectUuid, lessonUuid }, slug);
 
 // Every case leads to the work context that closes it;
 // an unknown type does not guess a route.
 describe('getOperationsInboxItemHref', () => {
-    it('routes documentation cases to the documentation centre', () => {
-        for (const eventType of [
-            'LESSON_DOCUMENTATION_MISSING',
-            'LESSON_SIGNATURE_MISSING',
-        ]) {
-            assert.equal(
-                href(eventType),
-                '/szkoly/warszawa-autowera/lekcje/do-uzupelnienia',
-            );
-        }
+    it('routes a missing documentation to the documentation centre', () => {
+        assert.equal(
+            href('LESSON_DOCUMENTATION_MISSING', SUBJECT, LESSON),
+            '/szkoly/warszawa-autowera/lekcje/do-uzupelnienia',
+        );
+    });
+
+    it("routes a missing signature to the documentation of the row's lesson", () => {
+        assert.equal(
+            href('LESSON_SIGNATURE_MISSING', SUBJECT, LESSON),
+            `/szkoly/warszawa-autowera/lekcje/${LESSON}/dokumentacja`,
+        );
+        // An entry without a lesson still lands somewhere it can be completed.
+        assert.equal(
+            href('LESSON_SIGNATURE_MISSING'),
+            '/szkoly/warszawa-autowera/lekcje/do-uzupelnienia',
+        );
     });
 
     it('routes a pending correction to the documentation of its lesson', () => {
         assert.equal(
             href('LESSON_AMENDMENT_PENDING'),
             `/szkoly/warszawa-autowera/lekcje/${SUBJECT}/dokumentacja`,
-        );
-        assert.equal(
-            getOperationsInboxEventTypeLabel('LESSON_AMENDMENT_PENDING'),
-            'Korekta wpisu do rozpatrzenia',
         );
     });
 
@@ -74,34 +79,5 @@ describe('getOperationsInboxItemHref', () => {
 
     it('does not guess a route for an unknown type', () => {
         assert.equal(href('FUTURE_TYPE'), null);
-    });
-});
-
-// A Polish inbox must never show a raw enum: a missing label used to fall
-// through to the event type itself.
-describe('getOperationsInboxEventTypeLabel', () => {
-    it('names every event type the backend emits', () => {
-        for (const eventType of [
-            'LESSON_DOCUMENTATION_MISSING',
-            'LESSON_SIGNATURE_MISSING',
-            'INSTRUCTOR_PROPOSAL_PENDING',
-            'LESSON_REQUIRES_SETTLEMENT',
-            'EXAM_UPCOMING',
-            'VEHICLE_DOCUMENT_EXPIRING',
-            'STUDENT_WAITING_FOR_INSTRUCTOR',
-            'STUDENT_WITHOUT_FIRST_LESSON',
-            'STAFF_CERTIFICATE_EXPIRING',
-        ]) {
-            const label = getOperationsInboxEventTypeLabel(eventType);
-            assert.notEqual(label, eventType);
-            assert.ok(label.length > 0);
-        }
-    });
-
-    it('names an unknown type generically instead of echoing it', () => {
-        assert.equal(
-            getOperationsInboxEventTypeLabel('FUTURE_TYPE'),
-            'Sprawa operacyjna',
-        );
     });
 });

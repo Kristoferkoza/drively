@@ -1,6 +1,7 @@
 import type { QueryParams } from '@/server';
 
 import { OPERATIONS_INBOX_BUCKET_ORDER } from './schemas';
+import type { OperationsInboxItem } from './schemas';
 
 export interface OperationsInboxParams {
     /** Time bucket (`OVERDUE`/`TODAY`/`THIS_WEEK`/`LATER`); absent = any. */
@@ -44,13 +45,14 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 // The bucket follows the reminder, so beside "Dzisiaj" a case has to say which day's
 // lesson it is and how long past its deadline, or it reads as today's lesson.
-export const getDocumentationCaseTiming = (
-    item: { stateSince: Date | null; dueAt: Date | null },
-    now: Date,
-): { lessonDay: Date | null; daysLate: number } => ({
-    lessonDay: item.stateSince,
-    daysLate:
-        item.dueAt && item.dueAt < now
-            ? Math.floor((now.getTime() - item.dueAt.getTime()) / DAY_MS)
-            : 0,
-});
+/** Whole days past the deadline, 0 before it or without one. */
+export const getDaysPastDue = (dueAt: Date | null, now: Date): number =>
+    dueAt && dueAt < now
+        ? Math.floor((now.getTime() - dueAt.getTime()) / DAY_MS)
+        : 0;
+
+/** "Po terminie" and "Dzisiaj" already say it, and the row counts the days late. */
+export const showsUrgentBadge = (
+    item: Pick<OperationsInboxItem, 'urgent' | 'bucket'>,
+): boolean =>
+    item.urgent && item.bucket !== 'OVERDUE' && item.bucket !== 'TODAY';

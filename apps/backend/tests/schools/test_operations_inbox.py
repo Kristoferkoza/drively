@@ -181,6 +181,8 @@ def test_lesson_signature_missing_uses_instructor_overdue_bucket():
     item = _item(response, "LESSON_SIGNATURE_MISSING")
     assert item["bucket"] == "TODAY"
     assert item["urgent"] is True
+    # "Uzupełnij podpis" opens this lesson's documentation, not the general list.
+    assert item["lessonUuid"] == str(entry.lesson.uuid)
 
 
 def test_documentation_items_hidden_without_permission():

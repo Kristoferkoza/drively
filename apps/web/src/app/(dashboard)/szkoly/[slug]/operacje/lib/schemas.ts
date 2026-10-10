@@ -44,6 +44,8 @@ export const operationsInboxItemSchema = z.object({
     instructor: operationsInboxPersonSchema.nullable(),
     owner: operationsInboxOwnerSchema.nullable(),
     vehicle: operationsInboxVehicleSchema.nullable(),
+    // Present only on documentation items: the lesson whose documentation holds the entry.
+    lessonUuid: z.string().nullable().default(null),
 });
 
 const operationsInboxResponseSchema = paginatedSchema(
@@ -71,29 +73,6 @@ export type OperationsInboxResponse = z.infer<
     typeof operationsInboxResponseSchema
 >;
 
-// Every event type the backend emits needs a row. A missing entry used to fall
-// through to the raw enum, so a Polish inbox showed STAFF_CERTIFICATE_EXPIRING;
-// an unknown one is now named generically rather than echoed.
-export const OPERATIONS_INBOX_EVENT_TYPE_LABELS: Record<string, string> = {
-    LESSON_DOCUMENTATION_MISSING: 'Brak dokumentacji jazdy',
-    LESSON_SIGNATURE_MISSING: 'Brak podpisu na wpisie',
-    LESSON_AMENDMENT_PENDING: 'Korekta wpisu do rozpatrzenia',
-    INSTRUCTOR_PROPOSAL_PENDING: 'Propozycja instruktora do decyzji',
-    LESSON_REQUIRES_SETTLEMENT: 'Jazda do rozliczenia',
-    EXAM_UPCOMING: 'Zbliżający się egzamin',
-    VEHICLE_DOCUMENT_EXPIRING: 'Wygasający dokument pojazdu',
-    STUDENT_WAITING_FOR_INSTRUCTOR: 'Kursant czeka na instruktora',
-    STUDENT_WITHOUT_FIRST_LESSON: 'Brak pierwszej jazdy',
-    STAFF_CERTIFICATE_EXPIRING: 'Kończąca się ważność uprawnień',
-    STUDENT_MEDICAL_CERTIFICATE_EXPIRING: 'Kończąca się ważność orzeczenia',
-};
-
-const FALLBACK_EVENT_TYPE_LABEL = 'Sprawa operacyjna';
-
-export const getOperationsInboxEventTypeLabel = (eventType: string): string =>
-    safeGet(OPERATIONS_INBOX_EVENT_TYPE_LABELS, eventType) ??
-    FALLBACK_EVENT_TYPE_LABEL;
-
 // The row carries one call to action and it names the effect, not the
 // destination ("Udokumentuj jazdę", never "Zobacz szczegóły") - design mockup
 // 03-skrzynka.
@@ -117,11 +96,11 @@ const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
 export const getOperationsInboxActionLabel = (eventType: string): string =>
     safeGet(OPERATIONS_INBOX_ACTION_LABELS, eventType) ?? FALLBACK_ACTION_LABEL;
 
-// Documentation rows land in the documentation centre, because the subject uuid
-// is the official entry rather than the lesson and a dialog has no way to open.
-// An unknown type gets no link rather than a guessed route.
+// A missing signature opens the documentation of the row's lesson; a missing
+// documentation lands in the documentation centre. An unknown type gets no
+// link rather than a guessed route.
 export const getOperationsInboxItemHref = (
-    item: Pick<OperationsInboxItem, 'eventType' | 'subjectUuid'>,
+    item: Pick<OperationsInboxItem, 'eventType' | 'subjectUuid' | 'lessonUuid'>,
     schoolSlug: string,
 ): string | null => {
     switch (item.eventType) {
@@ -140,8 +119,18 @@ export const getOperationsInboxItemHref = (
                 courseUuid: item.subjectUuid,
                 tab: 'lekcje',
             });
-        case 'LESSON_DOCUMENTATION_MISSING':
         case 'LESSON_SIGNATURE_MISSING':
+            if (item.lessonUuid) {
+                return schoolRoutes.lessonDocumentation.format({
+                    schoolSlug,
+                    lessonUuid: item.lessonUuid,
+                });
+            }
+            return schoolRoutes.lessonTab.format({
+                schoolSlug,
+                tab: 'do-uzupelnienia',
+            });
+        case 'LESSON_DOCUMENTATION_MISSING':
             return schoolRoutes.lessonTab.format({
                 schoolSlug,
                 tab: 'do-uzupelnienia',
@@ -176,11 +165,6 @@ export const getOperationsInboxItemHref = (
             return null;
     }
 };
-
-export const getOperationsInboxBadgeVariant = (
-    item: Pick<OperationsInboxItem, 'urgent' | 'bucket'>,
-): 'destructive' | 'secondary' =>
-    item.urgent || item.bucket === 'OVERDUE' ? 'destructive' : 'secondary';
 
 export const OPERATIONS_INBOX_BUCKET_ORDER: readonly string[] = [
     'OVERDUE',

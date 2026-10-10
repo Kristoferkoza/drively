@@ -2,9 +2,6 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-    OPERATIONS_INBOX_EVENT_TYPE_LABELS,
-    getOperationsInboxBadgeVariant,
-    getOperationsInboxEventTypeLabel,
     groupOperationsInboxItemsByBucket,
     rawOperationsInboxResponseSchema,
 } from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/schemas';
@@ -120,40 +117,6 @@ describe('operations inbox schema', () => {
         assert.equal(parsed.items[0]?.eventType, 'SOME_FUTURE_EVENT');
         assert.equal(parsed.items[0]?.bucket, 'someday');
     });
-
-    it('returns the correct Polish label for each known event type', () => {
-        for (const [eventType, label] of Object.entries(
-            OPERATIONS_INBOX_EVENT_TYPE_LABELS,
-        )) {
-            assert.equal(getOperationsInboxEventTypeLabel(eventType), label);
-        }
-    });
-
-    // An unknown event type is named generically, never echoed as an enum.
-    it('names an unknown event type generically instead of echoing it', () => {
-        assert.equal(
-            getOperationsInboxEventTypeLabel('UNKNOWN_EVENT'),
-            'Sprawa operacyjna',
-        );
-    });
-
-    it('returns destructive for urgent items and the OVERDUE bucket, secondary otherwise', () => {
-        assert.equal(
-            getOperationsInboxBadgeVariant({ urgent: true, bucket: 'TODAY' }),
-            'destructive',
-        );
-        assert.equal(
-            getOperationsInboxBadgeVariant({
-                urgent: false,
-                bucket: 'OVERDUE',
-            }),
-            'destructive',
-        );
-        assert.equal(
-            getOperationsInboxBadgeVariant({ urgent: false, bucket: 'LATER' }),
-            'secondary',
-        );
-    });
 });
 
 describe('groupOperationsInboxItemsByBucket', () => {
@@ -171,6 +134,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
         instructor: null,
         owner: null,
         vehicle: null,
+        lessonUuid: null,
     });
 
     it('orders known buckets by fixed urgency regardless of input order', () => {

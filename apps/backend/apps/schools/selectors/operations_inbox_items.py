@@ -72,6 +72,7 @@ def _build_item(
     owner,
     enrollment_uuid=None,
     vehicle=None,
+    lesson_uuid=None,
 ):
     return {
         "id": f"{event_type}:{subject_uuid}",
@@ -92,6 +93,9 @@ def _build_item(
         # Present only on VEHICLE_DOCUMENT_EXPIRING, where the subject is a
         # vehicle rather than a person.
         "vehicle": vehicle,
+        # On documentation items, whose subject is the entry: the lesson's
+        # documentation page is where that entry is completed.
+        "lessonUuid": lesson_uuid,
     }
 
 

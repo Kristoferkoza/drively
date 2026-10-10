@@ -61,6 +61,8 @@ wchodzi do kafla Operacji w centrum szkoły. Stan „Brak zaległych jazd” zna
 więc, że w tym zakresie nic nie czeka. Lista jazd instruktora do rozliczenia na
 ekranie pracy w aplikacji mobilnej zostaje jego własna.
 
+Wiersz skrzynki w panelu nazywa typ sprawy ikoną i tytułem, bez osobnej plakietki typu, która powtarzała tytuł. Plakietka „Pilne” zostaje tylko w kubełkach „W tym tygodniu” i „Później”, przy sprawie z terminem w ciągu doby; w „Po terminie” i „Dzisiaj” mówi to już nagłówek kubełka, a wiersz podaje, ile dni minęło od terminu. **Brak podpisu dokumentacji** prowadzi przyciskiem „Uzupełnij podpis” do dokumentacji tej jazdy (pozycja niesie `lessonUuid`); wpis bez jazdy prowadzi na listę zaległej dokumentacji, tak jak **Brak dokumentacji jazdy**.
+
 ### Filtry i powrot do stanu
 
 Nad lista sa dwa filtry:

@@ -65,6 +65,7 @@ def _documentation_entry_item(entry, *, event_type, title, now):
         student=_person(student_user),
         instructor=_person(instructor_membership.user) if instructor_membership else None,
         owner=_owner(instructor_membership),
+        lesson_uuid=entry.lesson.uuid if entry.lesson_id else None,
     )
 
 
