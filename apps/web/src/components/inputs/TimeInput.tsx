@@ -50,6 +50,7 @@ export const TimeInput = ({
     const {
         canEdit,
         displayValue,
+        draftError,
         handleHourChange,
         handleHourStep,
         handleInputBlur,
@@ -57,6 +58,7 @@ export const TimeInput = ({
         handleInputClick,
         handleInputFocus,
         handleInputKeyDown,
+        handleInputMouseUp,
         handleMinuteChange,
         handleMinuteStep,
         handleOpenChange,
@@ -82,6 +84,7 @@ export const TimeInput = ({
         ref,
         value,
     });
+    const errorId = `${inputId}-time-error`;
 
     return (
         <Popover open={isOpen} onOpenChange={handleOpenChange}>
@@ -98,13 +101,22 @@ export const TimeInput = ({
                         onChange={handleInputChange}
                         onBlur={handleInputBlur}
                         onKeyDown={handleInputKeyDown}
+                        onMouseUp={handleInputMouseUp}
                         inputMode="numeric"
                         pattern="[0-9:]*"
                         placeholder="--:--"
                         autoComplete="off"
                         disabled={disabled}
                         readOnly={readOnly}
-                        aria-invalid={ariaInvalid}
+                        aria-invalid={ariaInvalid || Boolean(draftError)}
+                        aria-describedby={
+                            [
+                                props['aria-describedby'],
+                                draftError ? errorId : undefined,
+                            ]
+                                .filter(Boolean)
+                                .join(' ') || undefined
+                        }
                         // ARIA 1.2 "combobox with dialog popup" pattern:
                         // aria-expanded is not allowed on a plain
                         // input[type=text] (axe: aria-allowed-attr, critical).
@@ -124,6 +136,12 @@ export const TimeInput = ({
                     />
                 </div>
             </PopoverAnchor>
+
+            {draftError && (
+                <p id={errorId} className="text-destructive mt-1 text-xs">
+                    {draftError}
+                </p>
+            )}
 
             <PopoverContent
                 id={popoverId}

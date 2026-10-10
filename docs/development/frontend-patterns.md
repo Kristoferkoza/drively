@@ -140,6 +140,13 @@ ISO value). RHF forms use `DatePickerFormField`.
 <DatePicker name="birth_date" value={birthDate} onValueChange={setBirthDate} />
 ```
 
+`TimeInput` takes a typed time as people write it (`9:15`, `9.15`, `915`,
+`0915`, or the hour alone) and commits it on blur or Enter, not per keystroke.
+Focus selects the shown value, so typing replaces it; a draft it cannot read is
+named beside the field and the previous value stays. Focus alone never opens
+the picker, a click, a tap or Enter does, so a field focused by a failed
+validation does not cover its own message.
+
 ## Time input
 
 Use `TimeInput` from `@/components/inputs/TimeInput` instead of native

@@ -49,6 +49,8 @@ test("a failed exam brings the learner select into view and focus", async ({ pag
   await expect(learner).toBeFocused();
   await expect(learner).toBeInViewport();
   await expect(dialog.getByText("Wybierz kursanta.")).toBeInViewport();
+  // No time picker opened by itself over the messages: it waits for a tap.
+  await expect(page.getByRole("dialog", { name: "Wybór godziny" })).toHaveCount(0);
 
   expectNoPageErrors(telemetry);
 });

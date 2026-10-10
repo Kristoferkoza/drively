@@ -5,7 +5,12 @@ const MINUTES_IN_HOUR = 60;
 const DEFAULT_MINUTE_STEP = 15;
 
 const strictTimeRegex = /^(\d{1,2}):(\d{2})$/;
-const compactTimeRegex = /^(\d{2})(\d{2})$/;
+// What a person types: 9:15, 9.15, 915, 0915 or the hour alone.
+const keyboardTimeRegexes = [
+    /^(\d{1,2})[:.,](\d{2})$/,
+    /^(\d{1,2})(\d{2})$/,
+    /^(\d{1,2})$/,
+];
 
 export const setRef = <T>(ref: Ref<T> | undefined, node: T | null) => {
     if (!ref) return;
@@ -82,18 +87,31 @@ export const parseKeyboardTime = (rawValue: string) => {
 
     if (!normalizedValue) return '';
 
-    const match =
-        strictTimeRegex.exec(normalizedValue) ??
-        compactTimeRegex.exec(normalizedValue);
+    const match = keyboardTimeRegexes
+        .map((regex) => regex.exec(normalizedValue))
+        .find(Boolean);
 
     if (!match) return null;
 
     const hours = Number(match[1]);
-    const minutes = Number(match[2]);
+    const minutes = match[2] ? Number(match[2]) : 0;
 
     if (!isValidTimeParts(hours, minutes)) return null;
 
     return formatTimeParts(hours, minutes);
+};
+
+/** Typing into the value the field showed on entry starts a new time instead of appending to it. */
+export const getTypedTimeDraft = (untouched: string | null, raw: string) =>
+    untouched && raw.length > untouched.length && raw.startsWith(untouched)
+        ? raw.slice(untouched.length)
+        : raw;
+
+/** Said beside the field when what was typed is not a time, instead of reverting silently. */
+export const describeUnreadTime = (typed: string, committed: string) => {
+    const kept = formatTimeForDisplay(committed);
+
+    return `Nie rozpoznaliśmy godziny „${typed.trim()}”. Wpisz np. 9:15 albo 0915.${kept ? ` Zostaje ${kept}.` : ''}`;
 };
 
 export const formatTimeForDisplay = (value: string | undefined | null) => {
