@@ -85,6 +85,9 @@ const buildEmptySlotsResponse = (
             date,
             weekday: getIsoWeekday(date),
             slots: [],
+            schoolClosed: false,
+            closureNote: '',
+            dailyLimitReached: false,
         })),
     };
 };

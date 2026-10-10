@@ -1,12 +1,15 @@
 from datetime import datetime
+from decimal import Decimal
 
 from django.db.models import Q
 from django.utils import timezone
 
 from apps.common.day_bounds import get_local_day_bounds
+from apps.licensing.models import LicenseCategory
 
 from ..date_windows import iter_dates
 from ..models import (
+    CourseEnrollment,
     DrivingLesson,
     InstructorAvailabilitySlot,
     SchoolVehicle,
@@ -14,6 +17,8 @@ from ..models import (
 )
 from ..presenters.vehicles import get_vehicle_display_name
 from ..selectors.vehicles import exclude_vehicles_with_expired_documents
+from .lesson_daily_limit import get_daily_practice_room
+from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
     merge_ranges,
@@ -192,6 +197,42 @@ def _build_slot_payload(date_value, start_minutes, end_minutes):
     }
 
 
+def _closure_ranges_for_date(closures, date_value):
+    return [
+        (time_to_minutes(closure.starts_at), time_to_minutes(closure.ends_at))
+        for closure in closures
+        if closure.date == date_value
+    ]
+
+
+def _daily_room_check(school, student_user, student_source, duration_minutes):
+    """Whether a lesson of this length still fits the learner's cap on a day, or None."""
+    if student_source is None:
+        return None
+    if isinstance(student_source, CourseEnrollment):
+        enrollment, balance = student_source, None
+        category = LicenseCategory.objects.filter(code=student_source.category).first()
+    else:
+        enrollment, balance = None, student_source
+        category = student_source.category
+    if category is None:
+        return None
+    units = (Decimal(duration_minutes) / MINUTES_PER_PRACTICE_UNIT).quantize(Decimal("0.01"))
+
+    def fits(date_value):
+        limit, same_day_units = get_daily_practice_room(
+            school=school,
+            student_user=student_user,
+            category=category,
+            enrollment=enrollment,
+            driving_hour_balance=balance,
+            day=date_value,
+        )
+        return same_day_units + units <= limit
+
+    return fits
+
+
 def build_instructor_lesson_slot_days(
     *,
     school,
@@ -202,10 +243,23 @@ def build_instructor_lesson_slot_days(
     step_minutes,
     vehicle=None,
     student_user=None,
+    student_source=None,
 ):
     instructor_slots = list(
         InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
     )
+    # The school's own closures: a slot inside one would only earn a warning
+    # at planning, so it is not offered at all.
+    school_closures = list(
+        InstructorAvailabilitySlot.objects.filter(
+            school=school,
+            instructor__isnull=True,
+            is_available=False,
+            date__gte=date_from,
+            date__lte=date_to,
+        )
+    )
+    fits_daily_cap = _daily_room_check(school, student_user, student_source, duration_minutes)
     scheduled_lessons = _get_scheduled_instructor_lessons(
         school,
         instructor,
@@ -238,7 +292,13 @@ def build_instructor_lesson_slot_days(
             scheduled_student_lessons,
             date_value,
         )
+        closures = _closure_ranges_for_date(school_closures, date_value)
+        blocked_ranges += closures
         available_ranges = subtract_ranges(available_ranges, blocked_ranges)
+        # § 11 counts the whole day, so a day at the cap offers nothing.
+        daily_limit_reached = fits_daily_cap is not None and not fits_daily_cap(date_value)
+        if daily_limit_reached:
+            available_ranges = []
 
         slots = []
         for range_start, range_end in available_ranges:
@@ -257,6 +317,11 @@ def build_instructor_lesson_slot_days(
                 "date": date_value.isoformat(),
                 "weekday": date_value.weekday(),
                 "slots": slots,
+                "schoolClosed": bool(closures),
+                "closureNote": next(
+                    (c.note for c in school_closures if c.date == date_value and c.note), ""
+                ),
+                "dailyLimitReached": daily_limit_reached,
             }
         )
 

@@ -177,6 +177,10 @@ def test_school_lesson_available_slots_skip_scheduled_student_lessons_when_sourc
     manager, _instructor_user, school, enrollment, instructor, vehicle, category = (
         _create_slot_fixture()
     )
+    # Past the first eight hours the cap is three, so an hour booked plus the 90
+    # minutes asked for still fit and only the overlap is taken away.
+    enrollment.practice_done = 10
+    enrollment.save(update_fields=["practice_done"])
     other_instructor = create_membership(
         create_user("slot-student-instructor@example.com"),
         school,
@@ -266,7 +270,14 @@ def test_school_lesson_available_slots_respect_instructor_vacation():
 
     assert response.status_code == 200
     assert response.data["days"] == [
-        {"date": target_date.isoformat(), "weekday": target_date.weekday(), "slots": []}
+        {
+            "date": target_date.isoformat(),
+            "weekday": target_date.weekday(),
+            "slots": [],
+            "schoolClosed": False,
+            "closureNote": "",
+            "dailyLimitReached": False,
+        }
     ]
 
 
@@ -348,3 +359,72 @@ def test_instructor_can_only_fetch_own_available_slots_without_lesson_management
 
     assert own_response.status_code == 200
     assert other_response.status_code == 403
+
+
+def _slot_day(client, school, instructor, day, **extra):
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/available-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "dateFrom": day.isoformat(),
+            "dateTo": day.isoformat(),
+            "durationMinutes": 60,
+            "stepMinutes": 30,
+            **extra,
+        },
+    )
+    assert response.status_code == 200
+    return response.data["days"][0]
+
+
+def test_free_hours_offer_nothing_on_a_day_the_learner_is_at_the_daily_cap():
+    """Two hours in the first eight is the § 11 cap, so a third is never suggested."""
+    manager, _instructor_user, school, enrollment, instructor, vehicle, category = (
+        _create_slot_fixture()
+    )
+    day_start = get_next_available_lesson_start(days_ahead=2)
+    for hour in (9, 10):
+        starts_at = day_start.replace(hour=hour)
+        create_driving_lesson(
+            enrollment=enrollment,
+            school=school,
+            instructor=instructor,
+            vehicle=vehicle,
+            category=category,
+            starts_at=starts_at,
+            ends_at=starts_at + timedelta(hours=1),
+            practice_units=1,
+        )
+    client = authenticated_client(manager)
+
+    for_learner = _slot_day(
+        client, school, instructor, day_start.date(), enrollmentUuid=str(enrollment.uuid)
+    )
+    for_anyone = _slot_day(client, school, instructor, day_start.date())
+
+    assert for_learner["slots"] == []
+    assert for_learner["dailyLimitReached"] is True
+    assert for_anyone["slots"] != []
+    assert for_anyone["dailyLimitReached"] is False
+
+
+def test_free_hours_skip_and_mark_a_school_closure():
+    manager, _instructor_user, school, _enrollment, instructor, _vehicle, _category = (
+        _create_slot_fixture()
+    )
+    day = get_next_available_lesson_start(days_ahead=2).date()
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=day,
+        starts_at=time(9, 0),
+        ends_at=time(14, 0),
+        is_available=False,
+        note="Dzień szkoły",
+    )
+
+    closed = _slot_day(authenticated_client(manager), school, instructor, day)
+
+    assert closed["slots"] == []
+    assert closed["schoolClosed"] is True
+    assert closed["closureNote"] == "Dzień szkoły"

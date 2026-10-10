@@ -185,6 +185,11 @@ class InstructorLessonSlotDaySerializer(serializers.Serializer):
     date = serializers.DateField()
     weekday = serializers.IntegerField(min_value=0, max_value=6)
     slots = InstructorLessonSlotSerializer(many=True)
+    # Why a day offers nothing: the school is closed, or the learner already
+    # drives the § 11 daily maximum that day.
+    schoolClosed = serializers.BooleanField(default=False)
+    closureNote = serializers.CharField(default="", allow_blank=True)
+    dailyLimitReached = serializers.BooleanField(default=False)
 
 
 class InstructorLessonSlotResponseSerializer(_InstructorSlotScopeSerializer):

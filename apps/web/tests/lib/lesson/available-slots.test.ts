@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     addDaysToIsoDate,
     countLessonAvailableSlots,
+    describeEmptySlotDay,
     formatLessonSlotsCount,
     getIsoDateRange,
     getLessonAvailableSlotsMessage,
@@ -18,6 +19,9 @@ const createDay = (
 ): LessonAvailableSlotDay => ({
     date,
     weekday: 1,
+    schoolClosed: false,
+    closureNote: '',
+    dailyLimitReached: false,
     slots: Array.from({ length: slotsCount }, (_, index) => ({
         startsAt: `${date}T0${index}:00:00+02:00`,
         endsAt: `${date}T0${index + 1}:30:00+02:00`,
@@ -73,6 +77,42 @@ describe('lesson available slots helpers', () => {
         assert.equal(
             message,
             'W wybranym dniu nie ma wolnych godzin. Najbliższy wolny termin: Środa, 24.06.2026.',
+        );
+    });
+});
+
+describe('describeEmptySlotDay', () => {
+    const day = (overrides = {}) => ({
+        schoolClosed: false,
+        closureNote: '',
+        dailyLimitReached: false,
+        ...overrides,
+    });
+
+    it('names a school closure, with its note when there is one', () => {
+        assert.equal(
+            describeEmptySlotDay(
+                day({ schoolClosed: true, closureNote: 'Dzień szkoły' }),
+            ),
+            'Szkoła jest zamknięta: Dzień szkoły.',
+        );
+        assert.equal(
+            describeEmptySlotDay(day({ schoolClosed: true })),
+            'Szkoła jest zamknięta w tym dniu.',
+        );
+    });
+
+    it('names the learner daily cap', () => {
+        assert.equal(
+            describeEmptySlotDay(day({ dailyLimitReached: true })),
+            'Kursant ma już tego dnia dzienny limit jazd z § 11.',
+        );
+    });
+
+    it('says nothing is free otherwise', () => {
+        assert.equal(
+            describeEmptySlotDay(day()),
+            'Brak wolnych godzin w tym dniu.',
         );
     });
 });

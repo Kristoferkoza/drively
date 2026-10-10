@@ -93,6 +93,7 @@ class SchoolDrivingLessonAvailableSlotListView(APIView):
                 step_minutes=data["stepMinutes"],
                 vehicle=vehicle,
                 student_user=student_user,
+                student_source=student_source,
             ),
         }
         response_serializer = InstructorLessonSlotResponseSerializer(payload)

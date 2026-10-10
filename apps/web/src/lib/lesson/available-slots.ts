@@ -115,3 +115,21 @@ export const getLessonAvailableSlotsMessage = (
 
     return `Znaleziono ${formatLessonSlotsCount(totalSlots)} dla jazdy ${durationMinutes} min.`;
 };
+
+/** Why a day of the free-hours picker offers nothing, as the backend decided it. */
+export const describeEmptySlotDay = (
+    day: Pick<
+        LessonAvailableSlotDay,
+        'schoolClosed' | 'closureNote' | 'dailyLimitReached'
+    >,
+): string => {
+    if (day.schoolClosed) {
+        return day.closureNote
+            ? `Szkoła jest zamknięta: ${day.closureNote}.`
+            : 'Szkoła jest zamknięta w tym dniu.';
+    }
+    if (day.dailyLimitReached) {
+        return 'Kursant ma już tego dnia dzienny limit jazd z § 11.';
+    }
+    return 'Brak wolnych godzin w tym dniu.';
+};

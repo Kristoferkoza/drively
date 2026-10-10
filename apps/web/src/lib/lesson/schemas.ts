@@ -172,6 +172,9 @@ const lessonAvailableSlotDaySchema = z.object({
     date: z.iso.date(),
     weekday: z.number().int().min(0).max(6),
     slots: z.array(lessonAvailableSlotSchema),
+    schoolClosed: z.boolean().default(false),
+    closureNote: z.string().default(''),
+    dailyLimitReached: z.boolean().default(false),
 });
 
 const lessonAvailableSlotsResponseSchema = z.object({

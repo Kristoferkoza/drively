@@ -106,24 +106,23 @@ def resolve_training_hours_before_day(
     return hours_done + scheduled_before_day
 
 
-def validate_daily_practice_limit(
+def get_daily_practice_room(
     *,
     school,
     student_user,
     category,
     enrollment,
     driving_hour_balance,
-    starts_at,
-    practice_units,
+    day,
     excluded_lesson=None,
 ):
-    """Refuse a lesson that would push the learner over that day's cap.
+    """The learner's cap for ``day`` and the hours that day already holds.
 
-    This school only, because training done elsewhere is that school's record, and one aggregate because it runs while the instructor and vehicle rows are locked.
+    This school only, because training done elsewhere is that school's record, and one aggregate because the check runs while the instructor and vehicle rows are locked.
     """
     # A range predicate on `starts_at` is served by the (school, status, starts_at)
     # index, which a `starts_at__date` cast is not.
-    day_start, day_end = get_local_day_bounds(timezone.localdate(starts_at))
+    day_start, day_end = get_local_day_bounds(day)
     lessons = DrivingLesson.objects.filter(
         school=school,
         category=category,
@@ -154,7 +153,30 @@ def validate_daily_practice_limit(
         scheduled_before_day=totals["scheduled_before_day"] or ZERO_HOURS,
     )
 
-    limit = get_daily_practice_limit(category.code, training_hours_before_day)
+    return get_daily_practice_limit(category.code, training_hours_before_day), same_day_units
+
+
+def validate_daily_practice_limit(
+    *,
+    school,
+    student_user,
+    category,
+    enrollment,
+    driving_hour_balance,
+    starts_at,
+    practice_units,
+    excluded_lesson=None,
+):
+    """Refuse a lesson that would push the learner over that day's cap."""
+    limit, same_day_units = get_daily_practice_room(
+        school=school,
+        student_user=student_user,
+        category=category,
+        enrollment=enrollment,
+        driving_hour_balance=driving_hour_balance,
+        day=timezone.localdate(starts_at),
+        excluded_lesson=excluded_lesson,
+    )
     if same_day_units + practice_units <= limit:
         return
     raise ValidationError(

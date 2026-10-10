@@ -11,6 +11,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { cn } from '@/lib/cn';
 import {
+    describeEmptySlotDay,
     formatLessonSlotDayLabel,
     formatLessonSlotsCount,
     getLessonAvailableSlotsMessage,
@@ -339,7 +340,7 @@ export const LessonAvailableSlotsPicker = ({
                                 </div>
                             ) : (
                                 <p className="border-border bg-muted/40 text-muted-foreground rounded-lg border border-dashed px-3 py-2 text-sm">
-                                    Brak wolnych godzin w tym dniu.
+                                    {describeEmptySlotDay(day)}
                                 </p>
                             )}
                         </div>

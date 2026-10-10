@@ -153,7 +153,7 @@ SCHOOL_WIDE_BY_DESIGN = {
     },
     "services/lesson_daily_limit.py": {
         "describe_documented_daily_practice_excess": "the daily cap counts the learner's whole day, and a narrowed count would let them exceed it",
-        "validate_daily_practice_limit": "the daily cap counts the learner's whole day, and a narrowed count would let them exceed it",
+        "get_daily_practice_room": "the daily cap counts the learner's whole day, and a narrowed count would let them exceed it",
     },
     "services/lesson_documentation/amendment_resolution.py": {
         "_get_lesson_entry_amendment_for_resolution": "the caller proves reach through can_view_lesson_documentation",
