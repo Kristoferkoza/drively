@@ -65,7 +65,7 @@ export const UpcomingLessonsFilters = ({
                 <SingleSelect
                     label="Termin"
                     showLabel={false}
-                    placeholder="Wybierz zakres"
+                    placeholder="Wszystkie terminy"
                     options={termOptions}
                     value={termin}
                     onValueChange={setTerm}

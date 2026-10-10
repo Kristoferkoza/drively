@@ -14,7 +14,7 @@ export interface SingleSelectBaseProps extends SelectProps {
     showLabel?: boolean;
     placeholder?: string;
     options: readonly SelectOptionInput[];
-    /** Text for the clear/reset option (defaults to '-') */
+    /** Text for the clear/reset option (defaults to the placeholder) */
     clearOptionText?: string;
     /** Show a clear/reset option (defaults to true) */
     showClearOption?: boolean;

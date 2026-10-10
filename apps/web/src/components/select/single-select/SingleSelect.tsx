@@ -13,7 +13,7 @@ import {
 
 import { cn } from '@/lib/cn';
 
-import { normalizeOptions } from '../utils';
+import { getClearOptionLabel, normalizeOptions } from '../utils';
 import type { SingleSelectProps } from './types';
 
 const CLEAR_SELECT_VALUE = '__CLEAR__';
@@ -28,7 +28,7 @@ export const SingleSelect = ({
     defaultValue = '',
     onValueChange,
     disabled,
-    clearOptionText = '-',
+    clearOptionText,
     showClearOption = true,
     containerClassName,
     labelClassName,
@@ -108,7 +108,7 @@ export const SingleSelect = ({
                 >
                     {showClearOption && !props.required && (
                         <SelectItem value={CLEAR_SELECT_VALUE}>
-                            {clearOptionText}
+                            {getClearOptionLabel(clearOptionText, placeholder)}
                         </SelectItem>
                     )}
 

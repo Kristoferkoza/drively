@@ -14,7 +14,7 @@ import {
 import { cn } from '@/lib/cn';
 
 import { selectTriggerClassName, selectTriggerIconClassName } from '../trigger';
-import { normalizeOptions } from '../utils';
+import { getClearOptionLabel, normalizeOptions } from '../utils';
 import { SearchableOptionList } from './SearchableOptionList';
 import type { SearchableOption } from './types';
 
@@ -30,7 +30,7 @@ export const SearchableSelect = ({
     disabled,
     searchPlaceholder,
     emptyText,
-    clearOptionText = '-',
+    clearOptionText,
     showClearOption = true,
     containerClassName,
     triggerClassName,
@@ -64,9 +64,15 @@ export const SearchableSelect = ({
         // An empty value is the cleared state everywhere in this family, so the
         // reset row is just an option carrying it.
         return showClearOption
-            ? [{ value: '', label: clearOptionText }, ...normalized]
+            ? [
+                  {
+                      value: '',
+                      label: getClearOptionLabel(clearOptionText, placeholder),
+                  },
+                  ...normalized,
+              ]
             : normalized;
-    }, [optionsInput, showClearOption, clearOptionText]);
+    }, [optionsInput, showClearOption, clearOptionText, placeholder]);
 
     const selected = options.find(
         (option) => option.value === value && option.value !== '',

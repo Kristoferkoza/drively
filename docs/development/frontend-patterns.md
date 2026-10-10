@@ -74,6 +74,10 @@ Rules:
 - Hard rule (lint-enforced): no native `<select>`, `input type="date"`,
   `input type="time"` or `input type="datetime-local"` in feature code. Use
   `SingleSelect`/`MultiSelect`, `DatePicker` and `TimeInput` instead.
+- A select's reset row reads as the closed field does when empty, its
+  `placeholder`: a filter names that state ("Wszyscy instruktorzy", "Każdy
+  stan"), not "Wybierz…". Pass `clearOptionText` only where clearing means
+  something else ("Brak przypisanego instruktora").
 
 ### Unsaved changes
 

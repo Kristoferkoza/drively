@@ -70,17 +70,20 @@ export const OutstandingDocsTable = ({
     return (
         <div className="space-y-4" aria-busy={pending}>
             <div className="flex flex-col gap-3 sm:flex-row">
-                <SearchableSelect
-                    label="Instruktor"
-                    showLabel={false}
-                    placeholder="Wszyscy instruktorzy"
-                    options={instructorOptions}
-                    searchPlaceholder="Szukaj instruktora"
-                    emptyText="Nie znaleźliśmy takiego instruktora."
-                    value={instruktor ?? ''}
-                    onValueChange={setInstructor}
-                    containerClassName="w-full sm:w-64"
-                />
+                {/* An instructor sees only themselves: one name is no filter. */}
+                {instructorOptions.length > 1 && (
+                    <SearchableSelect
+                        label="Instruktor"
+                        showLabel={false}
+                        placeholder="Wszyscy instruktorzy"
+                        options={instructorOptions}
+                        searchPlaceholder="Szukaj instruktora"
+                        emptyText="Nie znaleźliśmy takiego instruktora."
+                        value={instruktor ?? ''}
+                        onValueChange={setInstructor}
+                        containerClassName="w-full sm:w-64"
+                    />
+                )}
                 <SingleSelect
                     label="Stan zaległości"
                     showLabel={false}
