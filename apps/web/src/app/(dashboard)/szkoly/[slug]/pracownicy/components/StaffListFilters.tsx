@@ -64,7 +64,6 @@ export const StaffListFilters = ({
             onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
-            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -89,12 +88,12 @@ export const StaffListFilters = ({
         >
             <SingleSelect
                 label="Zakres danych"
-                placeholder="Wybierz zakres danych"
+                placeholder="Zakres danych"
                 showLabel={false}
                 options={scopeOptions}
                 value={zakres}
                 onValueChange={setScope}
-                containerClassName="w-full min-w-0 sm:flex-1"
+                containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
 
@@ -105,7 +104,7 @@ export const StaffListFilters = ({
                 options={sortByOptions}
                 value={sortowanie}
                 onValueChange={setSortBy}
-                containerClassName="w-full sm:w-42"
+                containerClassName="min-w-0 flex-1 sm:w-42 sm:flex-none"
             />
         </EntitySearchFilters>
     );

@@ -17,6 +17,7 @@ import { formatDaysPl } from '@/utils/pluralize-pl';
 import { safeGet } from '@/utils/safe-get';
 
 import type { SchoolWaitingInstructorStudent } from '../lib/schemas';
+import { getWaitingQueueTiles } from '../lib/waiting-queue-tiles';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { WaitingInstructorQueuePagination } from './WaitingInstructorQueuePagination';
 import { createCourseColumn } from './columns';
@@ -30,6 +31,8 @@ interface WaitingInstructorQueueProps {
     withPreferenceCount: number;
     withActiveProposalCount: number;
     longWaitCount: number;
+    /** Set on one instructor's queue, whose counters then name that instructor. */
+    instructorName?: string;
     title?: string;
     description?: string;
     backLinkHref?: string;
@@ -177,6 +180,7 @@ export const WaitingInstructorQueue = ({
     withPreferenceCount,
     withActiveProposalCount,
     longWaitCount,
+    instructorName,
     title = 'Kolejka do instruktora',
     description = 'Najstarsi oczekujący są na górze listy.',
     backLinkHref = schoolRoutes.students.format({ schoolSlug }),
@@ -200,31 +204,23 @@ export const WaitingInstructorQueue = ({
     return (
         <div className="space-y-4">
             <MetricTileGrid>
-                <MetricTile
-                    variant="summary"
-                    label="Oczekujący"
-                    value={totalCount}
-                    helper="Aktywni bez przypisanego instruktora"
-                />
-                <MetricTile
-                    variant="summary"
-                    label="Z preferencją"
-                    value={withPreferenceCount}
-                    helper="Czekają na konkretnego instruktora"
-                />
-                <MetricTile
-                    variant="summary"
-                    label="Propozycje w toku"
-                    value={withActiveProposalCount}
-                    helper="Wysłane do decyzji kursanta"
-                />
-                {/* Only learners waiting for a named instructor: the estimate needs a queue position. */}
-                <MetricTile
-                    variant="summary"
-                    label="Długo u wybranego"
-                    value={longWaitCount}
-                    helper="Z preferencją, czekają najdłużej: warto zaproponować innego instruktora"
-                />
+                {getWaitingQueueTiles(
+                    {
+                        totalCount,
+                        withPreferenceCount,
+                        withActiveProposalCount,
+                        longWaitCount,
+                    },
+                    instructorName,
+                ).map((tile) => (
+                    <MetricTile
+                        key={tile.label}
+                        variant="summary"
+                        label={tile.label}
+                        value={tile.value}
+                        helper={tile.helper}
+                    />
+                ))}
             </MetricTileGrid>
 
             <Card>

@@ -107,7 +107,6 @@ export const StudentListFilters = ({
             onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
-            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -170,7 +169,7 @@ export const StudentListFilters = ({
                 options={categoryOptions}
                 value={kategoria}
                 onValueChange={setCategory}
-                containerClassName="w-full min-w-0 sm:flex-1"
+                containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
 
@@ -181,7 +180,7 @@ export const StudentListFilters = ({
                 options={studentSortOptions}
                 value={sortowanie}
                 onValueChange={setSortBy}
-                containerClassName="w-full sm:w-48"
+                containerClassName="min-w-0 flex-1 sm:w-48 sm:flex-none"
             />
         </EntitySearchFilters>
     );

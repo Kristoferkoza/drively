@@ -69,7 +69,11 @@ kontakt, kategoria, kurs, status, instruktor, postep, cena, status platnosci ora
 daty ostatniej i najblizszej jazdy.
 
 Nad listą widać liczniki: ilu kursantów łącznie, ilu aktywnych, ilu bez
-instruktora i przy ilu płatność wymaga sprawdzenia. **Liczą cały zbiór po
+instruktora i przy ilu płatność wymaga sprawdzenia. „Bez instruktora” widzi tylko
+osoba, która może przypisać instruktora, a „Do sprawdzenia płatność” tylko osoba
+z dostępem do finansów; instruktor widzi same dwa pierwsze. Na telefonie liczniki
+stoją po dwa w rzędzie, a filtry listy w jednym rzędzie, więc pierwszy wiersz
+listy jest na pierwszym ekranie. **Liczą cały zbiór po
 zastosowaniu filtrów, a nie stronę na ekranie** (`L26-HYG-16`). Wcześniej trzy
 z nich liczyły widoczną stronę, domyślnie dziesięć wierszy, i tylko jeden z nich
 przyznawał się do tego w etykiecie: przy dziewięćdziesięciu kursantach „bez
@@ -179,6 +183,8 @@ Z kolejki ogolnej albo z karty kursanta mozna otworzyc kolejke konkretnego
 **preferowanego instruktora** - liste kursantow, ktorzy wskazali tego instruktora
 i wciaz czekaja na przypisanie. Widok korzysta z tych samych zakladek, metryk i
 tabeli co kolejka ogolna, a nad tabela pokazuje, ktorego instruktora dotyczy.
+Metryki nazywają tego instruktora („Czekają na instruktora: …”), a licznika „Z
+preferencją” nie ma, bo w tej kolejce zawsze równa się liczbie oczekujących.
 
 ## Karta kursanta
 

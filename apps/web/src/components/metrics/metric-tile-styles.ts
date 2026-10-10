@@ -13,12 +13,13 @@ export const getMetricTileClassName = (variant: MetricTileVariant) => {
     }
 };
 
+// Tighter on a phone, where two tiles share a row above the list they summarise.
 export const getMetricTileContentClassName = (variant: MetricTileVariant) => {
     switch (variant) {
         case 'card':
-            return 'flex items-center gap-3 p-4';
+            return 'flex items-center gap-2 p-3 sm:gap-3 sm:p-4';
         case 'summary':
-            return 'space-y-1 p-4';
+            return 'space-y-1 p-3 sm:p-4';
         case 'bordered':
             return 'space-y-2';
         case 'inline':
@@ -34,9 +35,9 @@ export const getMetricTileLabelClassName = (_variant: MetricTileVariant) =>
 export const getMetricTileValueClassName = (variant: MetricTileVariant) => {
     switch (variant) {
         case 'card':
-            return 'text-xl font-bold tabular-nums';
+            return 'text-lg font-bold tabular-nums sm:text-xl';
         case 'summary':
-            return 'text-2xl font-bold tabular-nums';
+            return 'text-xl font-bold tabular-nums sm:text-2xl';
         case 'bordered':
             return 'text-sm tabular-nums';
         case 'inline':

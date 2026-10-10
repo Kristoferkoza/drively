@@ -78,6 +78,7 @@ const PreferredInstructorQueuePage = async ({
                 withPreferenceCount={queue.withPreferenceCount}
                 withActiveProposalCount={queue.withActiveProposalCount}
                 longWaitCount={queue.longWaitCount}
+                instructorName={queue.instructor.name}
                 title={`Kolejka instruktora: ${queue.instructor.name}`}
                 description="Lista jest zawężona do kursantów, którzy wybrali tego instruktora jako preferencję."
                 backLinkHref={schoolRoutes.studentsWaitingInstructor.format({

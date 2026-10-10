@@ -74,7 +74,6 @@ export const ServiceOrderFilters = ({
             onSearchClear={() => setSearch(null)}
             activeFiltersCount={activeFiltersCount}
             onClearSheetFilters={clearSheetFilters}
-            inlineControlsClassName="flex-col items-stretch sm:flex-row sm:items-center"
             sheetFilters={
                 <>
                     <SingleSelect
@@ -103,7 +102,7 @@ export const ServiceOrderFilters = ({
                 options={serviceOrderFulfillmentStatusOptions}
                 value={filters.realizacja}
                 onValueChange={setFulfillmentStatus}
-                containerClassName="w-full min-w-0 sm:flex-1"
+                containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
             <SingleSelect
@@ -113,7 +112,7 @@ export const ServiceOrderFilters = ({
                 options={serviceOrderServiceTypeOptions}
                 value={filters.typ}
                 onValueChange={setServiceType}
-                containerClassName="w-full min-w-0 sm:flex-1"
+                containerClassName="min-w-0 flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
         </EntitySearchFilters>

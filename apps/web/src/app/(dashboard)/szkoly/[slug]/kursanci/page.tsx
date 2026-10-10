@@ -125,6 +125,8 @@ const StudentsPage = async ({
                 activeCount={summary.activeCount}
                 withoutInstructorCount={summary.withoutInstructorCount}
                 unpaidCount={summary.unpaidCount}
+                canAssignInstructors={access.canManageStudents}
+                canCheckPayments={access.canViewFinances}
             />
 
             <StudentsList
