@@ -27,7 +27,7 @@ export type OfficeTaskList = z.infer<typeof officeTaskListSchema>;
 
 export const officeTaskFormSchema = z.object({
     schoolSlug: z.string().min(1),
-    title: z.string().min(1, 'Zadanie musi mieć tytuł.').max(160),
+    title: z.string().min(1, 'Napisz, co trzeba zrobić.').max(160),
     note: z.string().max(500).optional(),
     dueOn: z.string().optional(),
     // Optional here, required by the form only when the office has more

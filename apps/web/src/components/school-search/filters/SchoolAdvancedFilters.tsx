@@ -96,6 +96,7 @@ export const SchoolAdvancedFilters = ({
             <Label htmlFor="course-start-by">Kurs startuje do</Label>
             <DatePicker
                 id="course-start-by"
+                aria-label="Kurs startuje do"
                 value={filters.startDo}
                 onValueChange={actions.setCourseStartBy}
             />

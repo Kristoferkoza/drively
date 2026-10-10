@@ -21,6 +21,7 @@ export const AuthorityReportIntakeFilter = () => {
             <Label htmlFor="authority-report-intake">Początek naboru</Label>
             <DatePicker
                 id="authority-report-intake"
+                aria-label="Początek naboru"
                 value={filters.naborOd}
                 onValueChange={(value) => {
                     void setFilters({ naborOd: value || null });

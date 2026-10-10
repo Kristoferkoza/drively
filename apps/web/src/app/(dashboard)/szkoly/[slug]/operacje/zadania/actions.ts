@@ -55,7 +55,7 @@ export const createOfficeTask = async (
         }),
         revalidate: ({ input }) => revalidateTasks(input.schoolSlug),
         success: () => ({ success: true, message: 'Zadanie zostało dodane.' }),
-        invalidMessage: 'Zadanie musi mieć tytuł.',
+        invalidMessage: 'Napisz, co trzeba zrobić.',
         errorMessage: 'Nie udało się dodać zadania.',
         logLabel: 'createOfficeTask',
     });

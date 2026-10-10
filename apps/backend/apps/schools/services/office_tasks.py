@@ -65,7 +65,7 @@ def create_office_task(
     branch_uuid=None,
 ):
     if not title.strip():
-        raise DRFValidationError({"title": "Zadanie musi mieć tytuł."}, code="title_required")
+        raise DRFValidationError({"title": "Napisz, co trzeba zrobić."}, code="title_required")
 
     assignee = None
     if assignee_uuid:

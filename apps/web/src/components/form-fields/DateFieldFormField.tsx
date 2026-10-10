@@ -1,6 +1,5 @@
 'use client';
 
-import { parseDate, type DateValue } from '@internationalized/date';
 import {
     DateField,
     DateInput,
@@ -9,7 +8,8 @@ import {
 } from 'react-aria-components';
 import type { FieldPath, FieldValues } from 'react-hook-form';
 
-import { segmentFocusClassName } from '@/components/inputs/segment-focus';
+import { toCalendarDateValue } from '@/components/date-picker/date-utils';
+import { dateSegmentClassName } from '@/components/inputs/date-segment';
 import {
     FormControl,
     FormDescription,
@@ -22,22 +22,6 @@ import {
 import { cn } from '@/lib/cn';
 
 import type { SharedFormFieldProps } from './types';
-
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-// ISO string (YYYY-MM-DD) from the form -> react-aria DateValue. Incomplete
-// or invalid values are treated as absent (validation is handled by Zod at
-// the schema layer).
-const parseIsoDate = (value: unknown): DateValue | null => {
-    if (typeof value !== 'string' || !ISO_DATE_PATTERN.test(value)) {
-        return null;
-    }
-    try {
-        return parseDate(value);
-    } catch {
-        return null;
-    }
-};
 
 type DateFieldFormFieldProps<
     TFieldValues extends FieldValues,
@@ -88,7 +72,7 @@ export const DateFieldFormField = <
                             aria-label={
                                 typeof label === 'string' ? label : undefined
                             }
-                            value={parseIsoDate(field.value)}
+                            value={toCalendarDateValue(field.value)}
                             onChange={(value) =>
                                 field.onChange(value ? value.toString() : '')
                             }
@@ -97,7 +81,9 @@ export const DateFieldFormField = <
                             // Undefined, not false, while valid: a controlled false
                             // switches off react-aria's own minValue check.
                             isInvalid={fieldState.invalid || undefined}
-                            minValue={parseIsoDate(minValue) ?? undefined}
+                            minValue={
+                                toCalendarDateValue(minValue) ?? undefined
+                            }
                             validationBehavior="aria"
                             granularity="day"
                             shouldForceLeadingZeros
@@ -115,13 +101,7 @@ export const DateFieldFormField = <
                                 {(segment) => (
                                     <DateSegment
                                         segment={segment}
-                                        className={cn(
-                                            '-mx-0.5 rounded-md px-1 py-0.5 tabular-nums transition-colors outline-none',
-                                            segmentFocusClassName,
-                                            'data-[placeholder=true]:text-muted-foreground',
-                                            'data-[type=literal]:text-muted-foreground data-[type=literal]:mx-0 data-[type=literal]:px-0 data-[type=literal]:py-0',
-                                            'data-[type=literal]:focus:text-muted-foreground data-[type=literal]:focus:bg-transparent',
-                                        )}
+                                        className={dateSegmentClassName}
                                     />
                                 )}
                             </DateInput>

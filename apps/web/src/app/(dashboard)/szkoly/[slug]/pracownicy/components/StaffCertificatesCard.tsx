@@ -220,6 +220,7 @@ export const StaffCertificatesCard = ({
                             </div>
                             <DatePicker
                                 id={`certificate-${row.key}`}
+                                aria-label={row.label}
                                 mode="single"
                                 value={draft[row.key]}
                                 onValueChange={(value) =>

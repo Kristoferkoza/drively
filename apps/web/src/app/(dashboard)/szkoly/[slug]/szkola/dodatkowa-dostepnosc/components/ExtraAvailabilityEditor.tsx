@@ -103,6 +103,7 @@ export const ExtraAvailabilityEditor = ({
                                 </Label>
                                 <DatePicker
                                     id="extra-availability-date"
+                                    aria-label="Dzień"
                                     mode="single"
                                     value={date}
                                     onValueChange={(nextDate) => {

@@ -58,11 +58,12 @@ test("the plain select, the searchable one and the date field draw one box", asy
     dialog.getByLabel("Instruktor", { exact: true }),
   );
   const date = await boxGeometry(
-    dialog.getByRole("button", { name: "Data", exact: true }),
+    dialog.getByRole("group", { name: "Data", exact: true }),
   );
 
   expect(searchable).toEqual(plain);
-  expect(date).toEqual(plain);
+  // The typed date field keeps its right padding for the calendar button over it.
+  expect({ ...date, paddingRight: plain.paddingRight }).toEqual(plain);
 });
 
 test("the multi-select draws the same box as the select beside it", async ({

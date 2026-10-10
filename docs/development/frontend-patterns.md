@@ -132,8 +132,10 @@ layer underneath them.
 ## Date picker
 
 Use `DatePicker` from `@/components/date-picker` instead of native
-`input type="date"`. Values are stored as `yyyy-MM-dd` (time-zone independent);
-the trigger displays Polish `dd.MM.yyyy`. Supports `mode="single"` (default) and
+`input type="date"`. Values are stored as `yyyy-MM-dd` (time-zone independent).
+A single date is typed in `dd.mm.rrrr` segments (react-aria `DateField`) and
+also picked from the calendar behind its icon; a range keeps the trigger that
+displays Polish `dd.MM.yyyy`. Supports `mode="single"` (default) and
 `mode="range"`. For date + time render separate `DatePicker` and `TimeInput`
 fields, never `input type="datetime-local"`.
 

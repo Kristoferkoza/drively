@@ -56,6 +56,9 @@ export const DatePickerFormField = <
                 </FormLabel>
                 <FormControl>
                     <DatePicker
+                        aria-label={
+                            typeof label === 'string' ? label : undefined
+                        }
                         {...datePickerProps}
                         mode="single"
                         name={field.name}

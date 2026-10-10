@@ -1,3 +1,4 @@
+import { parseDate, type DateValue } from '@internationalized/date';
 import { format, startOfToday } from 'date-fns';
 import { pl } from 'date-fns/locale';
 import type { Matcher } from 'react-day-picker';
@@ -25,10 +26,25 @@ export const parseDateInputValue = (value?: string): Date | undefined => {
         : undefined;
 };
 
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// An ISO day for a typed date field. Read without `Date`, which turns the year 2
+// a person is halfway through typing into 1902 and so wipes the other segments.
+export const toCalendarDateValue = (value: unknown): DateValue | null => {
+    if (typeof value !== 'string' || !ISO_DATE_PATTERN.test(value)) {
+        return null;
+    }
+    try {
+        return parseDate(value);
+    } catch {
+        return null;
+    }
+};
+
 export const formatDateInputValue = (date?: Date): string =>
     date ? format(date, DATE_INPUT_FORMAT) : '';
 
-export const formatDateLabel = (value?: string): string | null => {
+const formatDateLabel = (value?: string): string | null => {
     const date = parseDateInputValue(value);
 
     return date ? format(date, DATE_LABEL_FORMAT, { locale: pl }) : null;

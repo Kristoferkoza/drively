@@ -159,6 +159,7 @@ const BookableSlotDraftRow = ({
             <Label htmlFor={`slot-date-${slot.id}`}>Dzień</Label>
             <DatePicker
                 id={`slot-date-${slot.id}`}
+                aria-label="Dzień"
                 value={slot.date}
                 onValueChange={(date) => onDraftSlotChange(slot.id, { date })}
                 triggerClassName="w-full"
