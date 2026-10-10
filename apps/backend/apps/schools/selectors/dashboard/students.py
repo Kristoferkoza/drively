@@ -6,7 +6,7 @@ from django.utils import timezone
 from ...capabilities import can_manage_student_assignments, has_any_capability, has_capability
 from ...models import CourseEnrollment, CourseEnrollmentStatus
 from ...permissions import has_work_permission
-from ..enrollment_state import waiting_for_instructor_q
+from ..enrollment_state import awaiting_first_lesson_q, waiting_for_instructor_q
 from ..student_instructor_queue import get_school_waiting_instructor_enrollments
 from ..students import apply_student_scope
 
@@ -72,13 +72,7 @@ def get_enrollments_without_first_lesson(membership):
         return CourseEnrollment.objects.none()
 
     return apply_student_scope(
-        CourseEnrollment.objects.filter(
-            school=membership.school,
-            status=CourseEnrollmentStatus.ACTIVE,
-            assigned_instructor__isnull=False,
-            last_lesson_at__isnull=True,
-            next_lesson_at__isnull=True,
-        ),
+        CourseEnrollment.objects.filter(awaiting_first_lesson_q(), school=membership.school),
         membership,
     )
 

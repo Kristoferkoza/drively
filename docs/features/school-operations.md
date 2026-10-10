@@ -52,6 +52,8 @@ Pozycje karty **Do rozliczenia** na zakladce operacji otwieraja zakladke
 **Rozliczenia** w Lekcjach, na ktorej jazde oznacza sie jako odbyta albo
 nieobecnosc, a nie liste jazd kursanta.
 
+Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Propozycje instruktora**, **Do rozliczenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do rozliczenia** zakładka **Rozliczenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta.
+
 Karta liczy w tym samym zakresie co lista **Jazdy do rozliczenia** w Lekcjach:
 właściciel i biuro widzą nierozliczone jazdy całej szkoły (albo swoich
 oddziałów), instruktor ze swoim zakresem danych tylko własne. Ta sama liczba

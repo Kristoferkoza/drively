@@ -33,6 +33,7 @@ export const studentPaymentOptions = courseSettlementStateSchema.options.map(
 export const studentProgressOptions = [
     { value: 'practice_completed', label: 'Praktyka ukończona' },
     { value: 'practice_pending', label: 'Praktyka w toku' },
+    { value: 'first_lesson_pending', label: 'Bez pierwszej jazdy' },
 ] satisfies SelectOption[];
 
 // The analytics pipeline's stages, in the order the journey reads. The backend

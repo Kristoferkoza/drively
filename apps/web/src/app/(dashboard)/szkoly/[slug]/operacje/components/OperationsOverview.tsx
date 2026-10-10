@@ -48,6 +48,7 @@ export const OperationsOverview = ({
                     <WaitingInstructorDashboardCard
                         schoolSlug={schoolSlug}
                         students={dashboard.studentsWaitingForInstructor}
+                        totalCount={dashboard.studentsWaitingForInstructorCount}
                     />
                 )}
 
@@ -55,6 +56,7 @@ export const OperationsOverview = ({
                     <FirstLessonPlanningCard
                         schoolSlug={schoolSlug}
                         students={dashboard.studentsWithoutFirstLesson}
+                        totalCount={dashboard.studentsWithoutFirstLessonCount}
                     />
                 )}
 

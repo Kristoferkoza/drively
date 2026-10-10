@@ -10,7 +10,6 @@ import {
 import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 
@@ -31,10 +30,12 @@ const getStudentInstructorHref = (schoolSlug: string, courseUuid: string) =>
 export const PendingInstructorProposalsCard = ({
     schoolSlug,
     proposals,
+    totalCount,
     marker,
 }: {
     schoolSlug: string;
     proposals: PendingInstructorProposal[];
+    totalCount: number;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;
 }) => (
@@ -44,14 +45,12 @@ export const PendingInstructorProposalsCard = ({
         description="Oczekują na decyzję kursanta"
         icon={UserRoundCog}
         iconColor="yellow"
-        headerAction={
-            <Button variant="outline" size="sm" asChild>
-                <Link href={schoolRoutes.students.format({ schoolSlug })}>
-                    Kursanci
-                </Link>
-            </Button>
-        }
+        fullList={{
+            href: schoolRoutes.students.format({ schoolSlug }),
+            label: 'Kursanci',
+        }}
         items={proposals}
+        totalCount={totalCount}
         limit={PENDING_PROPOSALS_LIMIT}
         itemKey={(proposal) => proposal.uuid}
         empty={{

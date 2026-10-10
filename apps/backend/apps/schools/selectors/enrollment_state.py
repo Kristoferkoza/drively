@@ -15,6 +15,16 @@ def waiting_for_instructor_q():
     return Q(status=CourseEnrollmentStatus.ACTIVE) & without_instructor_q()
 
 
+def awaiting_first_lesson_q():
+    """An active course with an instructor and no lesson held or booked: the operations queue and the roster filter list this."""
+    return Q(
+        status=CourseEnrollmentStatus.ACTIVE,
+        assigned_instructor__isnull=False,
+        last_lesson_at__isnull=True,
+        next_lesson_at__isnull=True,
+    )
+
+
 def has_instructor(enrollment):
     """The row-level negation of ``without_instructor_q``."""
     return bool(enrollment.assigned_instructor_id or enrollment.instructor_name)

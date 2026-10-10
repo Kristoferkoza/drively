@@ -665,6 +665,14 @@ def test_school_dashboard_returns_students_without_first_lesson():
     assert item["assignedInstructorName"] == "Adam Instruktor"
     assert item["daysSinceInstructorAssigned"] == 4
 
+    # The card's full list is the roster filtered to the same learners.
+    roster = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/",
+        {"progress": "first_lesson_pending"},
+    )
+    assert roster.status_code == 200
+    assert [row["uuid"] for row in roster.data["items"]] == [str(missing_first_lesson.uuid)]
+
 
 def test_students_without_first_lesson_hides_other_branch_for_branch_scoped_office():
     # An office member scoped to one branch must not see contact

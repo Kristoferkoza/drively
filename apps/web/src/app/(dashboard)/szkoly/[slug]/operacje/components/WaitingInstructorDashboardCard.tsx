@@ -1,9 +1,6 @@
-import Link from 'next/link';
-
 import { Clock, UserRoundPlus } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 
 import { schoolRoutes } from '@/lib/routes';
 import { getWaitEstimateVariant } from '@/lib/status/instructor-assignment';
@@ -25,10 +22,12 @@ const getStudentInstructorHref = (schoolSlug: string, courseUuid: string) =>
 export const WaitingInstructorDashboardCard = ({
     schoolSlug,
     students,
+    totalCount,
     marker,
 }: {
     schoolSlug: string;
     students: SchoolWaitingInstructorStudent[];
+    totalCount: number;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;
 }) => (
@@ -38,18 +37,12 @@ export const WaitingInstructorDashboardCard = ({
         description="Aktywni kursanci bez faktycznie przypisanego instruktora"
         icon={UserRoundPlus}
         iconColor="navy"
-        headerAction={
-            <Button variant="outline" size="sm" asChild>
-                <Link
-                    href={schoolRoutes.studentsWaitingInstructor.format({
-                        schoolSlug,
-                    })}
-                >
-                    Pełna lista oczekujących
-                </Link>
-            </Button>
-        }
+        fullList={{
+            href: schoolRoutes.studentsWaitingInstructor.format({ schoolSlug }),
+            label: 'Pełna lista oczekujących',
+        }}
         items={students}
+        totalCount={totalCount}
         limit={WAITING_INSTRUCTOR_LIMIT}
         itemKey={(student) => student.uuid}
         empty={{

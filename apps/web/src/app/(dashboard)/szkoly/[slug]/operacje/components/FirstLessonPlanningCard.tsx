@@ -5,7 +5,7 @@ import { CalendarPlus, UserRoundCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-import { schoolRoutes } from '@/lib/routes';
+import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { FirstLessonPlanningStudent } from '../../(students)/lib/schemas';
@@ -21,13 +21,22 @@ const getStudentLessonsHref = (schoolSlug: string, courseUuid: string) =>
         tab: 'lekcje',
     });
 
+// The roster filter backed by the same predicate as this queue.
+const getFirstLessonListHref = (schoolSlug: string) =>
+    appendQueryString(
+        schoolRoutes.students.format({ schoolSlug }),
+        'postep=first_lesson_pending',
+    );
+
 export const FirstLessonPlanningCard = ({
     schoolSlug,
     students,
+    totalCount,
     marker,
 }: {
     schoolSlug: string;
     students: FirstLessonPlanningStudent[];
+    totalCount: number;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;
 }) => (
@@ -37,19 +46,12 @@ export const FirstLessonPlanningCard = ({
         description="Kursanci z instruktorem, ale bez zaplanowanego startu praktyki"
         icon={CalendarPlus}
         iconColor="yellow"
-        headerAction={
-            <Button variant="outline" size="sm" asChild>
-                <Link
-                    href={schoolRoutes.lessonTab.format({
-                        schoolSlug,
-                        tab: 'nadchodzace',
-                    })}
-                >
-                    Zaplanuj
-                </Link>
-            </Button>
-        }
+        fullList={{
+            href: getFirstLessonListHref(schoolSlug),
+            label: 'Pełna lista',
+        }}
         items={students}
+        totalCount={totalCount}
         limit={FIRST_LESSON_PLANNING_LIMIT}
         itemKey={(student) => student.uuid}
         empty={{
@@ -71,18 +73,33 @@ export const FirstLessonPlanningCard = ({
                 detail={`Instruktor: ${student.assignedInstructorName}`}
                 phoneNumber={student.phoneNumber}
                 badges={
-                    <Badge
-                        variant={
-                            student.daysSinceInstructorAssigned > 3
-                                ? 'destructive'
-                                : 'secondary'
-                        }
-                        className="w-fit shrink-0"
-                    >
-                        {student.daysSinceInstructorAssigned === 0
-                            ? 'Dzisiaj przypisany'
-                            : `${formatDaysPl(student.daysSinceInstructorAssigned)} od przypisania`}
-                    </Badge>
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <Badge
+                            variant={
+                                student.daysSinceInstructorAssigned > 3
+                                    ? 'destructive'
+                                    : 'secondary'
+                            }
+                            className="w-fit shrink-0"
+                        >
+                            {student.daysSinceInstructorAssigned === 0
+                                ? 'Dzisiaj przypisany'
+                                : `${formatDaysPl(student.daysSinceInstructorAssigned)} od przypisania`}
+                        </Badge>
+                        <Button asChild size="sm" icon={CalendarPlus}>
+                            <Link
+                                href={appendQueryString(
+                                    getStudentLessonsHref(
+                                        schoolSlug,
+                                        student.uuid,
+                                    ),
+                                    'planuj=1',
+                                )}
+                            >
+                                Zaplanuj
+                            </Link>
+                        </Button>
+                    </div>
                 }
             />
         )}

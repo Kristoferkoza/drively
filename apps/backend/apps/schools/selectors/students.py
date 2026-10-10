@@ -14,6 +14,7 @@ from ..models import (
 )
 from .course_settlement import SETTLEMENT_STATE_ANNOTATION, annotate_course_settlement
 from .enrollment_state import (
+    awaiting_first_lesson_q,
     practice_completed_q,
     waiting_for_instructor_q,
     without_instructor_q,
@@ -189,6 +190,8 @@ def apply_school_student_filters(queryset, params):
         queryset = queryset.filter(practice_completed_q())
     elif progress == "practice_pending":
         queryset = queryset.filter(~practice_completed_q())
+    elif progress == "first_lesson_pending":
+        queryset = queryset.filter(awaiting_first_lesson_q())
 
     # The same expression the report counted with: a stage reading 7 that opens
     # a list of 5 is worse than not linking the two at all.

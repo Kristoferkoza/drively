@@ -5,7 +5,6 @@ import { CalendarClock, ClipboardCheck, MapPin, PhoneCall } from 'lucide-react';
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 
 import { formatDate } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
@@ -18,10 +17,12 @@ const PENDING_LESSONS_LIMIT = 4;
 export const MyPendingLessonsCard = ({
     schoolSlug,
     lessons,
+    totalCount,
     marker,
 }: {
     schoolSlug: string;
     lessons: DrivingLesson[];
+    totalCount: number;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;
 }) => (
@@ -31,19 +32,15 @@ export const MyPendingLessonsCard = ({
         description="Zaległe jazdy z poprzednich dni"
         icon={ClipboardCheck}
         iconColor="yellow"
-        headerAction={
-            <Button variant="outline" size="sm" asChild>
-                <Link
-                    href={schoolRoutes.lessonTab.format({
-                        schoolSlug,
-                        tab: 'przeszle',
-                    })}
-                >
-                    Przeszłe lekcje
-                </Link>
-            </Button>
-        }
+        fullList={{
+            href: schoolRoutes.lessonTab.format({
+                schoolSlug,
+                tab: 'rozliczenia',
+            }),
+            label: 'Pełna lista',
+        }}
         items={lessons}
+        totalCount={totalCount}
         limit={PENDING_LESSONS_LIMIT}
         itemKey={(lesson) => lesson.uuid}
         empty={{

@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 
 import type { LucideIcon } from 'lucide-react';
 
 import type { BgIconColor } from '@/components/BgIcon';
 import { EmptyState } from '@/components/EmptyState';
+import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 
 import { DashboardCardWrapper } from '../../components/DashboardCardWrapper';
+import { getQueueCardRows } from '../lib/queue-card-rows';
 
 interface OperationsQueueCardProps<TItem> {
     title: string;
@@ -16,10 +19,12 @@ interface OperationsQueueCardProps<TItem> {
     iconColor: BgIconColor;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;
-    /** The link out of the card, into the full list it summarises. */
-    headerAction: ReactNode;
+    /** The full list the card summarises: its header button and its "+N" both open it. */
+    fullList: { href: string; label: string };
     items: TItem[];
-    /** How many rows the card shows before it only counts the rest. */
+    /** The backend's count, which can exceed the preview it sends as items. */
+    totalCount: number;
+    /** How many rows the overview shows before it only counts the rest. */
     limit: number;
     itemKey: (item: TItem) => string;
     empty: { icon: LucideIcon; title: string; description: string };
@@ -37,8 +42,9 @@ export const OperationsQueueCard = <TItem,>({
     icon,
     iconColor,
     marker,
-    headerAction,
+    fullList,
     items,
+    totalCount,
     limit,
     itemKey,
     empty,
@@ -46,8 +52,11 @@ export const OperationsQueueCard = <TItem,>({
     rowClassName,
     children,
 }: OperationsQueueCardProps<TItem>) => {
-    const visibleItems = items.slice(0, limit);
-    const moreCount = Math.max(0, items.length - visibleItems.length);
+    // The standalone tab is the list itself, so only the overview cuts it.
+    const { visibleItems, moreCount } = getQueueCardRows(items, {
+        limit: marker ? undefined : limit,
+        totalCount,
+    });
 
     return (
         <DashboardCardWrapper
@@ -56,7 +65,11 @@ export const OperationsQueueCard = <TItem,>({
             description={description}
             icon={icon}
             iconColor={iconColor}
-            headerRight={headerAction}
+            headerRight={
+                <Button variant="outline" size="sm" asChild>
+                    <Link href={fullList.href}>{fullList.label}</Link>
+                </Button>
+            }
             contentClassName="px-4 pt-2"
         >
             {visibleItems.length === 0 ? (
@@ -81,9 +94,12 @@ export const OperationsQueueCard = <TItem,>({
                     ))}
 
                     {moreCount > 0 && (
-                        <p className="text-primary-text mt-1 text-center text-sm font-bold">
+                        <Link
+                            href={fullList.href}
+                            className="focus-visible:focus-ring text-primary-text mt-1 flex items-center justify-center rounded-md text-center text-sm font-bold max-sm:min-h-11"
+                        >
                             +{moreCount} więcej {moreSuffix}
-                        </p>
+                        </Link>
                     )}
                 </div>
             )}

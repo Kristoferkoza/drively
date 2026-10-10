@@ -16,6 +16,7 @@ export default renderOperationsTabPage({
             marker
             schoolSlug={schoolSlug}
             students={dashboard.studentsWaitingForInstructor}
+            totalCount={dashboard.studentsWaitingForInstructorCount}
         />
     ),
 });

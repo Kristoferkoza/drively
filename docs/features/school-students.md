@@ -95,7 +95,7 @@ Liste mozna filtrowac i sortowac:
 - **status** kursanta - „Aktywny”, „Zawieszony” albo „Zakończony”, tymi samymi słowami co plakietka w wierszu i w aplikacji mobilnej,
 - **instruktor**,
 - **płatność** - „Z zaległością”, „Opłacone”, „Częściowo opłacone” albo „Brak wpłat”, czyli stan rozliczenia kursu opisany niżej, tymi samymi słowami co plakietka,
-- **postep**,
+- **postęp** - „Praktyka ukończona”, „Praktyka w toku” albo „Bez pierwszej jazdy” (aktywny kurs z instruktorem, bez odbytej ani zaplanowanej jazdy; ta sama reguła co karta **Pierwsza jazda** w Operacjach),
 - **sortowanie**.
 
 Filtry sa zapamietane w adresie strony, a dluga lista jest stronicowana.
