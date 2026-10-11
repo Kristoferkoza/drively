@@ -20,6 +20,8 @@ const schoolCourseDocumentListResponseSchema = paginatedSchema(
     schoolCourseDocumentSchema,
 ).extend({
     missingCount: z.number().int().min(0),
+    // Delivered and waiting on the school: received or under review.
+    toReviewCount: z.number().int().min(0),
     needsCorrectionCount: z.number().int().min(0),
     acceptedCount: z.number().int().min(0),
 });

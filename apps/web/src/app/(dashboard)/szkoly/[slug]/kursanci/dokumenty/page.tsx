@@ -12,6 +12,7 @@ import { StudentsAreaShell } from '../components/StudentsAreaShell';
 import { DocumentsSection } from './components/DocumentsSection';
 import { DocumentsSummaryCards } from './components/DocumentsSummaryCards';
 import { getSchoolCourseDocuments } from './lib/api';
+import { toDocumentStateFilter } from './lib/document-states';
 import { loadSchoolDocumentsSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
@@ -26,7 +27,7 @@ const DocumentsPage = async ({
     searchParams: Promise<SearchParams>;
 }) => {
     const { slug } = await params;
-    const { szukaj, kategoria, typ, status, limit, offset } =
+    const { szukaj, kategoria, typ, status, stan, limit, offset } =
         await loadSchoolDocumentsSearchParams(searchParams);
 
     const access = await getSchoolAccessOrForbidden(slug, {
@@ -47,6 +48,7 @@ const DocumentsPage = async ({
             category: kategoria,
             type: typ,
             status,
+            state: toDocumentStateFilter(stan),
             limit,
             offset,
         }),
@@ -59,7 +61,11 @@ const DocumentsPage = async ({
 
     return (
         <StudentsAreaShell schoolDetails={access.schoolDetails}>
-            <DocumentsSummaryCards documents={summary} />
+            <DocumentsSummaryCards
+                documents={summary}
+                schoolSlug={slug}
+                activeState={stan}
+            />
             <DocumentsSection
                 schoolSlug={slug}
                 documents={documents}
@@ -67,7 +73,9 @@ const DocumentsPage = async ({
                 categories={categories}
                 // Read here rather than on the client: re-reading through `nuqs`
                 // would be a second copy of the parser config that can drift.
-                hasActiveFilters={Boolean(szukaj || kategoria || typ || status)}
+                hasActiveFilters={Boolean(
+                    szukaj || kategoria || typ || status || stan,
+                )}
             />
         </StudentsAreaShell>
     );

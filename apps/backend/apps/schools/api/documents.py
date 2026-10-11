@@ -44,6 +44,7 @@ class SchoolCourseDocumentListView(APIView):
                 "items": items,
                 "totalCount": counts["total"],
                 "missingCount": counts["missing"],
+                "toReviewCount": counts["to_review"],
                 "needsCorrectionCount": counts["needs_correction"],
                 "acceptedCount": counts["accepted"],
             },

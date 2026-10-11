@@ -7,4 +7,5 @@ export const loadSchoolDocumentsSearchParams = createPaginationLoader({
     kategoria: parseAsString.withDefault(''),
     typ: parseAsString.withDefault(''),
     status: parseAsString.withDefault(''),
+    stan: parseAsString.withDefault(''),
 });

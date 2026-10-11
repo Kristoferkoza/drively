@@ -105,5 +105,7 @@ class SchoolCourseDocumentListResponseSerializer(serializers.Serializer):
     items = SchoolCourseDocumentSerializer(many=True)
     totalCount = serializers.IntegerField(min_value=0)
     missingCount = serializers.IntegerField(min_value=0)
+    # Delivered, waiting on the school: received or under review.
+    toReviewCount = serializers.IntegerField(min_value=0)
     needsCorrectionCount = serializers.IntegerField(min_value=0)
     acceptedCount = serializers.IntegerField(min_value=0)

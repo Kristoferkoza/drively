@@ -135,6 +135,13 @@ zamiast szukać po kartach poszczególnych kursantów.
 
 ## Akceptacja i gotowosc do kursu
 
+Zakładka **Dokumenty** kursantów ma nad listą cztery kafle, po jednym na każdy
+z czterech stanów, więc sumują się do liczby dokumentów: **Do weryfikacji**
+(dostarczone, szkoła sprawdza; pierwszy, bo to praca biura), **Braki**, **Do
+poprawy** i **Zaakceptowane**. Kafel jest linkiem: zawęża listę do swojego stanu
+(`?stan=do-weryfikacji` i podobnie), a kliknięty drugi raz zdejmuje filtr.
+Nazwisko w wierszu otwiera **Formalności** kursu tego kursanta.
+
 Pracownik szkoly oglada dostarczony dokument i moze go zaakceptowac, odrzucic albo poprosic
 o poprawe. Przy okazji szkola moze zapisac numer dokumentu i dodac notatke (np. co
 poprawic) - notatke widzi kursant.

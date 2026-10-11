@@ -2,7 +2,8 @@ from django.db.models import Count, Q
 
 from apps.common.search import filter_by_words
 
-from ..models import CourseDocument, CourseDocumentStatus, TrainingCompletionCertificate
+from ..models import CourseDocument, TrainingCompletionCertificate
+from ..services.readiness.documents import DOCUMENT_STATE_BY_STATUS
 from .students import get_scoped_enrollment_ids
 
 
@@ -27,6 +28,11 @@ def get_school_course_document_queryset(membership):
         )
         .order_by("enrollment__user__last_name", "enrollment__user__first_name", "type")
     )
+
+
+def statuses_in_document_state(state):
+    """The statuses one of the four read states covers, from the mapping the rows show."""
+    return [status for status, mapped in DOCUMENT_STATE_BY_STATUS.items() if mapped == state]
 
 
 def apply_school_document_filters(queryset, params):
@@ -54,27 +60,29 @@ def apply_school_document_filters(queryset, params):
     if document_status:
         queryset = queryset.filter(status=document_status)
 
+    # One of the four states the tiles count, each covering one or two statuses.
+    state = (params.get("state") or "").strip().upper()
+    if state in DOCUMENT_STATE_BY_STATUS.values():
+        queryset = queryset.filter(status__in=statuses_in_document_state(state))
+
     return queryset
 
 
 def get_document_counts(queryset):
-    """The list's four headline numbers in one round trip.
+    """The list's headline numbers in one round trip, one per read state, so they add up to the total.
 
-    Four separate counts each re-ran the scope subquery and the joins.
+    Separate counts each re-ran the scope subquery and the joins.
     """
+
+    def in_state(state):
+        return Count("id", filter=Q(status__in=statuses_in_document_state(state)))
+
     return queryset.aggregate(
         total=Count("id"),
-        missing=Count("id", filter=Q(status=CourseDocumentStatus.MISSING)),
-        needs_correction=Count(
-            "id",
-            filter=Q(
-                status__in=(
-                    CourseDocumentStatus.NEEDS_CORRECTION,
-                    CourseDocumentStatus.REJECTED,
-                )
-            ),
-        ),
-        accepted=Count("id", filter=Q(status=CourseDocumentStatus.ACCEPTED)),
+        missing=in_state("MISSING"),
+        to_review=in_state("DELIVERED"),
+        needs_correction=in_state("NEEDS_CORRECTION"),
+        accepted=in_state("ACCEPTED"),
     )
 
 

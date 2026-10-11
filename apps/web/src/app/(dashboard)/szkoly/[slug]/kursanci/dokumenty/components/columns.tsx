@@ -1,8 +1,11 @@
+import Link from 'next/link';
+
 import { createColumn } from '@/components/static-table';
 import { DocumentStatusBadge } from '@/components/status';
 import { Badge } from '@/components/ui/badge';
 
 import { formatDate } from '@/lib/formatters/date';
+import { schoolRoutes } from '@/lib/routes';
 
 import type { SchoolCourseDocument } from '../lib/schemas';
 import { DocumentActionsDialog } from './DocumentActionsDialog';
@@ -29,7 +32,16 @@ export const getDocumentColumns = ({
         header: 'Kursant',
         cell: (document) => (
             <div className="space-y-1">
-                <div className="font-bold">{document.studentName}</div>
+                <Link
+                    href={schoolRoutes.studentTab.format({
+                        schoolSlug,
+                        courseUuid: document.enrollmentUuid,
+                        tab: 'formalnosci',
+                    })}
+                    className="hover:text-primary-text font-bold transition-colors"
+                >
+                    {document.studentName}
+                </Link>
                 <div className="text-muted-foreground text-xs">
                     {document.studentEmail}
                 </div>

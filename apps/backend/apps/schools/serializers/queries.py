@@ -183,6 +183,8 @@ class CourseDocumentListQuerySerializer(PagedQuerySerializer):
     category = TextField()
     type = TextField()
     status = TextField()
+    # MISSING, DELIVERED, NEEDS_CORRECTION or ACCEPTED: the four states the tiles count.
+    state = TextField()
 
 
 class VehicleListQuerySerializer(serializers.Serializer):
