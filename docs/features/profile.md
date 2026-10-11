@@ -117,6 +117,14 @@ autora. Profil kandydata z numerem PKK zostaje, bo numer trafia na urzędową
 dokumentację szkoły. Dla każdego modelu wskazującego na osobę zapisana jest
 decyzja (usunąć, odłączyć albo zachować), a test wykrywa model bez decyzji.
 
+Historia logowań zostaje tylko z datą: adres IP, przeglądarka, urządzenie i
+miejsce są czyszczone, bo adres IP sam jest daną osobową. Powiadomienia są
+kasowane, bo ich tytuł i treść to wolny tekst o osobie. Historia nauki teorii i
+egzaminów próbnych, ustawienia powiadomień, stan przeczytania czatu kursu i
+wpisy płatności zostają przy koncie bez danych osobowych: płatności z obowiązku
+rachunkowego, reszta dla statystyk. Polityka prywatności mówi to samo w
+„Okresie przechowywania”.
+
 ## Profil w aplikacji mobilnej
 
 Aplikacja daje te same możliwości co panel, w układzie natywnym: zakładki

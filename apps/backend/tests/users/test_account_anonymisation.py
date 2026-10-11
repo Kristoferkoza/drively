@@ -19,7 +19,14 @@ from apps.driver_zone.models import (
     LearnerDeclaration,
 )
 from apps.schools.models import CandidateProfile, SchoolReview, SchoolReviewStatus
-from apps.users.models import SocialAccount, SocialAuthProvider
+from apps.theory.models import ExamSession, TheoryPracticeAnswer
+from apps.users.models import (
+    SocialAccount,
+    SocialAuthProvider,
+    UserLoginEvent,
+    UserNotification,
+    UserNotificationPreferences,
+)
 from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, ERASURE, anonymize_user
 from tests.driver_zone.helpers import create_post
 from tests.helpers.api import authenticated_client
@@ -318,3 +325,55 @@ def test_anonymisation_keeps_the_persons_posts_without_their_name_and_the_pkk_pr
     assert post.author is None
     assert post.author_name == ""
     assert CandidateProfile.objects.get(user=person).pkk_number == "12345678901234567890"
+
+
+def test_anonymisation_keeps_the_sign_in_times_without_the_address_or_the_device():
+    person = create_person("logowania@example.com")
+    other = create_person("ktos-inny@example.com")
+    event = UserLoginEvent.objects.create(
+        user=person,
+        ip_address="192.0.2.10",
+        user_agent="Mozilla/5.0",
+        device="Chrome na Windows",
+        location="Warszawa",
+    )
+    UserLoginEvent.objects.create(user=other, ip_address="198.51.100.20", device="Safari")
+
+    anonymize_user(person)
+
+    stripped = UserLoginEvent.objects.get(pk=event.pk)
+    assert stripped.logged_at == event.logged_at
+    assert (stripped.ip_address, stripped.user_agent, stripped.device, stripped.location) == (
+        None,
+        "",
+        "",
+        "",
+    )
+    untouched = UserLoginEvent.objects.get(user=other)
+    assert (untouched.ip_address, untouched.device) == ("198.51.100.20", "Safari")
+
+
+def test_anonymisation_deletes_the_notifications_and_keeps_the_rest_for_statistics(
+    seeded_questions,
+):
+    person = create_person("skrzynka@example.com")
+    other = create_person("ktos-inny@example.com")
+    for user in (person, other):
+        UserNotification.objects.create(user=user, title="Jazda jutro", message="O 8:00 na placu.")
+    UserNotificationPreferences.objects.create(user=person)
+    session = ExamSession.objects.create(user=person)
+    question = seeded_questions.first()
+    TheoryPracticeAnswer.objects.create(
+        user=person,
+        question=question,
+        selected_answer=question.correct_answer,
+        is_correct=True,
+    )
+
+    anonymize_user(person)
+
+    assert not UserNotification.objects.filter(user=person).exists()
+    assert UserNotification.objects.filter(user=other).count() == 1
+    assert ExamSession.objects.get(pk=session.pk).user == person
+    assert TheoryPracticeAnswer.objects.filter(user=person).count() == 1
+    assert UserNotificationPreferences.objects.filter(user=person).exists()

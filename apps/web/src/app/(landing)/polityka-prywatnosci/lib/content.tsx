@@ -12,8 +12,8 @@ export const privacyPolicyMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Polityka prywatności',
     lede: `Jak ${BRAND_NAME} przetwarza i chroni dane osobowe Użytkowników.`,
-    version: '1.1',
-    updatedAt: '2026-08-22',
+    version: '1.2',
+    updatedAt: '2026-10-12',
 };
 
 export const privacyPolicySections: LegalSectionData[] = [
@@ -144,12 +144,24 @@ export const privacyPolicySections: LegalSectionData[] = [
         no: 5,
         title: 'Okres przechowywania',
         body: (
-            <p>
-                Dane przechowujemy przez czas posiadania Konta oraz przez okresy
-                wymagane przepisami (np. rozliczeniowymi) lub do czasu
-                przedawnienia ewentualnych roszczeń. Po tym czasie dane są
-                usuwane albo anonimizowane.
-            </p>
+            <>
+                <p>
+                    Dane przechowujemy przez czas posiadania Konta oraz przez
+                    okresy wymagane przepisami (np. rozliczeniowymi) lub do
+                    czasu przedawnienia ewentualnych roszczeń. Po tym czasie
+                    dane są usuwane albo anonimizowane.
+                </p>
+                <p>
+                    Po usunięciu Konta usuwamy z niego dane osobowe oraz
+                    powiadomienia. Historia logowań zostaje wyłącznie z datą
+                    logowania, bez adresu IP i informacji o urządzeniu. Historia
+                    nauki teorii i egzaminów próbnych, ustawienia powiadomień
+                    oraz wpisy płatności zostają przy Koncie, które nie zawiera
+                    już danych osobowych: wpisy płatności przechowujemy z powodu
+                    obowiązków rachunkowych, a pozostałe służą wyłącznie
+                    statystykom.
+                </p>
+            </>
         ),
     },
     {

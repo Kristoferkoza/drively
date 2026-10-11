@@ -7,7 +7,13 @@ from django.utils import timezone
 from apps.common.db_scope import set_current_user
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD, delete_owned_media_url
 from apps.common.models import fit_to_column
-from apps.users.models import SocialAccount, SocialAuthToken, User
+from apps.users.models import (
+    SocialAccount,
+    SocialAuthToken,
+    User,
+    UserLoginEvent,
+    UserNotification,
+)
 
 # What replaces the person's name once the account no longer describes anybody.
 # It has to read as a state rather than as a name, because it appears in staff
@@ -102,13 +108,15 @@ ERASURE: dict[str, Erasure] = {
     "schools.TheorySession.created_by": Erasure.KEEP,
     "schools.TrainingCompletionCertificate.issued_by": Erasure.KEEP,
     "schools.TrainingCompletionCertificateRefusal.requested_by": Erasure.KEEP,
+    # Theory history stays for statistics: the account it hangs on names nobody.
     "theory.ExamSession.user": Erasure.KEEP,
     "theory.TheoryPracticeAnswer.user": Erasure.KEEP,
     "token_blacklist.OutstandingToken.user": Erasure.KEEP,
     "users.SocialAccount.user": Erasure.DELETE,
     "users.SocialAuthToken.user": Erasure.DELETE,
+    # The sign-in stays with its time; the address and the device are cleared.
     "users.UserLoginEvent.user": Erasure.KEEP,
-    "users.UserNotification.user": Erasure.KEEP,
+    "users.UserNotification.user": Erasure.DELETE,
     "users.UserNotificationPreferences.user": Erasure.KEEP,
 }
 
@@ -191,6 +199,21 @@ def _delete_driver_zone_rows(user: User) -> None:
         model.objects.filter(user=user).delete()
 
 
+def _strip_login_events(user: User) -> None:
+    """Keeps when the person signed in and drops where from: an IP address is personal data on its own."""
+    UserLoginEvent.objects.filter(user=user).update(
+        ip_address=None,
+        user_agent="",
+        device="",
+        location="",
+    )
+
+
+def _delete_notifications(user: User) -> None:
+    """Removes the person's inbox: a title and a message are free text about them."""
+    UserNotification.objects.filter(user=user).delete()
+
+
 def _detach_driver_zone_posts(user: User) -> None:
     """Keeps the person's published posts, which others read, without their name."""
     from apps.driver_zone.models import DriverZonePost
@@ -213,6 +236,8 @@ def anonymize_user(user: User) -> User:
     _delete_support_reports(user)
     _delete_driver_zone_rows(user)
     _detach_driver_zone_posts(user)
+    _strip_login_events(user)
+    _delete_notifications(user)
 
     # Clearing the field only stops the app linking to the photo, which stays
     # in storage under a public URL caches may already hold: the upload and
