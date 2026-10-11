@@ -3,7 +3,7 @@
 from ...presenters.users import get_user_display_name
 
 
-def get_enrollment_instructor_payload(enrollment):
+def get_enrollment_instructor_payload(enrollment, viewer_membership=None):
     assigned_instructor = getattr(enrollment, "assigned_instructor", None)
     if assigned_instructor is not None:
         name = get_user_display_name(assigned_instructor.user)
@@ -40,4 +40,11 @@ def get_enrollment_instructor_payload(enrollment):
             "selected": bool(preferred_uuid or preferred_name),
         },
         "assignmentNote": enrollment.instructor_assignment_note,
+        # The assigned instructor is the person reading the card: no button to
+        # call themselves.
+        "isViewer": bool(
+            assigned_instructor is not None
+            and viewer_membership is not None
+            and assigned_instructor.pk == viewer_membership.pk
+        ),
     }

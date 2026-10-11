@@ -91,7 +91,9 @@ class SchoolStudentListItemSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.DictField(allow_null=True))
     def get_instructor(self, enrollment):
-        return get_enrollment_instructor_payload(enrollment)
+        return get_enrollment_instructor_payload(
+            enrollment, viewer_membership=self.context.get("membership")
+        )
 
     @extend_schema_field(serializers.DictField())
     def get_progress(self, enrollment):

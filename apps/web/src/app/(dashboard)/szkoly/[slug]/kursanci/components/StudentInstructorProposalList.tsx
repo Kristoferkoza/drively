@@ -35,6 +35,9 @@ const proposalStatusVariants = {
     BadgeVariant
 >;
 
+/** Where "Sprawdź propozycję" on the risks card lands. */
+export const STUDENT_INSTRUCTOR_PROPOSALS_ANCHOR = 'propozycja-instruktora';
+
 export const StudentInstructorProposalList = ({
     schoolSlug,
     courseUuid,
@@ -44,7 +47,10 @@ export const StudentInstructorProposalList = ({
     if (proposals.length === 0) return null;
 
     return (
-        <div className="space-y-3 border-t pt-4">
+        <div
+            id={STUDENT_INSTRUCTOR_PROPOSALS_ANCHOR}
+            className="scroll-mt-24 space-y-3 border-t pt-4"
+        >
             <div className="flex items-center gap-2 text-sm font-bold">
                 <MessageSquare className="size-4" aria-hidden="true" />
                 Propozycje instruktora

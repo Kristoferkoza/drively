@@ -10,8 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { schoolRoutes } from '@/lib/routes/schools';
+import { safeGet } from '@/utils/safe-get';
 
 import type { StudentRisk } from '../lib/schemas';
+import { STUDENT_INSTRUCTOR_PROPOSALS_ANCHOR } from './StudentInstructorProposalList';
 
 interface StudentRisksCardProps {
     risks: StudentRisk[];
@@ -55,11 +57,23 @@ const riskCategoryTabs = {
     EXAM: 'formalnosci',
 } as const satisfies Record<StudentRisk['category'], string>;
 
+// A risk with a block of its own on the tab lands on that block.
+const riskCodeAnchors: Partial<Record<string, string>> = {
+    INSTRUCTOR_PROPOSAL_PENDING: STUDENT_INSTRUCTOR_PROPOSALS_ANCHOR,
+};
+
 // Formalities is a long tab. Landing on it and leaving the reader to hunt for
 // the block that answers the risk they just clicked is half an answer, so a
 // missing document jumps to the list of missing documents.
 const riskCategoryAnchors: Partial<Record<StudentRisk['category'], string>> = {
     DOCUMENT: COURSE_READINESS_DOCUMENTS_ANCHOR,
+};
+
+const getRiskAnchor = (risk: StudentRisk) => {
+    const anchor =
+        safeGet(riskCodeAnchors, risk.code) ??
+        riskCategoryAnchors[risk.category];
+    return anchor ? `#${anchor}` : '';
 };
 
 /** Marker, finding and one call to action naming the effect: what stops this student today. */
@@ -128,13 +142,7 @@ export const StudentRisksCard = ({
                                                         risk.category
                                                     ],
                                                 },
-                                            )}${
-                                                riskCategoryAnchors[
-                                                    risk.category
-                                                ]
-                                                    ? `#${riskCategoryAnchors[risk.category]}`
-                                                    : ''
-                                            }`}
+                                            )}${getRiskAnchor(risk)}`}
                                         >
                                             {risk.actionLabel}
                                         </Link>

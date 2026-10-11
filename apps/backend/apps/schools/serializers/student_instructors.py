@@ -203,6 +203,7 @@ class SchoolStudentInstructorPayloadSerializer(serializers.Serializer):
     assignedAt = serializers.DateTimeField(allow_null=True)
     preferred = SchoolStudentInstructorPreferredSerializer()
     assignmentNote = serializers.CharField(allow_blank=True)
+    isViewer = serializers.BooleanField()
 
 
 class SchoolStudentInstructorOptionsResponseSerializer(serializers.Serializer):

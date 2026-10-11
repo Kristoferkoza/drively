@@ -57,6 +57,8 @@ const studentInstructorSchema = z.object({
     assignedAt: dateTimeSchema.nullable(),
     preferred: studentInstructorPreferredSchema,
     assignmentNote: z.string(),
+    // The assigned instructor is the one reading the card.
+    isViewer: z.boolean().default(false),
 });
 
 const instructorAssignmentHistoryActionSchema = z.enum([

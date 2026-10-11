@@ -102,6 +102,7 @@ def test_school_students_list_returns_enrollments_with_progress_and_payment():
         "assignedAt": None,
         "preferred": {"uuid": None, "name": "", "selected": False},
         "assignmentNote": "",
+        "isViewer": False,
     }
     assert item["progress"]["practice"] == {"done": 8, "required": 30}
     assert item["payment"]["status"] == "PAID"

@@ -110,61 +110,75 @@ export const StudentInstructorCard = ({
                     )}
                 </div>
 
-                <div className="bg-muted/40 space-y-2 rounded-none border p-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold">
-                            Szacowanie kolejki
-                        </span>
-                        <Badge
-                            variant={getWaitEstimateBadgeVariant(
-                                waitEstimate.level,
-                            )}
-                        >
-                            {waitEstimate.label}
-                        </Badge>
-                    </div>
-                    <p className="text-muted-foreground text-sm">
-                        {waitEstimate.description}
-                    </p>
-                    <div className="text-muted-foreground flex flex-wrap gap-3 text-xs">
-                        {waitEstimate.queuePosition && (
-                            <span>Pozycja: #{waitEstimate.queuePosition}</span>
-                        )}
-                        <span>
-                            Czekający na wybranego instruktora:{' '}
-                            {getPreferredInstructorWaitValue(waitEstimate)}
-                        </span>
-                        {waitEstimate.instructorActiveStudentsCount !==
-                            null && (
-                            <span>
-                                Aktywni u instruktora:{' '}
-                                {waitEstimate.instructorActiveStudentsCount}
+                {/* A waiting decision comes before anything that says all is set. */}
+                <StudentInstructorProposalList
+                    schoolSlug={schoolSlug}
+                    courseUuid={courseUuid}
+                    proposals={assignmentProposals}
+                    canManageInstructor={canManageInstructor}
+                />
+
+                {/* The queue estimate is about a learner nobody teaches yet. */}
+                {!instructor.assigned && (
+                    <div className="bg-muted/40 space-y-2 rounded-none border p-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-bold">
+                                Szacowanie kolejki
                             </span>
-                        )}
-                    </div>
-                    {instructor.preferred.uuid && !instructor.assigned && (
-                        <Button
-                            variant="outline"
-                            size="sm"
-                            asChild
-                            icon={Clock}
-                        >
-                            <Link
-                                href={schoolRoutes.preferredInstructorQueue.format(
-                                    {
-                                        schoolSlug,
-                                        instructorUuid:
-                                            instructor.preferred.uuid,
-                                    },
+                            <Badge
+                                variant={getWaitEstimateBadgeVariant(
+                                    waitEstimate.level,
                                 )}
                             >
-                                Zobacz kolejkę instruktora
-                            </Link>
-                        </Button>
-                    )}
-                </div>
+                                {waitEstimate.label}
+                            </Badge>
+                        </div>
+                        <p className="text-muted-foreground text-sm">
+                            {waitEstimate.description}
+                        </p>
+                        <div className="text-muted-foreground flex flex-wrap gap-3 text-xs">
+                            {waitEstimate.queuePosition && (
+                                <span>
+                                    Pozycja: #{waitEstimate.queuePosition}
+                                </span>
+                            )}
+                            <span>
+                                Czekający na wybranego instruktora:{' '}
+                                {getPreferredInstructorWaitValue(waitEstimate)}
+                            </span>
+                            {waitEstimate.instructorActiveStudentsCount !==
+                                null && (
+                                <span>
+                                    Aktywni u instruktora:{' '}
+                                    {waitEstimate.instructorActiveStudentsCount}
+                                </span>
+                            )}
+                        </div>
+                        {instructor.preferred.uuid && !instructor.assigned && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                asChild
+                                icon={Clock}
+                            >
+                                <Link
+                                    href={schoolRoutes.preferredInstructorQueue.format(
+                                        {
+                                            schoolSlug,
+                                            instructorUuid:
+                                                instructor.preferred.uuid,
+                                        },
+                                    )}
+                                >
+                                    Zobacz kolejkę instruktora
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
+                )}
 
-                {instructor.phone && (
+                {/* The backend says whether the reader is that instructor. */}
+                {instructor.phone && !instructor.isViewer && (
                     <Button
                         variant="outline"
                         className="w-full"
@@ -176,13 +190,6 @@ export const StudentInstructorCard = ({
                         </a>
                     </Button>
                 )}
-
-                <StudentInstructorProposalList
-                    schoolSlug={schoolSlug}
-                    courseUuid={courseUuid}
-                    proposals={assignmentProposals}
-                    canManageInstructor={canManageInstructor}
-                />
 
                 <StudentInstructorHistoryList history={assignmentHistory} />
 
