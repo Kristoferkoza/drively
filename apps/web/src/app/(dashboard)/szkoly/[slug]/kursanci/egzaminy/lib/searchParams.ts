@@ -10,5 +10,5 @@ export const loadSchoolExamsSearchParams = createPaginationLoader({
     status: parseAsString.withDefault(''),
     od: parseAsString.withDefault(''),
     do: parseAsString.withDefault(''),
-    sortowanie: parseAsString.withDefault('date-asc'),
+    sortowanie: parseAsString.withDefault('scheduled-first'),
 });

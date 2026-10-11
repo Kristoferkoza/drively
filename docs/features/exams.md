@@ -113,8 +113,11 @@ kursanta dają więc różne, rozpoznawalne wiadomości.
 
 ## Widok w panelu szkoly
 
-Nad lista egzaminow szkola widzi liczniki: egzaminy zaplanowane, zdane, niezdane
-oraz nadchodzace. Liste mozna filtrowac i sortowac:
+Nad listą egzaminów szkoła widzi liczniki: egzaminy zaplanowane, zdane, niezdane
+oraz **do rozliczenia**, czyli zaplanowane, których termin już minął, a wyniku
+jeszcze nie ma. Lista domyślnie zaczyna od tego, czym biuro się zajmuje:
+najpierw zaplanowane od najbliższego terminu (te do rozliczenia są na samej
+górze), potem wyniki od najnowszych. Listę można filtrować i sortować:
 
 - **szukaj** kursanta,
 - **kategoria** prawa jazdy,
@@ -122,7 +125,8 @@ oraz nadchodzace. Liste mozna filtrowac i sortowac:
 - **typ** (teoria albo praktyka),
 - **status** (zaplanowany, zdany, niezdany, anulowany),
 - **zakres dat** terminu,
-- **sortowanie** po dacie albo po kursancie.
+- **sortowanie**: „Najpierw zaplanowane” (domyślne), termin rosnąco albo
+  malejąco, albo kursant A-Z.
 
 Kazdy egzamin jest powiazany z konkretnym kursem kursanta, wiec przy egzaminie
 widac imie i nazwisko kursanta, kurs i kategorie prawa jazdy.

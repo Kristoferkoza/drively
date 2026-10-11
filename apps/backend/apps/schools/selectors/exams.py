@@ -1,4 +1,4 @@
-from django.db.models import F
+from django.db.models import Case, F, Q, Value, When
 from django.utils import timezone
 
 from apps.common.search import filter_by_words
@@ -117,6 +117,8 @@ def apply_school_exam_filters(queryset, params):
 
 
 def order_course_exams(queryset, sort_by):
+    if sort_by == "date-asc":
+        return queryset.order_by(F("scheduled_at").asc(nulls_last=True), "created_at", "id")
     if sort_by == "date-desc":
         return queryset.order_by(F("scheduled_at").desc(nulls_last=True), "-created_at")
     if sort_by == "student":
@@ -126,7 +128,20 @@ def order_course_exams(queryset, sort_by):
             "enrollment__user__email",
             F("scheduled_at").asc(nulls_last=True),
         )
-    return queryset.order_by(F("scheduled_at").asc(nulls_last=True), "created_at", "id")
+    # The default is what the office works on: the scheduled from the nearest
+    # date, then the results from the newest, not last summer's passes on page one.
+    scheduled = Q(status=CourseExamStatus.SCHEDULED)
+    return queryset.annotate(
+        list_open_rank=Case(When(scheduled, then=Value(0)), default=Value(1)),
+        list_open_at=Case(When(scheduled, then=F("scheduled_at"))),
+        list_closed_at=Case(When(~scheduled, then=F("scheduled_at"))),
+    ).order_by(
+        "list_open_rank",
+        F("list_open_at").asc(nulls_last=True),
+        F("list_closed_at").desc(nulls_last=True),
+        "-created_at",
+        "id",
+    )
 
 
 def get_course_exam_counts(queryset):
@@ -134,11 +149,12 @@ def get_course_exam_counts(queryset):
     scheduled_count = queryset.filter(status=CourseExamStatus.SCHEDULED).count()
     passed_count = queryset.filter(status=CourseExamStatus.PASSED).count()
     failed_count = queryset.filter(status=CourseExamStatus.FAILED).count()
-    upcoming_count = queryset.filter(
+    # Scheduled with the date already behind it: the result is still to be entered.
+    to_settle_count = queryset.filter(
         status=CourseExamStatus.SCHEDULED,
-        scheduled_at__gte=now,
+        scheduled_at__lt=now,
     ).count()
-    return scheduled_count, passed_count, failed_count, upcoming_count
+    return scheduled_count, passed_count, failed_count, to_settle_count
 
 
 def get_exam_for_sheet(*, for_update=False):

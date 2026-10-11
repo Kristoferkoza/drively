@@ -101,7 +101,8 @@ class CourseExamListResponseSerializer(serializers.Serializer):
     scheduledCount = serializers.IntegerField(min_value=0)
     passedCount = serializers.IntegerField(min_value=0)
     failedCount = serializers.IntegerField(min_value=0)
-    upcomingCount = serializers.IntegerField(min_value=0)
+    # Scheduled with the date behind it, so the result is still to be entered.
+    toSettleCount = serializers.IntegerField(min_value=0)
 
 
 class PracticalExamAttemptSummarySerializer(serializers.Serializer):

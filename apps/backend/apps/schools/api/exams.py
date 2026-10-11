@@ -114,7 +114,7 @@ class SchoolCourseExamListCreateView(APIView):
         query = read_query(CourseExamListQuerySerializer, request)
         base_queryset = get_school_course_exam_queryset(membership)
         queryset = apply_school_exam_filters(base_queryset, query)
-        scheduled_count, passed_count, failed_count, upcoming_count = get_course_exam_counts(
+        scheduled_count, passed_count, failed_count, to_settle_count = get_course_exam_counts(
             queryset
         )
         queryset = order_course_exams(queryset, query.get("sortBy"))
@@ -130,7 +130,7 @@ class SchoolCourseExamListCreateView(APIView):
                 "scheduledCount": scheduled_count,
                 "passedCount": passed_count,
                 "failedCount": failed_count,
-                "upcomingCount": upcoming_count,
+                "toSettleCount": to_settle_count,
             }
         )
         return Response(serializer.data)

@@ -25,6 +25,7 @@ import {
 } from '@/lib/course-exams/constants';
 
 const examSortOptions = [
+    { value: 'scheduled-first', label: 'Najpierw zaplanowane' },
     { value: 'date-asc', label: 'Termin rosnąco' },
     { value: 'date-desc', label: 'Termin malejąco' },
     { value: 'student', label: 'Kursant A-Z' },
@@ -49,7 +50,7 @@ export const ExamFilters = ({
             status: parseAsString.withDefault(''),
             od: parseAsString.withDefault(''),
             do: parseAsString.withDefault(''),
-            sortowanie: parseAsString.withDefault('date-asc'),
+            sortowanie: parseAsString.withDefault('scheduled-first'),
             strona: parseAsIndex.withDefault(0),
         },
         { shallow: false, startTransition },
@@ -61,7 +62,7 @@ export const ExamFilters = ({
     const updateType = createFilterValueSetter(setFilters, 'typ');
     const updateStatus = createFilterValueSetter(setFilters, 'status');
     const updateSort = createFilterValueSetter(setFilters, 'sortowanie', {
-        emptyValue: 'date-asc',
+        emptyValue: 'scheduled-first',
     });
     const updateDateRange = (value: { from?: string; to?: string }) => {
         setDateRangeFilter(setFilters, 'od', 'do', value);

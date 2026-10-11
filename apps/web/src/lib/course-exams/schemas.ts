@@ -69,7 +69,7 @@ const courseExamListResponseSchema = paginatedSchema(courseExamSchema).extend({
     scheduledCount: z.number().int().min(0),
     passedCount: z.number().int().min(0),
     failedCount: z.number().int().min(0),
-    upcomingCount: z.number().int().min(0),
+    toSettleCount: z.number().int().min(0),
 });
 
 export const courseExamWriteSchema = z
