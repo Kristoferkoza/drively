@@ -4,9 +4,11 @@ Read the section for this turn's analysis before running it.
 
 ## Every turn
 
-- The worktree isolation check refuses a Bash call in which `git` or `pnpm`
-  sits beside a computed value (`$TEMP`, `$(...)`) or inside a compound
-  construct: run each git command as its own plain call.
+- The worktree isolation check also refuses a Bash call in which `git` or
+  `pnpm` sits beside a computed value (`$TEMP`, `$(...)`).
+- A finding can be fixed by the delivery loop between proposal and triage:
+  P-20260927-19 was fixed by #1656 three hours after it was proposed. That is
+  why §4 re-checks against the `origin/main` fetched in the same turn.
 - `C:\tmp` is not writable from this session. Keep the jscpd report, commit
   text and PR body under the worktree's `.claude/runtime/` (ignored by git).
 - A skill that appears on disk mid-turn (after the worktree moves to a newer
@@ -27,11 +29,9 @@ Read the section for this turn's analysis before running it.
 - Shrink the baseline after removing a clone with
   `node scripts/claude/validate-code-duplication.mjs --shrink-baseline`, never
   `pnpm exec jscpd --update-baseline`, which records new and cross-app clones.
-- A pair across web and mobile (`app/(dashboard)/...` or `components/...`
-  beside `features/...`) is the contract both clients mirror: the gate scans
-  each app apart, and such a pair is no proposal.
-- Paths in the jscpd JSON report are relative to the scan roots in `.jscpd.json`
-  (`src` for web and mobile, `apps` for backend): `features/...` is mobile.
+- One jscpd run over `.jscpd.json` scans all apps together, and its largest
+  clones are web and mobile pairs (`lib/...` beside `lib/...`): the contract
+  both clients mirror, never a proposal. Scanning per group avoids them.
 
 ## hygiene
 
@@ -46,7 +46,7 @@ Read the section for this turn's analysis before running it.
 
 - `drively-scout` answers one narrow question; given a list of patterns to
   count it guesses (35 files reported, 1 real). Count with greps yourself, or
-  dispatch one general-purpose Sonnet agent per pattern, and re-count any number
+  dispatch one `Explore` agent (`model: sonnet`) per pattern, and re-count any number
   before it enters a proposal.
 - A class of problem becomes two proposals: one that fixes the cases found, and
   one that searches the rest of the code for the same class.

@@ -74,17 +74,18 @@ The analysis session runs in a second terminal, in its own worktree. First
 message:
 
 ```text
-Wejdź do worktree przez EnterWorktree: jeśli istnieje .claude/worktrees/analysis, użyj path, w przeciwnym razie utwórz go z name analysis. Jeśli w worktree nie ma node_modules, utwórz przez PowerShell junction New-Item -ItemType Junction do node_modules głównego checkoutu. Potwierdź pwd i to, że git rev-parse --git-dir różni się od --git-common-dir.
+Wejdź do worktree przez EnterWorktree: jeśli istnieje .claude/worktrees/analysis, użyj path, w przeciwnym razie utwórz go z name analysis. Jeśli w worktree nie ma node_modules, utwórz przez PowerShell junction New-Item -ItemType Junction do node_modules głównego checkoutu. Potwierdź pwd, to, że git rev-parse --git-dir różni się od --git-common-dir, oraz to, że git status --porcelain jest pusty.
 ```
 
 Then:
 
 ```text
-/loop 60m Wykonaj kolejną turę przez skill drively-analysis-turn. Ta sesja pracuje we własnym worktree i wykonuje wyłącznie analizy statyczne. Pętli nie zatrzymuj, kończy ją wyłącznie warunek z §0 skilla.
+/loop 20m Wykonaj kolejną turę przez skill drively-analysis-turn. Ta sesja pracuje we własnym worktree i wykonuje wyłącznie analizy statyczne. Pętli nie zatrzymuj, kończy ją wyłącznie warunek z §0 skilla.
 ```
 
-Its clean stop is `.claude\runtime\stop-analysis` in the main checkout. Before
-removing that worktree, drop the link alone with `cmd /c rmdir <worktree>\node_modules`.
+Its clean stop is `.claude\runtime\stop-analysis` in the main checkout. The
+worktree holds the session's cursors, so keep it between sessions; before it is
+ever removed, drop the link alone with `cmd /c rmdir <worktree>\node_modules`.
 
 The plan-ahead session runs in a third terminal and writes plans the delivery
 loop reads (`drively-next-slice` §3). It needs no `node_modules`. First message:

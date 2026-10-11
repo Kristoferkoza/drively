@@ -111,6 +111,24 @@ test("rejects a Nr used twice", () => {
   assert.match(errors.join("\n"), /duplicate Nr: P-20260925-1/);
 });
 
+test("rejects a Nr that Odrzucone still names", () => {
+  const text = [...HEADER, ROW_A, "", "## Odrzucone", "", "- `P-20260925-1`: powód."].join("\n");
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch: appendPatch(7, ROW_A), text });
+  assert.deepEqual(errors, ["duplicate Nr: P-20260925-1"]);
+});
+
+test("does not read P-20260925-10 as a second P-20260925-1", () => {
+  const ten = ROW_B.replace("P-20260925-2", "P-20260925-10");
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch: appendPatch(8, ROW_A), text: fileWith(ten, ROW_A) });
+  assert.deepEqual(errors, []);
+});
+
+test("rejects a row in the section that does not continue the table", () => {
+  const text = [...HEADER, "", ROW_A, ...TAIL].join("\n");
+  const errors = checkProposalsAppend({ changedFiles: [PROPOSALS], patch: appendPatch(8, ROW_A), text });
+  assert.deepEqual(errors, ["line 8 does not continue the table"]);
+});
+
 test("rejects an empty branch", () => {
   const errors = checkProposalsAppend({ changedFiles: [], patch: "", text: fileWith() });
   assert.match(errors.join("\n"), /no row added/);

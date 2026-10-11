@@ -3,7 +3,6 @@
 // the "Do decyzji" table of the proposals file; anything else needs the owner.
 // Usage: node scripts/claude/validate-proposals-append.mjs [--base <ref>]
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 import { EM_DASH } from "./validate-no-em-dash.mjs";
@@ -58,21 +57,23 @@ export function checkProposalsAppend({ changedFiles, patch, text }) {
   const range = openSectionRange(text);
   if (!range) errors.push(`section "${OPEN_SECTION}" is missing`);
 
+  const lines = String(text).split("\n");
+  const duplicates = new Set();
   for (const { number, text: line } of added) {
-    if (!ROW.test(line)) {
+    const nr = ROW.exec(line)?.[1];
+    if (!nr) {
       errors.push(`line ${number} is not a proposal row: ${line.slice(0, 80)}`);
     } else if (range && (number < range.first || number > range.last)) {
       errors.push(`line ${number} is outside "${OPEN_SECTION}"`);
+    } else if (!lines[number - 2]?.startsWith("|")) {
+      // A row not directly under the table renders as a stray paragraph.
+      errors.push(`line ${number} does not continue the table`);
     }
+    // Anywhere in the file, so a number "Odrzucone" still names is not reissued either.
+    if (nr && String(text).match(new RegExp(`${nr}(?!\\d)`, "g")).length > 1) duplicates.add(nr);
     if (line.includes(EM_DASH)) errors.push(`line ${number} has a long dash; use a comma, a colon or a full stop`);
   }
-
-  const numbers = String(text)
-    .split("\n")
-    .map((line) => ROW.exec(line)?.[1])
-    .filter(Boolean);
-  const duplicates = numbers.filter((value, index) => numbers.indexOf(value) !== index);
-  if (duplicates.length) errors.push(`duplicate Nr: ${[...new Set(duplicates)].join(", ")}`);
+  if (duplicates.size) errors.push(`duplicate Nr: ${[...duplicates].join(", ")}`);
 
   return errors;
 }
@@ -88,7 +89,8 @@ function main(argv) {
   const base = baseIndex >= 0 ? argv[baseIndex + 1] : "origin/main";
   const changedFiles = git(["diff", "--name-only", `${base}...HEAD`]).split("\n").filter(Boolean);
   const patch = git(["diff", "-U0", `${base}...HEAD`, "--", PROPOSALS]);
-  const text = readFileSync(PROPOSALS, "utf8").replace(/\r\n/g, "\n");
+  // The committed file, which is what merges, not whatever the working tree holds.
+  const text = git(["show", `HEAD:${PROPOSALS}`]).replace(/\r\n/g, "\n");
 
   const errors = checkProposalsAppend({ changedFiles, patch, text });
   for (const error of errors) console.error(`ERROR: ${error}`);
