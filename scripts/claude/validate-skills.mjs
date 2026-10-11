@@ -19,7 +19,7 @@ const KNOWN_KEYS = new Set([
 ]);
 // The loops and the skills they call: disable-model-invocation would stop /loop and the
 // Skill tool from running them, which ends the unattended session on its first turn.
-const LOOP_SKILLS = new Set(["drively-next-slice", "drively-analysis-turn", "drively-ship-slice", "drively-test-and-verify"]);
+const LOOP_SKILLS = new Set(["drively-next-slice", "drively-analysis-turn", "drively-plan-ahead", "drively-ship-slice", "drively-test-and-verify"]);
 const MAX_SKILL_LINES = 200;
 const MAX_VENDORED_SKILL_LINES = 500;
 const MAX_REFERENCE_LINES = 300;

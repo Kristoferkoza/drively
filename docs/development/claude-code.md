@@ -86,6 +86,21 @@ Then:
 Its clean stop is `.claude\runtime\stop-analysis` in the main checkout. Before
 removing that worktree, drop the link alone with `cmd /c rmdir <worktree>\node_modules`.
 
+The plan-ahead session runs in a third terminal and writes plans the delivery
+loop reads (`drively-next-slice` §3). It needs no `node_modules`. First message:
+
+```text
+Wejdź do worktree przez EnterWorktree: jeśli istnieje .claude/worktrees/plan-ahead, użyj path, w przeciwnym razie utwórz go z name plan-ahead. Potwierdź pwd i to, że git rev-parse --git-dir różni się od --git-common-dir.
+```
+
+Then:
+
+```text
+/loop 30m Wykonaj kolejną turę przez skill drively-plan-ahead. Ta sesja pracuje we własnym worktree, nie commituje i pisze wyłącznie plany. Pętli nie zatrzymuj, kończy ją wyłącznie warunek z §1 skilla.
+```
+
+Its clean stop is `.claude\runtime\stop-plan-ahead` in the main checkout.
+
 ## External tooling policy
 
 - Complete plugins remain namespaced plugins and are pinned/updated deliberately.

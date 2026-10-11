@@ -156,8 +156,9 @@ conforms, and your own diff's comments and test names are where to check.
   `drively-browser-qa`.
 - Publishing a slice: `drively-ship-slice` (a dependent stack only on the owner's
   `/drively-stacked-pr`).
-- Unattended loop: `drively-next-slice`; parallel analysis session in its own
-  worktree: `drively-analysis-turn`.
+- Unattended loop: `drively-next-slice`; parallel sessions in their own
+  worktrees: `drively-analysis-turn` (analysis), `drively-plan-ahead` (plans the
+  loop's next rows).
 
 A `drively-*` skill replaces a plugin skill for the same step, it does not run
 beside it: `drively-debug-investigate` and `drively-test-triage` stand for

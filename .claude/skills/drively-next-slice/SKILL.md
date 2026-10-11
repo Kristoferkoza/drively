@@ -85,8 +85,7 @@ difference between a dry queue and a session pointed at the wrong task.
 
 Never override the answer. Order in the file is the priority, so if the pick
 looks wrong, the fix is moving the row or correcting its columns, in its own PR,
-not a different pick this turn. Warnings on stderr go into the final report
-verbatim.
+not a different pick this turn. Stderr warnings go into the report verbatim.
 
 The JSON already carries `id`, `status`, `outcome`, `dependsOn`, `spec`,
 `autonomy` and `gates`. That is the whole row. **Do not read the list file to
@@ -99,7 +98,9 @@ Open only:
 - the file named in `spec` (relative to `docs/backlog/`), or nothing if it is `—`;
 - the nearest `CLAUDE.md` for the app you are about to change;
 - `PRODUCT.md` or `DESIGN.md` only when the row's `outcome` turns on product
-  intent or visual language.
+  intent or visual language;
+- `.claude/worktrees/plan-ahead/.claude/runtime/plans/<id>.md` if present: fresh by
+  `drively-plan-ahead` §3, it replaces scouting, each claim confirmed where you edit.
 
 Delegate anything wider to `drively-scout`, which returns a conclusion instead of
 file contents. Then follow **Mandatory routing** in the root `CLAUDE.md` for the
@@ -180,8 +181,7 @@ the question and how many parks the session has used. Do not select the next
 row or summarize the session; write findings into the list or a PR, or let them go.
 
 Last, keep the loop alive per §0: on a self-paced `/loop`, schedule the next turn
-before you return. That call is part of finishing the turn, not an optional
-extra.
+before you return. That call is part of finishing the turn, not an extra.
 
 ## Guardrails
 
