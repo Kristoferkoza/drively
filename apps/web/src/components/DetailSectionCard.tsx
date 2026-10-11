@@ -10,6 +10,8 @@ interface DetailSectionCardProps {
     children?: ReactNode;
     /** The looser rhythm for a section whose blocks are forms or long lists. */
     loose?: boolean;
+    /** An anchor a link elsewhere on the page lands on. */
+    id?: string;
 }
 
 /** A subsection of a detail page, with the panel's 16 px padding set once. */
@@ -17,8 +19,9 @@ export const DetailSectionCard = ({
     header,
     children,
     loose = false,
+    id,
 }: DetailSectionCardProps) => (
-    <Card>
+    <Card id={id} className={cn(id && 'scroll-mt-24')}>
         {/* One header block: the header's two-row grid would add an empty row and its gap. */}
         <CardHeader className={cn('block p-4', children && 'pb-0')}>
             {header}

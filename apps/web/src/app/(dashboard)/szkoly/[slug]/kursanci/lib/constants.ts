@@ -115,3 +115,8 @@ export const isStudentDetailTabValue = (
     value: string,
 ): value is StudentDetailTabValue =>
     studentDetailTabValues.includes(value as StudentDetailTabValue);
+
+// Here and not in the client card: a server component reading a constant from
+// a 'use client' module gets a client reference, not the string.
+/** Where an overdue-instalment risk on the risks card lands. */
+export const STUDENT_INSTALLMENTS_ANCHOR = 'harmonogram-rat';

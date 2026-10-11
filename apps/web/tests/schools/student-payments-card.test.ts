@@ -16,7 +16,7 @@ const mobileScreenSource = readFileSync(
     'utf8',
 );
 
-const WITHHELD = 'Kwoty widzi osoba z dostępem do finansów szkoły.';
+const WITHHELD = 'Płatności online widzi osoba z dostępem do finansów szkoły.';
 
 describe('student payments card', () => {
     it('reads a withheld ledger as null, not as an empty one', () => {
@@ -38,7 +38,10 @@ describe('student payments card', () => {
         const unpaidBranch = cardSource.slice(
             cardSource.indexOf('payments.length > 0'),
         );
-        assert.match(unpaidBranch, /nie zaksięgowano jeszcze płatności/);
+        assert.match(
+            unpaidBranch,
+            /nie wpłynęła jeszcze żadna płatność online/,
+        );
         assert.doesNotMatch(unpaidBranch, /dostępem do finansów/);
     });
 });

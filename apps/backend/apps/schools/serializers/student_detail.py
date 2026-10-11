@@ -5,6 +5,7 @@ from rest_framework import serializers
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.entitlements import get_school_granted_expiry
 
+from ..capabilities import has_capability
 from ..models import (
     CourseInstructorAssignmentHistory,
     CourseRequirementStatus,
@@ -28,6 +29,7 @@ from .student_practice_balance import (
 from .student_risks import (
     SchoolStudentRiskSerializer,
     build_school_student_risks,
+    without_payment_actions,
 )
 from .student_timeline import (
     SchoolStudentTimelineItemSerializer,
@@ -238,6 +240,11 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     @extend_schema_field(SchoolStudentRiskSerializer(many=True))
     def get_risks(self, enrollment):
         risks = build_school_student_risks(enrollment)
+        # The schedule is the front desk's (students:manage), the online payments
+        # finance's; whoever opens neither gets the risk without the link.
+        membership = self.context.get("membership")
+        if not (self._can_read_money() or has_capability(membership, "students:manage")):
+            risks = without_payment_actions(risks)
         return SchoolStudentRiskSerializer(risks, many=True).data
 
     @extend_schema_field(SchoolStudentTimelineItemSerializer(many=True))

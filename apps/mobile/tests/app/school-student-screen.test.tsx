@@ -126,7 +126,7 @@ describe('school student screen', () => {
 
         expect(
             await screen.findByText(
-                'Kwoty widzi osoba z dostępem do finansów szkoły.',
+                'Płatności online widzi osoba z dostępem do finansów szkoły.',
             ),
         ).toBeTruthy();
     });

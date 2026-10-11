@@ -234,6 +234,19 @@ Na zakladce **Formalnosci** szkola prowadzi harmonogram rat uzgodniony z
 kursantem: kwote, termin i opis kazdej raty. Wplate gotowka albo przelewem
 odnotowuje biuro osobnym przyciskiem - to **harmonogram, nie bramka platnosci**.
 
+Pieniądze kursu stoją na zakładce obok siebie, w dwóch blokach o dwóch
+pojęciach: **Zapłata za kurs** (płatność online przez bramkę) i zaraz pod nią
+**Harmonogram rat**. Kwoty rat to dane obsługi kursanta: widzi je każdy, kto
+zarządza kursantami (`students:manage`), także biuro bez dostępu do finansów.
+Płatność online jest finansowa, więc taka osoba widzi w „Zapłacie za kurs” tylko
+komunikat, że płatności online widzi osoba z dostępem do finansów.
+
+Ryzyko płatności prowadzi do bloku, w którym da się je obsłużyć: „Rata po
+terminie” do harmonogramu rat, „Brak wpłat za kurs” do zapłaty za kurs.
+Czytelnik, który nie otwiera żadnego z tych bloków (na przykład instruktor),
+dostaje ryzyko bez przycisku i z opisem „Rozliczenie z kursantem prowadzi biuro
+szkoły.” Decyduje o tym backend.
+
 Karta pokazuje, ile uzgodniono, ile wplacono i ile zostalo. „Uzgodniono” to cena
 kursu z zapisu, a nie suma rat, wiec po zaliczce 1000 zl przy cenie 4200 zl
 zostaje 3200 zl. „Wplacono” i „Pozostalo” licza sie tak samo jak stan platnosci
@@ -428,13 +441,13 @@ a jeśli kursant za nie płaci, także kwotę w pełnych złotych i termin raty.
   aplikacji, bo obie strony czytają ten sam limit kursu.
 - Dodane godziny są częścią kursu: zaświadczenie o ukończeniu, gotowość i etap
   kursu liczą je tak samo jak godziny z oferty, czyli czekają na ich wyjeżdżenie.
-- Z kwotą: cena kursu rośnie o tę kwotę, a w „Raty i wpłaty” pojawia się rata z
+- Z kwotą: cena kursu rośnie o tę kwotę, a w „Harmonogramie rat” pojawia się rata z
   powodem jako opisem. Gdy cena kursu nie jest jeszcze uzgodniona (0 zł), zostaje
   zerowa, a rata i tak powstaje.
 - Wpis „Dodano godziny jazd” z liczbą godzin, powodem i osobą, która je dodała,
   zostaje w historii kursu. Kwoty tam nie ma, bo historię czyta też osoba bez
-  wglądu w finanse; kwota jest w „Raty i wpłaty”. Wpisu nie da się cofnąć; pomyłkę w racie
-  poprawia się w „Raty i wpłaty”.
+  wglądu w finanse; kwota jest w „Harmonogramie rat”. Wpisu nie da się cofnąć; pomyłkę w racie
+  poprawia się w „Harmonogramie rat”.
 - Robi to osoba z prawem edycji kursantów, tylko na otwartym kursie. Serwer
   sprawdza uprawnienie, szkołę i zakres danych, niezależnie od przycisku.
 
@@ -545,8 +558,8 @@ pliku, którego z tego ekranu nikt nie otworzył. Karta mówi to wprost.
 **Pieniądze respektują klasyfikację danych.** Status płatności zostaje dla
 każdego, kto widzi kursanta, bo to informacja operacyjna i biuro układa wokół
 niej harmonogram. Kwoty są finansowe, więc czytelnik bez dostępu do finansów
-dostaje je jako `null`. Karta mówi wtedy, że kwoty widzi osoba z dostępem do
-finansów, zamiast pokazać puste miejsce, które czyta się jak zepsuty ekran, albo
+dostaje je jako `null`. Karta mówi wtedy, że płatności online widzi osoba z
+dostępem do finansów (kwoty rat są w harmonogramie, patrz wyżej), zamiast pokazać puste miejsce, które czyta się jak zepsuty ekran, albo
 „0 zł", które byłoby nieprawdą o księgach szkoły.
 
 Rejestr płatności z tej samej odpowiedzi jest świadomie **nieczytany**: backend

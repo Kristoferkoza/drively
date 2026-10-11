@@ -30,6 +30,7 @@ import {
     markStudentInstallmentPaid,
     unmarkStudentInstallmentPaid,
 } from '../lib/actions/installments';
+import { STUDENT_INSTALLMENTS_ANCHOR } from '../lib/constants';
 import { getRecordPaymentCopy } from '../lib/installment-payment-copy';
 import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 import { StudentInstallmentDialog } from './StudentInstallmentDialog';
@@ -122,13 +123,14 @@ export const StudentInstallmentsCard = ({
 
     return (
         <DetailSectionCard
+            id={STUDENT_INSTALLMENTS_ANCHOR}
             loose
             header={
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
-                        <DetailSectionTitle>Raty i wpłaty</DetailSectionTitle>
+                        <DetailSectionTitle>Harmonogram rat</DetailSectionTitle>
                         <p className="text-muted-foreground text-xs">
-                            Harmonogram uzgodniony ze szkołą. Wpłaty gotówką i
+                            Raty uzgodnione ze szkołą. Wpłaty gotówką i
                             przelewem odnotowuje biuro.
                         </p>
                     </div>

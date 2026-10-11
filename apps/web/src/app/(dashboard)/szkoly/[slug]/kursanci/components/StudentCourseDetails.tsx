@@ -228,17 +228,17 @@ export const StudentCourseDetails = ({
                         }
                     />
                     <StudentCoursePaymentsCard payments={student.payments} />
-                    <StudentCourseExamsCard exams={student.exams} />
-                    <StudentCompletionCertificateCard
-                        state={completionCertificate}
-                        schoolSlug={schoolSlug}
-                        courseUuid={courseUuid}
-                    />
                     <StudentInstallmentsCard
                         summary={installments}
                         schoolSlug={schoolSlug}
                         courseUuid={courseUuid}
                         canManage={canManageReadiness}
+                    />
+                    <StudentCourseExamsCard exams={student.exams} />
+                    <StudentCompletionCertificateCard
+                        state={completionCertificate}
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
                     />
                     <StudentTheoryPracticeCard signal={theoryPractice} />
                     <StudentCompletionPackageCard

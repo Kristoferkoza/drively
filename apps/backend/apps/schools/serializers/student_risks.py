@@ -29,6 +29,24 @@ class SchoolStudentRiskSerializer(serializers.Serializer):
     actionLabel = serializers.CharField(allow_blank=True)
 
 
+PAYMENT_HANDLED_BY_OFFICE = "Rozliczenie z kursantem prowadzi biuro szkoły."
+
+
+def without_payment_actions(risks):
+    """Payment risks for a reader who opens no money block: what is wrong and who handles it.
+
+    A link would land on a section this reader cannot see.
+    """
+    return [
+        (
+            {**risk, "description": PAYMENT_HANDLED_BY_OFFICE, "actionLabel": ""}
+            if risk["category"] == "PAYMENT"
+            else risk
+        )
+        for risk in risks
+    ]
+
+
 def build_school_student_risks(enrollment):
     risks = []
     _append_instructor_risks(risks, enrollment)

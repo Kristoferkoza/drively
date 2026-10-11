@@ -79,6 +79,10 @@ export function FormalitiesGroup({ documents }: { documents: Document[] }) {
     );
 }
 
+// One line, so the web card's test finds the sentence the panel uses word for word.
+const WITHHELD_NOTICE =
+    'Płatności online widzi osoba z dostępem do finansów szkoły.';
+
 // Without the finance capability the amounts are withheld, and the group says
 // so: a blank reads as a broken screen and a zero would misstate the books.
 export function PaymentGroup({ payment }: { payment: Student['payment'] }) {
@@ -138,7 +142,7 @@ export function PaymentGroup({ payment }: { payment: Student['payment'] }) {
                     )}
                 >
                     <Text className="text-dense text-muted-foreground">
-                        Kwoty widzi osoba z dostępem do finansów szkoły.
+                        {WITHHELD_NOTICE}
                     </Text>
                 </View>
             )}

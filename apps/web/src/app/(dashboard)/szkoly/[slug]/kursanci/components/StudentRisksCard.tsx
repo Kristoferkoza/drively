@@ -12,7 +12,9 @@ import { cn } from '@/lib/cn';
 import { schoolRoutes } from '@/lib/routes/schools';
 import { safeGet } from '@/utils/safe-get';
 
+import { STUDENT_INSTALLMENTS_ANCHOR } from '../lib/constants';
 import type { StudentRisk } from '../lib/schemas';
+import { STUDENT_COURSE_PAYMENTS_ANCHOR } from './StudentCoursePaymentsCard';
 import { STUDENT_INSTRUCTOR_PROPOSALS_ANCHOR } from './StudentInstructorProposalList';
 
 interface StudentRisksCardProps {
@@ -60,6 +62,8 @@ const riskCategoryTabs = {
 // A risk with a block of its own on the tab lands on that block.
 const riskCodeAnchors: Partial<Record<string, string>> = {
     INSTRUCTOR_PROPOSAL_PENDING: STUDENT_INSTRUCTOR_PROPOSALS_ANCHOR,
+    PAYMENT_OVERDUE: STUDENT_INSTALLMENTS_ANCHOR,
+    PAYMENT_MISSING: STUDENT_COURSE_PAYMENTS_ANCHOR,
 };
 
 // Formalities is a long tab. Landing on it and leaving the reader to hunt for

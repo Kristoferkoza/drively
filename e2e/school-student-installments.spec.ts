@@ -22,7 +22,7 @@ test("the instalment card states arrears without blocking anything", async ({
   );
   await page.goto(`${coursePath}/formalnosci`);
 
-  await expect(page.getByText("Raty i wpłaty")).toBeVisible();
+  await expect(page.getByText("Harmonogram rat", { exact: true })).toBeVisible();
   // The card states the amount; the header badge reads the same course as overdue.
   await expect(page.getByText(/Zaległość\s\d/)).toBeVisible();
   await expect(page.getByText("Zaległość", { exact: true })).toBeVisible();

@@ -17,6 +17,9 @@ import {
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 
+/** Where a payment risk on the risks card lands. */
+export const STUDENT_COURSE_PAYMENTS_ANCHOR = 'zaplata-za-kurs';
+
 interface StudentCoursePaymentsCardProps {
     payments: SchoolStudentDetail['payments'];
 }
@@ -25,13 +28,14 @@ export const StudentCoursePaymentsCard = ({
     payments,
 }: StudentCoursePaymentsCardProps) => (
     <DetailSectionCard
-        header={<DetailSectionTitle>Płatności</DetailSectionTitle>}
+        id={STUDENT_COURSE_PAYMENTS_ANCHOR}
+        header={<DetailSectionTitle>Zapłata za kurs</DetailSectionTitle>}
     >
         {payments === null ? (
             <EmptyState
                 icon={ReceiptText}
-                title="Płatności kursu"
-                description="Kwoty widzi osoba z dostępem do finansów szkoły."
+                title="Tylko dla finansów"
+                description="Płatności online widzi osoba z dostępem do finansów szkoły."
                 variant="inline"
             />
         ) : payments.length > 0 ? (
@@ -80,8 +84,8 @@ export const StudentCoursePaymentsCard = ({
         ) : (
             <EmptyState
                 icon={ReceiptText}
-                title="Brak płatności"
-                description="Dla tego kursu nie zaksięgowano jeszcze płatności."
+                title="Brak płatności online"
+                description="Za ten kurs nie wpłynęła jeszcze żadna płatność online."
                 variant="inline"
             />
         )}
