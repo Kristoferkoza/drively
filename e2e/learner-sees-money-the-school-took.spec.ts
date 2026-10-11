@@ -62,6 +62,10 @@ test("what the office records in cash, the learner reads in their account", asyn
     .getByRole("button", { name: "Odnotuj wpłatę" })
     .first()
     .click();
+  // Money, so it asks first and names the amount.
+  const confirm = page.getByRole("alertdialog", { name: /Odnotować wpłatę/ });
+  await expect(confirm).toContainText("zł");
+  await confirm.getByRole("button", { name: "Odnotuj wpłatę" }).click();
   await expect(
     page.getByText("Wpłacono", { exact: false }).first(),
   ).toBeVisible();

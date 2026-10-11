@@ -108,6 +108,8 @@ Wszystko powyżej opisuje płatność przez Drively, której do 2027 nie ma. Za 
 kursant płaci szkole poza systemem, gotówką albo przelewem, a biuro odnotowuje
 to jako raty na karcie kursanta, w zakładce **Formalności**.
 
+„Odnotuj wpłatę” przy racie najpierw pyta, podając kwotę i ratę („Odnotować wpłatę 1000 zł? Rata „Druga rata” z terminem 03.10.2026 zostanie oznaczona jako opłacona dzisiaj”), tak jak „Cofnij wpłatę” i „Usuń”. Wpłata zapisuje się dopiero po potwierdzeniu.
+
 Kursant widzi ten sam harmonogram u siebie, na karcie kursu w **Moje kursy**:
 kwotę uzgodnioną (cenę kursu), wpłaconą i pozostałą, ile ceny pokrywają raty, a
 pod nimi listę rat z terminami i oznaczeniem, które są zapłacone, a które po

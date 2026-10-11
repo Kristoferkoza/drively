@@ -3,7 +3,7 @@
 import { useActionState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { CircleAlert, Trash2, Undo2, Wallet } from 'lucide-react';
+import { Banknote, CircleAlert, Trash2, Undo2, Wallet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -30,6 +30,7 @@ import {
     markStudentInstallmentPaid,
     unmarkStudentInstallmentPaid,
 } from '../lib/actions/installments';
+import { getRecordPaymentCopy } from '../lib/installment-payment-copy';
 import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 import { StudentInstallmentDialog } from './StudentInstallmentDialog';
 
@@ -259,32 +260,30 @@ export const StudentInstallmentsCard = ({
                                                     dialogDescription="Tej operacji nie można cofnąć. Rata zniknie z harmonogramu i z wydruku umowy."
                                                     confirmLabel="Usuń ratę"
                                                 />
-                                                <form action={payAction}>
-                                                    <input
-                                                        type="hidden"
-                                                        name="schoolSlug"
-                                                        value={schoolSlug}
-                                                    />
-                                                    <input
-                                                        type="hidden"
-                                                        name="courseUuid"
-                                                        value={courseUuid}
-                                                    />
-                                                    <input
-                                                        type="hidden"
-                                                        name="installmentUuid"
-                                                        value={installment.uuid}
-                                                    />
-                                                    <Button
-                                                        type="submit"
-                                                        size="sm"
-                                                        variant="outline"
-                                                        disabled={paying}
-                                                    >
-                                                        {paying && <Spinner />}
-                                                        Odnotuj wpłatę
-                                                    </Button>
-                                                </form>
+                                                {/* Money, so it asks first, like undoing a payment does. */}
+                                                <ConfirmInstallmentAction
+                                                    formId={`pay-installment-${installment.uuid}`}
+                                                    formAction={payAction}
+                                                    schoolSlug={schoolSlug}
+                                                    courseUuid={courseUuid}
+                                                    installmentUuid={
+                                                        installment.uuid
+                                                    }
+                                                    pending={paying}
+                                                    icon={Banknote}
+                                                    label="Odnotuj wpłatę"
+                                                    dialogTitle={
+                                                        getRecordPaymentCopy(
+                                                            installment,
+                                                        ).title
+                                                    }
+                                                    dialogDescription={
+                                                        getRecordPaymentCopy(
+                                                            installment,
+                                                        ).description
+                                                    }
+                                                    confirmLabel="Odnotuj wpłatę"
+                                                />
                                             </>
                                         )}
                                     </div>
