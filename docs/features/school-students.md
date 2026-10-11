@@ -169,7 +169,13 @@ Kolejka pokazuje aktywne kursy, ktore nie maja jeszcze faktycznie przypisanego
 instruktora. Dla kazdego kursanta widac kategorie, liczbe dni oczekiwania i
 szacowany czas oczekiwania, pozycje w kolejce, preferowanego instruktora,
 podsumowanie formalnosci, status platnosci oraz ewentualna aktywna propozycje
-przypisania. Z wiersza mozna przejsc do zakladki **Instruktor** na karcie kursanta.
+przypisania.
+
+Zaraz po kursancie stoi kolumna **Co dalej**: wysłana propozycja przypisania
+(proponowany instruktor i termin ważności) oraz sugestia, co z kursantem zrobić,
+a pod nią przycisk **Przypisz instruktora**, który otwiera zakładkę **Instruktor**
+na karcie kursanta. Kurs stoi pod nazwiskiem, a formalności i płatność w jednej
+kolumnie, więc przy 1440 px tabela nie przewija się w bok.
 
 Szacunek oczekiwania bierze pod uwagę liczbę dni, pozycję w kolejce i obciążenie
 preferowanego instruktora. Obciążenie to liczba jego aktywnych kursantów liczona

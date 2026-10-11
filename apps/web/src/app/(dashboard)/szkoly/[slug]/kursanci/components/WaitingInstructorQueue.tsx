@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { Clock, UserRound } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
-import { createDetailsColumn } from '@/components/columns';
 import { MetricTile, MetricTileGrid } from '@/components/metrics';
 import { StaticTable, createColumn } from '@/components/static-table';
 import { DateTime } from '@/components/time/DateTime';
@@ -20,7 +19,6 @@ import type { SchoolWaitingInstructorStudent } from '../lib/schemas';
 import { getWaitingQueueTiles } from '../lib/waiting-queue-tiles';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { WaitingInstructorQueuePagination } from './WaitingInstructorQueuePagination';
-import { createCourseColumn } from './columns';
 
 interface WaitingInstructorQueueProps {
     schoolSlug: string;
@@ -54,20 +52,71 @@ const getFormalitiesBadgeVariant = (status: FormalitiesStatus): BadgeVariant =>
 const getWaitingInstructorColumns = (schoolSlug: string) => [
     createColumn<SchoolWaitingInstructorStudent>({
         header: 'Kursant',
+        role: 'title',
         cell: (row) => (
             <div className="space-y-1">
                 <div className="font-bold">{row.fullName}</div>
-                <div className="text-muted-foreground text-xs">{row.email}</div>
+                {/* A long address would set the column's floor and push the table
+                    past the screen; it may break anywhere instead. */}
+                <div className="text-muted-foreground text-xs break-all">
+                    {row.email}
+                </div>
                 {row.phoneNumber && (
                     <div className="text-muted-foreground text-xs">
                         {row.phoneNumber}
                     </div>
                 )}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Badge variant="primary" showIcon={false}>
+                        Kat. {row.category}
+                    </Badge>
+                    <span className="text-muted-foreground text-xs">
+                        {row.courseLabel || `Kurs kategorii ${row.category}`}
+                    </span>
+                </div>
+            </div>
+        ),
+    }),
+    createColumn<SchoolWaitingInstructorStudent>({
+        header: 'Co dalej',
+        cell: (row) => (
+            <div className="space-y-1">
+                {row.activeProposal && (
+                    <div className="space-y-1">
+                        <Badge variant="pending">Propozycja wysłana</Badge>
+                        <div className="text-muted-foreground text-xs">
+                            {row.activeProposal.proposedInstructorName}, ważna
+                            do{' '}
+                            <DateTime
+                                date={row.activeProposal.expiresAt}
+                                format="datetime"
+                            />
+                        </div>
+                    </div>
+                )}
+                <p className="text-sm">{row.actionHint}</p>
+                {/* The step and the way to take it stand together: a column of
+                    its own pushed the table past 1440 px. */}
+                <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="mt-1 h-auto max-w-full py-2 whitespace-normal md:whitespace-nowrap"
+                >
+                    <Link
+                        href={schoolRoutes.studentTab.format({
+                            schoolSlug,
+                            courseUuid: row.uuid,
+                            tab: 'instruktor',
+                        })}
+                    >
+                        Przypisz instruktora
+                    </Link>
+                </Button>
             </div>
         ),
         width: 'full',
     }),
-    createCourseColumn<SchoolWaitingInstructorStudent>(),
     createColumn<SchoolWaitingInstructorStudent>({
         header: 'Oczekiwanie',
         cell: (row) => (
@@ -114,7 +163,7 @@ const getWaitingInstructorColumns = (schoolSlug: string) => [
         ),
     }),
     createColumn<SchoolWaitingInstructorStudent>({
-        header: 'Formalności',
+        header: 'Formalności i płatność',
         cell: (row) => (
             <div className="space-y-1">
                 <Badge
@@ -126,51 +175,10 @@ const getWaitingInstructorColumns = (schoolSlug: string) => [
                     {row.formalities.acceptedCount}/
                     {row.formalities.requiredCount} kompletne
                 </div>
+                <PaymentStatusBadge status={row.payment.status} />
             </div>
         ),
     }),
-    createColumn<SchoolWaitingInstructorStudent>({
-        header: 'Płatność',
-        cell: (row) => <PaymentStatusBadge status={row.payment.status} />,
-    }),
-    createColumn<SchoolWaitingInstructorStudent>({
-        header: 'Propozycja',
-        cell: (row) =>
-            row.activeProposal ? (
-                <div className="space-y-1">
-                    <Badge variant="pending">Wysłana</Badge>
-                    <div className="text-muted-foreground text-xs">
-                        {row.activeProposal.proposedInstructorName}
-                    </div>
-                    <div className="text-muted-foreground text-xs">
-                        ważna do{' '}
-                        <DateTime
-                            date={row.activeProposal.expiresAt}
-                            format="datetime"
-                        />
-                    </div>
-                </div>
-            ) : (
-                <span className="text-muted-foreground">Brak</span>
-            ),
-    }),
-    createColumn<SchoolWaitingInstructorStudent>({
-        header: 'Sugestia',
-        cell: (row) => (
-            <p className="text-muted-foreground max-w-64 text-sm">
-                {row.actionHint}
-            </p>
-        ),
-    }),
-    createDetailsColumn<SchoolWaitingInstructorStudent>(
-        (row) =>
-            schoolRoutes.studentTab.format({
-                schoolSlug,
-                courseUuid: row.uuid,
-                tab: 'instruktor',
-            }),
-        'Obsłuż',
-    ),
 ];
 
 export const WaitingInstructorQueue = ({

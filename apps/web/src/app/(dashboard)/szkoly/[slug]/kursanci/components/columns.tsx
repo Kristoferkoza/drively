@@ -11,7 +11,7 @@ import { PaymentStatusBadge } from './PaymentStatusBadge';
 import { ProgressSummary } from './ProgressSummary';
 import { StudentStatusBadge } from './StudentStatusBadge';
 
-export const createCourseColumn = <
+const createCourseColumn = <
     TRow extends { category: string; courseLabel: string },
 >() =>
     createColumn<TRow>({
