@@ -25,6 +25,7 @@ from apps.schools.services.document_templates import (
 # append the next version, not to update the number below.
 PUBLISHED_FINGERPRINTS = {
     (COMPLETION_CERTIFICATE, 1): "e31178057ed3c051",
+    (COMPLETION_CERTIFICATE, 2): "ca5238ee9eb1db8b",
     (STUDENT_CONTRACT, 1): "1525e074acbf464c",
     (THEORY_SCHEDULE, 1): "d086746a71a345c2",
 }
@@ -109,7 +110,7 @@ def test_the_printed_sentence_names_the_version_it_came_from():
     template = get_template(COMPLETION_CERTIFICATE)
 
     assert template.version_label.startswith(template.label)
-    assert "wersja szablonu 1" in template.version_label
+    assert f"wersja szablonu {template.version}" in template.version_label
 
 
 def test_the_fingerprint_moves_when_the_section_order_moves():

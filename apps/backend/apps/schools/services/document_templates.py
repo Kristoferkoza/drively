@@ -5,7 +5,7 @@ Immutable once published, with the fingerprint pinned by the test suite, so edit
 
 import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from .print_templates import legal_review_label, working_layout_label
@@ -41,21 +41,34 @@ class DocumentTemplate:
         return f"{self.label} · wersja szablonu {self.version}"
 
 
+_COMPLETION_CERTIFICATE_V1 = DocumentTemplate(
+    key=COMPLETION_CERTIFICATE,
+    version=1,
+    label=working_layout_label("zaświadczenie o ukończeniu szkolenia"),
+    required_fields=("number", "issuedAt", "school.name", "student.fullName"),
+    sections=(
+        TemplateSection("header", "Nagłówek i numer zaświadczenia"),
+        TemplateSection("school", "Ośrodek szkolenia"),
+        TemplateSection("student", "Dane osoby szkolonej"),
+        TemplateSection("training", "Zakres ukończonego szkolenia"),
+        TemplateSection("legal", "Podstawa prawna i podpis"),
+    ),
+)
+
 # Published versions, oldest first. A new version is appended; the entries above
 # it are never edited.
 TEMPLATES: dict[str, tuple[DocumentTemplate, ...]] = {
     COMPLETION_CERTIFICATE: (
-        DocumentTemplate(
-            key=COMPLETION_CERTIFICATE,
-            version=1,
-            label=working_layout_label("zaświadczenie o ukończeniu szkolenia"),
-            required_fields=("number", "issuedAt", "school.name", "student.fullName"),
+        _COMPLETION_CERTIFICATE_V1,
+        # Version 2 leaves room on paper for the stamp and a handwritten signature.
+        replace(
+            _COMPLETION_CERTIFICATE_V1,
+            version=2,
             sections=(
-                TemplateSection("header", "Nagłówek i numer zaświadczenia"),
-                TemplateSection("school", "Ośrodek szkolenia"),
-                TemplateSection("student", "Dane osoby szkolonej"),
-                TemplateSection("training", "Zakres ukończonego szkolenia"),
-                TemplateSection("legal", "Podstawa prawna i podpis"),
+                *_COMPLETION_CERTIFICATE_V1.sections[:-1],
+                TemplateSection("legal", "Podstawa prawna"),
+                TemplateSection("stamp", "Miejsce na pieczęć ośrodka"),
+                TemplateSection("signature", "Miejsce na podpis kierownika ośrodka"),
             ),
         ),
     ),

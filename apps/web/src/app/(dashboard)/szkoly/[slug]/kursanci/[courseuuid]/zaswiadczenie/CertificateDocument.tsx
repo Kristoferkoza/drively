@@ -1,4 +1,5 @@
 import { DetailItem, DetailList } from '@/components/detail-list';
+import { PrintSignature } from '@/components/print/PrintSignature';
 import { DateTime } from '@/components/time/DateTime';
 
 import { formatPercent, formatPracticeHours } from '@/lib/formatters/number';
@@ -120,13 +121,12 @@ export const CertificateDocument = ({
             </DetailList>
         </section>
 
-        <section className="space-y-1 pt-8">
-            <p className="text-sm">
-                {certificate.issuedByName || 'Kierownik ośrodka szkolenia'}
-            </p>
-            <p className="w-64 border-t pt-1 text-xs">
-                Podpis kierownika ośrodka szkolenia kierowców
-            </p>
+        <section className="grid gap-8 pt-4 sm:grid-cols-2">
+            <PrintSignature caption="Pieczęć ośrodka szkolenia kierowców" />
+            <PrintSignature
+                caption="Podpis kierownika ośrodka szkolenia kierowców"
+                name={certificate.issuedByName || undefined}
+            />
         </section>
 
         <p className="text-muted-foreground text-xs">

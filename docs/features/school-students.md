@@ -388,8 +388,10 @@ nie zwalnia z ustawowego warunku zdanego egzaminu wewnetrznego.
 Wydane zaswiadczenie mozna **otworzyc jako wydruk** - ustawa dopuszcza
 elektroniczna dokumentacje kursu z wylaczeniem zaswiadczenia, wiec wydruk jest ta
 forma, ktora kursant faktycznie otrzymuje. Dokument nosi numer, date wydania,
-dane szkoly i osoby szkolonej, zakres i przebieg szkolenia oraz miejsce na podpis
-kierownika osrodka.
+dane szkoly i osoby szkolonej, zakres i przebieg szkolenia oraz miejsce na pieczęć
+ośrodka i odręczny podpis kierownika: nad każdą linią zostają 3 cm wolnego papieru,
+a nazwisko kierownika stoi pod linią. Ten układ to wersja 2 wzoru zaświadczenia
+(„wersja szablonu 2” na wydruku).
 
 Przed wydaniem **nie ma czego drukowac** - trasa wydruku odpowiada "nie
 znaleziono". Arkusz wygladajacy jak zaswiadczenie bylby zaswiadczeniem dla

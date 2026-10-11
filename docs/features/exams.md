@@ -147,7 +147,10 @@ nigdy pojedynczych podejsc konkretnych kursantow.
 
 Egzamin wewnetrzny ma wlasny dokument: **arkusz przebiegu**. Zbiera zakres
 egzaminu, przebieg i uwagi, wynik oraz egzaminatora, a na koncu miejsca na
-podpis egzaminatora i osoby szkolonej wraz z data zlozenia podpisu.
+podpis egzaminatora i osoby szkolonej wraz z data zlozenia podpisu. Nad każdą
+linią podpisu zostają 3 cm wolnego papieru, a nazwisko stoi pod linią. Podpis
+elektroniczny drukuje się z datą, a jego brak („Brak podpisu elektronicznego”)
+widać tylko na ekranie.
 
 Kolejnosc podpisow nie jest przypadkowa:
 

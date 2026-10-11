@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { Heading } from '@/components/Heading';
 import { PrintPageActions } from '@/components/PrintPageActions';
 import { DetailItem, DetailList } from '@/components/detail-list';
+import { PrintSignature } from '@/components/print/PrintSignature';
 import { DateTime } from '@/components/time/DateTime';
 
 import type { CourseExamStatus } from '@/lib/course-exams/schemas';
@@ -30,6 +31,20 @@ export const metadata = privatePageMetadata(
     'Arkusz przebiegu egzaminu wewnętrznego',
     'Dokument przebiegu egzaminu wewnętrznego wraz z podpisami egzaminatora i kursanta.',
 );
+
+// A missing electronic signature is a screen state: on paper the free space
+// above the line says it, and the pen fills it.
+const ElectronicSignature = ({ signedAt }: { signedAt: Date | null }) =>
+    signedAt ? (
+        <p className="text-muted-foreground text-xs">
+            Podpisano elektronicznie{' '}
+            <DateTime date={signedAt} format="datetime" />
+        </p>
+    ) : (
+        <p className="text-muted-foreground text-xs print:hidden">
+            Brak podpisu elektronicznego
+        </p>
+    );
 
 const SchoolInternalExamSheetPage = async ({
     params,
@@ -150,41 +165,21 @@ const SchoolInternalExamSheetPage = async ({
                     </p>
                 </section>
 
-                <section className="grid gap-4 pt-4 text-sm sm:grid-cols-2">
-                    <div>
-                        <p className="font-bold">Podpis egzaminatora</p>
-                        <p className="text-muted-foreground text-xs">
-                            {sheet.examinerSignedAt ? (
-                                <>
-                                    podpisano{' '}
-                                    <DateTime
-                                        date={sheet.examinerSignedAt}
-                                        format="datetime"
-                                    />
-                                </>
-                            ) : (
-                                'brak podpisu'
-                            )}
-                        </p>
-                        <p className="pt-6">............................</p>
-                    </div>
-                    <div>
-                        <p className="font-bold">Podpis osoby szkolonej</p>
-                        <p className="text-muted-foreground text-xs">
-                            {sheet.studentSignedAt ? (
-                                <>
-                                    podpisano{' '}
-                                    <DateTime
-                                        date={sheet.studentSignedAt}
-                                        format="datetime"
-                                    />
-                                </>
-                            ) : (
-                                'brak podpisu'
-                            )}
-                        </p>
-                        <p className="pt-6">............................</p>
-                    </div>
+                <section className="grid gap-8 pt-4 sm:grid-cols-2">
+                    <PrintSignature
+                        caption="Podpis egzaminatora"
+                        name={sheet.examinerName || undefined}
+                    >
+                        <ElectronicSignature
+                            signedAt={sheet.examinerSignedAt}
+                        />
+                    </PrintSignature>
+                    <PrintSignature
+                        caption="Podpis osoby szkolonej"
+                        name={sheet.studentName}
+                    >
+                        <ElectronicSignature signedAt={sheet.studentSignedAt} />
+                    </PrintSignature>
                 </section>
 
                 <ExamSheetSignatureActions
