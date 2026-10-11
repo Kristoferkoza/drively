@@ -61,7 +61,7 @@ def background_week_index(now, day: date) -> int:
     return (day - background_window_start_date(now)).days // 7
 
 
-def _create_background_user(
+def create_background_user(
     *, email: str, index: int, email_verified: bool = True, varied: bool = False
 ):
     first_name, last_name = background_person_name(index, varied=varied)
@@ -168,7 +168,7 @@ def create_background_people(
 
     instructors: list[BackgroundInstructor] = []
     for instr_index in range(instructor_count):
-        user = _create_background_user(
+        user = create_background_user(
             email=background_instructor_email(instr_index),
             index=instr_index,
             varied=varied,
@@ -198,7 +198,7 @@ def create_background_people(
         # One learner stays unverified and without a usable password, because
         # the school's invitation button renders only for an account nobody has
         # activated yet, and a roster where everyone is activated hides it.
-        user = _create_background_user(
+        user = create_background_user(
             email=background_student_email(student_index),
             index=person_index,
             email_verified=student_index != 0,

@@ -73,6 +73,7 @@ export const DocumentExportFilters = () => {
 
             <Button
                 type="button"
+                variant="outline"
                 className="whitespace-nowrap"
                 disabled={pending || filters.pelny === '1'}
                 onClick={() => {

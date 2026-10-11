@@ -15,6 +15,8 @@ from apps.common.demo_seed.availability import (
     get_demo_student_booking_slot_date,
 )
 from apps.common.demo_seed.background.constants import (
+    BACKGROUND_ARCHIVED_COURSE_COUNT,
+    BACKGROUND_ARCHIVED_EMAIL_PREFIX,
     BACKGROUND_FLEET,
     BACKGROUND_HEAVY_LOAD_INSTRUCTOR_INDEX,
     BACKGROUND_INSTRUCTOR_COUNT,
@@ -152,6 +154,7 @@ from apps.schools.permissions import (
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.dashboard.students import get_enrollments_without_first_lesson
 from apps.schools.selectors.review_stats import get_public_review_stats
+from apps.schools.services.document_bulk_export import MAX_COURSES_PER_DOWNLOAD
 from apps.schools.services.lesson_practice_units import (
     calculate_practice_units_from_time_range,
     get_scheduled_course_practice_units,
@@ -1185,6 +1188,11 @@ def test_demo_school_data_registers_scenario_roots_for_scenario_cleanup():
     expected_background_roots = (
         2 * background_instructor_memberships.count()
         + 2 * background_student_enrollments.count()
+        # The archived learner, the course and its payment.
+        + 3
+        * CourseEnrollment.objects.filter(
+            school=school, user__email__startswith=BACKGROUND_ARCHIVED_EMAIL_PREFIX
+        ).count()
         + background_lessons.count()
         + background_slots.count()
         + background_vehicles.count()
@@ -1302,6 +1310,11 @@ def test_delete_scenario_removes_registered_school_workflow_and_cascades():
     expected_background_roots = (
         2 * background_instructor_memberships.count()
         + 2 * background_student_enrollments.count()
+        # The archived learner, the course and its payment.
+        + 3
+        * CourseEnrollment.objects.filter(
+            school=school, user__email__startswith=BACKGROUND_ARCHIVED_EMAIL_PREFIX
+        ).count()
         + background_lessons.count()
         + background_slots.count()
         + background_vehicles.count()
@@ -2393,6 +2406,37 @@ def test_a_reseed_clears_what_people_recorded_in_the_fresh_school(seeded_questio
     assert not CourseEnrollment.objects.filter(school_id=school.pk).exists()
     assert not SchoolVehicle.objects.filter(school_id=school.pk).exists()
     assert not LessonDocumentationAuditLog.objects.filter(school_id=school.pk).exists()
+
+
+def test_the_demo_school_closed_more_courses_than_one_export_download_takes(seeded_questions):
+    """The export screen needs a selection it refuses, and the register a year of its own."""
+    call_command("seed_demo_data", "--with-synthetic-school-data")
+
+    school = get_managed_school()
+    archived = CourseEnrollment.objects.filter(
+        school=school, user__email__startswith=BACKGROUND_ARCHIVED_EMAIL_PREFIX
+    )
+    assert archived.count() == BACKGROUND_ARCHIVED_COURSE_COUNT
+    assert archived.filter(closed_at__isnull=False).count() == BACKGROUND_ARCHIVED_COURSE_COUNT
+    assert archived.count() > MAX_COURSES_PER_DOWNLOAD
+    # Paid in full, so the archive never reads as arrears.
+    for enrollment in archived:
+        paid = CoursePayment.objects.filter(
+            enrollment=enrollment, status=CoursePaymentStatus.SUCCEEDED
+        )
+        assert sum(payment.amount for payment in paid) == enrollment.total_price
+
+    archived_years = {enrollment.started_at.year for enrollment in archived}
+    others = CourseEnrollment.objects.filter(school=school).exclude(pk__in=archived)
+    assert not others.filter(started_at__year__in=archived_years).exists()
+    # The frozen numbers are the ones the register would count live.
+    for year in archived_years:
+        ordinals = list(
+            archived.filter(started_at__year=year)
+            .order_by("started_at")
+            .values_list("closed_ordinal", flat=True)
+        )
+        assert ordinals == list(range(1, len(ordinals) + 1))
 
 
 def test_a_fresh_seed_puts_no_lesson_after_its_course_closed(seeded_questions):

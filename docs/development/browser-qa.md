@@ -189,6 +189,13 @@ regresses to an h3 would otherwise stop nothing. The collector lives in
   `warszawa-czysta-karta`, an owner and nothing else) show a "nothing here
   yet" state, and a search that matches nothing on the AUTOWERA owner's lists
   blames the filter. Requires a seeded backend.
+- `pnpm exec playwright test e2e/document-export-leads-with-the-download.spec.ts`,
+  the document export's download is the filled action and the full list is
+  outlined; over the download limit the button stays, disabled, with its
+  reason. The over-limit state is the seed's eleven courses closed two years
+  ago (`demo_seed/background/archive.py`, one more than a download takes,
+  pinned by a seed test), so `e2e/document-export-download.spec.ts` narrows
+  its range to the last 120 days. Requires a seeded backend.
 - `pnpm exec playwright test e2e/school-inbox-quick-assign.spec.ts`, the
   operations inbox offers a one-click assignment for a waiting student and a
   planning link for a course without a first lesson (L26-OPS-03). The second

@@ -33,6 +33,8 @@ const formatCoursesLocative = (count: number) =>
         many: 'kursach',
     });
 
+const LIMIT_REASON_ID = 'document-export-limit-reason';
+
 const formatDocuments = (count: number) =>
     formatCountPl(count, {
         one: 'dokument',
@@ -49,6 +51,10 @@ export const DocumentExportSection = ({
     if (isForbidden(exportData)) {
         return <AreaDenialState denied="section:document-export" />;
     }
+
+    const isOverLimit =
+        exportData !== null &&
+        exportData.courseCount > exportData.maxDownloadCourses;
 
     return (
         <>
@@ -79,21 +85,28 @@ export const DocumentExportSection = ({
                                 {formatCourses(exportData.maxDownloadCourses)}.
                                 Nazwa pliku: {exportData.fileName}.zip
                             </p>
-                            {exportData.courseCount >
-                            exportData.maxDownloadCourses ? (
+                            {exportData.courseCount > 0 && (
+                                <ArchiveDownloadButton
+                                    href={downloadHref}
+                                    label="Pobierz komplet (ZIP)"
+                                    pendingLabel="Przygotowujemy archiwum, to może potrwać do minuty"
+                                    variant="default"
+                                    size="default"
+                                    disabled={isOverLimit}
+                                    aria-describedby={
+                                        isOverLimit
+                                            ? LIMIT_REASON_ID
+                                            : undefined
+                                    }
+                                />
+                            )}
+                            {isOverLimit && (
                                 <NoticeBox
+                                    id={LIMIT_REASON_ID}
                                     variant="info"
                                     title="Zawęź zakres dat, żeby pobrać komplet"
                                     description={`Ten zakres ma ${formatCourses(exportData.courseCount)}, a jedno pobranie obejmuje najwyżej ${formatCourses(exportData.maxDownloadCourses)}.`}
                                 />
-                            ) : (
-                                exportData.courseCount > 0 && (
-                                    <ArchiveDownloadButton
-                                        href={downloadHref}
-                                        label="Pobierz komplet (ZIP)"
-                                        pendingLabel="Przygotowujemy archiwum, to może potrwać do minuty"
-                                    />
-                                )
                             )}
                         </CardContent>
                     </Card>

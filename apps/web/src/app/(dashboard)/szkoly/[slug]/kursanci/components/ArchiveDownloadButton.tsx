@@ -32,11 +32,17 @@ export const ArchiveDownloadButton = ({
     label,
     pendingLabel,
     disabled = false,
+    variant = 'outline',
+    size = 'sm',
+    'aria-describedby': ariaDescribedBy,
 }: {
     href: string;
     label: string;
     pendingLabel: string;
     disabled?: boolean;
+    variant?: 'default' | 'outline';
+    size?: 'default' | 'sm';
+    'aria-describedby'?: string;
 }) => {
     const [pending, setPending] = useState(false);
 
@@ -76,11 +82,12 @@ export const ArchiveDownloadButton = ({
     return (
         <Button
             type="button"
-            variant="outline"
-            size="sm"
+            variant={variant}
+            size={size}
             icon={Download}
             loading={pending}
             disabled={disabled}
+            aria-describedby={ariaDescribedBy}
             onClick={download}
         >
             {pending ? pendingLabel : label}

@@ -273,16 +273,19 @@ niej żadnego nazwiska.
 
 ### Pobranie kompletu z eksportu
 
-Pod liczbą dokumentów jest przycisk **Pobierz komplet (ZIP)**. Archiwum powstaje
+Pod liczbą dokumentów jest przycisk **Pobierz komplet (ZIP)**, główna akcja
+ekranu; **Pokaż pełną listę** w pasku filtrów jest akcją drugorzędną, z obrysem.
+Archiwum powstaje
 z tych samych filtrów, które widać na ekranie, więc zawiera dokładnie kursy z
 listy. Każdy dokument jest drukowany do PDF z tej samej strony wydruku co
 pojedynczy komplet kursu, z uprawnieniami osoby, która pobiera.
 
 **Jedno pobranie obejmuje najwyżej 10 kursów**, a ekran mówi to przed
 kliknięciem. Powód jest czasowy: każdy kurs to kilka sekund drukowania, a całe
-pobranie mieści się w jednym żądaniu. Gdy zakres ma więcej kursów, zamiast
-przycisku jest podpowiedź „Zawęź zakres dat, żeby pobrać komplet” z liczbą
-kursów w zakresie. To nie jest błąd, tylko wskazówka, co zrobić; podgląd liczy
+pobranie mieści się w jednym żądaniu. Gdy zakres ma więcej kursów, przycisk
+zostaje na swoim miejscu, ale jest wyłączony, a pod nim stoi powód „Zawęź zakres
+dat, żeby pobrać komplet” z liczbą kursów w zakresie, powiązany z przyciskiem
+dla czytnika ekranu. To nie jest błąd, tylko wskazówka, co zrobić; podgląd liczy
 nadal do 200 kursów.
 
 W archiwum każdy kurs ma własny folder nazwany datą zamknięcia i początkiem

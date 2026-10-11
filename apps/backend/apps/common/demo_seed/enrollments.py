@@ -299,13 +299,13 @@ def close_demo_enrollments(*, enrollments, now):
 
     Assigned then closed, in the order a school goes through, and two closures rather than one: the recent one lands inside the 14-day reporting window and the old one only reaches the register.
     """
-    _close_enrollment(
+    close_demo_enrollment(
         enrollments["passed_b"],
         reason=CourseClosureReason.COMPLETED,
         closed_at=demo_datetime_at(now, days_offset=-5, hour=12),
         note="Szkolenie ukończone, kursant zdał egzamin państwowy.",
     )
-    _close_enrollment(
+    close_demo_enrollment(
         enrollments["student_a"],
         reason=CourseClosureReason.INTERRUPTED,
         # After its last lesson (-60 days) and still outside the 14-day window.
@@ -314,7 +314,7 @@ def close_demo_enrollments(*, enrollments, now):
     )
 
 
-def _close_enrollment(enrollment, *, reason, closed_at, note):
+def close_demo_enrollment(enrollment, *, reason, closed_at, note):
     """Close a demo enrollment the same way the panel does.
 
     It backdates `closed_at`, which the service never does, so it repeats the same snapshot: ordinal, name, birth date and instructor all freeze here too.

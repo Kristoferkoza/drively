@@ -1,4 +1,5 @@
 from ..registry import register
+from .archive import create_background_archived_courses
 from .availability import create_background_availability
 from .fleet import create_background_fleet
 from .lessons import create_background_lessons, settle_background_documentation
@@ -24,6 +25,14 @@ def create_demo_background_operations(
     instructors = create_background_people(
         school=school,
         offer=offer,
+        now=now,
+        scenario_key=scenario_key,
+        varied=presentation,
+    )
+    create_background_archived_courses(
+        school=school,
+        offer=offer,
+        instructors=instructors,
         now=now,
         scenario_key=scenario_key,
         varied=presentation,

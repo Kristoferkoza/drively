@@ -4,6 +4,7 @@ from typing import TypedDict
 
 from apps.common.brand import DEMO_EMAIL_DOMAIN
 from apps.schools.models import VehicleTransmission
+from apps.schools.services.document_bulk_export import MAX_COURSES_PER_DOWNLOAD
 
 # Deterministic seeds. The people/week-plan draws use one stream; the per-lesson
 # choices (status, topic, documentation) use a separate independent stream.
@@ -64,10 +65,15 @@ def assert_background_roster_fits_names() -> None:
 
     Naming raises on the first index it cannot cover, but by then the seed is minutes in and rolls back, so this says the same thing in the first second.
     """
-    people = background_instructor_count() + background_student_count()
+    people = (
+        background_instructor_count()
+        + background_student_count()
+        + BACKGROUND_ARCHIVED_COURSE_COUNT
+    )
     if people > BACKGROUND_NAME_CAPACITY:
         raise ValueError(
-            f"a roster of {people} people (instructors plus students) is past the "
+            f"a roster of {people} people (instructors, students and archived "
+            f"learners) is past the "
             f"{BACKGROUND_NAME_CAPACITY} distinct names the demo pools hold. Two demo "
             "people would carry the same name, which is the defect QA-41 fixed, so "
             "add first names or surnames in this module before seeding this many."
@@ -312,6 +318,18 @@ BACKGROUND_STUDENT_EMAIL_PREFIX = "bg-student-"
 
 def background_student_email(index: int) -> str:
     return f"{BACKGROUND_STUDENT_EMAIL_PREFIX}{index + 1:02d}@{BACKGROUND_DOMAIN}"
+
+
+# Learners whose courses closed two years ago; a prefix of their own keeps them
+# out of everything that walks the running roster above.
+BACKGROUND_ARCHIVED_EMAIL_PREFIX = "bg-archived-"
+# One more than a single export download takes, so the export screen has a
+# selection it has to refuse.
+BACKGROUND_ARCHIVED_COURSE_COUNT = MAX_COURSES_PER_DOWNLOAD + 1
+
+
+def background_archived_email(index: int) -> str:
+    return f"{BACKGROUND_ARCHIVED_EMAIL_PREFIX}{index + 1:02d}@{BACKGROUND_DOMAIN}"
 
 
 def background_person_name(index: int, *, varied: bool = False) -> tuple[str, str]:

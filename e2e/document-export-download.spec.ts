@@ -19,7 +19,11 @@ test("the export screen downloads the selection it shows as one archive", async 
 }) => {
   await signInAs(page, "owner");
   const slug = await firstSchoolSlug(page, "owner");
-  await page.goto(`/szkoly/${slug}/kursanci/eksport`);
+  // The last 120 days: the whole history holds more courses than one download.
+  const from = new Date(Date.now() - 120 * 24 * 60 * 60 * 1000);
+  await page.goto(
+    `/szkoly/${slug}/kursanci/eksport?od=${from.toISOString().slice(0, 10)}`,
+  );
 
   // The ceiling is named before anyone clicks, not in an error afterwards.
   await expect(
