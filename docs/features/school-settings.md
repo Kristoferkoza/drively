@@ -39,6 +39,8 @@ Poza tym podgladem obrazy pokazuja sie tylko w wyszukiwarce i na publicznym
 profilu szkoly, wiec w pilocie strona mowi wprost, ze na razie widac je tylko w
 podgladzie, zamiast odsylac do wyszukiwarki.
 
+Wszędzie, gdzie stoi logo szkoły (podgląd, lista szkół, nagłówek profilu), widać wgrany obraz. Inicjały nazwy szkoły pojawiają się tylko wtedy, gdy szkoła nie ma logo albo obraz nie dał się wczytać.
+
 Podmiana grafik jest ograniczona - zdjecie w tle i logo mozna zmienic najwyzej
 raz na 12 godzin. Gdy limit zostal wykorzystany, przyciski wgrywania sa chwilowo
 zablokowane z informacja, kiedy bedzie mozna sprobowac ponownie.
