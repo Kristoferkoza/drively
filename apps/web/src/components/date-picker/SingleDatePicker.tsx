@@ -88,7 +88,9 @@ export const SingleDatePicker = ({
                     disabled={disabled}
                 />
             )}
-            <Popover open={open} onOpenChange={setOpen}>
+            {/* Modal, so a calendar taller than the space left keeps the wheel: a modal
+                dialog's scroll lock otherwise swallows it, the calendar being portalled out. */}
+            <Popover modal open={open} onOpenChange={setOpen}>
                 <I18nProvider locale="pl-PL">
                     <DateField
                         id={id}

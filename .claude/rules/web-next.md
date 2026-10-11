@@ -80,3 +80,8 @@ paths:
   one hidden by CSS), so a dialog in a cell exists twice and portals out of the
   hidden copy. Opening it from code (a URL parameter) opens two modals: open
   only the copy whose trigger has an `offsetParent`, as `VehicleDialog` does.
+- A `Popover` whose content scrolls is `modal`. Its content is portalled out
+  of any dialog it opens in, and the dialog's scroll lock swallows every wheel
+  and touchpad scroll outside the dialog. Radix `Select` and `DropdownMenu`
+  lock on their own; an input that keeps focus while its popover is open
+  (`TimeInput`) cannot be modal, so its popover must not scroll.

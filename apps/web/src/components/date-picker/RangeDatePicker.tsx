@@ -95,7 +95,9 @@ export const RangeDatePicker = ({
                     disabled={disabled}
                 />
             )}
-            <Popover open={open} onOpenChange={handleOpenChange}>
+            {/* Modal, so a calendar taller than the space left keeps the wheel: a modal
+                dialog's scroll lock otherwise swallows it, the calendar being portalled out. */}
+            <Popover modal open={open} onOpenChange={handleOpenChange}>
                 <DatePickerTrigger
                     id={id}
                     disabled={disabled}

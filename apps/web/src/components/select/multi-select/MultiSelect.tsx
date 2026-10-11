@@ -114,7 +114,9 @@ export const MultiSelect = ({
                   ))
                 : null}
 
-            <Popover open={open} onOpenChange={handleOpenChange}>
+            {/* Modal, so the list keeps the wheel: a modal dialog's scroll lock otherwise
+                swallows it, because the list renders in a portal outside the dialog. */}
+            <Popover modal open={open} onOpenChange={handleOpenChange}>
                 <PopoverTrigger
                     id={triggerId}
                     role="combobox"
