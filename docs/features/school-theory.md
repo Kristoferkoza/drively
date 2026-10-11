@@ -26,12 +26,20 @@ planującego jest odrzucany (ta sama reguła co przy zapisie kursanta, patrz
 
 ## Lista obecności
 
-Na zajęciach każdy aktywny kursant szkoły ma jeden wpis: **Obecny**,
-**Nieobecny**, **Usprawiedliwiony** albo **Nie dotyczy** (kursant nie brał
-udziału w tych zajęciach). Przy **Nieobecny** i **Usprawiedliwiony** można
-dopisać krótki powód. Cała lista zapisuje się jednym przyciskiem, tak jak
-wypełnia się ją w sali; przyciski **Zaznacz wszystkich obecnych** i **Wyczyść
-listę** skracają typową robotę.
+Na zajęciach każdy aktywny kursant szkoły może mieć jeden wpis: **Obecny**,
+**Nieobecny** albo **Usprawiedliwiony**. Kursant bez wpisu ma przy sobie
+**Bez wpisu**, które nie jest odpowiedzią: nie zapisuje się, a nieruszony
+wiersz wygląda neutralnie, bez wypełnionego przycisku. Przy **Nieobecny** i
+**Usprawiedliwiony** można dopisać krótki powód.
+
+Cała lista zapisuje się jednym przyciskiem, tak jak wypełnia się ją w sali.
+**Zapisz obecność** i licznik **Zaznaczono X z N** są przyklejone do dołu
+ekranu, więc przy liście kilkudziesięciu kursantów widać je cały czas.
+**Zaznacz wszystkich obecnych** i **Wyczyść listę** skracają typową robotę;
+przy wyszukiwaniu działają tylko na widocznych kursantach („Zaznacz widocznych
+jako obecnych”, „Wyczyść widocznych”). Zapis listy, na której nikt nie ma
+wpisu i nic wcześniej nie zapisano, niczego nie zmienia, więc lista mówi
+„Nic nie zapisano: nikt na liście nie ma jeszcze wpisu.” zamiast udawać sukces.
 
 Zapisana lista jest jedynym źródłem prawdy o obecności: wpis, który zniknie z
 listy przy kolejnym zapisie, znika też z ewidencji. Lista zaznaczona, ale

@@ -10,7 +10,6 @@ import { filterSearchableOptions } from '@/components/select/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
@@ -19,16 +18,24 @@ import type { FormState } from '@/types/form-state';
 import { safeGet } from '@/utils/safe-get';
 
 import { saveTheoryAttendance } from '../lib/actions';
+import {
+    UNMARKED,
+    countMarked,
+    markVisible,
+    savesNothing,
+} from '../lib/attendance-sheet';
 import type { TheorySessionDetail } from '../lib/schemas';
 import { THEORY_ATTENDANCE_STATUS_LABELS } from '../lib/schemas';
+import { TheoryAttendanceSaveBar } from './TheoryAttendanceSaveBar';
 
 const INITIAL_STATE: FormState = { success: false };
 
 const STATUS_OPTIONS = ['PRESENT', 'ABSENT', 'EXCUSED', 'UNMARKED'] as const;
 
+// "No entry yet", not an answer: the sheet sends nothing for it.
 const STATUS_LABELS: Record<string, string> = {
     ...THEORY_ATTENDANCE_STATUS_LABELS,
-    UNMARKED: 'Nie dotyczy',
+    UNMARKED: 'Bez wpisu',
 };
 
 type AttendanceState = Record<string, string>;
@@ -40,7 +47,7 @@ const buildInitialState = (detail: TheorySessionDetail): AttendanceState => {
     return Object.fromEntries(
         detail.candidates.map((candidate) => [
             candidate.enrollmentUuid,
-            marked.get(candidate.enrollmentUuid) ?? 'UNMARKED',
+            marked.get(candidate.enrollmentUuid) ?? UNMARKED,
         ]),
     );
 };
@@ -75,6 +82,7 @@ export const TheoryAttendanceSheet = ({
         buildInitialNotes(detail),
     );
     const [query, setQuery] = useState('');
+    const [savedNothing, setSavedNothing] = useState(false);
     const searchId = useId();
     const [state, formAction, pending] = useActionState(
         saveTheoryAttendance,
@@ -115,13 +123,6 @@ export const TheoryAttendanceSheet = ({
         );
     }
 
-    const markAll = (status: string) =>
-        setStatuses((current) =>
-            Object.fromEntries(
-                Object.keys(current).map((key) => [key, status]),
-            ),
-        );
-
     // The same matching every select in the panel uses, so one surname behaves
     // the same here as in the scheduling window.
     const visibleUuids = new Set(
@@ -133,11 +134,27 @@ export const TheoryAttendanceSheet = ({
             query,
         ).map((option) => option.value),
     );
+    const searching = query.trim().length > 0;
+    const markVisibleRows = (status: string) =>
+        setStatuses((current) => markVisible(current, visibleUuids, status));
+    const markedCount = countMarked(statuses);
+    const savedEntryCount = detail.attendance.filter((entry) =>
+        candidateUuids.has(entry.enrollmentUuid),
+    ).length;
 
     return (
         <>
             {discardDialog}
-            <form action={formAction} className="space-y-4">
+            <form
+                action={formAction}
+                method="post"
+                onSubmit={(event) => {
+                    if (!savesNothing(statuses, savedEntryCount)) return;
+                    event.preventDefault();
+                    setSavedNothing(true);
+                }}
+                className="space-y-4"
+            >
                 <input type="hidden" name="schoolSlug" value={schoolSlug} />
                 <input
                     type="hidden"
@@ -151,17 +168,19 @@ export const TheoryAttendanceSheet = ({
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => markAll('PRESENT')}
+                            onClick={() => markVisibleRows('PRESENT')}
                         >
-                            Zaznacz wszystkich obecnych
+                            {searching
+                                ? 'Zaznacz widocznych jako obecnych'
+                                : 'Zaznacz wszystkich obecnych'}
                         </Button>
                         <Button
                             type="button"
                             variant="outline"
                             size="sm"
-                            onClick={() => markAll('UNMARKED')}
+                            onClick={() => markVisibleRows(UNMARKED)}
                         >
-                            Wyczyść listę
+                            {searching ? 'Wyczyść widocznych' : 'Wyczyść listę'}
                         </Button>
                     </div>
                 )}
@@ -246,17 +265,25 @@ export const TheoryAttendanceSheet = ({
                                         const active =
                                             (statuses[
                                                 candidate.enrollmentUuid
-                                            ] ?? 'UNMARKED') === option;
+                                            ] ?? UNMARKED) === option;
                                         return (
                                             <Button
                                                 key={option}
                                                 type="button"
                                                 size="sm"
+                                                // A row nobody touched stays neutral: only
+                                                // a chosen answer is filled.
                                                 variant={
-                                                    active
+                                                    active &&
+                                                    option !== UNMARKED
                                                         ? 'default'
                                                         : 'outline'
                                                 }
+                                                className={cn(
+                                                    active &&
+                                                        option === UNMARKED &&
+                                                        'text-muted-foreground border-dashed',
+                                                )}
                                                 role="radio"
                                                 aria-checked={active}
                                                 disabled={!detail.canManage}
@@ -340,10 +367,12 @@ export const TheoryAttendanceSheet = ({
                 )}
 
                 {detail.canManage ? (
-                    <Button type="submit" disabled={pending}>
-                        {pending && <Spinner />}
-                        Zapisz obecność
-                    </Button>
+                    <TheoryAttendanceSaveBar
+                        markedCount={markedCount}
+                        total={detail.candidates.length}
+                        savedNothing={savedNothing}
+                        pending={pending}
+                    />
                 ) : (
                     <p className="text-muted-foreground text-xs">
                         Obecność zapisuje biuro albo instruktor prowadzący te
