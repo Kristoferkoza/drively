@@ -1,3 +1,4 @@
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -73,6 +74,32 @@ class CourseInstructorAssignmentHistorySerializer(serializers.ModelSerializer):
         if history.changed_by is None:
             return ""
         return get_user_display_name(history.changed_by)
+
+
+class StudentCardLessonSerializer(DrivingLessonSerializer):
+    # The reader teaches this lesson, so the card can mark it as theirs.
+    isOwnLesson = serializers.SerializerMethodField()
+
+    class Meta(DrivingLessonSerializer.Meta):
+        fields = (*DrivingLessonSerializer.Meta.fields, "isOwnLesson")
+
+    def get_isOwnLesson(self, lesson) -> bool:
+        membership = self.context.get("membership")
+        return bool(membership and lesson.instructor_id == membership.id)
+
+
+def order_upcoming_first(lessons, now):
+    """The lesson still ahead nearest first, then the ones gone by, newest first."""
+    upcoming = sorted(
+        (lesson for lesson in lessons if lesson.ends_at > now),
+        key=lambda lesson: (lesson.starts_at, lesson.id),
+    )
+    past = sorted(
+        (lesson for lesson in lessons if lesson.ends_at <= now),
+        key=lambda lesson: (lesson.starts_at, lesson.id),
+        reverse=True,
+    )
+    return upcoming + past
 
 
 class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
@@ -228,7 +255,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
         balance = build_school_student_practice_balance(enrollment)
         return SchoolStudentPracticeBalanceSerializer(balance).data
 
-    @extend_schema_field(DrivingLessonSerializer(many=True))
+    @extend_schema_field(StudentCardLessonSerializer(many=True))
     def get_recentLessons(self, enrollment):
         lessons = getattr(enrollment, "prefetched_recent_lessons", None)
         if lessons is None:
@@ -242,6 +269,10 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
                 "instructor__user",
                 "school",
                 "vehicle",
-            ).order_by("-starts_at", "-id")[:10]
+            )
 
-        return DrivingLessonSerializer(lessons, many=True).data
+        return StudentCardLessonSerializer(
+            order_upcoming_first(lessons, timezone.now()),
+            many=True,
+            context={"membership": self.context.get("membership")},
+        ).data

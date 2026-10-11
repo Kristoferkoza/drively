@@ -303,7 +303,13 @@ const schoolPreferredInstructorQueueResponseSchema = paginatedSchema(
 const schoolStudentDetailSchema = schoolStudentSchema.extend({
     // Null when the reader has no finance access, like totalPrice; [] means nothing was paid.
     payments: z.array(studentPaymentDetailSchema).nullable(),
-    recentLessons: z.array(drivingLessonSchema),
+    // Upcoming nearest first, then past newest first: the backend's order.
+    recentLessons: z.array(
+        drivingLessonSchema.extend({
+            // The reader teaches this lesson.
+            isOwnLesson: z.boolean().default(false),
+        }),
+    ),
     exams: z.array(courseExamSchema),
     schoolNotes: z.string(),
     instructorAssignmentHistory: z.array(

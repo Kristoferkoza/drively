@@ -64,7 +64,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
 
     class Meta:
         model = DrivingLesson
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "status",
             "date",

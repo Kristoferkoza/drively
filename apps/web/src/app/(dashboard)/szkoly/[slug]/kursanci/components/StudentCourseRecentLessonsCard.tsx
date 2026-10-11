@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { IconText } from '@/components/IconText';
 import { RecordRow } from '@/components/RecordRow';
 import { LessonStatusBadge, LessonTimeLabel } from '@/components/status';
+import { Badge } from '@/components/ui/badge';
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
@@ -83,8 +84,8 @@ export const StudentCourseRecentLessonsCard = ({
                     <div>
                         <DetailSectionTitle>Lekcje kursanta</DetailSectionTitle>
                         <p className="text-muted-foreground text-xs">
-                            Ostatnie i najbliższe jazdy przypisane do tego
-                            kursu.
+                            Najpierw najbliższe jazdy tego kursu, niżej te,
+                            które już minęły.
                         </p>
                     </div>
 
@@ -143,7 +144,14 @@ export const StudentCourseRecentLessonsCard = ({
                                         </p>
                                     )}
                             </div>
-                            <LessonStatusBadge status={lesson.status} />
+                            <div className="flex flex-wrap items-center justify-end gap-2">
+                                {lesson.isOwnLesson && (
+                                    <Badge variant="primary" showIcon={false}>
+                                        Twoja jazda
+                                    </Badge>
+                                )}
+                                <LessonStatusBadge status={lesson.status} />
+                            </div>
                         </RecordRow>
                     ))}
                 </div>
