@@ -88,6 +88,32 @@ export const buildAskSchoolHref = (
 ): string =>
     `${myCourseRoutes.detailsMessages.format({ courseUuid })}?wiadomosc=${encodeURIComponent(message)}`;
 
+export type SchoolContactKind = 'thread' | 'email' | 'phone';
+
+/** The course thread whenever the learner can write in it; e-mail, then the phone, only for a read-only one. */
+export const getSchoolContact = (
+    course: Pick<MyCourse, 'uuid' | 'chatCanSend' | 'school'>,
+): { kind: SchoolContactKind; href: string } | null => {
+    if (course.chatCanSend) {
+        return {
+            kind: 'thread',
+            href: myCourseRoutes.detailsMessages.format({
+                courseUuid: course.uuid,
+            }),
+        };
+    }
+    if (course.school.email) {
+        return { kind: 'email', href: `mailto:${course.school.email}` };
+    }
+    if (course.school.phone) {
+        return {
+            kind: 'phone',
+            href: `tel:${course.school.phone.replace(/\s/g, '')}`,
+        };
+    }
+    return null;
+};
+
 // What a graduate hands to a friend: the school and how to reach it, never
 // anything about the learner, and no tracking code.
 export const buildSchoolRecommendation = (

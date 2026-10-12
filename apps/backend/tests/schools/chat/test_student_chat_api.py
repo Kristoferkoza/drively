@@ -155,3 +155,25 @@ def test_chat_unread_count_in_course_detail_rises_after_staff_message_and_resets
 
     after_read = client.get(_detail_url(enrollment))
     assert after_read.data["chatUnreadCount"] == 0
+
+
+@pytest.mark.parametrize(
+    ("status", "closure_reason", "can_send"),
+    [
+        (CourseEnrollmentStatus.ACTIVE, "", True),
+        (CourseEnrollmentStatus.INACTIVE, CourseClosureReason.COMPLETED, True),
+        (CourseEnrollmentStatus.INACTIVE, CourseClosureReason.INTERRUPTED, False),
+    ],
+    ids=["active", "closed-completed", "closed-interrupted"],
+)
+def test_course_detail_says_whether_the_learner_can_write_in_the_thread(
+    status, closure_reason, can_send
+):
+    student, _school, enrollment, *_ = _create_student_booking_fixture()
+    enrollment.status = status
+    enrollment.closure_reason = closure_reason
+    enrollment.save(update_fields=["status", "closure_reason"])
+
+    response = authenticated_client(student).get(_detail_url(enrollment))
+
+    assert response.data["chatCanSend"] is can_send

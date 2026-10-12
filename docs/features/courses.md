@@ -413,6 +413,10 @@ miasto oraz telefon i strona, jeśli szkoła je podała), a w przeglądarce bez
 udostępniania kopiuje ten tekst do schowka i mówi o tym komunikatem. Tekst nie
 zawiera danych kursanta, nie ma w nim kodu polecającego ani nagrody. Czat kursu ukończonego zostaje otwarty dla kursanta i
 szkoły; czat kursu przerwanego albo zawieszonego jest tylko do odczytu.
+Dlatego „Napisz do szkoły” na karcie kursu i „Skontaktuj się” na liście kursów
+otwierają wątek wiadomości kursu, dopóki kursant może w nim pisać; dopiero przy
+wątku tylko do odczytu zostaje odnośnik „Napisz e-mail” (albo telefon szkoły).
+Aplikacja mobilna przejmie to osobno.
 
 Jeśli szkoła wydała zaświadczenie o ukończeniu szkolenia, w tym samym miejscu
 kursant widzi zdanie „Zaświadczenie o ukończeniu szkolenia wydane 12.09.2026.

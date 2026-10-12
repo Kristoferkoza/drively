@@ -20,17 +20,27 @@ import { cn } from '@/lib/cn';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
+import { safeGet } from '@/utils/safe-get';
 
 import type { MyCourse } from '../lib/schemas';
 import {
     formatCourseTitle,
     formatLessonLabel,
     getCombinedTheoryProgress,
+    getSchoolContact,
+    type SchoolContactKind,
 } from '../lib/utils';
 import { CourseClosureNote } from './CourseClosureNote';
 import { CourseInfoStat } from './CourseInfoStat';
 import { CoursePracticeProgressRow } from './CoursePracticeProgressRow';
 import { CourseProgressRow } from './CourseProgressRow';
+
+// The list's short button; the course page's card spells the thread out.
+const CONTACT_LABELS: Record<SchoolContactKind, string> = {
+    thread: 'Skontaktuj się',
+    email: 'Napisz e-mail',
+    phone: 'Zadzwoń do szkoły',
+};
 
 export const CourseCard = ({ course }: { course: MyCourse }) => {
     const isActive = isActiveCourseStatus(course.status);
@@ -39,11 +49,8 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
         course.instructorAssignmentProposals.some(
             (proposal) => proposal.isActive,
         );
-    const contactHref = course.school.email
-        ? `mailto:${course.school.email}`
-        : course.instructor.phone
-          ? `tel:${course.instructor.phone.replace(/\s/g, '')}`
-          : null;
+    const contact = getSchoolContact(course);
+    const contactLabel = contact && safeGet(CONTACT_LABELS, contact.kind);
 
     return (
         <Card variant={isActive ? 'summary' : 'default'}>
@@ -94,9 +101,15 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                             </Link>
                         </Button>
 
-                        {contactHref && (
+                        {contact && contactLabel && (
                             <Button size="xs" variant="ghost" asChild>
-                                <a href={contactHref}>Skontaktuj się</a>
+                                {contact.kind === 'thread' ? (
+                                    <Link href={contact.href}>
+                                        {contactLabel}
+                                    </Link>
+                                ) : (
+                                    <a href={contact.href}>{contactLabel}</a>
+                                )}
                             </Button>
                         )}
                     </div>

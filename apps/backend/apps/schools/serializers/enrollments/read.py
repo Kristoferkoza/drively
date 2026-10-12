@@ -17,7 +17,7 @@ from ...models import (
 from ...presenters.enrollments import build_enrollment_progress
 from ...selectors.lessons import lesson_awaits_settlement
 from ...selectors.theory import get_theory_attendance_summary
-from ...services.course_chat import _get_last_read_at, _unread_filter
+from ...services.course_chat import _get_last_read_at, _unread_filter, can_write_course_chat
 from ...services.installments import build_installment_summary
 from ...services.lesson_practice_units import (
     get_scheduled_course_practice_units,
@@ -75,6 +75,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
     review = serializers.SerializerMethodField()
     instructorAssignmentProposals = serializers.SerializerMethodField()
     chatUnreadCount = serializers.SerializerMethodField()
+    # The thread's own write rule, so a client offers it instead of e-mail without recomputing it.
+    chatCanSend = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseEnrollment
@@ -110,6 +112,7 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
             "review",
             "instructorAssignmentProposals",
             "chatUnreadCount",
+            "chatCanSend",
         )
 
     def get_completionCertificateIssuedAt(self, enrollment) -> datetime | None:
@@ -272,6 +275,9 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         if review is None:
             return None
         return SchoolReviewSerializer(review, context=self.context).data
+
+    def get_chatCanSend(self, enrollment) -> bool:
+        return can_write_course_chat(enrollment)
 
     def get_chatUnreadCount(self, enrollment) -> int:
         request = self.context.get("request")

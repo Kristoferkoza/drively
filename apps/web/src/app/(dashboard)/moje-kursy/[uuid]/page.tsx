@@ -122,7 +122,7 @@ const MyCourseOverviewPage = async ({
                     payment={course.payment}
                     installments={course.installments}
                 />
-                <CourseSchoolContactCard school={course.school} />
+                <CourseSchoolContactCard course={course} />
             </div>
         </div>
     );

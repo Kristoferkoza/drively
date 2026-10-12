@@ -194,8 +194,9 @@ profilu publicznym i w wyszukiwarce po zalogowaniu. Szkoła odpowiada kanałem,
 który kursant sam zostawił, więc kontakt nie znika, tylko przestaje być
 jednostronną publikacją.
 
-**Po zakupie kursant widzi telefon i e-mail szkoły** na karcie swojego kursu
-(„Moje kursy"). Wtedy strony mają już relację i nie ma czego chronić.
+**Po zakupie kursant kontaktuje się ze szkołą** przez wiadomości swojego kursu
+(„Moje kursy"), a e-mail i telefon szkoły zostają dla kursu, którego wątek jest
+tylko do odczytu. Wtedy strony mają już relację i nie ma czego chronić.
 
 - **Dostepnosc ofert** - kursy niedostepne dla danego uzytkownika zostaja widoczne, ale wyszarzone, z wyjasnieniem dlaczego (np. za wczesnie, brak daty urodzenia, wymagana inna kategoria, szkoła nie może jeszcze przyjmować płatności bo jej konto rozliczeniowe czeka na weryfikację). Ta sama zasada obowiazuje przy przejsciu do platnosci - zapisu na niedostepny kurs nie da sie obejsc. Powód niedostępności widać już na ofercie, przed wyborem wariantu i dodatków, a nie dopiero po ostatnim kliknięciu płatności.
 - **Wariant i teoria** - przy kursie uzytkownik wybiera wariant (zakres i tempo) oraz osobno sposob realizacji teorii: online, stacjonarnie albo bez teorii. Teoria moze miec doplate lub rabat.

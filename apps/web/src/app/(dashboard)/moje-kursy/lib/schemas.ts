@@ -265,6 +265,8 @@ const myCourseSchema = z.object({
         .array(instructorAssignmentProposalSchema)
         .default([]),
     chatUnreadCount: z.number().int().min(0).optional(),
+    // The backend's write rule for the course thread; a read-only one leaves e-mail.
+    chatCanSend: z.boolean(),
 });
 
 const myCoursesSchema = z.array(myCourseSchema);
