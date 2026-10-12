@@ -2,6 +2,8 @@
 
 from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from ..models import (
     CourseEnrollmentStatus,
@@ -17,6 +19,12 @@ def set_session_attendance(session, *, entries, marked_by):
 
     A whole-class operation, and the removal is bounded to the rows the sheet offers, so re-saving months later cannot delete a closed course's record the school must keep for ten years.
     """
+    # From the start, not the end, so a class in progress can be marked.
+    if session.starts_at > timezone.now():
+        raise ValidationError(
+            {"detail": "Obecność można odnotować dopiero po rozpoczęciu zajęć."},
+            code="session_not_started",
+        )
     kept_ids = []
     for enrollment, status, note in entries:
         attendance, _ = TheoryAttendance.objects.update_or_create(

@@ -3,8 +3,11 @@ from decimal import Decimal
 from apps.schools.models import CourseDocumentStatus, CourseDocumentType
 from apps.schools.selectors.enrollment_state import has_completed_practice
 from apps.schools.selectors.theory import (
+    THEORY_ATTENDANCE_THRESHOLD,
     THEORY_COUNTER_SOURCE_SENTENCE,
     get_theory_attendance_summary,
+    measured_theory_hours,
+    theory_attendance_ratio,
 )
 
 from .documents import (
@@ -69,28 +72,27 @@ def build_requirement_item(
     }
 
 
-# Art. 27 ust. 4 needs 80% attendance, but the gate lives with the certificate
-# and this only reports the register. An empty one is a missing observation, so
-# it says NO_DATA rather than borrowing NOT_REQUIRED for a different claim.
-THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
-
-
-def build_theory_attendance_item(*, present, total):
+# The certificate's measure, so the item and the certificate print one percent.
+# An empty register is a missing observation, so it says NO_DATA rather than
+# borrowing NOT_REQUIRED for a different claim.
+def build_theory_attendance_item(enrollment, summary):
     """Readiness item fed by the theory attendance register."""
+    present, total, _ = summary
     has_register = total > 0
-    share = Decimal(present) / Decimal(total) if has_register else Decimal(0)
-    percent = int(share * 100)
+    ratio = theory_attendance_ratio(enrollment, summary)
 
     return build_requirement_item(
         "theoryAttendance",
         "Obecność na zajęciach teoretycznych",
-        has_register and share >= THEORY_ATTENDANCE_THRESHOLD,
+        has_register and ratio >= THEORY_ATTENDANCE_THRESHOLD,
         required=has_register,
         automatic=True,
         status=None if has_register else "NO_DATA",
         description=(
-            f"Odnotowano obecność na {present} z {total} zajęć ({percent}%). "
-            "Ustawa wymaga co najmniej 80%."
+            f"Odnotowano obecność na {present} z {total} zajęć, "
+            f"{format_hours_pl(measured_theory_hours(enrollment, summary))} z "
+            f"{format_hours_pl(enrollment.theory_required)} godz. planu "
+            f"({int(ratio * 100)}%). Ustawa wymaga co najmniej 80% planu."
             if has_register
             else THEORY_COUNTER_SOURCE_SENTENCE
         ),
@@ -118,8 +120,8 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
     # The register's hours are the true count: `theory_done` stopped being
     # written once the register shipped, and is now only the fallback for a
     # school that keeps no register at all.
-    theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
-    theory_measured_done = theory_hours if theory_total else enrollment.theory_done
+    theory_summary = get_theory_attendance_summary(enrollment)
+    theory_measured_done = measured_theory_hours(enrollment, theory_summary)
     theory_completed = (
         requirement_status.theory_completed
         or requirement_status.theory_passed_in_word
@@ -185,7 +187,7 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
                 "oznaczeniu zdanej teorii w WORD."
             ),
         ),
-        build_theory_attendance_item(present=theory_present, total=theory_total),
+        build_theory_attendance_item(enrollment, theory_summary),
         build_requirement_item(
             "firstAid",
             "Pierwsza pomoc",

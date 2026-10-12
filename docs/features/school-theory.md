@@ -41,6 +41,10 @@ jako obecnych”, „Wyczyść widocznych”). Zapis listy, na której nikt nie 
 wpisu i nic wcześniej nie zapisano, niczego nie zmienia, więc lista mówi
 „Nic nie zapisano: nikt na liście nie ma jeszcze wpisu.” zamiast udawać sukces.
 
+Obecność odnotowuje się dopiero od rozpoczęcia zajęć (trwające zajęcia już
+można zapisać). Zapis listy zajęć, które jeszcze się nie zaczęły, kończy się
+odmową „Obecność można odnotować dopiero po rozpoczęciu zajęć.”
+
 Zapisana lista jest jedynym źródłem prawdy o obecności: wpis, który zniknie z
 listy przy kolejnym zapisie, znika też z ewidencji. Lista zaznaczona, ale
 niezapisana, nie przepada po cichu: link w panelu i wyjście ze strony najpierw
@@ -98,13 +102,14 @@ podzielone przez cały plan.
 ## Obecność a gotowość kursanta
 
 Checklista gotowości na karcie kursanta ma pozycję **Obecność na zajęciach
-teoretycznych**: pokazuje, na ilu z odnotowanych zajęć kursant był obecny i jaki
-to procent, oraz przypomina ustawowy próg 80%.
+teoretycznych**: pokazuje, na ilu z odnotowanych zajęć kursant był obecny, ile
+to godzin z planu kursu i jaki to procent planu, ten sam co na zaświadczeniu.
+Pozycja jest „Spełnione” od 80% godzin z planu, więc jedne zajęcia z obecnością
+nie spełniają jej, choć to obecność na wszystkich dotąd odnotowanych.
 
-Pozycja **raportuje ewidencję, nie ocenia kursu**: sam próg rozstrzyga się przy
-zaświadczeniu o ukończeniu szkolenia. Kurs, któremu szkoła nie odnotowała żadnych
-zajęć teoretycznych, ma tę pozycję w stanie „brak danych”, bo „brak odnotowanych
-zajęć” to inna informacja niż „0% obecności”.
+Kurs, któremu szkoła nie odnotowała żadnych zajęć teoretycznych, ma tę pozycję w
+stanie „brak danych”, bo „brak odnotowanych zajęć” to inna informacja niż „0%
+obecności”.
 
 ## Źródło liczby godzin teorii bez list obecności
 

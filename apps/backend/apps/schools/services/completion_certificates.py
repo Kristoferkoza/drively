@@ -3,8 +3,6 @@
 A refused attempt is written down, because "we never issued it" has to leave a record of why. The art. 23a exemption from the theory conditions is read from the state exam result, not decided by the school.
 """
 
-from decimal import Decimal
-
 from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -16,28 +14,20 @@ from ..models import (
     TrainingCompletionCertificateRefusal,
 )
 from ..selectors.enrollment_state import has_completed_practice
-from ..selectors.theory import get_theory_attendance_summary, theory_source_label
+from ..selectors.theory import (
+    THEORY_ATTENDANCE_THRESHOLD,
+    get_theory_attendance_summary,
+    measured_theory_hours,
+    theory_attendance_ratio,
+    theory_source_label,
+)
 from ..services.readiness.requirements import get_or_create_requirement_status
-
-# Art. 27 ust. 4: at least 80% of the theory classes.
-THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
 
 REQUIREMENT_LABELS = {
     "theory_attendance": "Uczestnictwo w co najmniej 80% zajęć teoretycznych",
     "practice_completed": "Odbyte w całości zajęcia praktyczne",
     "internal_exam_passed": "Zdany egzamin wewnętrzny (teoria i praktyka)",
 }
-
-
-def _ratio(done, required) -> Decimal:
-    """Share of completed classes, where "no classes required" counts as full.
-
-    A plan of zero theory hours cannot fail a threshold with nothing to measure.
-    """
-    required = Decimal(required or 0)
-    if required <= 0:
-        return Decimal(1)
-    return Decimal(done or 0) / required
 
 
 def evaluate_completion_eligibility(enrollment) -> dict:
@@ -48,15 +38,9 @@ def evaluate_completion_eligibility(enrollment) -> dict:
     requirement_status = get_or_create_requirement_status(enrollment)
     theory_exempt_state_exam = requirement_status.theory_passed_in_word
 
-    theory_present, theory_total, theory_hours = get_theory_attendance_summary(enrollment)
-    if theory_total:
-        # The act's 80% is a share of the course's planned theory, not of the
-        # classes marked so far: two of two marked is not 100% of thirty hours.
-        theory_ratio = _ratio(theory_hours, enrollment.theory_required)
-    else:
-        # No register for this student, online theory, or a school still
-        # keeping the declared count. Fall back to what it declares.
-        theory_ratio = _ratio(enrollment.theory_done, enrollment.theory_required)
+    theory_summary = get_theory_attendance_summary(enrollment)
+    theory_present, theory_total, _ = theory_summary
+    theory_ratio = theory_attendance_ratio(enrollment, theory_summary)
 
     checks = {
         "theory_attendance": theory_exempt_state_exam
@@ -73,7 +57,7 @@ def evaluate_completion_eligibility(enrollment) -> dict:
         "missing": [key for key, passed in checks.items() if not passed],
         "checks": checks,
         "snapshot": {
-            "theoryDone": str(theory_hours if theory_total else enrollment.theory_done),
+            "theoryDone": str(measured_theory_hours(enrollment, theory_summary)),
             "theoryRequired": str(enrollment.theory_required),
             "theoryAttendancePercent": int(theory_ratio * 100),
             "theoryClassesAttended": theory_present,

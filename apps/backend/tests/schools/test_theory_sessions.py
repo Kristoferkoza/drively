@@ -20,6 +20,7 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
+from apps.schools.services.completion_certificates import evaluate_completion_eligibility
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -62,8 +63,9 @@ def _client(membership):
     return authenticated_client(membership.user)
 
 
-def _session(school, *, instructor=None, topic="Znaki drogowe"):
-    starts_at = timezone.now() + timedelta(days=1)
+def _session(school, *, instructor=None, topic="Znaki drogowe", starts_in=timedelta(days=-1)):
+    # Past by default: attendance can be marked only once a class has started.
+    starts_at = timezone.now() + starts_in
     return TheorySession.objects.create(
         school=school,
         topic=topic,
@@ -556,29 +558,87 @@ def test_a_role_that_cannot_plan_classes_cannot_list_instructor_options():
     assert response.status_code == 403
 
 
-def test_attendance_feeds_the_course_readiness_checklist():
-    """The checklist reports what the register says. It
-    does not grade the course, the statutory gate lives with the certificate."""
-    school = create_school("OSK Teoria Gotowosc")
-    manager = _staff(school, "readiness-manager", MANAGER_WORK_PERMISSIONS)
-    student = _enrollment(school, "readiness")
-    for index in range(5):
-        session = _session(school, topic=f"Zajęcia {index}")
+def _attend(school, student, classes, present=None):
+    """``classes`` two-hour classes, the first ``present`` of them attended."""
+    present = classes if present is None else present
+    for index in range(classes):
         TheoryAttendance.objects.create(
-            session=session,
+            session=_session(school, topic=f"Zajęcia {index}"),
             enrollment=student,
-            status=(TheoryAttendanceStatus.PRESENT if index < 4 else TheoryAttendanceStatus.ABSENT),
+            status=(
+                TheoryAttendanceStatus.PRESENT if index < present else TheoryAttendanceStatus.ABSENT
+            ),
         )
 
+
+def _attendance_item(manager, school, student):
     response = _client(manager).get(
         f"/api/v1/schools/memberships/{school.uuid}/students/{student.uuid}/readiness/"
     )
+    assert response.status_code == 200
+    return next(entry for entry in response.data["items"] if entry["key"] == "theoryAttendance")
+
+
+def test_one_attended_class_does_not_complete_theory_attendance():
+    """One class of one is 100% of the classes held but 2 of the 30 planned hours,
+    and the item prints the certificate's percent."""
+    school = create_school("OSK Teoria Jedne Zajecia")
+    manager = _staff(school, "one-class-manager", MANAGER_WORK_PERMISSIONS)
+    student = _enrollment(school, "one-class")
+    _attend(school, student, classes=1)
+
+    item = _attendance_item(manager, school, student)
+    certificate = evaluate_completion_eligibility(student)["snapshot"]
+
+    assert item["status"] == "MISSING"
+    assert "1 z 1 zajęć, 2 z 30 godz. planu" in item["description"]
+    assert f"({certificate['theoryAttendancePercent']}%)" in item["description"]
+
+
+def test_theory_attendance_completes_at_80_percent_of_the_planned_hours():
+    school = create_school("OSK Teoria Osiemdziesiat")
+    manager = _staff(school, "eighty-manager", MANAGER_WORK_PERMISSIONS)
+    student = _enrollment(school, "eighty")
+    _attend(school, student, classes=13, present=12)
+
+    item = _attendance_item(manager, school, student)
+
+    assert item["status"] == "COMPLETED"
+    assert "12 z 13 zajęć, 24 z 30 godz. planu (80%)" in item["description"]
+
+
+def test_attendance_for_a_class_that_has_not_started_is_refused():
+    school = create_school("OSK Teoria Przyszle Zajecia")
+    manager = _staff(school, "future-manager", MANAGER_WORK_PERMISSIONS)
+    session = _session(school, starts_in=timedelta(days=1))
+    student = _enrollment(school, "future")
+
+    response = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(student.uuid), "status": "PRESENT", "note": ""}]},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "session_not_started" in str(response.data["codes"])
+    assert "po rozpoczęciu zajęć" in str(response.data["detail"])
+    assert not TheoryAttendance.objects.exists()
+
+
+def test_attendance_can_be_marked_once_the_class_has_started():
+    school = create_school("OSK Teoria Trwajace Zajecia")
+    manager = _staff(school, "started-manager", MANAGER_WORK_PERMISSIONS)
+    session = _session(school, starts_in=-timedelta(minutes=10))
+    student = _enrollment(school, "started")
+
+    response = _client(manager).put(
+        SESSION_URL.format(uuid=school.uuid, session=session.uuid),
+        {"entries": [{"enrollmentUuid": str(student.uuid), "status": "PRESENT", "note": ""}]},
+        format="json",
+    )
 
     assert response.status_code == 200
-    item = next(entry for entry in response.data["items"] if entry["key"] == "theoryAttendance")
-    assert item["status"] == "COMPLETED"
-    assert "4 z 5" in item["description"]
-    assert "80%" in item["description"]
+    assert TheoryAttendance.objects.filter(session=session, enrollment=student).exists()
 
 
 def test_a_course_without_recorded_classes_reports_no_data_not_not_required():

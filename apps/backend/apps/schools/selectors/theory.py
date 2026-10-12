@@ -1,5 +1,7 @@
 """Read queries for group theory classes and attendance."""
 
+from decimal import Decimal
+
 from django.db.models import Count, Q
 
 from ..models import (
@@ -139,6 +141,27 @@ def get_theory_attendance_summary(enrollment):
         attended_seconds += max((ends_at - starts_at).total_seconds(), 0)
 
     return present, total, round(attended_seconds / 3600)
+
+
+# Art. 27 ust. 4: at least 80% of the course's planned theory.
+THEORY_ATTENDANCE_THRESHOLD = Decimal("0.8")
+
+
+def measured_theory_hours(enrollment, summary):
+    """The register's hours, or the school's own counter when it keeps no register."""
+    _, total, hours = summary
+    return hours if total else enrollment.theory_done
+
+
+def theory_attendance_ratio(enrollment, summary) -> Decimal:
+    """Share of the planned theory attended, where a plan of zero hours counts as full.
+
+    A share of the plan, not of the classes marked so far: two of two marked is not 100% of thirty hours.
+    """
+    required = Decimal(enrollment.theory_required or 0)
+    if required <= 0:
+        return Decimal(1)
+    return Decimal(measured_theory_hours(enrollment, summary) or 0) / required
 
 
 def get_theory_attendance_summaries(enrollments):
