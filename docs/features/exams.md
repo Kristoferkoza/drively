@@ -82,6 +82,10 @@ wewnętrznego i terminu WORD wpisywanego przez kursanta:
 Obie reguły sprawdza zapis terminu, więc próba dodania albo edycji egzaminu z
 takim błędem kończy się odmową, zanim wpis trafi na listę.
 
+Wynik egzaminu wewnętrznego (zdany albo niezdany, punkty, wynik praktyki)
+zapisuje się dopiero po terminie: dopóki termin jest w przyszłości, zapis z
+wynikiem kończy się odmową, a sam termin bez wyniku zapisuje się normalnie.
+
 Jeśli dwie osoby edytują ten sam egzamin niemal jednocześnie (na przykład dwóch
 pracowników biura wpisuje wynik tego samego sprawdzianu), zapisuje się tylko
 pierwsza zmiana. Druga osoba nie dostaje fałszywego potwierdzenia własnego
@@ -93,7 +97,9 @@ zmianę na tym stanie.
 
 Wynik zalezy od typu egzaminu:
 
-- **teoria** - liczba punktow (na 74),
+- **teoria** - liczba punktów (na 74); egzamin wewnętrzny jest zdany od 68 pkt,
+  jak państwowy, więc wynik sprzeczny z punktami (zdany z 10 pkt, niezdany z
+  74) zapis odrzuca,
 - **praktyka** - zdany albo niezdany, mozna dodac notatke lub powod,
 - egzamin bez wyniku pokazuje myslnik.
 

@@ -1,6 +1,9 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.theory.constants import MAX_SCORE, PASS_SCORE
+
+from ..exam_rules import exam_result_can_be_recorded
 from ..models import (
     CourseEnrollment,
     CourseExam,
@@ -62,6 +65,12 @@ class CourseExamWriteSerializer(serializers.Serializer):
         "scheduled_at_conflict": (
             "Ten kursant ma już zaplanowany inny egzamin dokładnie na ten sam termin. "
             "Zmień godzinę albo odwołaj wcześniejszy wpis."
+        ),
+        "result_before_term": "Wynik można wpisać dopiero po terminie egzaminu.",
+        # The state exam's pass mark, which the school's own theory exam follows.
+        "theory_points_contradict_status": (
+            f"Egzamin teoretyczny jest zdany od {PASS_SCORE} z {MAX_SCORE} pkt. "
+            "Popraw liczbę punktów albo wynik."
         ),
     }
 
@@ -131,7 +140,27 @@ class CourseExamWriteSerializer(serializers.Serializer):
                     code="course_scope_internal_only",
                 )
 
+        if exam_kind == CourseExamKind.INTERNAL:
+            self._validate_internal_result(attrs, exam_type, status)
+
         return attrs
+
+    def _validate_internal_result(self, attrs, exam_type, status):
+        decided = status in (CourseExamStatus.PASSED, CourseExamStatus.FAILED)
+        theory_points = attrs.get("theoryPoints")
+        has_result = decided or theory_points is not None or attrs.get("practicePassed") is not None
+        if has_result and not exam_result_can_be_recorded(attrs["scheduledAt"]):
+            raise serializers.ValidationError(
+                {"scheduledAt": self.error_messages["result_before_term"]},
+                code="result_before_term",
+            )
+        if exam_type != CourseExamType.THEORY or theory_points is None or not decided:
+            return
+        if (theory_points >= PASS_SCORE) != (status == CourseExamStatus.PASSED):
+            raise serializers.ValidationError(
+                {"theoryPoints": self.error_messages["theory_points_contradict_status"]},
+                code="theory_points_contradict_status",
+            )
 
     def get_enrollment(self, *, membership=None, enrollment=None):
         if enrollment is not None:
