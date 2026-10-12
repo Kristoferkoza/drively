@@ -2,7 +2,7 @@ from django.utils import timezone
 
 from ..models import DrivingLesson, InstructorAvailabilitySlot
 from ..presenters.users import get_user_display_name
-from ..selectors.lessons import apply_instructor_lesson_scope
+from ..selectors.lessons import apply_instructor_lesson_scope, get_driving_lesson_queryset
 from .availability_slot_fields import (
     _build_exception_slot_dicts,
     _slot_date,
@@ -31,7 +31,7 @@ def _get_student_name(lesson):
     return get_user_display_name(student)
 
 
-def _format_lesson_preview(lesson, *, named=True):
+def _format_lesson_preview(lesson, *, named=True, lesson_payload=None):
     starts_at = timezone.localtime(lesson.starts_at)
     ends_at = timezone.localtime(lesson.ends_at)
     return {
@@ -41,6 +41,8 @@ def _format_lesson_preview(lesson, *, named=True):
         "to": ends_at.strftime("%H:%M"),
         "studentName": (_get_student_name(lesson) if named else OUT_OF_REACH_STUDENT.capitalize()),
         "summary": _format_lesson_conflict(lesson, named=named),
+        # The whole lesson with the reader's actions on it; None for one the reader may not open.
+        "lesson": lesson_payload,
     }
 
 
@@ -66,15 +68,11 @@ def get_availability_conflicting_lessons(
     conflict_windows=None,
     previous_slots=None,
 ):
-    lessons = DrivingLesson.objects.filter(
+    # The full lesson queryset, because the preview hands each named lesson to the lesson serializer.
+    lessons = get_driving_lesson_queryset().filter(
         school=school,
         status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
         starts_at__gt=timezone.now(),
-    ).select_related(
-        "driving_hour_balance",
-        "driving_hour_balance__user",
-        "enrollment",
-        "enrollment__user",
     )
     if instructor is not None:
         lessons = lessons.filter(instructor=instructor)

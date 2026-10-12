@@ -54,6 +54,12 @@ Przy zapisie urlopu system pokazuje podsumowanie: zakres dat, liczbe dni, ile z
 nich normalnie jest dniem pracy oraz lekcje, ktore koliduja z urlopem. Jesli sa
 konflikty, trzeba najpierw przelozyc albo odwolac te lekcje - dopoki kolizja
 istnieje, potwierdzenie urlopu jest zablokowane.
+Okno wymienia wszystkie kolidujace jazdy zakresu, a przy kazdej, ktora czytajacy
+moze prowadzic, ma od razu „Zmień termin” i „Odwołaj”: podglad niesie cala jazde
+z uprawnieniami czytajacego, wiec dziala to tak samo w „Moim grafiku” i na karcie
+pracownika. Jazda spoza zasiegu czytajacego zostaje bez nazwiska i bez akcji.
+Gdy nowy urlop naklada sie z istniejacym wpisem tego samego dnia, komunikat
+podaje date tego dnia.
 
 Dodatkowy termin ostrzega, gdy pokrywa sie ze standardowym grafikiem, i
 proponuje zapisanie tylko tej czesci, ktora naprawde wykracza poza grafik. Jesli

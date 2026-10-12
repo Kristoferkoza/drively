@@ -14,6 +14,7 @@ from ..serializers.availability import (
     MyInstructorAvailabilitySerializer,
     SchoolAvailabilitySerializer,
 )
+from ..serializers.lessons import DrivingLessonSerializer
 from ..serializers.schedule_responses import AvailabilityChangePreviewSerializer
 from ..services.availability import (
     create_availability_date_exception,
@@ -21,6 +22,7 @@ from ..services.availability import (
     replace_availability_slots,
 )
 from ..services.availability_previews import build_availability_change_preview
+from ..services.lessons import build_lesson_serializer_context
 from .memberships import (
     get_instructor_availability_management_membership,
     get_school_availability_management_membership,
@@ -51,6 +53,12 @@ def _build_instructor_availability_response(instructor):
         build_instructor_availability_profile(instructor)
     )
     return Response(serializer.data)
+
+
+def _lesson_serializer_for(membership):
+    """The reader's lesson payload, actions included, for a lesson named in a preview."""
+    context = build_lesson_serializer_context(membership)
+    return lambda lesson: DrivingLessonSerializer(lesson, context=context).data
 
 
 @extend_schema(request=None, responses={201: SchoolAvailabilitySerializer})
@@ -206,6 +214,7 @@ class SchoolAvailabilityPreviewView(APIView):
                 None,
                 serializer.validated_data,
                 viewer_membership=membership,
+                serialize_lesson=_lesson_serializer_for(membership),
             )
         )
 
@@ -265,6 +274,7 @@ class MyInstructorAvailabilityPreviewView(APIView):
                 membership,
                 serializer.validated_data,
                 viewer_membership=membership,
+                serialize_lesson=_lesson_serializer_for(membership),
             )
         )
 
@@ -324,5 +334,6 @@ class InstructorAvailabilityPreviewView(APIView):
                 instructor,
                 serializer.validated_data,
                 viewer_membership=membership,
+                serialize_lesson=_lesson_serializer_for(membership),
             )
         )

@@ -27,7 +27,6 @@ import {
     getSchoolAvailability,
     getSchoolCalendarInstructorPreferences,
     getSchoolLessonSchedulingOptions,
-    getSchoolLessons,
 } from '../../lib/api/school';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { canAccessSchoolWorkingHours } from '../../shared/lib/school-area-navigation-access';
@@ -63,20 +62,12 @@ const MySchedulePage = async ({
         availability,
         instructorPreferences,
         schedulingOptions,
-        upcomingLessons,
         schoolAvailability,
         currentUser,
     ] = await Promise.all([
         getMyInstructorAvailability(slug),
         getSchoolCalendarInstructorPreferences(slug),
         getSchoolLessonSchedulingOptions(slug),
-        getSchoolLessons(slug, {
-            status: 'SCHEDULED',
-            scope: 'upcoming',
-            // The server caps a page at 100 and says nothing when it does, so
-            // asking for more only looked like a bigger answer.
-            limit: 100,
-        }),
         // Advisory only: a missing read permission or a transient failure leaves
         // the notice off and never blocks the instructor's own schedule.
         getSchoolAvailability(slug).catch(() => null),
@@ -167,7 +158,6 @@ const MySchedulePage = async ({
                         schoolSlug={slug}
                         exceptions={availability.dateExceptions}
                         weeklyAvailability={availability.weeklyAvailability}
-                        upcomingLessons={upcomingLessons.items}
                         schedulingOptions={schedulingOptions}
                         createAction={createMyAvailabilityDateExceptionsAction}
                         deleteAction={deleteMyAvailabilityDateExceptionAction}

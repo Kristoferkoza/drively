@@ -138,3 +138,28 @@ def test_the_save_refuses_without_naming_a_learner_out_of_reach(school_with_one_
     [message] = response.data["conflicts"]
     assert OUT_OF_REACH_STUDENT in message
     assert "Lena" not in message
+
+
+def test_a_reader_who_manages_lessons_gets_each_lesson_with_its_actions(school_with_one_lesson):
+    """The dialog offers moving and cancelling from this payload, not from a prefetched page."""
+    school, _branch, lesson = school_with_one_lesson
+    reader = _reader(school, SchoolStaffDataScope.SCHOOL)
+
+    [conflict] = _preview(reader, school).data["conflictingLessons"]
+
+    assert conflict["lesson"]["uuid"] == str(lesson.uuid)
+    assert conflict["lesson"]["canReschedule"] is True
+    assert conflict["lesson"]["canCancel"] is True
+
+
+@pytest.mark.parametrize(
+    "scope",
+    [SchoolStaffDataScope.BRANCHES, SchoolStaffDataScope.OWN],
+)
+def test_a_narrower_reader_gets_no_lesson_payload(school_with_one_lesson, scope):
+    school, _branch, _lesson = school_with_one_lesson
+    reader = _reader(school, scope)
+
+    [conflict] = _preview(reader, school).data["conflictingLessons"]
+
+    assert conflict["lesson"] is None

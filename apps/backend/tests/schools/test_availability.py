@@ -638,7 +638,39 @@ def test_my_instructor_date_exception_create_rejects_overlapping_exception():
     )
 
     assert response.status_code == 400
-    assert "dateExceptions" in response.data
+    assert "04.07.2026" in str(response.data["dateExceptions"])
+
+
+def test_overlapping_exceptions_in_one_request_name_the_day():
+    instructor_user = create_user("availability-overlap-request@example.com")
+    school = create_school("OSK Nakładanie W Żądaniu")
+    create_membership(instructor_user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+
+    response = authenticated_client(instructor_user).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/",
+        {
+            "dateExceptions": [
+                {
+                    "date": "2026-07-04",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "isAvailable": False,
+                    "note": "Urlop",
+                },
+                {
+                    "date": "2026-07-04",
+                    "from": "09:00",
+                    "to": "12:00",
+                    "isAvailable": True,
+                    "note": "Dyżur",
+                },
+            ]
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "04.07.2026" in str(response.data["dateExceptions"])
 
 
 def test_my_instructor_date_exception_can_be_deleted_without_replacing_others():

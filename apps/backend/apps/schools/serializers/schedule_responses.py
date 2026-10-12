@@ -5,6 +5,8 @@ Declaration only, never used to build a response: both payloads are assembled in
 
 from rest_framework import serializers
 
+from .lessons import DrivingLessonSerializer
+
 
 class LessonStudentOptionSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
@@ -79,6 +81,7 @@ class ConflictingLessonPreviewSerializer(serializers.Serializer):
     to = serializers.CharField()
     studentName = serializers.CharField()
     summary = serializers.CharField()
+    lesson = DrivingLessonSerializer(allow_null=True)
 
 
 class AvailabilityOverlapPreviewSerializer(serializers.Serializer):

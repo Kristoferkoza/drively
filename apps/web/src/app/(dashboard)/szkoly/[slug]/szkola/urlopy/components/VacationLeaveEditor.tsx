@@ -26,10 +26,7 @@ import { Textarea } from '@/components/ui/textarea';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { AvailabilityDateException } from '@/lib/availability';
-import type {
-    DrivingLesson,
-    LessonSchedulingOptions,
-} from '@/lib/lesson/schemas';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type { WeeklyAvailability } from '@/lib/time';
 import type { FormState } from '@/types/form-state';
 import { formatDaysPl } from '@/utils/pluralize-pl';
@@ -58,7 +55,6 @@ interface VacationLeaveEditorProps {
     schoolSlug: string;
     exceptions: AvailabilityDateException[];
     weeklyAvailability: WeeklyAvailability;
-    upcomingLessons: DrivingLesson[];
     schedulingOptions: LessonSchedulingOptions | null;
     createAction: (state: FormState, formData: FormData) => Promise<FormState>;
     deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
@@ -74,7 +70,6 @@ export const VacationLeaveEditor = ({
     schoolSlug,
     exceptions,
     weeklyAvailability,
-    upcomingLessons,
     schedulingOptions,
     createAction,
     deleteAction,
@@ -112,10 +107,6 @@ export const VacationLeaveEditor = ({
         [normalizedExceptions],
     );
     const hiddenExceptions = pendingCreateExceptions ?? [];
-    const lessonByUuid = useMemo(
-        () => new Map(upcomingLessons.map((lesson) => [lesson.uuid, lesson])),
-        [upcomingLessons],
-    );
 
     const handleVacationRangeChange = (range: DateRangeValue) => {
         setStartDate(range.from ?? '');
@@ -290,7 +281,6 @@ export const VacationLeaveEditor = ({
             <VacationLeaveConfirmationDialog
                 schoolSlug={schoolSlug}
                 confirmation={confirmation}
-                lessonByUuid={lessonByUuid}
                 schedulingOptions={schedulingOptions}
                 pending={pending}
                 onClose={closeConfirmation}

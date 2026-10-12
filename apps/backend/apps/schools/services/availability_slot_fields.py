@@ -139,10 +139,14 @@ def build_proposed_availability_slots(school, instructor, validated_data):
     return [*weekly_slots, *exception_slots]
 
 
-def _format_availability_overlap_message(field):
+def format_date_exception_overlap_message(day):
+    return f"Wyjątki dostępności nakładają się w dniu {day:%d.%m.%Y}. Usuń albo zmień jeden z nich."
+
+
+def _format_availability_overlap_message(field, scope_value):
     if field == "weeklyAvailability":
         return "Zakresy tygodniowej dostępności nie mogą na siebie nachodzić."
-    return "Zakresy wyjątków dostępności nie mogą na siebie nachodzić."
+    return format_date_exception_overlap_message(scope_value)
 
 
 def validate_availability_slot_overlaps(slots):
@@ -151,13 +155,13 @@ def validate_availability_slot_overlaps(slots):
         field, scope_value = _slot_scope(slot)
         grouped_slots.setdefault((field, scope_value), []).append(slot)
 
-    for (field, _scope_value), group in grouped_slots.items():
+    for (field, scope_value), group in grouped_slots.items():
         ordered_slots = sorted(group, key=_slot_starts_at)
         previous_slot = None
         for slot in ordered_slots:
             if previous_slot is not None and _slot_starts_at(slot) < _slot_ends_at(previous_slot):
                 raise ValidationError(
-                    {field: [_format_availability_overlap_message(field)]},
+                    {field: [_format_availability_overlap_message(field, scope_value)]},
                     code="availability_overlap",
                 )
             previous_slot = slot

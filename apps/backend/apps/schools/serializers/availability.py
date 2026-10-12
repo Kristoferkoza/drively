@@ -3,6 +3,7 @@ from datetime import time
 from rest_framework import serializers
 
 from ..presenters.availability import WEEKDAY_KEYS
+from ..services.availability_slot_fields import format_date_exception_overlap_message
 from .lessons import reject_ambiguous_lesson_source
 from .my_course_lessons import LessonSlotQuerySerializer
 
@@ -124,7 +125,8 @@ class AvailabilityWriteSerializer(serializers.Serializer):
             previous_end = previous_by_date.get(item["date"])
             if previous_end is not None and item["starts_at"] < previous_end:
                 raise serializers.ValidationError(
-                    {"dateExceptions": self.error_messages["overlap"]}, code="availability_overlap"
+                    {"dateExceptions": format_date_exception_overlap_message(item["date"])},
+                    code="availability_overlap",
                 )
             previous_by_date[item["date"]] = item["ends_at"]
         return normalized

@@ -5,10 +5,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatIsoDate } from '@/lib/formatters/date';
-import type {
-    DrivingLesson,
-    LessonSchedulingOptions,
-} from '@/lib/lesson/schemas';
+import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
 import {
     createInstructorAvailabilityDateExceptionsAction,
@@ -23,7 +20,6 @@ interface StaffDateExceptionsCardProps {
     instructorUuid: string;
     dateExceptions: StaffMemberDetails['dateExceptions'];
     weeklyAvailability: StaffMemberDetails['weeklyAvailability'];
-    upcomingLessons: DrivingLesson[];
     schedulingOptions: LessonSchedulingOptions | null;
     canManage: boolean;
     canManageLessons: boolean;
@@ -81,7 +77,6 @@ export const StaffDateExceptionsCard = ({
     instructorUuid,
     dateExceptions,
     weeklyAvailability,
-    upcomingLessons,
     schedulingOptions,
     canManage,
     canManageLessons,
@@ -97,7 +92,6 @@ export const StaffDateExceptionsCard = ({
             schoolSlug={schoolSlug}
             exceptions={dateExceptions}
             weeklyAvailability={weeklyAvailability}
-            upcomingLessons={upcomingLessons}
             schedulingOptions={schedulingOptions}
             canManageLessons={canManageLessons}
             createAction={createInstructorAvailabilityDateExceptionsAction.bind(

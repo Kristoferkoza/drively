@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import { createRawSchema, dateSchema } from '@/lib/schemas/transforms';
 import { weeklyAvailabilitySchema } from '@/lib/time';
 
@@ -39,6 +40,8 @@ const availabilityPreviewLessonSchema = z.object({
     to: z.string().min(1),
     studentName: z.string().min(1),
     summary: z.string().min(1),
+    // The lesson with the reader's actions on it; null when it is not theirs to open.
+    lesson: drivingLessonSchema.nullable(),
 });
 
 const extraAvailabilityOverlapPreviewSchema = z.object({

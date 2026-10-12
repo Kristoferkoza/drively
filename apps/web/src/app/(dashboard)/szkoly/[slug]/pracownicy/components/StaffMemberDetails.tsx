@@ -112,7 +112,6 @@ export const StaffMemberDetails = ({
                 instructorUuid={staff.uuid}
                 dateExceptions={staff.dateExceptions}
                 weeklyAvailability={staff.weeklyAvailability}
-                upcomingLessons={staff.upcomingLessons}
                 schedulingOptions={schedulingOptions}
                 canManage={canManageAvailability && !isSelf}
                 canManageLessons={canManageLessons}

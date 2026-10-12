@@ -120,7 +120,6 @@ const VacationConflictItem = ({
 interface VacationLeaveConfirmationDialogProps {
     schoolSlug: string;
     confirmation: VacationConfirmation | null;
-    lessonByUuid: Map<string, DrivingLesson>;
     schedulingOptions: LessonSchedulingOptions | null;
     pending: boolean;
     onClose: () => void;
@@ -130,7 +129,6 @@ interface VacationLeaveConfirmationDialogProps {
 export const VacationLeaveConfirmationDialog = ({
     schoolSlug,
     confirmation,
-    lessonByUuid,
     schedulingOptions,
     pending,
     onClose,
@@ -219,9 +217,10 @@ export const VacationLeaveConfirmationDialog = ({
                                                     key={lesson.uuid}
                                                     schoolSlug={schoolSlug}
                                                     previewLesson={lesson}
-                                                    lesson={lessonByUuid.get(
-                                                        lesson.uuid,
-                                                    )}
+                                                    lesson={
+                                                        lesson.lesson ??
+                                                        undefined
+                                                    }
                                                     schedulingOptions={
                                                         schedulingOptions
                                                     }

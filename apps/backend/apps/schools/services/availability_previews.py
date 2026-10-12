@@ -91,7 +91,7 @@ def _get_current_availability_slots(school, instructor):
 
 
 def build_availability_change_preview(
-    school, instructor, validated_data, *, viewer_membership=None
+    school, instructor, validated_data, *, viewer_membership=None, serialize_lesson=None
 ):
     proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
     validate_availability_slot_overlaps(proposed_slots)
@@ -109,7 +109,14 @@ def build_availability_change_preview(
     )
     named = lessons_named_to(conflicting_lessons, viewer_membership)
     lesson_payloads = [
-        _format_lesson_preview(lesson, named=lesson.pk in named) for lesson in conflicting_lessons
+        _format_lesson_preview(
+            lesson,
+            named=lesson.pk in named,
+            lesson_payload=(
+                serialize_lesson(lesson) if serialize_lesson and lesson.pk in named else None
+            ),
+        )
+        for lesson in conflicting_lessons
     ]
     return {
         "conflictingLessons": lesson_payloads,
