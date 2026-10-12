@@ -87,5 +87,14 @@ export const LESSON_DOCUMENTATION_PRINT_ROUTE_STYLES = `
   }
 }
 
+/* A phone screen gets one column and each label above its value; paper keeps the grid. */
+@media screen and (max-width: 639px) {
+  .lesson-documentation-print-page-document .print-rows,
+  .lesson-documentation-print-page-document .print-row {
+    gap: 0;
+    grid-template-columns: 1fr;
+  }
+}
+
 ${LESSON_DOCUMENTATION_PRINT_STYLES}
 `;

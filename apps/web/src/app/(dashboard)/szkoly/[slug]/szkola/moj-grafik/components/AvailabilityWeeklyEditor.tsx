@@ -194,11 +194,12 @@ const AvailabilityDayRow = ({
                     control={form.control}
                     name={paths.enabled}
                     label={getDayLabel(day)}
-                    className="w-36"
+                    className="w-36 max-sm:w-auto max-sm:flex-1"
                     labelClassName="cursor-pointer capitalize"
                 />
 
-                <p className="text-muted-foreground min-w-0 flex-1 text-sm tabular-nums">
+                {/* On a phone the hours take their own line; beside the day and the toggle they broke word by word. */}
+                <p className="text-muted-foreground min-w-0 flex-1 text-sm tabular-nums max-sm:order-last max-sm:basis-full">
                     {formatDayAvailability({
                         enabled,
                         ranges: toCompleteRanges(ranges),
