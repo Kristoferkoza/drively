@@ -94,4 +94,9 @@ describe('student course closure card', () => {
         assert.match(cardSource, /title="Zakończyć szkolenie\?"/);
         assert.match(cardSource, /title="Przerwać szkolenie\?"/);
     });
+
+    // Art. 27 ust. 1 pkt 4, which set that deadline, is repealed.
+    it('promises no reporting deadline to the starosta on closure', () => {
+        assert.doesNotMatch(cardSource, /14-dniow|termin zgłoszenia/);
+    });
 });

@@ -297,7 +297,7 @@ def create_demo_enrollments(
 def close_demo_enrollments(*, enrollments, now):
     """Close the two demo courses that should already be done.
 
-    Assigned then closed, in the order a school goes through, and two closures rather than one: the recent one lands inside the 14-day reporting window and the old one only reaches the register.
+    Assigned then closed, in the order a school goes through, and two closures rather than one: a recent one and an old one, so the register lists entries of different ages.
     """
     close_demo_enrollment(
         enrollments["passed_b"],
@@ -308,7 +308,7 @@ def close_demo_enrollments(*, enrollments, now):
     close_demo_enrollment(
         enrollments["student_a"],
         reason=CourseClosureReason.INTERRUPTED,
-        # After its last lesson (-60 days) and still outside the 14-day window.
+        # After its last lesson (-60 days).
         closed_at=demo_datetime_at(now, days_offset=-50, hour=10),
         note="Kursant zrezygnował po części teoretycznej.",
     )

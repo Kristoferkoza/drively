@@ -39,7 +39,7 @@ const CLOSURE_FORM_ID = 'close-course-form';
 const COMPLETION_BLOCKERS_ID = 'course-completion-blockers';
 
 const CLOSURE_CONSEQUENCES =
-    'Zapiszemy datę i zrealizowane godziny w książce ewidencji, zacznie biec 14-dniowy termin zgłoszenia danych staroście, a kurs przestanie przyjmować nowe jazdy. Wznowienie szkolenia będzie wymagało nowego zapisu kursanta.';
+    'Zapiszemy datę i zrealizowane godziny w książce ewidencji, a kurs przestanie przyjmować nowe jazdy. Wznowienie szkolenia będzie wymagało nowego zapisu kursanta.';
 
 const ClosureConfirmation = ({
     label,
@@ -188,8 +188,7 @@ export const StudentCourseClosureCard = ({
         >
             <p className="text-muted-foreground text-xs">
                 Zamknięcie kursu zapisuje liczbę zrealizowanych godzin i datę w
-                książce ewidencji oraz uruchamia 14-dniowy termin zgłoszenia
-                danych staroście.
+                książce ewidencji.
             </p>
 
             {canClose ? (

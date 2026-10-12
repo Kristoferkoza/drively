@@ -118,7 +118,7 @@ export const issueStudentCompletionCertificate = async (
     return mutation(_prev, formData);
 };
 
-/** One-way: closing starts the 14-day clock towards the starosta, so a course that resumes is new. */
+/** One-way: closing writes the register entry, so a course that resumes is new. */
 export const closeStudentCourse = async (
     _prev: FormState,
     formData: FormData,

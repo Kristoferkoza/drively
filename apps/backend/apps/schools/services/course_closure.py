@@ -1,6 +1,6 @@
-"""Closing a course, which is when two legal clocks start.
+"""Closing a course, which is when the training register entry is written.
 
-§ 17 wants a register entry once training ends or is interrupted, and art. 27 gives the school 14 days to report to the starosta. A one-way door: reopening would falsify the entry, so a course that resumes is a new enrolment.
+§ 17 wants a register entry once training ends or is interrupted. A one-way door: reopening would falsify the entry, so a course that resumes is a new enrolment.
 """
 
 from django.db import transaction

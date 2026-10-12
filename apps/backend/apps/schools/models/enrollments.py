@@ -157,9 +157,9 @@ class CourseEnrollment(UuidModel, TimeStampedModel):
     # § 18 ust. 3, which is why they only ever grow.
     record_book_practice_minutes = models.PositiveIntegerField(default=0)
     hours_carried_over_at = models.DateTimeField(null=True, blank=True)
-    # § 17 wants a register entry after training ends or is interrupted, and
-    # art. 27 ust. 1 pkt 4 starts a 14-day clock there, so the moment is named
-    # and the hours freeze: the counters keep moving, the register does not.
+    # § 17 wants a register entry after training ends or is interrupted, so the
+    # moment is named and the hours freeze: the counters keep moving, the
+    # register does not.
     closed_at = models.DateTimeField(null=True, blank=True)
     closure_reason = models.CharField(
         max_length=20,

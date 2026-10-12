@@ -47,7 +47,7 @@ def _closure_state(enrollment):
 class SchoolStudentCourseClosureView(APIView):
     """Close a course as completed or interrupted.
 
-    Reading the state is reading the student's card, and closing takes the explicit key: it writes the training register entry, starts the 14-day clock towards the starosta and cannot be undone.
+    Reading the state is reading the student's card, and closing takes the explicit key: it writes the training register entry and cannot be undone.
     """
 
     def get(self, request, school_uuid, enrollment_uuid):

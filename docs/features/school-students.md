@@ -367,7 +367,6 @@ odmawia z jego terminem, bo po zamknięciu nie dałoby się wpisać wyniku.
 Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 
 - wpis trafia do ksiazki ewidencji osob szkolonych (wymog § 17),
-- zaczyna biec 14-dniowy termin zgloszenia danych kursanta staroście,
 - kurs przestaje przyjmowac nowe jazdy - proba zaplanowania konczy sie jasnym
   komunikatem, a nie „nie znaleziono kursanta",
 - kurs nie przyjmuje nowego egzaminu, z tym samym komunikatem,
@@ -382,8 +381,7 @@ licznikow nie zmieniaja wpisu, ktory szkola juz wykazala.
 
 Każdy przycisk otwiera własne potwierdzenie, którego tytuł i przycisk nazywają
 skutek („Zakończyć szkolenie?”, „Przerwać szkolenie?”), a treść wymienia wpis do
-książki ewidencji, 14-dniowy termin zgłoszenia staroście i koniec przyjmowania
-jazd. Okno „Zakończyć szkolenie?” wymienia dodatkowo to, czego pakietowi
+książki ewidencji i koniec przyjmowania jazd. Okno „Zakończyć szkolenie?” wymienia dodatkowo to, czego pakietowi
 zakończenia jeszcze brakuje: niewydane zaświadczenie i kwotę do rozliczenia, tymi
 samymi zdaniami co pakiet. Kwotę widzi tylko osoba z dostępem do finansów. To
 ostrzeżenie, nie blokada: kurs można zakończyć, a zaświadczenie wydać i

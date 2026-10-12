@@ -22,12 +22,17 @@ test("the closure card gates completion and names each outcome before closing", 
 
   await expect(page.getByText("Zakończenie kursu")).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(0);
+  // The 14-day report to the starosta after closure is repealed law.
+  await expect(page.getByText(/^Zamknięcie kursu zapisuje/)).not.toContainText("staroście");
 
   await expect(page.getByRole("button", { name: "Zakończ szkolenie", exact: true })).toBeDisabled();
   await expect(page.getByText("Zakończenie szkolenia wymaga jeszcze:")).toBeVisible();
 
   await page.getByRole("button", { name: "Przerwij szkolenie", exact: true }).click();
-  await expect(page.getByRole("alertdialog", { name: "Przerwać szkolenie?" })).toBeVisible();
+  const interruptDialog = page.getByRole("alertdialog", { name: "Przerwać szkolenie?" });
+  await expect(interruptDialog).toBeVisible();
+  await expect(interruptDialog).toContainText("książce ewidencji");
+  await expect(interruptDialog).not.toContainText("staroście");
   await page.getByRole("button", { name: "Anuluj" }).click();
 
   expectNoPageErrors(telemetry);
