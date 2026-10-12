@@ -22,6 +22,7 @@ import {
 import type { CourseClosureState } from '../lib/schemas/course-closure';
 import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 import type { TheoryPracticeSignal } from '../lib/schemas/theory-practice';
+import { StudentClosedCourseCard } from './StudentClosedCourseCard';
 import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
 import { StudentCompletionPackageCard } from './StudentCompletionPackageCard';
 import { StudentCourseClosureCard } from './StudentCourseClosureCard';
@@ -144,9 +145,16 @@ export const StudentCourseDetails = ({
         >
             {activeTab === 'podsumowanie' && (
                 <div className="space-y-4">
-                    {/* Risks sit above the tiles: what blocks the course is
-                        read before its metrics (design mockup
-                        04-karta-kursanta). */}
+                    {/* A closed course leads with how it ended; risks sit above
+                        the tiles, since what blocks the course is read before
+                        its metrics (design mockup 04-karta-kursanta). */}
+                    <StudentClosedCourseCard
+                        closure={courseClosure}
+                        certificate={completionCertificate}
+                        completionPackage={completionPackage}
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
+                    />
                     <StudentRisksCard
                         risks={student.risks}
                         schoolSlug={schoolSlug}

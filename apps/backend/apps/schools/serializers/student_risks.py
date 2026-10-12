@@ -49,6 +49,13 @@ def without_payment_actions(risks):
 
 def build_school_student_risks(enrollment):
     risks = []
+    # A closed course refuses new lessons, exams and assignments, so only the
+    # paperwork and the money it leaves behind still call for an action.
+    if enrollment.closed_at is not None:
+        _append_document_risks(risks, enrollment)
+        _append_payment_risks(risks, enrollment)
+        return risks
+
     _append_instructor_risks(risks, enrollment)
     _append_document_risks(risks, enrollment)
     _append_payment_risks(risks, enrollment)

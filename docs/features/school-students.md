@@ -199,13 +199,17 @@ skrocona karte z podstawowymi danymi: imie i nazwisko, kategoria, status, status
 platnosci, e-mail, telefon, instruktor i najblizsza jazda. Ponizej otwieraja sie
 zakladki:
 
-- **Podsumowanie** - wartość kursu, postęp, ryzyka i notatki szkoły. Start kursu i najbliższą lekcję podaje karta u góry, więc podsumowanie ich nie powtarza.
+- **Podsumowanie** - wartość kursu, postęp, ryzyka i notatki szkoły. Start kursu i najbliższą lekcję podaje karta u góry, więc podsumowanie ich nie powtarza. Zamknięty kurs zaczyna się od bloku „Kurs zamknięty”: powód zamknięcia, data, stan zaświadczenia o ukończeniu (numer i data wydania albo „niewydane”) i zwrotu profilu PKK do starostwa, z przejściem do formalności.
 - **Instruktor** - obecne przypisanie, propozycje przypisania, szacowany czas oczekiwania (tylko dla kursanta, który nie ma jeszcze instruktora), historia zmian oraz jedna z dwoch drog dalej, zalezna od tego, co wybral kursant. Kursant, ktory oddal wybor szkole, dostaje instruktora przypisaniem. Kursant, ktory wskazal instruktora, dostaje wlasnie jego; posadzenie kogos innego wymaga jego zgody, czyli propozycji, a gdy szkola musi zdecydowac mimo wszystko (na przyklad wybrany instruktor odszedl), podaje powod, ktory zostaje w historii kursu jako osobne zdarzenie "Przypisano wbrew wyborowi kursanta". Zgoda kursanta na propozycje sadza instruktora sama i o zaden powod juz nie pyta. Zapis bez zmiany instruktora (sama notatka) nie pyta o powod i nie wysyla kursantowi powiadomienia, a potwierdzenie mowi o tym wprost. Czekająca propozycja stoi zaraz pod przypisaniem, a ryzyko „Propozycja instruktora czeka na decyzję” prowadzi wprost do niej. Przycisk „Zadzwoń do instruktora” nie pokazuje się instruktorowi, który jest przypisany do tego kursanta: backend oznacza to polem `instructor.isViewer`.
 - **Lekcje** - podsumowanie jazd, saldo godzin praktyki i jazdy kursu: najpierw te, które jeszcze się nie skończyły, od najbliższej, niżej minione, od najnowszej. Kolejność ustala backend. Jazdę prowadzoną przez osobę oglądającą kartę oznacza plakietka „Twoja jazda” (pole `isOwnLesson`).
 - **Formalnosci** - checklista gotowosci, dokumenty, platnosci i egzaminy kursanta.
 - **Historia** - os czasu kursu zbudowana ze zdarzen kursu, platnosci, instruktora, dokumentow, jazd i egzaminow.
 
 Ryzyka sa tylko podgladem wyliczonym z danych kursu - nie sa osobna lista zadan.
+Zamknięty kurs nie przyjmuje nowych jazd, egzaminów ani przypisań, więc nie
+dostaje ryzyk, które by je podsuwały („Brak aktywności w jazdach”, „Brak
+zaplanowanej pierwszej jazdy”, ryzyk instruktora i egzaminu); zostają tylko
+ryzyka dokumentów i płatności.
 
 ## Postep kursu
 

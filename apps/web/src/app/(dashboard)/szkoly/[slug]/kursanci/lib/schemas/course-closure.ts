@@ -21,6 +21,10 @@ export const rawCourseClosureStateSchema = createRawSchema(
 
 export type CourseClosureState = z.infer<typeof courseClosureStateSchema>;
 
+export const getClosureReasonLabel = (state: CourseClosureState): string =>
+    state.reasons.find((option) => option.value === state.closureReason)
+        ?.label ?? state.closureReason;
+
 export const courseClosureFormSchema = z.object({
     schoolSlug: z.string().min(1),
     courseUuid: z.string().min(1),

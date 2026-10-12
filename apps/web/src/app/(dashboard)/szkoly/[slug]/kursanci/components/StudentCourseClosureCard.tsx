@@ -28,6 +28,7 @@ import {
 } from '../lib/schemas/completion-certificate';
 import {
     courseClosureFormSchema,
+    getClosureReasonLabel,
     type CourseClosureState,
 } from '../lib/schemas/course-closure';
 import { UnmetRequirementsNote } from './UnmetRequirementsNote';
@@ -138,9 +139,7 @@ export const StudentCourseClosureCard = ({
     if (!state) return null;
 
     if (state.closedAt) {
-        const reasonLabel =
-            state.reasons.find((option) => option.value === state.closureReason)
-                ?.label ?? state.closureReason;
+        const reasonLabel = getClosureReasonLabel(state);
 
         return (
             <DetailSectionCard
