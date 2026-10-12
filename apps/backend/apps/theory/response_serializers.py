@@ -52,6 +52,15 @@ class TheoryCategorySerializer(serializers.Serializer):
     totalQuestions = serializers.IntegerField()
 
 
+class InProgressExamSerializer(serializers.Serializer):
+    sessionId = serializers.UUIDField()
+    # 0-based, as in the session payload.
+    currentIndex = serializers.IntegerField(min_value=0)
+    totalQuestions = serializers.IntegerField(min_value=1)
+    # A snapshot of the server's clock at read time; clients only format it.
+    remainingSeconds = serializers.IntegerField(min_value=0)
+
+
 class TheorySummarySerializer(serializers.Serializer):
     totalQuestions = serializers.IntegerField()
     answeredQuestions = serializers.IntegerField()
@@ -60,6 +69,7 @@ class TheorySummarySerializer(serializers.Serializer):
     examAttemptsCount = serializers.IntegerField()
     bestExamScore = serializers.IntegerField(allow_null=True)
     lastExamScore = serializers.IntegerField(allow_null=True)
+    inProgressExam = InProgressExamSerializer(allow_null=True)
 
 
 class TheoryPracticeAnswerResultSerializer(serializers.Serializer):

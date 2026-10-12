@@ -14,9 +14,19 @@ const theorySummarySchema = z.object({
     examAttemptsCount: z.number().int().nonnegative(),
     bestExamScore: z.number().int().nonnegative().nullable(),
     lastExamScore: z.number().int().nonnegative().nullable(),
+    // The attempt still running, with the server's remaining time at read time.
+    inProgressExam: z
+        .object({
+            sessionId: z.uuid(),
+            currentIndex: z.number().int().nonnegative(),
+            totalQuestions: z.number().int().positive(),
+            remainingSeconds: z.number().int().nonnegative(),
+        })
+        .nullable(),
 });
 
 export type TheorySummary = z.infer<typeof theorySummarySchema>;
+export type InProgressExam = NonNullable<TheorySummary['inProgressExam']>;
 
 const EMPTY_THEORY_SUMMARY: TheorySummary = {
     totalQuestions: 0,
@@ -26,6 +36,7 @@ const EMPTY_THEORY_SUMMARY: TheorySummary = {
     examAttemptsCount: 0,
     bestExamScore: null,
     lastExamScore: null,
+    inProgressExam: null,
 };
 
 export const getTheorySummary = async (

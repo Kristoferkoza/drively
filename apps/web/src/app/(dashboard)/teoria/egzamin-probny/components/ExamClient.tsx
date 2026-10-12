@@ -11,15 +11,21 @@ import { ExamRun } from './ExamRun';
 interface ExamClientProps {
     licenseCategoryCode: string;
     accelerated: boolean;
+    requestedSessionId: string | null;
 }
 
 export const ExamClient = ({
     licenseCategoryCode,
     accelerated,
+    requestedSessionId,
 }: ExamClientProps) => {
     const router = useRouter();
 
-    const exam = useExamSession({ licenseCategoryCode, accelerated });
+    const exam = useExamSession({
+        licenseCategoryCode,
+        accelerated,
+        requestedSessionId,
+    });
 
     return (
         <ExamRun

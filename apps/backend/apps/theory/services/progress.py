@@ -3,6 +3,7 @@ from typing import Any
 
 from django.db.models import Count, Sum
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 
 from apps.theory.constants import THEORY_CATEGORY_CONFIG
 from apps.theory.models import (
@@ -16,6 +17,7 @@ from apps.theory.services.answer_evaluation import (
     get_latest_theory_answer_events,
     get_latest_theory_mistake_events,
 )
+from apps.theory.services.exam_sessions import get_global_deadline_at, sync_session_with_now
 from apps.theory.services.question_selection import (
     get_active_questions_for_license_category,
     normalize_license_category_code,
@@ -126,12 +128,42 @@ def get_theory_categories(
     ]
 
 
+def get_in_progress_exam(user, license_category_code: str) -> dict[str, Any] | None:
+    """The mock exam the learner can resume, or None.
+
+    Synced first, because expiry is lazy: a session past its deadline reads in progress until somebody looks.
+    """
+    session = (
+        ExamSession.objects.filter(
+            user=user,
+            license_category_id=license_category_code,
+            status=ExamSessionStatus.IN_PROGRESS,
+        )
+        .order_by("-started_at")
+        .first()
+    )
+    if session is None:
+        return None
+    now = timezone.now()
+    sync_session_with_now(session, now=now)
+    if session.status != ExamSessionStatus.IN_PROGRESS:
+        return None
+    return {
+        "sessionId": str(session.id),
+        "currentIndex": session.current_index,
+        "totalQuestions": session.total_questions,
+        "remainingSeconds": max(int((get_global_deadline_at(session) - now).total_seconds()), 0),
+    }
+
+
 def get_theory_summary(
     user,
     *,
     license_category_code: str | None = None,
 ) -> dict[str, Any]:
     normalized_license_category = normalize_license_category_code(license_category_code)
+    # Before the counts, which a session the sync just expired joins.
+    in_progress_exam = get_in_progress_exam(user, normalized_license_category)
     completed_sessions = ExamSession.objects.filter(
         user=user,
         license_category_id=normalized_license_category,
@@ -170,6 +202,7 @@ def get_theory_summary(
         "examAttemptsCount": completed_sessions.count(),
         "bestExamScore": max(scores) if scores else None,
         "lastExamScore": last_session.score if last_session else None,
+        "inProgressExam": in_progress_exam,
     }
 
 

@@ -69,12 +69,14 @@ const TheoryPage = async ({ searchParams }: TheoryPageProps) => {
                 mistakesCount={summary.mistakesCount}
                 licenseCategoryCode={selectedLicenseCategoryCode}
                 access={paymentAccess.theory}
+                inProgressExam={summary.inProgressExam}
             />
 
             <TheoryExamAttemptsSection
                 attempts={examAttempts}
                 licenseCategoryCode={selectedLicenseCategoryCode}
                 canCreateExamSession={paymentAccess.theory.canCreateExamSession}
+                inProgressExam={summary.inProgressExam}
             />
 
             <TheoryCategoriesSection

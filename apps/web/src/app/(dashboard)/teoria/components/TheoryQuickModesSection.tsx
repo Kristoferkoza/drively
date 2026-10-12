@@ -10,6 +10,7 @@ import { theoryRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
+import type { InProgressExam } from '../lib/theory-summary';
 import { QuickModeCard } from './QuickModeCard';
 import { TheoryExamHeroCard } from './TheoryExamHeroCard';
 
@@ -21,12 +22,14 @@ interface TheoryQuickModesSectionProps {
     mistakesCount: number;
     licenseCategoryCode: string;
     access: PaymentAccessSummary['theory'];
+    inProgressExam: InProgressExam | null;
 }
 
 export const TheoryQuickModesSection = ({
     mistakesCount,
     licenseCategoryCode,
     access,
+    inProgressExam,
 }: TheoryQuickModesSectionProps) => {
     const router = useRouter();
     const hasTheoryAccess = access.hasTheoryAccess;
@@ -43,11 +46,14 @@ export const TheoryQuickModesSection = ({
                     licenseCategoryCode,
                 )}
                 description={
-                    canCreateExamSession
-                        ? '32 pytania · 25 min · warunki WORD'
-                        : 'Darmowy limit na dziś został wykorzystany'
+                    inProgressExam
+                        ? 'Egzamin trwa, wrócisz do tego samego pytania'
+                        : canCreateExamSession
+                          ? '32 pytania · 25 min · warunki WORD'
+                          : 'Darmowy limit na dziś został wykorzystany'
                 }
                 canStart={canCreateExamSession}
+                inProgressExam={inProgressExam}
                 canUseAcceleratedExam={access.canUseAcceleratedExam}
                 acceleratedUnavailableHint={LOCKED_DESCRIPTION}
             />

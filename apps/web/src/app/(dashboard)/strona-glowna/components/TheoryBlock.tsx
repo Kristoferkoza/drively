@@ -4,9 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 
 import {
+    getExamResumeLabel,
+    withResumedExamSession,
+} from '@/app/(dashboard)/teoria/lib/exam-start';
+import {
     getTheoryLicenseCategories,
     resolveTheoryLicenseCategoryCode,
 } from '@/app/(dashboard)/teoria/lib/license-categories';
+import { getTheoryHrefWithLicenseCategory } from '@/app/(dashboard)/teoria/lib/license-category-url';
 import { getTheorySummary } from '@/app/(dashboard)/teoria/lib/theory-summary';
 import {
     calculatePercent,
@@ -31,9 +36,13 @@ export const TheoryBlock = async ({
     marker?: boolean;
 }) => {
     const licenseCategories = await getTheoryLicenseCategories();
-    const summary = await getTheorySummary(
-        resolveTheoryLicenseCategoryCode(courseCategoryCode, licenseCategories),
+    const licenseCategoryCode = resolveTheoryLicenseCategoryCode(
+        courseCategoryCode,
+        licenseCategories,
     );
+    const summary = await getTheorySummary(licenseCategoryCode);
+    // A running mock exam is the next thing to do here, ahead of practising.
+    const inProgressExam = summary.inProgressExam;
 
     const hasQuestions = summary.totalQuestions > 0;
     const percent = calculatePercent(
@@ -50,8 +59,22 @@ export const TheoryBlock = async ({
                     : 'Przepisy ruchu drogowego'
             }
             title="Teoria"
-            actionLabel="Ucz się teorii"
-            actionHref={theoryRoutes.dashboard.format()}
+            actionLabel={
+                inProgressExam
+                    ? getExamResumeLabel(inProgressExam)
+                    : 'Ucz się teorii'
+            }
+            actionHref={
+                inProgressExam
+                    ? withResumedExamSession(
+                          getTheoryHrefWithLicenseCategory(
+                              theoryRoutes.exam.format(),
+                              licenseCategoryCode,
+                          ),
+                          inProgressExam.sessionId,
+                      )
+                    : theoryRoutes.dashboard.format()
+            }
             marker={marker}
         >
             {hasQuestions ? (

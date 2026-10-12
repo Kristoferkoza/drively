@@ -3,11 +3,18 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 
-import { getExamStartLabel } from '../lib/exam-start';
+import {
+    getExamResumeLabel,
+    getExamStartLabel,
+    withResumedExamSession,
+} from '../lib/exam-start';
+import type { InProgressExam } from '../lib/theory-summary';
 
 type ExamStartButtonProps = {
     href: string;
     canCreateExamSession: boolean;
+    /** An attempt still running comes back before the start rule, which stays as it is. */
+    inProgressExam?: InProgressExam | null;
 } & Pick<
     ComponentProps<typeof Button>,
     'size' | 'className' | 'icon' | 'iconPosition'
@@ -16,12 +23,21 @@ type ExamStartButtonProps = {
 export const ExamStartButton = ({
     href,
     canCreateExamSession,
+    inProgressExam,
     size,
     className,
     icon,
     iconPosition,
-}: ExamStartButtonProps) =>
-    canCreateExamSession ? (
+}: ExamStartButtonProps) => {
+    if (!inProgressExam && !canCreateExamSession) {
+        return (
+            <Button disabled size={size} className={className}>
+                {getExamStartLabel(false)}
+            </Button>
+        );
+    }
+
+    return (
         <Button
             asChild
             size={size}
@@ -29,10 +45,18 @@ export const ExamStartButton = ({
             icon={icon}
             iconPosition={iconPosition}
         >
-            <Link href={href}>{getExamStartLabel(true)}</Link>
-        </Button>
-    ) : (
-        <Button disabled size={size} className={className}>
-            {getExamStartLabel(false)}
+            {inProgressExam ? (
+                <Link
+                    href={withResumedExamSession(
+                        href,
+                        inProgressExam.sessionId,
+                    )}
+                >
+                    {getExamResumeLabel(inProgressExam)}
+                </Link>
+            ) : (
+                <Link href={href}>{getExamStartLabel(true)}</Link>
+            )}
         </Button>
     );
+};

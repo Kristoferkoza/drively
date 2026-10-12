@@ -12,6 +12,7 @@ import {
 interface UseExamSessionLifecycleOptions {
     licenseCategoryCode: string;
     accelerated: boolean;
+    requestedSessionId: string | null;
     storageScope: string;
     apiClient: ExamSessionApiClient;
 }
@@ -19,6 +20,7 @@ interface UseExamSessionLifecycleOptions {
 export const useExamSessionLifecycle = ({
     licenseCategoryCode,
     accelerated,
+    requestedSessionId,
     storageScope,
     apiClient,
 }: UseExamSessionLifecycleOptions) => {
@@ -70,10 +72,9 @@ export const useExamSessionLifecycle = ({
         setError(null);
 
         try {
-            const storedSessionId = getActiveExamSessionId(
-                licenseCategoryCode,
-                storageScope,
-            );
+            const storedSessionId =
+                requestedSessionId ??
+                getActiveExamSessionId(licenseCategoryCode, storageScope);
 
             if (storedSessionId) {
                 try {
@@ -101,6 +102,7 @@ export const useExamSessionLifecycle = ({
         apiClient,
         applySession,
         licenseCategoryCode,
+        requestedSessionId,
         startNewSession,
         storageScope,
     ]);

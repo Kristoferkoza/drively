@@ -20,12 +20,14 @@ import { theoryRoutes } from '@/lib/routes';
 
 import type { ExamAttempt } from '../lib/exam-attempts';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
+import type { InProgressExam } from '../lib/theory-summary';
 import { ExamStartButton } from './ExamStartButton';
 
 interface TheoryExamAttemptsSectionProps {
     attempts: ExamAttempt[];
     licenseCategoryCode: string;
     canCreateExamSession: boolean;
+    inProgressExam?: InProgressExam | null;
     limit?: number;
     showFullHistoryLink?: boolean;
 }
@@ -87,6 +89,7 @@ export const TheoryExamAttemptsSection = ({
     attempts,
     licenseCategoryCode,
     canCreateExamSession,
+    inProgressExam = null,
     limit = 3,
     showFullHistoryLink = true,
 }: TheoryExamAttemptsSectionProps) => {
@@ -147,6 +150,7 @@ export const TheoryExamAttemptsSection = ({
                                 licenseCategoryCode,
                             )}
                             canCreateExamSession={canCreateExamSession}
+                            inProgressExam={inProgressExam}
                             size="sm"
                         />
                     </div>

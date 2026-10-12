@@ -107,6 +107,14 @@ brak połączenia nie dotarła do serwera, nie przepada po cichu: ekran mówi, �
 nie zapisała, i zostawia zaznaczenie do ponowienia. Pytanie, którego czas minął,
 zanim połączenie wróciło, liczy się jako bez odpowiedzi.
 
+Gdy podejście trwa, pulpit teorii i strona główna („Start”) pokazują w miejscu
+startu przycisk „Wznów egzamin (pytanie N z 32, zostało mm:ss)”. Przycisk niesie
+podejście w adresie, więc wraca do tego samego pytania także na innym urządzeniu
+albo w przeglądarce, która go nie zapamiętała; czas jest stanem z chwili
+wczytania strony. Zasada startu się nie zmienia: trwające darmowe podejście
+nadal wykorzystuje dzienny limit, a przełącznika trybu przy wznowieniu nie ma,
+bo tryb ustala się przy rozpoczęciu. Aplikacja mobilna przejmie to osobno.
+
 ### Tryb przyspieszony
 
 Przy przycisku startu jest przełącznik **Tryb przyspieszony**. Włączony usuwa

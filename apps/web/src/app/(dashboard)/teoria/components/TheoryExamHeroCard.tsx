@@ -7,6 +7,7 @@ import { cn } from '@/lib/cn';
 
 import { useAcceleratedExamPreference } from '../hooks/use-accelerated-exam-preference';
 import { withAcceleratedExam } from '../lib/accelerated-exam';
+import type { InProgressExam } from '../lib/theory-summary';
 import { AcceleratedExamToggle } from './AcceleratedExamToggle';
 import { ExamStartButton } from './ExamStartButton';
 
@@ -14,6 +15,7 @@ interface TheoryExamHeroCardProps {
     href: string;
     description: string;
     canStart: boolean;
+    inProgressExam: InProgressExam | null;
     canUseAcceleratedExam: boolean;
     acceleratedUnavailableHint: string;
     className?: string;
@@ -23,6 +25,7 @@ export const TheoryExamHeroCard = ({
     href,
     description,
     canStart,
+    inProgressExam,
     canUseAcceleratedExam,
     acceleratedUnavailableHint,
     className,
@@ -55,16 +58,20 @@ export const TheoryExamHeroCard = ({
                 <ExamStartButton
                     href={withAcceleratedExam(href, accelerated)}
                     canCreateExamSession={canStart}
+                    inProgressExam={inProgressExam}
                     icon={ArrowRight}
                     iconPosition="end"
                     className="w-full sm:w-auto"
                 />
-                <AcceleratedExamToggle
-                    checked={accelerated}
-                    canUseAcceleratedExam={canUseAcceleratedExam}
-                    unavailableHint={acceleratedUnavailableHint}
-                    onCheckedChange={setPreferred}
-                />
+                {/* The mode is fixed when an attempt starts, so a running one has none to choose. */}
+                {!inProgressExam && (
+                    <AcceleratedExamToggle
+                        checked={accelerated}
+                        canUseAcceleratedExam={canUseAcceleratedExam}
+                        unavailableHint={acceleratedUnavailableHint}
+                        onCheckedChange={setPreferred}
+                    />
+                )}
             </div>
         </Card>
     );

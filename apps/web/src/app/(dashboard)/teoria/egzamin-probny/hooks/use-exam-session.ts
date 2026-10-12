@@ -12,6 +12,8 @@ import { useNow } from './use-now';
 interface UseExamSessionOptions {
     licenseCategoryCode: string;
     accelerated?: boolean;
+    /** The attempt a resume link names, tried before the one this browser stored. */
+    requestedSessionId?: string | null;
     apiClient?: ExamSessionApiClient;
     storageScope?: string;
 }
@@ -19,6 +21,7 @@ interface UseExamSessionOptions {
 export const useExamSession = ({
     licenseCategoryCode,
     accelerated = false,
+    requestedSessionId = null,
     apiClient = authenticatedExamSessionClient,
     storageScope = 'authenticated',
 }: UseExamSessionOptions) => {
@@ -28,6 +31,7 @@ export const useExamSession = ({
         useExamSessionLifecycle({
             licenseCategoryCode,
             accelerated,
+            requestedSessionId,
             apiClient,
             storageScope,
         });
