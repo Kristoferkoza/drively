@@ -74,6 +74,12 @@ przeterminowane i te, które wkrótce wygasają, są wyróżnione oznaczeniami, 
 pojazdy w serwisie trafiają na górę listy. Notatki serwisowe widać wprost przy
 pojeździe, więc od razu wiadomo, co wymaga uwagi.
 
+Pojazd **wycofany** nie ma oznaczeń terminów (ani „Po terminie”, ani „Brak
+terminu”), bo nie jeździ, i stoi na końcu listy; jego daty nadal widać. Osoba,
+która zarządza flotą, ma na każdej karcie przycisk „Zmień termin”, otwierający
+okno edycji tego pojazdu. Nazwa pojazdu z numerem rejestracyjnym zawija się na
+wąskim ekranie zamiast ucinać numer.
+
 Lista pojazdów z parametrem `pojazd` (identyfikator pojazdu) otwiera od razu
 okno edycji tego pojazdu, jeśli osoba może zarządzać flotą. Tak prowadzi do
 niego sprawa wygasającego dokumentu w skrzynce operacji.

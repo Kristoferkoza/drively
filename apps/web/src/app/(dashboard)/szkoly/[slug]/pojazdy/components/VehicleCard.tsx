@@ -14,7 +14,7 @@ export const VehicleCard = ({
     <div className="border-border rounded-none border p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-                <div className="truncate font-bold">
+                <div className="font-bold wrap-break-word">
                     {getVehicleIdentityName(vehicle)}
                 </div>
                 <div className="text-muted-foreground text-xs">
