@@ -92,7 +92,9 @@ Szkola edytuje tu:
 - **numer w rejestrze** (OSK),
 - **organ rejestrowy** (np. Prezydent miasta),
 - **przelacznik "dolaczanie przez kod"** - po wylaczeniu nikt nie wysle
-  zgloszenia tym kodem.
+  zgloszenia tym kodem. Zapisuje sie od razu po kliknieciu, bez "Zapisz
+  organizacje", ktore dotyczy tylko numeru i organu rejestrowego; nieudany zapis
+  cofa przelacznik.
 
 Obok kodu dolaczenia jest **Wygeneruj nowy kod**. Stary kod przestaje dzialac
 natychmiast, wiec kazdy, kto go ma, traci mozliwosc wyslania zgloszenia i nowy

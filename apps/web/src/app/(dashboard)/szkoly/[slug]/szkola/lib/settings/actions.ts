@@ -6,8 +6,7 @@ import {
     runMutationAction,
 } from '@/lib/actions';
 import { parseApiErrorMessage, throwApiErrorResponse } from '@/lib/api-errors';
-import { isModuleEnabled } from '@/lib/feature-flags';
-import { getBooleanValue, getStringValue } from '@/lib/forms/form-data';
+import { getStringValue } from '@/lib/forms/form-data';
 import type {
     MediaUploadLimit,
     MediaUploadResult,
@@ -17,16 +16,8 @@ import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/form-state';
 
-import {
-    rawSchoolSettingsSchema,
-    schoolSettingsDataUpdateSchema,
-    schoolSettingsOrganizationUpdateSchema,
-    schoolSettingsPreferencesUpdateSchema,
-} from './schemas';
-
-const getCoordinateValue = (value: string): number | null => {
-    return value === '' ? null : Number(value);
-};
+import { buildJoinCodeEnabledPayload, buildSettingsPayload } from './payload';
+import { rawSchoolSettingsSchema } from './schemas';
 
 const getSettingsPaths = (schoolSlug: string) => [
     schoolRoutes.dashboard.format({ schoolSlug }),
@@ -34,95 +25,6 @@ const getSettingsPaths = (schoolSlug: string) => [
     schoolRoutes.schoolOrganization.format({ schoolSlug }),
     schoolRoutes.schoolPreferences.format({ schoolSlug }),
 ];
-
-const buildSettingsPayload = (formData: FormData): Record<string, unknown> => {
-    const section = getStringValue(formData, 'section');
-
-    if (section === 'data') {
-        const parsed = schoolSettingsDataUpdateSchema.safeParse({
-            schoolSlug: getStringValue(formData, 'schoolSlug'),
-            section,
-            name: getStringValue(formData, 'name'),
-            description: getStringValue(formData, 'description'),
-            city: getStringValue(formData, 'city'),
-            street: getStringValue(formData, 'street'),
-            postalCode: getStringValue(formData, 'postalCode'),
-            latitude: getStringValue(formData, 'latitude'),
-            longitude: getStringValue(formData, 'longitude'),
-            phone: getStringValue(formData, 'phone'),
-            email: getStringValue(formData, 'email'),
-            website: getStringValue(formData, 'website'),
-            openingHours: getStringValue(formData, 'openingHours'),
-        });
-
-        if (!parsed.success) return {};
-
-        return {
-            data: {
-                name: parsed.data.name,
-                description: parsed.data.description,
-                city: parsed.data.city,
-                street: parsed.data.street,
-                postalCode: parsed.data.postalCode,
-                latitude: getCoordinateValue(parsed.data.latitude),
-                longitude: getCoordinateValue(parsed.data.longitude),
-                phone: parsed.data.phone,
-                email: parsed.data.email,
-                website: parsed.data.website,
-                openingHours: parsed.data.openingHours,
-            },
-        };
-    }
-
-    if (section === 'organization') {
-        const parsed = schoolSettingsOrganizationUpdateSchema.safeParse({
-            schoolSlug: getStringValue(formData, 'schoolSlug'),
-            section,
-            joinCodeEnabled: getBooleanValue(formData, 'joinCodeEnabled'),
-            registryNumber: getStringValue(formData, 'registryNumber'),
-            registryAuthority: getStringValue(formData, 'registryAuthority'),
-        });
-
-        if (!parsed.success) return {};
-
-        return {
-            organization: {
-                joinCodeEnabled: parsed.data.joinCodeEnabled,
-                registryNumber: parsed.data.registryNumber,
-                registryAuthority: parsed.data.registryAuthority,
-            },
-        };
-    }
-
-    if (section === 'preferences') {
-        const parsed = schoolSettingsPreferencesUpdateSchema.safeParse({
-            schoolSlug: getStringValue(formData, 'schoolSlug'),
-            section,
-            isActive: getBooleanValue(formData, 'isActive'),
-            cancellationPolicyHours: getStringValue(
-                formData,
-                'cancellationPolicyHours',
-            ),
-        });
-
-        if (!parsed.success) return {};
-
-        return {
-            preferences: {
-                // The form does not show the switch while the search is off, so
-                // it sends nothing rather than a value nobody chose.
-                ...(isModuleEnabled('marketplace')
-                    ? { isActive: parsed.data.isActive }
-                    : {}),
-                cancellationPolicyHours: Number(
-                    parsed.data.cancellationPolicyHours,
-                ),
-            },
-        };
-    }
-
-    return {};
-};
 
 export const updateSchoolSettingsAction = async (
     _prev: FormState,
@@ -302,4 +204,33 @@ export const rotateSchoolJoinCodeAction = async (
         }),
         errorMessage: 'Nie udało się wygenerować nowego kodu.',
         logLabel: 'rotateSchoolJoinCodeAction',
+    });
+
+export const setSchoolJoinCodeEnabledAction = async (
+    schoolSlug: string,
+    enabled: boolean,
+): Promise<FormState> =>
+    runMutationAction({
+        mutate: () =>
+            api.patch(
+                schoolsApiPaths.membershipSettings.format({ schoolSlug }),
+                buildJoinCodeEnabledPayload(enabled),
+            ),
+        isSuccess: responseSucceeded,
+        failure: async (response) => ({
+            success: false,
+            message: await parseApiErrorMessage(
+                response,
+                'Nie udało się zapisać dołączania przez kod.',
+            ),
+        }),
+        revalidate: () => getSettingsPaths(schoolSlug),
+        success: () => ({
+            success: true,
+            message: enabled
+                ? 'Dołączanie przez kod jest włączone.'
+                : 'Dołączanie przez kod jest wyłączone.',
+        }),
+        errorMessage: 'Nie udało się zapisać dołączania przez kod.',
+        logLabel: 'setSchoolJoinCodeEnabledAction',
     });

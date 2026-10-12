@@ -111,7 +111,6 @@ export type SchoolSettingsDataUpdateInput = z.output<
 export const schoolSettingsOrganizationUpdateSchema = z.object({
     schoolSlug: schoolSlugSchema,
     section: z.literal('organization'),
-    joinCodeEnabled: z.boolean(),
     registryNumber: z.string().trim(),
     registryAuthority: z.string().trim(),
 });

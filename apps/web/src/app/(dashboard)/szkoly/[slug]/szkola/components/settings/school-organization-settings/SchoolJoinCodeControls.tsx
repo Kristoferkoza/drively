@@ -1,26 +1,27 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 import { RefreshCw } from 'lucide-react';
-import type { Control } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { SwitchFormField } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { rotateSchoolJoinCodeAction } from '../../../lib/settings/actions';
-import type { SchoolSettingsOrganizationUpdateInput } from '../../../lib/settings/schemas';
+import { PreferenceSwitchRow } from '@/app/(dashboard)/profil/preferencje/components/PreferenceSwitchRow';
+
+import {
+    rotateSchoolJoinCodeAction,
+    setSchoolJoinCodeEnabledAction,
+} from '../../../lib/settings/actions';
 
 interface SchoolJoinCodeControlsProps {
     schoolSlug: string;
     joinCode: string;
-    control: Control<SchoolSettingsOrganizationUpdateInput>;
+    joinCodeEnabled: boolean;
     canEdit: boolean;
-    disabled: boolean;
 }
 
 // The join code is a shared secret, so the panel has to offer both ways
@@ -29,11 +30,32 @@ interface SchoolJoinCodeControlsProps {
 export const SchoolJoinCodeControls = ({
     schoolSlug,
     joinCode,
-    control,
+    joinCodeEnabled,
     canEdit,
-    disabled,
 }: SchoolJoinCodeControlsProps) => {
     const [rotating, startRotation] = useTransition();
+    const [enabled, setEnabled] = useState(joinCodeEnabled);
+    const [toggling, startToggle] = useTransition();
+
+    // Saved on the click, like the rotation beside it; a failure puts the switch back.
+    const handleToggle = () => {
+        const next = !enabled;
+        setEnabled(next);
+        startToggle(async () => {
+            const result = await setSchoolJoinCodeEnabledAction(
+                schoolSlug,
+                next,
+            );
+            if (result.success) {
+                toast.success(result.message);
+                return;
+            }
+            setEnabled(!next);
+            toast.error(
+                result.message ?? 'Nie udało się zapisać dołączania przez kod.',
+            );
+        });
+    };
 
     const handleRotate = () => {
         startRotation(async () => {
@@ -83,12 +105,13 @@ export const SchoolJoinCodeControls = ({
                 </p>
             </div>
 
-            <SwitchFormField
-                control={control}
-                name="joinCodeEnabled"
-                label="Dołączanie przez kod"
+            <PreferenceSwitchRow
+                id="joinCodeEnabled"
+                title="Dołączanie przez kod"
                 description="Po wyłączeniu nikt nie wyśle zgłoszenia tym kodem. Sam kod się nie zmienia, jeśli wyciekł, wygeneruj nowy."
-                disabled={disabled}
+                checked={enabled}
+                onToggle={handleToggle}
+                disabled={!canEdit || toggling}
             />
         </div>
     );

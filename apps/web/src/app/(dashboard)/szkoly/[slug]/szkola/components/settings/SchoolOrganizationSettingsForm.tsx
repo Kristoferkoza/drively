@@ -56,9 +56,8 @@ export const SchoolOrganizationSettingsForm = ({
                     <SchoolJoinCodeControls
                         schoolSlug={schoolSlug}
                         joinCode={organization.joinCode}
-                        control={form.control}
+                        joinCodeEnabled={organization.joinCodeEnabled}
                         canEdit={canEdit}
-                        disabled={fieldsDisabled}
                     />
                     <SchoolRegistryStatus organization={organization} />
                     <SchoolOrganizationEditableFields
