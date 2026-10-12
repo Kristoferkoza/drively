@@ -252,6 +252,42 @@ def test_school_date_exception_cannot_conflict_with_scheduled_lesson():
     assert "conflicts" in response.data
 
 
+@pytest.mark.parametrize(
+    ("closure_from", "closure_to", "status"),
+    [("00:00", "23:59", 400), ("08:00", "16:00", 200)],
+    ids=["whole-day", "until-sixteen"],
+)
+def test_a_school_closure_reaches_a_lesson_after_sixteen_only_when_it_covers_the_day(
+    closure_from, closure_to, status
+):
+    """A closure ending at 16:00 leaves a 16:15 lesson in place; the whole day reaches it."""
+    from tests.helpers.schools import create_lesson_fixture
+
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    _move_lesson_to_date(lesson, lesson.starts_at.date(), start=time(16, 15))
+    manager = create_user("availability-closure-evening@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/",
+        {
+            "dateExceptions": [
+                {
+                    "date": lesson.starts_at.date().isoformat(),
+                    "from": closure_from,
+                    "to": closure_to,
+                    "isAvailable": False,
+                    "note": "Święto",
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == status
+    assert ("conflicts" in response.data) is (status == 400)
+
+
 def test_instructor_date_exception_cannot_conflict_with_scheduled_lesson():
     from datetime import timedelta
 

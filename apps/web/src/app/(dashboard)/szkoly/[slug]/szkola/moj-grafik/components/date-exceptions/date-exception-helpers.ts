@@ -28,10 +28,11 @@ export const normalizeDateException = (
     date: formatIsoDate(exception.date),
 });
 
+// A closure starts as the whole day, so no hour of a closed day stays bookable.
 export const createEmptyException = (): EditableAvailabilityDateException => ({
     date: '',
-    from: '08:00',
-    to: '16:00',
+    from: '00:00',
+    to: '23:59',
     isAvailable: false,
     note: '',
 });

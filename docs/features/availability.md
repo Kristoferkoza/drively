@@ -40,7 +40,9 @@ Poza stalym grafikiem mozna ustawiac jednorazowe wyjatki dla konkretnych dat:
 - **Urlopy** - instruktor zaznacza zakres dat od-do; wybrane dni staja sie w
   calosci niedostepne. Na liscie caly dzien pokazuje sie jako "Caly dzien".
 - **Zamkniecia szkoly** - dzien, w ktorym szkola jest nieczynna (np. swieto),
-  ustawiany w godzinach pracy szkoly.
+  ustawiany w godzinach pracy szkoly. Nowe zamkniecie domyslnie obejmuje caly
+  dzien (00:00-23:59), wiec zadna godzina tego dnia nie zostaje do rezerwacji;
+  krotsze zamkniecie ustawia sie, zmieniajac godziny.
 - **Dodatkowe terminy** - jednorazowe okno pracy poza stalym grafikiem, np.
   dyzur w weekend.
 

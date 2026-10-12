@@ -112,11 +112,11 @@ describe('normalizeDateException', () => {
 });
 
 describe('createEmptyException', () => {
-    it('returns an empty unavailability entry, which is the only kind the editor adds', () => {
+    it('returns a whole-day unavailability entry, which is the only kind the editor adds', () => {
         assert.deepEqual(createEmptyException(), {
             date: '',
-            from: '08:00',
-            to: '16:00',
+            from: '00:00',
+            to: '23:59',
             isAvailable: false,
             note: '',
         });
