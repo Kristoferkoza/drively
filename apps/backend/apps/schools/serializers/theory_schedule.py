@@ -18,6 +18,7 @@ class TheoryScheduleSummarySerializer(serializers.Serializer):
     presentCount = serializers.IntegerField(min_value=0)
     attendancePercent = serializers.IntegerField(min_value=0)
     totalMinutes = serializers.IntegerField(min_value=0)
+    theorySourceLabel = serializers.CharField(allow_blank=True)
 
 
 class TheoryScheduleSerializer(serializers.Serializer):

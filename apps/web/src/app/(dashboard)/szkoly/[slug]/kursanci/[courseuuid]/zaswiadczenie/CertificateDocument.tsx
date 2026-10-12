@@ -117,6 +117,8 @@ export const CertificateDocument = ({
                     {formatPercent(
                         certificate.training.theoryAttendancePercent,
                     )}
+                    {certificate.training.theorySourceLabel &&
+                        ` (${certificate.training.theorySourceLabel})`}
                 </Field>
             </DetailList>
         </section>

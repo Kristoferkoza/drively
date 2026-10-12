@@ -158,8 +158,10 @@ export const StudentCompletionCertificateCard = ({
             <p className="text-muted-foreground text-xs">
                 Teoria: {formatNumber(snapshot.theoryDone)} z{' '}
                 {formatNumber(snapshot.theoryRequired)} godzin (
-                {formatPercent(snapshot.theoryAttendancePercent)}). Praktyka:{' '}
-                {formatNumber(snapshot.practiceDone)} z{' '}
+                {formatPercent(snapshot.theoryAttendancePercent)}
+                {snapshot.theorySourceLabel &&
+                    `, ${snapshot.theorySourceLabel}`}
+                ). Praktyka: {formatNumber(snapshot.practiceDone)} z{' '}
                 {formatNumber(snapshot.practiceRequired)} godzin.
             </p>
 

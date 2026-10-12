@@ -7,6 +7,7 @@ from rest_framework.exceptions import NotFound
 
 from ..models import TrainingCompletionCertificate
 from ..presenters.users import get_user_display_name
+from ..selectors.theory import theory_source_label
 from .document_templates import (
     COMPLETION_CERTIFICATE,
     assert_required_fields,
@@ -62,6 +63,9 @@ def build_completion_certificate_document(enrollment) -> dict:
             "theoryHours": snapshot.get("theoryDone", ""),
             "practiceHours": snapshot.get("practiceDone", ""),
             "theoryAttendancePercent": snapshot.get("theoryAttendancePercent", 0),
+            # Read off the frozen class count, so a certificate issued before
+            # the label existed still names its source.
+            "theorySourceLabel": theory_source_label(snapshot.get("theoryClassesHeld", 0)),
         },
     }
 

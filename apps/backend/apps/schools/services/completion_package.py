@@ -11,6 +11,7 @@ from ..models import (
     TheoryAttendance,
     TrainingCompletionCertificate,
 )
+from ..selectors.theory import THEORY_COUNTER_SOURCE_SENTENCE
 from .candidate_profile import read_for as read_candidate_profile
 
 
@@ -58,7 +59,7 @@ def build_completion_package(enrollment, membership) -> dict:
             "theorySchedule",
             "Harmonogram zajęć teoretycznych",
             available=has_theory,
-            reason="" if has_theory else "Kursant nie ma odnotowanych zajęć teoretycznych.",
+            reason="" if has_theory else THEORY_COUNTER_SOURCE_SENTENCE,
             route="harmonogram-teorii",
         )
     )

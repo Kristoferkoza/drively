@@ -2,7 +2,10 @@ from decimal import Decimal
 
 from apps.schools.models import CourseDocumentStatus, CourseDocumentType
 from apps.schools.selectors.enrollment_state import has_completed_practice
-from apps.schools.selectors.theory import get_theory_attendance_summary
+from apps.schools.selectors.theory import (
+    THEORY_COUNTER_SOURCE_SENTENCE,
+    get_theory_attendance_summary,
+)
 
 from .documents import (
     get_course_document_meta,
@@ -89,9 +92,7 @@ def build_theory_attendance_item(*, present, total):
             f"Odnotowano obecność na {present} z {total} zajęć ({percent}%). "
             "Ustawa wymaga co najmniej 80%."
             if has_register
-            # The learner reads this card too, so it does not talk about them
-            # in the third person.
-            else "Szkoła nie odnotowała jeszcze obecności na zajęciach teoretycznych."
+            else THEORY_COUNTER_SOURCE_SENTENCE
         ),
     )
 

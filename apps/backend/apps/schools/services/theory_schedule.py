@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from ..models import TheoryAttendanceStatus
 from ..presenters.users import get_user_display_name
+from ..selectors.theory import theory_source_label
 from .document_templates import (
     THEORY_SCHEDULE,
     assert_required_fields,
@@ -60,6 +61,7 @@ def build_theory_schedule(enrollment, *, attendance) -> dict:
             "presentCount": present_count,
             "attendancePercent": attendance_percent,
             "totalMinutes": total_minutes,
+            "theorySourceLabel": theory_source_label(total_count),
         },
     }
 

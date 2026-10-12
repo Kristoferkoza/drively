@@ -103,15 +103,28 @@ to procent, oraz przypomina ustawowy próg 80%.
 
 Pozycja **raportuje ewidencję, nie ocenia kursu**: sam próg rozstrzyga się przy
 zaświadczeniu o ukończeniu szkolenia. Kurs, któremu szkoła nie odnotowała żadnych
-zajęć teoretycznych, ma tę pozycję jako niedotyczącą - „brak odnotowanych zajęć"
-to inna informacja niż „0% obecności".
+zajęć teoretycznych, ma tę pozycję w stanie „brak danych”, bo „brak odnotowanych
+zajęć” to inna informacja niż „0% obecności”.
+
+## Źródło liczby godzin teorii bez list obecności
+
+Bez list obecności liczba godzin teorii pochodzi z licznika, który szkoła
+prowadzi na karcie kursanta, i zaświadczenie ją przyjmuje bez blokady progu
+(decyzja z 2026-10-08). Każde miejsce, które tę liczbę pokazuje, podpisuje
+wtedy jej źródło tymi samymi słowami: „z licznika szkoły, brak list
+obecności”. Pozycja gotowości i pakiet zakończenia mówią „Godziny teorii z
+licznika szkoły, brak list obecności.”, karta zaświadczenia i wydruk dopisują
+źródło przy procencie, a harmonogram teorii podaje to zdanie zamiast pustej
+tabeli i podsumowania z 0%. Zaświadczenie wydane wcześniej podpisuje źródło
+tak samo, bo wydruk odczytuje je z zamrożonej liczby odnotowanych zajęć.
 
 ## Harmonogram zajęć teoretycznych kursu
 
 Karta kursanta (zakładka **Formalności**) prowadzi do dokumentu **Harmonogram
 zajęć teoretycznych kursu**. Dokument zbiera zajęcia, na których kursant został
 odnotowany, i dla każdych podaje termin, godziny, temat, miejsce oraz obecność,
-a pod tabelą - liczbę zajęć, liczbę obecności z procentem i łączny czas.
+a pod tabelą - liczbę zajęć, liczbę obecności z procentem i łączny czas. Kurs
+bez list obecności dostaje w miejscu tabeli zdanie o źródle godzin (wyżej).
 
 Harmonogram wynika z listy obecności, a nie z osobnego planu: plan, na który
 nikt nie przyszedł, i lista obecności, której nikt nie zaplanował, to dokładnie

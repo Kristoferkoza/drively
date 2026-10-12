@@ -31,6 +31,8 @@ const completionCertificateStateSchema = z.object({
         theoryDone: decimalNumberSchema,
         theoryRequired: decimalNumberSchema,
         theoryAttendancePercent: z.number(),
+        // Empty when the attendance register is the source.
+        theorySourceLabel: z.string(),
         theoryExemptStateExam: z.boolean(),
         practiceDone: decimalNumberSchema,
         practiceRequired: decimalNumberSchema,

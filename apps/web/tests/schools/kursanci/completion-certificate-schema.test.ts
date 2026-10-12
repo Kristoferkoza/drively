@@ -29,6 +29,7 @@ const buildRawState = (overrides: Record<string, unknown> = {}) => ({
         theory_done: '10',
         theory_required: '30',
         theory_attendance_percent: 33,
+        theory_source_label: '',
         theory_exempt_state_exam: false,
         practice_done: '30.00',
         practice_required: '30.00',
@@ -60,6 +61,8 @@ describe('completion certificate state schema', () => {
                     theory_done: '0',
                     theory_required: '26',
                     theory_attendance_percent: 0,
+                    theory_source_label:
+                        'z licznika szkoły, brak list obecności',
                     theory_exempt_state_exam: true,
                     practice_done: '30.00',
                     practice_required: '30.00',
@@ -71,6 +74,10 @@ describe('completion certificate state schema', () => {
 
         assert.equal(parsed.snapshot.theoryExemptStateExam, true);
         assert.equal(parsed.snapshot.theoryAttendancePercent, 0);
+        assert.equal(
+            parsed.snapshot.theorySourceLabel,
+            'z licznika szkoły, brak list obecności',
+        );
     });
 
     it('reads an issued certificate with its number and date', () => {

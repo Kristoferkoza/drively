@@ -26,7 +26,7 @@ const buildReadinessPayload = (theoryAttendanceStatus: string) => ({
             key: 'theoryAttendance',
             label: 'Obecność na zajęciach teoretycznych',
             description:
-                'Szkoła nie odnotowała jeszcze obecności na zajęciach teoretycznych.',
+                'Godziny teorii z licznika szkoły, brak list obecności.',
             status: theoryAttendanceStatus,
             required: false,
             automatic: true,

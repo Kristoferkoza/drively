@@ -27,6 +27,7 @@ class TrainingCompletionSnapshotSerializer(serializers.Serializer):
     theoryDone = serializers.CharField()
     theoryRequired = serializers.CharField()
     theoryAttendancePercent = serializers.IntegerField()
+    theorySourceLabel = serializers.CharField(allow_blank=True)
     theoryExemptStateExam = serializers.BooleanField()
     practiceDone = serializers.CharField()
     practiceRequired = serializers.CharField()
@@ -65,6 +66,7 @@ class CompletionCertificateDocumentTrainingSerializer(serializers.Serializer):
     theoryHours = serializers.CharField(allow_blank=True)
     practiceHours = serializers.CharField(allow_blank=True)
     theoryAttendancePercent = serializers.IntegerField()
+    theorySourceLabel = serializers.CharField(allow_blank=True)
 
 
 class CompletionCertificateDocumentSerializer(serializers.Serializer):

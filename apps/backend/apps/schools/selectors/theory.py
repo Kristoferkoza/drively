@@ -109,6 +109,16 @@ def get_attendance_candidates(session, membership):
     return queryset.order_by("user__last_name", "user__first_name", "user__email")
 
 
+# Without a register every theory figure is the school's own counter, and each
+# document that prints one names that source in these words.
+THEORY_COUNTER_SOURCE_LABEL = "z licznika szkoły, brak list obecności"
+THEORY_COUNTER_SOURCE_SENTENCE = f"Godziny teorii {THEORY_COUNTER_SOURCE_LABEL}."
+
+
+def theory_source_label(classes_held: int) -> str:
+    return "" if classes_held > 0 else THEORY_COUNTER_SOURCE_LABEL
+
+
 def get_theory_attendance_summary(enrollment):
     """What the attendance register says about one enrollment.
 

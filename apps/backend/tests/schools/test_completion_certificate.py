@@ -23,6 +23,8 @@ from apps.schools.permissions import (
     MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
 )
+from apps.schools.selectors.theory import THEORY_COUNTER_SOURCE_LABEL
+from apps.schools.services.completion_certificates import evaluate_completion_eligibility
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -207,6 +209,52 @@ def test_theory_attendance_reaching_80_percent_of_the_plan_is_enough():
 
     assert response.status_code == 201
     assert response.data["snapshot"]["theoryAttendancePercent"] == 80
+
+
+def test_without_an_attendance_register_the_certificate_names_the_school_counter():
+    """With no register the 100% is the school's own counter, and both the
+    issued snapshot and the print say so instead of standing alone."""
+    school = create_school("OSK Licznik")
+    enrollment = _enrollment(school, slug="licznik")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-licznik")
+
+    evaluation = evaluate_completion_eligibility(enrollment)
+    response = _issue(client, school, enrollment)
+    document = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert evaluation["snapshot"]["theorySourceLabel"] == THEORY_COUNTER_SOURCE_LABEL
+    assert response.status_code == 201
+    assert response.data["snapshot"]["theorySourceLabel"] == THEORY_COUNTER_SOURCE_LABEL
+    assert document.data["training"]["theoryAttendancePercent"] == 100
+    assert document.data["training"]["theorySourceLabel"] == THEORY_COUNTER_SOURCE_LABEL
+
+
+def test_with_an_attendance_register_the_certificate_needs_no_source_label():
+    school = create_school("OSK Lista Obecnosci")
+    enrollment = _enrollment(school, slug="lista", theory_done=0)
+    _mark_theory_attendance(school, enrollment, present_sessions=10)
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-lista")
+
+    _issue(client, school, enrollment)
+    document = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert evaluate_completion_eligibility(enrollment)["snapshot"]["theorySourceLabel"] == ""
+    assert document.data["training"]["theorySourceLabel"] == ""
+
+
+def test_a_certificate_issued_before_the_label_still_names_its_source():
+    """The print reads the frozen class count, so an older snapshot needs no backfill."""
+    school = create_school("OSK Stara Migawka")
+    enrollment = _enrollment(school, slug="stara")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-stara")
+    _issue(client, school, enrollment)
+    certificate = TrainingCompletionCertificate.objects.get(enrollment=enrollment)
+    certificate.requirements_snapshot.pop("theorySourceLabel")
+    certificate.save(update_fields=["requirements_snapshot"])
+
+    document = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert document.data["training"]["theorySourceLabel"] == THEORY_COUNTER_SOURCE_LABEL
 
 
 def test_a_school_cannot_waive_the_internal_exam_through_its_own_checklist():

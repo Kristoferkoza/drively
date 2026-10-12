@@ -404,7 +404,9 @@ forma, ktora kursant faktycznie otrzymuje. Dokument nosi numer, date wydania,
 dane szkoly i osoby szkolonej, zakres i przebieg szkolenia oraz miejsce na pieczęć
 ośrodka i odręczny podpis kierownika: nad każdą linią zostają 3 cm wolnego papieru,
 a nazwisko kierownika stoi pod linią. Ten układ to wersja 2 wzoru zaświadczenia
-(„wersja szablonu 2” na wydruku).
+(„wersja szablonu 2” na wydruku). Procent obecności na teorii kursu bez list
+obecności stoi na wydruku ze źródłem liczby, opisanym w
+[teorii szkoły](school-theory.md#źródło-liczby-godzin-teorii-bez-list-obecności).
 
 Przed wydaniem **nie ma czego drukowac** - trasa wydruku odpowiada "nie
 znaleziono". Arkusz wygladajacy jak zaswiadczenie bylby zaswiadczeniem dla

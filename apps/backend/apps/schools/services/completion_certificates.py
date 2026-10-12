@@ -16,7 +16,7 @@ from ..models import (
     TrainingCompletionCertificateRefusal,
 )
 from ..selectors.enrollment_state import has_completed_practice
-from ..selectors.theory import get_theory_attendance_summary
+from ..selectors.theory import get_theory_attendance_summary, theory_source_label
 from ..services.readiness.requirements import get_or_create_requirement_status
 
 # Art. 27 ust. 4: at least 80% of the theory classes.
@@ -78,6 +78,7 @@ def evaluate_completion_eligibility(enrollment) -> dict:
             "theoryAttendancePercent": int(theory_ratio * 100),
             "theoryClassesAttended": theory_present,
             "theoryClassesHeld": theory_total,
+            "theorySourceLabel": theory_source_label(theory_total),
             "theoryExemptStateExam": theory_exempt_state_exam,
             "practiceDone": str(enrollment.practice_done),
             "practiceRequired": str(enrollment.practice_required),

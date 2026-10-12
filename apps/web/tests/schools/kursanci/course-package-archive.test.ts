@@ -29,7 +29,7 @@ const packageState: CompletionPackage = {
             key: 'theorySchedule',
             title: 'Harmonogram zajęć teoretycznych',
             available: false,
-            reason: 'Kursant nie ma odnotowanych zajęć teoretycznych.',
+            reason: 'Godziny teorii z licznika szkoły, brak list obecności.',
             route: 'harmonogram-teorii',
         },
         {
@@ -109,7 +109,7 @@ describe('course package archive', () => {
         const manifest = strFromU8(manifestFile);
         assert.match(
             manifest,
-            /Harmonogram zajęć teoretycznych: Kursant nie ma odnotowanych zajęć teoretycznych\./,
+            /Harmonogram zajęć teoretycznych: Godziny teorii z licznika szkoły, brak list obecności\./,
         );
         assert.match(
             manifest,

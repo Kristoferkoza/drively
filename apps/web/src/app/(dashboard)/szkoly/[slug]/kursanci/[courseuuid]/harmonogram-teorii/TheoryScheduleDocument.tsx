@@ -32,70 +32,83 @@ export const TheoryScheduleDocument = ({
             </p>
         </header>
 
-        {schedule.entries.length === 0 ? (
+        {/* No register means no classes to list or count: the hours are the
+            school's counter, and the sheet says so instead of printing 0%. */}
+        {schedule.summary.theorySourceLabel ? (
             <p className="text-sm">
-                Kurs nie ma jeszcze odnotowanych zajęć teoretycznych.
+                Godziny teorii {schedule.summary.theorySourceLabel}.
             </p>
         ) : (
-            <table className="w-full border-collapse text-sm">
-                <caption className="sr-only">
-                    Zajęcia teoretyczne kursu wraz z terminem, miejscem i
-                    obecnością
-                </caption>
-                <thead>
-                    <tr>
-                        <th scope="col" className="border p-2 text-left">
-                            Termin
-                        </th>
-                        <th scope="col" className="border p-2 text-left">
-                            Godziny
-                        </th>
-                        <th scope="col" className="border p-2 text-left">
-                            Temat
-                        </th>
-                        <th scope="col" className="border p-2 text-left">
-                            Miejsce
-                        </th>
-                        <th scope="col" className="border p-2 text-left">
-                            Obecność
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {schedule.entries.map((entry) => (
-                        <tr key={entry.sessionUuid}>
-                            <td className="border p-2">
-                                <DateTime date={entry.startsAt} format="date" />
-                            </td>
-                            <td className="border p-2">
-                                <DateTime date={entry.startsAt} format="time" />
-                                {' – '}
-                                <DateTime date={entry.endsAt} format="time" />
-                                {` (${formatMinutesDuration(entry.durationMinutes)})`}
-                            </td>
-                            <td className="border p-2">{entry.topic}</td>
-                            <td className="border p-2">{entry.location}</td>
-                            <td className="border p-2">
-                                {safeGet(
-                                    THEORY_ATTENDANCE_STATUS_LABELS,
-                                    entry.status,
-                                ) ?? entry.status}
-                            </td>
+            <>
+                <table className="w-full border-collapse text-sm">
+                    <caption className="sr-only">
+                        Zajęcia teoretyczne kursu wraz z terminem, miejscem i
+                        obecnością
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col" className="border p-2 text-left">
+                                Termin
+                            </th>
+                            <th scope="col" className="border p-2 text-left">
+                                Godziny
+                            </th>
+                            <th scope="col" className="border p-2 text-left">
+                                Temat
+                            </th>
+                            <th scope="col" className="border p-2 text-left">
+                                Miejsce
+                            </th>
+                            <th scope="col" className="border p-2 text-left">
+                                Obecność
+                            </th>
                         </tr>
-                    ))}
-                </tbody>
-            </table>
-        )}
+                    </thead>
+                    <tbody>
+                        {schedule.entries.map((entry) => (
+                            <tr key={entry.sessionUuid}>
+                                <td className="border p-2">
+                                    <DateTime
+                                        date={entry.startsAt}
+                                        format="date"
+                                    />
+                                </td>
+                                <td className="border p-2">
+                                    <DateTime
+                                        date={entry.startsAt}
+                                        format="time"
+                                    />
+                                    {' – '}
+                                    <DateTime
+                                        date={entry.endsAt}
+                                        format="time"
+                                    />
+                                    {` (${formatMinutesDuration(entry.durationMinutes)})`}
+                                </td>
+                                <td className="border p-2">{entry.topic}</td>
+                                <td className="border p-2">{entry.location}</td>
+                                <td className="border p-2">
+                                    {safeGet(
+                                        THEORY_ATTENDANCE_STATUS_LABELS,
+                                        entry.status,
+                                    ) ?? entry.status}
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
 
-        <section className="space-y-1 text-sm">
-            <h2 className="font-bold">Podsumowanie</h2>
-            <p>
-                Zajęcia odnotowane: {schedule.summary.totalCount} · obecności:{' '}
-                {schedule.summary.presentCount} (
-                {schedule.summary.attendancePercent}%) · łączny czas:{' '}
-                {formatMinutesDuration(schedule.summary.totalMinutes)}
-            </p>
-        </section>
+                <section className="space-y-1 text-sm">
+                    <h2 className="font-bold">Podsumowanie</h2>
+                    <p>
+                        Zajęcia odnotowane: {schedule.summary.totalCount} ·
+                        obecności: {schedule.summary.presentCount} (
+                        {schedule.summary.attendancePercent}%) · łączny czas:{' '}
+                        {formatMinutesDuration(schedule.summary.totalMinutes)}
+                    </p>
+                </section>
+            </>
+        )}
 
         <footer className="text-muted-foreground space-y-1 text-xs">
             <p>{schedule.templateVersion}</p>

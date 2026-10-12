@@ -13,6 +13,7 @@ from apps.schools.models import (
     TheorySession,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.selectors.theory import THEORY_COUNTER_SOURCE_LABEL
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -100,6 +101,8 @@ def test_the_summary_reports_attendance_without_judging_it():
     assert summary["presentCount"] == 3
     assert summary["attendancePercent"] == 75
     assert summary["totalMinutes"] == 480
+    # A register is the source, so the sheet needs no label.
+    assert summary["theorySourceLabel"] == ""
 
 
 def test_a_course_without_classes_returns_an_empty_schedule():
@@ -113,6 +116,7 @@ def test_a_course_without_classes_returns_an_empty_schedule():
     assert response.status_code == 200
     assert response.data["entries"] == []
     assert response.data["summary"]["attendancePercent"] == 0
+    assert response.data["summary"]["theorySourceLabel"] == THEORY_COUNTER_SOURCE_LABEL
 
 
 def test_the_document_names_its_template_version_and_never_claims_compliance():

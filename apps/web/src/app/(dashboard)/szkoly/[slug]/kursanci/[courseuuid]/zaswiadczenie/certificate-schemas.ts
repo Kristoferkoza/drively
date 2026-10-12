@@ -34,6 +34,8 @@ const completionCertificateDocumentSchema = z.object({
         theoryHours: decimalNumberSchema,
         practiceHours: decimalNumberSchema,
         theoryAttendancePercent: z.number(),
+        // Empty when the attendance register is the source.
+        theorySourceLabel: z.string(),
     }),
 });
 

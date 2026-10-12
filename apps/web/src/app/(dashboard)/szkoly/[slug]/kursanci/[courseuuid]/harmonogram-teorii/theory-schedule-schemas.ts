@@ -27,6 +27,8 @@ const theoryScheduleSchema = z.object({
         presentCount: z.number(),
         attendancePercent: z.number(),
         totalMinutes: z.number(),
+        // Empty when the attendance register is the source.
+        theorySourceLabel: z.string(),
     }),
 });
 
