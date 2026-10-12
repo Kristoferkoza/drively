@@ -6,16 +6,15 @@ import { MessageSquare } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 
+import type { ChatMessage } from '@/lib/chat/schemas';
+
 import { MessageBubble } from './MessageBubble';
 import { groupChatMessagesByDay } from './chat-time';
 
-export interface ChatMessageDisplay {
-    uuid: string;
-    body: string;
-    senderName: string;
-    isOwn: boolean;
-    createdAt: Date;
-}
+type ChatMessageDisplay = Pick<
+    ChatMessage,
+    'uuid' | 'body' | 'senderName' | 'senderRole' | 'isOwn' | 'createdAt'
+>;
 
 interface ChatMessageListProps<T extends ChatMessageDisplay> {
     messages: T[];
@@ -77,6 +76,7 @@ export const ChatMessageList = <T extends ChatMessageDisplay>({
                             key={message.uuid}
                             body={message.body}
                             senderName={message.senderName}
+                            senderRole={message.senderRole}
                             isOwn={message.isOwn}
                             createdAt={message.createdAt}
                             reportSlot={

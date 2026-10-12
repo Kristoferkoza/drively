@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from django.db.models import Count, F, OuterRef, Q, Subquery, Value
+from django.db.models import BooleanField, Case, Count, F, OuterRef, Q, Subquery, Value, When
 from django.db.models.functions import Coalesce
 from rest_framework.exceptions import ValidationError
 
@@ -213,6 +213,14 @@ def get_school_chat_threads(membership):
             last_message_at=Subquery(last_message_sq.values("created_at")[:1]),
             last_message_body=Subquery(last_message_sq.values("body")[:1]),
             last_message_sender_id=Subquery(last_message_sq.values("sender_id")[:1]),
+        )
+        .annotate(
+            # The learner wrote last, read or not; a deleted sender stays on the school's side.
+            awaiting_reply=Case(
+                When(last_message_sender_id=F("user_id"), then=Value(True)),
+                default=Value(False),
+                output_field=BooleanField(),
+            ),
             unread_count=Count(
                 "chat_messages",
                 filter=unread_messages_q(
@@ -224,7 +232,7 @@ def get_school_chat_threads(membership):
             ),
         )
         .filter(last_message_at__isnull=False)
-        .order_by("-last_message_at")
+        .order_by("-awaiting_reply", "-last_message_at")
     )
     return [
         {
@@ -236,6 +244,7 @@ def get_school_chat_threads(membership):
             "lastMessageAt": e.last_message_at,
             "lastMessageIsOwn": e.last_message_sender_id == membership.user_id,
             "unreadCount": e.unread_count,
+            "awaitingReply": e.awaiting_reply,
         }
         for e in enrollments
     ]

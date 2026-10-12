@@ -11,6 +11,8 @@ const schoolChatThreadSchema = z.object({
     lastMessageAt: z.coerce.date(),
     lastMessageIsOwn: z.boolean(),
     unreadCount: z.number().int().min(0),
+    // The learner wrote last; the backend decides it and reading does not clear it.
+    awaitingReply: z.boolean(),
 });
 
 const schoolChatThreadsResponseSchema = z.object({

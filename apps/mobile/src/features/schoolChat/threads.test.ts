@@ -10,6 +10,7 @@ const thread = (overrides: Partial<ChatThread> = {}): ChatThread => ({
     lastMessageAt: '2026-07-29T10:00:00+02:00',
     lastMessageIsOwn: false,
     unreadCount: 1,
+    awaitingReply: true,
     ...overrides,
 });
 
@@ -22,6 +23,7 @@ describe('groupThreads', () => {
                 enrollmentUuid: 'answered',
                 lastMessageIsOwn: true,
                 unreadCount: 0,
+                awaitingReply: false,
                 lastMessageAt: '2026-07-29T12:00:00+02:00',
             }),
             thread({
@@ -41,10 +43,24 @@ describe('groupThreads', () => {
     it('counts an opened thread whose last word was the learner as still owed', () => {
         // Somebody read it and did not answer. That is not a reply.
         const groups = groupThreads([
-            thread({ unreadCount: 0, lastMessageIsOwn: false }),
+            thread({ unreadCount: 0, awaitingReply: true }),
         ]);
 
         expect(groups.waitingOnUs).toHaveLength(1);
+    });
+
+    it('does not owe a reply once a colleague answered, unread or not', () => {
+        // The backend counts a colleague's reply as the school's; recomputing it
+        // from `lastMessageIsOwn` kept such threads in the queue.
+        const groups = groupThreads([
+            thread({
+                lastMessageIsOwn: false,
+                unreadCount: 2,
+                awaitingReply: false,
+            }),
+        ]);
+
+        expect(groups.answered).toHaveLength(1);
     });
 
     it('reads newest first inside each group', () => {

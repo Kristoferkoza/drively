@@ -5,12 +5,10 @@ export type ThreadGroups = {
     answered: ChatThread[];
 };
 
-// Unread messages mean the school owes a reply, and so does a thread whose last word
-// came from the learner. Both go on top, because a queue sorted purely by time
-// buries the one unanswered question.
+// Threads the backend marks as awaiting a reply go on top, because a queue sorted
+// purely by time buries the one unanswered question.
 export function groupThreads(threads: readonly ChatThread[]): ThreadGroups {
-    const owesReply = (thread: ChatThread) =>
-        thread.unreadCount > 0 || !thread.lastMessageIsOwn;
+    const owesReply = (thread: ChatThread) => thread.awaitingReply;
 
     const byRecency = (a: ChatThread, b: ChatThread) =>
         b.lastMessageAt.localeCompare(a.lastMessageAt);

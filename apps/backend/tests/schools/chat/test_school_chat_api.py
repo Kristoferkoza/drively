@@ -57,6 +57,7 @@ def test_manager_can_view_inbox_thread_and_send_message_notifying_student():
     assert threads_response.status_code == 200
     assert len(threads_response.data["threads"]) == 1
     assert threads_response.data["threads"][0]["enrollmentUuid"] == str(enrollment.uuid)
+    assert threads_response.data["threads"][0]["awaitingReply"] is True
 
     chat_response = client.get(_chat_url(school, enrollment))
     assert chat_response.status_code == 200
@@ -73,6 +74,7 @@ def test_manager_can_view_inbox_thread_and_send_message_notifying_student():
 
     read_response = client.post(_read_url(school, enrollment), {}, format="json")
     assert read_response.status_code == 204
+    assert client.get(_threads_url(school)).data["threads"][0]["awaitingReply"] is False
 
 
 def test_assigned_instructor_sees_only_own_threads():

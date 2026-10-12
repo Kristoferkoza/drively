@@ -8,7 +8,6 @@ import {
     ChatMessageList,
     DISABLED_CHAT_NOTE,
     useChatThreadPanel,
-    type ChatMessageDisplay,
 } from '@/components/chat';
 import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
 import {
@@ -52,14 +51,6 @@ export const CourseChatPanel = ({
             markRead: () => markMyCourseChatReadAction(courseUuid),
         });
 
-    const messages: ChatMessageDisplay[] = chat.messages.map((message) => ({
-        uuid: message.uuid,
-        body: message.body,
-        senderName: message.senderName,
-        isOwn: message.isOwn,
-        createdAt: message.createdAt,
-    }));
-
     return (
         <Card>
             <CardHeader>
@@ -74,7 +65,7 @@ export const CourseChatPanel = ({
 
             <CardContent className="space-y-4">
                 <ChatMessageList
-                    messages={messages}
+                    messages={chat.messages}
                     readOnly={!chat.canSend}
                     renderReportAction={(message) => (
                         <ReportContentDialog

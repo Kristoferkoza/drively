@@ -517,15 +517,24 @@ notatki, historia przypisań, propozycje, oś czasu, szacowany czas oczekiwania)
 Telefon bierze z niego to, czego potrzebuje ktoś stojący naprzeciw kursanta;
 reszta to praca zza biurka.
 
+## Wiadomości szkoły: czeka na odpowiedź
+
+Rozmowa **czeka na odpowiedź**, gdy ostatnią wiadomość napisał kursant. Decyduje
+backend (pole `awaitingReply` na liście wątków), tak samo dla weba i telefonu.
+Przeczytanie nie zdejmuje oznaczenia, bo przeczytanie nie jest odpowiedzią;
+zdejmuje je dopiero odpowiedź kogokolwiek ze szkoły, także koleżanki z biura.
+Rozmowa nieprzeczytana, na którą ktoś ze szkoły już odpisał, nie czeka.
+
+W panelu szkoły na webie taka rozmowa ma plakietkę „Czeka na odpowiedź” i stoi
+nad pozostałymi. W wątku wiadomość pracownika szkoły ma odcień strony szkoły i
+podpis „Szkoła”, tak samo u kursanta i u innego pracownika, więc wiadomość
+koleżanki nie wygląda jak wiadomość kursanta.
+
 ## Wiadomości szkoły w aplikacji mobilnej
 
-Rozmowy są ułożone według tego, **czyj jest ruch**: najpierw te, na które
-szkoła jest winna odpowiedź, potem odpowiedziane.
-
-Do pierwszej grupy trafia rozmowa nieprzeczytana, ale też taka, którą ktoś
-otworzył i **nie odpisał**, przeczytanie nie jest odpowiedzią. Kolejka
-ułożona po samym czasie zakopałaby jedno niezałatwione pytanie pod dziesięcioma
-skończonymi rozmowami.
+Rozmowy są ułożone według tego, **czyj jest ruch**: najpierw te, które czekają
+na odpowiedź (opis wyżej), potem odpowiedziane. Kolejka ułożona po samym czasie
+zakopałaby jedno niezałatwione pytanie pod dziesięcioma skończonymi rozmowami.
 
 W obrębie grupy najnowsze są na górze: stara wiadomość bez odpowiedzi wciąż
 jest bez odpowiedzi, ale przy tej świeżej ktoś siedzi z telefonem w ręku.

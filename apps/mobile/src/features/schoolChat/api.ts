@@ -2,9 +2,8 @@ import { z } from 'zod';
 
 import { apiFetch, fetchValidated } from '@/lib/api/client';
 
-// `unreadCount` and `lastMessageIsOwn` are what turn a list of names into a queue: a
-// thread whose last word is the school's waits on the learner, one with unread
-// messages waits on the school. Without them this is an address book.
+// `awaitingReply` turns a list of names into a queue: the backend says the learner
+// wrote last, read or not, and a colleague's reply counts as the school's.
 const threadSchema = z.object({
     enrollmentUuid: z.string(),
     studentName: z.string(),
@@ -14,6 +13,7 @@ const threadSchema = z.object({
     lastMessageAt: z.string(),
     lastMessageIsOwn: z.boolean(),
     unreadCount: z.number().int(),
+    awaitingReply: z.boolean(),
 });
 
 const threadListSchema = z.object({ threads: z.array(threadSchema) });

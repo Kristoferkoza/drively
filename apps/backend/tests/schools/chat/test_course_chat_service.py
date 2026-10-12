@@ -15,6 +15,7 @@ from apps.schools.services.course_chat import (
 )
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_user,
 )
@@ -95,6 +96,7 @@ def test_null_sender_message_counts_as_staff_side_for_student():
     assert threads[0]["lastMessageIsOwn"] is False
     # A message without a sender is not a student message - staff has no unread.
     assert threads[0]["unreadCount"] == 0
+    assert threads[0]["awaitingReply"] is False
 
 
 def test_staff_payload_counts_only_student_messages_and_can_send_flag():
@@ -177,3 +179,48 @@ def test_the_thread_list_and_the_open_thread_count_the_same_unread_messages():
     opened = get_course_chat_payload(enrollment=enrollment, user=instructor.user)["unreadCount"]
 
     assert listed == opened == 2
+
+
+def test_a_thread_awaits_a_reply_while_the_learner_wrote_last_even_after_it_is_read():
+    student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Pytanie")
+    mark_course_chat_read(enrollment=enrollment, user=instructor.user)
+
+    read = get_school_chat_threads(instructor)[0]
+    send_course_chat_message(enrollment=enrollment, sender=instructor.user, body="Odpowiedź")
+    answered = get_school_chat_threads(instructor)[0]
+
+    assert (read["unreadCount"], read["awaitingReply"]) == (0, True)
+    assert answered["awaitingReply"] is False
+
+
+def test_threads_awaiting_a_reply_sort_above_newer_answered_ones():
+    student, school, waiting, instructor, *_ = _create_student_booking_fixture()
+    other_student = create_user("chat-answered-learner@example.com")
+    answered = create_enrollment(
+        user=other_student,
+        school=school,
+        assigned_instructor=instructor,
+        started_at=waiting.started_at,
+    )
+    send_course_chat_message(enrollment=waiting, sender=student, body="Czekam")
+    send_course_chat_message(enrollment=answered, sender=other_student, body="Pytanie")
+    send_course_chat_message(enrollment=answered, sender=instructor.user, body="Już odpisuję")
+
+    threads = get_school_chat_threads(instructor)
+
+    assert [thread["enrollmentUuid"] for thread in threads] == [waiting.uuid, answered.uuid]
+    assert [thread["awaitingReply"] for thread in threads] == [True, False]
+
+
+def test_a_colleagues_reply_is_not_awaiting_a_reply():
+    student, school, enrollment, instructor, *_ = _create_student_booking_fixture()
+    colleague = create_user("chat-colleague@example.com")
+    create_membership(colleague, school, INSTRUCTOR_WORK_PERMISSIONS)
+    send_course_chat_message(enrollment=enrollment, sender=student, body="Pytanie")
+    send_course_chat_message(enrollment=enrollment, sender=colleague, body="Odpisuje biuro")
+
+    thread = get_school_chat_threads(instructor)[0]
+
+    assert thread["lastMessageIsOwn"] is False
+    assert thread["awaitingReply"] is False

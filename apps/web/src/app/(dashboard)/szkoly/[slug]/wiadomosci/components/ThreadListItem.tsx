@@ -41,6 +41,9 @@ export const ThreadListItem = ({ schoolSlug, thread }: ThreadListItemProps) => (
                 {', '}
                 {formatChatTime(thread.lastMessageAt)}
             </span>
+            {thread.awaitingReply && (
+                <Badge variant="pending">Czeka na odpowiedź</Badge>
+            )}
             {thread.unreadCount > 0 && (
                 <Badge variant="primary">{thread.unreadCount}</Badge>
             )}

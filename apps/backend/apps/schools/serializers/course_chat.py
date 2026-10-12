@@ -42,6 +42,8 @@ class SchoolChatThreadSerializer(serializers.Serializer):
     lastMessageAt = serializers.DateTimeField()
     lastMessageIsOwn = serializers.BooleanField()
     unreadCount = serializers.IntegerField(min_value=0)
+    # The learner wrote last; reading the thread does not clear it, only a reply does.
+    awaitingReply = serializers.BooleanField()
 
 
 __all__ = [
