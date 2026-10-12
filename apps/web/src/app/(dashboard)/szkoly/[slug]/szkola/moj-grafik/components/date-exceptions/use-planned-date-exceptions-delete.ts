@@ -129,7 +129,9 @@ export interface PlannedDateExceptionsListProps {
     emptyMessage: string;
     exceptions: PlannedDateExceptionSummary[];
     badgeLabel: string;
-    schoolSlug?: string;
+    schoolSlug: string;
+    /** Without it a blocking lesson is the office's to move, and the dialog says so. */
+    canManageLessons: boolean;
     deleteAction?: (state: FormState, formData: FormData) => Promise<FormState>;
     previewAction?: AvailabilityPreviewAction;
     allDateExceptions?: EditableAvailabilityDateException[];

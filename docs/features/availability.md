@@ -58,7 +58,10 @@ zamiast bledu.
 Wszystkie zapisane urlopy i dodatkowe terminy widac na liscie pod formularzem,
 kazdy z opcja usuniecia. Zanim usuniecie moglo by wyrzucic zaplanowana lekcje
 poza dostepnosc, aplikacja pokazuje liste tych lekcji i blokuje operacje do czasu
-ich przelozenia lub odwolania.
+ich przelozenia lub odwolania. Przycisk potwierdzenia usunięcia jest czerwony.
+Zablokowane usunięcie ma tytuł „Nie można usunąć terminu”, a każda blokująca
+lekcja (z datą i godziną) otwiera listę nadchodzących lekcji tego kursanta; panel
+nie ma osobnej strony jednej lekcji.
 
 ## Kalendarz
 
@@ -159,7 +162,8 @@ kolidujacych lekcji i blokuje zapis, dopoki konflikty nie znikna - najpierw
 trzeba te lekcje przelozyc lub odwolac.
 
 Gdy osoba nie może przełożyć ani odwołać kolidującej lekcji (instruktor bez
-zarządzania zajęciami), okno mówi, kto to zrobi: osoba z uprawnieniem
+zarządzania zajęciami), okno (dodanie urlopu i usunięcie wpisu) mówi, że
+przełożenie albo odwołanie jazdy wykonuje biuro szkoły, czyli osoba z uprawnieniem
 „Zarządzanie zajęciami".
 
 Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana, wiec sprawdzane

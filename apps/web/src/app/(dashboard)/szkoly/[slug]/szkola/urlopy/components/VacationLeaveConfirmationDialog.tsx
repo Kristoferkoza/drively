@@ -10,21 +10,15 @@ import type {
     DrivingLesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
-import { schoolRoutes } from '@/lib/routes';
 
 import { CancelLessonDialog } from '../../../lekcje/nadchodzace/components/CancelLessonDialog';
 import { LessonScheduleDialog } from '../../../lekcje/nadchodzace/components/LessonScheduleDialog';
 import {
     VACATION_CONFLICT_OWNER_NOTE,
+    getConflictLessonHref,
     type VacationConfirmation,
     type VacationConflictLesson,
 } from './vacation-leave-editor-helpers';
-
-const getUpcomingLessonsHref = (schoolSlug: string, studentName: string) =>
-    `${schoolRoutes.lessonTab.format({
-        schoolSlug,
-        tab: 'nadchodzace',
-    })}?szukaj=${encodeURIComponent(studentName)}`;
 
 const getLessonDateTimeLabel = (lesson: VacationConflictLesson) =>
     `${formatDate(lesson.date)}, ${lesson.from}-${lesson.to}`;
@@ -78,7 +72,7 @@ const VacationConflictActions = ({
                         className="w-full justify-start sm:w-auto"
                     >
                         <Link
-                            href={getUpcomingLessonsHref(
+                            href={getConflictLessonHref(
                                 schoolSlug,
                                 previewLesson.studentName,
                             )}

@@ -280,6 +280,7 @@ export interface ExtraAvailabilityEditorProps {
     createAction: (state: FormState, formData: FormData) => Promise<FormState>;
     deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
     previewAction: AvailabilityPreviewAction;
+    canManageLessons: boolean;
 }
 
 const initialState: FormState = {

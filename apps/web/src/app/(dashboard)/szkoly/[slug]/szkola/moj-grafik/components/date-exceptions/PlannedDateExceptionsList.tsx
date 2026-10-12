@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import {
     AlertTriangle,
     CalendarDays,
@@ -20,6 +22,10 @@ import {
 } from '@/components/ui/card';
 
 import {
+    VACATION_CONFLICT_OWNER_NOTE,
+    getConflictLessonHref,
+} from '../../../urlopy/components/vacation-leave-editor-helpers';
+import {
     formatCalendarDays,
     getDefaultSummaryLabel,
     getDeleteLabel,
@@ -39,6 +45,7 @@ export const PlannedDateExceptionsList = ({
     exceptions,
     badgeLabel,
     schoolSlug,
+    canManageLessons,
     deleteAction,
     previewAction,
     allDateExceptions,
@@ -230,7 +237,12 @@ export const PlannedDateExceptionsList = ({
                 }}
                 // The body scrolls on its own so the buttons stay on screen.
                 contentClassName="overflow-hidden sm:max-w-2xl"
-                title="Potwierdzić usunięcie?"
+                variant="destructive"
+                title={
+                    deleteConfirmation?.preview.hasLessonConflicts
+                        ? 'Nie można usunąć terminu'
+                        : 'Potwierdzić usunięcie?'
+                }
                 description={
                     <div className="max-h-[calc(100vh-12rem)] w-full space-y-4 overflow-y-auto pr-1 text-left text-sm">
                         {deleteConfirmation && (
@@ -274,9 +286,9 @@ export const PlannedDateExceptionsList = ({
                                                     .
                                                 </p>
                                                 <p>
-                                                    Najpierw przełóż albo
-                                                    odwołaj te lekcje, potem
-                                                    wróć do usuwania wpisu.
+                                                    {canManageLessons
+                                                        ? 'Najpierw przełóż albo odwołaj te lekcje, potem wróć do usuwania wpisu.'
+                                                        : VACATION_CONFLICT_OWNER_NOTE}
                                                 </p>
                                             </div>
                                         </div>
@@ -284,9 +296,13 @@ export const PlannedDateExceptionsList = ({
                                         <div className="space-y-2">
                                             {deleteConfirmation.preview.conflictingLessons.map(
                                                 (lesson) => (
-                                                    <div
+                                                    <Link
                                                         key={lesson.uuid}
-                                                        className="bg-background/80 rounded-lg p-3"
+                                                        href={getConflictLessonHref(
+                                                            schoolSlug,
+                                                            lesson.studentName,
+                                                        )}
+                                                        className="bg-background/80 hover:bg-background block rounded-lg p-3 underline-offset-4 hover:underline"
                                                     >
                                                         <p className="font-bold">
                                                             {lesson.summary}
@@ -294,7 +310,7 @@ export const PlannedDateExceptionsList = ({
                                                         <p className="text-xs">
                                                             {lesson.studentName}
                                                         </p>
-                                                    </div>
+                                                    </Link>
                                                 ),
                                             )}
                                         </div>

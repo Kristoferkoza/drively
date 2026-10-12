@@ -78,6 +78,7 @@ const StaffMemberDetailsPage = async ({
                 canManageStaff={access.canManageStaff}
                 categoryOptions={categoryOptions}
                 canManageAvailability={access.canManageAvailability}
+                canManageLessons={access.canManageLessons}
                 schedulingOptions={schedulingOptions}
                 isSelf={staff.uuid === currentUser?.uuid}
                 membershipHistory={membershipHistory}

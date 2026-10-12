@@ -26,6 +26,7 @@ interface StaffMemberDetailsProps {
     categoryOptions: LicenseCategory[];
     catalog: PermissionCatalog | null;
     canManageAvailability: boolean;
+    canManageLessons: boolean;
     schedulingOptions: LessonSchedulingOptions | null;
     isSelf: boolean;
     membershipHistory: StaffMembershipAuditHistory | null;
@@ -39,6 +40,7 @@ export const StaffMemberDetails = ({
     canManageStaff,
     categoryOptions,
     canManageAvailability,
+    canManageLessons,
     schedulingOptions,
     isSelf,
     membershipHistory,
@@ -113,6 +115,7 @@ export const StaffMemberDetails = ({
                 upcomingLessons={staff.upcomingLessons}
                 schedulingOptions={schedulingOptions}
                 canManage={canManageAvailability && !isSelf}
+                canManageLessons={canManageLessons}
             />
         </div>
     </div>

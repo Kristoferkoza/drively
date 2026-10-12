@@ -144,6 +144,7 @@ const MySchedulePage = async ({
                         previewAction={
                             previewMyAvailabilityDateExceptionsAction
                         }
+                        canManageLessons={access.canManageLessons}
                     />
                 </section>
 
@@ -177,6 +178,7 @@ const MySchedulePage = async ({
                         previewAction={
                             previewMyAvailabilityDateExceptionsAction
                         }
+                        canManageLessons={access.canManageLessons}
                     />
                 </section>
             </div>

@@ -63,6 +63,7 @@ interface VacationLeaveEditorProps {
     createAction: (state: FormState, formData: FormData) => Promise<FormState>;
     deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
     previewAction: AvailabilityPreviewAction;
+    canManageLessons: boolean;
 }
 
 const initialState: FormState = {
@@ -78,6 +79,7 @@ export const VacationLeaveEditor = ({
     createAction,
     deleteAction,
     previewAction,
+    canManageLessons,
 }: VacationLeaveEditorProps) => {
     const router = useRouter();
     const formRef = useRef<HTMLFormElement>(null);
@@ -274,6 +276,7 @@ export const VacationLeaveEditor = ({
                 exceptions={plannedVacations}
                 badgeLabel="Urlop"
                 schoolSlug={schoolSlug}
+                canManageLessons={canManageLessons}
                 deleteAction={deleteAction}
                 previewAction={previewAction}
                 allDateExceptions={normalizedExceptions}

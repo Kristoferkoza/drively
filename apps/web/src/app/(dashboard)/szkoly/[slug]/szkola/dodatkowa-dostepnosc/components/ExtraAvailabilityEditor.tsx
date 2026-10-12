@@ -35,6 +35,7 @@ export const ExtraAvailabilityEditor = ({
     createAction,
     deleteAction,
     previewAction,
+    canManageLessons,
 }: ExtraAvailabilityEditorProps) => {
     const {
         formRef,
@@ -183,6 +184,7 @@ export const ExtraAvailabilityEditor = ({
                 exceptions={plannedExtraAvailability}
                 badgeLabel="Dodatkowy termin"
                 schoolSlug={schoolSlug}
+                canManageLessons={canManageLessons}
                 deleteAction={deleteAction}
                 previewAction={previewAction}
                 allDateExceptions={normalizedExceptions}

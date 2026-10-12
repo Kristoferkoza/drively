@@ -1,4 +1,5 @@
 import type { AvailabilityChangePreview } from '@/lib/availability';
+import { schoolRoutes } from '@/lib/routes';
 import { getPermissionLabel } from '@/lib/work-permissions';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
@@ -21,7 +22,17 @@ export type VacationConflictLesson =
     AvailabilityChangePreview['conflictingLessons'][number];
 
 // Shown when the reader can neither move nor cancel a conflicting lesson.
-export const VACATION_CONFLICT_OWNER_NOTE = `Przełożyć albo odwołać tę jazdę może osoba z uprawnieniem „${getPermissionLabel('canManageLessons')}”.`;
+export const VACATION_CONFLICT_OWNER_NOTE = `Przełożenie albo odwołanie jazdy wykonuje biuro szkoły, czyli osoba z uprawnieniem „${getPermissionLabel('canManageLessons')}”.`;
+
+// The panel has no page for one lesson, so a conflict opens the upcoming list filtered by its student.
+export const getConflictLessonHref = (
+    schoolSlug: string,
+    studentName: string,
+) =>
+    `${schoolRoutes.lessonTab.format({
+        schoolSlug,
+        tab: 'nadchodzace',
+    })}?szukaj=${encodeURIComponent(studentName)}`;
 
 export const getVacationSummaryLabel = (itemsCount: number) =>
     formatCountPl(itemsCount, {

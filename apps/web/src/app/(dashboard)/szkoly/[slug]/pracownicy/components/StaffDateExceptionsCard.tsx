@@ -26,6 +26,7 @@ interface StaffDateExceptionsCardProps {
     upcomingLessons: DrivingLesson[];
     schedulingOptions: LessonSchedulingOptions | null;
     canManage: boolean;
+    canManageLessons: boolean;
 }
 
 const StaffDateExceptionsReadOnlyCard = ({
@@ -83,6 +84,7 @@ export const StaffDateExceptionsCard = ({
     upcomingLessons,
     schedulingOptions,
     canManage,
+    canManageLessons,
 }: StaffDateExceptionsCardProps) => {
     if (!canManage) {
         return (
@@ -97,6 +99,7 @@ export const StaffDateExceptionsCard = ({
             weeklyAvailability={weeklyAvailability}
             upcomingLessons={upcomingLessons}
             schedulingOptions={schedulingOptions}
+            canManageLessons={canManageLessons}
             createAction={createInstructorAvailabilityDateExceptionsAction.bind(
                 null,
                 instructorUuid,
