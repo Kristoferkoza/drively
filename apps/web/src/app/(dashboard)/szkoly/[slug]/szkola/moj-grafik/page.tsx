@@ -1,11 +1,16 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Heading } from '@/components/Heading';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { formatFullName } from '@/lib/formatters/name';
+import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
+import { getCurrentUser } from '@/server';
 
 import {
     getSchoolAccessOrForbidden,
@@ -25,6 +30,7 @@ import {
     getSchoolLessons,
 } from '../../lib/api/school';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { canAccessSchoolWorkingHours } from '../../shared/lib/school-area-navigation-access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { ExtraAvailabilityEditor } from '../dodatkowa-dostepnosc/components/ExtraAvailabilityEditor';
 import { VacationLeaveEditor } from '../urlopy/components/VacationLeaveEditor';
@@ -59,6 +65,7 @@ const MySchedulePage = async ({
         schedulingOptions,
         upcomingLessons,
         schoolAvailability,
+        currentUser,
     ] = await Promise.all([
         getMyInstructorAvailability(slug),
         getSchoolCalendarInstructorPreferences(slug),
@@ -73,23 +80,46 @@ const MySchedulePage = async ({
         // Advisory only: a missing read permission or a transient failure leaves
         // the notice off and never blocks the instructor's own schedule.
         getSchoolAvailability(slug).catch(() => null),
+        getCurrentUser(),
     ]);
     if (!availability || !instructorPreferences) notFound();
+    const policy = toSchoolPolicy(access.schoolDetails);
+    const ownerName = currentUser
+        ? formatFullName(currentUser, currentUser.email)
+        : '';
 
     return (
-        <SchoolProfileAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <SchoolProfileAreaShell schoolSlug={slug} policy={policy}>
             <div className="space-y-8">
                 <section className="space-y-4">
                     <div className="space-y-1">
-                        <Heading level={2}>Grafik i dostępność</Heading>
+                        <Heading level={2}>
+                            {ownerName
+                                ? `Grafik i dostępność: ${ownerName}`
+                                : 'Grafik i dostępność'}
+                        </Heading>
                         <p className="text-muted-foreground text-sm">
-                            Ustaw stały tygodniowy grafik instruktora oraz
-                            wyjątki: urlopy i jednorazowe dodatkowe terminy
-                            pracy - wszystko w jednym miejscu.
+                            To Twój grafik instruktora: stały tydzień oraz
+                            wyjątki, czyli urlopy i jednorazowe dodatkowe
+                            terminy pracy. Godziny pracy całej szkoły ustawia
+                            się w „Godzinach pracy”.
                         </p>
+                        {canAccessSchoolWorkingHours(policy) && (
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="mt-2"
+                            >
+                                <Link
+                                    href={schoolRoutes.schoolWorkingHours.format(
+                                        { schoolSlug: slug },
+                                    )}
+                                >
+                                    Otwórz godziny pracy szkoły
+                                </Link>
+                            </Button>
+                        )}
                     </div>
 
                     <PreferredLessonDurationCard

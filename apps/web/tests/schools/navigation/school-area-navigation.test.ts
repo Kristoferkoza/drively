@@ -71,7 +71,64 @@ describe('school area navigation', () => {
         );
         assert.deepEqual(
             schoolTabs.map((tab) => tab.value),
-            ['ogloszenia', 'moj-grafik'],
+            ['moj-grafik', 'ogloszenia'],
+        );
+    });
+
+    it('opens my schedule first for an instructor who can view but not edit school settings', () => {
+        const policy = buildSchoolPolicy(
+            ['lessons:view', 'settings:view'],
+            { canTeachLessons: true, canViewSchoolSettings: true },
+            ['school'],
+        );
+
+        const schoolArea = getAccessibleSchoolAreas(policy).find(
+            (area) => area.key === 'school',
+        );
+        const schoolTabs = getAccessibleSchoolProfileTabs(schoolSlug, policy);
+
+        assert.equal(
+            schoolArea?.href(schoolSlug, policy),
+            schoolRoutes.mySchedule.format({ schoolSlug }),
+        );
+        assert.equal(schoolTabs[0]?.value, 'moj-grafik');
+    });
+
+    it('opens school data first for a settings editor who also teaches', () => {
+        const policy = buildSchoolPolicy(
+            ['lessons:view', 'settings:view'],
+            { canTeachLessons: true, canEditSchoolSettings: true },
+            ['school'],
+        );
+
+        const schoolArea = getAccessibleSchoolAreas(policy).find(
+            (area) => area.key === 'school',
+        );
+
+        assert.equal(
+            schoolArea?.href(schoolSlug, policy),
+            schoolRoutes.schoolData.format({ schoolSlug }),
+        );
+        assert.equal(
+            getAccessibleSchoolProfileTabs(schoolSlug, policy)[0]?.value,
+            'dane',
+        );
+    });
+
+    it('keeps an office member who manages availability but does not teach on the school working hours', () => {
+        const policy = buildSchoolPolicy(
+            ['lessons:view'],
+            { canManageAvailability: true },
+            ['school'],
+        );
+
+        const schoolArea = getAccessibleSchoolAreas(policy).find(
+            (area) => area.key === 'school',
+        );
+
+        assert.equal(
+            schoolArea?.href(schoolSlug, policy),
+            schoolRoutes.schoolWorkingHours.format({ schoolSlug }),
         );
     });
 

@@ -4,6 +4,7 @@ import { isRouteDisabled } from '@/lib/feature-flags';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safe-get';
 
+import { getDefaultSchoolProfileAreaHref } from './school-area-navigation-access';
 import { schoolAreaPresentation } from './school-area-navigation-definitions';
 import type {
     SchoolAreaDefinition,
@@ -34,6 +35,7 @@ export {
     canAccessStudentOperations,
     getDefaultSchoolProfileAreaHref,
 } from './school-area-navigation-access';
+
 export { type SchoolAreaDefinition } from './school-area-navigation-types';
 
 const toTabOption = <TKey extends string>(
@@ -94,11 +96,22 @@ export const getAccessibleSchoolAreas = (
         })
         .filter((area) => area !== null);
 
+// The tab the "Szkoła" tile lands on comes first, so a teacher's own schedule is not the last of nine.
 export const getAccessibleSchoolProfileTabs = (
     schoolSlug: string,
     policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolProfileTabDefinitions);
+): TabOption[] => {
+    const tabs = getAccessibleTabs(
+        schoolSlug,
+        policy,
+        schoolProfileTabDefinitions,
+    );
+    const landing = getDefaultSchoolProfileAreaHref(schoolSlug, policy);
+    return [
+        ...tabs.filter((tab) => tab.href === landing),
+        ...tabs.filter((tab) => tab.href !== landing),
+    ];
+};
 
 export const getAccessibleOperationTabs = (
     schoolSlug: string,

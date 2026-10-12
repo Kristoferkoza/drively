@@ -80,16 +80,20 @@ export const getDefaultSchoolProfileAreaHref = (
     schoolSlug: string,
     policy: SchoolPolicy,
 ) => {
+    // A teacher who cannot edit the school comes here for their own schedule, even with view rights.
+    if (
+        policy.permissions.canTeachLessons &&
+        !policy.permissions.canEditSchoolSettings
+    ) {
+        return schoolRoutes.mySchedule.format({ schoolSlug });
+    }
+
     if (canAccessSchoolSettings(policy)) {
         return schoolRoutes.schoolData.format({ schoolSlug });
     }
 
     if (canAccessSchoolWorkingHours(policy)) {
         return schoolRoutes.schoolWorkingHours.format({ schoolSlug });
-    }
-
-    if (canAccessSchoolCalendar(policy)) {
-        return schoolRoutes.schoolCalendar.format({ schoolSlug });
     }
 
     if (canAccessMyAvailability(policy)) {

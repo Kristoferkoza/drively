@@ -13,7 +13,11 @@ tym samym dniu nie moga na siebie nachodzic. Pod edytorem widac podglad
 ustawionego grafiku.
 
 Grafik szkoly (**Godziny pracy**) opisuje ogolne godziny otwarcia, a grafik
-instruktora (**Moj grafik**) - godziny konkretnego prowadzacego. Grafik
+instruktora (**Grafik i dostępność**) - godziny konkretnego prowadzacego. Nagłówek
+grafiku instruktora ma imię i nazwisko tej osoby i odsyła do „Godzin pracy” po
+godziny szkoły. Instruktor bez prawa edycji ustawień szkoły trafia z kafla
+„Szkoła” prosto na swój grafik (pierwsza zakładka), a odmowa na „Godzinach pracy”
+ma przycisk „Przejdź do swojego grafiku”. Grafik
 instruktora moze objac dzien, ktory grafik szkoly oznacza jako zamkniety (np.
 sobote) - to instruktor rozstrzyga wtedy pierwszenstwo, a godziny szkoly
 zostaja bez zmian. System o tym uprzedza, zamiast blokowac zapis: ostrzezenie

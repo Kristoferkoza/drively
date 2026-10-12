@@ -1,9 +1,12 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Heading } from '@/components/Heading';
 import { WeeklyAvailabilityHours } from '@/components/time/WeeklyAvailabilityHours';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { hasCapability, toSchoolPolicy } from '@/lib/work-permissions';
 
@@ -18,6 +21,7 @@ import {
 import { getSchoolAvailability } from '../../lib/api/school';
 import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { canAccessMyAvailability } from '../../shared/lib/school-area-navigation-access';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { AvailabilityDateExceptionsEditor } from '../moj-grafik/components/AvailabilityDateExceptionsEditor';
 import { AvailabilityWeeklyEditor } from '../moj-grafik/components/AvailabilityWeeklyEditor';
@@ -53,6 +57,19 @@ const SchoolWorkingHoursPage = async ({
                 <AreaDenialState
                     denied="action:manage_school_availability"
                     titleAs="h2"
+                    action={
+                        canAccessMyAvailability(policy) ? (
+                            <Button asChild variant="outline">
+                                <Link
+                                    href={schoolRoutes.mySchedule.format({
+                                        schoolSlug: slug,
+                                    })}
+                                >
+                                    Przejdź do swojego grafiku
+                                </Link>
+                            </Button>
+                        ) : undefined
+                    }
                 />
             </SchoolProfileAreaShell>
         );
