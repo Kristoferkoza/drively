@@ -67,7 +67,8 @@ wariantow:
 - **tylko praktyka**.
 
 Wariant to nie to samo co sposob realizacji teorii - teorie wybiera sie osobno.
-Kazdy wariant ma wlasna cene oraz liczbe godzin teorii i praktyki, dlatego na
+Kazdy wariant ma wlasna cene (wieksza od 0 zl; wariant ani oferta bez ceny nie
+przyjmuja zapisu przez checkout) oraz liczbe godzin teorii i praktyki, dlatego na
 karcie szkoly cena "od" uwzglednia najtanszy dostepny wariant. W szczegolach
 szkoly warianty widac w cenniku kursu, razem z cena i liczba godzin. Wariant
 kursu jest tez jednym z podstawowych filtrow wyszukiwarki - obok kategorii i

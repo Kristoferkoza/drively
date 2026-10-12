@@ -5,7 +5,7 @@ from rest_framework import serializers
 from apps.common.date_fields import BoundedDateField
 
 from .models import LicenseCategory
-from .services import ExistingLicenseInfo, build_eligibility
+from .services import ExistingLicenseInfo, build_eligibility, get_minimum_course_hours
 
 
 class LicenseCategorySerializer(serializers.ModelSerializer):
@@ -36,6 +36,8 @@ class LicenseCategorySerializer(serializers.ModelSerializer):
     )
     legalNote = serializers.CharField(source="legal_note", allow_blank=True)
     eligibility = serializers.SerializerMethodField()
+    minimumTheoryHours = serializers.SerializerMethodField()
+    minimumPracticeHours = serializers.SerializerMethodField()
 
     class Meta:
         model = LicenseCategory
@@ -60,7 +62,15 @@ class LicenseCategorySerializer(serializers.ModelSerializer):
             "professionalQualificationNote",
             "legalNote",
             "eligibility",
+            "minimumTheoryHours",
+            "minimumPracticeHours",
         )
+
+    def get_minimumTheoryHours(self, category) -> int:
+        return get_minimum_course_hours(category.code)[0]
+
+    def get_minimumPracticeHours(self, category) -> int:
+        return get_minimum_course_hours(category.code)[1]
 
     @extend_schema_field(serializers.DictField())
     def get_eligibility(self, category):

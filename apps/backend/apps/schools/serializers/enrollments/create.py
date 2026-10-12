@@ -82,6 +82,9 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",
         "invalid_variant": "Wybrany wariant kursu nie jest dostępny.",
+        "price_missing": (
+            "Ta oferta nie ma jeszcze ceny, więc zapis nie jest możliwy. Zapytaj szkołę o cenę."
+        ),
         "invalid_theory_mode": "Wybrany sposób realizacji teorii nie jest dostępny dla tego kursu.",
         "invalid_service_addons": "Wybrane usługi dodatkowe nie są dostępne dla tego kursu.",
         "invalid_service_addon_quantity": "Wybrana ilość usługi dodatkowej nie mieści się w dozwolonym zakresie.",
@@ -130,7 +133,8 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
                 )
         else:
             variant = (
-                offer.variants.filter(is_active=True, accepts_enrollments=True)
+                # A variant without a price is never picked on the buyer's behalf.
+                offer.variants.filter(is_active=True, accepts_enrollments=True, price__gt=0)
                 .order_by("-is_default", "sort_order", "price", "name")
                 .first()
             )
@@ -169,6 +173,10 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
         )
         service_addons_total = sum(addon["totalPrice"] for addon in selected_service_addons)
         base_price = variant.price if variant else offer.base_price
+        if base_price <= 0:
+            raise serializers.ValidationError(
+                self.error_messages["price_missing"], code="price_missing"
+            )
         course_base_price = base_price + selected_theory_option["priceDelta"]
         if course_base_price < 0:
             raise serializers.ValidationError(

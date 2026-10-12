@@ -43,3 +43,24 @@ test("each part of an offer saves on its own page", async ({ page }) => {
     await expect(page.getByText(message)).toBeVisible();
   }
 });
+
+// AUD-54: a new offer starts with no price and the chosen category's regulation hours.
+test("a new offer asks for its price and suggests the category's hours", async ({ page }) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+  await page.goto(`/szkoly/${slug}/finanse/cennik`);
+
+  await page.getByRole("button", { name: "Nowa oferta" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Cena bazowa (zł)")).toHaveValue("");
+
+  await dialog.getByLabel("Kategoria").click();
+  await page.getByRole("option", { name: /^D · / }).click();
+  await expect(dialog.getByLabel("Teoria")).toHaveValue("20");
+  await expect(dialog.getByLabel("Praktyka")).toHaveValue("60");
+
+  await dialog.getByLabel("Nazwa oferty").fill("Kurs kat. D bez ceny");
+  await dialog.getByRole("button", { name: "Dodaj ofertę" }).click();
+  await expect(dialog.getByText("Podaj cenę większą od 0 zł.")).toBeVisible();
+  await expect(dialog).toBeVisible();
+});

@@ -28,8 +28,8 @@ export const CourseOfferDialog = ({
     const [open, setOpen] = useState(false);
 
     const defaultFormValues = useMemo(
-        () => getCourseOfferDefaultFormValues(schoolSlug, offer),
-        [offer, schoolSlug],
+        () => getCourseOfferDefaultFormValues(schoolSlug, categories, offer),
+        [categories, offer, schoolSlug],
     );
 
     const formState = useDialogForm({

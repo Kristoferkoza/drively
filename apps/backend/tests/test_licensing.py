@@ -260,3 +260,12 @@ def test_the_tram_rename_moves_every_stored_code_and_back():
     assert LicenseCategory.objects.get(code="PT").name == "Tramwaj"
     assert CourseEnrollment.objects.get(pk=enrollment.pk).category == "PT"
     assert SchoolStaffMembership.objects.get(pk=membership.pk).categories == ["B", "PT"]
+
+
+def test_categories_expose_the_regulation_minimum_hours(client):
+    response = client.get("/api/v1/licensing/categories/")
+
+    by_code = {category["code"]: category for category in response.data}
+    assert (by_code["AM"]["minimumTheoryHours"], by_code["AM"]["minimumPracticeHours"]) == (6, 5)
+    assert (by_code["B"]["minimumTheoryHours"], by_code["B"]["minimumPracticeHours"]) == (30, 30)
+    assert (by_code["C+E"]["minimumTheoryHours"], by_code["C+E"]["minimumPracticeHours"]) == (0, 25)

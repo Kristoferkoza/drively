@@ -159,6 +159,11 @@ Okno **Nowa oferta** pyta tylko o to, czego potrzeba do założenia oferty:
 kategorię, nazwę, cenę bazową, godziny teorii i praktyki oraz liczbę miejsc.
 Nazwa jest wymagana, jak nazwa wariantu: oferty bez nazwy nie da się założyć, a
 edycja nie zmieni nazwy działającego kursu na pustą.
+Pole ceny startuje puste, a zapis bez ceny większej od 0 zł odrzuca i formularz,
+i backend: 0 zł czytało się jak kurs za darmo. Godziny teorii i praktyki
+podpowiadają się z minimum rozporządzenia dla wybranej kategorii (np. D: 20 i 60,
+kategorie z przyczepą: 0 godzin teorii, bo przepis go nie ustala); to podpowiedź,
+nie ograniczenie.
 Nowa oferta dostaje od razu jeden wariant standardowy z tą samą ceną i
 godzinami. Resztę zmienia się na **stronie oferty**, na którą prowadzi jej nazwa
 w cenniku: ustawienia sprzedaży (oferta aktywna, przyjmuje zapisy, raty),

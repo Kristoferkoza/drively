@@ -56,6 +56,33 @@ def get_first_aid_required_hours(category_code: str) -> int:
     return FIRST_AID_REQUIRED_HOURS_BY_CATEGORY.get(category_code, 0)
 
 
+# (theory including first aid, practice) per § 9 ust. 1, from the same §4.1 table; trailer
+# categories have no statutory theory minimum. A suggestion for a new offer, never enforced.
+MINIMUM_COURSE_HOURS_BY_CATEGORY = {
+    "AM": (6, 5),
+    "A1": (30, 20),
+    "A2": (30, 20),
+    "A": (30, 20),
+    "B1": (30, 30),
+    "B": (30, 30),
+    "T": (30, 20),
+    "PT": (30, 30),
+    "C1": (20, 20),
+    "C": (20, 30),
+    "D1": (20, 30),
+    "D": (20, 60),
+    "B+E": (0, 15),
+    "C1+E": (0, 20),
+    "C+E": (0, 25),
+    "D1+E": (0, 20),
+    "D+E": (0, 25),
+}
+
+
+def get_minimum_course_hours(category_code: str) -> tuple[int, int]:
+    return MINIMUM_COURSE_HOURS_BY_CATEGORY.get(category_code, (0, 0))
+
+
 def add_years(value: date, years: int) -> date:
     try:
         return value.replace(year=value.year + years)

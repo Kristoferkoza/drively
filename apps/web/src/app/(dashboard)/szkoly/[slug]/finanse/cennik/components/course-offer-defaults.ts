@@ -1,3 +1,5 @@
+import type { LicenseCategory } from '@/lib/category';
+
 import {
     COURSE_OFFER_SCOPE_ITEMS,
     type CourseOffer,
@@ -31,7 +33,7 @@ export const toCourseOfferFormVariant = (
     variantType: variant?.variantType ?? 'STANDARD',
     name: variant?.name ?? 'Kurs standardowy',
     description: variant?.description ?? '',
-    price: variant?.price ?? 0,
+    price: variant?.price ?? '',
     theoryHours: variant?.theoryHours ?? 30,
     practiceHours: variant?.practiceHours ?? 30,
     sortOrder: variant?.sortOrder ?? 0,
@@ -40,19 +42,27 @@ export const toCourseOfferFormVariant = (
     acceptsEnrollments: variant?.acceptsEnrollments ?? true,
 });
 
+// A new offer starts with no price and the regulation minimum of its category.
 export const getCourseOfferDefaultFormValues = (
     schoolSlug: string,
+    categories: LicenseCategory[],
     offer?: CourseOffer,
-): CourseOfferFormInput => ({
-    schoolSlug,
-    offerUuid: offer?.uuid,
-    category: offer?.category ?? 'B',
-    name: offer?.name ?? '',
-    basePrice: offer?.basePrice ?? 0,
-    theoryHours: offer?.theoryHours ?? 30,
-    practiceHours: offer?.practiceHours ?? 30,
-    seatCapacity: offer?.seatCapacity == null ? '' : String(offer.seatCapacity),
-});
+): CourseOfferFormInput => {
+    const category = offer?.category ?? 'B';
+    const minimums = categories.find((item) => item.code === category);
+    return {
+        schoolSlug,
+        offerUuid: offer?.uuid,
+        category,
+        name: offer?.name ?? '',
+        basePrice: offer?.basePrice ?? '',
+        theoryHours: offer?.theoryHours ?? minimums?.minimumTheoryHours ?? '',
+        practiceHours:
+            offer?.practiceHours ?? minimums?.minimumPracticeHours ?? '',
+        seatCapacity:
+            offer?.seatCapacity == null ? '' : String(offer.seatCapacity),
+    };
+};
 
 export const getCourseOfferFlagsFormValues = (
     schoolSlug: string,

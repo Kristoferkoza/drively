@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.licensing.models import LicenseCategory
+from apps.licensing.services import get_minimum_course_hours
 
 from ..models import (
     CourseOfferPriceSource,
@@ -18,6 +19,8 @@ from ..services.offer_verification import (
     is_offer_comparable,
     sync_offer_scope,
 )
+
+PRICE_REQUIRED = "Podaj cenę większą od 0 zł."
 
 
 class SchoolCourseOfferScopeSerializer(serializers.ModelSerializer):
@@ -88,8 +91,14 @@ class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             "name": {"required": True, "allow_blank": False},
             "description": {"required": False, "allow_blank": True},
-            "price": {"min_value": 0},
+            "price": {"min_value": 1, "error_messages": {"min_value": PRICE_REQUIRED}},
         }
+
+    def validate(self, attrs):
+        # A new variant sent without a price would take the model's default of 0 zł.
+        if not attrs.get("uuid") and "price" not in attrs:
+            raise serializers.ValidationError({"price": PRICE_REQUIRED}, code="price_required")
+        return attrs
 
 
 class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
@@ -170,19 +179,13 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
     category = serializers.CharField(required=True)
     # Required like a variant's name; a PATCH that leaves it out keeps the stored one.
     name = serializers.CharField(max_length=255)
-    basePrice = serializers.IntegerField(required=False, min_value=0, default=0)
-    theoryHours = serializers.IntegerField(
-        required=False,
-        min_value=0,
-        max_value=255,
-        default=30,
+    # An offer at 0 zł reads as free and enrolled people for nothing; a PATCH may leave it out.
+    basePrice = serializers.IntegerField(
+        min_value=1, error_messages={"min_value": PRICE_REQUIRED, "required": PRICE_REQUIRED}
     )
-    practiceHours = serializers.IntegerField(
-        required=False,
-        min_value=0,
-        max_value=255,
-        default=30,
-    )
+    # Left out, they take the category's regulation minimum on create.
+    theoryHours = serializers.IntegerField(required=False, min_value=0, max_value=255)
+    practiceHours = serializers.IntegerField(required=False, min_value=0, max_value=255)
     installmentsAvailable = serializers.BooleanField(required=False, default=True)
     isActive = serializers.BooleanField(required=False, default=True)
     acceptsEnrollments = serializers.BooleanField(required=False, default=True)
@@ -272,13 +275,15 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         variants_data = validated_data.pop("variants", None)
         scope_items_data = validated_data.pop("scopeItems", None)
         school = self.context["school"]
+        category = validated_data.pop("category")
+        minimum_theory, minimum_practice = get_minimum_course_hours(category.code)
         offer = SchoolCourseOffer.objects.create(
             school=school,
-            category=validated_data.pop("category"),
+            category=category,
             name=validated_data.get("name", ""),
-            base_price=validated_data.get("basePrice", 0),
-            theory_hours=validated_data.get("theoryHours", 30),
-            practice_hours=validated_data.get("practiceHours", 30),
+            base_price=validated_data["basePrice"],
+            theory_hours=validated_data.get("theoryHours", minimum_theory),
+            practice_hours=validated_data.get("practiceHours", minimum_practice),
             installments_available=validated_data.get("installmentsAvailable", True),
             is_active=validated_data.get("isActive", True),
             accepts_enrollments=validated_data.get("acceptsEnrollments", True),

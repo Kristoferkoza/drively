@@ -70,12 +70,18 @@ export const courseOfferSchema = courseOfferVerificationSchema.extend({
 
 export const courseOffersSchema = z.array(courseOfferSchema);
 
+// An empty price coerces to 0 and is refused, so a missing price never saves as free.
+const positivePriceFormValueSchema = z.coerce
+    .number()
+    .int()
+    .positive('Podaj cenę większą od 0 zł.');
+
 const courseOfferFormVariantSchema = z.object({
     uuid: z.uuid().optional(),
     variantType: z.string().pipe(z.enum(COURSE_VARIANT_TYPES)),
     name: z.string().trim().min(2).max(120),
     description: z.string().trim().max(255).default(''),
-    price: nonnegativeIntegerFormValueSchema,
+    price: positivePriceFormValueSchema,
     theoryHours: nonnegativeIntegerFormValueSchema,
     practiceHours: nonnegativeIntegerFormValueSchema,
     sortOrder: nonnegativeIntegerFormValueSchema.default(0),
@@ -101,7 +107,7 @@ export const courseOfferFormSchema = z.object({
     category: licenseCategoryCodeSchema,
     // Required like a variant's: a blank name on an edit would rename a live course.
     name: z.string().trim().min(1, 'Podaj nazwę oferty.').max(255),
-    basePrice: nonnegativeIntegerFormValueSchema,
+    basePrice: positivePriceFormValueSchema,
     theoryHours: nonnegativeIntegerFormValueSchema,
     practiceHours: nonnegativeIntegerFormValueSchema,
     // Empty means "no limit", which is the state every existing offer is in.
@@ -156,7 +162,7 @@ export const courseOfferVerificationFormSchema = z.object({
 });
 
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
-export type CourseOfferFormVariant = z.output<
+export type CourseOfferFormVariant = z.input<
     typeof courseOfferFormVariantSchema
 >;
 export type CourseOfferFormInput = z.input<typeof courseOfferFormSchema>;

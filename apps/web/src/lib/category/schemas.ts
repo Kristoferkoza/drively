@@ -68,6 +68,9 @@ const licenseCategorySchema = z.object({
     professionalQualificationNote: z.string().optional().default(''),
     legalNote: z.string().optional().default(''),
     eligibility: licenseEligibilitySchema,
+    // The regulation minimum, a new offer's suggestion and never a limit.
+    minimumTheoryHours: z.number().int().nonnegative(),
+    minimumPracticeHours: z.number().int().nonnegative(),
 });
 
 const licenseCategoriesSchema = z.array(licenseCategorySchema);

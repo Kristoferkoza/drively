@@ -176,3 +176,59 @@ def test_an_offer_is_not_saved_without_a_name():
     assert renamed_to_nothing.status_code == 400
     assert kept.status_code == 200
     assert kept.data["name"] == "Kurs podstawowy"
+
+
+def _pricing_manager(slug):
+    manager = create_user(f"pricing-{slug}@example.com")
+    school = create_school(f"OSK {slug}")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    return (
+        authenticated_client(manager),
+        f"/api/v1/schools/memberships/{school.uuid}/course-offers/",
+    )
+
+
+def test_an_offer_is_not_created_without_a_price_above_zero():
+    """An offer at 0 zł read as free and let people enrol for nothing."""
+    client, url = _pricing_manager("bez-ceny")
+    offer = {"category": "B", "name": "Kurs podstawowy"}
+
+    missing = client.post(url, offer, format="json")
+    zero = client.post(url, {**offer, "basePrice": 0}, format="json")
+    created = client.post(url, {**offer, "basePrice": 3300}, format="json")
+    zero_variant = client.patch(
+        f"{url}{created.data['uuid']}/",
+        {"variants": [{"name": "Standard", "price": 0, "theoryHours": 30, "practiceHours": 30}]},
+        format="json",
+    )
+    unpriced_variant = client.patch(
+        f"{url}{created.data['uuid']}/",
+        {"variants": [{"name": "Standard", "theoryHours": 30, "practiceHours": 30}]},
+        format="json",
+    )
+
+    assert missing.status_code == 400
+    assert "większą od 0 zł" in str(missing.data)
+    assert zero.status_code == 400
+    assert created.status_code == 201
+    assert zero_variant.status_code == 400
+    assert "większą od 0 zł" in str(zero_variant.data)
+    assert unpriced_variant.status_code == 400
+    assert "większą od 0 zł" in str(unpriced_variant.data)
+
+
+@pytest.mark.parametrize(
+    ("category", "theory", "practice"),
+    [("D", 20, 60), ("B+E", 0, 15), ("AM", 6, 5)],
+    ids=["d", "be", "am"],
+)
+def test_offer_hours_default_to_the_category_minimum(category, theory, practice):
+    client, url = _pricing_manager(f"godziny-{category.lower().replace('+', '')}")
+
+    response = client.post(
+        url, {"category": category, "name": "Kurs", "basePrice": 4000}, format="json"
+    )
+
+    assert response.status_code == 201
+    offer = SchoolCourseOffer.objects.get(uuid=response.data["uuid"])
+    assert (offer.theory_hours, offer.practice_hours) == (theory, practice)

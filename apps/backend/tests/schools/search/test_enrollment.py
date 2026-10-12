@@ -914,3 +914,72 @@ def test_course_offer_enrollment_sets_first_aid_hours_by_category(
     assert enrollment.first_aid_required == expected_first_aid_required
     assert enrollment.theory_required == expected_theory_required
     assert enrollment.theory_required + enrollment.first_aid_required == offer_theory_hours
+
+
+def _checkout(client, offer, **fields):
+    return client.post(
+        f"/api/v1/schools/course-offers/{offer.uuid}/enroll/",
+        {
+            "acceptedTerms": True,
+            "acceptedPolicy": True,
+            "acceptedServiceStart": True,
+            "paymentScenario": "success",
+            **fields,
+        },
+        format="json",
+    )
+
+
+def test_checkout_refuses_an_offer_without_a_price(django_user_model):
+    """A price of 0 zł is a gap in the price list, not a free course."""
+    user = create_user(
+        email="bez-ceny@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    school = _selling_school(name="OSK Bez Ceny", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school, category=LicenseCategory.objects.get(code="B"), base_price=0
+    )
+    unpriced_variant = SchoolCourseVariant.objects.create(
+        course_offer=offer, name="Bez ceny", price=0, theory_hours=30, practice_hours=30
+    )
+    client = authenticated_client(user)
+
+    without_variant = _checkout(client, offer)
+    chosen_unpriced = _checkout(client, offer, selectedVariantUuid=str(unpriced_variant.uuid))
+
+    assert without_variant.status_code == 400
+    assert "price_missing" in str(without_variant.data["codes"])
+    assert chosen_unpriced.status_code == 400
+    assert "price_missing" in str(chosen_unpriced.data["codes"])
+    assert not CourseEnrollment.objects.filter(user=user).exists()
+    assert not CoursePayment.objects.filter(user=user).exists()
+
+
+def test_checkout_picks_a_priced_variant_over_an_unpriced_default(django_user_model):
+    user = create_user(
+        email="z-cena@example.com",
+        password="testpass123",
+        birth_date=timezone.datetime(2000, 1, 1).date(),
+    )
+    school = _selling_school(name="OSK Wariant Z Cena", city="Warszawa")
+    offer = SchoolCourseOffer.objects.create(
+        school=school, category=LicenseCategory.objects.get(code="B"), base_price=0
+    )
+    SchoolCourseVariant.objects.create(
+        course_offer=offer,
+        name="Domyślny bez ceny",
+        price=0,
+        theory_hours=30,
+        practice_hours=30,
+        is_default=True,
+    )
+    SchoolCourseVariant.objects.create(
+        course_offer=offer, name="Standard", price=3600, theory_hours=30, practice_hours=30
+    )
+
+    response = _checkout(authenticated_client(user), offer)
+
+    assert response.status_code == 201
+    assert CourseEnrollment.objects.get(user=user).course_variant.name == "Standard"
