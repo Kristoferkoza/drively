@@ -11,10 +11,11 @@ import { ReportContentDialog } from '@/components/moderation/ReportContentDialog
 import { Card, CardContent } from '@/components/ui/card';
 
 import { BRAND_NAME } from '@/lib/brand';
-import type { ChatThread } from '@/lib/chat/schemas';
+import type { SchoolStudentChat } from '@/lib/chat/schemas';
 import { reportSchoolChatMessageAction } from '@/lib/moderation/actions';
 import { schoolRoutes } from '@/lib/routes';
 
+import { StudentNoAccountNotice } from '../../kursanci/components/StudentNoAccountNotice';
 import {
     markSchoolChatReadAction,
     sendSchoolChatMessageAction,
@@ -29,7 +30,8 @@ const REPORT_MESSAGE_DESCRIPTION = [
 interface SchoolChatThreadPanelProps {
     schoolSlug: string;
     enrollmentUuid: string;
-    chat: ChatThread;
+    chat: SchoolStudentChat;
+    canInvite: boolean;
 }
 
 /** Marks messages read on entry and whenever polling brings new unread ones from the student. */
@@ -37,6 +39,7 @@ export const SchoolChatThreadPanel = ({
     schoolSlug,
     enrollmentUuid,
     chat,
+    canInvite,
 }: SchoolChatThreadPanelProps) => {
     const { sendFormAction, sendPending, composerKey, sendError } =
         useChatThreadPanel({
@@ -79,6 +82,14 @@ export const SchoolChatThreadPanel = ({
                             ) : null
                         }
                     />
+
+                    {!chat.studentAccountActivated && (
+                        <StudentNoAccountNotice
+                            schoolSlug={schoolSlug}
+                            courseUuid={enrollmentUuid}
+                            canInvite={canInvite}
+                        />
+                    )}
 
                     <ChatComposer
                         key={composerKey}

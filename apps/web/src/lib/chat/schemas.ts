@@ -25,8 +25,17 @@ const chatThreadSchema = z.object({
     studentName: z.string(),
 });
 
+// The school's side of the same thread, with what only staff are told.
+const schoolStudentChatSchema = chatThreadSchema.extend({
+    studentAccountActivated: z.boolean(),
+});
+
 export const rawChatMessageSchema = createRawSchema(chatMessageSchema);
 export const rawChatThreadSchema = createRawSchema(chatThreadSchema);
+export const rawSchoolStudentChatSchema = createRawSchema(
+    schoolStudentChatSchema,
+);
 
 export type ChatMessage = z.output<typeof chatMessageSchema>;
 export type ChatThread = z.output<typeof chatThreadSchema>;
+export type SchoolStudentChat = z.output<typeof schoolStudentChatSchema>;

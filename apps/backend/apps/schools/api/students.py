@@ -260,7 +260,7 @@ class SchoolStudentInvitationView(APIView):
             uuid=enrollment_uuid,
         )
         learner = enrollment.user
-        if learner.email_verified_at or learner.has_usable_password():
+        if learner.account_in_use:
             raise DRFValidationError(
                 {
                     "detail": (

@@ -223,3 +223,25 @@ def test_school_chat_inbox_sorts_by_last_message_desc_and_shows_unread_count():
     ]
     assert threads[0]["unreadCount"] == 2
     assert threads[1]["unreadCount"] == 1
+
+
+def test_school_chat_says_whether_the_learner_uses_the_account():
+    """A learner a school entered and never invited reads none of the messages, so
+    the staff thread carries the flag the panel warns with."""
+    student, school, enrollment, _instructor, *_ = _create_student_booking_fixture()
+    manager_user = create_user("manager-chat-account@example.com")
+    create_membership(
+        manager_user,
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, "canManageStudents": True},
+        categories=["B"],
+    )
+    client = authenticated_client(manager_user)
+
+    assert client.get(_chat_url(school, enrollment)).data["studentAccountActivated"] is True
+
+    student.email_verified_at = None
+    student.set_unusable_password()
+    student.save(update_fields=["email_verified_at", "password"])
+
+    assert client.get(_chat_url(school, enrollment)).data["studentAccountActivated"] is False

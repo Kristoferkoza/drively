@@ -138,12 +138,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
         )
 
     def get_accountActivated(self, enrollment) -> bool:
-        """Whether this learner is using the account, rather than merely having one.
-
-        The panel offers an invitation exactly while this is false, and once the account is somebody's their password is their business.
-        """
-        user = enrollment.user
-        return bool(user.email_verified_at) or user.has_usable_password()
+        return enrollment.user.account_in_use
 
     @extend_schema_field(serializers.DateTimeField(allow_null=True))
     def get_theoryAccessUntil(self, enrollment) -> str | None:

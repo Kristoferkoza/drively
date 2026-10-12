@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 
 import { Send } from 'lucide-react';
 
@@ -27,34 +27,32 @@ export const StudentInvitationButton = ({
 
     useFormStateToast(state);
 
-    // Per course, because a page may carry more than one of these and a shared
-    // id would point every confirm button at the first form on the page. The
-    // form stays outside the dialog so `useActionState` survives the close.
-    const formId = `send-student-invitation-${courseUuid}`;
+    // No form of its own: the button also sits inside the lesson dialog's form,
+    // and a nested form submits the outer one.
+    const invite = () => {
+        const formData = new FormData();
+        formData.set('schoolSlug', schoolSlug);
+        formData.set('courseUuid', courseUuid);
+        startTransition(() => action(formData));
+    };
 
     return (
-        <>
-            <form id={formId} action={action}>
-                <input type="hidden" name="schoolSlug" value={schoolSlug} />
-                <input type="hidden" name="courseUuid" value={courseUuid} />
-            </form>
-            <ConfirmDialog
-                trigger={
-                    <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        icon={Send}
-                        loading={pending}
-                    >
-                        Wyślij zaproszenie do konta
-                    </Button>
-                }
-                title="Wysłać zaproszenie do konta?"
-                description="Kursant dostanie wiadomość z linkiem do ustawienia hasła. Wysłanej wiadomości nie da się cofnąć."
-                confirmLabel="Wyślij zaproszenie"
-                form={formId}
-            />
-        </>
+        <ConfirmDialog
+            trigger={
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    icon={Send}
+                    loading={pending}
+                >
+                    Wyślij zaproszenie do konta
+                </Button>
+            }
+            title="Wysłać zaproszenie do konta?"
+            description="Kursant dostanie wiadomość z linkiem do ustawienia hasła. Wysłanej wiadomości nie da się cofnąć."
+            confirmLabel="Wyślij zaproszenie"
+            onConfirm={invite}
+        />
     );
 };

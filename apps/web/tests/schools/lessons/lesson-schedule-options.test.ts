@@ -40,6 +40,7 @@ const buildStudent = (
     category: 'B',
     startedAt: new Date('2026-01-10'),
     overdueInstallmentAmount: 0,
+    accountActivated: true,
     ...overrides,
 });
 

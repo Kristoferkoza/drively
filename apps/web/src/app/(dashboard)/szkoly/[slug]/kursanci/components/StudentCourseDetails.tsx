@@ -211,6 +211,7 @@ export const StudentCourseDetails = ({
                         installments={installments}
                         openSchedulingOnMount={openSchedulingOnMount}
                         canManageLessons={canManageLessons}
+                        canInviteStudents={canManageReadiness}
                     />
                 </div>
             )}

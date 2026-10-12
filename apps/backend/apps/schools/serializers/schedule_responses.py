@@ -17,6 +17,7 @@ class LessonStudentOptionSerializer(serializers.Serializer):
     startedAt = serializers.DateField()
     # 0 means no overdue instalment, amounts are always positive.
     overdueInstallmentAmount = serializers.IntegerField()
+    accountActivated = serializers.BooleanField()
 
 
 class LessonInstructorOptionSerializer(serializers.Serializer):

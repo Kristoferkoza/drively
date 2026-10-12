@@ -22,6 +22,8 @@ import type {
 } from '@/lib/lesson/schemas';
 import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
+import { StudentNoAccountNotice } from '../../../kursanci/components/StudentNoAccountNotice';
+import { parseLessonSourceKey } from '../../lib/lesson-source';
 import type {
     LessonScheduleFormData,
     LessonScheduleFormInput,
@@ -54,6 +56,8 @@ interface LessonScheduleFieldsProps {
     lesson?: DrivingLesson;
     forceStudentConfirmation?: boolean;
     lockInstructor?: boolean;
+    /** Offers the invitation beside the no-account warning, `students:manage` only. */
+    canInviteStudents?: boolean;
     children?: (state: LessonScheduleFieldsState) => ReactNode;
 }
 
@@ -64,6 +68,7 @@ export const LessonScheduleFields = ({
     lesson,
     forceStudentConfirmation = false,
     lockInstructor = false,
+    canInviteStudents = false,
     children,
 }: LessonScheduleFieldsProps) => {
     const selectedLessonSourceKey =
@@ -76,6 +81,22 @@ export const LessonScheduleFields = ({
             control: form.control,
             name: 'instructorUuid',
         }) ?? '';
+
+    const proposesDate =
+        useWatch({
+            control: form.control,
+            name: 'requiresStudentConfirmation',
+        }) || forceStudentConfirmation;
+    const selectedSource = parseLessonSourceKey(selectedLessonSourceKey);
+    // Only a course learner can be one the school entered; a balance buyer signed up.
+    const learnerWithoutAccount =
+        selectedSource?.type === 'course'
+            ? options.students.find(
+                  (student) =>
+                      student.uuid === selectedSource.uuid &&
+                      !student.accountActivated,
+              )
+            : undefined;
 
     const lessonDate = useWatch({ control: form.control, name: 'lessonDate' });
     const startTime = useWatch({ control: form.control, name: 'startTime' });
@@ -249,6 +270,15 @@ export const LessonScheduleFields = ({
                         najpóźniej 24 godziny przed startem. Do tego czasu
                         termin rezerwuje instruktora, kursanta i pojazd.
                     </div>
+                )}
+
+                {!lesson && proposesDate && learnerWithoutAccount && (
+                    <StudentNoAccountNotice
+                        schoolSlug={schoolSlug}
+                        courseUuid={learnerWithoutAccount.uuid}
+                        canInvite={canInviteStudents}
+                        className="sm:col-span-2"
+                    />
                 )}
             </div>
 

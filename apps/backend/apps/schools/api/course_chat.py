@@ -10,6 +10,7 @@ from ..serializers.course_chat import (
     CourseChatSendSerializer,
     MyCourseChatResponseSerializer,
     SchoolChatThreadSerializer,
+    SchoolCourseChatResponseSerializer,
 )
 from ..services.course_chat import (
     build_course_chat_message_payload,
@@ -88,13 +89,14 @@ class SchoolChatThreadListView(APIView):
         return Response({"threads": SchoolChatThreadSerializer(threads, many=True).data})
 
 
-@extend_schema(responses=MyCourseChatResponseSerializer)
+@extend_schema(responses=SchoolCourseChatResponseSerializer)
 class SchoolCourseChatView(APIView):
 
     def get(self, request, school_uuid, enrollment_uuid):
         enrollment = _get_staff_course_enrollment(request, school_uuid, enrollment_uuid)
         payload = get_course_chat_payload(enrollment=enrollment, user=request.user)
-        return Response(MyCourseChatResponseSerializer(payload).data)
+        payload["studentAccountActivated"] = enrollment.user.account_in_use
+        return Response(SchoolCourseChatResponseSerializer(payload).data)
 
 
 @extend_schema(request=CourseChatSendSerializer, responses={201: CourseChatMessageSerializer})

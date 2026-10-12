@@ -24,6 +24,11 @@ class MyCourseChatResponseSerializer(serializers.Serializer):
     studentName = serializers.CharField()
 
 
+class SchoolCourseChatResponseSerializer(MyCourseChatResponseSerializer):
+    # Staff only: a learner who never signed in reads none of these messages.
+    studentAccountActivated = serializers.BooleanField()
+
+
 class CourseChatSendSerializer(serializers.Serializer):
     body = serializers.CharField(max_length=COURSE_CHAT_MESSAGE_MAX_LENGTH)
 
@@ -44,4 +49,5 @@ __all__ = [
     "CourseChatSendSerializer",
     "MyCourseChatResponseSerializer",
     "SchoolChatThreadSerializer",
+    "SchoolCourseChatResponseSerializer",
 ]

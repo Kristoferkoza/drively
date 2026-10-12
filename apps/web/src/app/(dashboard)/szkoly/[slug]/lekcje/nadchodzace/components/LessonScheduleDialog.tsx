@@ -34,6 +34,7 @@ interface LessonScheduleDialogProps {
     triggerClassName?: string;
     /** Open on mount for links carrying the intent: the inbox sends the office here to schedule. */
     defaultOpen?: boolean;
+    canInviteStudents?: boolean;
 }
 
 export const LessonScheduleDialog = ({
@@ -44,6 +45,7 @@ export const LessonScheduleDialog = ({
     defaultLessonSourceKey,
     triggerClassName,
     defaultOpen = false,
+    canInviteStudents = false,
 }: LessonScheduleDialogProps) => {
     const [open, setOpen] = useState(defaultOpen);
     const action = lesson ? rescheduleLessonAction : createLessonAction;
@@ -108,6 +110,7 @@ export const LessonScheduleDialog = ({
                 schoolSlug={schoolSlug}
                 options={options}
                 lesson={lesson}
+                canInviteStudents={canInviteStudents}
             >
                 {({ canSubmit }) => (
                     <LessonScheduleDialogFooter

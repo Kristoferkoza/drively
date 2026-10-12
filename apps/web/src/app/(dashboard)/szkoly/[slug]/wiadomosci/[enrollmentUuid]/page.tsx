@@ -40,6 +40,7 @@ const SchoolMessageThreadPage = async ({
             schoolSlug={slug}
             enrollmentUuid={enrollmentUuid}
             chat={chat}
+            canInvite={access.canManageStudents}
         />
     );
 };

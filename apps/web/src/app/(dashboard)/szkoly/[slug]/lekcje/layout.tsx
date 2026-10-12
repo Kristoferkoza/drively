@@ -86,6 +86,7 @@ const LessonsLayout = async ({
                         <LessonScheduleDialog
                             schoolSlug={slug}
                             options={schedulingOptions}
+                            canInviteStudents={access.canManageStudents}
                         />
                     </>
                 )}

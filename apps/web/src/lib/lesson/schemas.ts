@@ -111,6 +111,7 @@ const lessonSchedulingStudentOptionSchema = z.object({
     startedAt: dateSchema,
     // 0 means no overdue instalment; amounts are always whole positive zloty.
     overdueInstallmentAmount: z.number().int().min(0),
+    accountActivated: z.boolean(),
 });
 
 const lessonSchedulingInstructorOptionSchema = z.object({

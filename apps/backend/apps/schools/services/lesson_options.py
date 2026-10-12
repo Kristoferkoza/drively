@@ -105,6 +105,8 @@ def build_school_lesson_student_options(enrollments):
             # card; it schedules the lesson from here, so the warning has to
             # travel with the option instead of staying on the other screen.
             "overdueInstallmentAmount": overdue_amounts.get(enrollment.id, 0),
+            # A proposed date waits for a confirmation only a learner who can sign in gives.
+            "accountActivated": enrollment.user.account_in_use,
         }
         for enrollment in enrollment_list
     ]

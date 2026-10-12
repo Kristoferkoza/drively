@@ -91,6 +91,14 @@ class User(AbstractUser, UuidModel):
     def __str__(self) -> str:
         return self.email
 
+    @property
+    def account_in_use(self) -> bool:
+        """Whether the person uses the account, rather than merely having one a school entered.
+
+        A school may send the way in exactly while this is false; after that the password is the person's business.
+        """
+        return bool(self.email_verified_at) or self.has_usable_password()
+
 
 class UserNotificationPreferences(TimeStampedModel):
     """Notification and UI preferences for a user profile."""

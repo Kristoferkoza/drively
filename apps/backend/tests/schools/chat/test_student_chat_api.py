@@ -54,6 +54,8 @@ def test_student_can_read_chat_payload():
     assert response.data["messages"][0]["body"] == "Odpowiedz szkoly"
     assert response.data["messages"][0]["senderRole"] == "staff"
     assert response.data["canSend"] is True
+    # Staff only: the learner is not told about their own account here.
+    assert "studentAccountActivated" not in response.data
 
 
 def test_student_can_mark_chat_read():

@@ -2,9 +2,9 @@ import 'server-only';
 
 import {
     rawChatMessageSchema,
-    rawChatThreadSchema,
+    rawSchoolStudentChatSchema,
     type ChatMessage,
-    type ChatThread,
+    type SchoolStudentChat,
 } from '@/lib/chat/schemas';
 import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -29,10 +29,10 @@ export const getSchoolChatThreads = async (
 export const getSchoolStudentChat = async (
     schoolSlug: string,
     enrollmentUuid: string,
-): Promise<ChatThread | null> => {
+): Promise<SchoolStudentChat | null> => {
     return query(
         schoolsApiPaths.studentChat.format({ schoolSlug, enrollmentUuid }),
-        rawChatThreadSchema,
+        rawSchoolStudentChatSchema,
         { nullableStatuses: [404] },
     );
 };

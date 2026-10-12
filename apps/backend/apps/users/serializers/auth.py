@@ -256,10 +256,10 @@ class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
     def validate(self, attrs):
         attrs = super().validate(attrs)
         user = attrs["user"]
-        # The condition the panel uses to offer an invitation, repeated because
+        # The condition the panel uses to offer an invitation, checked again because
         # the token does not carry it: one generator issues every token, so a
         # plain reset link would otherwise verify an address on this endpoint.
-        if user.email_verified_at or user.has_usable_password():
+        if user.account_in_use:
             raise serializers.ValidationError(
                 {"token": "Ten link nie służy do ustawienia hasła na tym koncie."},
                 code="token_account_mismatch",

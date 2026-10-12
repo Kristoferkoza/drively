@@ -116,7 +116,11 @@ tylko jeden: logowanie odmawia na niepotwierdzonym adresie, więc kursant po
 resecie nadal nie wejdzie. Dlatego zaproszenie jest osobną ścieżką.
 
 Biuro wysyła je z karty kursanta, przyciskiem „Wyślij zaproszenie do konta".
-Przycisk jest widoczny **tylko dopóki nikt z tego konta nie korzystał**. Gdy
+Kursant bez aktywnego konta nie zobaczy też wiadomości ani propozycji terminu,
+więc rozmowa z kursantem w panelu i okno planowania jazdy wysyłanej jako
+propozycja ostrzegają „Kursant nie ma jeszcze aktywnego konta” i podsuwają ten
+sam przycisk. Przycisk widzi osoba zarządzająca kursantami, pozostali widzą
+samo ostrzeżenie. Przycisk jest widoczny **tylko dopóki nikt z tego konta nie korzystał**. Gdy
 kursant ustawi hasło albo potwierdzi adres, konto jest jego, a szkoła traci
 możliwość wywołania linku do niego: od tej chwili służy do tego zwykły reset
 hasła, który należy do kursanta, nie do szkoły.

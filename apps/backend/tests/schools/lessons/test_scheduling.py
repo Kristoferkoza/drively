@@ -303,6 +303,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
             "category": "B",
             "startedAt": date(2026, 1, 10),
             "overdueInstallmentAmount": 0,
+            "accountActivated": True,
         }
     ]
     assert [item["uuid"] for item in response.data["instructors"]] == [str(instructor_b.user.uuid)]
@@ -447,6 +448,26 @@ def test_school_lesson_options_carry_overdue_installment_amount():
     [student_option] = response.data["students"]
     assert student_option["uuid"] == str(enrollment.uuid)
     assert student_option["overdueInstallmentAmount"] == 1500
+
+
+def test_scheduling_options_mark_a_learner_who_never_signed_in():
+    """A proposed date needs the learner's confirmation, so the option says
+    whether anybody can give it."""
+    school = create_school("OSK Opcje Bez Konta")
+    manager = create_user("lesson-options-no-account-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, categories=["B"])
+    learner = create_user("lesson-options-no-account@example.com", email_verified_at=None)
+    learner.set_unusable_password()
+    learner.save(update_fields=["password"])
+    create_enrollment(user=learner, school=school, category="B", started_at=date(2026, 1, 10))
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/options/"
+    )
+
+    assert response.status_code == 200
+    [student_option] = response.data["students"]
+    assert student_option["accountActivated"] is False
 
 
 def test_school_lesson_can_be_scheduled_outside_school_hours():

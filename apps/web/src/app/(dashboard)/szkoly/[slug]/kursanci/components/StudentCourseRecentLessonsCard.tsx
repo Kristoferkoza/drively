@@ -25,6 +25,7 @@ interface StudentCourseRecentLessonsCardProps {
     installments?: CourseInstallmentSummary | null;
     openSchedulingOnMount?: boolean;
     canManageLessons: boolean;
+    canInviteStudents: boolean;
 }
 
 const buildStudentSchedulingOptions = (
@@ -45,6 +46,7 @@ const buildStudentSchedulingOptions = (
             // own, because the label prints it either way.
             startedAt: student.startedAt,
             overdueInstallmentAmount,
+            accountActivated: student.accountActivated,
         },
     ],
     drivingHourBalances: [],
@@ -62,6 +64,7 @@ export const StudentCourseRecentLessonsCard = ({
     schedulingOptions,
     installments = null,
     canManageLessons,
+    canInviteStudents,
     openSchedulingOnMount = false,
 }: StudentCourseRecentLessonsCardProps) => {
     const studentSchedulingOptions = schedulingOptions
@@ -98,6 +101,7 @@ export const StudentCourseRecentLessonsCard = ({
                                 student.uuid,
                             )}
                             defaultOpen={openSchedulingOnMount}
+                            canInviteStudents={canInviteStudents}
                         />
                     )}
                 </div>

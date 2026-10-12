@@ -125,6 +125,8 @@ Zamiast od razu planowac jazde, szkola moze wyslac ja jako **propozycje terminu*
 Taka lekcja czeka na decyzje kursanta i juz blokuje instruktora, pojazd oraz
 godziny praktyki, zeby termin nie zostal zajety podwojnie. Propozycja musi
 zaczynac sie pozniej niz za 24 godziny, aby kursant mial czas na odpowiedz.
+Gdy kursant nie ma jeszcze aktywnego konta, okno ostrzega, że propozycji nie
+zobaczy, dopóki nie ustawi hasła, i podsuwa zaproszenie do konta (`auth.md`).
 
 Kursant widzi propozycje z terminem waznosci i moze ja **potwierdzic** albo
 **odrzucic**. Potwierdzona propozycja staje sie zaplanowana lekcja, odrzucona
