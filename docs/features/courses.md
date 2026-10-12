@@ -352,8 +352,10 @@ sama. Niezdane podejście, po którym nic nie zarezerwowano, stoi wyżej niż
 zaplanowany egzamin: kursant nie jest gotowy, nawet jeśli na liście jest już
 następna data, więc strona główna nie pokazuje go jako gotowego. Pełna lista
 (do trzech pozycji) stoi na górze **Przeglądu** kursu i tam prowadzi odnośnik
-„Zobacz N pozostałych zadań” ze strony głównej, także w pilocie, w którym
-Strefa Kierowcy jest wyłączona.
+ze strony głównej, także w pilocie, w którym Strefa Kierowcy jest wyłączona.
+Gdy wśród pozostałych zadań jest decyzja z terminem, odnośnik ją nazywa
+(„Odpowiedz na propozycję, do 08.10”), w przeciwnym razie „Zobacz N
+pozostałych zadań”.
 
 **Karta propozycji instruktora** zaczyna od zdania o obecnym instruktorze, a
 dopiero po nim podaje nowe nazwisko, np. „Obecny instruktor, Jan Kowalski, nie
@@ -385,6 +387,9 @@ powód i datę zamknięcia (oraz notatkę szkoły i informację o zaświadczeniu
 odnośnikiem do szczegółów kursu, zamiast znikać tak, jakby konto nigdy nie
 miało kursu. Karta teorii nazywa się „Przygotowanie do egzaminu” tylko przy
 trwającym kursie; w pozostałych przypadkach „Przepisy ruchu drogowego”.
+Pasek karty teorii mierzy naukę pytań („Nauka pytań: n z N”), czyli pytania
+przerobione co najmniej raz, a plakietka z terminem w bloku kursu zaczyna się od
+„Najbliższa jazda:”; jazda czekająca na wpis szkoły zostaje „Czeka na wpis”.
 
 W tym samym bloku zamknięty kurs bez opinii prosi o **ocenę kursu**: gwiazdki od
 1 do 5 i opcjonalny komentarz. Prośba trafia do każdego zamkniętego kursu, bez

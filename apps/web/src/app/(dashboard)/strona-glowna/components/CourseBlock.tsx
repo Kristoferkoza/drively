@@ -15,7 +15,6 @@ import {
     buildAskSchoolHref,
     buildSchoolRecommendation,
     formatCourseTitle,
-    formatLessonLabel,
     getCourseReviewView,
     getPracticeProgressSegments,
     getSchoolQuestions,
@@ -29,9 +28,12 @@ import {
     formatPercent,
 } from '@/lib/formatters/number';
 import { myCourseRoutes } from '@/lib/routes';
-import { formatCountPl } from '@/utils/pluralize-pl';
 
-import { pickHomeMove } from '../lib/blocks';
+import {
+    formatHomeNextLessonLabel,
+    formatRemainingTasksLabel,
+    pickHomeMove,
+} from '../lib/blocks';
 import { HomeBlockCard } from './HomeBlockCard';
 
 // The move comes from the driver zone's own calculation, so the two screens
@@ -146,7 +148,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
         );
     }
 
-    const { move, remaining } = pickHomeMove(
+    const { move, remaining, decision } = pickHomeMove(
         getDriverZoneMoves({
             readiness: panel.readiness,
             course,
@@ -159,7 +161,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
     const required = course.progress.practice.required;
     const percent = calculatePercent(used, required);
     const nextLessonLabel = course.nextLesson
-        ? formatLessonLabel(
+        ? formatHomeNextLessonLabel(
               course.nextLesson,
               course.nextLessonAwaitingSchoolConfirmation,
           )
@@ -253,12 +255,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                         })}
                         className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"
                     >
-                        Zobacz{' '}
-                        {formatCountPl(remaining, {
-                            one: 'pozostałe zadanie',
-                            few: 'pozostałe zadania',
-                            many: 'pozostałych zadań',
-                        })}
+                        {formatRemainingTasksLabel(remaining, decision)}
                     </Link>
                 )}
             </div>

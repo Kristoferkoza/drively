@@ -1,7 +1,11 @@
+import { formatLessonLabel } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import {
     isPressingMove,
     type DriverZoneMove,
 } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
+import { formatDayMonth } from '@/lib/formatters/date';
+import type { DrivingLesson } from '@/lib/lesson/schemas';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 // The question is never who they are but what they have. Roles must not appear
 // here: access is described by permission keys and a data scope, and a role
@@ -65,11 +69,43 @@ export const orderHomeBlocks = (
 // the oldest item while a deadline has passed buried the thing that matters.
 export const pickHomeMove = (
     moves: readonly DriverZoneMove[],
-): { move: DriverZoneMove | null; remaining: number } => {
+): {
+    move: DriverZoneMove | null;
+    remaining: number;
+    /** The first move behind the shown one with a deadline to act by. */
+    decision: DriverZoneMove | null;
+} => {
     const [first] = moves;
-    if (!first) return { move: null, remaining: 0 };
+    if (!first) return { move: null, remaining: 0, decision: null };
 
-    const pressing = moves.find(isPressingMove);
+    const move = moves.find(isPressingMove) ?? first;
+    const decision =
+        moves.find(
+            (other) => other !== move && other.dueLabel && other.dueAt,
+        ) ?? null;
 
-    return { move: pressing ?? first, remaining: moves.length - 1 };
+    return { move, remaining: moves.length - 1, decision };
 };
+
+// The link to the rest names a decision it would otherwise hide behind a count.
+// Both moves carrying a deadline to act by are proposals (`next-moves.ts`).
+export const formatRemainingTasksLabel = (
+    remaining: number,
+    decision: DriverZoneMove | null,
+): string =>
+    decision?.dueAt
+        ? `Odpowiedz na propozycję, do ${formatDayMonth(decision.dueAt)}`
+        : `Zobacz ${formatCountPl(remaining, {
+              one: 'pozostałe zadanie',
+              few: 'pozostałe zadania',
+              many: 'pozostałych zadań',
+          })}`;
+
+// A dated lesson says what the date is; one awaiting the school's entry has none.
+export const formatHomeNextLessonLabel = (
+    lesson: DrivingLesson,
+    awaitingSchoolConfirmation: boolean,
+): string =>
+    awaitingSchoolConfirmation
+        ? formatLessonLabel(lesson, true)
+        : `Najbliższa jazda: ${formatLessonLabel(lesson)}`;

@@ -81,9 +81,11 @@ export const TheoryBlock = async ({
                 <>
                     <div className="mt-5 space-y-2">
                         <div className="flex items-baseline justify-between gap-2">
+                            {/* Questions done at least once, not mastery, so the bar says what it counts. */}
                             <span className="text-muted-foreground text-sm tabular-nums">
+                                Nauka pytań:{' '}
                                 {formatNumber(summary.answeredQuestions)} z{' '}
-                                {formatNumber(summary.totalQuestions)} pytań
+                                {formatNumber(summary.totalQuestions)}
                             </span>
                             <span className="font-heading text-info-text text-lg font-bold tabular-nums">
                                 {formatPercent(percent)}
@@ -91,7 +93,7 @@ export const TheoryBlock = async ({
                         </div>
                         <Progress
                             value={percent}
-                            aria-label={`Postęp teorii: ${formatPercent(percent)}`}
+                            aria-label={`Nauka pytań: ${formatPercent(percent)}`}
                         />
                     </div>
 
