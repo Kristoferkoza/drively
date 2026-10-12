@@ -74,7 +74,19 @@ describe('student course closure card', () => {
 
         assert.match(
             cardSource,
-            /\{completionBlocked && \([\s\S]*?completionBlockers\.map/,
+            /\{completionBlocked && \([\s\S]*?<UnmetRequirementsNote[\s\S]*?labels=\{completionBlockers\}/,
+        );
+    });
+
+    it('warns in the completion dialog only, about what the package still lacks', () => {
+        assert.match(
+            confirmationFor('Zakończ szkolenie'),
+            /warnings=\{closureWarnings\}/,
+        );
+        assert.doesNotMatch(confirmationFor('Przerwij szkolenie'), /warnings=/);
+        assert.match(
+            cardSource,
+            /warnings\.length > 0 && \([\s\S]*?warnings\.map/,
         );
     });
 

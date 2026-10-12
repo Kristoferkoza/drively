@@ -26,3 +26,17 @@ export const rawCompletionPackageSchema = createRawSchema(
 );
 
 export type CompletionPackage = z.infer<typeof completionPackageSchema>;
+
+// Completing a course is not blocked by these two, but the dialog names them in
+// the backend's words: a certificate nobody issued and money nobody settled.
+const CLOSURE_WARNING_KEYS = new Set(['completionCertificate', 'settlement']);
+
+export const getClosureWarnings = (
+    completionPackage: CompletionPackage | null,
+): string[] =>
+    (completionPackage?.documents ?? [])
+        .filter(
+            (document) =>
+                CLOSURE_WARNING_KEYS.has(document.key) && document.reason,
+        )
+        .map((document) => document.reason);

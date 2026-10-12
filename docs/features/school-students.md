@@ -379,7 +379,11 @@ licznikow nie zmieniaja wpisu, ktory szkola juz wykazala.
 Każdy przycisk otwiera własne potwierdzenie, którego tytuł i przycisk nazywają
 skutek („Zakończyć szkolenie?”, „Przerwać szkolenie?”), a treść wymienia wpis do
 książki ewidencji, 14-dniowy termin zgłoszenia staroście i koniec przyjmowania
-jazd.
+jazd. Okno „Zakończyć szkolenie?” wymienia dodatkowo to, czego pakietowi
+zakończenia jeszcze brakuje: niewydane zaświadczenie i kwotę do rozliczenia, tymi
+samymi zdaniami co pakiet. Kwotę widzi tylko osoba z dostępem do finansów. To
+ostrzeżenie, nie blokada: kurs można zakończyć, a zaświadczenie wydać i
+rozliczenie domknąć później.
 
 ## Zaswiadczenie o ukonczeniu szkolenia
 
@@ -390,9 +394,12 @@ wewnetrznym. Przy kazdej przeslance widac, czy jest spelniona, a pod spodem
 liczby, z ktorych to wynika.
 
 Zaswiadczenie wydaje **kierownik szkoly** - biuro widzi stan, ale nie podpisuje.
-Proba wydania przy niespelnionych przeslankach konczy sie odmowa z lista brakow i
-zostawia slad w rejestrze: pozniejsze pytanie „dlaczego kursant tego nie dostal"
-ma odpowiedz. Wydane zaswiadczenie ma numer kolejny w szkole i roku, date oraz
+Dopóki któraś przesłanka nie jest spełniona, przycisk **Wydaj zaświadczenie**
+jest nieaktywny, a pod nim stoi lista braków („Wydanie zaświadczenia wymaga
+jeszcze:”), tak samo jak przy zakończeniu szkolenia. Backend sprawdza to samo:
+próba wydania z pominięciem panelu kończy się odmową z listą braków i zostawia
+ślad w rejestrze, więc późniejsze pytanie „dlaczego kursant tego nie dostał” ma
+odpowiedź. Wydane zaswiadczenie ma numer kolejny w szkole i roku, date oraz
 osobe wydajaca; jednemu kursowi odpowiada jedno zaswiadczenie.
 
 Ustawienie szkoly „egzamin wewnetrzny wymagany" dotyczy checklisty gotowosci i

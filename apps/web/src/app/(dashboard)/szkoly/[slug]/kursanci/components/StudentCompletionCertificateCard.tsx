@@ -23,12 +23,16 @@ import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
 import { issueStudentCompletionCertificate } from '../lib/actions/course';
-import type { CompletionCertificateState } from '../lib/schemas/completion-certificate';
+import {
+    getUnmetRequirementLabels,
+    type CompletionCertificateState,
+} from '../lib/schemas/completion-certificate';
+import { UnmetRequirementsNote } from './UnmetRequirementsNote';
 
 const INITIAL_STATE: FormState = { success: false };
 
-// The panel names the state of the conditions but is not the gate: the refusal
-// happens in the backend and leaves a record.
+// The panel names the state of the conditions but is not the gate: the backend
+// refuses an attempt on unmet conditions and leaves a record.
 export const StudentCompletionCertificateCard = ({
     state,
     schoolSlug,
@@ -70,6 +74,7 @@ export const StudentCompletionCertificateCard = ({
     }
 
     const { certificate, requirements, snapshot, eligible, canIssue } = state;
+    const blockersId = `completion-certificate-blockers-${courseUuid}`;
 
     return (
         <DetailSectionCard
@@ -186,7 +191,11 @@ export const StudentCompletionCertificateCard = ({
             </Link>
 
             {!certificate &&
-                (canIssue ? (
+                (!canIssue ? (
+                    <p className="text-muted-foreground text-xs">
+                        Zaświadczenie wydaje kierownik szkoły.
+                    </p>
+                ) : eligible ? (
                     <>
                         {/* Outside the dialog so `useActionState` survives the close; the id carries the course
                             so the confirm button submits this form, not the first one on the page. */}
@@ -223,9 +232,22 @@ export const StudentCompletionCertificateCard = ({
                         />
                     </>
                 ) : (
-                    <p className="text-muted-foreground text-xs">
-                        Zaświadczenie wydaje kierownik szkoły.
-                    </p>
+                    <div className="space-y-3">
+                        <Button
+                            type="button"
+                            size="sm"
+                            icon={BadgeCheck}
+                            disabled
+                            aria-describedby={blockersId}
+                        >
+                            Wydaj zaświadczenie
+                        </Button>
+                        <UnmetRequirementsNote
+                            id={blockersId}
+                            title="Wydanie zaświadczenia wymaga jeszcze:"
+                            labels={getUnmetRequirementLabels(requirements)}
+                        />
+                    </div>
                 ))}
         </DetailSectionCard>
     );

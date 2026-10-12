@@ -30,6 +30,7 @@ import {
     courseClosureFormSchema,
     type CourseClosureState,
 } from '../lib/schemas/course-closure';
+import { UnmetRequirementsNote } from './UnmetRequirementsNote';
 
 // The confirm button is portalled outside the form, so without an explicit
 // form owner the click only closes the dialog.
@@ -45,6 +46,7 @@ const ClosureConfirmation = ({
     outcome,
     icon,
     variant,
+    warnings = [],
     disabled,
     describedBy,
     onOpen,
@@ -54,6 +56,7 @@ const ClosureConfirmation = ({
     outcome: string;
     icon: ComponentProps<typeof Button>['icon'];
     variant: 'default' | 'destructive';
+    warnings?: string[];
     disabled: boolean;
     describedBy?: string;
     onOpen: () => void;
@@ -78,27 +81,44 @@ const ClosureConfirmation = ({
         }
         variant={variant}
         title={title}
-        description={`${outcome} ${CLOSURE_CONSEQUENCES}`}
+        description={
+            <div className="space-y-3">
+                <p>{`${outcome} ${CLOSURE_CONSEQUENCES}`}</p>
+                {warnings.length > 0 && (
+                    <div className="space-y-1">
+                        <p className="font-bold">
+                            Pakiet zakończenia nie jest jeszcze kompletny:
+                        </p>
+                        <ul className="list-disc space-y-1 pl-4">
+                            {warnings.map((warning) => (
+                                <li key={warning}>{warning}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+            </div>
+        }
         confirmLabel={label}
         form={CLOSURE_FORM_ID}
     />
 );
 
-// Completing waits for the statutory conditions, interrupting never does. The
-// unmet ones are listed in the open, since a disabled button's tooltip opens
-// neither from the keyboard nor by touch.
+// Completing waits for the statutory conditions, interrupting never does.
 export const StudentCourseClosureCard = ({
     state,
     schoolSlug,
     courseUuid,
     canClose,
     completionRequirements,
+    closureWarnings,
 }: {
     state: CourseClosureState | null;
     schoolSlug: string;
     courseUuid: string;
     canClose: boolean;
     completionRequirements: CompletionCertificateState['requirements'];
+    // What the completion package still lacks; it warns, it does not block.
+    closureWarnings: string[];
 }) => {
     const router = useRouter();
     const {
@@ -199,6 +219,7 @@ export const StudentCourseClosureCard = ({
                                 outcome="Szkolenie zostanie wpisane jako ukończone."
                                 icon={CircleCheckBig}
                                 variant="default"
+                                warnings={closureWarnings}
                                 disabled={pending || completionBlocked}
                                 describedBy={
                                     completionBlocked
@@ -224,19 +245,11 @@ export const StudentCourseClosureCard = ({
                         </div>
 
                         {completionBlocked && (
-                            <div
+                            <UnmetRequirementsNote
                                 id={COMPLETION_BLOCKERS_ID}
-                                className="space-y-1 text-xs"
-                            >
-                                <p className="font-bold">
-                                    Zakończenie szkolenia wymaga jeszcze:
-                                </p>
-                                <ul className="text-muted-foreground list-disc space-y-1 pl-4">
-                                    {completionBlockers.map((label) => (
-                                        <li key={label}>{label}</li>
-                                    ))}
-                                </ul>
-                            </div>
+                                title="Zakończenie szkolenia wymaga jeszcze:"
+                                labels={completionBlockers}
+                            />
                         )}
                     </form>
                 </Form>

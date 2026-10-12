@@ -15,7 +15,10 @@ import type {
     StudentInstructorOption,
 } from '../lib/schemas';
 import type { CompletionCertificateState } from '../lib/schemas/completion-certificate';
-import type { CompletionPackage } from '../lib/schemas/completion-package';
+import {
+    getClosureWarnings,
+    type CompletionPackage,
+} from '../lib/schemas/completion-package';
 import type { CourseClosureState } from '../lib/schemas/course-closure';
 import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 import type { TheoryPracticeSignal } from '../lib/schemas/theory-practice';
@@ -254,6 +257,7 @@ export const StudentCourseDetails = ({
                         completionRequirements={
                             completionCertificate?.requirements ?? []
                         }
+                        closureWarnings={getClosureWarnings(completionPackage)}
                     />
                 </div>
             )}
