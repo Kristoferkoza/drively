@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
 import type { FormState } from '@/types/form-state';
 
+import { COURSE_LESSON_CARDS_ANCHOR } from '../lib/course-paths';
 import type { MyCourseLessonCard } from '../lib/schemas';
 import { LessonCardSignForm } from './LessonCardSignForm';
 
@@ -25,7 +26,7 @@ export const CourseLessonCardsToSignCard = ({
     if (cards.length === 0) return null;
 
     return (
-        <Card>
+        <Card id={COURSE_LESSON_CARDS_ANCHOR} className="scroll-mt-6">
             <CardHeader>
                 <IconText icon={FileSignature} iconTone="primary">
                     <CardTitle>Karty jazd do podpisu</CardTitle>

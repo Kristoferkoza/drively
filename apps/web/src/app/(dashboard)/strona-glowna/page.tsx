@@ -72,6 +72,7 @@ const DashboardPage = async () => {
         getDriverZoneMoves({
             readiness: panel.readiness,
             course: panel.course,
+            lessonCards: panel.lessonCards,
             now: new Date(),
         }).some(isPressingMove)
     ) {

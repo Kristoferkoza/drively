@@ -72,7 +72,12 @@ const MyCourseOverviewPage = async ({
 
     // The queue the home screen shortens to one line; the driver zone that also
     // shows it is switched off in the pilot, so this is where it stays reachable.
-    const moves = getDriverZoneMoves({ readiness, course, now: new Date() });
+    const moves = getDriverZoneMoves({
+        readiness,
+        course,
+        lessonCards,
+        now: new Date(),
+    });
 
     return (
         <div className="space-y-4">

@@ -1,14 +1,20 @@
 import {
     COURSE_INSTRUCTOR_PROPOSAL_ANCHOR,
+    COURSE_LESSON_CARDS_ANCHOR,
     COURSE_NEXT_LESSON_ANCHOR,
+    COURSE_PAYMENT_ANCHOR,
 } from '@/app/(dashboard)/moje-kursy/lib/course-paths';
-import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
+import type {
+    MyCourse,
+    MyCourseLessonCard,
+} from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import type {
     CourseDocument,
     CourseReadiness,
 } from '@/lib/course-readiness/schemas';
-import { formatDateTime } from '@/lib/formatters/date';
+import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 
@@ -170,12 +176,59 @@ export const isPressingMove = (move: DriverZoneMove): boolean =>
 interface DriverZoneMovesInput {
     readiness: CourseReadiness | null;
     course: MyCourse | null;
+    /** Cards the instructor signed and the learner has not, as the backend lists them. */
+    lessonCards: readonly MyCourseLessonCard[];
     now: Date;
 }
+
+// Overdue as the backend flags it, never recomputed here from the due dates.
+const getOverdueInstallmentMove = (course: MyCourse): DriverZoneMove | null => {
+    const overdue = course.installments.installments.filter(
+        (installment) => installment.isOverdue,
+    );
+    const [first] = overdue;
+    if (!first) return null;
+
+    const oldestDueOn = overdue.reduce(
+        (oldest, installment) =>
+            installment.dueOn.getTime() < oldest.getTime()
+                ? installment.dueOn
+                : oldest,
+        first.dueOn,
+    );
+
+    return {
+        key: `installments-overdue:${course.uuid}`,
+        title: 'Opłać zaległą ratę',
+        reason: `Termin minął ${formatDate(oldestDueOn)}. Do zapłaty szkole: ${formatMoney(course.installments.overdueAmount)}.`,
+        href: `${myCourseRoutes.details.format({ courseUuid: course.uuid })}#${COURSE_PAYMENT_ANCHOR}`,
+        actionLabel: 'Zobacz płatność',
+        // Orders the move only; without a dueLabel Start does not offer it as a decision to answer.
+        dueAt: oldestDueOn,
+        urgency: 'overdue',
+    };
+};
+
+const getLessonCardsMove = (
+    course: MyCourse,
+    lessonCards: readonly MyCourseLessonCard[],
+): DriverZoneMove | null =>
+    lessonCards.length === 0
+        ? null
+        : {
+              key: `lesson-cards:${course.uuid}`,
+              title: 'Podpisz kartę jazdy',
+              reason: `Instruktor już podpisał. Karty jazd czekające na Twój podpis: ${lessonCards.length}.`,
+              href: `${myCourseRoutes.details.format({ courseUuid: course.uuid })}#${COURSE_LESSON_CARDS_ANCHOR}`,
+              actionLabel: 'Podpisz kartę',
+              dueAt: null,
+              urgency: 'normal',
+          };
 
 export const getDriverZoneMoves = ({
     readiness,
     course,
+    lessonCards,
     now,
 }: DriverZoneMovesInput): DriverZoneMove[] => {
     // The panel falls back to the most recent closed course so the header has
@@ -202,6 +255,12 @@ export const getDriverZoneMoves = ({
             urgency: document.status === 'MISSING' ? 'normal' : 'overdue',
         });
     }
+
+    const installmentMove = getOverdueInstallmentMove(course);
+    if (installmentMove) moves.push(installmentMove);
+
+    const lessonCardsMove = getLessonCardsMove(course, lessonCards);
+    if (lessonCardsMove) moves.push(lessonCardsMove);
 
     const pendingProposal = course.instructorAssignmentProposals.find(
         (proposal) => proposal.status === 'PENDING',

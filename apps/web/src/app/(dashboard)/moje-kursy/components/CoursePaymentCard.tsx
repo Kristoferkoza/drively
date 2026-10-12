@@ -10,6 +10,7 @@ import { formatMoney } from '@/lib/formatters/money';
 import { myCourseRoutes } from '@/lib/routes';
 import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
 
+import { COURSE_PAYMENT_ANCHOR } from '../lib/course-paths';
 import {
     getCoursePaymentNote,
     getOverdueInstallmentNote,
@@ -66,7 +67,7 @@ export const CoursePaymentCard = ({
         getOverdueInstallmentNote(installments);
 
     return (
-        <Card>
+        <Card id={COURSE_PAYMENT_ANCHOR} className="scroll-mt-6">
             <CardHeader>
                 <IconText icon={CreditCard} iconTone="primary">
                     <CardTitle>Płatność</CardTitle>

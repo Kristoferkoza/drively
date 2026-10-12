@@ -350,7 +350,12 @@ wynik teorii w WORD sam kursant, a wynik praktyki w WORD administrator (opis w
 dniach ważności idzie na samą górę z datą „Wygasa”, bo po terminie przepada
 sama. Niezdane podejście, po którym nic nie zarezerwowano, stoi wyżej niż
 zaplanowany egzamin: kursant nie jest gotowy, nawet jeśli na liście jest już
-następna data, więc strona główna nie pokazuje go jako gotowego. Pełna lista
+następna data, więc strona główna nie pokazuje go jako gotowego. Rata, którą
+harmonogram szkoły oznacza jako zaległą, stoi razem z innymi zaległościami (wyżej
+niż zaplanowany egzamin) i wynosi kurs na górę strony głównej; odnośnik prowadzi
+do karty „Płatność”. Karty jazd podpisane przez instruktora tworzą jedną pozycję
+z ich liczbą, prowadzącą do „Karty jazd do podpisu”. Odrzucona płatność online
+dołączy do tej listy razem z modułem płatności. Pełna lista
 (do trzech pozycji) stoi na górze **Przeglądu** kursu i tam prowadzi odnośnik
 ze strony głównej, także w pilocie, w którym Strefa Kierowcy jest wyłączona.
 Gdy wśród pozostałych zadań jest decyzja z terminem, odnośnik ją nazywa

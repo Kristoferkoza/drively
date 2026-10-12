@@ -152,6 +152,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
         getDriverZoneMoves({
             readiness: panel.readiness,
             course,
+            lessonCards: panel.lessonCards,
             now: new Date(),
         }),
     );

@@ -41,6 +41,7 @@ const DriverZonePage = async () => {
     const moves = getDriverZoneMoves({
         readiness: panel.readiness,
         course: panel.course,
+        lessonCards: panel.lessonCards,
         now,
     });
     const waiting = getDriverZoneWaitingTracks({

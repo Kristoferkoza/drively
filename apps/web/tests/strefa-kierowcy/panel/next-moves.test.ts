@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
+import type {
+    MyCourse,
+    MyCourseLessonCard,
+} from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import { getDriverZoneMoves } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/next-moves';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 import type {
@@ -48,13 +51,22 @@ const course = (overrides: Partial<MyCourse> = {}): MyCourse =>
         instructorAssignmentProposals: [],
         nextLesson: null,
         exams: [],
+        installments: {
+            installments: [],
+            overdueAmount: 0,
+        } as unknown as MyCourse['installments'],
         ...overrides,
     }) as MyCourse;
 
 describe('getDriverZoneMoves', () => {
     it('has nothing to say without a course', () => {
         assert.deepEqual(
-            getDriverZoneMoves({ readiness: null, course: null, now: NOW }),
+            getDriverZoneMoves({
+                readiness: null,
+                course: null,
+                lessonCards: [],
+                now: NOW,
+            }),
             [],
         );
     });
@@ -65,6 +77,7 @@ describe('getDriverZoneMoves', () => {
         const moves = getDriverZoneMoves({
             readiness: readiness([document()]),
             course: course({ status: 'INACTIVE' }),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -75,6 +88,7 @@ describe('getDriverZoneMoves', () => {
         const moves = getDriverZoneMoves({
             readiness: readiness([document()]),
             course: course({ status: 'SUSPENDED' }),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -85,6 +99,7 @@ describe('getDriverZoneMoves', () => {
         const moves = getDriverZoneMoves({
             readiness: readiness([document({ status: 'ACCEPTED' })]),
             course: course(),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -95,6 +110,7 @@ describe('getDriverZoneMoves', () => {
         const [move] = getDriverZoneMoves({
             readiness: readiness([document()]),
             course: course(),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -109,6 +125,7 @@ describe('getDriverZoneMoves', () => {
         const moves = getDriverZoneMoves({
             readiness: readiness([document({ required: false })]),
             course: course(),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -124,6 +141,7 @@ describe('getDriverZoneMoves', () => {
                 }),
             ]),
             course: course(),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -141,6 +159,7 @@ describe('getDriverZoneMoves', () => {
                 }),
             ]),
             course: course(),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -159,6 +178,7 @@ describe('getDriverZoneMoves', () => {
                 document({ uuid: '55555555-5555-4555-8555-555555555554' }),
             ]),
             course: course(),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -178,6 +198,7 @@ describe('getDriverZoneMoves', () => {
                     },
                 ] as unknown as MyCourse['instructorAssignmentProposals'],
             }),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -206,6 +227,7 @@ describe('getDriverZoneMoves', () => {
                     },
                 ] as unknown as MyCourse['instructorAssignmentProposals'],
             }),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -225,6 +247,7 @@ describe('getDriverZoneMoves', () => {
                     confirmationDeadlineAt: new Date('2026-08-13T10:00:00Z'),
                 }),
             }),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -249,6 +272,7 @@ describe('getDriverZoneMoves', () => {
                     confirmationDeadlineAt: new Date('2026-08-16T10:00:00Z'),
                 }),
             }),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -266,6 +290,7 @@ describe('getDriverZoneMoves', () => {
                     confirmationDeadlineAt: null,
                 }),
             }),
+            lessonCards: [],
             now: NOW,
         });
 
@@ -298,6 +323,7 @@ describe('getDriverZoneMoves', () => {
                         exam(),
                     ],
                 }),
+                lessonCards: [],
                 now: NOW,
             });
 
@@ -326,6 +352,7 @@ describe('getDriverZoneMoves', () => {
                         }),
                     ],
                 }),
+                lessonCards: [],
                 now: NOW,
             });
 
@@ -354,6 +381,7 @@ describe('getDriverZoneMoves', () => {
                         exam(),
                     ],
                 }),
+                lessonCards: [],
                 now: NOW,
             });
 
@@ -376,6 +404,7 @@ describe('getDriverZoneMoves', () => {
                         }),
                     ],
                 }),
+                lessonCards: [],
                 now: NOW,
             });
 
@@ -399,6 +428,7 @@ describe('getDriverZoneMoves', () => {
                         }),
                     ],
                 }),
+                lessonCards: [],
                 now: NOW,
             });
 
@@ -417,6 +447,7 @@ describe('getDriverZoneMoves', () => {
                         }),
                     ],
                 }),
+                lessonCards: [],
                 now: NOW,
             });
 
@@ -444,11 +475,13 @@ describe('getDriverZoneMoves', () => {
                         }),
                     ],
                 }),
+                lessonCards: [],
                 now: NOW,
             });
             const rescheduled = getDriverZoneMoves({
                 readiness: null,
                 course: course({ exams: [failed, exam()] }),
+                lessonCards: [],
                 now: NOW,
             });
 
@@ -458,5 +491,94 @@ describe('getDriverZoneMoves', () => {
                 ['exam:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'],
             );
         });
+    });
+});
+
+describe('payment and signature moves', () => {
+    const installments = (
+        items: { dueOn: string; isOverdue: boolean }[],
+        overdueAmount = 0,
+    ): MyCourse['installments'] =>
+        ({
+            installments: items.map((item, index) => ({
+                uuid: `inst-${index}`,
+                amount: 500,
+                dueOn: new Date(item.dueOn),
+                paidAt: null,
+                isPaid: false,
+                isOverdue: item.isOverdue,
+            })),
+            overdueAmount,
+        }) as unknown as MyCourse['installments'];
+
+    const card = (uuid: string) => ({ uuid }) as unknown as MyCourseLessonCard;
+
+    it('puts an instalment the backend flags as overdue among the overdue moves', () => {
+        const moves = getDriverZoneMoves({
+            readiness: readiness([document()]),
+            course: course({
+                installments: installments(
+                    [
+                        { dueOn: '2026-08-01', isOverdue: true },
+                        { dueOn: '2026-07-20', isOverdue: true },
+                    ],
+                    1000,
+                ),
+            }),
+            lessonCards: [],
+            now: NOW,
+        });
+
+        assert.equal(moves[0]?.key, `installments-overdue:${course().uuid}`);
+        assert.equal(moves[0]?.urgency, 'overdue');
+        assert.ok(moves[0]?.href.endsWith('#platnosc'));
+        assert.ok(moves[0]?.reason.includes('20.07.2026'));
+        // Ordered, never offered on Start as a decision to answer.
+        assert.equal(moves[0]?.dueLabel, undefined);
+    });
+
+    it('takes the overdue instalment from the backend flag, not from the due date', () => {
+        const moves = getDriverZoneMoves({
+            readiness: null,
+            course: course({
+                installments: installments([
+                    { dueOn: '2026-07-01', isOverdue: false },
+                ]),
+            }),
+            lessonCards: [],
+            now: NOW,
+        });
+
+        assert.deepEqual(moves, []);
+    });
+
+    it('offers one signing move for the cards the backend says await the learner', () => {
+        const moves = getDriverZoneMoves({
+            readiness: null,
+            course: course(),
+            lessonCards: [card('a'), card('b')],
+            now: NOW,
+        });
+
+        assert.equal(moves.length, 1);
+        assert.equal(moves[0]?.title, 'Podpisz kartę jazdy');
+        assert.ok(moves[0]?.reason.endsWith(': 2.'));
+        assert.ok(moves[0]?.href.endsWith('#karty-do-podpisu'));
+    });
+
+    it('gives a closed course no payment or signing move', () => {
+        const moves = getDriverZoneMoves({
+            readiness: null,
+            course: course({
+                status: 'INACTIVE',
+                installments: installments([
+                    { dueOn: '2026-08-01', isOverdue: true },
+                ]),
+            }),
+            lessonCards: [card('a')],
+            now: NOW,
+        });
+
+        assert.deepEqual(moves, []);
     });
 });
