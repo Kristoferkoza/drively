@@ -22,10 +22,8 @@ supposed to: an unattended session is many turns, not one.
 **End the loop only on a condition in §1, on exit code 1 or 3 in §2, or on the
 third parked row in §5.** That is the complete list: not a successful turn, not
 a single parked row (parking hands the turn back as finishing does), not "the
-slice is done" or "a natural stopping point".
-
-When a turn succeeds, report and hand control back, without calling the loop's
-stop control or announcing that the session is over.
+slice is done" or "a natural stopping point". A successful turn reports and
+hands control back, never calling the loop's stop control.
 
 **Handing control back is an action, not the absence of one, in one of the two
 modes.** `/loop <interval> …` re-fires on a timer and needs nothing from you.
@@ -88,8 +86,8 @@ looks wrong, the fix is moving the row or correcting its columns, in its own PR,
 not a different pick this turn. Stderr warnings go into the report verbatim.
 
 The JSON already carries `id`, `status`, `outcome`, `dependsOn`, `spec`,
-`autonomy` and `gates`. That is the whole row. **Do not read the list file to
-re-read it**: that is context spent on data you already have.
+`autonomy`, `gates` and `plan` (§3). That is the whole row. **Do not read the
+list file to re-read it**: that is context spent on data you already have.
 
 ## 3. Bound the work
 
@@ -97,17 +95,16 @@ Open only:
 
 - the file named in `spec` (relative to `docs/backlog/`), or nothing if it is `—`;
 - the nearest `CLAUDE.md` for the app you are about to change;
-- `PRODUCT.md` or `DESIGN.md` only when the row's `outcome` turns on product
-  intent or visual language;
-- `.claude/worktrees/plan-ahead/.claude/runtime/plans/<id>.md` if present: fresh by
-  `drively-plan-ahead` §3, it replaces scouting, each claim confirmed where you edit.
+- `PRODUCT.md` or `DESIGN.md` only when the `outcome` turns on product or visual intent;
+- the plan-ahead file in `plan` unless it is `null`, before any scout or planner.
+  Fresh by `drively-plan-ahead` §3, `ready` replaces both (claims confirmed where
+  you edit), `needs-owner` is a §5 park unless the code settles it.
 
 Delegate anything wider to `drively-scout`, which returns a conclusion instead of
 file contents. Then follow **Mandatory routing** in the root `CLAUDE.md` for the
-kind of change the row implies. No superpowers skill runs in this mode: some
-wait for an answer, the rest hand steps to "your human partner", and nobody is
-there; the `drively-*` skill for the step is the one, and a choice that needs
-the owner is a park under §5.
+kind of change the row implies. No superpowers skill runs in this mode, since
+they wait for a human partner who is not there; the `drively-*` skill for the
+step is the one, and a choice that needs the owner is a park under §5.
 
 `gates` names what the row needs: `podman` a running backend, `playwright` a
 browser, `mobile-toolchain` an Expo lane. A gate you cannot start is a blocker:
@@ -193,6 +190,8 @@ before you return. That call is part of finishing the turn, not an extra.
   selectable. `Bez człowieka` may be changed in one case only, parking under §5,
   and only from `tak` towards `nie`. Widening it is how a turn hands itself work
   the owner withheld.
+- A formatter, `git add` or `git commit` goes in a call of its own: chained, it
+  can wait on a permission prompt nobody answers, once for eight hours.
 - Never install a dependency. Seed and migrate only the local development
   database (`.claude/rules/security.md`); any other database is a stop.
 - A row that cannot be finished without a decision is never a guess. Park it

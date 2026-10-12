@@ -160,6 +160,10 @@ check("counts every candidate when no environment was declared", picked.candidat
 picked = selectNext(queue(row({ id: "QA-07", gates: "—" }), row({ id: "PANEL-01", stan: "🟡", gates: "podman" })), { dostepneBramki: [] });
 check("does not resurrect a started row the session cannot run", picked.next.id === "QA-07", JSON.stringify(picked.next));
 
+picked = selectNext(queue(row({ id: "QA-07" })), { planFor: (id) => (id === "QA-07" ? "plans/QA-07.md" : null) });
+check("names the plan of the picked row", picked.next.plan === "plans/QA-07.md", JSON.stringify(picked.next));
+check("says there is no plan when nobody wrote one", selectNext(queue(row())).next.plan === null);
+
 // Every way of getting the flags wrong has to end in a message. Read as "flag
 // absent" they turn filtering off and hand back the row they exist to skip,
 // and the session cannot tell that from an empty queue.

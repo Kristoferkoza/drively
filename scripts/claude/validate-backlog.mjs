@@ -140,8 +140,8 @@ const parseGates = (cell) =>
 
 // Order in the file is the priority, except that started work outranks anything untouched.
 // `dostepneBramki` is what this session can run (`null` keeps every row); `pominiete` are rows
-// already waiting in an open PR of their own.
-export function selectNext(text, { autonomiczne = false, dostepneBramki = null, pominiete = [] } = {}) {
+// already waiting in an open PR of their own; `planFor` maps an ID to its plan file or null.
+export function selectNext(text, { autonomiczne = false, dostepneBramki = null, pominiete = [], planFor = () => null } = {}) {
   const rows = parseQueue(text).filter(({ cells }) => cells.length === COLUMNS.length);
   const warnings = [];
 
@@ -187,6 +187,7 @@ export function selectNext(text, { autonomiczne = false, dostepneBramki = null, 
       spec,
       autonomy,
       gates: parseGates(gates),
+      plan: planFor(id),
       line: next.line,
     },
     warnings,
@@ -243,6 +244,12 @@ function main(argv) {
       autonomiczne: args.includes("--autonomiczne"),
       dostepneBramki,
       pominiete: (value("--pomin") ?? "").split(",").map((id) => id.trim()).filter(Boolean),
+      // In the JSON because a loop turn started from memory skips a step it has to remember,
+      // never the selector's answer.
+      planFor: (id) => {
+        const plan = `.claude/worktrees/plan-ahead/.claude/runtime/plans/${id}.md`;
+        return fs.existsSync(plan) ? plan : null;
+      },
     });
     if (json) {
       console.log(JSON.stringify({ next, warnings, candidateCount }, null, 2));
