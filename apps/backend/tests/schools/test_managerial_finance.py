@@ -486,3 +486,38 @@ def test_a_course_paid_in_instalments_owes_only_what_is_left(school):
     row = next(row for row in body["payments"] if row["enrollmentUuid"] == str(enrollment.uuid))
     assert row["outstandingAmount"] == 3200
     assert body["summary"]["outstandingAmount"] == 3200
+
+
+def test_category_and_offer_payment_counts_agree_for_the_same_amount(school):
+    """Two cards showing one amount must not show two different numbers of payments."""
+    owner = create_user("mf-counts@example.com")
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    offer = _offer(school, name="Kurs standardowy", price=3000)
+    _pay(_enroll(school, offer=offer), amount=3000)
+    _pay(
+        _enroll(school, offer=offer),
+        amount=3000,
+        refunded=500,
+        status=CoursePaymentStatus.PARTIALLY_REFUNDED,
+    )
+    _pay(_enroll(school, offer=offer), amount=3000, status=CoursePaymentStatus.FAILED)
+    _enroll(school, offer=offer, total_price=3000)
+    client = authenticated_client(owner)
+
+    finances = client.get(f"/api/v1/schools/memberships/{school.uuid}/finances/").json()
+    managerial = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/managerial/"
+    ).json()
+
+    category_b = next(item for item in finances["categoryTotals"] if item["category"] == "B")
+    (by_offer,) = managerial["revenueByOffer"]
+    assert category_b["revenue"] == by_offer["revenue"] == 5500
+    assert category_b["paymentsCount"] == by_offer["paymentsCount"] == 2
+    # The unpaid course is still owed, it just is not a payment.
+    assert category_b["outstandingAmount"] > 0

@@ -229,9 +229,10 @@ def build_finance_category_totals(rows):
                 "paymentsCount": 0,
             }
 
-        totals[key]["paymentsCount"] += 1
         totals[key]["outstandingAmount"] += row["outstandingAmount"]
+        # Counted like revenue by offer: an enrolment not yet paid is arrears, not a payment.
         if row["status"] in COURSE_PAYMENT_PAID_STATUSES:
+            totals[key]["paymentsCount"] += 1
             totals[key]["revenue"] += row["amount"] - row["refundedAmount"]
             totals[key]["platformFeeAmount"] += row["platformFeeAmount"]
             totals[key]["providerFeeAmount"] += row["providerFeeAmount"]

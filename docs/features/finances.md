@@ -27,7 +27,9 @@ Zakladka startowa pokazuje finanse szkoly w jednym miejscu:
 - podsumowanie przychodow,
 - przychody miesiac po miesiacu (szkoła bez przychodu widzi zamiast wykresu
   zer pusty stan, jak przy podziale na kategorie),
-- przychody w podziale na kategorie kursow,
+- przychody w podziale na kategorie kursow (liczba płatności w kategorii i w
+  „Przychodzie według oferty” liczy tylko płatności opłacone, także później
+  zwrócone; kurs bez wpłaty widać w zaległościach, nie w liczbie płatności),
 - kwoty zalegle (jeszcze nierozliczone),
 - skrocone rozliczenie z platforma (tylko z wlaczonym modulem `marketplace`).
 

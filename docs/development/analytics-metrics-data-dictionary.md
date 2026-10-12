@@ -53,12 +53,12 @@ not as one metric with two call sites.
 B, C, ...), and what does the school actually receive after platform and
 provider fees?
 
-- **Source:** `apps/schools/services/payments.py:build_finance_category_totals`
+- **Source:** `apps/schools/services/finance_reports.py:build_finance_category_totals`
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/finances/` (`categoryTotals` field), same `SchoolFinanceOverviewView` request as the monthly revenue chart above, computed from the same pre-filtered `rows`
 - **Data source:** same `CourseEnrollment` rows as the finances page monthly chart (`get_school_finance_enrollments` + `apply_school_finance_filters`)
-- **Formula:** grouped by `enrollment.category` (the license category code). `paymentsCount` and `outstandingAmount` accumulate for every row regardless of status; `revenue`, `platformFeeAmount`, `providerFeeAmount` and `sellerAmount` only accumulate when `status` is in `COURSE_PAYMENT_PAID_STATUSES`, and `revenue` adds `amount - refundedAmount`. `sellerAmount` is already net of both `platformFeeAmount` and `providerFeeAmount` (QA-FIN-001), so `platformFeeAmount + providerFeeAmount + sellerAmount == revenue` per row. Result is sorted by category code.
+- **Formula:** grouped by `enrollment.category` (the license category code). `outstandingAmount` accumulates for every row regardless of status; `paymentsCount`, `revenue`, `platformFeeAmount`, `providerFeeAmount` and `sellerAmount` only accumulate when `status` is in `COURSE_PAYMENT_PAID_STATUSES`, and `revenue` adds `amount - refundedAmount`. `sellerAmount` is already net of both `platformFeeAmount` and `providerFeeAmount` (QA-FIN-001), so `platformFeeAmount + providerFeeAmount + sellerAmount == revenue` per row. Result is sorted by category code.
 - **Filters:** same filter bar as the finances page (category, payment status, date range, search) - selecting one category in the filter reduces the breakdown to that one entry
-- **Exclusions:** fee/seller-amount totals exclude `FAILED` payments; `outstandingAmount` and `paymentsCount` do not
+- **Exclusions:** `paymentsCount` and the fee/seller-amount totals exclude `FAILED` payments and enrolments without one; `outstandingAmount` does not
 - **Timezone:** not date-grouped, no timezone dependency beyond the `dateFrom`/`dateTo` filter parsing (`OptionalDateField` on `FinanceListQuerySerializer` in `apps/schools/serializers/queries.py`, plain `date`, no time component)
 - **School scoping:** same as the finances page monthly chart above (`FINANCE_VIEW_PERMISSION_KEYS`, 403 if missing)
 - **Zero vs no data:** categories with zero enrollments are absent from the list entirely (unlike the monthly chart, which always emits 12 months). An empty list means no enrollments matched the current filters, which the web `FinanceCategoryTotals` component renders as an explicit "Brak danych finansowych" empty state rather than a `0`
@@ -383,7 +383,7 @@ what was missing.
 
 ### przychod per oferta (revenue by offer)
 
-- Paid `CoursePayment` rows grouped by `enrollment.course_offer`, `Sum("amount") - Sum("refunded_amount")`, ordered by that same net figure.
+- Paid `CoursePayment` rows grouped by `enrollment.course_offer`, `Sum("amount") - Sum("refunded_amount")`, ordered by that same net figure. `paymentsCount` counts the same paid statuses as the category breakdown, so one amount carries one count in both cards.
 - **Sorted by what it displays.** Summing gross and subtracting afterwards would order the list by a number the panel does not show, and an offer that sold well and was refunded would sit above one that kept its money.
 - **Enrolments with no offer are excluded**, not grouped under a null key. A course the office created by hand has no offer, and a row labelled "Bez nazwy" holding every such course answers no question.
 - The category breakdown above answers "which licence sells"; this answers "which of my offers sells", which is the question behind changing a price or retiring a variant.

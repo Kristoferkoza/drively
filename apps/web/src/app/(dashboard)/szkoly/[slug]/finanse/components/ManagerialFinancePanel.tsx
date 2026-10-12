@@ -14,9 +14,6 @@ import {
     type ManagerialFinance,
 } from '../lib/schemas/managerial';
 
-// Deliberately unfiltered, unlike everything above it, and the heading says so:
-// two numbers with one name and different filters is the confusion this panel
-// exists to avoid.
 const Figure = ({
     label,
     value,
@@ -48,9 +45,8 @@ export const ManagerialFinancePanel = ({
             <CardHeader>
                 <CardTitle>Obraz zarządczy</CardTitle>
                 <CardDescription>
-                    Cała szkoła, bez filtrów z paska powyżej. Zwroty i
-                    reklamacje są osobno, bo reklamacja odrzucona nie kończy się
-                    zwrotem, a i tak jest sygnałem.
+                    Cała szkoła. Zwroty i reklamacje są osobno, bo reklamacja
+                    odrzucona nie kończy się zwrotem, a i tak jest sygnałem.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
