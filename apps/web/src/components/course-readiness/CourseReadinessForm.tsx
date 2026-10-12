@@ -42,33 +42,32 @@ export const CourseReadinessForm = ({
     action,
 }: CourseReadinessFormProps) => {
     const router = useRouter();
+    const storedValues = {
+        pkkDownloaded: readiness.manual.pkkDownloadedAt !== null,
+        pkkReturned: readiness.manual.pkkReturnedAt !== null,
+        medicalCertificateValidUntil: toDateInputValue(
+            readiness.manual.medicalCertificateValidUntil,
+        ),
+        theoryCompleted: readiness.manual.theoryCompleted,
+        theoryPassedInWord: readiness.manual.theoryPassedInWord,
+        firstAidCompleted: readiness.manual.firstAidCompleted,
+        internalExamRequired: readiness.manual.internalExamRequired,
+        internalTheoryExamPassed: readiness.manual.internalTheoryExamPassed,
+        internalPracticalExamPassed:
+            readiness.manual.internalPracticalExamPassed,
+        notes: readiness.notes,
+    };
+    // After a refused stale save the action revalidates, and the fields then show
+    // what the other save stored.
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action,
             schema: courseReadinessUpdateSchema,
-            defaultFormValues: {
-                pkkDownloaded: readiness.manual.pkkDownloadedAt !== null,
-                pkkReturned: readiness.manual.pkkReturnedAt !== null,
-                medicalCertificateValidUntil: toDateInputValue(
-                    readiness.manual.medicalCertificateValidUntil,
-                ),
-                theoryCompleted: readiness.manual.theoryCompleted,
-                theoryPassedInWord: readiness.manual.theoryPassedInWord,
-                firstAidCompleted: readiness.manual.firstAidCompleted,
-                internalExamRequired: readiness.manual.internalExamRequired,
-                internalTheoryExamPassed:
-                    readiness.manual.internalTheoryExamPassed,
-                internalPracticalExamPassed:
-                    readiness.manual.internalPracticalExamPassed,
-                notes: readiness.notes,
-            },
+            defaultFormValues: storedValues,
+            values: storedValues,
         });
 
-    useFormStateToast(state, {
-        onSuccess: () => {
-            router.refresh();
-        },
-    });
+    useFormStateToast(state, { onSuccess: () => router.refresh() });
 
     return (
         <Form {...form}>
@@ -79,6 +78,11 @@ export const CourseReadinessForm = ({
                 className="space-y-4 rounded-md border p-4"
                 noValidate
             >
+                <input
+                    type="hidden"
+                    name="expectedUpdatedAt"
+                    value={readiness.updatedAt?.toISOString() ?? ''}
+                />
                 <div className="grid gap-3 md:grid-cols-2">
                     <CheckboxFormField
                         control={form.control}

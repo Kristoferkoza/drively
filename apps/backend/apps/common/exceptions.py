@@ -17,6 +17,22 @@ class StaleWrite(APIException):
     default_code = "stale_write"
 
 
+def _truncate_to_milliseconds(value):
+    return value.replace(microsecond=(value.microsecond // 1000) * 1000)
+
+
+def is_stale_write(expected_updated_at, current_updated_at) -> bool:
+    """Has the row moved since the client last read it.
+
+    The row lock serializes two writers but does not stop the second overwriting the first, and the comparison is at millisecond precision, because a JS date cannot carry the microseconds PostgreSQL stores.
+    """
+    if expected_updated_at is None:
+        return False
+    return _truncate_to_milliseconds(expected_updated_at) != _truncate_to_milliseconds(
+        current_updated_at
+    )
+
+
 def api_exception_handler(exc, context):
     """The default handler, with a sentence raised by a service filed where ``validate()`` files one.
 

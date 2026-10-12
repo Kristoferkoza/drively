@@ -6,7 +6,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.exceptions import StaleWrite
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.query_serializers import read_query
 
 from ..models import CourseExamKind, SchoolStaffDataScope
@@ -48,20 +48,12 @@ from .memberships import (
 )
 
 
-def _truncate_to_milliseconds(value):
-    return value.replace(microsecond=(value.microsecond // 1000) * 1000)
-
-
-def _is_stale_write(expected_updated_at, current_updated_at) -> bool:
-    """Has the row moved since the client last read it.
-
-    The row lock serializes two writers but does not stop the second overwriting the first, and the comparison is at millisecond precision, because a JS date cannot carry the microseconds PostgreSQL stores.
-    """
-    if expected_updated_at is None:
-        return False
-    return _truncate_to_milliseconds(expected_updated_at) != _truncate_to_milliseconds(
-        current_updated_at
-    )
+def _validated_exam_update(exam, data):
+    serializer = CourseExamUpdateSerializer(data=data, context={"instance": exam})
+    serializer.is_valid(raise_exception=True)
+    if is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), exam.updated_at):
+        raise StaleWrite(describe_exam_update_conflict(exam))
+    return serializer
 
 
 def get_school_quality_membership(user, school_uuid):
@@ -189,13 +181,7 @@ class SchoolCourseExamDetailView(APIView):
         old_status = exam.status
         old_scheduled_at = exam.scheduled_at
         old_enrollment = exam.enrollment
-        serializer = CourseExamUpdateSerializer(
-            data=request.data,
-            context={"instance": exam},
-        )
-        serializer.is_valid(raise_exception=True)
-        if _is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), exam.updated_at):
-            raise StaleWrite(describe_exam_update_conflict(exam))
+        serializer = _validated_exam_update(exam, request.data)
         exam = serializer.save(
             user=request.user,
             membership=membership,
@@ -278,13 +264,7 @@ class MyCourseExamDetailView(APIView):
         old_scheduled_at = exam.scheduled_at
         payload = {**request.data}
         payload.setdefault("examKind", CourseExamKind.STATE)
-        serializer = CourseExamUpdateSerializer(
-            data=payload,
-            context={"instance": exam},
-        )
-        serializer.is_valid(raise_exception=True)
-        if _is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), exam.updated_at):
-            raise StaleWrite(describe_exam_update_conflict(exam))
+        serializer = _validated_exam_update(exam, payload)
         exam = serializer.save(
             user=request.user,
             enrollment=enrollment,

@@ -98,6 +98,8 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
     internalTheoryExamPassed = serializers.BooleanField(required=False)
     internalPracticalExamPassed = serializers.BooleanField(required=False)
     notes = serializers.CharField(required=False, allow_blank=True, max_length=1000)
+    # The read's `updatedAt` the form was composed from; null is a checklist read before its row existed.
+    expectedUpdatedAt = serializers.DateTimeField(required=False, allow_null=True)
 
     def save(self, *, enrollment, updated_by):
         return update_manual_readiness(

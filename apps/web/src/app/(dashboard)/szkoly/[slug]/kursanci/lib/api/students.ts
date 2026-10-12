@@ -115,7 +115,7 @@ export const updateSchoolStudentReadiness = async (
     schoolSlug: string,
     courseUuid: string,
     input: CourseReadinessUpdateInput,
-): Promise<CourseReadiness | null> => {
+): Promise<MutationResult<'readiness', CourseReadiness>> => {
     const response = await api.patch(
         schoolsApiPaths.membershipStudentReadiness.format({
             schoolSlug,
@@ -127,17 +127,19 @@ export const updateSchoolStudentReadiness = async (
             // DateField only accepts a real date or null.
             medicalCertificateValidUntil:
                 input.medicalCertificateValidUntil || null,
+            // Null is a checklist read before its row existed, not "skip the check".
+            expectedUpdatedAt: input.expectedUpdatedAt || null,
         },
     );
 
-    const result = await readMutation(response, {
+    return readMutation(response, {
         key: 'readiness',
         parse: (raw) => rawCourseReadinessSchema.parse(raw),
         fallbackMessage: '',
         failureCode: 'SCHOOL_STUDENT_READINESS_UPDATE_FAILED',
-        refusalStatuses: [403, 404],
+        // A stale save answers 409, which the action reads to revalidate.
+        refusalStatuses: [403, 404, 409],
     });
-    return result.readiness;
 };
 
 export const getSchoolStudentCourseClosure = async (

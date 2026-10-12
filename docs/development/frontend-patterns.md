@@ -68,7 +68,11 @@ Rules:
   adapter only has to pass the `FormControl` props on to its focusable element.
 - RHF forms compose the adapters in `src/components/form-fields`
   (`InputFormField`, `DatePickerFormField`, `SingleSelectFormField`,
-  `CheckboxFormField`, `TimeRangeFormFields`, ...). Even imperative dialogs that
+  `CheckboxFormField`, `TimeRangeFormFields`, ...). An inline form that stays
+  mounted across saves passes the stored state as `values` to
+  `useHookFormActionState` as well as `defaultFormValues`: a read that changed
+  (a refused stale save, `CourseReadinessForm`) resets the fields to it, an
+  identical one leaves the user's typing alone. Even imperative dialogs that
   do not submit `FormData` should use `useForm` + a shared Zod schema and call
   the action from `form.handleSubmit`.
 - Hard rule (lint-enforced): no native `<select>`, `input type="date"`,
@@ -121,8 +125,9 @@ export const reserveMyCourseLesson = async (
   session (401) has to reach the error boundary rather than be rendered as a
   polite "nie udało się".
 - A write that also refuses with another status passes `refusalStatuses`
-  (course exams list 409, so the update action can revalidate after a stale
-  edit); the result carries `status` for exactly that branch.
+  (course exams and the readiness checklist list 409, so the update action can
+  revalidate after a stale edit); the result carries `status` for exactly that
+  branch.
 - `key` names the record the feature calls it by, so the result reads as
   `{ lesson }`, `{ exam }` or `{ message }` at the call site.
 

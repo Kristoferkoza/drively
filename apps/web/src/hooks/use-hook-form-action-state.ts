@@ -79,6 +79,9 @@ interface Props<S extends FormSchema, TState extends FormState> {
     ) => TState | Promise<TState>;
     schema: S;
     defaultFormValues: DefaultValues<z.input<S>>;
+    // The stored state an inline form follows: a read that changed resets the
+    // fields to it, an identical one leaves what the user is typing alone.
+    values?: z.input<S>;
 }
 
 export const useHookFormActionState = <
@@ -88,6 +91,7 @@ export const useHookFormActionState = <
     action,
     schema,
     defaultFormValues,
+    values,
 }: Props<S, TState>) => {
     const formRef = useRef<HTMLFormElement>(null);
     const [state, formAction, pending] = useActionState<TState, FormData>(
@@ -99,6 +103,7 @@ export const useHookFormActionState = <
         // Naming `S` picks the Zod 4 overload; inferred, a generic schema matches the Zod 3 one.
         resolver: zodResolver<FieldValues, unknown, unknown, S>(schema),
         defaultValues: defaultFormValues,
+        values,
         // Several field adapters keep react-hook-form's ref off their control,
         // so its own focus missed selects and dates; the effect below finds them.
         shouldFocusError: false,

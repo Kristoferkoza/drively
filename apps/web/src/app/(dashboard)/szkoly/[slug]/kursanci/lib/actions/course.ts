@@ -1,8 +1,12 @@
 'use server';
 
-import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import {
-    courseReadinessUpdateSchema,
+    createMutationAction,
+    revalidatePaths,
+    type ValidationResult,
+} from '@/lib/actions';
+import {
+    courseReadinessWriteSchema,
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
 import { createFieldGetter } from '@/lib/form';
@@ -24,12 +28,15 @@ import {
 } from '../schemas/enrollment';
 
 const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
+// What the backend answers when another save landed after this form's read.
+const READINESS_CONFLICT_STATUS = 409;
 
 const getReadinessInput = (
     formData: FormData,
 ): ValidationResult<CourseReadinessUpdateInput> => {
     const getField = createFieldGetter(formData);
-    const parsed = courseReadinessUpdateSchema.safeParse({
+    const parsed = courseReadinessWriteSchema.safeParse({
+        expectedUpdatedAt: getField('expectedUpdatedAt') ?? '',
         notes: getField('notes') ?? '',
         pkkDownloaded: getBooleanValue(formData, 'pkkDownloaded'),
         pkkReturned: getBooleanValue(formData, 'pkkReturned'),
@@ -58,16 +65,27 @@ export const updateStudentReadiness = async (
     _prev: FormState,
     formData: FormData,
 ): Promise<FormState> => {
+    const paths = [
+        schoolRoutes.dashboard.format({ schoolSlug }),
+        schoolRoutes.students.format({ schoolSlug }),
+        schoolRoutes.student.format({ schoolSlug, courseUuid }),
+    ];
     const mutation = createMutationAction({
         parse: getReadinessInput,
         mutate: (input) =>
             updateSchoolStudentReadiness(schoolSlug, courseUuid, input),
-        isSuccess: Boolean,
-        revalidate: () => [
-            schoolRoutes.dashboard.format({ schoolSlug }),
-            schoolRoutes.students.format({ schoolSlug }),
-            schoolRoutes.student.format({ schoolSlug, courseUuid }),
-        ],
+        isSuccess: (result) => Boolean(result.readiness),
+        revalidate: () => paths,
+        failure: ({ result }) => {
+            // The other save is stored, so the page has to read it again.
+            if (result.status === READINESS_CONFLICT_STATUS) {
+                revalidatePaths(paths);
+            }
+            return {
+                success: false,
+                message: result.errorMessage || READINESS_UPDATE_ERROR_MESSAGE,
+            };
+        },
         success: () => ({
             success: true,
             message: 'Checklista została zapisana.',

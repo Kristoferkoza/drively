@@ -229,6 +229,13 @@ patrz `course-documents.md`). Checklista jest jedynym miejscem recznych
 korekt gotowosci; zaktualizowany stan od razu widac na liscie kursantow i na
 karcie.
 
+Jeśli dwie osoby zapisują checklistę tego samego kursanta niemal jednocześnie
+(na przykład w dwóch kartach przeglądarki), zapisuje się tylko pierwsza zmiana.
+To samo dotyczy zapisu po tym, jak wynik egzaminu zmienił checklistę w tle.
+Druga osoba nie dostaje fałszywego potwierdzenia: widzi komunikat, że ktoś
+zapisał zmianę przed nią, a formularz pokazuje już zapisany stan, na którym może
+wprowadzić swoją zmianę ponownie.
+
 Edycja checklisty i wgrywanie dokumentow z karty kursanta sa dostepne tylko dla
 pracownikow, ktorzy moga zarzadzac kursantami.
 

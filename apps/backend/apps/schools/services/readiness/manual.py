@@ -1,3 +1,7 @@
+from django.db import transaction
+
+from apps.common.exceptions import StaleWrite, is_stale_write
+from apps.schools.models import CourseEnrollment, CourseRequirementStatus
 from apps.schools.services.candidate_profile import (
     apply_borrow_flags,
     get_or_create_for_enrollment,
@@ -5,6 +9,11 @@ from apps.schools.services.candidate_profile import (
 
 from .documents import sync_required_course_documents
 from .requirements import get_or_create_requirement_status
+
+READINESS_SAVE_CONFLICT_MESSAGE = (
+    "Ktoś zapisał zmianę w checkliście, zanim Twoja zdążyła się zapisać. Otwórz "
+    "formularz ponownie, aby wprowadzić zmianę na aktualny stan."
+)
 
 # Documents and the PKK number are not here: the office records both on the
 # document itself, which is the one place their state is read from.
@@ -44,7 +53,30 @@ def _sync_candidate_profile(enrollment, validated_data):
     return profile
 
 
+def _refuse_stale_save(enrollment, expected_updated_at):
+    current_updated_at = (
+        CourseRequirementStatus.objects.filter(enrollment=enrollment)
+        .values_list("updated_at", flat=True)
+        .first()
+    )
+    if expected_updated_at is None:
+        stale = current_updated_at is not None
+    else:
+        stale = current_updated_at is None or is_stale_write(
+            expected_updated_at, current_updated_at
+        )
+    if stale:
+        raise StaleWrite(READINESS_SAVE_CONFLICT_MESSAGE)
+
+
+@transaction.atomic
 def update_manual_readiness(enrollment, validated_data, *, updated_by):
+    # The enrollment, not the status row, because two first saves find no row to lock.
+    CourseEnrollment.objects.select_for_update(of=("self",)).get(pk=enrollment.pk)
+    # A client that sends no version saves unconditionally, as an exam update does.
+    if "expectedUpdatedAt" in validated_data:
+        _refuse_stale_save(enrollment, validated_data["expectedUpdatedAt"])
+
     requirement_status = get_or_create_requirement_status(enrollment)
     for input_key, model_field in READINESS_MANUAL_FIELD_MAP.items():
         if input_key in validated_data:

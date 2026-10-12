@@ -113,6 +113,12 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
         medicalCertificateValidUntil: z.string().trim().optional(),
     });
 
+// The read's `updatedAt` the form was rendered from, '' before the row existed. It
+// rides a hidden input outside the form schema, so a refreshed read moves it in place.
+export const courseReadinessWriteSchema = courseReadinessUpdateSchema.extend({
+    expectedUpdatedAt: z.string(),
+});
+
 const courseReadinessSchema = z.object({
     status: courseReadinessStatusSchema,
     badgeLabel: z.string(),
@@ -133,7 +139,7 @@ export const rawCourseDocumentSchema = createRawSchema(courseDocumentSchema);
 
 export type CourseReadiness = z.infer<typeof courseReadinessSchema>;
 export type CourseReadinessUpdateInput = z.output<
-    typeof courseReadinessUpdateSchema
+    typeof courseReadinessWriteSchema
 >;
 export type CourseReadinessItemStatus = z.infer<
     typeof courseReadinessItemStatusSchema
