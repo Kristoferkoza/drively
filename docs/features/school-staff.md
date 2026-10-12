@@ -126,8 +126,9 @@ za zestawem, nie za osobnym wyborem: instruktor dostaje „tylko własne", bo je
 klucze sięgają po jego jazdy i kursantów, a sekretariat i pełny dostęp dostają
 zasięg osoby zatwierdzającej (całą szkołę albo jej oddziały), bo ich klucze
 czytają całą szkołę i obok „tylko własne" byłyby sprzecznością. Nikt nie nadaje
-szerszego zasięgu, niż sam ma. Późniejsze zwężenie lub poszerzenie jest osobną,
-świadomą decyzją na karcie pracownika.
+szerszego zasięgu, niż sam ma. Wybrany zestaw jest tylko punktem startowym i nie
+jest nigdzie zapisywany: późniejsze zmiany uprawnień i zakresu danych robi się
+pojedynczo w sekcji „Dostęp” karty pracownika, i okno zatwierdzania mówi to wprost.
 
 Osoba, której członkostwo w tej szkole zostało wcześniej zakończone, nie może
 wrócić tym samym kodem: zgłoszenie jest odrzucane od razu przy wysyłce, zanim

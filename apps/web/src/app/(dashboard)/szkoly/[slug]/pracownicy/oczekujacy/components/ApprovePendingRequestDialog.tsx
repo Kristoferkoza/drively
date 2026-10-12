@@ -73,8 +73,9 @@ export const ApprovePendingRequestDialog = ({
                     <AlertDialogDescription>
                         Zatwierdzasz zgłoszenie użytkownika{' '}
                         <strong>{request.fullName}</strong>. Wybrany zestaw
-                        zaczyna obowiązywać od razu; możesz go później zmienić w
-                        szczegółach pracownika.
+                        zaczyna obowiązywać od razu i jest tylko punktem
+                        startowym: późniejsze zmiany robi się pojedynczo w
+                        sekcji „Dostęp” karty pracownika.
                     </AlertDialogDescription>
                 </AlertDialogHeader>
 
