@@ -34,10 +34,11 @@ drogą zapis nastąpił: przez panel szkoły, przez import listy kursantów, prz
 checkout czy przez dane demonstracyjne. Zakładka Dokumenty pokazuje, co jest,
 i sama niczego nie dopisuje.
 
-Zgoda opiekuna jest wyjątkiem, bo zależy od daty urodzenia, o którą nie pyta ani
-formularz zapisu, ani plik importu. Kursant podaje ją sam w swoim profilu i
-dopiero wtedy wiadomo, czy zgoda jest potrzebna, więc to zapis daty zakłada
-brakujący wiersz w jego trwających kursach.
+Zgoda opiekuna jest wyjątkiem, bo zależy od daty urodzenia. Biuro może ją podać
+w oknie „Zapisz kursanta” albo uzupełnić na karcie kursanta („Uzupełnij datę
+urodzenia”), dopóki konto jej nie ma; daty już zapisanej biuro nie zmienia,
+poprawia ją sam kursant w profilu. Plik importu o nią nie pyta. Zapis daty, z
+panelu albo z profilu, zakłada brakujący wiersz zgody w trwających kursach.
 
 Wymagany zestaw bierze się z katalogu kategorii, więc może się zmienić już po
 utworzeniu kursu. Karta gotowości pokazuje wtedy nowy wymóg jako niespełnioną

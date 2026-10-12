@@ -118,6 +118,8 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
     practiceBalance = serializers.SerializerMethodField()
     accountActivated = serializers.SerializerMethodField()
     theoryAccessUntil = serializers.SerializerMethodField()
+    # The card only: the roster has no use for it and would carry it for every row.
+    birthDate = serializers.DateField(source="user.birth_date", allow_null=True, read_only=True)
 
     class Meta(SchoolStudentListItemSerializer.Meta):
         fields = (
@@ -135,6 +137,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
             "practiceBalance",
             "accountActivated",
             "theoryAccessUntil",
+            "birthDate",
         )
 
     def get_accountActivated(self, enrollment) -> bool:

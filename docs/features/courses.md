@@ -11,6 +11,8 @@
 Przy wyłączonym checkoucie kursanta zapisuje szkoła, z zakładki **Kursanci**,
 przyciskiem „Zapisz kursanta". Formularz zbiera cztery rzeczy: adres e-mail,
 imię i nazwisko, kurs z cennika szkoły, uzgodnioną cenę i datę rozpoczęcia.
+Opcjonalnie przyjmuje datę urodzenia, od której zależy wymóg zgody rodzica lub
+opiekuna (`course-documents.md`).
 
 Godziny teorii i praktyki **nie są wpisywane ręcznie**, tylko biorą się z
 wybranej pozycji cennika, bo rozporządzenie wiąże je z kategorią. Dlatego szkoła

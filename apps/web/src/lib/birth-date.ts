@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 // The upper bound is only a safeguard against a typo in the year. There is
 // deliberately no lower bound: the platform must support the youngest users
 // (cycling card, category AM from 14), so any past date is accepted.
@@ -51,3 +53,13 @@ export const getBirthDateValidationError = (iso: string): string | null => {
 
     return null;
 };
+
+// The office's field, where an empty value means it was not given.
+export const optionalBirthDateSchema = z
+    .string()
+    .trim()
+    .superRefine((value, ctx) => {
+        if (value.length === 0) return;
+        const error = getBirthDateValidationError(value);
+        if (error) ctx.addIssue({ code: 'custom', message: error });
+    });

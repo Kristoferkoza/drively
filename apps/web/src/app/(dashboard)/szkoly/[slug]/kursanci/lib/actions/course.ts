@@ -20,10 +20,13 @@ import {
     createSchoolStudentEnrollment,
     issueSchoolStudentCompletionCertificate,
     sendSchoolStudentInvitation,
+    setSchoolStudentBirthDate,
     updateSchoolStudentReadiness,
 } from '../api/students';
 import {
+    studentBirthDateFormSchema,
     studentEnrollmentCreateFormSchema,
+    type StudentBirthDateInput,
     type StudentEnrollmentCreateInput,
 } from '../schemas/enrollment';
 
@@ -208,6 +211,7 @@ export const createStudentEnrollment = async (
                 firstName: getField('firstName') ?? '',
                 lastName: getField('lastName') ?? '',
                 phone: getField('phone') ?? '',
+                birthDate: getField('birthDate') ?? '',
                 offerUuid: getField('offerUuid'),
                 totalPrice: getField('totalPrice') ?? '',
                 startedAt: getField('startedAt') ?? '',
@@ -272,6 +276,41 @@ export const sendStudentInvitation = async (
         invalidMessage: 'Nie udało się wysłać zaproszenia.',
         errorMessage: 'Nie udało się wysłać zaproszenia.',
         logLabel: 'sendStudentInvitation',
+    });
+
+    return mutation(_prev, formData);
+};
+
+/** Fills a missing date only; a date the account already has is refused by the backend. */
+export const setStudentBirthDate = async (
+    _prev: FormState,
+    formData: FormData,
+): Promise<FormState> => {
+    const mutation = createMutationAction({
+        parse: (data: FormData): ValidationResult<StudentBirthDateInput> => {
+            const getField = createFieldGetter(data);
+            const parsed = studentBirthDateFormSchema.safeParse({
+                schoolSlug: getField('schoolSlug'),
+                courseUuid: getField('courseUuid'),
+                birthDate: getField('birthDate') ?? '',
+            });
+            return toValidationResult(parsed);
+        },
+        mutate: (input) => setSchoolStudentBirthDate(input),
+        isSuccess: (result) => Boolean(result.saved),
+        revalidate: ({ input }) => [schoolRoutes.student.format(input)],
+        success: () => ({
+            success: true,
+            message: 'Data urodzenia została zapisana.',
+        }),
+        failure: ({ result }) => ({
+            success: false,
+            message:
+                result.errorMessage || 'Nie udało się zapisać daty urodzenia.',
+        }),
+        invalidMessage: 'Podaj poprawną datę urodzenia.',
+        errorMessage: 'Nie udało się zapisać daty urodzenia.',
+        logLabel: 'setStudentBirthDate',
     });
 
     return mutation(_prev, formData);

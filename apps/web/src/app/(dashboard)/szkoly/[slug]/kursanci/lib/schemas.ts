@@ -325,6 +325,7 @@ const schoolStudentDetailSchema = schoolStudentSchema.extend({
     accountActivated: z.boolean(),
     // the end of the theory access this school opened, null when none runs.
     theoryAccessUntil: z.string().nullable(),
+    birthDate: dateSchema.nullable(),
 });
 
 export const rawSchoolStudentsResponseSchema = createRawSchema(

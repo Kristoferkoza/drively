@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import {
+    Cake,
     Calendar,
     Car,
     Mail,
@@ -20,6 +21,7 @@ import { schoolRoutes } from '@/lib/routes';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 import { PaymentStatusBadge } from './PaymentStatusBadge';
+import { StudentBirthDateDialog } from './StudentBirthDateDialog';
 import { StudentStatusBadge } from './StudentStatusBadge';
 
 interface StudentDetailsSummaryCardProps {
@@ -27,6 +29,7 @@ interface StudentDetailsSummaryCardProps {
     courseUuid: string;
     student: SchoolStudentDetail;
     canOpenChat?: boolean;
+    canManageStudents?: boolean;
 }
 
 export const StudentDetailsSummaryCard = ({
@@ -34,6 +37,7 @@ export const StudentDetailsSummaryCard = ({
     courseUuid,
     student,
     canOpenChat = false,
+    canManageStudents = false,
 }: StudentDetailsSummaryCardProps) => (
     <Card marker>
         {/* The name and the course now sit in the page title, so the card
@@ -83,6 +87,32 @@ export const StudentDetailsSummaryCard = ({
                             {student.phoneNumber}
                         </a>
                     </Button>
+                )}
+                {student.birthDate && (
+                    <IconText
+                        icon={Cake}
+                        size="sm"
+                        className="text-sm sm:self-center"
+                    >
+                        Data urodzenia: <DateTime date={student.birthDate} />
+                    </IconText>
+                )}
+                {canManageStudents ? (
+                    <StudentBirthDateDialog
+                        schoolSlug={schoolSlug}
+                        courseUuid={courseUuid}
+                        hasBirthDate={student.birthDate !== null}
+                    />
+                ) : (
+                    !student.birthDate && (
+                        <IconText
+                            icon={Cake}
+                            size="sm"
+                            className="text-muted-foreground text-sm sm:self-center"
+                        >
+                            Brak daty urodzenia
+                        </IconText>
+                    )
                 )}
                 {canOpenChat && (
                     <Button

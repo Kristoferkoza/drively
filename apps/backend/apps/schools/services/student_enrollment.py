@@ -19,8 +19,44 @@ from ..models import (
 from .branches import resolve_creation_branch
 from .readiness import sync_required_course_documents
 
+BIRTH_DATE_ALREADY_SET = (
+    "Konto kursanta ma już zapisaną inną datę urodzenia. "
+    "Poprawić ją może sam kursant w swoim profilu."
+)
 
-def resolve_panel_learner_account(membership, *, email, first_name, last_name, phone=""):
+
+def fill_missing_birth_date(user, birth_date):
+    """Write the date only where the account has none.
+
+    The account may be shared with another school, and its owner may have entered the date, so the office fills a gap and never replaces a value.
+    """
+    if birth_date is None:
+        return
+    # Conditional, so of two writes racing on an empty account the second meets the first's date.
+    filled = (
+        type(user).objects.filter(pk=user.pk, birth_date__isnull=True).update(birth_date=birth_date)
+    )
+    user.refresh_from_db(fields=["birth_date"])
+    if not filled and user.birth_date != birth_date:
+        raise ValidationError({"birthDate": BIRTH_DATE_ALREADY_SET}, code="birth_date_conflict")
+
+
+@transaction.atomic
+def fill_learner_birth_date_from_card(membership, enrollment, birth_date):
+    """The card's entry, after which this school's open courses of the learner list the guardian consent they now need.
+
+    By school, not by the member's scope: the requirement belongs to every course here, including one a branch-scoped member does not see.
+    """
+    fill_missing_birth_date(enrollment.user, birth_date)
+    for course in CourseEnrollment.objects.filter(
+        school=membership.school, user=enrollment.user, status=CourseEnrollmentStatus.ACTIVE
+    ):
+        sync_required_course_documents(course)
+
+
+def resolve_panel_learner_account(
+    membership, *, email, first_name, last_name, phone="", birth_date=None
+):
     """The account a school may put on one of its own courses from the panel.
 
     A known address is usable only for somebody already tied to this school, because the roster reads the name off the account and a guessed address would otherwise read back the identity behind it.
@@ -28,12 +64,14 @@ def resolve_panel_learner_account(membership, *, email, first_name, last_name, p
     User = get_user_model()
     existing = User.objects.filter(email__iexact=email).first()
     if existing is None:
-        return ensure_learner_account(
+        account = ensure_learner_account(
             email=email,
             first_name=first_name,
             last_name=last_name,
             phone=phone,
         )
+        fill_missing_birth_date(account, birth_date)
+        return account
 
     known_here = (
         CourseEnrollment.objects.filter(user=existing, school=membership.school).exists()
@@ -49,6 +87,7 @@ def resolve_panel_learner_account(membership, *, email, first_name, last_name, p
             },
             code="email_already_registered",
         )
+    fill_missing_birth_date(existing, birth_date)
     return existing
 
 

@@ -5,6 +5,9 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
+from apps.users.serializers.birth_date import validate_birth_date
+
 from ..models import (
     CourseEnrollment,
     DataSensitivity,
@@ -172,6 +175,8 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     firstName = serializers.CharField(max_length=150)
     lastName = serializers.CharField(max_length=150)
     phone = serializers.CharField(required=False, allow_blank=True, max_length=32)
+    # Optional, the office may not know it; it decides the guardian consent.
+    birthDate = BoundedDateField(required=False, allow_null=True)
 
     offerUuid = serializers.UUIDField()
     variantUuid = serializers.UUIDField(required=False, allow_null=True)
@@ -183,6 +188,16 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     # required exactly when the office is assigned to more than one
     # branch; the service decides, see `resolve_creation_branch`.
     branchUuid = serializers.UUIDField(required=False, allow_null=True)
+
+    def validate_birthDate(self, value):
+        return validate_birth_date(value)
+
+
+class SchoolStudentBirthDateSerializer(serializers.Serializer):
+    birthDate = BoundedDateField()
+
+    def validate_birthDate(self, value):
+        return validate_birth_date(value)
 
 
 class SchoolStudentEnrollmentCreatedSerializer(serializers.Serializer):

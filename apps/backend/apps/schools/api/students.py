@@ -35,6 +35,7 @@ from ..serializers.readiness import (
 )
 from ..serializers.student_detail import SchoolStudentDetailSerializer
 from ..serializers.students import (
+    SchoolStudentBirthDateSerializer,
     SchoolStudentEnrollmentCreatedSerializer,
     SchoolStudentEnrollmentCreateSerializer,
     SchoolStudentInvitationResponseSerializer,
@@ -48,6 +49,7 @@ from ..services.readiness import (
 )
 from ..services.student_enrollment import (
     create_school_student_enrollment,
+    fill_learner_birth_date_from_card,
     resolve_panel_learner_account,
 )
 from .memberships import get_school_student_management_membership, get_school_student_membership
@@ -142,6 +144,20 @@ class SchoolStudentDetailView(APIView):
         serializer = SchoolStudentDetailSerializer(enrollment, context={"membership": membership})
         return Response(serializer.data)
 
+    @extend_schema(request=SchoolStudentBirthDateSerializer)
+    def patch(self, request, school_uuid, enrollment_uuid):
+        membership = get_school_student_management_membership(request.user, school_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership).select_related("user"),
+            uuid=enrollment_uuid,
+        )
+        serializer = SchoolStudentBirthDateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        fill_learner_birth_date_from_card(
+            membership, enrollment, serializer.validated_data["birthDate"]
+        )
+        return self.get(request, school_uuid, enrollment_uuid)
+
 
 @extend_schema_view(
     get=extend_schema(responses=CourseReadinessSerializer),
@@ -224,6 +240,7 @@ class SchoolStudentEnrollmentCreateView(APIView):
                 first_name=data["firstName"].strip(),
                 last_name=data["lastName"].strip(),
                 phone=data.get("phone", "").strip(),
+                birth_date=data.get("birthDate"),
             ),
             created_by=request.user,
             offer=offer,

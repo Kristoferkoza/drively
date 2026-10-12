@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { optionalBirthDateSchema } from '@/lib/birth-date';
 import { formatIsoDate } from '@/lib/formatters/date';
 
 import { normalizeAmountInput } from './installment';
@@ -17,6 +18,7 @@ export const studentEnrollmentCreateFormSchema = z.object({
     firstName: z.string().min(1, 'Podaj imię kursanta.').max(150),
     lastName: z.string().min(1, 'Podaj nazwisko kursanta.').max(150),
     phone: z.string().max(32),
+    birthDate: optionalBirthDateSchema,
     offerUuid: z.string().min(1, 'Wybierz kurs z cennika szkoły.'),
     totalPrice: z
         .string()
@@ -59,3 +61,14 @@ export const studentTheoryAccessFormSchema = z.object({
 export type StudentTheoryAccessInput = z.infer<
     typeof studentTheoryAccessFormSchema
 >;
+
+export const studentBirthDateFormSchema = z.object({
+    schoolSlug: z.string().min(1),
+    courseUuid: z.string().min(1),
+    birthDate: optionalBirthDateSchema.refine(
+        (value) => value.length > 0,
+        'Podaj datę urodzenia.',
+    ),
+});
+
+export type StudentBirthDateInput = z.infer<typeof studentBirthDateFormSchema>;

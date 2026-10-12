@@ -103,6 +103,7 @@ export const StudentCourseDetails = ({
             courseUuid={courseUuid}
             student={student}
             canOpenChat={canOpenChat}
+            canManageStudents={canManageReadiness}
         />
 
         <div className="flex flex-wrap items-center gap-2">

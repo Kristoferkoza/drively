@@ -62,6 +62,7 @@ export const StudentEnrollmentDialog = ({
             firstName: '',
             lastName: '',
             phone: '',
+            birthDate: '',
             offerUuid: onlyOffer?.uuid ?? '',
             totalPrice: onlyOffer ? String(onlyOffer.basePrice) : '',
             startedAt: '',
@@ -137,6 +138,12 @@ export const StudentEnrollmentDialog = ({
                 control={form.control}
                 name="phone"
                 label="Telefon (opcjonalnie)"
+            />
+            <DateFieldFormField
+                control={form.control}
+                name="birthDate"
+                label="Data urodzenia (opcjonalnie)"
+                description="Niepełnoletni kursant potrzebuje zgody rodzica lub opiekuna."
             />
             {branchChoices.length > 0 && (
                 <SearchableSelectFormField

@@ -31,7 +31,10 @@ import {
     rawCourseClosureStateSchema,
     type CourseClosureState,
 } from '../schemas/course-closure';
-import type { StudentEnrollmentCreateInput } from '../schemas/enrollment';
+import type {
+    StudentBirthDateInput,
+    StudentEnrollmentCreateInput,
+} from '../schemas/enrollment';
 import { normalizeAmountInput } from '../schemas/installment';
 import {
     rawTheoryPracticeSignalSchema,
@@ -95,6 +98,24 @@ export const getSchoolStudent = async (
         rawSchoolStudentDetailSchema,
         { nullableStatuses: [403, 404] },
     );
+};
+
+export const setSchoolStudentBirthDate = async (
+    input: StudentBirthDateInput,
+): Promise<MutationResult<'saved'>> => {
+    const response = await api.patch(
+        schoolsApiPaths.membershipStudent.format({
+            schoolSlug: input.schoolSlug,
+            courseUuid: input.courseUuid,
+        }),
+        { birthDate: input.birthDate },
+    );
+
+    return readMutation(response, {
+        key: 'saved',
+        fallbackMessage: 'Nie udało się zapisać daty urodzenia.',
+        failureCode: 'SCHOOL_STUDENT_BIRTH_DATE_FAILED',
+    });
 };
 
 export const getSchoolStudentReadiness = async (
@@ -265,6 +286,7 @@ export const createSchoolStudentEnrollment = async (
             firstName: input.firstName.trim(),
             lastName: input.lastName.trim(),
             phone: input.phone?.trim() ?? '',
+            ...(input.birthDate ? { birthDate: input.birthDate } : {}),
             offerUuid: input.offerUuid,
             // The form hands over what was typed; whole zloty is what the
             // API takes, and this is the one place the two meet.
