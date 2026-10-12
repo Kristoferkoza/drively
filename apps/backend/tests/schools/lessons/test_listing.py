@@ -161,6 +161,32 @@ def test_school_lessons_can_be_filtered_by_vehicle():
     assert response.data["items"][0]["uuid"] != str(first_lesson.uuid)
 
 
+def test_school_lessons_vehicle_filter_counts_lessons_beyond_the_page():
+    # The retirement dialog reads this total to say how many of a vehicle's lessons it shows.
+    _student, instructor_user, school, enrollment, instructor, first_lesson = (
+        create_lesson_fixture()
+    )
+    create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=first_lesson.vehicle,
+        category=first_lesson.category,
+        starts_at=first_lesson.starts_at + timedelta(days=1),
+        ends_at=first_lesson.ends_at + timedelta(days=1),
+        practice_units=2,
+    )
+
+    response = authenticated_client(instructor_user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"vehicleUuid": str(first_lesson.vehicle.uuid), "limit": 1},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 2
+    assert len(response.data["items"]) == 1
+
+
 def test_school_lessons_vehicle_filter_from_another_school_returns_nothing():
     # A vehicle UUID from outside the requested school must not leak that
     # school's lessons, nor error: the queryset is already school-scoped

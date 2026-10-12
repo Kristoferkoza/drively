@@ -145,7 +145,7 @@ export const getVehicleUpcomingLessons = async (
     vehicleUuid: string,
 ): Promise<VehicleUpcomingLessonsResult> => {
     try {
-        const { items } = await getSchoolLessons(schoolSlug, {
+        const { items, totalCount } = await getSchoolLessons(schoolSlug, {
             status: 'SCHEDULED',
             vehicleUuid,
             limit: 100,
@@ -161,6 +161,7 @@ export const getVehicleUpcomingLessons = async (
                     studentName,
                 }),
             ),
+            totalCount,
         };
     } catch (error) {
         console.error(

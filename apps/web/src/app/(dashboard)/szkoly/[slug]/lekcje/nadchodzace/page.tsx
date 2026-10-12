@@ -1,6 +1,10 @@
 import type { SearchParams } from 'nuqs/server';
+import { z } from 'zod';
+
+import { NoticeBox } from '@/components/NoticeBox';
 
 import { getLicenseCategories } from '@/lib/category/api';
+import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import {
@@ -33,6 +37,8 @@ const UpcomingLessonsPage = async ({
         params,
         loadSchoolLessonsSearchParams(searchParams),
     ]);
+    // A hand-edited address must not turn the list into a refusal.
+    const vehicleUuid = z.uuid().safeParse(filters.pojazd).data;
     const [lessons, schedulingOptions, categories] = await Promise.all([
         getSchoolLessons(slug, {
             status: 'SCHEDULED',
@@ -40,6 +46,7 @@ const UpcomingLessonsPage = async ({
             search: filters.szukaj,
             term: filters.termin,
             category: filters.kategoria,
+            vehicleUuid,
             limit: filters.limit,
             offset: filters.offset,
         }),
@@ -54,18 +61,33 @@ const UpcomingLessonsPage = async ({
         : getUpcomingLessonsEmptyState(access, slug);
 
     return (
-        <UpcomingLessons
-            schoolSlug={slug}
-            groupedLessons={groupedLessons}
-            totalCount={lessons.totalCount}
-            schedulingOptions={schedulingOptions}
-            categories={categories}
-            emptyMessage={empty?.description}
-            emptyAction={empty?.action}
-            hasActiveFilters={Boolean(
-                filters.szukaj || filters.termin || filters.kategoria,
+        <>
+            {vehicleUuid && (
+                <NoticeBox
+                    title="Pokazujesz jazdy jednego pojazdu."
+                    actionText="Pokaż wszystkie"
+                    actionHref={schoolRoutes.lessonTab.format({
+                        schoolSlug: slug,
+                        tab: 'nadchodzace',
+                    })}
+                />
             )}
-        />
+            <UpcomingLessons
+                schoolSlug={slug}
+                groupedLessons={groupedLessons}
+                totalCount={lessons.totalCount}
+                schedulingOptions={schedulingOptions}
+                categories={categories}
+                emptyMessage={empty?.description}
+                emptyAction={empty?.action}
+                hasActiveFilters={Boolean(
+                    filters.szukaj ||
+                    filters.termin ||
+                    filters.kategoria ||
+                    vehicleUuid,
+                )}
+            />
+        </>
     );
 };
 

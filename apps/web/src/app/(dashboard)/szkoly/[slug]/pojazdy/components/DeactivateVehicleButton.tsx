@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -16,7 +17,11 @@ import {
     getVehicleUpcomingLessons,
 } from '../lib/actions';
 import type { VehicleUpcomingLesson } from '../lib/types';
-import { formatUpcomingLessonLabel } from '../lib/upcoming-lesson-label';
+import {
+    describeAffectedLessons,
+    formatUpcomingLessonLabel,
+    getVehicleLessonsHref,
+} from '../lib/upcoming-lesson-label';
 
 interface DeactivateVehicleButtonProps {
     schoolSlug: string;
@@ -28,13 +33,73 @@ interface DeactivateVehicleButtonProps {
 type AffectedLessonsState =
     | { status: 'idle' }
     | { status: 'loading' }
-    | { status: 'loaded'; lessons: VehicleUpcomingLesson[] }
+    | {
+          status: 'loaded';
+          lessons: VehicleUpcomingLesson[];
+          totalCount: number;
+      }
     | { status: 'error' };
 
+const AffectedLessonsNote = ({
+    schoolSlug,
+    vehicleUuid,
+    shown,
+    totalCount,
+    scheduledLessonsCount,
+}: {
+    schoolSlug: string;
+    vehicleUuid: string;
+    shown: number;
+    totalCount: number;
+    scheduledLessonsCount: number;
+}) => {
+    const { truncated, noneVisible, scopeNarrowed } = describeAffectedLessons({
+        shown,
+        totalCount,
+        scheduledLessonsCount,
+    });
+
+    return (
+        <>
+            {noneVisible && (
+                <p className="text-xs">
+                    Nie widzisz żadnej z nich w swoim zakresie uprawnień.
+                </p>
+            )}
+            {!noneVisible && scopeNarrowed && (
+                <p className="text-xs">
+                    Lista obejmuje tylko jazdy w Twoim zakresie widoczności.
+                </p>
+            )}
+            {truncated && (
+                <div className="space-y-2 text-xs">
+                    <p>
+                        Pokazano {shown} z {totalCount}.
+                    </p>
+                    <Button asChild variant="outline" size="sm">
+                        <Link
+                            href={getVehicleLessonsHref(
+                                schoolSlug,
+                                vehicleUuid,
+                            )}
+                        >
+                            Zobacz wszystkie w nadchodzących jazdach
+                        </Link>
+                    </Button>
+                </div>
+            )}
+        </>
+    );
+};
+
 const AffectedLessonsList = ({
+    schoolSlug,
+    vehicleUuid,
     scheduledLessonsCount,
     lessonsState,
 }: {
+    schoolSlug: string;
+    vehicleUuid: string;
     scheduledLessonsCount: number;
     lessonsState: AffectedLessonsState;
 }) => {
@@ -89,15 +154,15 @@ const AffectedLessonsList = ({
                     </div>
                 )}
 
-            {lessonsState.status === 'loaded' &&
-                lessonsState.lessons.length < scheduledLessonsCount && (
-                    <p className="text-xs">
-                        {lessonsState.lessons.length === 0
-                            ? 'Nie widzisz żadnej z nich w swoim zakresie uprawnień.'
-                            : 'Powyższa lista może nie obejmować wszystkich jazd w Twoim zakresie widoczności.'}{' '}
-                        Pełną listę sprawdzisz w nadchodzących jazdach.
-                    </p>
-                )}
+            {lessonsState.status === 'loaded' && (
+                <AffectedLessonsNote
+                    schoolSlug={schoolSlug}
+                    vehicleUuid={vehicleUuid}
+                    shown={lessonsState.lessons.length}
+                    totalCount={lessonsState.totalCount}
+                    scheduledLessonsCount={scheduledLessonsCount}
+                />
+            )}
         </div>
     );
 };
@@ -131,7 +196,11 @@ export const DeactivateVehicleButton = ({
             );
             setLessonsState(
                 result.success
-                    ? { status: 'loaded', lessons: result.lessons }
+                    ? {
+                          status: 'loaded',
+                          lessons: result.lessons,
+                          totalCount: result.totalCount,
+                      }
                     : { status: 'error' },
             );
         });
@@ -163,6 +232,8 @@ export const DeactivateVehicleButton = ({
                         tabeli floty z tym statusem.
                     </p>
                     <AffectedLessonsList
+                        schoolSlug={schoolSlug}
+                        vehicleUuid={vehicleUuid}
                         scheduledLessonsCount={scheduledLessonsCount}
                         lessonsState={lessonsState}
                     />

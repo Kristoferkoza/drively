@@ -41,4 +41,5 @@ export interface VehicleUpcomingLesson {
 }
 
 export type VehicleUpcomingLessonsResult =
-    { success: true; lessons: VehicleUpcomingLesson[] } | { success: false };
+    | { success: true; lessons: VehicleUpcomingLesson[]; totalCount: number }
+    | { success: false };

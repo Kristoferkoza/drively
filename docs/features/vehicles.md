@@ -51,7 +51,12 @@ Wycofanie pojazdu wymaga potwierdzenia. Dialog opisuje dokładnie, co się stani
 (pojazd dostaje status „Wycofany” i znika z listy do wyboru przy planowaniu
 nowych jazd, ale zostaje widoczny w tabeli floty), a jeśli na pojeździe są
 zaplanowane jazdy, wymienia je z datą, godziną i imieniem i nazwiskiem
-kursanta, żeby biuro wiedziało, komu ręcznie przypisać inny pojazd.
+kursanta, żeby biuro wiedziało, komu ręcznie przypisać inny pojazd. Lista
+ma najwyżej 100 pozycji; gdy jazd jest więcej, okno mówi „Pokazano 100 z N” i
+prowadzi przyciskiem do nadchodzących jazd zawężonych do tego pojazdu. Zdanie o
+zakresie widoczności pojawia się tylko wtedy, gdy widzisz mniej jazd tego
+pojazdu, niż ma ich szkoła. Lista nadchodzących pokazuje jazdy od dziś, więc
+minione, jeszcze nierozliczone jazdy na tym pojeździe są w „Rozliczeniach”.
 
 ## Dostępność
 
