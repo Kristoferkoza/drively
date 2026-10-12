@@ -10,22 +10,19 @@ import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { formatPracticeHours } from '@/lib/formatters/number';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation-export';
 import { schoolRoutes } from '@/lib/routes';
 import { isForbidden, type Forbidden } from '@/server';
 
 import { AreaDenialState } from '../../shared/components/AreaDenialState';
+import { getDocumentationCardBadges } from '../[courseuuid]/dokumentacja/wydruk/enrollment-documentation-card-helpers';
+
+const PREVIEW_ISSUE_LIMIT = 3;
 
 // Access is decided by the backend, gated at the enrollment level: teaching this
 // student means the full aggregate, so a 403 renders as a refusal rather
 // than as an empty state.
-const COMPLETENESS_BADGE = {
-    ready: { label: 'Gotowa', variant: 'success' },
-    warning: { label: 'Z ostrzeżeniami', variant: 'warning' },
-    blocked: { label: 'Niekompletna', variant: 'destructive' },
-} as const;
-
-const PREVIEW_ISSUE_LIMIT = 3;
 
 export const StudentDocumentationCard = ({
     schoolSlug,
@@ -73,10 +70,14 @@ export const StudentDocumentationCard = ({
         );
     }
 
-    const completeness = COMPLETENESS_BADGE[card.completeness.status];
+    const badges = getDocumentationCardBadges(
+        card.completeness.status,
+        card.totals.practiceHoursReconciled,
+    );
     const issues = card.completeness.issues;
     const previewIssues = issues.slice(0, PREVIEW_ISSUE_LIMIT);
     const moreIssues = issues.length - previewIssues.length;
+    const printHref = `${schoolRoutes.student.format({ schoolSlug, courseUuid })}/dokumentacja/wydruk`;
 
     return (
         <DetailSectionCard
@@ -85,9 +86,13 @@ export const StudentDocumentationCard = ({
                     <DetailSectionTitle>
                         Dokumentacja szkolenia
                     </DetailSectionTitle>
-                    <Badge variant={completeness.variant}>
-                        {completeness.label}
-                    </Badge>
+                    <div className="flex flex-wrap gap-2">
+                        {badges.map((badge) => (
+                            <Badge key={badge.label} variant={badge.variant}>
+                                {badge.label}
+                            </Badge>
+                        ))}
+                    </div>
                 </div>
             }
         >
@@ -101,6 +106,21 @@ export const StudentDocumentationCard = ({
                     {issues.length}
                 </span>
             </p>
+
+            {!card.totals.practiceHoursReconciled && (
+                <p className="text-sm">
+                    Wpisy oficjalne:{' '}
+                    {formatPracticeHours(card.totals.totalPracticeUnits)}
+                    {card.course.practiceDone != null &&
+                        `, licznik kursu: ${formatPracticeHours(card.course.practiceDone)}`}{' '}
+                    <Link
+                        href={printHref}
+                        className="focus-visible:focus-ring text-primary-text rounded-md font-bold"
+                    >
+                        Sprawdź braki na podglądzie karty
+                    </Link>
+                </p>
+            )}
 
             {previewIssues.length > 0 && (
                 <ul className="text-muted-foreground space-y-1 text-sm">
@@ -119,11 +139,7 @@ export const StudentDocumentationCard = ({
             )}
 
             <Button asChild variant="outline" size="sm" icon={Printer}>
-                <Link
-                    href={`${schoolRoutes.student.format({ schoolSlug, courseUuid })}/dokumentacja/wydruk`}
-                >
-                    Podgląd i wydruk karty
-                </Link>
+                <Link href={printHref}>Podgląd i wydruk karty</Link>
             </Button>
         </DetailSectionCard>
     );

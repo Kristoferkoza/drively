@@ -97,6 +97,38 @@ export const describePracticeHoursReconciliation = (
     })} jednostki niezgodne z godzinami jazdy, zobacz stronę kontrolną`;
 };
 
+interface DocumentationCardBadge {
+    label: string;
+    variant: 'success' | 'warning' | 'destructive';
+}
+
+const COMPLETENESS_BADGES: Record<
+    EnrollmentDocumentationCompletenessStatus,
+    DocumentationCardBadge
+> = {
+    ready: { label: 'Gotowa', variant: 'success' },
+    warning: { label: 'Z ostrzeżeniami', variant: 'warning' },
+    blocked: { label: 'Niekompletna', variant: 'destructive' },
+};
+
+const MISMATCH_BADGE: DocumentationCardBadge = {
+    label: 'Rozbieżne',
+    variant: 'warning',
+};
+
+/** A record book that disagrees with the course counter is never "ready"; the mismatch stands beside any other gap rather than hiding it. */
+export const getDocumentationCardBadges = (
+    status: EnrollmentDocumentationCompletenessStatus,
+    practiceHoursReconciled: boolean,
+): DocumentationCardBadge[] => {
+    const completeness =
+        safeGet(COMPLETENESS_BADGES, status) ?? COMPLETENESS_BADGES.blocked;
+    if (practiceHoursReconciled) return [completeness];
+    return status === 'ready'
+        ? [MISMATCH_BADGE]
+        : [completeness, MISMATCH_BADGE];
+};
+
 /** Any non-ready status means the card is missing data an official export requires. */
 export const isEnrollmentDocumentationCardDraft = (
     status: EnrollmentDocumentationCompletenessStatus,

@@ -44,9 +44,29 @@ describe('training documentation card', () => {
     });
 
     it('completeness statuses speak in the status-system tones (DS-07)', () => {
-        assert.match(cardSource, /ready:[\s\S]{0,60}variant: 'success'/);
-        assert.match(cardSource, /warning:[\s\S]{0,60}variant: 'warning'/);
-        assert.match(cardSource, /blocked:[\s\S]{0,60}variant: 'destructive'/);
+        // The tones themselves are unit-tested with getDocumentationCardBadges.
+        assert.match(
+            cardSource,
+            /getDocumentationCardBadges\(\s*card\.completeness\.status,\s*card\.totals\.practiceHoursReconciled,\s*\)/,
+        );
+        assert.match(
+            cardSource,
+            /badges\.map\(\(badge\) => \([\s\S]*?<Badge key=\{badge\.label\} variant=\{badge\.variant\}>/,
+        );
+    });
+
+    it('names a counter mismatch and points to the gaps', () => {
+        const mismatch = guardBranch(
+            cardSource,
+            /\{!card\.totals\.practiceHoursReconciled && \(/,
+            /\n {12}\)\}/,
+        );
+        assert.match(mismatch, /Wpisy oficjalne:/);
+        assert.match(mismatch, /licznik kursu:/);
+        assert.match(
+            mismatch,
+            /href=\{printHref\}[\s\S]*?Sprawdź braki na podglądzie karty/,
+        );
     });
 
     it('the student page fetches the card alongside the rest of the data', () => {

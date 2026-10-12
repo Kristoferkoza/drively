@@ -272,6 +272,13 @@ jeździe. Wiersz „Zgodność liczników” wskazuje wtedy ten wpis („Rozbie�
 02.10.2026, 10:00 ma jednostki niezgodne z godzinami jazdy”) zamiast kazać
 szukać brakujących wpisów.
 
+Karta „Dokumentacja szkolenia” na zakładce Lekcje kursanta czyta tę samą
+zgodność liczników: gdy suma wpisów oficjalnych nie zgadza się z licznikiem
+kursu (np. licznik 12 godz. i jeden wpis), karta nie mówi „Gotowa”: ma odznakę
+„Rozbieżne”, obok „Niekompletna” albo „Z ostrzeżeniami”, gdy wpisy mają też
+inne braki, a pod liczbą wpisów stoją obie wartości z odsyłaczem „Sprawdź
+braki na podglądzie karty”.
+
 ## Retencja dokumentacji szkoleniowej
 
 Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos

@@ -6,6 +6,7 @@ import {
     formatEnrollmentDocumentationCompletenessIssueSeverityLabel,
     formatTotalDuration,
     formatTotalKilometers,
+    getDocumentationCardBadges,
     groupEnrollmentDocumentationCompletenessIssues,
     isEnrollmentDocumentationCardDraft,
     sortEnrollmentDocumentationCompletenessIssues,
@@ -214,5 +215,36 @@ describe('describePracticeHoursReconciliation', () => {
             describePracticeHoursReconciliation(false, []),
             'Rozbieżne, sprawdź brakujące wpisy oficjalne',
         );
+    });
+});
+
+describe('getDocumentationCardBadges', () => {
+    it('speaks in the status-system tones while the counters agree', () => {
+        assert.deepEqual(getDocumentationCardBadges('ready', true), [
+            { label: 'Gotowa', variant: 'success' },
+        ]);
+        assert.deepEqual(getDocumentationCardBadges('warning', true), [
+            { label: 'Z ostrzeżeniami', variant: 'warning' },
+        ]);
+        assert.deepEqual(getDocumentationCardBadges('blocked', true), [
+            { label: 'Niekompletna', variant: 'destructive' },
+        ]);
+    });
+
+    it('says the counters disagree instead of calling the record ready', () => {
+        // A 12-hour counter against one documented lesson: every entry may be
+        // complete, the record book still does not match the course.
+        assert.deepEqual(getDocumentationCardBadges('ready', false), [
+            { label: 'Rozbieżne', variant: 'warning' },
+        ]);
+    });
+
+    it('names the mismatch beside any other gap rather than hiding either', () => {
+        const labels = (status: 'warning' | 'blocked') =>
+            getDocumentationCardBadges(status, false).map(
+                (badge) => badge.label,
+            );
+        assert.deepEqual(labels('warning'), ['Z ostrzeżeniami', 'Rozbieżne']);
+        assert.deepEqual(labels('blocked'), ['Niekompletna', 'Rozbieżne']);
     });
 });
