@@ -8,6 +8,7 @@ import {
     type Forbidden,
 } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { readMutation, type MutationResult } from '@/server/read-mutation';
 
 import {
     rawFinanceOverviewSchema,
@@ -15,6 +16,7 @@ import {
     type FinanceOverview,
     type FinanceSettlementDetail,
 } from './schemas';
+import type { InstructorRateInput } from './schemas/instructor-rate';
 import {
     rawInstructorSettlementsSchema,
     type InstructorSettlements,
@@ -75,6 +77,7 @@ export const getSchoolFinanceSettlement = async (
 
 export const getSchoolInstructorSettlements = async (
     schoolSlug: string,
+    period: { dateFrom: string; dateTo: string },
 ): Promise<InstructorSettlements | Forbidden | null> => {
     // This card is the whole content of the payouts page, so a refusal must
     // reach the screen as a forbidden state rather than an empty page: 403 comes
@@ -82,8 +85,36 @@ export const getSchoolInstructorSettlements = async (
     return queryOrForbidden(
         schoolsApiPaths.membershipInstructorSettlements.format({ schoolSlug }),
         rawInstructorSettlementsSchema,
-        { nullableStatuses: [404] },
+        {
+            // An empty date leaves the backend's default, the current month.
+            params: {
+                ...(period.dateFrom ? { dateFrom: period.dateFrom } : {}),
+                ...(period.dateTo ? { dateTo: period.dateTo } : {}),
+            },
+            nullableStatuses: [404],
+        },
     );
+};
+
+export const setSchoolInstructorHourlyRate = async (
+    input: InstructorRateInput,
+): Promise<MutationResult<'saved'>> => {
+    const response = await api.post(
+        schoolsApiPaths.membershipInstructorSettlements.format({
+            schoolSlug: input.schoolSlug,
+        }),
+        {
+            instructorUuid: input.instructorUuid,
+            hourlyRate:
+                input.hourlyRate === '' ? null : Number(input.hourlyRate),
+        },
+    );
+
+    return readMutation(response, {
+        key: 'saved',
+        fallbackMessage: 'Nie udało się zapisać stawki.',
+        failureCode: 'SCHOOL_INSTRUCTOR_RATE_FAILED',
+    });
 };
 
 export const getSchoolSellerAccount = async (

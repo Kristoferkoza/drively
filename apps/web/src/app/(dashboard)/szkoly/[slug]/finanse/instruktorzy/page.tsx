@@ -1,3 +1,5 @@
+import type { SearchParams } from 'nuqs/server';
+
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
@@ -8,7 +10,9 @@ import {
 import { AreaDenialState } from '../../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { InstructorSettlementsCard } from '../components/settlements/InstructorSettlementsCard';
+import { SettlementPeriodPicker } from '../components/settlements/SettlementPeriodPicker';
 import { getSchoolInstructorSettlements } from '../lib/api';
+import { loadInstructorSettlementsSearchParams } from '../lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Wypłaty instruktorów',
@@ -20,10 +24,13 @@ export const metadata = privatePageMetadata(
 // pays the school, and from lessons waiting to be settled.
 const FinanceInstructorPayoutsPage = async ({
     params,
+    searchParams,
 }: {
     params: Promise<{ slug: string }>;
+    searchParams: Promise<SearchParams>;
 }) => {
     const { slug } = await params;
+    const period = await loadInstructorSettlementsSearchParams(searchParams);
 
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view'],
@@ -39,7 +46,10 @@ const FinanceInstructorPayoutsPage = async ({
         );
     }
 
-    const settlements = await getSchoolInstructorSettlements(slug);
+    const settlements = await getSchoolInstructorSettlements(slug, {
+        dateFrom: period.od,
+        dateTo: period.do,
+    });
 
     return (
         <>
@@ -49,7 +59,14 @@ const FinanceInstructorPayoutsPage = async ({
                 // forbidden state, not an empty page (DESIGN.md §6).
                 <AreaDenialState denied="section:instructor-payouts" />
             ) : (
-                <InstructorSettlementsCard settlements={settlements} />
+                <div className="space-y-4">
+                    <SettlementPeriodPicker />
+                    <InstructorSettlementsCard
+                        settlements={settlements}
+                        schoolSlug={slug}
+                        canManageFinances={access.canManageFinances}
+                    />
+                </div>
             )}
         </>
     );

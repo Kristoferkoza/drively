@@ -251,6 +251,27 @@ def test_an_instructor_cannot_set_a_rate():
     assert instructor.hourly_rate is None
 
 
+def test_a_finance_reader_without_manage_cannot_set_a_rate():
+    """Reading money opens the page and its amounts; agreeing a rate takes managing finances."""
+    school = create_school("OSK Rozliczenia Podglad")
+    reader = _staff(
+        school,
+        "reader",
+        {**EMPTY_WORK_PERMISSIONS, "canViewLessons": True, "canViewFinances": True},
+    )
+    instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
+
+    response = _client(reader).post(
+        SETTLEMENTS_URL.format(uuid=school.uuid),
+        {"instructorUuid": str(instructor.user.uuid), "hourlyRate": 70},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    instructor.refresh_from_db()
+    assert instructor.hourly_rate is None
+
+
 def test_only_lessons_that_happened_are_counted():
     school = create_school("OSK Rozliczenia Odwolane")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)

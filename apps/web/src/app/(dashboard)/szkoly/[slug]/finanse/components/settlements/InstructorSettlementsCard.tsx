@@ -20,6 +20,7 @@ import {
     describeSettlementTotalAmount,
     type InstructorSettlements,
 } from '../../lib/schemas/instructor-settlement';
+import { InstructorRateDialog } from './InstructorRateDialog';
 
 type SettlementRow = InstructorSettlements['rows'][number];
 
@@ -52,28 +53,33 @@ const baseColumns = [
 
 // Money columns exist only when the backend says this reader may see them: an
 // instructor gets hours, the office gets hours and amounts.
-const amountColumns = [
+const getAmountColumns = (schoolSlug: string, canManageFinances: boolean) => [
     createColumn<SettlementRow>({
         header: 'Stawka',
-        cell: (row) =>
-            row.hourlyRate !== null ? `${formatMoney(row.hourlyRate)}/h` : '—',
+        cell: (row) => (
+            <span className="inline-flex flex-wrap items-center gap-2">
+                {row.hourlyRate !== null
+                    ? `${formatMoney(row.hourlyRate)}/h`
+                    : '—'}
+                {canManageFinances && (
+                    <InstructorRateDialog
+                        schoolSlug={schoolSlug}
+                        instructorUuid={row.instructorUuid}
+                        instructorName={row.instructorName}
+                        hourlyRate={row.hourlyRate}
+                        triggerLabel={
+                            row.hourlyRate !== null ? 'Zmień' : 'Ustaw stawkę'
+                        }
+                    />
+                )}
+            </span>
+        ),
         cellClassName: 'tabular-nums',
     }),
     createColumn<SettlementRow>({
         header: 'Do wypłaty',
-        // The backend says which of the two reasons an amount is absent.
-        // `rateMissing` is `show_amounts and not rate`, so deriving it from
-        // `amount === null` claimed a missing rate to a reader who may not see money.
-        cell: (row) => {
-            if (row.rateMissing) {
-                return (
-                    <span className="text-muted-foreground text-xs">
-                        Brak ustalonej stawki
-                    </span>
-                );
-            }
-            return row.amount !== null ? formatMoney(row.amount) : '—';
-        },
+        // A missing rate is said once under the table, not in every row.
+        cell: (row) => (row.amount !== null ? formatMoney(row.amount) : '—'),
         cellClassName: 'tabular-nums',
     }),
 ];
@@ -81,15 +87,20 @@ const amountColumns = [
 /** A missing rate is stated, not shown as zero: no rate agreed and owing nothing differ. */
 export const InstructorSettlementsCard = ({
     settlements,
+    schoolSlug,
+    canManageFinances,
 }: {
     settlements: InstructorSettlements | null;
+    schoolSlug: string;
+    canManageFinances: boolean;
 }) => {
     if (!settlements) return null;
 
     const columns = settlements.showAmounts
-        ? [...baseColumns, ...amountColumns]
+        ? [...baseColumns, ...getAmountColumns(schoolSlug, canManageFinances)]
         : baseColumns;
     const totalAmount = describeSettlementTotalAmount(settlements);
+    const firstUnpriced = settlements.rows.find((row) => row.rateMissing);
 
     return (
         <Card>
@@ -99,7 +110,6 @@ export const InstructorSettlementsCard = ({
                     Zrealizowane jazdy od{' '}
                     <DateTime date={settlements.dateFrom} format="date" /> do{' '}
                     <DateTime date={settlements.dateTo} format="date" />.
-                    {totalAmount.note && ` ${totalAmount.note}`}
                 </CardDescription>
                 <CardAction>
                     <Badge variant="secondary" className="tabular-nums">
@@ -117,12 +127,35 @@ export const InstructorSettlementsCard = ({
                         variant="inline"
                     />
                 ) : (
-                    <StaticTable
-                        data={settlements.rows}
-                        columns={columns}
-                        caption="Godziny i należności instruktorów"
-                        getRowKey={(row) => row.instructorUuid}
-                    />
+                    <div className="space-y-3">
+                        <StaticTable
+                            data={settlements.rows}
+                            columns={columns}
+                            caption="Godziny i należności instruktorów"
+                            getRowKey={(row) => row.instructorUuid}
+                        />
+                        {/* Said once, with the way to fix it, instead of in every row. */}
+                        {totalAmount.note && (
+                            <p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-sm">
+                                {totalAmount.note}
+                                {canManageFinances && firstUnpriced ? (
+                                    <InstructorRateDialog
+                                        schoolSlug={schoolSlug}
+                                        instructorUuid={
+                                            firstUnpriced.instructorUuid
+                                        }
+                                        instructorName={
+                                            firstUnpriced.instructorName
+                                        }
+                                        hourlyRate={null}
+                                        triggerLabel="Ustaw stawkę"
+                                    />
+                                ) : (
+                                    ' Stawki ustawia osoba zarządzająca finansami szkoły.'
+                                )}
+                            </p>
+                        )}
+                    </div>
                 )}
             </CardContent>
         </Card>

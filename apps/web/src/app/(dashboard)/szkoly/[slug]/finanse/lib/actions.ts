@@ -5,11 +5,14 @@ import type { z } from 'zod';
 import { createMutationAction, responseSucceeded } from '@/lib/actions';
 import { parseApiFieldErrors } from '@/lib/api-errors';
 import { getStringValue } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/form-state';
 
+import { setSchoolInstructorHourlyRate } from './api';
+import { instructorRateFormSchema } from './schemas/instructor-rate';
 import { sellerCompanyDataSchema } from './schemas/seller-account';
 
 type SellerCompanyDataField = 'taxId' | 'registryId' | 'bankAccount';
@@ -77,4 +80,37 @@ export const submitSellerCompanyDataAction = createMutationAction<
     }),
     errorMessage: 'Nie udało się zapisać danych firmy.',
     logLabel: 'submitSellerCompanyDataAction',
+});
+
+// The rate is the one input: hours and amounts stay the backend's to compute.
+export const setInstructorHourlyRateAction = createMutationAction({
+    parse: (formData) =>
+        toValidationResult(
+            instructorRateFormSchema.safeParse({
+                schoolSlug: getStringValue(formData, 'schoolSlug'),
+                instructorUuid: getStringValue(formData, 'instructorUuid'),
+                hourlyRate: getStringValue(formData, 'hourlyRate'),
+            }),
+            'Podaj stawkę w pełnych złotych.',
+        ),
+    mutate: setSchoolInstructorHourlyRate,
+    isSuccess: (result) => Boolean(result.saved),
+    failure: ({ result }) => ({
+        success: false,
+        message: result.errorMessage || 'Nie udało się zapisać stawki.',
+    }),
+    revalidate: ({ input }) => [
+        schoolRoutes.financesTab.format({
+            schoolSlug: input.schoolSlug,
+            tab: 'instruktorzy',
+        }),
+    ],
+    success: ({ input }) => ({
+        success: true,
+        message: input.hourlyRate
+            ? 'Stawka zapisana. Kwoty do wypłaty są przeliczone.'
+            : 'Stawka usunięta.',
+    }),
+    errorMessage: 'Nie udało się zapisać stawki.',
+    logLabel: 'setInstructorHourlyRateAction',
 });

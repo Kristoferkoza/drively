@@ -223,24 +223,31 @@ kosztowala biuro chwile zastanowienia za kazdym wejsciem.
 
 ## Rozliczenie instruktorow
 
-Zakladka **Finanse > Rozliczenia** pokazuje, ile godzin przejezdzil kazdy
-instruktor w wybranym okresie i ile mu za to przysluguje. Liczone sa wylacznie
-jazdy **zrealizowane** - zaplanowane i odwolane nie sa praca.
+Zakładka **Finanse > Wypłaty instruktorów** pokazuje, ile godzin przejeździł każdy
+instruktor w wybranym okresie i ile mu za to przysługuje. Liczone są wyłącznie
+jazdy **zrealizowane** - zaplanowane i odwołane nie są pracą.
 
-Stawke godzinowa ustala sie **per instruktor**, bo tak umawiaja sie szkoly.
-Ustala ja osoba z dostepem do zarzadzania finansami, w tym samym zasięgu, w
-jakim widzi wiersze rozliczenia: księgowość oddziału uzgadnia stawki
-instruktorów swojego oddziału, nie całej firmy.
+Okres wybiera się nad kartą: „Bieżący miesiąc” (domyślnie, od pierwszego dnia
+miesiąca do dziś), „Poprzedni miesiąc” albo dowolny zakres dat. Okres zostaje w
+adresie strony (`od`, `do`), więc listę można odświeżyć i podlinkować w tym samym
+stanie.
 
-Gdy stawki nie uzgodniono, rozliczenie pokazuje godziny i mowi wprost **"brak
-ustalonej stawki"**. Zero w tym miejscu znaczyloby "nic nie jestesmy winni", co
-jest zupelnie inna informacja.
+Stawkę godzinową ustala się **per instruktor**, bo tak umawiają się szkoły, w pełnych
+złotych. Ustala ją na tej karcie osoba z uprawnieniem „Zarządzanie finansami”
+(„Ustaw stawkę” albo „Zmień” przy stawce), w tym samym zasięgu, w jakim widzi
+wiersze rozliczenia: księgowość oddziału uzgadnia stawki instruktorów swojego
+oddziału, nie całej firmy. Kwota liczy się z bieżącej stawki, więc zmiana przelicza
+wypłaty we wszystkich okresach; puste pole usuwa stawkę. Osoba, która finanse
+tylko widzi, widzi stawki bez możliwości zmiany, a serwer odmawia jej zapisu.
 
-Ta sama zasada dotyczy sumy nad tabelą. Suma dodaje tylko wiersze ze stawką, a
-pod tytułem karty mówi, ile pominęła („Suma częściowa: 2 instruktorów bez
-ustalonej stawki nie wchodzi do kwoty.”). Gdy stawki nie ma nikt, kwoty w sumie
-nie ma wcale, a karta mówi „Suma kwot nieznana: żaden instruktor nie ma ustalonej
-stawki.”, zamiast pokazywać „0 zł”.
+Gdy stawki nie uzgodniono, wiersz ma w kwocie kreskę, a nie zero: zero znaczyłoby
+„nic nie jesteśmy winni”, co jest zupełnie inną informacją. Braki mówi jedno
+zdanie pod tabelą, zamiast tego samego w każdym wierszu: suma dodaje tylko
+wiersze ze stawką i mówi, ile pominęła („Suma częściowa: 2 instruktorów bez
+ustalonej stawki nie wchodzi do kwoty.”), a gdy stawki nie ma nikt, kwoty w sumie
+nie ma wcale („Suma kwot nieznana: żaden instruktor nie ma ustalonej stawki.”).
+Obok zdania stoi „Ustaw stawkę” dla pierwszego instruktora bez stawki; kto nie
+zarządza finansami, czyta zamiast tego, kto stawki ustawia.
 
 **Kwoty widzi tylko osoba z dostepem do finansow.** Kierownik sprawdzajacy, kto
 ile jezdzil, widzi godziny; zarobki kolegi to nie jest informacja, ktora
