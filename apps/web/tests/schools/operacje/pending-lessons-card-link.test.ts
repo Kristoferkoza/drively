@@ -20,11 +20,30 @@ describe('lessons waiting to be settled', () => {
 });
 
 describe('the confirmation list of someone who sees only their own lessons', () => {
-    it('tells them they have no overdue lessons, and says what the name opens', () => {
+    it('tells them they have no overdue lessons', () => {
         assert.match(
             cardSource,
             /ownOnly \? 'Nie masz zaległych jazd' : 'Brak zaległych jazd'/,
         );
-        assert.match(cardSource, /Nazwisko otwiera listę/);
+    });
+});
+
+describe('a lesson waiting on the card', () => {
+    it('is closed right there, with the dialogs of the lesson menu', () => {
+        assert.match(cardSource, /<CompleteLessonButton\b/);
+        assert.match(cardSource, /<NoShowLessonButton\b/);
+        // No hint sending the reader to another list instead.
+        assert.doesNotMatch(cardSource, /Nazwisko otwiera listę/);
+    });
+
+    it('offers each outcome only when the backend says this reader may record it', () => {
+        assert.match(
+            cardSource,
+            /\{lesson\.canComplete && \(\s*<CompleteLessonButton/,
+        );
+        assert.match(
+            cardSource,
+            /\{lesson\.canMarkNoShow && \(\s*<NoShowLessonButton/,
+        );
     });
 });

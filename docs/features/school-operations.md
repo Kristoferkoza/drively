@@ -69,9 +69,11 @@ panelu tylko pieniadze); u osoby, ktora prowadzi jazdy bez zarzadzania nimi,
 zakladka to **Moje jazdy do potwierdzenia**, a pusta lista mowi „Nie masz
 zaleglych jazd”. Wlasciciel i biuro widza w tym miejscu jazdy calej szkoly,
 wiec u nich zakladka nazywa sie **Jazdy do potwierdzenia**, a pusta lista
-„Brak zaleglych jazd”. Nazwisko na karcie otwiera zakladke **Rozliczenia** w
-Lekcjach, na ktorej jazde oznacza sie jako odbyta albo nieobecnosc, a nie liste
-jazd kursanta; podpowiedz pod nazwiskiem mowi to wprost.
+„Brak zaleglych jazd”. Każdy wiersz karty ma przyciski „Zakończ” i
+„Nieobecność”, te same okna co w menu jazdy; każdy pokazuje się tylko wtedy,
+gdy backend pozwala tej osobie zapisać dany wynik. Po zapisie jazda znika z
+karty. Nazwisko na karcie otwiera zakładkę **Rozliczenia** w Lekcjach, a nie
+listę jazd kursanta.
 
 Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Propozycje instruktora**, **Do potwierdzenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do potwierdzenia** zakładka **Rozliczenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta. Na telefonie przycisk pełnej listy stoi pod tytułem karty, a tytuł zawija się między słowami, bez ucinania.
 

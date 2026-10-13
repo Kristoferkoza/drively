@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { CalendarClock, ClipboardCheck, MapPin, PhoneCall } from 'lucide-react';
+import { ClipboardCheck, MapPin, PhoneCall } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 import { TimeRange } from '@/components/time/TimeRange';
@@ -10,6 +10,8 @@ import { formatDate } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';
 
+import { CompleteLessonButton } from '../../lekcje/nadchodzace/components/CompleteLessonButton';
+import { NoShowLessonButton } from '../../lekcje/nadchodzace/components/NoShowLessonButton';
 import { OperationsQueueCard } from './OperationsQueueCard';
 
 const PENDING_LESSONS_LIMIT = 4;
@@ -93,14 +95,6 @@ export const MyPendingLessonsCard = ({
                         </div>
 
                         <div className="text-muted-foreground space-y-1 text-xs">
-                            <IconText
-                                icon={CalendarClock}
-                                iconClassName="size-3"
-                            >
-                                Nazwisko otwiera listę, w której oznaczysz jazdę
-                                jako odbytą albo nieobecność kursanta
-                            </IconText>
-
                             {lesson.studentPhone && (
                                 <IconText
                                     icon={PhoneCall}
@@ -126,6 +120,24 @@ export const MyPendingLessonsCard = ({
                                 </IconText>
                             )}
                         </div>
+
+                        {/* The backend decides which outcome this reader may record. */}
+                        {(lesson.canComplete || lesson.canMarkNoShow) && (
+                            <div className="flex flex-wrap gap-2">
+                                {lesson.canComplete && (
+                                    <CompleteLessonButton
+                                        schoolSlug={schoolSlug}
+                                        lesson={lesson}
+                                    />
+                                )}
+                                {lesson.canMarkNoShow && (
+                                    <NoShowLessonButton
+                                        schoolSlug={schoolSlug}
+                                        lesson={lesson}
+                                    />
+                                )}
+                            </div>
+                        )}
                     </div>
                 </div>
             );
