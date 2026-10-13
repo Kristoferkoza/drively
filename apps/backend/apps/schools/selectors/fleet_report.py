@@ -5,16 +5,15 @@ Utilisation counts completed lessons over the last 90 days, service downtime is 
 
 from datetime import date, timedelta
 
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Sum
 from django.utils import timezone
 
 from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolVehicleStatus,
 )
 from .lessons import apply_instructor_lesson_scope
-from .vehicles import VEHICLE_DOCUMENTS, get_scoped_fleet
+from .vehicles import VEHICLE_DOCUMENTS, count_scoped_fleet, get_scoped_fleet
 
 DEFAULT_WINDOW_DAYS = 90
 MAX_WINDOW_DAYS = 365
@@ -92,12 +91,14 @@ def build_fleet_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, today=Non
     today = today or timezone.localdate()
     since = today - timedelta(days=window_days)
 
+    fleet = get_scoped_fleet(membership)
+    # Only the fleet's cars: a retired car's rows would make the list longer than the count.
     driven = apply_instructor_lesson_scope(
         DrivingLesson.objects.filter(
             school=membership.school,
             status=DrivingLessonStatus.COMPLETED,
             starts_at__date__gte=since,
-            vehicle__isnull=False,
+            vehicle__in=fleet,
         ),
         membership,
     )
@@ -140,12 +141,7 @@ def build_fleet_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, today=Non
         bucket["lessonCount"] += vehicle["lessonCount"]
         bucket["hours"] = round(bucket["hours"] + vehicle["hours"], 1)
 
-    fleet = get_scoped_fleet(membership)
-    counts = fleet.aggregate(
-        total=Count("id"),
-        active=Count("id", filter=Q(status=SchoolVehicleStatus.ACTIVE)),
-        in_service=Count("id", filter=Q(status=SchoolVehicleStatus.SERVICE)),
-    )
+    counts = count_scoped_fleet(membership)
 
     # Cars that drove nothing in the window, listed by registration rather than
     # only counted: "three cars did nothing" is a question, "these three did" is
@@ -166,11 +162,11 @@ def build_fleet_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, today=Non
         "windowDays": window_days,
         "windowFrom": since,
         "windowTo": today,
-        "vehicleCount": counts["total"] or 0,
-        "activeCount": counts["active"] or 0,
+        "vehicleCount": counts["total"],
+        "activeCount": counts["active"],
         # How many cars are off the road today. Deliberately not called downtime:
         # the product knows the state, never since when.
-        "inServiceCount": counts["in_service"] or 0,
+        "inServiceCount": counts["in_service"],
         "totalHours": round(sum(vehicle["hours"] for vehicle in vehicles), 1),
         "totalLessonCount": sum(vehicle["lessonCount"] for vehicle in vehicles),
         "vehicles": vehicles,

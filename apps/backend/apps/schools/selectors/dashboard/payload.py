@@ -93,7 +93,7 @@ def build_school_dashboard_payload(membership):
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(membership),
         "staff": get_school_dashboard_staff(school, permissions),
-        "vehicles": get_school_dashboard_vehicles(school, permissions),
+        "vehicles": get_school_dashboard_vehicles(membership, permissions),
         "finances": get_school_dashboard_finances(membership, permissions),
         "reviews": get_school_dashboard_reviews(school, permissions),
         "pricing": get_school_dashboard_pricing(school, permissions),

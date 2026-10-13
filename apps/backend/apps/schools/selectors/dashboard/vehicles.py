@@ -1,10 +1,10 @@
 """Vehicle-related dashboard selectors."""
 
 from ...capabilities import permissions_have_capability
-from ...models import SchoolVehicle, SchoolVehicleStatus
+from ..vehicles import count_scoped_fleet
 
 
-def get_school_dashboard_vehicles(school, permissions):
+def get_school_dashboard_vehicles(membership, permissions):
     if not permissions_have_capability(permissions, "vehicles:view"):
         return {
             "allCount": 0,
@@ -13,10 +13,11 @@ def get_school_dashboard_vehicles(school, permissions):
             "retiredCount": 0,
         }
 
-    vehicles = SchoolVehicle.objects.filter(school=school)
+    # The same count as the fleet report, so the hub tile and analytics agree.
+    counts = count_scoped_fleet(membership)
     return {
-        "allCount": vehicles.count(),
-        "availableCount": vehicles.filter(status=SchoolVehicleStatus.ACTIVE).count(),
-        "inServiceCount": vehicles.filter(status=SchoolVehicleStatus.SERVICE).count(),
-        "retiredCount": vehicles.filter(status=SchoolVehicleStatus.RETIRED).count(),
+        "allCount": counts["total"],
+        "availableCount": counts["active"],
+        "inServiceCount": counts["in_service"],
+        "retiredCount": counts["retired"],
     }

@@ -15,6 +15,7 @@ from apps.schools.models import (
     SchoolVehicleStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.selectors.dashboard import get_school_dashboard_vehicles
 from apps.schools.selectors.fleet_report import DEFAULT_WINDOW_DAYS, build_fleet_report
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -367,3 +368,48 @@ def test_an_instructor_reading_their_own_work_counts_only_their_lessons(school, 
     assert (narrow["vehicleCount"], wide["vehicleCount"]) == (2, 2)
     assert (narrow["totalLessonCount"], wide["totalLessonCount"]) == (1, 2)
     assert len(narrow["idleVehicles"]) == 1
+
+
+def test_the_hub_tile_the_fleet_report_and_the_utilisation_list_count_the_same_cars(school, reader):
+    used = _car(school)
+    _car(school, status=SchoolVehicleStatus.SERVICE)
+    retired = _car(school, status=SchoolVehicleStatus.RETIRED)
+    _lesson(school, used, hours=2)
+    _lesson(school, retired, hours=3)
+
+    report = build_fleet_report(reader, today=TODAY)
+    tile = get_school_dashboard_vehicles(reader, OWNER_WORK_PERMISSIONS)
+
+    listed = len(report["vehicles"]) + len(report["idleVehicles"])
+    assert tile["allCount"] == report["vehicleCount"] == listed == 2
+    assert tile["retiredCount"] == 1
+
+
+def test_a_retired_car_that_drove_is_left_out_of_the_utilisation_list(school, reader):
+    retired = _car(school, status=SchoolVehicleStatus.RETIRED)
+    _lesson(school, retired, hours=3)
+
+    report = build_fleet_report(reader, today=TODAY)
+
+    assert report["vehicles"] == []
+    assert report["totalHours"] == 0
+
+
+def test_a_branch_reader_hub_tile_counts_only_the_cars_of_their_branches(school, reader):
+    here = Branch.objects.create(school=school, name="Kazimierz")
+    elsewhere = Branch.objects.create(school=school, name="Podgórze")
+    _car(school, branch=here)
+    _car(school, branch=elsewhere)
+    _car(school, branch=elsewhere)
+    scoped = create_membership(
+        create_user("fleet-branch-tile-reader@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    scoped.branches.set([here])
+
+    narrow = get_school_dashboard_vehicles(scoped, OWNER_WORK_PERMISSIONS)["allCount"]
+    wide = get_school_dashboard_vehicles(reader, OWNER_WORK_PERMISSIONS)["allCount"]
+
+    assert (narrow, wide) == (1, 3)

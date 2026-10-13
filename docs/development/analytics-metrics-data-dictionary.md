@@ -530,12 +530,14 @@ overwrites it with `status == ACTIVE` on every write. Filtering the fleet on it,
 which is the obvious thing to write, makes `inServiceCount` permanently zero and
 hides a car sitting in the garage with a lapsed inspection, which is precisely
 the row this report exists to surface. The selector therefore defines the fleet
-as **everything not `RETIRED`** (`_fleet`), and a test asserts the difference.
-So `vehicleCount = activeCount + inServiceCount` by construction.
+as **everything not `RETIRED`** (`get_scoped_fleet`), and a test asserts the
+difference. So `vehicleCount = activeCount + inServiceCount` by construction.
+The counts come from `count_scoped_fleet`, which the school hub vehicles tile
+reads too, so its `allCount` equals `vehicleCount` (branch-scoped, no retired cars).
 
 ### Utilisation
 
-- Hours come from `Sum(ends_at - starts_at)` over **`COMPLETED`** lessons with a vehicle set, grouped per car, ordered busiest first. A scheduled lesson is an intention and a cancelled one is an hour the car did not work, so neither counts.
+- Hours come from `Sum(ends_at - starts_at)` over **`COMPLETED`** lessons on a car of the scoped fleet, grouped per car, ordered busiest first. A retired car's hours are left out, so the listed and idle cars together are exactly `vehicleCount`. A scheduled lesson is an intention and a cancelled one is an hour the car did not work, so neither counts.
 - A lesson with no `vehicle` belongs to no car and is excluded rather than grouped under a null key.
 - `byCategory` aggregates the same per-car hours by licence category.
 - `idleVehicles` **names** the cars that drove nothing in the window rather than only counting them: "three cars did nothing" is a question, "these three did" is something somebody can act on.

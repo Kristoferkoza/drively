@@ -31,6 +31,10 @@ szkoły (albo swoich oddziałów), instruktor ze swoim zakresem danych tylko
 własne. „Dzisiaj” to zaplanowane jazdy, które zaczynają się dziś i jeszcze się
 nie skończyły, tak jak kafel „Dzisiaj” w przeglądzie.
 
+Kafel **Pojazdy** pokazuje „Dostępne”, „Serwis” i „We flocie”. „We flocie” to
+pojazdy bez wycofanych, w oddziałach osoby: ta sama liczba co „Pojazdy” w
+sekcji „Flota” analityki, bo oba miejsca czyta jedna funkcja backendu.
+
 ## Nowa szkoła: karta „Uruchom szkołę”
 
 Szkoła, która nie ma jeszcze żadnego aktywnego kursanta, nie widzi kilkunastu

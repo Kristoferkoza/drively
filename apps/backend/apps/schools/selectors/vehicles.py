@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from apps.common.search import filter_by_words
@@ -35,18 +35,32 @@ VEHICLE_DOCUMENTS = (
 )
 
 
+def _reachable_vehicles(membership):
+    return apply_branch_scope(SchoolVehicle.objects.filter(school=membership.school), membership)
+
+
 def get_scoped_fleet(membership):
     """The cars ``membership`` reaches that the school still has, i.e. everything not retired.
 
     Narrowed the way the fleet list is. Not filtered on `is_active`, which `SchoolVehicle.save()` overwrites with `status == ACTIVE`, so filtering on it would hide the car in the garage with a lapsed inspection.
     """
 
-    return apply_branch_scope(
-        SchoolVehicle.objects.filter(school=membership.school).exclude(
-            status=SchoolVehicleStatus.RETIRED
-        ),
-        membership,
+    return _reachable_vehicles(membership).exclude(status=SchoolVehicleStatus.RETIRED)
+
+
+def count_scoped_fleet(membership) -> dict[str, int]:
+    """The one count of the cars ``membership`` reaches, read by the hub tile and the fleet report.
+
+    ``total`` is the fleet of ``get_scoped_fleet``; retired cars are counted apart and never in it.
+    """
+
+    counts = _reachable_vehicles(membership).aggregate(
+        total=Count("id", filter=~Q(status=SchoolVehicleStatus.RETIRED)),
+        active=Count("id", filter=Q(status=SchoolVehicleStatus.ACTIVE)),
+        in_service=Count("id", filter=Q(status=SchoolVehicleStatus.SERVICE)),
+        retired=Count("id", filter=Q(status=SchoolVehicleStatus.RETIRED)),
     )
+    return {key: value or 0 for key, value in counts.items()}
 
 
 def apply_school_vehicle_filters(queryset, params):

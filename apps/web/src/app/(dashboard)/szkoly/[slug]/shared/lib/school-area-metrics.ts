@@ -160,7 +160,8 @@ export const getAreaMetrics = (
             return [
                 { label: 'Dostępne', value: dashboard.vehicles.availableCount },
                 { label: 'Serwis', value: dashboard.vehicles.inServiceCount },
-                { label: 'Wszystkie', value: dashboard.vehicles.allCount },
+                // Retired cars are out of this count, as in the analytics fleet section.
+                { label: 'We flocie', value: dashboard.vehicles.allCount },
             ];
         case 'finances':
             return [

@@ -37,8 +37,10 @@ to to samo auto co „WX 12345” dodane formularzem i import je pomija.
 - **wycofany** - pojazd nie jest już używany.
 
 Do planowania nowych jazd można wybrać tylko pojazdy aktywne. Pojazdy w serwisie
-i wycofane zostają w systemie (widać je w filtrach i zestawieniach), ale nie da
-się ich przypisać do nowej jazdy.
+i wycofane zostają w systemie (widać je na liście floty i w jej filtrach), ale nie
+da się ich przypisać do nowej jazdy. Wycofane nie wchodzą do liczby pojazdów na
+kaflu centrum szkoły ani do sekcji „Flota” w analityce, łącznie z godzinami, które
+przejeździły przed wycofaniem.
 
 ## Flota
 
