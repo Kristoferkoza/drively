@@ -80,7 +80,7 @@ export const UpcomingLessonsFilters = ({
                 options={categoryOptions}
                 value={kategoria}
                 onValueChange={setCategory}
-                containerClassName="w-36"
+                containerClassName="flex-1 sm:w-48 sm:flex-none"
             />
         </EntitySearchFilters>
     );

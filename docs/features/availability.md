@@ -80,7 +80,8 @@ niedostepnosci; jesli taki sam zakres juz istnieje, pokaze przyjazne ostrzezenie
 zamiast bledu.
 
 Wszystkie zapisane urlopy i dodatkowe terminy widac na liscie pod formularzem,
-kazdy z opcja usuniecia. Zanim usuniecie moglo by wyrzucic zaplanowana lekcje
+kazdy z opcja usuniecia. Data wyjątku na telefonie zawija się do kolejnej linii,
+nigdy nie jest ucięta. Zanim usuniecie moglo by wyrzucic zaplanowana lekcje
 poza dostepnosc, aplikacja pokazuje liste tych lekcji i blokuje operacje do czasu
 ich przelozenia lub odwolania. Przycisk potwierdzenia usunięcia jest czerwony.
 Zablokowane usunięcie ma tytuł „Nie można usunąć terminu”, a każda blokująca

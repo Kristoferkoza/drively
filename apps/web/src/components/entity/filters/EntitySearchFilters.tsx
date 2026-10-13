@@ -65,9 +65,11 @@ export const EntitySearchFilters = ({
             </div>
 
             {hasInlineControls && (
+                // A control never shrinks below its chosen value: one that no
+                // longer fits moves to the next line instead of cutting it.
                 <div
                     className={cn(
-                        'flex min-w-0 items-center gap-2',
+                        'flex min-w-0 flex-wrap items-center gap-2 *:min-w-fit',
                         inlineControlsClassName,
                     )}
                 >

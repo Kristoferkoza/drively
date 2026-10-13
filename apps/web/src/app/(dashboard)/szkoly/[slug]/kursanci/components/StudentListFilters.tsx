@@ -169,7 +169,7 @@ export const StudentListFilters = ({
                 options={categoryOptions}
                 value={kategoria}
                 onValueChange={setCategory}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
 
@@ -180,7 +180,7 @@ export const StudentListFilters = ({
                 options={studentSortOptions}
                 value={sortowanie}
                 onValueChange={setSortBy}
-                containerClassName="min-w-0 flex-1 sm:w-48 sm:flex-none"
+                containerClassName="flex-1 sm:w-48 sm:flex-none"
             />
         </EntitySearchFilters>
     );

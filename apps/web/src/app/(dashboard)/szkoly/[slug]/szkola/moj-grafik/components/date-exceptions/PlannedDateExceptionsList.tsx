@@ -134,7 +134,7 @@ export const PlannedDateExceptionsList = ({
                                                         className="size-4 shrink-0"
                                                         aria-hidden="true"
                                                     />
-                                                    <span className="truncate">
+                                                    <span className="min-w-0 break-words">
                                                         {getExceptionDateLabel(
                                                             exception,
                                                         )}

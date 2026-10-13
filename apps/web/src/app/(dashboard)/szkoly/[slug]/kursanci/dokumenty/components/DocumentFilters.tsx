@@ -89,7 +89,7 @@ export const DocumentFilters = ({
                 options={categoryOptions}
                 value={kategoria}
                 onValueChange={setCategory}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
         </EntitySearchFilters>

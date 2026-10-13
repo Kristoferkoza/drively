@@ -39,8 +39,13 @@ export const QueueStudentRow = ({
             </div>
 
             <div className="text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                <IconText icon={detailIcon} size="xs" className="min-w-0">
-                    <span className="truncate">{detail}</span>
+                <IconText
+                    icon={detailIcon}
+                    size="xs"
+                    align="start"
+                    className="min-w-0"
+                >
+                    <span className="min-w-0 break-words">{detail}</span>
                 </IconText>
 
                 {phoneNumber && (

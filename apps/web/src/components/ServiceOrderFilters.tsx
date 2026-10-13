@@ -102,7 +102,7 @@ export const ServiceOrderFilters = ({
                 options={serviceOrderFulfillmentStatusOptions}
                 value={filters.realizacja}
                 onValueChange={setFulfillmentStatus}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
             <SingleSelect
@@ -112,7 +112,7 @@ export const ServiceOrderFilters = ({
                 options={serviceOrderServiceTypeOptions}
                 value={filters.typ}
                 onValueChange={setServiceType}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
         </EntitySearchFilters>

@@ -43,7 +43,7 @@ export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
                             <div className="flex items-baseline justify-between gap-3 text-sm">
                                 <span>{metric.label}</span>
                                 {metric.medianHours !== null && (
-                                    <span className="flex items-baseline gap-2">
+                                    <span className="flex shrink-0 items-baseline gap-2 whitespace-nowrap">
                                         <span className="font-bold tabular-nums">
                                             {formatHours(metric.medianHours)}
                                         </span>

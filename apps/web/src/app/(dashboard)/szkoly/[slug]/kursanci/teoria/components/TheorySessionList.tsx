@@ -29,7 +29,7 @@ const SessionRow = ({
     >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-2">
-                <p className="truncate font-bold">{session.topic}</p>
+                <p className="font-bold break-words">{session.topic}</p>
                 <div className="text-muted-foreground space-y-1 text-xs">
                     <IconText icon={MapPin} iconClassName="size-3">
                         {session.location}

@@ -221,7 +221,10 @@ per route.
   statuses, date ranges and flags in the sheet (active count = sheet-only
   filters). Update state with the shared setters
   (`setFiltersWithPageReset`, `createClearFiltersHandler`, ...), never a
-  hand-written `{ page: 0 }`.
+  hand-written `{ page: 0 }`. The inline row wraps and no control in it
+  shrinks below its content, so on a phone a select that does not fit moves to
+  the next line instead of cutting its value; a caller's `min-w-0` there has no
+  effect.
 - URL state: filters live in search params; search inputs debounce; paginated
   lists reset the page through the shared helpers.
 - Pagination: `createPaginationLoader()` in route-local `lib/searchParams.ts`,

@@ -30,7 +30,7 @@ export const RatingStarsFilter = ({
     };
 
     return (
-        <div className={cn('w-full space-y-2 sm:w-40', className)}>
+        <div className={cn('w-full space-y-2 sm:w-fit', className)}>
             <Label id={labelId} className="whitespace-nowrap">
                 {label}
             </Label>

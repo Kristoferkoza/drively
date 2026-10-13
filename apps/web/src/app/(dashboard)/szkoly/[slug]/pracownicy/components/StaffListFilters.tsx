@@ -93,7 +93,7 @@ export const StaffListFilters = ({
                 options={scopeOptions}
                 value={zakres}
                 onValueChange={setScope}
-                containerClassName="min-w-0 flex-1"
+                containerClassName="flex-1"
                 triggerClassName="min-w-0 overflow-hidden"
             />
 
@@ -104,7 +104,7 @@ export const StaffListFilters = ({
                 options={sortByOptions}
                 value={sortowanie}
                 onValueChange={setSortBy}
-                containerClassName="min-w-0 flex-1 sm:w-42 sm:flex-none"
+                containerClassName="flex-1 sm:w-42 sm:flex-none"
             />
         </EntitySearchFilters>
     );
