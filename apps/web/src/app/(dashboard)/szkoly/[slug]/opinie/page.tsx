@@ -50,7 +50,11 @@ const ReviewsPage = async ({
 
     return (
         <>
-            <ReviewsSummaryCards summary={reviews.summary} />
+            <ReviewsSummaryCards
+                summary={reviews.summary}
+                schoolSlug={slug}
+                activeStatus={status}
+            />
             <ReviewsSection
                 reviews={reviews.items}
                 totalCount={reviews.totalCount}

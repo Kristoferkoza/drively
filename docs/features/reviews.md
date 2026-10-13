@@ -72,7 +72,8 @@ Pracownicy szkoły z odpowiednimi uprawnieniami mają wgląd w opinie w sekcji
 zmienia. Sekcja zawiera:
 
 - pełną listę opinii z filtrami (fraza, ocena, kategoria, status) i sortowaniem,
-- osobny widok opinii do obsługi (oczekujących),
+- licznik „Oczekujące” nad listą, który otwiera listę przefiltrowaną do opinii
+  oczekujących (kliknięty ponownie zdejmuje filtr),
 - zdawalność - rzeczywisty procent zdanych egzaminów praktycznych WORD wraz
   z historią podejść.
 

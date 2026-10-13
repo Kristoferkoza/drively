@@ -194,21 +194,9 @@ export const getAreaMetrics = (
                     }),
                 },
                 { label: 'Opinie', value: dashboard.reviews.publicCount },
-                // Waiting reviews are work only for whoever may act on them; a
-                // reader with view access sees the count without the warning.
-                hasPermission(permissions, 'canManageReviews')
-                    ? {
-                          label: 'Do obsługi',
-                          value: dashboard.reviews.pendingCount,
-                          variant:
-                              dashboard.reviews.pendingCount > 0
-                                  ? 'warning'
-                                  : 'success',
-                      }
-                    : {
-                          label: 'Oczekujące',
-                          value: dashboard.reviews.pendingCount,
-                      },
+                // Every review publishes at once and the school does not handle
+                // waiting ones, so the count never asks for attention.
+                { label: 'Oczekujące', value: dashboard.reviews.pendingCount },
             ];
     }
 };
