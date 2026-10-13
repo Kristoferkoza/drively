@@ -25,7 +25,8 @@ const EXAM_STATUS: Record<CourseExamStatus, StatusPresentation> = {
     SCHEDULED: { label: 'Zaplanowany', variant: 'pending' },
     PASSED: { label: 'Zdany', variant: 'success' },
     FAILED: { label: 'Niezdany', variant: 'destructive' },
-    CANCELLED: { label: 'Odwołany', variant: 'secondary' },
+    // A cancelled exam still needs a new term, so it reads as something to act on.
+    CANCELLED: { label: 'Odwołany', variant: 'warning' },
 };
 
 export const getCourseExamKindLabel = (kind: CourseExamKind): string =>

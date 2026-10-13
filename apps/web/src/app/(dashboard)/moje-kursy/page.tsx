@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { BRAND_NAME } from '@/lib/brand';
 import { myCourseRoutes } from '@/lib/routes';
 
+import { getPendingJoinRequests } from '../szkoly/lib/api';
 import { CourseList } from './components/CourseList';
 import { NextLessonBanner } from './components/NextLessonBanner';
 import { getMyCourses } from './lib/api/courses';
@@ -24,7 +25,10 @@ export const metadata: Metadata = {
 };
 
 const MyCoursesPage = async () => {
-    const courses = await getMyCourses();
+    const [courses, pendingJoinRequests] = await Promise.all([
+        getMyCourses(),
+        getPendingJoinRequests(),
+    ]);
     const banner = getNextLessonBanner(courses);
     const nextLesson = banner?.lesson ?? null;
     const noLesson = getNoLessonEmptyState(courses);
@@ -80,7 +84,10 @@ const MyCoursesPage = async () => {
                 />
             ) : null}
 
-            <CourseList courses={courses} />
+            <CourseList
+                courses={courses}
+                pendingJoinRequests={pendingJoinRequests}
+            />
         </div>
     );
 };

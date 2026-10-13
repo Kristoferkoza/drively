@@ -7,12 +7,25 @@ import { isModuleEnabled } from '@/lib/feature-flags';
 import { searchRoutes } from '@/lib/routes';
 import { sortCoursesByStatus } from '@/lib/status/courses';
 
+import { JoinRequestBlock } from '../../strona-glowna/components/JoinRequestBlock';
+import type { PendingJoinRequest } from '../../szkoly/lib/schemas';
 import { NO_COURSES_DESCRIPTION } from '../lib/empty-states';
 import type { MyCourse } from '../lib/schemas';
 import { CourseCard } from './CourseCard';
 
-export const CourseList = ({ courses }: { courses: MyCourse[] }) => {
+export const CourseList = ({
+    courses,
+    pendingJoinRequests,
+}: {
+    courses: MyCourse[];
+    pendingJoinRequests: PendingJoinRequest[];
+}) => {
     const sortedCourses = sortCoursesByStatus(courses);
+
+    // Someone waiting on a school's answer has sent something; "no courses" would say they had not.
+    if (sortedCourses.length === 0 && pendingJoinRequests.length > 0) {
+        return <JoinRequestBlock requests={pendingJoinRequests} />;
+    }
 
     if (sortedCourses.length === 0) {
         return (

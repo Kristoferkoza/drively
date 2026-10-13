@@ -46,7 +46,9 @@ panelu i obsluguje kursantow w zakladce **Kursanci**.
 Pusta lista **Moje kursy** mówi, że kurs pojawi się, gdy szkoła wpisze zapis, a przy
 zapisie, który już był, każe odezwać się do szkoły. Gdy aktywny kurs nie ma
 zaplanowanej jazdy, przycisk prowadzi do jazd tego kursu (przy kilku kursach
-opis wskazuje listę poniżej).
+opis wskazuje listę poniżej). Gdy kursów nie ma, a prośba o dołączenie do szkoły
+czeka na rozpatrzenie, w miejscu pustej listy stoi ta prośba (szkoła, miasto, data
+wysłania), tak jak na **Starcie**.
 
 ## Czym jest kurs i jego warianty
 

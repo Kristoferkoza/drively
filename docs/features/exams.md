@@ -67,7 +67,8 @@ Egzamin ma zaplanowana date i godzine oraz status:
 - **zaplanowany** - termin ustalony, egzamin przed nami,
 - **zdany**,
 - **niezdany**,
-- **anulowany**.
+- **odwołany** - z ostrzegawczą plakietką, bo odwołany egzamin wciąż czeka na
+  nowy termin.
 
 Termin jest wymagany: ani egzamin wewnętrzny, ani termin WORD kursanta nie
 zapisze się bez daty i godziny, także przy edycji wpisu zapisanego kiedyś bez
