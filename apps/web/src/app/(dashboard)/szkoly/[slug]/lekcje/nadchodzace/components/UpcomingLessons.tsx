@@ -27,6 +27,8 @@ interface UpcomingLessonsProps {
     /** Set by the pages that render filters; the others show no filters to narrow by. */
     hasActiveFilters?: boolean;
     schedulingOptions?: LessonSchedulingOptions | null;
+    /** The instructors the reader may filter by; absent without lesson management. */
+    instructors?: LessonSchedulingOptions['instructors'];
     categories?: LicenseCategory[];
 }
 
@@ -40,6 +42,7 @@ export const UpcomingLessons = ({
     showTermFilter = true,
     hasActiveFilters = false,
     schedulingOptions,
+    instructors = [],
     categories = [],
 }: UpcomingLessonsProps) => {
     const [pending, startTransition] = useTransition();
@@ -49,6 +52,7 @@ export const UpcomingLessons = ({
                 <UpcomingLessonsFilters
                     startTransition={startTransition}
                     categories={categories}
+                    instructors={instructors}
                     showTermFilter={showTermFilter}
                 />
             )}

@@ -39,6 +39,7 @@ const UpcomingLessonsPage = async ({
     ]);
     // A hand-edited address must not turn the list into a refusal.
     const vehicleUuid = z.uuid().safeParse(filters.pojazd).data;
+    const instructorUuid = z.uuid().safeParse(filters.instruktor).data;
     const [lessons, schedulingOptions, categories] = await Promise.all([
         getSchoolLessons(slug, {
             status: 'SCHEDULED',
@@ -47,6 +48,7 @@ const UpcomingLessonsPage = async ({
             term: filters.termin,
             category: filters.kategoria,
             vehicleUuid,
+            instructorUuid,
             limit: filters.limit,
             offset: filters.offset,
         }),
@@ -77,6 +79,7 @@ const UpcomingLessonsPage = async ({
                 groupedLessons={groupedLessons}
                 totalCount={lessons.totalCount}
                 schedulingOptions={schedulingOptions}
+                instructors={schedulingOptions?.instructors}
                 categories={categories}
                 emptyMessage={empty?.description}
                 emptyAction={empty?.action}
@@ -84,7 +87,8 @@ const UpcomingLessonsPage = async ({
                     filters.szukaj ||
                     filters.termin ||
                     filters.kategoria ||
-                    vehicleUuid,
+                    vehicleUuid ||
+                    instructorUuid,
                 )}
             />
         </>

@@ -142,6 +142,9 @@ class SchoolLessonListQuerySerializer(PagedQuerySerializer):
     vehicleUuid = OptionalUUIDField(
         error_messages={"invalid": "Podaj poprawny identyfikator pojazdu."}
     )
+    instructorUuid = OptionalUUIDField(
+        error_messages={"invalid": "Podaj poprawny identyfikator instruktora."}
+    )
     term = TextField()
     scope = TextField()
     branch = OptionalUUIDField(error_messages=BRANCH_UUID_ERRORS)

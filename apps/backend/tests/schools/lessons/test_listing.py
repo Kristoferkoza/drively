@@ -7,6 +7,7 @@ from apps.schools.models import (
     DrivingLessonTopic,
     SchoolVehicleStatus,
 )
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -286,7 +287,74 @@ def test_school_lessons_return_paginated_response():
     assert response.data["items"][0]["uuid"] == str(second_lesson.uuid)
 
 
-@pytest.mark.parametrize("param", ["enrollmentUuid", "drivingHourBalanceUuid"])
+def _colleague_with_a_lesson(school, enrollment, lesson, email):
+    colleague_user = create_user(email)
+    colleague = create_membership(colleague_user, school, INSTRUCTOR_WORK_PERMISSIONS)
+    colleague_lesson = create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=colleague,
+        vehicle=lesson.vehicle,
+        category=lesson.category,
+        starts_at=lesson.starts_at + timedelta(days=1),
+        ends_at=lesson.ends_at + timedelta(days=1),
+        practice_units=2,
+    )
+    return colleague_user, colleague_lesson
+
+
+def test_school_lessons_can_be_filtered_by_instructor():
+    _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    colleague_user, colleague_lesson = _colleague_with_a_lesson(
+        school, enrollment, lesson, "lessons-filter-colleague@example.com"
+    )
+    manager = create_user("lessons-filter-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"instructorUuid": str(colleague_user.uuid)},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1
+    assert response.data["items"][0]["uuid"] == str(colleague_lesson.uuid)
+
+
+def test_school_lessons_instructor_filter_never_widens_own_scope():
+    # A teach-only member sees their own lessons; naming a colleague must not reach theirs.
+    _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
+    colleague_user, _colleague_lesson = _colleague_with_a_lesson(
+        school, enrollment, lesson, "lessons-filter-scope-colleague@example.com"
+    )
+
+    response = authenticated_client(instructor_user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"instructorUuid": str(colleague_user.uuid)},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 0
+
+
+def test_school_lessons_instructor_filter_from_another_school_returns_nothing():
+    _student, _instructor_user, school, _enrollment, _instructor, _lesson = create_lesson_fixture()
+    other_school = create_school("OSK Inna Szkoła")
+    stranger = create_user("lessons-filter-stranger@example.com")
+    create_membership(stranger, other_school, INSTRUCTOR_WORK_PERMISSIONS)
+    manager = create_user("lessons-filter-other-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/lessons/",
+        {"instructorUuid": str(stranger.uuid)},
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 0
+
+
+@pytest.mark.parametrize("param", ["enrollmentUuid", "drivingHourBalanceUuid", "instructorUuid"])
 def test_school_lessons_identifier_filters_reject_a_malformed_uuid(param):
     _student, instructor_user, school, _enrollment, _instructor, _lesson = create_lesson_fixture()
     client = authenticated_client(instructor_user)

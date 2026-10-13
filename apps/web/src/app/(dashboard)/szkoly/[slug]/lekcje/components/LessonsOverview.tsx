@@ -15,7 +15,7 @@ import { EntitySummaryCards } from '@/components/entity/EntitySummaryCards';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { schoolRoutes } from '@/lib/routes';
+import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 interface LessonsOverviewCounts {
@@ -117,14 +117,18 @@ export const LessonsOverview = ({
                     })}
                     icon={CalendarDays}
                 />
+                {/* The number and the list it opens count the same rides: today's, from now on. */}
                 <LessonsOverviewCard
-                    title="Kalendarz instruktora"
-                    description="Dzienny i tygodniowy widok zajęć, propozycji, dostępności, niedostępności oraz slotów rezerwacyjnych."
-                    countLabel={[
-                        `${getLessonCountLabel(counts.today)} dzisiaj`,
-                        `${getLessonCountLabel(counts.tomorrow)} jutro`,
-                    ].join(' · ')}
-                    href={schoolRoutes.lessonCalendar.format({ schoolSlug })}
+                    title="Dzisiejsze jazdy"
+                    description="Jazdy, które dziś jeszcze trwają albo są przed nami, na liście z wyszukiwarką i filtrami. Kalendarz instruktora ma własną zakładkę."
+                    countLabel={`${getLessonCountLabel(counts.today)} dzisiaj`}
+                    href={appendQueryString(
+                        schoolRoutes.lessonTab.format({
+                            schoolSlug,
+                            tab: 'nadchodzace',
+                        }),
+                        'termin=today',
+                    )}
                     icon={CalendarClock}
                 />
                 <LessonsOverviewCard

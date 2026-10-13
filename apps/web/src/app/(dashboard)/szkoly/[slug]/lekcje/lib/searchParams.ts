@@ -8,6 +8,7 @@ export const loadSchoolLessonsSearchParams = createPaginationLoader({
     kategoria: parseAsString.withDefault(''),
     // Set by the vehicle retirement dialog; only the upcoming list reads it.
     pojazd: parseAsString.withDefault(''),
+    instruktor: parseAsString.withDefault(''),
 });
 
 export const loadOutstandingDocsSearchParams = createPaginationLoader({

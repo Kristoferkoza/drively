@@ -136,6 +136,11 @@ def apply_school_lesson_filters(queryset, params):
     if vehicle_uuid:
         queryset = queryset.filter(vehicle__uuid=vehicle_uuid)
 
+    # Runs after the reader's own scope, so naming a colleague only ever narrows it.
+    instructor_uuid = params.get("instructorUuid")
+    if instructor_uuid:
+        queryset = queryset.filter(instructor__user__uuid=instructor_uuid)
+
     term = params.get("term")
     today = timezone.localdate()
     if term == "today":

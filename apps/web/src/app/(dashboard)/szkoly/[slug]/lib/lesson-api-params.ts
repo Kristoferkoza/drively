@@ -10,6 +10,8 @@ export interface SchoolLessonsParams {
     drivingHourBalanceUuid?: string;
     /** Narrows the list to lessons booked on one vehicle. */
     vehicleUuid?: string;
+    /** Narrows the list to one instructor (their user uuid), never past the reader's scope. */
+    instructorUuid?: string;
     /** Narrows the list to one branch, never widens it. */
     branch?: string;
     limit?: number;
@@ -30,6 +32,7 @@ export const buildLessonParams = (
     enrollmentUuid: params.enrollmentUuid,
     drivingHourBalanceUuid: params.drivingHourBalanceUuid,
     vehicleUuid: params.vehicleUuid,
+    instructorUuid: params.instructorUuid,
     branch: params.branch,
     limit: params.limit,
     offset: params.offset,

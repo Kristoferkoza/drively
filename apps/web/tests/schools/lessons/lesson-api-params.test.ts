@@ -27,6 +27,7 @@ describe('buildLessonParams', () => {
                 enrollmentUuid: undefined,
                 drivingHourBalanceUuid: undefined,
                 vehicleUuid: undefined,
+                instructorUuid: undefined,
                 branch: undefined,
                 limit: 10,
                 offset: 0,
@@ -45,6 +46,14 @@ describe('buildLessonParams', () => {
         // renamed key would silently answer with the whole school's lessons.
         assert.equal(
             buildLessonParams({ vehicleUuid: 'a4b1' }).vehicleUuid,
+            'a4b1',
+        );
+    });
+
+    it('forwards the instructor filter under the name the backend reads', () => {
+        // A renamed key would answer with every instructor's lessons under a filter that says one.
+        assert.equal(
+            buildLessonParams({ instructorUuid: 'a4b1' }).instructorUuid,
             'a4b1',
         );
     });
