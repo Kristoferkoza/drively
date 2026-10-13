@@ -1,4 +1,3 @@
-import { BRAND_NAME } from '@/lib/brand';
 import { formatInstallmentCoverage } from '@/lib/course-installments';
 import { formatMoney } from '@/lib/formatters/money';
 import { getCoursePaymentStatusLabel } from '@/lib/status/payments';
@@ -30,7 +29,7 @@ export const getCoursePaymentSections = (
                   value: getCoursePaymentStatusLabel(payment.status),
               },
               {
-                  label: `Zapłacono w ${BRAND_NAME}`,
+                  label: 'Zapłacono online',
                   value: formatMoney(payment.amount),
               },
               ...(payment.refundedAmount > 0

@@ -172,6 +172,7 @@ export const StudentCourseCalendar = ({
         return (
             <StudentSlotReserveAction
                 courseUuid={courseUuid}
+                policyHours={calendar.cancellationPolicyHours}
                 bookableSlotUuid={event.bookableSlotUuid}
                 canReserve={event.canReserve ?? false}
             />

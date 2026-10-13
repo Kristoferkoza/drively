@@ -19,6 +19,7 @@ import { SheetClose } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
+import { formatCancellationPolicyLine } from '../lib/utils';
 import type { StudentLessonCancellationCost } from './student-calendar-schemas';
 
 interface StudentLessonActionsProps {
@@ -32,11 +33,6 @@ interface StudentLessonActionsProps {
     cancelFormAction: (formData: FormData) => void;
     cancelPending: boolean;
 }
-
-const formatPolicyLine = (policyHours: number): string =>
-    policyHours === 0
-        ? 'Możesz odwołać lub przełożyć jazdę do jej startu.'
-        : `Możesz odwołać lub przełożyć jazdę najpóźniej ${policyHours} godz. przed startem.`;
 
 // The backend decides the state on the event: before the window cancel and reschedule,
 // inside it cancel only (hours forfeited), after the start nothing. The cancel action
@@ -89,7 +85,7 @@ export const StudentLessonActions = ({
                 </div>
             ) : (
                 <p className="text-muted-foreground text-sm">
-                    {formatPolicyLine(policyHours)}
+                    {formatCancellationPolicyLine(policyHours)}
                 </p>
             )}
             <div className="flex flex-col gap-2">

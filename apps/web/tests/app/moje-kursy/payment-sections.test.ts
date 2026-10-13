@@ -45,7 +45,7 @@ describe('course payment section', () => {
 
         assert.deepEqual(labels(initial), [
             'Status',
-            'Zapłacono w Drively',
+            'Zapłacono online',
             'Zwrócono',
         ]);
         assert.deepEqual(labels(plan), [

@@ -298,6 +298,12 @@ Te dwie akcje rządzą się **różnymi regułami** i aplikacja to pokazuje:
   przepadają**, liczone jak nieobecność. Potwierdzenie mówi to **przed**
   kliknięciem, bo po kliknięciu nie ma czego cofać.
 
+Okna rezerwacji wolnego terminu i potwierdzenia proponowanej jazdy mówią, że
+jazda trafi do Twojego kalendarza, i co przepada później: rezerwacja podaje
+godziny z polityki szkoły („najpóźniej N godz. przed startem”), a potwierdzenie
+propozycji mówi o terminie ustalonym przez szkołę. Nagłówek kursu to „Kat. B -
+<nazwa oferty>”, bez powtórzonego „Kurs”.
+
 O oknie nie decyduje aplikacja licząca godziny po swojemu: zdarzenie jazdy
 niesie z backendu `canReschedule`, `canCancel` i `cancellationCost`, a
 `cancellationPolicyHours` służy tylko do napisania zasady. Gdy flagi brakuje,
@@ -378,8 +384,8 @@ bo tam jest jazda, której karta dotyczy.
 
 **Płatność kursu ma jedno miejsce**: kartę „Płatność” na Przeglądzie kursu.
 Nagłówek kursu i karta na liście kursów pokazują tylko status kursu. W karcie
-dawna płatność przez Drively (status, zapłacono, zwrócono) to osobny, podpisany
-blok „Płatność początkowa”, a harmonogram uzgodniony ze szkołą to blok „Raty”,
+dawna płatność przez Drively (status, „Zapłacono online”, zwrócono) to osobny,
+podpisany blok „Płatność początkowa”, a harmonogram uzgodniony ze szkołą to blok „Raty”,
 więc zwrot pierwszej płatności nie czyta się jak część zaległej raty. Kurs bez
 żadnego z nich ma tylko status „Brak płatności”.
 

@@ -12,6 +12,7 @@ import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { FormState } from '@/types/form-state';
 
 import { reserveMyCourseLessonAction } from '../lib/actions/lessons';
+import { formatCancellationPolicyLine } from '../lib/utils';
 
 const initialState: FormState = { success: false };
 
@@ -19,6 +20,8 @@ interface StudentSlotReserveActionProps {
     courseUuid: string;
     bookableSlotUuid: string;
     canReserve: boolean;
+    /** The school's cancellation window, from the calendar payload. */
+    policyHours: number;
 }
 
 /** The learner submits only the slot uuid; the backend resolves start, end and vehicle. */
@@ -26,6 +29,7 @@ export const StudentSlotReserveAction = ({
     courseUuid,
     bookableSlotUuid,
     canReserve,
+    policyHours,
 }: StudentSlotReserveActionProps) => {
     const router = useRouter();
     const [state, formAction, pending] = useActionState(
@@ -76,7 +80,7 @@ export const StudentSlotReserveAction = ({
                     </Button>
                 }
                 title="Zarezerwować ten termin?"
-                description="Jazda trafi do twojego kalendarza i zajmie godziny z kursu. Możesz ją później odwołać, ale po terminie z polityki szkoły te godziny przepadną."
+                description={`Jazda trafi do Twojego kalendarza i zajmie godziny z kursu. ${formatCancellationPolicyLine(policyHours)} Później godziny tej jazdy przepadają.`}
                 confirmLabel="Zarezerwuj termin"
                 form={formId}
             />

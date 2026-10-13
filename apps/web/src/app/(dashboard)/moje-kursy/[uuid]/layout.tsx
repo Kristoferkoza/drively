@@ -8,6 +8,7 @@ import { CourseHero } from '../components/CourseHero';
 import { CourseOverviewOnly } from '../components/CourseOverviewOnly';
 import { CourseTabs } from '../components/CourseTabs';
 import { getMyCourse } from '../lib/api/courses';
+import { formatCourseTitle } from '../lib/utils';
 
 const MyCourseDetailsLayout = async ({
     params,
@@ -21,9 +22,8 @@ const MyCourseDetailsLayout = async ({
     if (!course) notFound();
 
     const overviewHref = myCourseRoutes.details.format({ courseUuid: uuid });
-    const title = course.courseLabel
-        ? `Kurs kat. ${course.category} - ${course.courseLabel}`
-        : `Kurs kat. ${course.category}`;
+    // The label is the offer's name, often "Kurs kat. B" itself, so the title does not lead with "Kurs".
+    const title = formatCourseTitle(course);
 
     return (
         <div className="space-y-6">

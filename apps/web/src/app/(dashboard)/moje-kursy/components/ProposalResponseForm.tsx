@@ -32,7 +32,7 @@ const confirmations = {
         accept: {
             title: 'Zaakceptować zmianę instruktora?',
             description:
-                'Kurs przejmie zaproponowany instruktor, a szkoła dostanie twoją odpowiedź. Kolejna zmiana będzie wymagała nowej propozycji.',
+                'Kurs przejmie zaproponowany instruktor, a szkoła dostanie Twoją odpowiedź. Kolejna zmiana będzie wymagała nowej propozycji.',
         },
         decline: {
             title: 'Zostać przy obecnym instruktorze?',
@@ -44,7 +44,7 @@ const confirmations = {
         accept: {
             title: 'Potwierdzić ten termin?',
             description:
-                'Jazda trafi do twojego kalendarza, a instruktor zarezerwuje dla ciebie ten czas.',
+                'Jazda trafi do Twojego kalendarza, a instruktor zarezerwuje dla Ciebie ten czas. Odwołać możesz ją w terminie ustalonym przez szkołę; później godziny tej jazdy przepadają.',
         },
         decline: {
             title: 'Odrzucić proponowany termin?',

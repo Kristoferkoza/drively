@@ -158,6 +158,12 @@ const findNearestLessonCourse = (courses: MyCourse[]): MyCourse | null => {
     }, null);
 };
 
+/** When a learner may still cancel a lesson; past it, the lesson's course hours are forfeited. */
+export const formatCancellationPolicyLine = (policyHours: number): string =>
+    policyHours === 0
+        ? 'Możesz odwołać lub przełożyć jazdę do jej startu.'
+        : `Możesz odwołać lub przełożyć jazdę najpóźniej ${policyHours} godz. przed startem.`;
+
 export const formatCourseTitle = (
     course: Pick<MyCourse, 'category' | 'courseLabel'>,
 ): string =>
