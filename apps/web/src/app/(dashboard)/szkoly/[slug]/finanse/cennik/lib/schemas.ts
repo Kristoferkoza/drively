@@ -126,22 +126,9 @@ export const courseOfferFlagsFormSchema = z.object({
     acceptsEnrollments: booleanFormValueSchema,
 });
 
-export const courseOfferVariantsFormSchema = z
-    .object({
-        ...offerPageFormFields,
-        variants: z.array(courseOfferFormVariantSchema).default([]),
-    })
-    .superRefine((data, ctx) => {
-        const defaultVariantsCount = data.variants.filter(
-            (variant) => variant.isDefault,
-        ).length;
-        if (defaultVariantsCount <= 1) return;
-        ctx.addIssue({
-            code: 'custom',
-            path: ['variants'],
-            message: 'Tylko jeden wariant kursu może być domyślny.',
-        });
-    });
+// One variant, saved on its own; the backend keeps the offer-wide rules against the rest.
+export const courseOfferVariantFormSchema =
+    courseOfferFormVariantSchema.extend(offerPageFormFields);
 
 export const courseOfferVerificationFormSchema = z.object({
     ...offerPageFormFields,
@@ -162,9 +149,6 @@ export const courseOfferVerificationFormSchema = z.object({
 });
 
 export type CourseOffer = z.infer<typeof courseOfferSchema>;
-export type CourseOfferFormVariant = z.input<
-    typeof courseOfferFormVariantSchema
->;
 export type CourseOfferFormInput = z.input<typeof courseOfferFormSchema>;
 export type CourseOfferFormData = z.output<typeof courseOfferFormSchema>;
 export type CourseOfferFlagsFormInput = z.input<
@@ -173,11 +157,11 @@ export type CourseOfferFlagsFormInput = z.input<
 export type CourseOfferFlagsFormData = z.output<
     typeof courseOfferFlagsFormSchema
 >;
-export type CourseOfferVariantsFormInput = z.input<
-    typeof courseOfferVariantsFormSchema
+export type CourseOfferVariantFormInput = z.input<
+    typeof courseOfferVariantFormSchema
 >;
-export type CourseOfferVariantsFormData = z.output<
-    typeof courseOfferVariantsFormSchema
+export type CourseOfferVariantFormData = z.output<
+    typeof courseOfferVariantFormSchema
 >;
 export type CourseOfferVerificationFormInput = z.input<
     typeof courseOfferVerificationFormSchema

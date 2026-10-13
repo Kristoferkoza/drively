@@ -36,16 +36,41 @@ test("each part of an offer saves on its own page", async ({ page }) => {
 
   for (const [button, message] of [
     ["Zapisz ustawienia", "Zapisano ustawienia sprzedaży."],
-    ["Zapisz warianty", "Zapisano warianty kursu."],
     ["Zapisz weryfikację", "Zapisano weryfikację ceny."],
   ]) {
     await page.getByRole("button", { name: button }).click();
     await expect(page.getByText(message)).toBeVisible();
   }
+
+  // AUDPO-66: a variant is a collapsed row with its own save.
+  const variants = page.locator('[data-slot="accordion-item"]');
+  const before = await variants.count();
+  expect(before).toBeGreaterThan(0);
+  await variants.first().locator("button").first().click();
+  await page.getByRole("button", { name: "Zapisz wariant" }).first().click();
+  await expect(page.getByText("Zapisano wariant kursu.")).toBeVisible();
+  await expect(variants).toHaveCount(before);
+});
+
+test("the price list row opens the offer's variants and settings", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+  await page.goto(`/szkoly/${slug}/finanse/cennik`);
+
+  await page
+    .getByRole("link", { name: "Warianty i ustawienia" })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/finanse\/cennik\/[0-9a-f-]{36}$/);
+  await expect(page.getByText("Warianty kursu")).toBeVisible();
 });
 
 // AUD-54: a new offer starts with no price and the chosen category's regulation hours.
-test("a new offer asks for its price and suggests the category's hours", async ({ page }) => {
+test("a new offer asks for its price and suggests the category's hours", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
   const slug = await firstSchoolSlug(page, "owner");
   await page.goto(`/szkoly/${slug}/finanse/cennik`);

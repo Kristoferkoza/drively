@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { api, query } from '@/server';
-import { schoolsApiPaths } from '@/server/api-paths/schools';
+import { courseOffersApiPaths } from '@/server/api-paths/course-offers';
 import { readMutation } from '@/server/read-mutation';
 
 import {
@@ -10,7 +10,7 @@ import {
     type CourseOffer,
     type CourseOfferFlagsFormData,
     type CourseOfferFormData,
-    type CourseOfferVariantsFormData,
+    type CourseOfferVariantFormData,
     type CourseOfferVerificationFormData,
 } from './schemas';
 import type { CourseOfferMutationResult } from './types';
@@ -56,7 +56,7 @@ const patchCourseOffer = async (
 ) =>
     toMutationResult(
         await api.patch(
-            schoolsApiPaths.membershipCourseOffer.format({
+            courseOffersApiPaths.membershipCourseOffer.format({
                 schoolSlug,
                 offerUuid,
             }),
@@ -68,7 +68,7 @@ export const getSchoolCourseOffers = async (
     schoolSlug: string,
 ): Promise<CourseOffer[]> => {
     return query(
-        schoolsApiPaths.membershipCourseOffers.format({ schoolSlug }),
+        courseOffersApiPaths.membershipCourseOffers.format({ schoolSlug }),
         courseOffersSchema,
         {
             fallback: [],
@@ -82,7 +82,10 @@ export const getSchoolCourseOffer = async (
     offerUuid: string,
 ): Promise<CourseOffer | null> =>
     query(
-        schoolsApiPaths.membershipCourseOffer.format({ schoolSlug, offerUuid }),
+        courseOffersApiPaths.membershipCourseOffer.format({
+            schoolSlug,
+            offerUuid,
+        }),
         courseOfferSchema,
         { nullableStatuses: [403, 404] },
     );
@@ -94,7 +97,7 @@ export const createCourseOfferService = async (
 ): Promise<CourseOfferMutationResult> =>
     toMutationResult(
         await api.post(
-            schoolsApiPaths.membershipCourseOffers.format({
+            courseOffersApiPaths.membershipCourseOffers.format({
                 schoolSlug: input.schoolSlug,
             }),
             {
@@ -130,12 +133,51 @@ export const updateCourseOfferFlagsService = async (
         acceptsEnrollments: input.acceptsEnrollments,
     });
 
-export const updateCourseOfferVariantsService = async (
-    input: CourseOfferVariantsFormData,
+// One variant per request: the list endpoint deletes every variant it is not sent.
+export const saveCourseOfferVariantService = async ({
+    schoolSlug,
+    offerUuid,
+    uuid,
+    ...variant
+}: CourseOfferVariantFormData) =>
+    toMutationResult(
+        uuid
+            ? await api.patch(
+                  courseOffersApiPaths.membershipCourseOfferVariant.format({
+                      schoolSlug,
+                      offerUuid,
+                      variantUuid: uuid,
+                  }),
+                  variant,
+              )
+            : await api.post(
+                  courseOffersApiPaths.membershipCourseOfferVariants.format({
+                      schoolSlug,
+                      offerUuid,
+                  }),
+                  variant,
+              ),
+    );
+
+export const deleteCourseOfferVariantService = async (
+    schoolSlug: string,
+    offerUuid: string,
+    variantUuid: string,
 ) =>
-    patchCourseOffer(input.schoolSlug, input.offerUuid, {
-        variants: input.variants,
-    });
+    readMutation(
+        await api.del(
+            courseOffersApiPaths.membershipCourseOfferVariant.format({
+                schoolSlug,
+                offerUuid,
+                variantUuid,
+            }),
+        ),
+        {
+            key: 'variant',
+            fallbackMessage: 'Nie udało się usunąć wariantu kursu.',
+            failureCode: 'COURSE_OFFER_VARIANT_DELETE_FAILED',
+        },
+    );
 
 export const updateCourseOfferVerificationService = async (
     input: CourseOfferVerificationFormData,
@@ -152,7 +194,7 @@ export const deactivateCourseOfferService = async (
 ): Promise<CourseOfferMutationResult> => {
     return toMutationResult(
         await api.post(
-            schoolsApiPaths.membershipCourseOfferDeactivate.format({
+            courseOffersApiPaths.membershipCourseOfferDeactivate.format({
                 schoolSlug,
                 offerUuid,
             }),

@@ -14,6 +14,7 @@ from ..selectors.course_offers import (
 from ..serializers.pricing import (
     SchoolCourseOfferManagementSerializer,
     SchoolCourseOfferWriteSerializer,
+    SchoolCourseVariantWriteSerializer,
 )
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
@@ -114,3 +115,62 @@ class SchoolCourseOfferDeactivateView(APIView):
             get_written_course_offer(offer.pk)
         )
         return Response(response_serializer.data)
+
+
+def _locked_offer(membership, offer_uuid):
+    # Locked, so two variant saves on one offer settle the default mark in order.
+    return get_object_or_404(lock_school_course_offer(membership.school), uuid=offer_uuid)
+
+
+def _written_offer_response(offer, status_code=status.HTTP_200_OK):
+    return Response(
+        SchoolCourseOfferManagementSerializer(get_written_course_offer(offer.pk)).data,
+        status=status_code,
+    )
+
+
+@extend_schema(
+    request=SchoolCourseVariantWriteSerializer,
+    responses={201: SchoolCourseOfferManagementSerializer},
+)
+class SchoolCourseVariantCreateView(APIView):
+
+    @transaction.atomic
+    def post(self, request, school_uuid, offer_uuid):
+        membership = get_school_pricing_management_membership(request.user, school_uuid)
+        offer = _locked_offer(membership, offer_uuid)
+        serializer = SchoolCourseVariantWriteSerializer(data=request.data, context={"offer": offer})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return _written_offer_response(offer, status.HTTP_201_CREATED)
+
+
+@extend_schema_view(
+    patch=extend_schema(
+        request=SchoolCourseVariantWriteSerializer, responses=SchoolCourseOfferManagementSerializer
+    ),
+    delete=extend_schema(responses={204: None}),
+)
+class SchoolCourseVariantDetailView(APIView):
+    """One variant of an offer, saved or removed without touching the others."""
+
+    def _locked_variant(self, request, school_uuid, offer_uuid, variant_uuid):
+        membership = get_school_pricing_management_membership(request.user, school_uuid)
+        offer = _locked_offer(membership, offer_uuid)
+        return offer, get_object_or_404(offer.variants.all(), uuid=variant_uuid)
+
+    @transaction.atomic
+    def patch(self, request, school_uuid, offer_uuid, variant_uuid):
+        offer, variant = self._locked_variant(request, school_uuid, offer_uuid, variant_uuid)
+        serializer = SchoolCourseVariantWriteSerializer(
+            variant, data=request.data, partial=True, context={"offer": offer}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return _written_offer_response(offer)
+
+    @transaction.atomic
+    def delete(self, request, school_uuid, offer_uuid, variant_uuid):
+        _offer, variant = self._locked_variant(request, school_uuid, offer_uuid, variant_uuid)
+        variant.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

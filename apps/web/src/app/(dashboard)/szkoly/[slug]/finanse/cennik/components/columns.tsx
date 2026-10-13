@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { DeactivateEntityButton } from '@/components/entity';
 import { createColumn } from '@/components/static-table';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 import type { LicenseCategory } from '@/lib/category';
 import { getCourseVariantTypeLabel } from '@/lib/course-variants';
@@ -49,7 +50,6 @@ export const getCourseOfferColumns = ({
         header: 'Nazwa',
         cell: (offer) => (
             <div>
-                {/* Variants, price verification and sales settings live on the offer's page. */}
                 <Link
                     href={schoolRoutes.pricingOffer.format({
                         schoolSlug,
@@ -119,32 +119,43 @@ export const getCourseOfferColumns = ({
             </div>
         ),
     }),
-    ...(canManagePricing
-        ? [
-              createColumn<CourseOffer>({
-                  header: 'Akcje',
-                  cell: (offer) => (
-                      <div className="flex flex-wrap gap-2">
-                          <CourseOfferDialog
-                              schoolSlug={schoolSlug}
-                              offer={offer}
-                              triggerLabel="Edytuj"
-                              categories={categories}
-                          />
-                          <DeactivateEntityButton
-                              action={deactivateCourseOffer}
-                              schoolSlug={schoolSlug}
-                              entityUuid={offer.uuid}
-                              copy={getCourseOfferDeactivationCopy(
-                                  offer.name || offer.categoryName,
-                              )}
-                              errorMessage="Nie udało się dezaktywować oferty."
-                              disabled={!offer.isActive}
-                          />
-                      </div>
-                  ),
-                  width: 'fit',
-              }),
-          ]
-        : []),
+    createColumn<CourseOffer>({
+        header: 'Akcje',
+        cell: (offer) => (
+            <div className="flex flex-wrap gap-2">
+                {/* Variants, price verification and sales settings live on the offer's page. */}
+                <Button variant="outline" size="sm" asChild>
+                    <Link
+                        href={schoolRoutes.pricingOffer.format({
+                            schoolSlug,
+                            offerUuid: offer.uuid,
+                        })}
+                    >
+                        Warianty i ustawienia
+                    </Link>
+                </Button>
+                {canManagePricing && (
+                    <>
+                        <CourseOfferDialog
+                            schoolSlug={schoolSlug}
+                            offer={offer}
+                            triggerLabel="Edytuj"
+                            categories={categories}
+                        />
+                        <DeactivateEntityButton
+                            action={deactivateCourseOffer}
+                            schoolSlug={schoolSlug}
+                            entityUuid={offer.uuid}
+                            copy={getCourseOfferDeactivationCopy(
+                                offer.name || offer.categoryName,
+                            )}
+                            errorMessage="Nie udało się dezaktywować oferty."
+                            disabled={!offer.isActive}
+                        />
+                    </>
+                )}
+            </div>
+        ),
+        width: 'fit',
+    }),
 ];

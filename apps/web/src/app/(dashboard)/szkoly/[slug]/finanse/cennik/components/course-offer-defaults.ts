@@ -5,8 +5,7 @@ import {
     type CourseOffer,
     type CourseOfferFlagsFormInput,
     type CourseOfferFormInput,
-    type CourseOfferFormVariant,
-    type CourseOfferVariantsFormInput,
+    type CourseOfferVariantFormInput,
     type CourseOfferVerificationFormInput,
 } from '../lib/schemas';
 
@@ -26,18 +25,23 @@ const toCourseOfferScopeFormItems = (
         };
     });
 
-export const toCourseOfferFormVariant = (
+// A new variant is the first and so the default only when the offer has none yet.
+export const getCourseOfferVariantFormValues = (
+    schoolSlug: string,
+    offer: CourseOffer,
     variant?: CourseOffer['variants'][number],
-): CourseOfferFormVariant => ({
+): CourseOfferVariantFormInput => ({
+    schoolSlug,
+    offerUuid: offer.uuid,
     uuid: variant?.uuid,
     variantType: variant?.variantType ?? 'STANDARD',
-    name: variant?.name ?? 'Kurs standardowy',
+    name: variant?.name ?? '',
     description: variant?.description ?? '',
     price: variant?.price ?? '',
     theoryHours: variant?.theoryHours ?? 30,
     practiceHours: variant?.practiceHours ?? 30,
-    sortOrder: variant?.sortOrder ?? 0,
-    isDefault: variant?.isDefault ?? true,
+    sortOrder: variant?.sortOrder ?? offer.variants.length,
+    isDefault: variant?.isDefault ?? offer.variants.length === 0,
     isActive: variant?.isActive ?? true,
     acceptsEnrollments: variant?.acceptsEnrollments ?? true,
 });
@@ -73,15 +77,6 @@ export const getCourseOfferFlagsFormValues = (
     installmentsAvailable: offer.installmentsAvailable,
     acceptsEnrollments: offer.acceptsEnrollments,
     isActive: offer.isActive,
-});
-
-export const getCourseOfferVariantsFormValues = (
-    schoolSlug: string,
-    offer: CourseOffer,
-): CourseOfferVariantsFormInput => ({
-    schoolSlug,
-    offerUuid: offer.uuid,
-    variants: offer.variants.map(toCourseOfferFormVariant),
 });
 
 export const getCourseOfferVerificationFormValues = (

@@ -168,12 +168,20 @@ kategorie z przyczepą: 0 godzin teorii, bo przepis go nie ustala); to podpowied
 nie ograniczenie.
 Nowa oferta dostaje od razu jeden wariant standardowy z tą samą ceną i
 godzinami. Resztę zmienia się na **stronie oferty**, na którą prowadzi jej nazwa
-w cenniku: ustawienia sprzedaży (oferta aktywna, przyjmuje zapisy, raty),
-warianty kursu oraz weryfikację ceny (źródło ceny, najbliższy start kursu i to,
-co zawiera cena). Każda z tych trzech części ma własny przycisk zapisu i zapisuje
-tylko swoje pola, więc zapis wariantów nie zmienia ustawień sprzedaży. Kto
-widzi cennik, ale nie może nim zarządzać, widzi stronę oferty bez przycisków
-zapisu.
+w cenniku i przycisk „Warianty i ustawienia” w wierszu oferty: ustawienia
+sprzedaży (oferta aktywna, przyjmuje zapisy, raty), warianty kursu oraz
+weryfikację ceny (źródło ceny, najbliższy start kursu i to, co zawiera cena).
+Każda z tych części ma własny przycisk zapisu i zapisuje tylko swoje pola, więc
+zapis wariantów nie zmienia ustawień sprzedaży. Kto widzi cennik, ale nie może
+nim zarządzać, widzi stronę oferty bez przycisków zapisu.
+
+Każdy wariant to zwinięty wiersz z nazwą, trybem, ceną i stanem (domyślny,
+aktywny, bez zapisów). Po rozwinięciu wariant edytuje się i zapisuje osobno:
+zapis jednego wariantu nie zmienia ani nie usuwa pozostałych. Nazwy wariantów w
+ofercie są unikalne (bez względu na wielkość liter), a zaznaczenie wariantu jako
+domyślnego zdejmuje to oznaczenie z poprzedniego. Usunięcie wariantu wymaga
+potwierdzenia; kursanci już na niego zapisani zostają na kursie bez
+przypisanego wariantu.
 
 ## Kto ma dostep
 

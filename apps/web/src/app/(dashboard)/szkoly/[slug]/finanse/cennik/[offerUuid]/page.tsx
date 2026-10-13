@@ -16,11 +16,10 @@ import {
 } from '../../../lib/access';
 import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
 import { CourseOfferFlagsForm } from '../components/CourseOfferFlagsForm';
-import { CourseOfferVariantsForm } from '../components/CourseOfferVariantsForm';
+import { CourseOfferVariantsSection } from '../components/CourseOfferVariantsSection';
 import { CourseOfferVerificationForm } from '../components/CourseOfferVerificationForm';
 import {
     getCourseOfferFlagsFormValues,
-    getCourseOfferVariantsFormValues,
     getCourseOfferVerificationFormValues,
 } from '../components/course-offer-defaults';
 import { getSchoolCourseOffer } from '../lib/api';
@@ -82,11 +81,9 @@ const CourseOfferPage = async ({
                 defaultFormValues={getCourseOfferFlagsFormValues(slug, offer)}
                 canEdit={canManagePricing}
             />
-            <CourseOfferVariantsForm
-                defaultFormValues={getCourseOfferVariantsFormValues(
-                    slug,
-                    offer,
-                )}
+            <CourseOfferVariantsSection
+                schoolSlug={slug}
+                offer={offer}
                 canEdit={canManagePricing}
             />
             <CourseOfferVerificationForm

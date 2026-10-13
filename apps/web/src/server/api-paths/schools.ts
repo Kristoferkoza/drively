@@ -105,15 +105,6 @@ export const schoolsApiPaths = {
     membershipInstructorAvailabilityDateException: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/availability/instructors/{instructorUuid}/date-exceptions/{exceptionUuid}/',
     ),
-    membershipCourseOffers: apiPath(
-        '/api/v1/schools/memberships/{schoolSlug}/course-offers/',
-    ),
-    membershipCourseOffer: apiPath(
-        '/api/v1/schools/memberships/{schoolSlug}/course-offers/{offerUuid}/',
-    ),
-    membershipCourseOfferDeactivate: apiPath(
-        '/api/v1/schools/memberships/{schoolSlug}/course-offers/{offerUuid}/deactivate/',
-    ),
     membershipServices: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/services/',
     ),

@@ -18,49 +18,26 @@ import type { FormState } from '@/types/form-state';
 import {
     createCourseOfferService,
     deactivateCourseOfferService,
+    deleteCourseOfferVariantService,
+    saveCourseOfferVariantService,
     updateCourseOfferFlagsService,
     updateCourseOfferService,
-    updateCourseOfferVariantsService,
     updateCourseOfferVerificationService,
 } from './api';
 import {
     courseOfferFlagsFormSchema,
     courseOfferFormSchema,
-    courseOfferVariantsFormSchema,
+    courseOfferVariantFormSchema,
     courseOfferVerificationFormSchema,
     type CourseOfferFlagsFormData,
     type CourseOfferFormData,
-    type CourseOfferVariantsFormData,
-    type CourseOfferVariantsFormInput,
+    type CourseOfferVariantFormData,
     type CourseOfferVerificationFormData,
     type CourseOfferVerificationFormInput,
 } from './schemas';
 import type { CourseOfferMutationResult } from './types';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane oferty kursu.';
-
-const getCourseOfferVariantsInput = (
-    formData: FormData,
-): CourseOfferVariantsFormInput['variants'] =>
-    getFormArrayIndexes(formData, 'variants').map((index) => ({
-        uuid: getOptionalStringValue(formData, `variants.${index}.uuid`),
-        variantType: getStringValue(formData, `variants.${index}.variantType`),
-        name: getStringValue(formData, `variants.${index}.name`),
-        description: getStringValue(formData, `variants.${index}.description`),
-        price: getStringValue(formData, `variants.${index}.price`),
-        theoryHours: getStringValue(formData, `variants.${index}.theoryHours`),
-        practiceHours: getStringValue(
-            formData,
-            `variants.${index}.practiceHours`,
-        ),
-        sortOrder: getStringValue(formData, `variants.${index}.sortOrder`),
-        isDefault: getStringValue(formData, `variants.${index}.isDefault`),
-        isActive: getStringValue(formData, `variants.${index}.isActive`),
-        acceptsEnrollments: getStringValue(
-            formData,
-            `variants.${index}.acceptsEnrollments`,
-        ),
-    }));
 
 const getCourseOfferScopeInput = (
     formData: FormData,
@@ -205,23 +182,55 @@ export const updateCourseOfferFlags = createMutationAction<
     logLabel: 'updateCourseOfferFlags',
 });
 
-export const updateCourseOfferVariants = createMutationAction<
-    CourseOfferVariantsFormData,
+export const saveCourseOfferVariant = createMutationAction<
+    CourseOfferVariantFormData,
     CourseOfferMutationResult,
     FormState
 >({
     parse: (formData) =>
         toValidationResult(
-            courseOfferVariantsFormSchema.safeParse({
+            courseOfferVariantFormSchema.safeParse({
                 ...offerPageFormFields(formData),
-                variants: getCourseOfferVariantsInput(formData),
+                uuid: getOptionalStringValue(formData, 'uuid'),
+                variantType: getStringValue(formData, 'variantType'),
+                name: getStringValue(formData, 'name'),
+                description: getStringValue(formData, 'description'),
+                price: getStringValue(formData, 'price'),
+                theoryHours: getStringValue(formData, 'theoryHours'),
+                practiceHours: getStringValue(formData, 'practiceHours'),
+                sortOrder: getStringValue(formData, 'sortOrder'),
+                isDefault: getStringValue(formData, 'isDefault'),
+                isActive: getStringValue(formData, 'isActive'),
+                acceptsEnrollments: getStringValue(
+                    formData,
+                    'acceptsEnrollments',
+                ),
             }),
         ),
-    mutate: updateCourseOfferVariantsService,
+    mutate: saveCourseOfferVariantService,
     ...offerWriteOptions,
-    success: () => ({ success: true, message: 'Zapisano warianty kursu.' }),
-    logLabel: 'updateCourseOfferVariants',
+    success: () => ({ success: true, message: 'Zapisano wariant kursu.' }),
+    logLabel: 'saveCourseOfferVariant',
 });
+
+export const deleteCourseOfferVariant = async (
+    schoolSlug: string,
+    offerUuid: string,
+    variantUuid: string,
+): Promise<FormState> =>
+    runMutationAction({
+        mutate: () =>
+            deleteCourseOfferVariantService(schoolSlug, offerUuid, variantUuid),
+        isSuccess: (result) => Boolean(result.variant),
+        failure: (result) => ({
+            success: false,
+            message: result.errorMessage ?? UNEXPECTED_SERVER_ERROR,
+        }),
+        revalidate: () => getPricingPaths(schoolSlug, offerUuid),
+        success: () => ({ success: true, message: 'Usunięto wariant kursu.' }),
+        errorMessage: UNEXPECTED_SERVER_ERROR,
+        logLabel: 'deleteCourseOfferVariant',
+    });
 
 export const updateCourseOfferVerification = createMutationAction<
     CourseOfferVerificationFormData,

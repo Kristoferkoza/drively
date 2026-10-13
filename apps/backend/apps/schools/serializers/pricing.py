@@ -101,6 +101,45 @@ class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
         return attrs
 
 
+# One variant at a time: the list-wide rules hold against the variants already stored, and a
+# variant made the default takes the mark from the previous one instead of refusing.
+class SchoolCourseVariantWriteSerializer(SchoolCourseVariantManagementSerializer):
+
+    def validate_name(self, value):
+        siblings = self.context["offer"].variants.filter(name__iexact=value.strip())
+        if self.instance is not None:
+            siblings = siblings.exclude(pk=self.instance.pk)
+        if siblings.exists():
+            raise serializers.ValidationError(
+                "Nazwy wariantów kursu muszą być unikalne.", code="duplicate_variant_names"
+            )
+        return value
+
+    def validate(self, attrs):
+        attrs.pop("uuid", None)
+        if self.instance is None and "price" not in attrs:
+            raise serializers.ValidationError({"price": PRICE_REQUIRED}, code="price_required")
+        return attrs
+
+    def _take_default(self, validated_data):
+        if not validated_data.get("is_default"):
+            return
+        others = self.context["offer"].variants.filter(is_default=True)
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        others.update(is_default=False)
+
+    def create(self, validated_data):
+        self._take_default(validated_data)
+        return SchoolCourseVariant.objects.create(
+            course_offer=self.context["offer"], **validated_data
+        )
+
+    def update(self, instance, validated_data):
+        self._take_default(validated_data)
+        return super().update(instance, validated_data)
+
+
 class SchoolCourseOfferManagementSerializer(serializers.ModelSerializer):
     category = serializers.CharField(source="category.code")
     categoryName = serializers.CharField(source="category.name")

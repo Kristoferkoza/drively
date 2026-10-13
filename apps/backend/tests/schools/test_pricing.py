@@ -232,3 +232,98 @@ def test_offer_hours_default_to_the_category_minimum(category, theory, practice)
     assert response.status_code == 201
     offer = SchoolCourseOffer.objects.get(uuid=response.data["uuid"])
     assert (offer.theory_hours, offer.practice_hours) == (theory, practice)
+
+
+def _offer_with_two_variants(slug):
+    from apps.schools.models import SchoolCourseVariant
+
+    manager = create_user(f"variants-{slug}@example.com")
+    school = create_school(f"OSK Warianty {slug}")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    offer = SchoolCourseOffer.objects.create(
+        school=school, category=get_category("B"), name="Kurs B", base_price=3200
+    )
+    standard = SchoolCourseVariant.objects.create(
+        course_offer=offer, name="Standardowy", price=3200, is_default=True
+    )
+    express = SchoolCourseVariant.objects.create(
+        course_offer=offer, name="Przyspieszony", price=3900, variant_type="ACCELERATED"
+    )
+    base = f"/api/v1/schools/memberships/{school.uuid}/course-offers/{offer.uuid}/variants/"
+    return manager, school, offer, standard, express, base
+
+
+def test_one_variant_saves_and_goes_without_touching_the_others():
+    manager, _school, offer, standard, express, base = _offer_with_two_variants("osobno")
+    client = authenticated_client(manager)
+
+    saved = client.patch(f"{base}{express.uuid}/", {"price": 4100}, format="json")
+    added = client.post(
+        base,
+        {"name": "Automat", "price": 4500, "theoryHours": 30, "practiceHours": 30},
+        format="json",
+    )
+    removed = client.delete(f"{base}{express.uuid}/")
+
+    assert saved.status_code == 200
+    assert {row["name"]: row["price"] for row in saved.data["variants"]} == {
+        "Standardowy": 3200,
+        "Przyspieszony": 4100,
+    }
+    assert added.status_code == 201
+    assert removed.status_code == 204
+    assert sorted(offer.variants.values_list("name", flat=True)) == ["Automat", "Standardowy"]
+    standard.refresh_from_db()
+    assert standard.price == 3200
+    assert standard.is_default is True
+
+
+def test_a_variant_keeps_the_offer_rules_one_at_a_time():
+    manager, _school, offer, standard, express, base = _offer_with_two_variants("reguly")
+    client = authenticated_client(manager)
+
+    duplicate = client.patch(f"{base}{express.uuid}/", {"name": " standardowy "}, format="json")
+    priceless = client.post(
+        base, {"name": "Bez ceny", "theoryHours": 30, "practiceHours": 30}, format="json"
+    )
+    default = client.patch(f"{base}{express.uuid}/", {"isDefault": True}, format="json")
+
+    assert duplicate.status_code == 400
+    assert "Nazwy wariantów kursu muszą być unikalne." in str(duplicate.data)
+    assert priceless.status_code == 400
+    assert "price_required" in str(priceless.data)
+    # The default mark moves rather than doubling: one default stays the rule.
+    assert default.status_code == 200
+    assert list(offer.variants.filter(is_default=True).values_list("name", flat=True)) == [
+        "Przyspieszony"
+    ]
+    standard.refresh_from_db()
+    assert standard.is_default is False
+
+
+def test_a_variant_is_written_only_by_its_own_schools_pricing_managers():
+    _manager, school, offer, _standard, express, base = _offer_with_two_variants("dostep")
+    viewer = create_user("variants-viewer@example.com")
+    create_membership(viewer, school, {"canViewPricing": True})
+    stranger = create_user("variants-stranger@example.com")
+    other_school = create_school("OSK Obca")
+    create_membership(stranger, other_school, MANAGER_WORK_PERMISSIONS)
+    foreign = base.replace(str(school.uuid), str(other_school.uuid))
+
+    refused = [
+        authenticated_client(viewer).patch(f"{base}{express.uuid}/", {"price": 1}, format="json"),
+        authenticated_client(viewer).delete(f"{base}{express.uuid}/"),
+        authenticated_client(viewer).post(base, {"name": "X", "price": 100}, format="json"),
+    ]
+    stranger_client = authenticated_client(stranger)
+    unseen = [
+        stranger_client.patch(f"{foreign}{express.uuid}/", {"price": 1}, format="json"),
+        stranger_client.delete(f"{foreign}{express.uuid}/"),
+        stranger_client.post(foreign, {"name": "X", "price": 100}, format="json"),
+    ]
+
+    assert [response.status_code for response in refused] == [403, 403, 403]
+    assert [response.status_code for response in unseen] == [404, 404, 404]
+    express.refresh_from_db()
+    assert express.price == 3900
+    assert offer.variants.count() == 2

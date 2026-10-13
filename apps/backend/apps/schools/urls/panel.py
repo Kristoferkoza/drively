@@ -37,6 +37,8 @@ from ..api.pricing import (
     SchoolCourseOfferDeactivateView,
     SchoolCourseOfferDetailView,
     SchoolCourseOfferListCreateView,
+    SchoolCourseVariantCreateView,
+    SchoolCourseVariantDetailView,
 )
 from ..api.service_orders import (
     SchoolServiceOrderDetailView,
@@ -167,6 +169,16 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/course-offers/<uuid:offer_uuid>/deactivate/",
         SchoolCourseOfferDeactivateView.as_view(),
         name="school-course-offer-deactivate",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/course-offers/<uuid:offer_uuid>/variants/",
+        SchoolCourseVariantCreateView.as_view(),
+        name="school-course-variant-create",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/course-offers/<uuid:offer_uuid>/variants/<uuid:variant_uuid>/",
+        SchoolCourseVariantDetailView.as_view(),
+        name="school-course-variant-detail",
     ),
     path(
         "memberships/<slug:school_uuid>/services/",
