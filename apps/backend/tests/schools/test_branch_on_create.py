@@ -66,10 +66,11 @@ def _office_scoped_to(school, branch, email):
     return membership
 
 
-def _enrollment(school, email="branch-student@example.com"):
+def _enrollment(school, branch, email="branch-student@example.com"):
     return create_enrollment(
         user=create_user(email, first_name="Lena", last_name="Kursantka"),
         school=school,
+        branch=branch,
         category="B",
         course_label="Standardowy",
         status="ACTIVE",
@@ -105,7 +106,8 @@ def test_a_scheduled_lesson_reaches_only_the_branch_that_runs_it():
 
     lesson = _schedule(
         office,
-        _enrollment(school),
+        # A learner of the office's branch: the courses it books from are its own.
+        _enrollment(school, default_branch),
         instructor,
         # Filed in the office's branch: the fleet it books from is its own.
         create_vehicle(school, get_category("B"), branch=default_branch),

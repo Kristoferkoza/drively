@@ -74,6 +74,15 @@ def branch_office(school, own_branch):
 
 
 @pytest.fixture
+def enrollment(enrollment, own_branch):
+    """A learner of the office's own branch: the courses it books from are its own."""
+
+    enrollment.branch = own_branch
+    enrollment.save(update_fields=["branch"])
+    return enrollment
+
+
+@pytest.fixture
 def vehicle(school, own_branch):
     """A car of the office's own branch: the fleet it books from is its own."""
 
@@ -143,6 +152,8 @@ def test_their_own_office_may_extend_it(school, other_branch, other_branch_instr
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     their_office.branches.add(other_branch)
+    enrollment.branch = other_branch
+    enrollment.save(update_fields=["branch"])
     starts_at = _next_weekday_at(22)
 
     create_school_driving_lesson(

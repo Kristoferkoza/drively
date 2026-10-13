@@ -2,14 +2,16 @@
 far as its order, a learner's own purchase belongs to the whole school, vehicles follow the fleet.
 """
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
+from django.utils import timezone
 
-from apps.schools.models import Branch, DrivingHourBalance, SchoolStaffDataScope
+from apps.schools.models import Branch, DrivingHourBalance, DrivingLesson, SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
+    create_enrollment,
     create_membership,
     create_user,
     create_vehicle,
@@ -122,3 +124,54 @@ def test_the_write_refuses_another_branch_balance_or_car(sources):
 
     own = _book(sources, balance=sources["unfiled_balance"], vehicle=sources["own_vehicle"])
     assert own.status_code == 201
+
+
+def test_the_write_refuses_another_branch_course_on_every_route(sources):
+    school, instructor = sources["school"], sources["instructor"]
+    wola, mokotow = Branch.objects.get(name="Wola"), Branch.objects.get(name="Mokotów")
+    # The lesson belongs to its instructor's branch, so the PATCH reaches it and only the course decides.
+    instructor.branches.add(wola)
+    own_course = create_enrollment(
+        user=create_user("wola-course@example.com"),
+        school=school,
+        branch=wola,
+        started_at=date(2026, 1, 10),
+    )
+    other_course = create_enrollment(
+        user=create_user("mokotow-course@example.com"),
+        school=school,
+        branch=mokotow,
+        started_at=date(2026, 1, 10),
+    )
+    starts_at = get_next_available_lesson_start(days_ahead=2)
+    lessons_url = f"/api/v1/schools/memberships/{school.uuid}/lessons/"
+
+    def write(method, url, course, start):
+        return getattr(sources["client"], method)(
+            url,
+            {
+                "enrollmentUuid": str(course.uuid),
+                "instructorUuid": str(instructor.user.uuid),
+                "vehicleUuid": str(sources["own_vehicle"].uuid),
+                "category": "B",
+                "startsAt": start.isoformat(),
+                "endsAt": (start + timedelta(minutes=90)).isoformat(),
+            },
+            format="json",
+        )
+
+    assert write("post", lessons_url, other_course, starts_at).status_code == 404
+    past = timezone.now() - timedelta(days=3)
+    assert write("post", f"{lessons_url}backdated/", other_course, past).status_code == 404
+
+    own = write("post", lessons_url, own_course, starts_at)
+    assert own.status_code == 201
+    lesson = DrivingLesson.objects.get(uuid=own.data["uuid"])
+    moved = write("patch", f"{lessons_url}{lesson.uuid}/", other_course, lesson.starts_at)
+    assert moved.status_code == 404
+
+    # The course a lesson already has stays reachable even after its learner moves branch.
+    own_course.branch = mokotow
+    own_course.save(update_fields=["branch"])
+    later = lesson.starts_at + timedelta(minutes=30)
+    assert write("patch", f"{lessons_url}{lesson.uuid}/", own_course, later).status_code == 200

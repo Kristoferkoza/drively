@@ -13,7 +13,7 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission
-from ..selectors.object_scope import instructor_within_branch_scope
+from ..selectors.object_scope import instructor_within_branch_scope, visible_to
 from ..selectors.service_orders import (
     get_active_school_hour_balances,
     get_scoped_active_hour_balances,
@@ -49,7 +49,7 @@ def _staff_viewer(membership):
     return membership if isinstance(membership, SchoolStaffMembership) else None
 
 
-def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_uuid):
+def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_uuid, lesson=None):
     school = membership.school
     if bool(enrollment_uuid) == bool(driving_hour_balance_uuid):
         raise ValidationError(
@@ -57,12 +57,22 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
             code="lesson_source_ambiguous",
         )
 
+    staff_viewer = _staff_viewer(membership)
     if enrollment_uuid:
+        enrollments = CourseEnrollment.objects.filter(school=school)
+        # Staff reach the courses the form offers; the course a lesson already
+        # has stays reachable, so moving the lesson is not refused over it.
+        keeps_course = (
+            lesson is not None
+            and lesson.enrollment_id is not None
+            and str(lesson.enrollment.uuid) == str(enrollment_uuid)
+        )
+        if staff_viewer is not None and not keeps_course:
+            enrollments = visible_to(enrollments, staff_viewer, owner_field="assigned_instructor")
         # A closed course is looked up without the status filter: "not found"
         # would send the front desk hunting for a typo that is not there.
         enrollment = get_object_or_404(
-            CourseEnrollment.objects.select_related("user", "school"),
-            school=school,
+            enrollments.select_related("user", "school"),
             uuid=enrollment_uuid,
         )
         assert_enrollment_open(enrollment)
@@ -75,7 +85,6 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
 
     # The learner's stand-in has no reach to narrow by; staff reach as far as
     # the order the balance came from.
-    staff_viewer = _staff_viewer(membership)
     balances = (
         get_active_school_hour_balances(school)
         if staff_viewer is None
@@ -230,6 +239,7 @@ def resolve_scheduled_lesson_payload(
         membership=membership,
         enrollment_uuid=enrollment_uuid,
         driving_hour_balance_uuid=driving_hour_balance_uuid,
+        lesson=lesson,
     )
     category = get_object_or_404(LicenseCategory, code=category_code, is_active=True)
     validate_lesson_category(

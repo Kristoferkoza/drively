@@ -283,7 +283,7 @@ def test_heavy_category_allows_four_hours_a_day_after_the_introductory_phase(sch
     instructor = create_membership(
         instructor_user,
         school,
-        MANAGER_WORK_PERMISSIONS | INSTRUCTOR_WORK_PERMISSIONS,
+        INSTRUCTOR_WORK_PERMISSIONS | MANAGER_WORK_PERMISSIONS,
         categories=["C"],
     )
     create_weekly_availability(school, instructor)

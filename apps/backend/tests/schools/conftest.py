@@ -67,7 +67,7 @@ def staff_membership(school, instructor_user):
     membership = create_membership(
         instructor_user,
         school,
-        MANAGER_WORK_PERMISSIONS | INSTRUCTOR_WORK_PERMISSIONS,
+        INSTRUCTOR_WORK_PERMISSIONS | MANAGER_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, membership)
