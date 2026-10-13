@@ -48,9 +48,15 @@ Mobile:
 - `pnpm --dir apps/mobile test` when Jest coverage is relevant
 
 Backend in the main checkout:
-- `pnpm nx check backend`; a cache hit prints `Successfully ran target` with no
-  pytest summary, so a missing `NNN passed` line means the tests did not run:
-  repeat with `--skip-nx-cache`
+- The whole suite runs once per slice. When the full PostgreSQL lane runs
+  (below), precede it with the static half only,
+  `pnpm nx run-many -p backend -t lint,format:check,typecheck,migrations:check`
+  (in the running container: `ruff check . && black --check . && mypy apps config
+  && python manage.py makemigrations --check --dry-run --settings=config.test_settings`).
+  `pnpm nx check backend` adds the whole suite on SQLite, which the full lane
+  repeats, at 8 to 10 minutes a turn; take it only when the full lane is skipped.
+  A cache hit prints `Successfully ran target` with no pytest summary, so a
+  missing `NNN passed` line means the tests did not run: repeat with `--skip-nx-cache`
 - a PostgreSQL run killed midway leaves connections on the `test_*` databases,
   and the next run fails in bulk in unrelated areas. Clear them first:
   `podman exec drively-backend-db-1 psql -U drively -d drively -tc "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname LIKE 'test%' AND pid <> pg_backend_pid();"`
