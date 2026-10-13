@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { formatPersonWithRole } from '@/lib/formatters/name';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -96,11 +97,11 @@ export const OperationsInboxAssignAction = ({
                         icon={UserRoundPlus}
                         loading={pending}
                     >
-                        Przypisz {item.instructor.name}
+                        Przypisz wskazanego
                     </Button>
                 }
-                title={`Przypisać ${item.instructor.name}?`}
-                description="To instruktor wskazany przez kursanta. Kursant zobaczy przypisanie i dostanie powiadomienie, a pozycja zniknie ze skrzynki."
+                title="Przypisać wskazanego instruktora?"
+                description={`${formatPersonWithRole('Wskazany instruktor', item.instructor.name)}. Kursant zobaczy przypisanie i dostanie powiadomienie, a pozycja zniknie ze skrzynki.`}
                 confirmLabel="Przypisz instruktora"
                 form={formId}
             />

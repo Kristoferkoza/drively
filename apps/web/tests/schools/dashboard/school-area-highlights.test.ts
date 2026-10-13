@@ -77,6 +77,15 @@ describe('getAreaHighlight - operations', () => {
         assert.equal(highlight?.kind, 'tasks');
         assert.equal(highlight.tasks[0]?.title, 'Anna Nowak');
         assert.match(highlight.tasks[0]?.detail ?? '', /wygasa za 1 dzień/);
+        // The new instructor is named after a colon, not declined after "na".
+        assert.match(
+            highlight.tasks[0]?.detail ?? '',
+            /nowy instruktor: Jan Kowalski/,
+        );
+        assert.doesNotMatch(
+            highlight.tasks[0]?.detail ?? '',
+            /na Jan Kowalski/,
+        );
         assert.match(highlight.tasks[1]?.detail ?? '', /Czeka 3 dni/);
     });
 });

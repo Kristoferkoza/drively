@@ -25,6 +25,11 @@ def get_user_display_name(user):
     return full_name or user.email
 
 
+def format_person_with_role(role: str, name: str) -> str:
+    """A person inside a sentence, as "instruktor: Anna Nowak", which never needs declining."""
+    return f"{role}: {name}"
+
+
 def get_membership_display_name(membership):
     """The same name, reached through a membership rather than a user; kept beside the
     user version so the two cannot drift.

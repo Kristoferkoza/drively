@@ -1,3 +1,4 @@
+import { formatPersonWithRole } from '@/lib/formatters/name';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
@@ -40,7 +41,7 @@ const getOperationTasks = (
     ...dashboard.pendingInstructorProposals.map((proposal) => ({
         id: `proposal-${proposal.uuid}`,
         title: proposal.studentName,
-        detail: `Zmiana instruktora na ${proposal.proposedInstructorName}, wygasa za ${dayLabel(proposal.daysUntilExpires)}`,
+        detail: `Zmiana instruktora wygasa za ${dayLabel(proposal.daysUntilExpires)}, ${formatPersonWithRole('nowy instruktor', proposal.proposedInstructorName)}`,
     })),
     ...dashboard.studentsWaitingForInstructor.map((student) => ({
         id: `waiting-${student.uuid}`,
@@ -50,7 +51,7 @@ const getOperationTasks = (
     ...dashboard.studentsWithoutFirstLesson.map((student) => ({
         id: `first-lesson-${student.uuid}`,
         title: student.fullName,
-        detail: `Bez pierwszej jazdy od ${dayLabel(student.daysSinceInstructorAssigned)}, instruktor: ${student.assignedInstructorName}`,
+        detail: `Bez pierwszej jazdy od ${dayLabel(student.daysSinceInstructorAssigned)}, ${formatPersonWithRole('instruktor', student.assignedInstructorName)}`,
     })),
 ];
 

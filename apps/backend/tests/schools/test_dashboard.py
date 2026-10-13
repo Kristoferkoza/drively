@@ -556,7 +556,9 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
     assert item["phoneNumber"] == "+48 511 777 888"
     assert item["courseLabel"] == "Kurs standardowy"
     assert item["waitingDays"] == 9
-    assert item["waitingForLabel"] == "Oczekuje na Marta Preferowana"
+    assert (
+        item["waitingForLabel"] == "Oczekuje na przypisanie, wskazany instruktor: Marta Preferowana"
+    )
     assert item["preferredInstructorName"] == "Marta Preferowana"
     assert item["activeProposal"]["proposedInstructorName"] == "Adam Alternatywny"
     assert item["actionHint"] == "Poczekaj na decyzję kursanta albo anuluj propozycję."

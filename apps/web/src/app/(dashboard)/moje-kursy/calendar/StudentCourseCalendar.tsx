@@ -20,6 +20,7 @@ import {
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { toLessonCalendarLegend } from '@/lib/calendar/event-adapter';
 import { formatDate } from '@/lib/formatters/date';
+import { formatPersonWithRole } from '@/lib/formatters/name';
 import { formatPracticeHours } from '@/lib/formatters/number';
 import type { FormState } from '@/types/form-state';
 
@@ -187,7 +188,7 @@ export const StudentCourseCalendar = ({
                         </IconText>
                         <CardDescription>
                             {hasAssignedInstructor
-                                ? `Wybierz wolny termin przygotowany przez instruktora ${calendar.instructorName}. Rezerwujesz gotową godzinę, bez wpisywania jej ręcznie.`
+                                ? `Wybierz wolny termin, który przygotował ${formatPersonWithRole('instruktor', calendar.instructorName ?? '')}. Rezerwujesz gotową godzinę, bez wpisywania jej ręcznie.`
                                 : 'Szkoła nie przypisała jeszcze instruktora do kursu, więc nie ma tu nowych wolnych terminów. Twoje już zaplanowane jazdy widzisz poniżej.'}
                         </CardDescription>
                     </div>

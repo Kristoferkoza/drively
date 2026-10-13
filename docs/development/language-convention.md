@@ -63,6 +63,12 @@ convention does not ask for one - do not go looking for the framework. UI
 string files or literals are not subject to the ASCII/English rule; they are
 Polish product content.
 
+A person named inside a UI sentence takes the colon form, "instruktor: Anna
+Nowak", never a name placed where Polish would decline it ("przez instruktora
+Anna Nowak"). It goes through one helper per side: `formatPersonWithRole` in
+`apps/web/src/lib/formatters/name.ts` and `format_person_with_role` in
+`apps/backend/apps/schools/presenters/users.py` for text the backend words.
+
 ### URLs: route segments and query parameters
 
 The user-visible URL is Polish end to end - both the path and the query string:

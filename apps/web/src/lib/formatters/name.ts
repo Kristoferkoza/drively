@@ -14,3 +14,7 @@ export const formatFullName = (
         .join(' ') ||
     fallback ||
     '';
+
+/** A person inside a sentence, as "instruktor: Anna Nowak": Polish would decline a bare name, this form never needs to. */
+export const formatPersonWithRole = (role: string, name: string): string =>
+    `${role}: ${name}`;

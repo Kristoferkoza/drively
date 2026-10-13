@@ -6,7 +6,7 @@ from ..models import (
     InstructorAssignmentProposalReason,
     SchoolStaffMembershipStatus,
 )
-from ..presenters.users import get_user_display_name
+from ..presenters.users import format_person_with_role, get_user_display_name
 from ..selectors.student_instructor_queue import active_instructor_proposal_q
 from ..selectors.student_wait_estimates import (
     build_school_student_wait_estimate,
@@ -66,7 +66,7 @@ class SchoolStudentWaitingInstructorItemSerializer(SchoolStudentListItemSerializ
     def get_waitingForLabel(self, enrollment) -> str:
         preferred_name = self.get_preferredInstructorName(enrollment)
         if preferred_name:
-            return f"Oczekuje na {preferred_name}"
+            return f"Oczekuje na przypisanie, {format_person_with_role('wskazany instruktor', preferred_name)}"
         return "Oczekuje na przypisanie dowolnego instruktora"
 
     @extend_schema_field(serializers.DictField())

@@ -332,7 +332,9 @@ def test_school_waiting_instructor_list_returns_queue_context():
     assert item["uuid"] == str(waiting_enrollment.uuid)
     assert item["fullName"] == "Kinga Czeka"
     assert item["preferredInstructorName"] == "Marta Preferowana"
-    assert item["waitingForLabel"] == "Oczekuje na Marta Preferowana"
+    assert (
+        item["waitingForLabel"] == "Oczekuje na przypisanie, wskazany instruktor: Marta Preferowana"
+    )
     assert item["waitingDays"] >= 0
     assert item["waitEstimate"]["level"] == "VERY_LONG"
     assert item["waitEstimate"]["label"] == "Bardzo długie oczekiwanie"
