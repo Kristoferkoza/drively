@@ -5,6 +5,7 @@ import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safe-get';
 
+import { STUDENT_INSTALLMENTS_ANCHOR } from '../../kursanci/lib/constants';
 import { getVehicleEditPath } from '../../pojazdy/lib/searchParams';
 
 const operationsInboxPersonSchema = z.object({
@@ -91,6 +92,7 @@ const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     STUDENT_MEDICAL_CERTIFICATE_EXPIRING: 'Uzupełnij orzeczenie',
     SERVICE_ORDER_AWAITING_FULFILLMENT: 'Zrealizuj usługę',
     STAFF_JOIN_REQUEST_PENDING: 'Rozpatrz prośbę',
+    PAYMENT_OVERDUE: 'Odnotuj wpłatę',
 };
 
 const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
@@ -176,6 +178,12 @@ export const getOperationsInboxItemHref = (
                 courseUuid: item.subjectUuid,
                 tab: 'formalnosci',
             });
+        case 'PAYMENT_OVERDUE':
+            return `${schoolRoutes.studentTab.format({
+                schoolSlug,
+                courseUuid: item.subjectUuid,
+                tab: 'formalnosci',
+            })}#${STUDENT_INSTALLMENTS_ANCHOR}`;
         default:
             return null;
     }

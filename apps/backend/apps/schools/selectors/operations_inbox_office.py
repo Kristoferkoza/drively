@@ -1,12 +1,18 @@
-"""Inbox items for work the school owes after someone else acted: a paid service, a join request."""
+"""Inbox items for the school's office: a paid service, a join request, an overdue instalment."""
 
 from __future__ import annotations
 
+from django.db.models import Exists, OuterRef
+from django.utils import timezone
+
 from ..capabilities import has_capability
-from ..models import OperationsInboxEventType
+from ..models import CourseEnrollment, CourseInstallment, OperationsInboxEventType
 from ..presenters.users import get_user_display_name
 from ..services.service_orders import get_school_service_orders
-from .operations_inbox_items import _build_item, _person, bucket_for_due_at
+from .analytics_scope import enrollment_reach
+from .course_settlement import get_course_settlement
+from .installments import installment_is_overdue, overdue_installment_q
+from .operations_inbox_items import _build_item, _date_to_due_at, _person, bucket_for_due_at
 from .service_orders import awaiting_fulfillment_q
 from .staff import get_pending_school_join_requests
 
@@ -37,6 +43,48 @@ def _service_order_awaiting_fulfillment_items(membership, *, now):
                 subject_type="school_service_order",
                 subject_uuid=order.uuid,
                 student=_person(order.user),
+                instructor=None,
+                owner=None,
+            )
+        )
+    return items
+
+
+def _has_payment_overdue_permission(membership):
+    return has_capability(membership, "finances:view")
+
+
+def _payment_overdue_items(membership, *, now):
+    """A course with an unpaid instalment past its date; it is late from the oldest one."""
+    today = timezone.localdate(now)
+    overdue = CourseInstallment.objects.filter(
+        overdue_installment_q(today), enrollment=OuterRef("pk")
+    )
+    enrollments = (
+        CourseEnrollment.objects.filter(id__in=enrollment_reach(membership))
+        .filter(Exists(overdue))
+        .select_related("user", "payment")
+        .prefetch_related("installments")
+    )
+    items = []
+    for enrollment in enrollments:
+        installments = list(enrollment.installments.all())
+        oldest = min(item.due_on for item in installments if installment_is_overdue(item, today))
+        due_at = _date_to_due_at(oldest)
+        bucket, urgent = bucket_for_due_at(due_at, now=now)
+        settlement = get_course_settlement(enrollment, today=today, installments=installments)
+        items.append(
+            _build_item(
+                event_type=OperationsInboxEventType.PAYMENT_OVERDUE,
+                bucket=bucket,
+                urgent=urgent,
+                due_at=due_at,
+                state_since=due_at,
+                title=f"Zaległa płatność: {settlement['overdue']} zł",
+                subject_type="course_enrollment",
+                subject_uuid=enrollment.uuid,
+                enrollment_uuid=enrollment.uuid,
+                student=_person(enrollment.user),
                 instructor=None,
                 owner=None,
             )

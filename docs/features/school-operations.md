@@ -55,6 +55,7 @@ Do skrzynki wracają też sprawy, które czekają na szkołę po cudzym ruchu:
 
 - **Opłacona usługa do realizacji**: zamówienie usługi opłacone, a jeszcze niezrealizowane („Do realizacji” albo „W realizacji”). Wiek liczy się od płatności. Widzi ją osoba z dostępem do finansów, w zakresie oddziałów takim jak lista zamówień. „Zrealizuj usługę” otwiera **Finanse → Zamówienia** z wyszukiwaniem po kupującym.
 - **Prośba o dołączenie do kadry**: wiek liczy się od wysłania prośby. Widzi ją osoba, która może rozpatrywać zgłoszenia pracowników. „Rozpatrz prośbę” otwiera listę oczekujących w **Pracownikach**.
+- **Zaległa płatność**: kurs ma co najmniej jedną nieopłaconą ratę po terminie. Pozycja podaje zaległą kwotę z rozliczenia kursu (ta sama, co „Zaległość” w harmonogramie rat), a jej termin to najstarsza zaległa rata, więc zawsze jest po terminie. Widzi ją tylko osoba z wglądem w finanse, w zakresie swoich kursantów. „Odnotuj wpłatę” otwiera harmonogram rat na zakładce **Formalności** kursanta; w aplikacji mobilnej pozycja nie ma odnośnika.
 
 **Korekta wpisu do rozpatrzenia** to sprawa dla osoby, ktora moze ja zatwierdzic
 albo odrzucic: te sama regula pyta skrzynka i przyciski decyzji (pelny dostep do

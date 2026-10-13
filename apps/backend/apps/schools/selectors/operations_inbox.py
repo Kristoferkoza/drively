@@ -36,7 +36,9 @@ from .operations_inbox_lessons import (
 )
 from .operations_inbox_office import (
     _has_join_request_permission,
+    _has_payment_overdue_permission,
     _has_service_order_permission,
+    _payment_overdue_items,
     _service_order_awaiting_fulfillment_items,
     _staff_join_request_pending_items,
 )
@@ -93,6 +95,10 @@ PROVIDERS = {
     OperationsInboxEventType.STAFF_JOIN_REQUEST_PENDING: (
         _has_join_request_permission,
         _staff_join_request_pending_items,
+    ),
+    OperationsInboxEventType.PAYMENT_OVERDUE: (
+        _has_payment_overdue_permission,
+        _payment_overdue_items,
     ),
 }
 

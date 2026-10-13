@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import {
+    Banknote,
     CalendarPlus,
     Car,
     FilePenLine,
@@ -60,6 +61,7 @@ const OPERATIONS_INBOX_EVENT_TYPE_ICONS: Record<string, LucideIcon> = {
     STUDENT_MEDICAL_CERTIFICATE_EXPIRING: Stethoscope,
     SERVICE_ORDER_AWAITING_FULFILLMENT: ShoppingBag,
     STAFF_JOIN_REQUEST_PENDING: UserRoundPlus,
+    PAYMENT_OVERDUE: Banknote,
 };
 
 // A missed deadline promotes the call to action to the primary button, so red

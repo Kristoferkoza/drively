@@ -271,7 +271,7 @@ describe('getItemHref', () => {
 
     it('leaves an unknown event type unlinked rather than guessing a route', () => {
         // A row that goes nowhere beats a row that opens a blank screen.
-        expect(getItemHref(item({ eventType: 'PAYMENT_OVERDUE' }))).toBeNull();
+        expect(getItemHref(item({ eventType: 'DOCUMENT_MISSING' }))).toBeNull();
         expect(getItemHref(item({ eventType: 'constructor' }))).toBeNull();
         expect(getItemHref(item({ subjectUuid: '' }))).toBeNull();
     });

@@ -110,6 +110,8 @@ export const ITEM_ROUTES: Record<
     EXAM_UPCOMING: null,
     SERVICE_ORDER_AWAITING_FULFILLMENT: null,
     STAFF_JOIN_REQUEST_PENDING: null,
+    // The app has no instalment schedule to open.
+    PAYMENT_OVERDUE: null,
 };
 
 // A row that goes nowhere is better than a row that goes to a blank screen, so

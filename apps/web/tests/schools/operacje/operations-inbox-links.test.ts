@@ -100,6 +100,13 @@ describe('getOperationsInboxItemHref', () => {
         );
     });
 
+    it('opens an overdue payment on the instalment schedule of its course', () => {
+        assert.equal(
+            href('PAYMENT_OVERDUE'),
+            `/szkoly/warszawa-autowera/kursanci/${SUBJECT}/formalnosci#harmonogram-rat`,
+        );
+    });
+
     it('does not guess a route for an unknown type', () => {
         assert.equal(href('FUTURE_TYPE'), null);
     });

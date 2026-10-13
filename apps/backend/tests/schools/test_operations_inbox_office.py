@@ -1,6 +1,6 @@
 """A paid service and a join request come back to the school through the inbox, with their age."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pytest
 from django.utils import timezone
@@ -164,3 +164,78 @@ def test_a_join_request_notifies_who_decides_once_and_waits_in_their_inbox():
     assert items[0]["dueAt"] is not None
     permission_check, _provider = PROVIDERS[OperationsInboxEventType.STAFF_JOIN_REQUEST_PENDING]
     assert permission_check(instructor) is False
+
+
+def _course_with_installments(school, email, installments, *, first_name="Jan"):
+    from apps.schools.models import CourseInstallment
+    from tests.helpers.schools import create_enrollment
+
+    enrollment = create_enrollment(
+        user=create_user(email, first_name=first_name, last_name="Dłużny"),
+        school=school,
+        total_price=3000,
+        started_at=timezone.localdate() - timedelta(days=60),
+    )
+    today = timezone.localdate()
+    for amount, due_in_days, paid in installments:
+        CourseInstallment.objects.create(
+            enrollment=enrollment,
+            amount=amount,
+            due_on=today + timedelta(days=due_in_days),
+            paid_at=timezone.now() if paid else None,
+        )
+    return enrollment
+
+
+def test_an_overdue_instalment_puts_the_course_in_the_inbox_with_its_overdue_amount():
+    from apps.schools.models import SchoolStaffMembership
+    from apps.schools.selectors.course_settlement import get_course_settlement
+    from apps.schools.selectors.operations_inbox import count_school_operations_inbox
+
+    school = create_school("OSK Zaległe raty")
+    owner = create_user("inbox-office-payments@example.com")
+    create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    late = _course_with_installments(
+        school,
+        "inbox-late-payer@example.com",
+        [(400, -40, True), (500, -12, False), (700, -3, False), (900, 25, False)],
+        first_name="Ola",
+    )
+    _course_with_installments(
+        school, "inbox-on-time-payer@example.com", [(500, -10, True), (500, 20, False)]
+    )
+    other = create_school("OSK Cudze raty")
+    _course_with_installments(other, "inbox-other-payer@example.com", [(500, -5, False)])
+
+    items = _inbox_items(
+        authenticated_client(owner), school, OperationsInboxEventType.PAYMENT_OVERDUE
+    )
+
+    assert len(items) == 1
+    item = items[0]
+    assert get_course_settlement(late)["overdue"] == 1200
+    assert item["title"] == "Zaległa płatność: 1200 zł"
+    assert item["bucket"] == "OVERDUE"
+    assert item["urgent"] is True
+    # Late from the oldest unpaid instalment, not the newest.
+    due_at = timezone.localtime(datetime.fromisoformat(item["dueAt"]))
+    assert due_at.date() == timezone.localdate() - timedelta(days=12)
+    assert item["subjectUuid"] == item["enrollmentUuid"] == str(late.uuid)
+    assert item["student"]["name"] == "Ola Dłużny"
+
+    membership = SchoolStaffMembership.objects.get(user=owner, school=school)
+    assert count_school_operations_inbox(membership)["operationsInboxOverdueCount"] >= 1
+
+
+def test_the_overdue_payment_item_needs_the_finances_view():
+    school = create_school("OSK Raty bez finansów")
+    instructor = create_membership(
+        create_user("inbox-payments-instructor@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
+    )
+    manager = create_membership(
+        create_user("inbox-payments-manager@example.com"), school, MANAGER_WORK_PERMISSIONS
+    )
+    permission_check, _provider = PROVIDERS[OperationsInboxEventType.PAYMENT_OVERDUE]
+
+    assert permission_check(instructor) is False
+    assert permission_check(manager) is True
