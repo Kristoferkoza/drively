@@ -29,7 +29,8 @@ export const DashboardCardWrapper = ({
 }: DashboardCardProps) => (
     <Card marker={marker}>
         <CardHeader className="space-y-0">
-            <div className="flex items-center justify-between gap-3">
+            {/* On a phone the action goes under the title, which would otherwise break mid-word. */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                     <BgIcon icon={icon} color={iconColor} />
 
@@ -45,9 +46,11 @@ export const DashboardCardWrapper = ({
                     </div>
                 </div>
 
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    {headerRight}
-                </div>
+                {headerRight && (
+                    <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                        {headerRight}
+                    </div>
+                )}
             </div>
         </CardHeader>
 

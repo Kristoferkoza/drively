@@ -72,7 +72,7 @@ wiec u nich zakladka nazywa sie **Jazdy do potwierdzenia**, a pusta lista
 Lekcjach, na ktorej jazde oznacza sie jako odbyta albo nieobecnosc, a nie liste
 jazd kursanta; podpowiedz pod nazwiskiem mowi to wprost.
 
-Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Propozycje instruktora**, **Do rozliczenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do rozliczenia** zakładka **Rozliczenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta.
+Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Propozycje instruktora**, **Do potwierdzenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do potwierdzenia** zakładka **Rozliczenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta. Na telefonie przycisk pełnej listy stoi pod tytułem karty, a tytuł zawija się między słowami, bez ucinania.
 
 Karta liczy w tym samym zakresie co lista **Jazdy do rozliczenia** w Lekcjach:
 właściciel i biuro widzą nierozliczone jazdy całej szkoły (albo swoich
