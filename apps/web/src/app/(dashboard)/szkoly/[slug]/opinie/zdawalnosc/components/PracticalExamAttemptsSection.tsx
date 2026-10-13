@@ -12,16 +12,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
 import type { PracticalExamAttemptSummary } from '../lib/schemas';
-import { practicalExamAttemptColumns } from './columns';
+import { getPracticalExamAttemptColumns } from './columns';
 
 interface PracticalExamAttemptsSectionProps {
     attempts: CourseExam[];
+    /** Set when the reader may open student cards. */
+    studentCardSchoolSlug?: string;
     summary: PracticalExamAttemptSummary;
     totalCount: number;
 }
 
 export const PracticalExamAttemptsSection = ({
     attempts,
+    studentCardSchoolSlug,
     summary,
     totalCount,
 }: PracticalExamAttemptsSectionProps) => {
@@ -49,7 +52,9 @@ export const PracticalExamAttemptsSection = ({
                     <>
                         <StaticTable
                             data={attempts}
-                            columns={practicalExamAttemptColumns}
+                            columns={getPracticalExamAttemptColumns(
+                                studentCardSchoolSlug,
+                            )}
                             getRowKey={(attempt) => attempt.uuid}
                         />
                         <Pagination

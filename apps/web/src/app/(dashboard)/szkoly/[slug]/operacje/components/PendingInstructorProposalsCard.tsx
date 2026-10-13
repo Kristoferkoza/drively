@@ -45,10 +45,6 @@ export const PendingInstructorProposalsCard = ({
         description="Oczekują na decyzję kursanta"
         icon={UserRoundCog}
         iconColor="yellow"
-        fullList={{
-            href: schoolRoutes.students.format({ schoolSlug }),
-            label: 'Kursanci',
-        }}
         items={proposals}
         totalCount={totalCount}
         limit={PENDING_PROPOSALS_LIMIT}

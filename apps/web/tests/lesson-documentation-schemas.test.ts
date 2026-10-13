@@ -64,6 +64,7 @@ describe('rawLessonDocumentationSchema', () => {
                 canSignOfficialEntry: false,
                 canLockOfficialEntry: false,
                 canExportOfficialEntry: false,
+                canViewAuditLog: false,
             },
         });
 

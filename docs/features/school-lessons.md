@@ -247,7 +247,11 @@ więc to, co widać, jest zawsze stanem serwera.
 rzadko i co potrzebuje własnego adresu: zakres uprawnień w tym widoku, historię
 zmian, korekty wpisu oficjalnego wraz z ich zatwierdzaniem i odrzucaniem oraz
 przejście do widoku wydruku. Strona jest osiągalna z okna i z wiersza jazdy na
-liście. Wydruk ma jedno wejście, stronę
+liście. Link w oknie nazywa tylko to, co patrzący może tam otworzyć: pełny zestaw
+to „Historia, korekty i wydruk”, osoba z samym prawem eksportu widzi „Wydruk”, a
+ktoś bez historii, korekt i wydruku nie dostaje linku wcale. Backend odsyła w
+`permissions` flagę `canViewAuditLog` obok `canCorrectOfficialEntry` i
+`canExportOfficialEntry`; nazwa linku wynika z tych trzech flag. Wydruk ma jedno wejście, stronę
 `/szkoly/<szkoła>/lekcje/<jazda>/dokumentacja/wydruk`, która sama pobiera
 zestawienie i sama odnotowuje ten dostęp w historii.
 

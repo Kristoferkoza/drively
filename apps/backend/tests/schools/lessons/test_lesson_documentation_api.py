@@ -1156,3 +1156,34 @@ def test_a_drive_across_the_repeated_october_hour_documents_its_real_length():
     assert edited.status_code == 200
     assert edited.data["officialEntry"]["lessonDate"] == "2026-10-25"
     assert edited.data["officialEntry"]["durationMinutes"] == 120
+
+
+@pytest.mark.parametrize(
+    ("permissions", "may_open_history"),
+    [
+        ({"canViewLessonDocumentation": True}, False),
+        ({"canViewLessonDocumentation": True, "canEditLessonDocumentation": True}, True),
+    ],
+    ids=["view-only", "edit"],
+)
+def test_the_documentation_payload_says_who_may_open_the_history(permissions, may_open_history):
+    """The dialog names its link from this flag, so it must match what the history answers."""
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-flag-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    _complete_lesson_with_documentation(lesson, manager)
+    office_user = create_user("lesson-doc-api-audit-flag-office@example.com")
+    create_membership(
+        office_user,
+        school,
+        {**EMPTY_WORK_PERMISSIONS, **permissions},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+
+    managed = authenticated_client(manager).get(_documentation_url(school, lesson))
+    office = authenticated_client(office_user).get(_documentation_url(school, lesson))
+    office_history = authenticated_client(office_user).get(_audit_log_url(school, lesson))
+
+    assert managed.data["permissions"]["canViewAuditLog"] is True
+    assert office.data["permissions"]["canViewAuditLog"] is may_open_history
+    assert (office_history.status_code == 200) is may_open_history

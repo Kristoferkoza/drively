@@ -110,6 +110,11 @@ dla kursantów Twoich oddziałów.", a przy pełnym widoku szkoły również „
 dla całej szkoły.". Podpis czyta pole `scope`, które backend odsyła przy każdej
 z dwóch liczb, więc zmiana zakresu po stronie serwera zmienia i podpis.
 
+Pod podziałem lista podejść nazywa kursanta. Kto może otwierać karty kursantów,
+dostaje jego imię i nazwisko jako link do karty; bez tego prawa nazwisko zostaje
+zwykłym tekstem. Lista podejść obejmuje tylko kursantów z zakresu patrzącego,
+więc link nie prowadzi do karty, której ten ktoś nie zobaczy.
+
 Instruktor, którego kursanci nie podchodzili jeszcze do egzaminu, ma wpisane
 „brak podejść", a nie 0%. Zero procent byłoby werdyktem, którego dane nie
 potwierdzają.

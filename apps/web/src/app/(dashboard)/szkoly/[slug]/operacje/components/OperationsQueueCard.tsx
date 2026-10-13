@@ -19,8 +19,8 @@ interface OperationsQueueCardProps<TItem> {
     iconColor: BgIconColor;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;
-    /** The full list the card summarises: its header button and its "+N" both open it. */
-    fullList: { href: string; label: string };
+    /** The full list the card summarises: its header button and its "+N" both open it; none on the card's own tab. */
+    fullList?: { href: string; label: string };
     items: TItem[];
     /** The backend's count, which can exceed the preview it sends as items. */
     totalCount: number;
@@ -66,9 +66,11 @@ export const OperationsQueueCard = <TItem,>({
             icon={icon}
             iconColor={iconColor}
             headerRight={
-                <Button variant="outline" size="sm" asChild>
-                    <Link href={fullList.href}>{fullList.label}</Link>
-                </Button>
+                fullList && (
+                    <Button variant="outline" size="sm" asChild>
+                        <Link href={fullList.href}>{fullList.label}</Link>
+                    </Button>
+                )
             }
             contentClassName="px-4 pt-2"
         >
@@ -93,14 +95,19 @@ export const OperationsQueueCard = <TItem,>({
                         </div>
                     ))}
 
-                    {moreCount > 0 && (
-                        <Link
-                            href={fullList.href}
-                            className="focus-visible:focus-ring text-primary-text mt-1 flex items-center justify-center rounded-md text-center text-sm font-bold max-sm:min-h-11"
-                        >
-                            +{moreCount} więcej {moreSuffix}
-                        </Link>
-                    )}
+                    {moreCount > 0 &&
+                        (fullList ? (
+                            <Link
+                                href={fullList.href}
+                                className="focus-visible:focus-ring text-primary-text mt-1 flex items-center justify-center rounded-md text-center text-sm font-bold max-sm:min-h-11"
+                            >
+                                +{moreCount} więcej {moreSuffix}
+                            </Link>
+                        ) : (
+                            <p className="text-muted-foreground mt-1 text-center text-sm">
+                                +{moreCount} więcej {moreSuffix}
+                            </p>
+                        ))}
                 </div>
             )}
         </DashboardCardWrapper>

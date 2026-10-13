@@ -81,6 +81,7 @@ const buildDocumentation = (): LessonDocumentation =>
             canLockOfficialEntry: true,
             canExportOfficialEntry: true,
             canCorrectOfficialEntry: true,
+            canViewAuditLog: true,
         },
     });
 

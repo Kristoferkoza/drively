@@ -17,6 +17,7 @@ from .access import (
     can_export_lesson_official_entry,
     can_lock_lesson_official_entry,
     can_sign_lesson_official_entry,
+    can_view_lesson_documentation_audit_log,
     can_view_lesson_teaching_note,
 )
 from .completion import ensure_lesson_completion_documentation
@@ -118,6 +119,7 @@ def build_lesson_documentation_payload(*, membership, lesson):
             "canLockOfficialEntry": can_lock_lesson_official_entry(membership, lesson),
             "canExportOfficialEntry": can_export_lesson_official_entry(membership, lesson),
             "canCorrectOfficialEntry": can_correct_lesson_official_entry(membership, lesson),
+            "canViewAuditLog": can_view_lesson_documentation_audit_log(membership, lesson),
         },
     }
 

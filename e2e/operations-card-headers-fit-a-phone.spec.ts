@@ -8,7 +8,6 @@ import { firstSchoolSlug, hasHorizontalOverflow } from "./helpers";
 const CARDS = [
   { route: "kolejka", title: "Kolejka do instruktora" },
   { route: "rozliczenia", title: "Do potwierdzenia" },
-  { route: "propozycje", title: "Propozycje instruktora" },
 ] as const;
 
 const cardHeader = async (page: Page, title: string) => {
@@ -78,4 +77,24 @@ test("on a desktop the full-list button stays beside the card title", async ({
 
   expect(actionBox.y).toBeLessThan(headingBox.y + headingBox.height);
   expect(actionBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
+});
+
+// AUDPO-07. The proposals card is the whole proposals tab, so it offers no full
+// list of its own (it used to send the reader to every learner).
+test("the proposals tab card has no full-list button pointing elsewhere", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  const slug = await firstSchoolSlug(page, "owner");
+  await page.goto(`/szkoly/${slug}/operacje/propozycje`);
+
+  const heading = page.getByRole("heading", {
+    name: "Propozycje instruktora",
+    exact: true,
+  });
+  await expect(heading).toBeVisible();
+  const header = heading.locator(
+    "xpath=ancestor::*[contains(@class, 'justify-between')][1]",
+  );
+  await expect(header.getByRole("link")).toHaveCount(0);
 });

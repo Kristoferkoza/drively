@@ -147,6 +147,7 @@ const lessonDocumentationPermissionsSchema = z.object({
     canLockOfficialEntry: z.boolean(),
     canExportOfficialEntry: z.boolean(),
     canCorrectOfficialEntry: z.boolean().default(false),
+    canViewAuditLog: z.boolean(),
 });
 
 const lessonDocumentationSchema = z.object({

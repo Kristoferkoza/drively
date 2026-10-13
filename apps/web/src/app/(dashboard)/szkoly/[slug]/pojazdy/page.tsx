@@ -27,4 +27,5 @@ export default renderVehiclesPage(
             openVehicleUuid={getOpenVehicleUuid(searchParams.pojazd, vehicles)}
         />
     ),
+    { addVehicle: true },
 );

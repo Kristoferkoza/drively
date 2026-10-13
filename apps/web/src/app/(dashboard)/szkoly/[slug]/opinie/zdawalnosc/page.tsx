@@ -1,6 +1,7 @@
 import type { SearchParams } from 'nuqs/server';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { hasCapability } from '@/lib/work-permissions';
 
 import {
     getSchoolAccessOrForbidden,
@@ -53,6 +54,11 @@ const PassRatePage = async ({
             />
             <PracticalExamAttemptsSection
                 attempts={practicalExamAttempts.items}
+                studentCardSchoolSlug={
+                    hasCapability(access.capabilities, 'students:view')
+                        ? slug
+                        : undefined
+                }
                 summary={practicalExamAttempts.summary}
                 totalCount={practicalExamAttempts.totalCount}
             />

@@ -30,6 +30,7 @@ import {
     TeachingNoteEditPanel,
     TeachingNotePanel,
 } from './lesson-documentation';
+import { getDocumentationPageLinkLabel } from './lesson-documentation/documentation-page-link';
 import { useLessonDocumentationDialog } from './use-lesson-documentation-dialog';
 
 interface LessonDocumentationDialogProps {
@@ -70,6 +71,9 @@ export const LessonDocumentationDialog = ({
         lockOfficialEntry,
     } = useLessonDocumentationDialog(schoolSlug, lessonUuid);
     const { confirmDiscard, discardDialog } = useUnsavedChangesGuard(dirty);
+    const documentationPageLinkLabel = documentation
+        ? getDocumentationPageLinkLabel(documentation.permissions)
+        : null;
 
     return (
         <>
@@ -216,7 +220,7 @@ export const LessonDocumentationDialog = ({
                             </>
                         ) : (
                             <>
-                                {documentation && (
+                                {documentationPageLinkLabel && (
                                     <Button
                                         asChild
                                         variant="outline"
@@ -230,7 +234,7 @@ export const LessonDocumentationDialog = ({
                                                 returnHref,
                                             )}
                                         >
-                                            Historia, korekty i wydruk
+                                            {documentationPageLinkLabel}
                                         </Link>
                                     </Button>
                                 )}

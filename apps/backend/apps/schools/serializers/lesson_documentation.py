@@ -183,6 +183,7 @@ class LessonDocumentationPermissionsSerializer(serializers.Serializer):
     canLockOfficialEntry = serializers.BooleanField()
     canExportOfficialEntry = serializers.BooleanField()
     canCorrectOfficialEntry = serializers.BooleanField(required=False)
+    canViewAuditLog = serializers.BooleanField()
 
 
 class LessonDocumentationResponseSerializer(serializers.Serializer):

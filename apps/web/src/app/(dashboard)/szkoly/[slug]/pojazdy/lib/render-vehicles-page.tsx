@@ -33,7 +33,10 @@ interface VehiclesPageProps {
 // The scaffold the three vehicle tabs share. `export const metadata` stays in
 // each page.tsx, because Next requires it to be statically analysable.
 export const renderVehiclesPage =
-    (render: (context: VehiclesPageContext) => ReactNode) =>
+    (
+        render: (context: VehiclesPageContext) => ReactNode,
+        { addVehicle = false }: { addVehicle?: boolean } = {},
+    ) =>
     async ({ params, searchParams }: VehiclesPageProps) => {
         const { slug } = await params;
         const access = await getSchoolAccessOrForbidden(slug, {
@@ -61,7 +64,7 @@ export const renderVehiclesPage =
                 policy={toSchoolPolicy(access.schoolDetails)}
                 categories={categories}
                 branchChoices={branchChoices}
-                canManageVehicles={access.canManageVehicles}
+                canAddVehicle={addVehicle && access.canManageVehicles}
             >
                 {render({
                     schoolSlug: slug,

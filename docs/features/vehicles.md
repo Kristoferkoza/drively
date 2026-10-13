@@ -45,7 +45,8 @@ się ich przypisać do nowej jazdy.
 Zakładka **Flota** pokazuje pełną listę pojazdów szkoły: dane pojazdu, kategorię,
 status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Stąd osoby
 zarządzające flotą dodają nowe pojazdy, edytują ich dane i wycofują te, które nie
-są już używane.
+są już używane. Przycisk „Dodaj pojazd” stoi tylko na tej zakładce, bo to tu
+pojawia się dodany pojazd; „Dostępność” i „Serwis” go nie mają.
 
 Wycofanie pojazdu wymaga potwierdzenia. Dialog opisuje dokładnie, co się stanie
 (pojazd dostaje status „Wycofany” i znika z listy do wyboru przy planowaniu

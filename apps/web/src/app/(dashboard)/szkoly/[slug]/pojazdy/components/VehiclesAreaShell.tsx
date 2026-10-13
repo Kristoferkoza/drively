@@ -17,7 +17,8 @@ interface VehiclesAreaShellProps {
     schoolSlug: string;
     policy: SchoolPolicy;
     categories: LicenseCategory[];
-    canManageVehicles: boolean;
+    /** Only on the fleet tab, the list a new car joins, and only for whoever manages the fleet. */
+    canAddVehicle: boolean;
     children: ReactNode;
 }
 
@@ -26,7 +27,7 @@ export const VehiclesAreaShell = ({
     policy,
     branchChoices,
     categories,
-    canManageVehicles,
+    canAddVehicle,
     children,
 }: VehiclesAreaShellProps) => (
     <div className="space-y-6">
@@ -38,7 +39,7 @@ export const VehiclesAreaShell = ({
             })}
             backLinkText="Wróć do centrum szkoły"
         >
-            {canManageVehicles && (
+            {canAddVehicle && (
                 <VehicleDialog
                     schoolSlug={schoolSlug}
                     categories={categories}
