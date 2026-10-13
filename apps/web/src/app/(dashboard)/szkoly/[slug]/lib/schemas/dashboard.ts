@@ -57,6 +57,9 @@ const schoolDashboardSchema = z.object({
     // Past the service report's targets, so the attention band shows what waits too long.
     overdueMessagesCount: z.int().nonnegative(),
     overdueDocumentationCount: z.int().nonnegative(),
+    // The case inbox's own counts; null for a reader the inbox refuses.
+    operationsInboxCount: z.int().nonnegative().nullable(),
+    operationsInboxOverdueCount: z.int().nonnegative().nullable(),
     announcements: announcementsPreviewSchema,
     students: studentsCardStatsSchema,
     staff: staffStatsSchema,

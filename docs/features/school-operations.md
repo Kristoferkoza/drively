@@ -35,6 +35,9 @@ pogrupowane wedlug terminu: **Przeterminowane**, **Dzis**, **W tym tygodniu**,
 **Pozniej**. Sprawy sa uporzadkowane od najpilniejszych: najpierw kubelek, potem
 oznaczenie pilnosci, na koncu sam termin.
 
+Kafel **Operacje** w centrum szkoły pokazuje tę samą liczbę spraw i spraw po
+terminie, co ta zakładka (`docs/features/school-hub.md`).
+
 Skrzynka pokazuje domyslnie **50 spraw na strone**, bo przy kilkuset sprawach
 dziesiec na strone oznaczalo przewijanie stron zamiast czytania. Sprawa
 dokumentacji jazdy (brak wpisu albo podpisu) mowi w wierszu **„Jazda z <data>”**

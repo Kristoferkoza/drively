@@ -172,6 +172,9 @@ class SchoolDashboardSerializer(serializers.Serializer):
     pendingInstructorProposalsCount = serializers.IntegerField(min_value=0)
     overdueMessagesCount = serializers.IntegerField(min_value=0)
     overdueDocumentationCount = serializers.IntegerField(min_value=0)
+    # Null where the reader may not open the inbox these count.
+    operationsInboxCount = serializers.IntegerField(min_value=0, allow_null=True)
+    operationsInboxOverdueCount = serializers.IntegerField(min_value=0, allow_null=True)
     announcements = serializers.DictField()
     students = serializers.DictField()
     staff = serializers.DictField()

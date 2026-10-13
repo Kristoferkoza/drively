@@ -46,6 +46,8 @@ const buildDashboard = (): SchoolDashboardData =>
         pendingInstructorProposalsCount: 10,
         overdueMessagesCount: 2,
         overdueDocumentationCount: 0,
+        operationsInboxCount: null,
+        operationsInboxOverdueCount: null,
         announcements: { totalCount: 4, pinnedCount: 1 },
         students: {
             activeStudents: 120,
@@ -168,6 +170,37 @@ describe('getAreaMetrics: overdue work asks for attention', () => {
         );
 
         assert.equal(needsAttention(lessons), false);
+    });
+});
+
+describe('getAreaMetrics: the operations tile previews the case inbox', () => {
+    it('states the inbox total and its overdue count', () => {
+        const operations = getAreaMetrics(
+            'operations',
+            {
+                ...buildDashboard(),
+                operationsInboxCount: 12,
+                operationsInboxOverdueCount: 4,
+            },
+            withFinancesAccess,
+        );
+
+        assert.equal(valueOf(operations, 'W skrzynce'), 12);
+        assert.equal(valueOf(operations, 'Po terminie'), 4);
+        assert.equal(valueOf(operations, 'Do zrobienia'), undefined);
+        assert.equal(needsAttention(operations), true);
+    });
+
+    it('keeps the queue sum and shows no overdue count without inbox access', () => {
+        const operations = getAreaMetrics(
+            'operations',
+            buildDashboard(),
+            withFinancesAccess,
+        );
+
+        assert.equal(valueOf(operations, 'Do zrobienia'), 90);
+        assert.equal(valueOf(operations, 'W skrzynce'), undefined);
+        assert.equal(valueOf(operations, 'Po terminie'), undefined);
     });
 });
 

@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 
 from django.utils import timezone
 
+from ..capabilities import has_capability
 from ..models import OperationsInboxBucket, OperationsInboxEventType
 from .operations_inbox_expiries import (
     _exam_upcoming_items,
@@ -167,3 +168,22 @@ def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False)
         "totalCount": len(items),
         "totalByBucket": _build_counts(items)["byBucket"],
     }
+
+
+def count_school_operations_inbox(membership):
+    """The inbox's own total and overdue count, for the hub tile that previews it.
+
+    None for a reader the inbox endpoint refuses: a number would show what the endpoint keeps from them.
+    """
+    if not has_capability(membership, "staff:view"):
+        return {"operationsInboxCount": None, "operationsInboxOverdueCount": None}
+    counts = build_school_operations_inbox(membership)["counts"]
+    overdue = next(
+        (
+            entry["count"]
+            for entry in counts["byBucket"]
+            if entry["bucket"] == OperationsInboxBucket.OVERDUE
+        ),
+        0,
+    )
+    return {"operationsInboxCount": counts["total"], "operationsInboxOverdueCount": overdue}

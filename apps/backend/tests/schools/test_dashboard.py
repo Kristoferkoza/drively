@@ -1263,3 +1263,36 @@ def test_dashboard_nav_state_keeps_a_closed_course_for_the_home_screen():
     assert graduate_state.data["hasEnrollments"] is True
     # An inactive course nobody closed is not a finished training.
     assert lapsed_state.data["hasEnrollments"] is False
+
+
+def test_the_operations_tile_counts_what_the_inbox_holds_and_nothing_for_a_reader_it_refuses():
+    from apps.schools.models import LessonOfficialEntryStatus
+    from tests.schools.lessons.factories import LessonOfficialEntryFactory
+
+    entry = LessonOfficialEntryFactory(
+        status=LessonOfficialEntryStatus.DRAFT,
+        ended_at=timezone.now() - timedelta(hours=200),
+    )
+    school = entry.school
+    owner = create_user("tile-inbox-owner@example.com")
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
+    instructor = create_user("tile-inbox-instructor@example.com")
+    create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+    base = f"/api/v1/schools/memberships/{school.uuid}"
+
+    owner_client = authenticated_client(owner)
+    inbox = owner_client.get(f"{base}/operations/inbox/").data["counts"]
+    tile = owner_client.get(f"{base}/dashboard/").data
+    overdue = next(row["count"] for row in inbox["byBucket"] if row["bucket"] == "OVERDUE")
+
+    assert overdue >= 1
+    assert (tile["operationsInboxCount"], tile["operationsInboxOverdueCount"]) == (
+        inbox["total"],
+        overdue,
+    )
+
+    instructor_client = authenticated_client(instructor)
+    assert instructor_client.get(f"{base}/operations/inbox/").status_code == 403
+    tile = instructor_client.get(f"{base}/dashboard/").data
+    assert tile["operationsInboxCount"] is None
+    assert tile["operationsInboxOverdueCount"] is None

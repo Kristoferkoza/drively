@@ -48,6 +48,37 @@ export const needsAttention = (metrics: SchoolAreaMetric[]) =>
             Number(String(metric.value).replace(/\s/g, '')) > 0,
     );
 
+// The tile states what "Skrzynka" holds; without access to it, the queue sum
+// stays, since a 0 would claim an empty inbox the reader cannot see.
+const getOperationsHeadline = (
+    dashboard: SchoolDashboardData,
+    operationCount: number,
+): SchoolAreaMetric[] => {
+    const total = dashboard.operationsInboxCount;
+    const overdue = dashboard.operationsInboxOverdueCount;
+    if (total === null || overdue === null) {
+        return [
+            {
+                label: 'Do zrobienia',
+                value: operationCount,
+                variant: operationCount > 0 ? 'warning' : 'success',
+            },
+        ];
+    }
+    return [
+        {
+            label: 'W skrzynce',
+            value: total,
+            variant: total > 0 ? 'warning' : 'success',
+        },
+        {
+            label: 'Po terminie',
+            value: overdue,
+            variant: overdue > 0 ? 'warning' : undefined,
+        },
+    ];
+};
+
 export const getAreaMetrics = (
     areaKey: SchoolAreaDefinition['key'],
     dashboard: SchoolDashboardData,
@@ -69,11 +100,7 @@ export const getAreaMetrics = (
             ];
         case 'operations':
             return [
-                {
-                    label: 'Do zrobienia',
-                    value: operationCount,
-                    variant: operationCount > 0 ? 'warning' : 'success',
-                },
+                ...getOperationsHeadline(dashboard, operationCount),
                 {
                     label: 'Kolejka',
                     value: dashboard.studentsWaitingForInstructorCount,

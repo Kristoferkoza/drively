@@ -19,6 +19,12 @@ wyliczenia co raport czasu obsługi w analityce (otwarte sprawy po terminie, w
 zakresie danych osoby). Dostaje je tylko ten, kto może czytać wiadomości albo
 dokumentację; komuś bez takiego uprawnienia backend zwraca zero.
 
+Kafel **Operacje** pokazuje „W skrzynce” i „Po terminie”: te same liczby, co
+zakładka **Skrzynka** (wszystkie sprawy i sprawy przeterminowane), bo backend
+liczy je samą skrzynką, w zakresie danych osoby. Kto nie ma wglądu w kadrę
+(`staff:view`), nie otworzy skrzynki, więc dostaje od backendu `null` zamiast
+liczb, a kafel pokazuje mu sumę kolejek „Do zrobienia”, bez liczby po terminie.
+
 Liczniki „Nadchodzące”, „Jutro” i „Dzisiaj” na kaflu **Lekcje** liczą w tym
 samym zakresie co przegląd lekcji szkoły: właściciel i biuro widzą jazdy całej
 szkoły (albo swoich oddziałów), instruktor ze swoim zakresem danych tylko

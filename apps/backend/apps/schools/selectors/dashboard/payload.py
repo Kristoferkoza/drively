@@ -8,6 +8,7 @@ from ...presenters.availability import (
     empty_weekly_availability,
 )
 from ..availability import get_availability_slots
+from ..operations_inbox import count_school_operations_inbox
 from ..service_sla import dashboard_overdue_counts
 from .announcements import get_school_dashboard_announcements
 from .finances import get_school_dashboard_finances
@@ -88,6 +89,7 @@ def build_school_dashboard_payload(membership):
         "pendingInstructorProposals": proposals,
         "pendingInstructorProposalsCount": proposals_count,
         **dashboard_overdue_counts(membership, now=now),
+        **count_school_operations_inbox(membership),
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(membership),
         "staff": get_school_dashboard_staff(school, permissions),
