@@ -11,7 +11,11 @@ import { type LessonDocumentationAuditLogResponse } from '@/lib/lesson/schemas/d
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { Section } from './lesson-documentation-fields';
-import { formatSignatureMethod } from './lesson-documentation-formatters';
+import {
+    formatExportFormat,
+    formatSignatureMethod,
+    isServerFetchUserAgent,
+} from './lesson-documentation-formatters';
 
 // A plain read, and any action the backend gains before this table does, falls
 // to the neutral variant. The badge text is the backend's own label, so an
@@ -75,6 +79,9 @@ const formatAuditMetadataKey = (key: string): string => {
     }
 };
 
+const hasDevice = (userAgent: string): boolean =>
+    Boolean(userAgent) && !isServerFetchUserAgent(userAgent);
+
 const formatAuditMetadataValue = (key: string, value: unknown): string => {
     if (Array.isArray(value)) {
         return value.map((item) => String(item)).join(', ') || '-';
@@ -84,6 +91,10 @@ const formatAuditMetadataValue = (key: string, value: unknown): string => {
 
     if (key === 'signatureMethod' && typeof value === 'string') {
         return formatSignatureMethod(value);
+    }
+
+    if (key === 'format' && typeof value === 'string') {
+        return formatExportFormat(value);
     }
 
     if (value == null || value === '') return '-';
@@ -206,12 +217,13 @@ export const LessonDocumentationAuditLogPanel = ({
                                 </div>
                                 <div className="mt-3 space-y-3">
                                     <AuditMetadata metadata={item.metadata} />
-                                    {(item.ipAddress || item.userAgent) && (
+                                    {(item.ipAddress ||
+                                        hasDevice(item.userAgent)) && (
                                         <p className="text-muted-foreground text-xs break-words">
                                             {item.ipAddress
                                                 ? `IP: ${item.ipAddress}`
                                                 : 'IP: -'}
-                                            {item.userAgent
+                                            {hasDevice(item.userAgent)
                                                 ? ` · Urządzenie: ${item.userAgent}`
                                                 : ''}
                                         </p>

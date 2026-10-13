@@ -38,6 +38,7 @@ from ..services.lesson_documentation import (
     build_enrollment_documentation_card_payload,
     build_lesson_documentation_export_payload,
     build_lesson_documentation_payload,
+    collapse_consecutive_views,
     confirm_lesson_official_entry_student_signature,
     get_lesson_documentation_audit_log_queryset,
     lock_lesson_official_entry,
@@ -208,14 +209,14 @@ class SchoolDrivingLessonDocumentationAuditLogView(APIView):
             membership=membership,
             lesson_uuid=lesson_uuid,
         )
-        total_count = queryset.count()
+        # Collapsed before paging, so the count and the pages are of what the history shows.
+        entries = collapse_consecutive_views(list(queryset))
         query = read_query(PagedQuerySerializer, request)
         offset, limit = query["offset"], query["limit"]
-        audit_logs = list(queryset[offset : offset + limit])
         serializer = LessonDocumentationAuditLogListSerializer(
             {
-                "items": audit_logs,
-                "totalCount": total_count,
+                "items": entries[offset : offset + limit],
+                "totalCount": len(entries),
             },
             context={"request": request},
         )

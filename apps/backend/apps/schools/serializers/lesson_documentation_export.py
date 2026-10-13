@@ -10,7 +10,7 @@ from .lesson_documentation_amendments import LessonEntryAmendmentSerializer
 
 class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
     action = serializers.SerializerMethodField()
-    actionLabel = serializers.CharField(source="get_action_display")
+    actionLabel = serializers.SerializerMethodField()
     actorName = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at")
     ipAddress = serializers.IPAddressField(source="ip_address", allow_null=True)
@@ -31,6 +31,12 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
 
     def get_action(self, audit_log) -> str:
         return audit_log.action.lower()
+
+    def get_actionLabel(self, audit_log) -> str:
+        label = audit_log.get_action_display()
+        # Set on the history's collapsed reads; "razy" is right for every count above one.
+        view_count = getattr(audit_log, "view_count", 1)
+        return f"{label} {view_count} razy" if view_count > 1 else label
 
     def get_actorName(self, audit_log) -> str:
         if audit_log.actor_id:

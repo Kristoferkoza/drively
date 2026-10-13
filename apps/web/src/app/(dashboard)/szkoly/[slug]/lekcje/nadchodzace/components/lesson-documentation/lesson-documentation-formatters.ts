@@ -24,6 +24,14 @@ export const getPracticeUnitsFieldDescription = (): string => {
     return `Np. ${formatNumber(exampleUnits)} dla ${PRACTICE_UNITS_EXAMPLE_DURATION_MINUTES} minut przy jednostce ${MINUTES_PER_PRACTICE_UNIT}-minutowej.`;
 };
 
+// The export stores how it was produced; the print view is the only producer.
+export const formatExportFormat = (value: string): string =>
+    value === 'print_payload' ? 'Wydruk' : value;
+
+// The web server's own fetch reaches the backend as "node", which is nobody's device.
+export const isServerFetchUserAgent = (userAgent: string): boolean =>
+    /^(node|undici)\b/i.test(userAgent.trim());
+
 export const formatSignatureMethod = (value?: string | null): string => {
     const trimmed = value?.trim();
     if (!trimmed) return '';

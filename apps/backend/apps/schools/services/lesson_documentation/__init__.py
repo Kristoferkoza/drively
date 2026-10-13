@@ -19,6 +19,7 @@ from .amendments import (
     request_lesson_entry_amendment,
 )
 from .audit import (
+    collapse_consecutive_views,
     get_lesson_documentation_audit_log_queryset,
     record_lesson_documentation_audit_event,
 )
@@ -67,6 +68,7 @@ __all__ = [
     "build_lesson_documentation_payload",
     "can_lock_lesson_official_entry",
     "can_view_lesson_documentation",
+    "collapse_consecutive_views",
     "confirm_lesson_official_entry_student_signature",
     "ensure_lesson_completion_documentation",
     "evaluate_enrollment_documentation_completeness",

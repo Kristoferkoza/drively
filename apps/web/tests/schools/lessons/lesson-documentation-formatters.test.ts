@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    formatExportFormat,
     getOfficialEntrySignatureHint,
     getPracticeUnitsFieldDescription,
+    isServerFetchUserAgent,
 } from '@/app/(dashboard)/szkoly/[slug]/lekcje/nadchodzace/components/lesson-documentation/lesson-documentation-formatters';
 
 // The hint names the 60-minute unit the backend computes (duration / 3600 s) and the
@@ -44,5 +46,23 @@ describe('getOfficialEntrySignatureHint', () => {
     it('offers the lock once both signed, and says a locked entry needs a correction', () => {
         assert.match(hint(true, true), /Zablokuj wpis/);
         assert.match(hint(true, true, true), /wymaga zgłoszenia korekty/);
+    });
+});
+
+describe('the documentation history in words', () => {
+    it('names the print export "Wydruk" instead of its stored value', () => {
+        assert.equal(formatExportFormat('print_payload'), 'Wydruk');
+        assert.equal(formatExportFormat('pdf'), 'pdf');
+    });
+
+    it("treats the web server's own fetch as no device and keeps a browser", () => {
+        assert.equal(isServerFetchUserAgent('node'), true);
+        assert.equal(isServerFetchUserAgent('undici'), true);
+        assert.equal(
+            isServerFetchUserAgent(
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/141.0',
+            ),
+            false,
+        );
     });
 });

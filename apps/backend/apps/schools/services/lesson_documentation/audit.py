@@ -76,3 +76,26 @@ def get_lesson_documentation_audit_log_queryset(*, membership, lesson_uuid):
         .filter(school=membership.school, lesson=lesson)
         .order_by("-created_at", "-id")
     )
+
+
+def collapse_consecutive_views(audit_logs):
+    """Fold each run of views by one person into its latest row, carrying ``view_count``.
+
+    Only what the history shows; the log keeps every read. Expects newest first.
+    """
+
+    # ponytail: folds one lesson's whole log in Python; a SQL gaps-and-islands window if a log reaches thousands.
+    entries = []
+    for audit_log in audit_logs:
+        previous = entries[-1] if entries else None
+        if (
+            previous is not None
+            and audit_log.action == LessonDocumentationAuditAction.VIEWED
+            and previous.action == LessonDocumentationAuditAction.VIEWED
+            and audit_log.actor_id == previous.actor_id
+        ):
+            previous.view_count += 1
+            continue
+        audit_log.view_count = 1
+        entries.append(audit_log)
+    return entries

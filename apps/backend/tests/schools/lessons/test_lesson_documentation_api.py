@@ -1,4 +1,5 @@
 import hashlib
+from datetime import timedelta
 
 import pytest
 
@@ -1187,3 +1188,84 @@ def test_the_documentation_payload_says_who_may_open_the_history(permissions, ma
     assert managed.data["permissions"]["canViewAuditLog"] is True
     assert office.data["permissions"]["canViewAuditLog"] is may_open_history
     assert (office_history.status_code == 200) is may_open_history
+
+
+def _audit_entries(school, lesson, membership, actions):
+    """Log ``actions`` oldest first, a minute apart, so the history's order is the list's."""
+
+    start = lesson.ends_at
+    for minute, (actor, action) in enumerate(actions):
+        log = LessonDocumentationAuditLog.objects.create(
+            school=school,
+            lesson=lesson,
+            membership=membership,
+            actor=actor,
+            action=action,
+        )
+        LessonDocumentationAuditLog.objects.filter(pk=log.pk).update(
+            created_at=start + timedelta(minutes=minute)
+        )
+
+
+def test_audit_log_collapses_consecutive_views_by_one_actor():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-collapse-manager@example.com")
+    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    viewed = LessonDocumentationAuditAction.VIEWED
+    updated = LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED
+    _audit_entries(
+        school,
+        lesson,
+        membership,
+        [(manager, viewed)] * 3 + [(manager, updated)] + [(manager, viewed)] * 2,
+    )
+
+    response = authenticated_client(manager).get(_audit_log_url(school, lesson))
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 3
+    labels = [item["actionLabel"] for item in response.data["items"]]
+    assert labels == [
+        "Wyświetlono dokumentację 2 razy",
+        "Zaktualizowano wpis oficjalny",
+        "Wyświetlono dokumentację 3 razy",
+    ]
+    newest = LessonDocumentationAuditLog.objects.filter(lesson=lesson).latest("created_at")
+    assert response.data["items"][0]["uuid"] == str(newest.uuid)
+    assert LessonDocumentationAuditLog.objects.filter(lesson=lesson).count() == 6
+
+
+def test_audit_log_keeps_views_by_different_actors_apart():
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-apart-manager@example.com")
+    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    viewed = LessonDocumentationAuditAction.VIEWED
+    _audit_entries(
+        school,
+        lesson,
+        membership,
+        [(manager, viewed), (instructor_user, viewed), (manager, viewed)],
+    )
+
+    response = authenticated_client(manager).get(_audit_log_url(school, lesson))
+
+    assert response.data["totalCount"] == 3
+    assert {item["actionLabel"] for item in response.data["items"]} == {"Wyświetlono dokumentację"}
+
+
+def test_audit_log_pages_the_collapsed_list():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-page-manager@example.com")
+    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    viewed = LessonDocumentationAuditAction.VIEWED
+    updated = LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED
+    _audit_entries(school, lesson, membership, [(manager, updated)] + [(manager, viewed)] * 4)
+
+    response = authenticated_client(manager).get(
+        _audit_log_url(school, lesson), {"limit": 1, "offset": 1}
+    )
+
+    assert response.data["totalCount"] == 2
+    assert [item["actionLabel"] for item in response.data["items"]] == [
+        "Zaktualizowano wpis oficjalny"
+    ]
