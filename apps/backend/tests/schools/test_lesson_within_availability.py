@@ -91,3 +91,57 @@ def test_no_slots_means_not_available():
     starts, ends = _dt(9), _dt(11)
 
     assert is_lesson_within_availability_slots([], starts, ends) is False
+
+
+def test_lesson_across_adjacent_weekly_ranges_is_allowed():
+    # 08:00-12:00 and 12:00-16:00 are one continuous day, as the slot generator reads them.
+    starts, ends = _dt(11), _dt(12, 30)
+    weekday = timezone.localtime(starts).weekday()
+    slots = [_weekly_slot(8, 12, weekday), _weekly_slot(12, 16, weekday)]
+
+    assert is_lesson_within_availability_slots(slots, starts, ends) is True
+
+
+def test_lesson_across_weekly_range_and_adjacent_date_exception_is_allowed():
+    starts, ends = _dt(11), _dt(12, 30)
+    weekday = timezone.localtime(starts).weekday()
+    slot_date = timezone.localtime(starts).date()
+    slots = [_weekly_slot(8, 12, weekday), _date_slot(12, 16, slot_date)]
+
+    assert is_lesson_within_availability_slots(slots, starts, ends) is True
+
+
+def test_unavailable_exception_inside_adjacent_ranges_still_rejects_lesson():
+    starts, ends = _dt(11), _dt(12, 30)
+    weekday = timezone.localtime(starts).weekday()
+    slot_date = timezone.localtime(starts).date()
+    slots = [
+        _weekly_slot(8, 12, weekday),
+        _weekly_slot(12, 16, weekday),
+        {
+            "date": slot_date,
+            "weekday": None,
+            "starts_at": time(12, 0),
+            "ends_at": time(12, 15),
+            "is_available": False,
+        },
+    ]
+
+    assert is_lesson_within_availability_slots(slots, starts, ends) is False
+
+
+def test_lesson_across_midnight_between_adjacent_days_is_rejected():
+    starts, ends = _dt(23), _dt(1, day=30)
+    monday = timezone.localtime(starts).weekday()
+    slots = [
+        {
+            "date": None,
+            "weekday": monday,
+            "starts_at": time(20, 0),
+            "ends_at": time(23, 59),
+            "is_available": True,
+        },
+        _weekly_slot(0, 4, (monday + 1) % 7),
+    ]
+
+    assert is_lesson_within_availability_slots(slots, starts, ends) is False

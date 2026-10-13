@@ -34,9 +34,8 @@ def _availability_segment_boundaries(day_slots):
 
 
 def _resolve_availability_segment_slot(day_slots, segment_start, segment_end):
-    # Precedence mirrors `is_lesson_within_availability_slots`: an unavailable
-    # record always wins, a date exception overrides the weekly schedule, and
-    # the weekly schedule is the fallback when nothing overrides it.
+    # Precedence: an unavailable record always wins, a date exception overrides the
+    # weekly schedule, and the weekly schedule is the fallback when nothing overrides it.
     for slot in day_slots:
         if (
             not _slot_is_available(slot)

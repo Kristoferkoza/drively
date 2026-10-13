@@ -9,6 +9,7 @@ from ..slot_rules import (  # re-exported: this module is the public door to slo
     SLOT_DURATION_CHOICES as SLOT_GENERATION_DURATIONS,
     SLOT_GENERATION_MAX_RANGE_DAYS,
 )
+from .availability_slot_fields import availability_ranges_for_date
 from .bookable_slot_diagnostics import (
     _availability_block_payloads_for_date,
     _build_preview_diagnostics,
@@ -17,7 +18,6 @@ from .bookable_slot_diagnostics import (
     _lesson_block_payloads_for_date,
 )
 from .lesson_slots import (
-    _availability_ranges_for_date,
     _get_scheduled_instructor_lessons,
     _lesson_ranges_for_date,
 )
@@ -172,7 +172,7 @@ def generate_instructor_bookable_slot_preview(
 
     days = []
     for date_value in iter_dates(date_from, date_to):
-        availability_ranges = _availability_ranges_for_date(
+        availability_ranges = availability_ranges_for_date(
             instructor_slots,
             date_value,
         )

@@ -120,6 +120,12 @@ wolny pojazd dla kategorii kursu. Aktywny slot mozna ukryc wprost z jego karty w
 kalendarzu - od tej chwili nie jest juz dostepny dla kursantow ani widoczny jako
 wolny termin.
 
+Przylegające zakresy grafiku i dodatkowych terminów (np. 08:00-12:00 i
+12:00-16:00) to jedna ciągła dostępność: slot 11:00-12:30 da się wystawić i
+zarezerwować, a jazda przechodząca przez północ jest odrzucana. Wystawianie
+slotów, planowanie i rezerwacja liczą dostępność dnia tą samą regułą: grafik i
+dodatkowe terminy tego dnia razem, bez zablokowanych godzin.
+
 ## Wolne terminy widziane przez kursanta
 
 W zakladce **Jazdy** swojego kursu kursant widzi kalendarz z wlasnymi lekcjami

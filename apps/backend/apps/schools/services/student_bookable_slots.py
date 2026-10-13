@@ -8,8 +8,8 @@ from ..models import (
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
 )
+from .availability_slot_fields import availability_ranges_for_date
 from .lesson_slots import (
-    _availability_ranges_for_date,
     _build_slot_payload_with_vehicle,
     _build_vehicle_ranges_by_date,
     _find_available_vehicle,
@@ -105,7 +105,7 @@ def iter_student_bookable_slots_for_date(
 
     Offered only when it fits availability, collides with nobody, starts in the future and has a free vehicle; `duration_minutes=None` returns every prepared slot.
     """
-    available_ranges = _availability_ranges_for_date(
+    available_ranges = availability_ranges_for_date(
         context.instructor_slots,
         date_value,
     )

@@ -362,3 +362,41 @@ def test_course_practice_capacity_error_writes_hours_with_a_polish_comma():
     message = str(excinfo.value.detail["practiceUnits"])
     assert "17,5" in message
     assert "17.5" not in message
+
+
+def test_my_course_lesson_reservation_accepts_slot_across_adjacent_availability_ranges():
+    # 09:00-14:00 and 14:00-16:00 are one continuous afternoon: the generator offers
+    # 13:00-14:30, so booking it must not fail on the boundary between the two entries.
+    student, school, enrollment, instructor, _vehicle, _category, bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    create_weekly_availability(school, start=time(14, 0), end=time(16, 0))
+    create_weekly_availability(school, instructor, start=time(14, 0), end=time(16, 0))
+    across = create_bookable_lesson_slot(
+        school,
+        instructor,
+        date_value=bookable_slot.date,
+        start=time(13, 0),
+        end=time(14, 30),
+    )
+    day = bookable_slot.date.isoformat()
+    client = authenticated_client(student)
+
+    slots = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {"dateFrom": day, "dateTo": day, "durationMinutes": 90, "stepMinutes": 30},
+    )
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
+        {"bookableSlotUuid": str(across.uuid)},
+        format="json",
+    )
+
+    offered = {
+        slot["bookableSlotUuid"] for listed in slots.data["days"] for slot in listed["slots"]
+    }
+    assert str(across.uuid) in offered
+    assert response.status_code == 201
+    assert not InstructorAvailabilitySlot.objects.filter(
+        instructor=instructor, date__isnull=False
+    ).exists()

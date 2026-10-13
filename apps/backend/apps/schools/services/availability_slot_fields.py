@@ -2,6 +2,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from ..models import InstructorAvailabilitySlot
+from .time_ranges import merge_ranges, range_is_inside_ranges, subtract_ranges, time_to_minutes
 
 
 def normalize_local_time(value):
@@ -39,29 +40,26 @@ def _slot_scope(slot):
     return "weeklyAvailability", _slot_weekday(slot)
 
 
-def _slot_overlaps_range(slot, slot_date, start_time, end_time):
-    return (
-        _slot_date(slot) == slot_date
-        and _slot_starts_at(slot) < end_time
-        and _slot_ends_at(slot) > start_time
-    )
+def availability_ranges_for_date(slots, date_value):
+    """Minutes available on one date: the week and that date's exceptions merged, touching ranges joined, unavailable records cut out.
 
-
-def _slot_contains_range(slot, slot_date, start_time, end_time):
-    return (
-        _slot_date(slot) == slot_date
-        and _slot_starts_at(slot) <= start_time
-        and _slot_ends_at(slot) >= end_time
-    )
-
-
-def _weekly_slot_contains_range(slot, weekday, start_time, end_time):
-    return (
-        _slot_date(slot) is None
-        and _slot_weekday(slot) == weekday
-        and _slot_starts_at(slot) <= start_time
-        and _slot_ends_at(slot) >= end_time
-    )
+    The slot generator offers from these and booking checks against them, so a slot across 12:00 between 08-12 and 12-16 is both offered and accepted.
+    """
+    weekday = date_value.weekday()
+    available_ranges = []
+    blocked_ranges = []
+    for slot in slots:
+        slot_date = _slot_date(slot)
+        if slot_date is None and _slot_weekday(slot) != weekday:
+            continue
+        if slot_date is not None and slot_date != date_value:
+            continue
+        time_range = (time_to_minutes(_slot_starts_at(slot)), time_to_minutes(_slot_ends_at(slot)))
+        if _slot_is_available(slot):
+            available_ranges.append(time_range)
+        else:
+            blocked_ranges.append(time_range)
+    return subtract_ranges(merge_ranges(available_ranges), blocked_ranges)
 
 
 def _build_weekly_slot_dicts(school, instructor, weekly_availability):
@@ -173,32 +171,10 @@ def is_lesson_within_availability_slots(slots, starts_at, ends_at):
     if local_start.date() != local_end.date():
         return False
 
-    lesson_date = local_start.date()
-    start_time = normalize_local_time(starts_at)
-    end_time = normalize_local_time(ends_at)
-
-    if any(
-        not _slot_is_available(slot)
-        and _slot_overlaps_range(slot, lesson_date, start_time, end_time)
-        for slot in slots
-    ):
-        return False
-
-    if any(
-        _slot_is_available(slot) and _slot_contains_range(slot, lesson_date, start_time, end_time)
-        for slot in slots
-    ):
-        return True
-
-    return any(
-        _slot_is_available(slot)
-        and _weekly_slot_contains_range(
-            slot,
-            local_start.weekday(),
-            start_time,
-            end_time,
-        )
-        for slot in slots
+    return range_is_inside_ranges(
+        time_to_minutes(normalize_local_time(starts_at)),
+        time_to_minutes(normalize_local_time(ends_at)),
+        availability_ranges_for_date(slots, local_start.date()),
     )
 
 

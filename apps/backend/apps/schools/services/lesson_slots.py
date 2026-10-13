@@ -17,11 +17,11 @@ from ..models import (
 )
 from ..presenters.vehicles import get_vehicle_display_name
 from ..selectors.vehicles import exclude_vehicles_with_expired_documents
+from .availability_slot_fields import availability_ranges_for_date
 from .lesson_daily_limit import get_daily_practice_room
 from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
-    merge_ranges,
     minutes_to_label,
     minutes_to_time,
     range_overlaps,
@@ -31,26 +31,6 @@ from .time_ranges import (
 )
 
 DAY_END_MINUTES = 24 * 60 - 1
-
-
-def _availability_ranges_for_date(slots, date_value):
-    weekday = date_value.weekday()
-    available_ranges = []
-    blocked_ranges = []
-
-    for slot in slots:
-        if slot.date is None and slot.weekday != weekday:
-            continue
-        if slot.date is not None and slot.date != date_value:
-            continue
-
-        time_range = (time_to_minutes(slot.starts_at), time_to_minutes(slot.ends_at))
-        if slot.is_available:
-            available_ranges.append(time_range)
-        else:
-            blocked_ranges.append(time_range)
-
-    return subtract_ranges(merge_ranges(available_ranges), blocked_ranges)
 
 
 def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to, select_related=()):
@@ -282,7 +262,7 @@ def build_instructor_lesson_slot_days(
 
     days = []
     for date_value in iter_dates(date_from, date_to):
-        available_ranges = _availability_ranges_for_date(instructor_slots, date_value)
+        available_ranges = availability_ranges_for_date(instructor_slots, date_value)
         blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
         blocked_ranges += _lesson_ranges_for_date(
             scheduled_vehicle_lessons,
