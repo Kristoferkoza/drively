@@ -21,8 +21,10 @@ from apps.users.api.notifications import (
 from apps.users.api.password import (
     PasswordChangeView,
     PasswordResetConfirmView,
+    PasswordResetLinkCheckView,
     PasswordResetRequestView,
     SchoolInvitationAcceptView,
+    SchoolInvitationLinkCheckView,
 )
 from apps.users.api.profile import (
     AccountDataExportView,
@@ -150,5 +152,15 @@ urlpatterns = [
         "invitation/accept/",
         SchoolInvitationAcceptView.as_view(),
         name="auth-school-invitation-accept",
+    ),
+    path(
+        "password/reset/check/",
+        PasswordResetLinkCheckView.as_view(),
+        name="auth-password-reset-check",
+    ),
+    path(
+        "invitation/check/",
+        SchoolInvitationLinkCheckView.as_view(),
+        name="auth-school-invitation-check",
     ),
 ]

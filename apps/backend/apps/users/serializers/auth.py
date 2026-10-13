@@ -213,6 +213,17 @@ def _user_from_token_link(attrs, invalid_message: str):
     return user
 
 
+def _refuse_an_account_in_use(user):
+    # The condition the panel uses to offer an invitation, checked again because
+    # the token does not carry it: one generator issues every token, so a
+    # plain reset link would otherwise verify an address on this endpoint.
+    if user.account_in_use:
+        raise serializers.ValidationError(
+            {"token": "Ten link nie służy do ustawienia hasła na tym koncie."},
+            code="token_account_mismatch",
+        )
+
+
 class PasswordResetConfirmSerializer(serializers.Serializer):
     uid = serializers.CharField(write_only=True)
     token = serializers.CharField(write_only=True)
@@ -255,15 +266,7 @@ class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
-        user = attrs["user"]
-        # The condition the panel uses to offer an invitation, checked again because
-        # the token does not carry it: one generator issues every token, so a
-        # plain reset link would otherwise verify an address on this endpoint.
-        if user.account_in_use:
-            raise serializers.ValidationError(
-                {"token": "Ten link nie służy do ustawienia hasła na tym koncie."},
-                code="token_account_mismatch",
-            )
+        _refuse_an_account_in_use(attrs["user"])
         return attrs
 
     def save(self, **kwargs):
@@ -272,6 +275,26 @@ class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
             user.email_verified_at = timezone.now()
             user.save(update_fields=["email_verified_at"])
         return user
+
+
+# Checking a link reads the token and spends nothing: only a new password retires it.
+class PasswordResetLinkCheckSerializer(serializers.Serializer):
+    uid = serializers.CharField(write_only=True)
+    token = serializers.CharField(write_only=True)
+
+    invalid_token_message = PasswordResetConfirmSerializer.invalid_token_message
+
+    def validate(self, attrs):
+        _user_from_token_link(attrs, self.invalid_token_message)
+        return attrs
+
+
+class SchoolInvitationLinkCheckSerializer(PasswordResetLinkCheckSerializer):
+    invalid_token_message = SchoolInvitationAcceptSerializer.invalid_token_message
+
+    def validate(self, attrs):
+        _refuse_an_account_in_use(_user_from_token_link(attrs, self.invalid_token_message))
+        return attrs
 
 
 class EmailVerificationConfirmSerializer(serializers.Serializer):

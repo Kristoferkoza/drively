@@ -20,10 +20,13 @@ export const authApiPaths = {
     passwordChange: apiPath('/api/v1/auth/password/change/'),
     passwordResetRequest: apiPath('/api/v1/auth/password/reset/request/'),
     passwordResetConfirm: apiPath('/api/v1/auth/password/reset/confirm/'),
+    // Asked when the page opens; it does not spend the link.
+    passwordResetCheck: apiPath('/api/v1/auth/password/reset/check/'),
     // The same token, one lock more. Accepting a school's invitation
     // sets the password and verifies the address, because sign-in refuses on
     // the second and a plain reset never touches it.
     invitationAccept: apiPath('/api/v1/auth/invitation/accept/'),
+    invitationCheck: apiPath('/api/v1/auth/invitation/check/'),
     emailVerificationRequest: apiPath(
         '/api/v1/auth/email/verification/request/',
     ),

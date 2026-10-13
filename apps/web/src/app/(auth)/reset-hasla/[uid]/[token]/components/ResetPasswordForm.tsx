@@ -63,6 +63,8 @@ interface ResetPasswordFormProps {
     uid: string;
     token: string;
     variant?: SetPasswordVariant;
+    /** The backend's refusal when the page opened: the link is dead, so there is no form. */
+    rejection: string | null;
 }
 
 const defaultValues: ResetPasswordFormValues = {
@@ -74,6 +76,7 @@ export const ResetPasswordForm = ({
     uid,
     token,
     variant = 'reset',
+    rejection,
 }: ResetPasswordFormProps) => {
     const copy = variant === 'invitation' ? COPY.invitation : COPY.reset;
     const [error, setError] = useState<string | null>(null);
@@ -120,16 +123,20 @@ export const ResetPasswordForm = ({
         );
     }
 
+    const failure = rejection ?? error;
+
     return (
         <>
             <div className="space-y-2">
                 <Heading level={1}>{copy.heading}</Heading>
-                <p className="text-muted-foreground">{copy.intro}</p>
+                {!rejection && (
+                    <p className="text-muted-foreground">{copy.intro}</p>
+                )}
             </div>
 
-            {error && (
+            {failure && (
                 <div className="space-y-3">
-                    <ErrorBox>{error}</ErrorBox>
+                    <ErrorBox>{failure}</ErrorBox>
 
                     {/* A rejected link cannot be salvaged by retyping the
                         password, so the screen offers the only move that gets
@@ -142,45 +149,47 @@ export const ResetPasswordForm = ({
                 </div>
             )}
 
-            <Form {...form}>
-                <form
-                    method="post"
-                    onSubmit={handleSubmit}
-                    className="space-y-4"
-                    aria-label="Formularz ustawienia nowego hasła"
-                    noValidate
-                >
-                    <InputFormField
-                        control={form.control}
-                        name="newPassword"
-                        label="Nowe hasło"
-                        placeholder="Nowe hasło"
-                        autoComplete="new-password"
-                        inputComponent={PasswordInput}
-                        disabled={isPending}
-                    />
-
-                    <InputFormField
-                        control={form.control}
-                        name="confirmPassword"
-                        label="Powtórz nowe hasło"
-                        placeholder="Powtórz nowe hasło"
-                        autoComplete="new-password"
-                        inputComponent={PasswordInput}
-                        disabled={isPending}
-                    />
-
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        icon={LockKeyhole}
-                        iconClassName="size-5"
-                        loading={isPending}
+            {!rejection && (
+                <Form {...form}>
+                    <form
+                        method="post"
+                        onSubmit={handleSubmit}
+                        className="space-y-4"
+                        aria-label="Formularz ustawienia nowego hasła"
+                        noValidate
                     >
-                        {isPending ? 'Zapisywanie...' : copy.button}
-                    </Button>
-                </form>
-            </Form>
+                        <InputFormField
+                            control={form.control}
+                            name="newPassword"
+                            label="Nowe hasło"
+                            placeholder="Nowe hasło"
+                            autoComplete="new-password"
+                            inputComponent={PasswordInput}
+                            disabled={isPending}
+                        />
+
+                        <InputFormField
+                            control={form.control}
+                            name="confirmPassword"
+                            label="Powtórz nowe hasło"
+                            placeholder="Powtórz nowe hasło"
+                            autoComplete="new-password"
+                            inputComponent={PasswordInput}
+                            disabled={isPending}
+                        />
+
+                        <Button
+                            type="submit"
+                            className="w-full"
+                            icon={LockKeyhole}
+                            iconClassName="size-5"
+                            loading={isPending}
+                        >
+                            {isPending ? 'Zapisywanie...' : copy.button}
+                        </Button>
+                    </form>
+                </Form>
+            )}
         </>
     );
 };

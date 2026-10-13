@@ -118,6 +118,8 @@ def test_password_reset_request_is_rate_limited_per_account():
 
 
 PASSWORD_RESET_CONFIRM_URL = "/api/v1/auth/password/reset/confirm/"
+PASSWORD_RESET_CHECK_URL = "/api/v1/auth/password/reset/check/"
+INVITATION_CHECK_URL = "/api/v1/auth/invitation/check/"
 
 
 @pytest.mark.parametrize(
@@ -140,6 +142,9 @@ PASSWORD_RESET_CONFIRM_URL = "/api/v1/auth/password/reset/confirm/"
             {"uid": {"a": 1}, "token": "x", "newPassword": "NewStrongPass123!"},
             400,
         ),
+        (PASSWORD_RESET_CHECK_URL, [], 400),
+        (PASSWORD_RESET_CHECK_URL, {"uid": {"a": 1}, "token": "x"}, 400),
+        (INVITATION_CHECK_URL, {"uid": 123, "token": "x"}, 400),
     ],
     ids=[
         "login-list",
@@ -150,6 +155,9 @@ PASSWORD_RESET_CONFIRM_URL = "/api/v1/auth/password/reset/confirm/"
         "confirm-list",
         "confirm-number",
         "confirm-object",
+        "check-list",
+        "check-object",
+        "invitation-check-number",
     ],
 )
 def test_a_malformed_body_gets_a_client_error_not_a_throttle_crash(url, body, expected):

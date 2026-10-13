@@ -13,8 +13,10 @@ from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
     PasswordChangeSerializer,
     PasswordResetConfirmSerializer,
+    PasswordResetLinkCheckSerializer,
     PasswordResetRequestSerializer,
     SchoolInvitationAcceptSerializer,
+    SchoolInvitationLinkCheckSerializer,
 )
 from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
 from apps.users.services.sessions import revoke_user_refresh_tokens
@@ -78,6 +80,21 @@ class PasswordResetConfirmView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+@extend_schema(request=PasswordResetLinkCheckSerializer, responses={204: None})
+class PasswordResetLinkCheckView(APIView):
+    """Whether an emailed link still works, asked when its page opens; a POST keeps the token out of logs."""
+
+    permission_classes = (AllowAny,)
+    # The confirm's buckets, per address and per account, so checking first adds no guesses.
+    throttle_classes = (AtomicScopedRateThrottle, PasswordResetConfirmUidRateThrottle)
+    throttle_scope = "password_reset_confirm"
+    check_serializer = PasswordResetLinkCheckSerializer
+
+    def post(self, request):
+        self.check_serializer(data=request.data).is_valid(raise_exception=True)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 @extend_schema(request=PasswordChangeSerializer, responses={204: None})
 class PasswordChangeView(APIView):
     throttle_classes = (AtomicScopedRateThrottle,)
@@ -117,3 +134,8 @@ class SchoolInvitationAcceptView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(request=SchoolInvitationLinkCheckSerializer, responses={204: None})
+class SchoolInvitationLinkCheckView(PasswordResetLinkCheckView):
+    check_serializer = SchoolInvitationLinkCheckSerializer

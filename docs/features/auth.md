@@ -134,6 +134,8 @@ mechanizmy dało się od siebie odróżnić.
 Wygasły albo nieprawidłowy link zaproszenia mówi o zaproszeniu, nie o resecie:
 „Link zaproszenia jest nieprawidłowy albo wygasł. Poproś szkołę o nowe
 zaproszenie.”, bo kursant o żaden reset nie prosił, a nowy link wysyła szkoła.
+Strona sprawdza link od razu przy wejściu: martwy link pokazuje to zdanie i
+„Przejdź do logowania” bez formularza, zanim kursant wpisze hasło.
 
 ## Reset hasla
 
@@ -141,7 +143,11 @@ Po wybraniu opcji przypomnienia hasla uzytkownik podaje adres e-mail. Ze wzgledo
 bezpieczenstwa komunikat jest zawsze neutralny - nie zdradza, czy konto o tym
 adresie istnieje - i kieruje uzytkownika do skrzynki. Z otrzymanej wiadomosci
 uzytkownik przechodzi do formularza, w ktorym ustawia nowe haslo i potwierdza je.
-Nieprawidlowy lub przeterminowany link konczy sie komunikatem.
+Strona sprawdza link od razu przy wejsciu (osobnym punktem API, ktory linku nie
+zuzywa i ma limit zapytan wspolny na konto z samym ustawieniem hasla).
+Nieprawidlowy lub przeterminowany link pokazuje komunikat i „Poproś o nowy link”
+bez formularza; gdy sprawdzenie sie nie uda (limit, awaria), strona pokazuje
+formularz, a decyduje zapis.
 
 Jeśli poczta jest chwilowo niedostępna, ekran mówi o tym wprost i prosi o
 ponowną próbę, zamiast odsyłać do skrzynki po wiadomość, która nie wyszła.
