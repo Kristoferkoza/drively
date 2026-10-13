@@ -25,7 +25,7 @@ const RegistrationPage = async ({ searchParams }: RegistrationPageProps) => {
         ? createNextPathHref(authRoutes.login.format(), nextPath)
         : authRoutes.login.format();
     return (
-        <div className="flex flex-col gap-8 p-6 sm:p-10 lg:py-12">
+        <div className="flex flex-col gap-6 p-6 sm:gap-8 sm:p-10 lg:py-12">
             {/* pr-16 below lg: the layout's floating theme toggle sits here */}
             <div className="flex items-center justify-between pr-16 lg:pr-0">
                 <LogoLink />
@@ -38,7 +38,7 @@ const RegistrationPage = async ({ searchParams }: RegistrationPageProps) => {
             </div>
 
             <div className="mx-auto w-full max-w-md">
-                <div className="mb-6 space-y-1">
+                <div className="mb-4 space-y-1 sm:mb-6">
                     <Heading level={1}>Załóż konto</Heading>
                     <p className="text-muted-foreground text-sm">
                         Bezpłatny dostęp do pełnej bazy pytań egzaminacyjnych.

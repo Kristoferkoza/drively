@@ -107,6 +107,13 @@ Po rejestracji na podany adres trafia wiadomosc z linkiem potwierdzajacym. Na
 ekranie weryfikacji uzytkownik moze wyslac wiadomosc jeszcze raz, gdyby ta nie
 dotarla. Klikniecie linku potwierdza adres i pozwala przejsc do logowania.
 Nieprawidlowy lub przeterminowany link konczy sie komunikatem.
+Otwarty bez adresu, na przyklad z wygaslego linku, ekran nie twierdzi, ze link
+wyslano: prosi o adres e-mail i wysyla na niego nowy link potwierdzajacy, a
+odpowiedz jest taka sama bez wzgledu na to, czy konto istnieje.
+
+Na telefonie stopka ekranow logowania i rejestracji lezy pod formularzem i
+przewija sie razem z nim, wiec nie zaslania przycisku glownego; od szerokosci
+`lg` przewija sie tylko kolumna formularza obok przypietego panelu marki.
 
 ## Zaproszenie od szkoły
 

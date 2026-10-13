@@ -45,9 +45,7 @@ export const Footer = ({ className }: { className?: string }) => {
             </p>
 
             <nav aria-label="Nawigacja stopki">
-                {/* Wrapping rather than stacking: the auth layout pins this
-                    footer to the bottom of a phone screen, and four rows at the
-                    44 px floor would take a quarter of it away from the form. */}
+                {/* Wrapping rather than stacking keeps four 44 px links to two rows on a phone. */}
                 <ul className="flex flex-wrap items-center justify-center gap-x-6 sm:gap-8">
                     <FooterLink
                         href={legalRoutes.terms.format()}

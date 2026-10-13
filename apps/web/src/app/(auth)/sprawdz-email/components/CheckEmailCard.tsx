@@ -33,6 +33,12 @@ export const CheckEmailCard = ({
     initialEmail = '',
     nextPath,
 }: CheckEmailCardProps) => {
+    // Only a real address is repeated as the one we sent to; any other text from the URL is not.
+    const sentTo = emailVerificationRequestSchema.safeParse({
+        email: initialEmail,
+    }).success
+        ? initialEmail
+        : '';
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
@@ -79,7 +85,12 @@ export const CheckEmailCard = ({
                     <span className="whitespace-nowrap">e-mail</span>
                 </>
             }
-            description="Wysłaliśmy link aktywacyjny na podany adres. Konto będzie dostępne dopiero po potwierdzeniu e-maila."
+            description={
+                // Opened from an expired link there is no address, so nothing was sent yet.
+                sentTo
+                    ? `Wysłaliśmy link potwierdzający na adres ${sentTo}. Konto będzie dostępne dopiero po potwierdzeniu e-maila.`
+                    : 'Podaj adres e-mail użyty przy rejestracji, a wyślemy na niego link potwierdzający. Konto będzie dostępne dopiero po potwierdzeniu e-maila.'
+            }
         >
             <Form {...form}>
                 <form
@@ -113,7 +124,11 @@ export const CheckEmailCard = ({
                         icon={Repeat2}
                         loading={pending}
                     >
-                        {pending ? 'Wysyłanie...' : 'Wyślij link ponownie'}
+                        {pending
+                            ? 'Wysyłanie...'
+                            : sentTo
+                              ? 'Wyślij link ponownie'
+                              : 'Wyślij link'}
                     </Button>
 
                     <Button variant="outline" asChild className="w-full">
