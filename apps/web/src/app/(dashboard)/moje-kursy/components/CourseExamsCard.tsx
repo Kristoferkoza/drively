@@ -37,7 +37,6 @@ import {
 import type { FormState } from '@/types/form-state';
 
 import { createMyCourseStateExamSchema } from '../lib/schemas';
-import { canRecordTheoryResult } from '../lib/utils';
 import { StateTheoryResultForm } from './StateTheoryResultForm';
 
 interface CourseExamsCardProps {
@@ -61,7 +60,6 @@ export const CourseExamsCard = ({
     isCourseActive,
 }: CourseExamsCardProps) => {
     const router = useRouter();
-    const now = new Date();
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
             action: createStateExamAction,
@@ -121,8 +119,12 @@ export const CourseExamsCard = ({
                                             {exam.resultNote}
                                         </div>
                                     )}
+                                    {/* Only the WORD theory result is the learner's to enter; the practical counts towards the school's pass rate. */}
                                     {isCourseActive &&
-                                        canRecordTheoryResult(exam, now) && (
+                                        exam.examKind === 'STATE' &&
+                                        exam.examType === 'THEORY' &&
+                                        exam.status !== 'CANCELLED' &&
+                                        exam.canRecordResult && (
                                             <StateTheoryResultForm
                                                 exam={exam}
                                                 recordResultAction={

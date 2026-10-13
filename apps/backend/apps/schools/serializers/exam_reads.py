@@ -2,6 +2,7 @@ from uuid import UUID
 
 from rest_framework import serializers
 
+from ..exam_rules import exam_result_can_be_recorded
 from ..models import (
     CourseExam,
     SchoolStaffDataScope,
@@ -53,6 +54,8 @@ class CourseExamSerializer(serializers.ModelSerializer):
     # the dialog with no way to tell who ran it.
     examinerName = serializers.SerializerMethodField()
     courseScope = serializers.CharField(source="course_scope", allow_blank=True)
+    # The same rule as the refusal of a result before the term, so a client asks instead of dating.
+    canRecordResult = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseExam
@@ -75,6 +78,7 @@ class CourseExamSerializer(serializers.ModelSerializer):
             "examinerUuid",
             "examinerName",
             "courseScope",
+            "canRecordResult",
             "createdAt",
             "updatedAt",
         )
@@ -90,6 +94,9 @@ class CourseExamSerializer(serializers.ModelSerializer):
 
     def get_examinerUuid(self, exam) -> UUID | None:
         return exam.examiner.user.uuid if exam.examiner_id else None
+
+    def get_canRecordResult(self, exam) -> bool:
+        return exam_result_can_be_recorded(exam.scheduled_at)
 
     def get_examinerName(self, exam) -> str:
         return get_user_display_name(exam.examiner.user) if exam.examiner_id else ""

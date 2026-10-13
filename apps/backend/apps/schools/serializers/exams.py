@@ -140,20 +140,29 @@ class CourseExamWriteSerializer(serializers.Serializer):
                     code="course_scope_internal_only",
                 )
 
+        # A WORD theory result is the learner's to record, so the term guards it on every path.
+        if exam_kind == CourseExamKind.INTERNAL or exam_type == CourseExamType.THEORY:
+            self._validate_result_after_term(attrs, status)
         if exam_kind == CourseExamKind.INTERNAL:
-            self._validate_internal_result(attrs, exam_type, status)
+            self._validate_internal_pass_mark(attrs, exam_type, status)
 
         return attrs
 
-    def _validate_internal_result(self, attrs, exam_type, status):
-        decided = status in (CourseExamStatus.PASSED, CourseExamStatus.FAILED)
-        theory_points = attrs.get("theoryPoints")
-        has_result = decided or theory_points is not None or attrs.get("practicePassed") is not None
+    def _validate_result_after_term(self, attrs, status):
+        has_result = (
+            status in (CourseExamStatus.PASSED, CourseExamStatus.FAILED)
+            or attrs.get("theoryPoints") is not None
+            or attrs.get("practicePassed") is not None
+        )
         if has_result and not exam_result_can_be_recorded(attrs["scheduledAt"]):
             raise serializers.ValidationError(
                 {"scheduledAt": self.error_messages["result_before_term"]},
                 code="result_before_term",
             )
+
+    def _validate_internal_pass_mark(self, attrs, exam_type, status):
+        decided = status in (CourseExamStatus.PASSED, CourseExamStatus.FAILED)
+        theory_points = attrs.get("theoryPoints")
         if exam_type != CourseExamType.THEORY or theory_points is None or not decided:
             return
         if (theory_points >= PASS_SCORE) != (status == CourseExamStatus.PASSED):

@@ -54,6 +54,8 @@ export const courseExamSchema = z.object({
     examinerUuid: z.uuid().nullable(),
     examinerName: z.string(),
     courseScope: z.string(),
+    // The backend's term rule: a result is accepted only once the exam has taken place.
+    canRecordResult: z.boolean(),
     createdAt: dateTimeSchema,
     updatedAt: dateTimeSchema,
 });

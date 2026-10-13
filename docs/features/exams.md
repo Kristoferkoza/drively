@@ -24,7 +24,7 @@ Kazdy egzamin ma rodzaj i typ:
 - **Kursant** - dodaje i aktualizuje wlasne terminy egzaminow WORD dla swoich
   kursow. Nie zaklada sobie egzaminow wewnetrznych.
   - **Wynik teorii w WORD wpisuje sam kursant**, w webie na zakładce Egzaminy
-    trwającego kursu: przy terminie, który już minął (albo nie ma daty), wybiera
+    trwającego kursu: przy terminie, który już minął, wybiera
     „Zdany” albo „Niezdany”, a potem może wynik poprawić przyciskiem „Zmień na
     zdany” lub „Zmień na niezdany”. „Co teraz?” reaguje na niezdaną teorię tak
     samo jak na każde niezdane podejście.
@@ -82,9 +82,11 @@ wewnętrznego i terminu WORD wpisywanego przez kursanta:
 Obie reguły sprawdza zapis terminu, więc próba dodania albo edycji egzaminu z
 takim błędem kończy się odmową, zanim wpis trafi na listę.
 
-Wynik egzaminu wewnętrznego (zdany albo niezdany, punkty, wynik praktyki)
-zapisuje się dopiero po terminie: dopóki termin jest w przyszłości, zapis z
-wynikiem kończy się odmową, a sam termin bez wyniku zapisuje się normalnie.
+Wynik egzaminu wewnętrznego (zdany albo niezdany, punkty, wynik praktyki) i
+wynik teorii w WORD zapisują się dopiero po terminie: dopóki termin jest w
+przyszłości, zapis z wynikiem kończy się odmową serwera, także przez API, a sam
+termin bez wyniku zapisuje się normalnie. Egzamin w odpowiedzi mówi, czy wynik
+można już wpisać, i formularz wyniku pokazuje się tylko wtedy.
 
 Jeśli dwie osoby edytują ten sam egzamin niemal jednocześnie (na przykład dwóch
 pracowników biura wpisuje wynik tego samego sprawdzianu), zapisuje się tylko

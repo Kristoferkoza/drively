@@ -1,6 +1,5 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
-import type { CourseExam } from '@/lib/course-exams/schemas';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, clampPercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
@@ -12,17 +11,6 @@ import {
 } from '@/lib/status/lessons';
 
 import type { MyCourse, PracticeProgress, ProgressPart } from './schemas';
-
-// Only the WORD theory result is the learner's to enter, once the exam has
-// taken place; the practical one counts towards the school's pass rate.
-export const canRecordTheoryResult = (
-    exam: Pick<CourseExam, 'examKind' | 'examType' | 'status' | 'scheduledAt'>,
-    now: Date,
-): boolean =>
-    exam.examKind === 'STATE' &&
-    exam.examType === 'THEORY' &&
-    exam.status !== 'CANCELLED' &&
-    (exam.scheduledAt === null || exam.scheduledAt.getTime() <= now.getTime());
 
 // A closed course is INACTIVE with the reason the school recorded; an inactive
 // course without one was never closed.

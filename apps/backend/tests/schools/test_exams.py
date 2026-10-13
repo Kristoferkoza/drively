@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -1905,3 +1905,69 @@ def test_a_closed_course_takes_no_new_exam():
     assert response.status_code == 400
     assert "course_closed" in str(response.data["codes"])
     assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+
+def test_a_student_can_not_record_a_word_theory_result_before_its_term():
+    """The interface hides the form before the term; the server refuses the same, on every path."""
+    student = create_user("word-theory-early-student@example.com")
+    school = create_school("OSK WORD Teoria Przed Terminem")
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    client = authenticated_client(student)
+    exams_url = f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/"
+    term = (timezone.now() + timedelta(days=5)).isoformat()
+
+    early = client.post(
+        exams_url,
+        {"examType": "THEORY", "status": "PASSED", "theoryPoints": 72, "scheduledAt": term},
+        format="json",
+    )
+    assert early.status_code == 400
+    assert early.data["codes"] == {"scheduledAt": ["result_before_term"]}
+    assert "po terminie" in str(early.data)
+    assert not CourseExam.objects.filter(enrollment=enrollment).exists()
+
+    planned = client.post(
+        exams_url,
+        {"examType": "THEORY", "status": "SCHEDULED", "scheduledAt": term},
+        format="json",
+    )
+    assert planned.status_code == 201
+    assert planned.data["canRecordResult"] is False
+    url = f"{exams_url}{planned.data['uuid']}/"
+    for result in ({"status": "FAILED"}, {"theoryPoints": 60}):
+        refused = client.patch(url, {"examType": "THEORY", **result}, format="json")
+        assert refused.status_code == 400
+        assert refused.data["codes"] == {"scheduledAt": ["result_before_term"]}
+
+    exam = CourseExam.objects.get(uuid=planned.data["uuid"])
+    assert exam.status == CourseExamStatus.SCHEDULED
+    assert exam.theory_points is None
+
+
+def test_a_word_theory_exam_past_its_term_says_a_result_can_be_recorded():
+    student = create_user("word-theory-past-student@example.com")
+    school = create_school("OSK WORD Teoria Po Terminie")
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    client = authenticated_client(student)
+    created = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {"examType": "THEORY", "status": "SCHEDULED", "scheduledAt": "2026-06-01T09:00:00Z"},
+        format="json",
+    )
+
+    assert created.status_code == 201
+    assert created.data["canRecordResult"] is True

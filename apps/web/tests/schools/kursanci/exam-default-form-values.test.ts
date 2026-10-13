@@ -24,6 +24,7 @@ const exam: CourseExam = {
     examinerUuid: null,
     examinerName: '',
     courseScope: '',
+    canRecordResult: false,
     createdAt: new Date('2026-06-01T09:00:00.000Z'),
     updatedAt: new Date('2026-06-01T10:00:00.123Z'),
 };
