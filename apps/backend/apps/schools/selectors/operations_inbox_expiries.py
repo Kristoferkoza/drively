@@ -9,7 +9,6 @@ from ..models import (
     OperationsInboxEventType,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
-    SchoolVehicle,
 )
 from .operations_inbox_items import (
     _build_item,
@@ -20,6 +19,7 @@ from .operations_inbox_items import (
     bucket_for_due_at,
 )
 from .staff import apply_staff_scope
+from .vehicles import VEHICLE_DOCUMENTS, get_scoped_fleet
 
 
 def _has_exam_permission(membership):
@@ -87,37 +87,16 @@ def _vehicle_document_item(vehicle, *, qualifier, valid_until, title, now):
 
 
 def _vehicle_document_expiring_items(membership, *, now):
-    vehicles = SchoolVehicle.objects.filter(school=membership.school, is_active=True)
+    """Every tracked paper of the fleet the fleet list shows, a car in service included."""
     items = []
-    for vehicle in vehicles:
-        if vehicle.inspection_valid_until is not None:
+    for vehicle in get_scoped_fleet(membership):
+        for code, _label, field, title in VEHICLE_DOCUMENTS:
+            valid_until = getattr(vehicle, field)
+            if valid_until is None:
+                continue
             items.append(
                 _vehicle_document_item(
-                    vehicle,
-                    qualifier="inspection",
-                    valid_until=vehicle.inspection_valid_until,
-                    title="Kończy się ważność przeglądu",
-                    now=now,
-                )
-            )
-        if vehicle.insurance_valid_until is not None:
-            items.append(
-                _vehicle_document_item(
-                    vehicle,
-                    qualifier="insurance",
-                    valid_until=vehicle.insurance_valid_until,
-                    title="Kończy się ważność ubezpieczenia",
-                    now=now,
-                )
-            )
-        if vehicle.autocasco_valid_until is not None:
-            items.append(
-                _vehicle_document_item(
-                    vehicle,
-                    qualifier="autocasco",
-                    valid_until=vehicle.autocasco_valid_until,
-                    title="Kończy się ważność autocasco (AC)",
-                    now=now,
+                    vehicle, qualifier=code, valid_until=valid_until, title=title, now=now
                 )
             )
     return items

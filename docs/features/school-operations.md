@@ -179,6 +179,11 @@ ktorego nie wolno mu ogladac, nie pojawia sie wcale. Skrzynka wymaga wgladu w
 kadre, wiec instruktor bez niego jej nie widzi; swoje zalegle jazdy ma na
 zakladce „Moje jazdy do potwierdzenia”.
 
+Kończące się dokumenty pojazdów obejmują te same auta, co lista floty: wszystkie
+poza wycofanymi, więc także auto w serwisie, a pracownik z zakresem oddziału
+widzi tylko auta swoich oddziałów. Skrzynka i raport floty biorą listę
+dokumentów (przegląd, OC, AC) i zakres floty z jednego miejsca w backendzie.
+
 Zadania biura i zapytania kandydatów mają oddział. Zadanie trafia do oddziału
 wskazanego przez pracownika, który je założył: formularz pyta o oddział tylko
 wtedy, gdy pracownik ma więcej niż jeden, a oddział spoza jego zasięgu jest

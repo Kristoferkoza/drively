@@ -11,11 +11,10 @@ from django.utils import timezone
 from ..models import (
     DrivingLesson,
     DrivingLessonStatus,
-    SchoolVehicle,
     SchoolVehicleStatus,
 )
-from .branch_scope import apply_branch_scope
 from .lessons import apply_instructor_lesson_scope
+from .vehicles import VEHICLE_DOCUMENTS, get_scoped_fleet
 
 DEFAULT_WINDOW_DAYS = 90
 MAX_WINDOW_DAYS = 365
@@ -23,12 +22,6 @@ MAX_WINDOW_DAYS = 365
 # How far ahead a paper counts as "about to expire". A month is enough time to
 # book an inspection and short enough that the list stays worth reading.
 EXPIRY_HORIZON_DAYS = 30
-
-DOCUMENT_FIELDS = (
-    ("inspection", "Przegląd", "inspection_valid_until"),
-    ("insurance", "OC", "insurance_valid_until"),
-    ("autocasco", "AC", "autocasco_valid_until"),
-)
 
 UNMEASURABLE = (
     {
@@ -60,20 +53,6 @@ UNMEASURABLE = (
 )
 
 
-def _fleet(membership):
-    """The cars ``membership`` reaches that the school still has, i.e. everything not retired.
-
-    Narrowed the way the fleet list is. Not filtered on `is_active`, which `SchoolVehicle.save()` overwrites with `status == ACTIVE`, so filtering on it would hide the car in the garage with a lapsed inspection.
-    """
-
-    return apply_branch_scope(
-        SchoolVehicle.objects.filter(school=membership.school).exclude(
-            status=SchoolVehicleStatus.RETIRED
-        ),
-        membership,
-    )
-
-
 def _hours(seconds) -> float:
     return round((seconds or 0) / 3600, 1)
 
@@ -85,11 +64,11 @@ def _expiring_documents(membership, *, today: date) -> list[dict]:
     """
 
     limit = today + timedelta(days=EXPIRY_HORIZON_DAYS)
-    vehicles = _fleet(membership)
+    vehicles = get_scoped_fleet(membership)
 
     rows = []
     for vehicle in vehicles.select_related("license_category"):
-        for code, label, field in DOCUMENT_FIELDS:
+        for code, label, field, _title in VEHICLE_DOCUMENTS:
             valid_until = getattr(vehicle, field)
             if valid_until is None or valid_until > limit:
                 continue
@@ -161,7 +140,7 @@ def build_fleet_report(membership, *, window_days=DEFAULT_WINDOW_DAYS, today=Non
         bucket["lessonCount"] += vehicle["lessonCount"]
         bucket["hours"] = round(bucket["hours"] + vehicle["hours"], 1)
 
-    fleet = _fleet(membership)
+    fleet = get_scoped_fleet(membership)
     counts = fleet.aggregate(
         total=Count("id"),
         active=Count("id", filter=Q(status=SchoolVehicleStatus.ACTIVE)),

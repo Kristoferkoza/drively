@@ -27,6 +27,28 @@ def exclude_vehicles_with_expired_documents(queryset):
     )
 
 
+# (code, fleet report label, field, inbox title): the papers a car carries.
+VEHICLE_DOCUMENTS = (
+    ("inspection", "Przegląd", "inspection_valid_until", "Kończy się ważność przeglądu"),
+    ("insurance", "OC", "insurance_valid_until", "Kończy się ważność ubezpieczenia"),
+    ("autocasco", "AC", "autocasco_valid_until", "Kończy się ważność autocasco (AC)"),
+)
+
+
+def get_scoped_fleet(membership):
+    """The cars ``membership`` reaches that the school still has, i.e. everything not retired.
+
+    Narrowed the way the fleet list is. Not filtered on `is_active`, which `SchoolVehicle.save()` overwrites with `status == ACTIVE`, so filtering on it would hide the car in the garage with a lapsed inspection.
+    """
+
+    return apply_branch_scope(
+        SchoolVehicle.objects.filter(school=membership.school).exclude(
+            status=SchoolVehicleStatus.RETIRED
+        ),
+        membership,
+    )
+
+
 def apply_school_vehicle_filters(queryset, params):
     queryset = filter_by_words(
         queryset, params.get("search"), ("brand", "model", "registration_number")

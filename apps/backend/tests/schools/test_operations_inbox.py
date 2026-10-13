@@ -494,6 +494,7 @@ def _create_vehicle(
     inspection_valid_until=None,
     insurance_valid_until=None,
     autocasco_valid_until=None,
+    **extra,
 ):
     category = LicenseCategory.objects.get(code="B")
     return create_vehicle(
@@ -505,6 +506,7 @@ def _create_vehicle(
         inspection_valid_until=inspection_valid_until,
         insurance_valid_until=insurance_valid_until,
         autocasco_valid_until=autocasco_valid_until,
+        **extra,
     )
 
 
@@ -1134,3 +1136,65 @@ def test_a_card_waiting_only_for_the_learner_stays_urgent_today():
 
     assert item["bucket"] == "TODAY"
     assert item["urgent"] is True
+
+
+def _vehicle_item_ids(client, school):
+    response = _inbox(client, school)
+    assert response.status_code == 200
+    return {
+        item["id"]
+        for item in response.data["items"]
+        if item["eventType"] == "VEHICLE_DOCUMENT_EXPIRING"
+    }
+
+
+def test_a_vehicle_in_service_with_a_lapsed_inspection_is_in_the_inbox():
+    from apps.schools.models import SchoolVehicleStatus
+
+    school = create_school("OSK Auto w serwisie")
+    manager, _ = _make_manager(school)
+    yesterday = timezone.localdate() - timedelta(days=1)
+    in_service = _create_vehicle(
+        school, inspection_valid_until=yesterday, status=SchoolVehicleStatus.SERVICE
+    )
+    retired = _create_vehicle(
+        school,
+        inspection_valid_until=yesterday,
+        status=SchoolVehicleStatus.RETIRED,
+    )
+
+    ids = _vehicle_item_ids(authenticated_client(manager), school)
+
+    assert f"VEHICLE_DOCUMENT_EXPIRING:{in_service.uuid}:inspection" in ids
+    assert not any(str(retired.uuid) in item_id for item_id in ids)
+
+
+def test_vehicle_documents_are_scoped_like_the_fleet_list():
+    from apps.schools.models import Branch
+
+    school = create_school("OSK Auta dwóch oddziałów")
+    here = Branch.objects.create(school=school, name="Wola", is_default=False)
+    there = Branch.objects.create(school=school, name="Mokotów", is_default=False)
+    yesterday = timezone.localdate() - timedelta(days=1)
+    ours = _create_vehicle(school, inspection_valid_until=yesterday, branch=here)
+    theirs = _create_vehicle(
+        school,
+        inspection_valid_until=yesterday,
+        branch=there,
+    )
+    branch_manager = create_user("inbox-branch-fleet@example.com")
+    membership = create_membership(
+        branch_manager,
+        school,
+        MANAGER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    membership.branches.set([here])
+    school_manager, _ = _make_manager(school)
+
+    branch_ids = _vehicle_item_ids(authenticated_client(branch_manager), school)
+    school_ids = _vehicle_item_ids(authenticated_client(school_manager), school)
+
+    assert f"VEHICLE_DOCUMENT_EXPIRING:{ours.uuid}:inspection" in branch_ids
+    assert not any(str(theirs.uuid) in item_id for item_id in branch_ids)
+    assert f"VEHICLE_DOCUMENT_EXPIRING:{theirs.uuid}:inspection" in school_ids

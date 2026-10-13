@@ -87,7 +87,9 @@ wąskim ekranie zamiast ucinać numer.
 
 Lista pojazdów z parametrem `pojazd` (identyfikator pojazdu) otwiera od razu
 okno edycji tego pojazdu, jeśli osoba może zarządzać flotą. Tak prowadzi do
-niego sprawa wygasającego dokumentu w skrzynce operacji.
+niego sprawa wygasającego dokumentu w skrzynce operacji. Taka sprawa powstaje
+także dla auta w serwisie (wycofane nie), w zakresie oddziałów takim jak lista
+pojazdów.
 
 ## Pojazd na jazdach
 
