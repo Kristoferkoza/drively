@@ -39,6 +39,7 @@ interface InstructorScheduleCalendarProps {
     events: readonly SchoolCalendarEvent[];
     legend: readonly ScheduleCalendarLegendItem[];
     canManageBookableSlots: boolean;
+    canManageSchoolAvailability: boolean;
     selectedInstructorUuid?: string;
     instructors: SchoolCalendarInstructor[];
     lessonSchedulingOptions: LessonSchedulingOptions | null;
@@ -60,6 +61,7 @@ export const InstructorScheduleCalendar = ({
     events,
     legend,
     canManageBookableSlots,
+    canManageSchoolAvailability,
     selectedInstructorUuid,
     instructors,
     lessonSchedulingOptions,
@@ -102,6 +104,7 @@ export const InstructorScheduleCalendar = ({
         createBookableSlotCalendarRenderers({
             schoolSlug,
             canManageBookableSlots,
+            canManageSchoolAvailability,
             selectedInstructorUuid,
             instructors,
             calendarEvents: mappedEvents,

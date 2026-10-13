@@ -1,10 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { Heading } from '@/components/Heading';
-import {
-    ScheduleCalendar,
-    getScheduleCalendarWeek,
-} from '@/components/schedule-calendar';
+import { getScheduleCalendarWeek } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -18,10 +15,13 @@ import {
     isSchoolAreaDenied,
 } from '../../lib/access';
 import { getSchoolCalendarRange } from '../../lib/api/school';
-import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
-import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
+import {
+    isSchoolAvailabilityEvent,
+    withSchoolScheduleCalendarVisualRoles,
+} from '../../lib/calendar-visual-role';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
+import { SchoolAvailabilityCalendar } from './components/SchoolAvailabilityCalendar';
 
 export const metadata = privatePageMetadata(
     'Kalendarz szkoły',
@@ -38,11 +38,6 @@ interface SchoolCalendarPageProps {
 }
 
 const schoolLegendTypes = new Set(['availability_segment']);
-
-// `instructorUuid: null` is how `availability_segment` marks a school-scoped
-// range, since the unified type no longer carries that distinction itself.
-const isSchoolLevelEvent = (event: SchoolCalendarEvent): boolean =>
-    event.type === 'availability_segment' && event.instructorUuid === null;
 
 const SchoolCalendarPage = async ({
     params,
@@ -83,7 +78,7 @@ const SchoolCalendarPage = async ({
     if (!calendar) notFound();
 
     const schoolEvents = withSchoolScheduleCalendarVisualRoles(
-        calendar.events.filter(isSchoolLevelEvent),
+        calendar.events.filter(isSchoolAvailabilityEvent),
     );
     const schoolLegend = calendar.legend.filter((item) =>
         schoolLegendTypes.has(item.type),
@@ -118,7 +113,8 @@ const SchoolCalendarPage = async ({
                     </p>
                 </div>
 
-                <ScheduleCalendar
+                <SchoolAvailabilityCalendar
+                    schoolSlug={slug}
                     selectedDay={selectedDay}
                     weekDays={weekDays}
                     selectedDate={selectedDate}

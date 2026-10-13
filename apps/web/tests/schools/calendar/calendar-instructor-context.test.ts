@@ -6,6 +6,7 @@ import {
     getCalendarInstructorName,
     getCalendarInstructorPreferredLessonDuration,
     getLessonSchedulingOptionsForCalendarInstructor,
+    getSchoolWorkingHoursHref,
     hasCalendarLessonProposalOptions,
 } from '@/app/(dashboard)/szkoly/[slug]/calendar/components/calendar-instructor-context';
 import type { SchoolCalendarInstructor } from '@/app/(dashboard)/szkoly/[slug]/lib/schemas/calendar';
@@ -152,6 +153,55 @@ describe('calendar instructor context', () => {
                 selectedInstructorUuid: instructorUuid,
             }),
             true,
+        );
+    });
+});
+
+describe('getSchoolWorkingHoursHref', () => {
+    const schoolEntry = {
+        type: 'availability_segment',
+        instructorUuid: null,
+    } as const;
+
+    it('links a school entry to the working hours for a manager', () => {
+        assert.equal(
+            getSchoolWorkingHoursHref(schoolEntry, {
+                schoolSlug: 'osk-testowa',
+                canManageSchoolAvailability: true,
+            }),
+            '/szkoly/osk-testowa/szkola/godziny-pracy',
+        );
+    });
+
+    it('offers no link without availability management', () => {
+        assert.equal(
+            getSchoolWorkingHoursHref(schoolEntry, {
+                schoolSlug: 'osk-testowa',
+                canManageSchoolAvailability: false,
+            }),
+            null,
+        );
+    });
+
+    it('leaves lesson and instructor entries without the link', () => {
+        const access = {
+            schoolSlug: 'osk-testowa',
+            canManageSchoolAvailability: true,
+        };
+
+        assert.equal(
+            getSchoolWorkingHoursHref(
+                { type: 'lesson', instructorUuid },
+                access,
+            ),
+            null,
+        );
+        assert.equal(
+            getSchoolWorkingHoursHref(
+                { type: 'availability_segment', instructorUuid },
+                access,
+            ),
+            null,
         );
     });
 });

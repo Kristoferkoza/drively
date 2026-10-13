@@ -181,6 +181,9 @@ const LessonCalendarPage = async ({
                 events={events}
                 legend={legend}
                 canManageBookableSlots={canManageBookableSlots}
+                canManageSchoolAvailability={
+                    access.permissions.canManageAvailability
+                }
                 selectedInstructorUuid={selectedInstructorUuid}
                 instructors={calendar.instructors}
                 lessonSchedulingOptions={lessonSchedulingOptions}

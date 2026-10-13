@@ -1,6 +1,11 @@
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
+import { schoolRoutes } from '@/lib/routes';
 
-import type { SchoolCalendarInstructor } from '../../lib/schemas/calendar';
+import { isSchoolAvailabilityEvent } from '../../lib/calendar-visual-role';
+import type {
+    SchoolCalendarEvent,
+    SchoolCalendarInstructor,
+} from '../../lib/schemas/calendar';
 import {
     BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,
     isGeneratedBookableSlotDuration,
@@ -72,3 +77,15 @@ export const canAddCalendarEntry = ({
             selectedInstructorUuid,
         ),
     );
+
+/** A school closure or extra day opens the working hours, for whoever may change them. */
+export const getSchoolWorkingHoursHref = (
+    event: Pick<SchoolCalendarEvent, 'type' | 'instructorUuid'>,
+    {
+        schoolSlug,
+        canManageSchoolAvailability,
+    }: { schoolSlug: string; canManageSchoolAvailability: boolean },
+): string | null =>
+    canManageSchoolAvailability && isSchoolAvailabilityEvent(event)
+        ? schoolRoutes.schoolWorkingHours.format({ schoolSlug })
+        : null;

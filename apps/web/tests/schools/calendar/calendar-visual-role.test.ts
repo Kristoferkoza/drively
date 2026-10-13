@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getSchoolScheduleCalendarKindLabel,
     getSchoolScheduleCalendarVisualRole,
+    isSchoolAvailabilityEvent,
     withSchoolScheduleCalendarVisualRoles,
 } from '@/app/(dashboard)/szkoly/[slug]/lib/calendar-visual-role';
 
@@ -77,5 +78,37 @@ describe('school calendar visual roles', () => {
 
         assert.equal(event?.visualRole, 'event');
         assert.equal(event?.kindLabel, 'Slot');
+    });
+});
+
+describe('isSchoolAvailabilityEvent', () => {
+    it('matches only availability segments without an instructor', () => {
+        const instructorUuid = '00000000-0000-4000-8000-000000000001';
+
+        assert.equal(
+            isSchoolAvailabilityEvent({
+                type: 'availability_segment',
+                instructorUuid: null,
+            }),
+            true,
+        );
+        assert.equal(
+            isSchoolAvailabilityEvent({
+                type: 'availability_segment',
+                instructorUuid,
+            }),
+            false,
+        );
+        assert.equal(
+            isSchoolAvailabilityEvent({ type: 'lesson', instructorUuid: null }),
+            false,
+        );
+        assert.equal(
+            isSchoolAvailabilityEvent({
+                type: 'bookable_slot',
+                instructorUuid: null,
+            }),
+            false,
+        );
     });
 });

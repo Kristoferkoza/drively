@@ -38,6 +38,13 @@ export const getSchoolScheduleCalendarKindLabel = (
             : 'Dostępność'
         : staticCalendarEventKindLabels[event.type];
 
+// `instructorUuid: null` is how `availability_segment` marks a school-scoped
+// range, since the unified type no longer carries that distinction itself.
+export const isSchoolAvailabilityEvent = (
+    event: Pick<SchoolCalendarEvent, 'type' | 'instructorUuid'>,
+): boolean =>
+    event.type === 'availability_segment' && event.instructorUuid === null;
+
 /** Adds generic visual metadata expected by the global schedule calendar. */
 export const withSchoolScheduleCalendarVisualRoles = <
     TEvent extends SchoolCalendarEvent,

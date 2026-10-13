@@ -1,7 +1,10 @@
+import Link from 'next/link';
+
 import type {
     ScheduleCalendarEmptySlot,
     ScheduleCalendarRenderOptions,
 } from '@/components/schedule-calendar';
+import { Button } from '@/components/ui/button';
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
@@ -12,12 +15,16 @@ import type {
 } from '../../lib/schemas/calendar';
 import { BookableSlotEmptyCellAction } from './BookableSlotEmptyCellAction';
 import { HideBookableSlotButton } from './HideBookableSlotButton';
-import { canAddCalendarEntry } from './calendar-instructor-context';
+import {
+    canAddCalendarEntry,
+    getSchoolWorkingHoursHref,
+} from './calendar-instructor-context';
 
 interface BookableSlotCalendarActionsProps {
     schoolSlug: string;
     event: SchoolCalendarEvent;
     canManageBookableSlots: boolean;
+    canManageSchoolAvailability: boolean;
 }
 
 /** A render extension, so the reusable calendar card stays independent of lesson-slot mutations. */
@@ -25,6 +32,7 @@ const BookableSlotCalendarActions = ({
     schoolSlug,
     event,
     canManageBookableSlots,
+    canManageSchoolAvailability,
 }: BookableSlotCalendarActionsProps) => {
     // A lesson past its time waits for its entry; whoever may close it does so here.
     if (event.type === 'lesson' && event.canComplete) {
@@ -39,6 +47,18 @@ const BookableSlotCalendarActions = ({
                     endTime: event.endTime,
                 }}
             />
+        );
+    }
+
+    const workingHoursHref = getSchoolWorkingHoursHref(event, {
+        schoolSlug,
+        canManageSchoolAvailability,
+    });
+    if (workingHoursHref) {
+        return (
+            <Button asChild variant="outline" size="sm">
+                <Link href={workingHoursHref}>Otwórz godziny pracy szkoły</Link>
+            </Button>
         );
     }
 
@@ -62,6 +82,7 @@ const BookableSlotCalendarActions = ({
 interface CreateBookableSlotRenderersInput {
     schoolSlug: string;
     canManageBookableSlots: boolean;
+    canManageSchoolAvailability: boolean;
     selectedInstructorUuid?: string;
     instructors: SchoolCalendarInstructor[];
     calendarEvents?: readonly SchoolCalendarEvent[];
@@ -72,6 +93,7 @@ interface CreateBookableSlotRenderersInput {
 export const createBookableSlotCalendarRenderers = ({
     schoolSlug,
     canManageBookableSlots,
+    canManageSchoolAvailability,
     selectedInstructorUuid,
     instructors,
     calendarEvents,
@@ -85,6 +107,7 @@ export const createBookableSlotCalendarRenderers = ({
             schoolSlug={schoolSlug}
             event={event}
             canManageBookableSlots={canManageBookableSlots}
+            canManageSchoolAvailability={canManageSchoolAvailability}
         />
     );
 
