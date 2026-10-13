@@ -31,6 +31,7 @@ from ..services.bookable_slots import (
     create_bookable_lesson_slots,
     hide_bookable_lesson_slot,
     reschedule_bookable_lesson_slot,
+    resolve_bookable_slot_instructor,
 )
 from ..services.calendar import (
     build_school_calendar_range,
@@ -38,16 +39,12 @@ from ..services.calendar import (
     resolve_default_calendar_instructor,
 )
 from ..services.lessons import expire_unconfirmed_lesson_proposals
-from ..services.teaching_instructors import TEACHING_PERMISSION, resolve_teaching_instructor
-from .memberships import get_school_calendar_membership
-
-# The two keys that pass today's whole conjunction: with the inferred roles
-# gone, `canManageAvailability` or `canViewStaff` would become a way into every
-# instructor's calendar, which carries student names and pickup addresses.
-CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS = (
-    "canManageLessons",
-    "canManageStaff",
+from ..services.teaching_instructors import (
+    CALENDAR_VIEW_OTHERS_PERMISSION_KEYS,
+    TEACHING_PERMISSION,
+    resolve_teaching_instructor,
 )
+from .memberships import get_school_calendar_membership
 
 CALENDAR_INSTRUCTOR_PREFERENCES_MANAGE_PERMISSION_KEYS = (
     "canManageAvailability",
@@ -64,7 +61,7 @@ def resolve_calendar_teaching_instructor(
         membership,
         instructor_uuid,
         may_act_for_others=has_any_school_permission(
-            membership, CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS
+            membership, CALENDAR_VIEW_OTHERS_PERMISSION_KEYS
         ),
         out_of_reach=PermissionDenied(permission_message, code="calendar_out_of_reach"),
         required_message="Wybierz instruktora do wygenerowania slotów.",
@@ -87,7 +84,7 @@ def resolve_calendar_instructor_preferences_target(
     allowed_permission_keys = (
         CALENDAR_INSTRUCTOR_PREFERENCES_MANAGE_PERMISSION_KEYS
         if for_update
-        else CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS
+        else CALENDAR_VIEW_OTHERS_PERMISSION_KEYS
     )
     action = "zmieniać" if for_update else "przeglądać"
     return resolve_teaching_instructor(
@@ -142,7 +139,7 @@ class SchoolCalendarRangeView(APIView):
 
         can_view_all = has_any_school_permission(
             membership,
-            CALENDAR_ALL_INSTRUCTORS_PERMISSION_KEYS,
+            CALENDAR_VIEW_OTHERS_PERMISSION_KEYS,
         )
         if can_view_all:
             # The permission grants seeing other instructors at all, never
@@ -204,10 +201,8 @@ class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
         )
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        instructor = resolve_calendar_teaching_instructor(
-            membership,
-            data.get("instructorUuid"),
-        )
+        # The same gate as the commit, so a preview never shows slots its commit would refuse.
+        instructor = resolve_bookable_slot_instructor(membership, data.get("instructorUuid"))
         payload = generate_instructor_bookable_slot_preview(
             school=membership.school,
             instructor=instructor,

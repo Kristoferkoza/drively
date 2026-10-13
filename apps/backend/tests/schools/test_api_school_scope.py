@@ -23,6 +23,7 @@ ENGINE = frozenset(
         "apply_outstanding_documentation_scope",
         "apply_staff_scope",
         "apply_student_scope",
+        "can_manage_instructor_slots",
         "can_view_lesson_documentation",
         "require_lesson_documentation_access",
         "enrollment_reach",

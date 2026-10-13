@@ -25,6 +25,8 @@ const rawSchoolCalendarInstructorSchema = z.object({
     categories: z.array(licenseCategoryCodeSchema),
     preferredLessonDurationMinutes: preferredLessonDurationMinutesSchema,
     isCurrentUser: z.boolean(),
+    // The backend decides who may generate, add, hide or move this instructor's slots.
+    canManageSlots: z.boolean(),
 });
 
 const rawSchoolCalendarEventSchema = z.object({

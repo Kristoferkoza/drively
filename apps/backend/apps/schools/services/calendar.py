@@ -14,6 +14,7 @@ from ..selectors.staff import get_school_teaching_instructors
 from .availability_segments import build_resolved_availability_segments
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .lessons import can_complete_driving_lesson
+from .teaching_instructors import can_manage_instructor_slots
 
 CALENDAR_LESSON_STATUS_LABELS = {
     "PROPOSED": "Oczekuje na potwierdzenie",
@@ -263,6 +264,7 @@ def _build_instructor_payload(instructor, current_membership):
         "email": instructor.user.email,
         "categories": instructor.categories,
         "isCurrentUser": instructor.id == current_membership.id,
+        "canManageSlots": can_manage_instructor_slots(current_membership, instructor),
         "preferredLessonDurationMinutes": instructor.preferred_lesson_duration_minutes,
     }
 

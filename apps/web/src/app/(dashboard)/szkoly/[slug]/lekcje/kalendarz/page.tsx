@@ -92,8 +92,6 @@ const LessonCalendarPage = async ({
     const { selectedDay, selectedDate, weekDays, range } =
         getScheduleCalendarWeek(firstSearchParam(resolvedSearchParams.dzien));
 
-    const canManageBookableSlots =
-        access.permissions.canManageAvailability || access.canTeachLessons;
     const canProposeLessons = access.canManageLessons || access.canTeachLessons;
     const [calendar, lessonSchedulingOptions] = await Promise.all([
         getSchoolCalendarRange(slug, {
@@ -123,10 +121,11 @@ const LessonCalendarPage = async ({
         calendar.instructors,
         requestedInstructorUuid,
     );
-    const selfScoped =
-        calendar.instructors.find(
-            (instructor) => instructor.uuid === selectedInstructorUuid,
-        )?.isCurrentUser === true;
+    const selectedInstructor = calendar.instructors.find(
+        (instructor) => instructor.uuid === selectedInstructorUuid,
+    );
+    const selfScoped = selectedInstructor?.isCurrentUser === true;
+    const canManageBookableSlots = selectedInstructor?.canManageSlots === true;
     const ownAvailability = selfScoped
         ? await getMyInstructorAvailability(slug)
         : null;

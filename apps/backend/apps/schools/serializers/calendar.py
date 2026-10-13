@@ -41,6 +41,8 @@ class SchoolCalendarInstructorSerializer(serializers.Serializer):
     email = serializers.EmailField()
     categories = serializers.ListField(child=serializers.CharField())
     isCurrentUser = serializers.BooleanField()
+    # Whether the reader may generate, add, hide or move this instructor's slots.
+    canManageSlots = serializers.BooleanField()
     preferredLessonDurationMinutes = serializers.IntegerField()
 
 

@@ -22,6 +22,7 @@ const instructors: SchoolCalendarInstructor[] = [
         categories: ['B'],
         preferredLessonDurationMinutes: 120,
         isCurrentUser: true,
+        canManageSlots: true,
     },
     {
         uuid: otherInstructorUuid,
@@ -30,6 +31,7 @@ const instructors: SchoolCalendarInstructor[] = [
         categories: ['B'],
         preferredLessonDurationMinutes: 60,
         isCurrentUser: false,
+        canManageSlots: false,
     },
 ];
 

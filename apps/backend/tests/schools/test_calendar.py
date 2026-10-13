@@ -133,6 +133,7 @@ def test_school_calendar_range_returns_calendar_layers():
             "email": instructor.user.email,
             "categories": ["B"],
             "isCurrentUser": False,
+            "canManageSlots": True,
             "preferredLessonDurationMinutes": 90,
         }
     ]
@@ -1054,3 +1055,40 @@ def test_school_calendar_offers_completion_only_to_who_may_close_the_lesson():
     assert as_manager["canComplete"] is True
     assert as_viewer["statusLabel"] == "Czeka na wpis"
     assert as_viewer["canComplete"] is False
+
+
+def test_calendar_range_tells_who_may_change_each_instructors_slots():
+    """Viewing a colleague's calendar stays with the lesson key; changing their slots takes the slot key."""
+    from apps.schools.models import SchoolStaffDataScope
+    from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+
+    _manager, _instructor_user, school, instructor, target_date, _slot, _lesson = (
+        _create_calendar_fixture()
+    )
+
+    def instructors_seen_by(email, **keys):
+        user = create_user(email)
+        create_membership(
+            user,
+            school,
+            {**INSTRUCTOR_WORK_PERMISSIONS, "canManageLessons": True, **keys},
+            categories=["B"],
+            data_scope=SchoolStaffDataScope.SCHOOL,
+        )
+        response = authenticated_client(user).get(
+            f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+            {
+                "dateFrom": target_date.isoformat(),
+                "dateTo": target_date.isoformat(),
+                "instructorUuid": str(instructor.user.uuid),
+            },
+        )
+        assert response.status_code == 200
+        return {row["uuid"]: row["canManageSlots"] for row in response.data["instructors"]}
+
+    assert instructors_seen_by("calendar-lessons-only@example.com") == {
+        str(instructor.user.uuid): False
+    }
+    assert instructors_seen_by(
+        "calendar-lessons-and-slots@example.com", canManageAvailability=True
+    ) == {str(instructor.user.uuid): True}

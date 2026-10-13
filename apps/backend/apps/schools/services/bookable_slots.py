@@ -8,8 +8,7 @@ from ..models import (
     InstructorBookableLessonSlot,
     SchoolStaffMembership,
 )
-from ..permissions import has_school_permission
-from ..selectors.object_scope import instructor_within_branch_scope
+from ..permissions import has_any_school_permission
 from .bookable_slot_validation import (
     _build_ranges_by_date,
     _get_active_bookable_slot_ranges_for_date,
@@ -23,7 +22,11 @@ from .bookable_slot_validation import (
     _validate_slot_window,
     _validate_slots_to_delete_are_free,
 )
-from .teaching_instructors import resolve_teaching_instructor
+from .teaching_instructors import (
+    SLOT_MANAGE_OTHERS_PERMISSION_KEYS,
+    can_manage_instructor_slots,
+    resolve_teaching_instructor,
+)
 from .time_ranges import (
     minutes_to_time,
     range_is_inside_ranges,
@@ -32,11 +35,14 @@ from .time_ranges import (
 )
 
 
-def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):
+def resolve_bookable_slot_instructor(membership, instructor_uuid=None):
+    """The instructor whose slots a request previews, commits or adds."""
     return resolve_teaching_instructor(
         membership,
         instructor_uuid,
-        may_act_for_others=has_school_permission(membership, "canManageAvailability"),
+        may_act_for_others=has_any_school_permission(
+            membership, SLOT_MANAGE_OTHERS_PERMISSION_KEYS
+        ),
         out_of_reach=PermissionDenied(
             "Możesz zarządzać tylko własnymi slotami rezerwacji.", code="not_own_slots"
         ),
@@ -45,13 +51,6 @@ def _get_bookable_slot_instructor(*, school, membership, instructor_uuid=None):
             {"instructorUuid": "Nie znaleziono instruktora w tej szkole."},
             code="instructor_not_found",
         ),
-    )
-
-
-def _can_manage_instructor_slots(membership, instructor):
-    return instructor.id == membership.id or (
-        has_school_permission(membership, "canManageAvailability")
-        and instructor_within_branch_scope(membership, instructor)
     )
 
 
@@ -64,7 +63,7 @@ def _get_managed_slot(*, school, membership, slot_uuid, denied_message):
     )
     if slot is None:
         raise ValidationError("Nie znaleziono slotu rezerwacyjnego.", code="slot_not_found")
-    if not _can_manage_instructor_slots(membership, slot.instructor):
+    if not can_manage_instructor_slots(membership, slot.instructor):
         raise PermissionDenied(denied_message, code="not_own_slot")
     return slot
 
@@ -75,11 +74,7 @@ def _lock_bookable_slot_instructor(instructor):
 
 @transaction.atomic
 def create_bookable_lesson_slots(*, school, membership, data):
-    instructor = _get_bookable_slot_instructor(
-        school=school,
-        membership=membership,
-        instructor_uuid=data.get("instructorUuid"),
-    )
+    instructor = resolve_bookable_slot_instructor(membership, data.get("instructorUuid"))
     _lock_bookable_slot_instructor(instructor)
     date_value = data["date"]
     duration_minutes = data["durationMinutes"]
@@ -143,11 +138,7 @@ def create_bookable_lesson_slots(*, school, membership, data):
 
 @transaction.atomic
 def commit_generated_bookable_lesson_slots(*, school, membership, data):
-    instructor = _get_bookable_slot_instructor(
-        school=school,
-        membership=membership,
-        instructor_uuid=data.get("instructorUuid"),
-    )
+    instructor = resolve_bookable_slot_instructor(membership, data.get("instructorUuid"))
     _lock_bookable_slot_instructor(instructor)
 
     slot_payloads = data["slots"]

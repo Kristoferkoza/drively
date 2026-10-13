@@ -896,6 +896,7 @@ def test_calendar_range_exposes_instructor_preferred_lesson_duration():
             "email": instructor.user.email,
             "categories": ["B"],
             "isCurrentUser": True,
+            "canManageSlots": True,
             "preferredLessonDurationMinutes": 120,
         }
     ]
@@ -1033,3 +1034,55 @@ def test_instructor_preferences_reject_a_malformed_instructor_uuid():
 
     assert response.status_code == 400
     assert "instructorUuid" in response.data
+
+
+@pytest.mark.parametrize(
+    ("keys", "allowed"),
+    [({"canManageAvailability": True}, True), ({"canManageLessons": True}, False)],
+    ids=["manage_availability", "manage_lessons_only"],
+)
+def test_generation_preview_and_commit_agree_for_another_instructor(keys, allowed):
+    """Viewing a colleague's calendar is not changing their slots; the preview asks what the commit asks."""
+    from apps.schools.models import SchoolStaffDataScope
+
+    target_date = _next_date_for_weekday(1)
+    school, instructor = _create_instructor_with_availability(weekday=target_date.weekday())
+    colleague = create_user("slot-generator-colleague@example.com")
+    create_membership(
+        colleague,
+        school,
+        {**INSTRUCTOR_WORK_PERMISSIONS, **keys},
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    client = authenticated_client(colleague)
+    day = target_date.isoformat()
+
+    preview = client.post(
+        _bookable_slot_generation_url(school),
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "dateFrom": day,
+            "dateTo": day,
+            "preferredDurationMinutes": 90,
+        },
+        format="json",
+    )
+    commit = client.post(
+        _bookable_slot_generation_commit_url(school),
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "slots": [
+                {"date": day, "startTime": "08:00", "endTime": "09:30", "durationMinutes": 90}
+            ],
+        },
+        format="json",
+    )
+
+    if allowed:
+        assert preview.status_code == 200
+        assert commit.status_code in (200, 201)
+    else:
+        assert preview.status_code == commit.status_code == 403
+        assert "not_own_slots" in str(preview.data)
+        assert "not_own_slots" in str(commit.data)

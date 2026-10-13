@@ -213,6 +213,25 @@ and does not count), a named branch has to be within the member's reach, and
 with one branch nothing changes. `tests/schools/test_branch_choice_on_create.py`
 pins the four cases.
 
+### Another instructor's calendar and slots
+
+Two named keys in `apps/backend/apps/schools/services/teaching_instructors.py`
+decide what a member may do with a colleague's calendar:
+
+- **Viewing** it needs `canManageLessons` or `canManageStaff`
+  (`CALENDAR_VIEW_OTHERS_PERMISSION_KEYS`). `canManageAvailability` alone does
+  not open it, because the calendar carries student names and pickup addresses.
+- **Changing its bookable slots** (generator preview and commit, adding,
+  hiding, moving) needs `canManageAvailability`
+  (`SLOT_MANAGE_OTHERS_PERMISSION_KEYS`), within the caller's branch reach.
+  Own slots need only `canTeachLessons`. `can_manage_instructor_slots` is the
+  one predicate; the preview and the commit resolve the instructor through the
+  same `resolve_bookable_slot_instructor`, so a preview never shows slots its
+  commit would refuse (403 `not_own_slots`).
+
+The calendar range sends `canManageSlots` per instructor, and the web reads
+it for the selected instructor instead of combining keys itself.
+
 ### Why the inferred roles are gone
 
 `resolve_role_attributes` used to compute `is_owner`/`is_manager`/`is_office`/

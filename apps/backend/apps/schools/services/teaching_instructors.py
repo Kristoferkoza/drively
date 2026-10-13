@@ -1,11 +1,26 @@
 from django.http import Http404
 from rest_framework.exceptions import APIException, ValidationError
 
-from ..permissions import has_school_permission
+from ..permissions import has_any_school_permission, has_school_permission
 from ..selectors.object_scope import instructor_within_branch_scope
 from ..selectors.staff import get_active_school_memberships
 
 TEACHING_PERMISSION = "canTeachLessons"
+
+# Viewing another instructor's calendar: it carries student names and pickup addresses, so
+# `canManageAvailability` or `canViewStaff` alone is no way into it.
+CALENDAR_VIEW_OTHERS_PERMISSION_KEYS = ("canManageLessons", "canManageStaff")
+
+# Previewing, committing, adding, hiding or moving another instructor's bookable slots.
+SLOT_MANAGE_OTHERS_PERMISSION_KEYS = ("canManageAvailability",)
+
+
+def can_manage_instructor_slots(membership, instructor):
+    """Own slots, or another instructor's with the slot key and within the caller's branches."""
+    return instructor.id == membership.id or (
+        has_any_school_permission(membership, SLOT_MANAGE_OTHERS_PERMISSION_KEYS)
+        and instructor_within_branch_scope(membership, instructor)
+    )
 
 
 def resolve_teaching_instructor(
