@@ -12,8 +12,8 @@ export const refundsMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Polityka zwrotów i rezygnacji',
     lede: `Kto zwraca pieniądze za kurs, kiedy możesz odstąpić od umowy i co się dzieje, gdy kurs już się zaczął.`,
-    version: '1.1',
-    updatedAt: '2026-10-03',
+    version: '1.2',
+    updatedAt: '2026-10-13',
 };
 
 export const refundsSections: LegalSectionData[] = [
@@ -45,8 +45,10 @@ export const refundsSections: LegalSectionData[] = [
                         <strong>zwrot zawsze realizuje Szkoła</strong>.
                     </li>
                     <li>
-                        Korzystanie z samej Platformy jest bezpłatne, więc z
-                        tego tytułu nie ma czego zwracać.
+                        Korzystanie z samej Platformy jest bezpłatne do końca
+                        2027 roku, więc z tego tytułu nie ma czego zwracać.
+                        Potem panel pracy Szkoły staje się odpłatny, z
+                        trzymiesięcznym wyprzedzeniem.
                     </li>
                 </ol>
             </>

@@ -1,7 +1,8 @@
-import { LayoutDashboard, UserCheck, Workflow } from 'lucide-react';
+import { LayoutDashboard, Send, UserCheck, Workflow } from 'lucide-react';
 
 import { Heading } from '@/components/Heading';
 import { FeatureCard, PageHero, SectionIntro } from '@/components/marketing';
+import { Button } from '@/components/ui/button';
 
 import { BRAND_NAME } from '@/lib/brand';
 import { publicRoutes } from '@/lib/routes';
@@ -10,9 +11,9 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 import { SchoolLeadForm } from './components/SchoolLeadForm';
 
 export const metadata = publicPageMetadata({
-    title: `${BRAND_NAME} dla szkół jazdy, bezpłatny system do prowadzenia szkoły`,
+    title: `${BRAND_NAME} dla szkół jazdy, system do prowadzenia szkoły bezpłatnie do końca 2027`,
     description:
-        'Bezpłatny system do prowadzenia szkoły jazdy: kalendarz jazd, kursanci i elektroniczna dokumentacja szkolenia w jednym miejscu. Zostaw kontakt i porozmawiajmy.',
+        'System do prowadzenia szkoły jazdy, bezpłatnie do końca 2027: kalendarz jazd, kursanci i elektroniczna dokumentacja szkolenia w jednym miejscu. Zostaw kontakt i porozmawiajmy.',
     canonical: publicRoutes.forSchools.format(),
 });
 
@@ -27,7 +28,7 @@ const PROMISES = [
         icon: LayoutDashboard,
         title: 'System szkoły za 0 zł',
         description:
-            'Kalendarz jazd, kursanci, dokumentacja i rozliczenia instruktorów w jednym miejscu. Bezpłatnie do końca 2027 w programie partnerskim.',
+            'Kalendarz jazd, kursanci, dokumentacja i rozliczenia instruktorów w jednym miejscu. Bezpłatnie do końca 2027, potem odpłatnie, z trzymiesięcznym wyprzedzeniem.',
     },
     {
         icon: Workflow,
@@ -50,7 +51,12 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                 bleedTop
                 eyebrow="Dla szkół jazdy"
                 title="Prowadźcie szkołę jazdy bez papieru"
-                lede={`${BRAND_NAME} to bezpłatny system do prowadzenia szkoły jazdy, z elektroniczną dokumentacją szkolenia. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku.`}
+                lede={`${BRAND_NAME} to system do prowadzenia szkoły jazdy, z elektroniczną dokumentacją szkolenia, bezpłatny do końca 2027. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku.`}
+                actions={
+                    <Button asChild icon={Send}>
+                        <a href="#zgloszenie">Zgłoś szkołę</a>
+                    </Button>
+                }
             />
 
             <section aria-labelledby="promises-heading" className="space-y-8">
@@ -71,7 +77,10 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
                 </div>
             </section>
 
-            <section className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+            <section
+                id="zgloszenie"
+                className="grid scroll-mt-24 gap-8 lg:grid-cols-[1fr_1.2fr]"
+            >
                 <div className="space-y-4">
                     <Heading level={2} size="lg">
                         Porozmawiajmy

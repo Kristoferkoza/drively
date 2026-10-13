@@ -12,8 +12,8 @@ export const termsMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Regulamin',
     lede: `Zasady korzystania z platformy ${BRAND_NAME} - dla kursantów, instruktorów i szkół jazdy.`,
-    version: '1.1',
-    updatedAt: '2026-10-03',
+    version: '1.2',
+    updatedAt: '2026-10-13',
 };
 
 export const termsSections: LegalSectionData[] = [
@@ -95,8 +95,10 @@ export const termsSections: LegalSectionData[] = [
                         dostęp do jego kursu w tej Szkole oraz naukę teorii.
                     </li>
                     <li>
-                        Korzystanie z Platformy jest bezpłatne. Operator nie
-                        pobiera opłat ani od Kursantów, ani od Szkół.
+                        Korzystanie z Platformy jest bezpłatne do końca 2027
+                        roku. Potem panel pracy Szkoły staje się odpłatny, a
+                        Operator poinformuje o tym Szkoły z trzymiesięcznym
+                        wyprzedzeniem. Kursanci nie płacą Operatorowi.
                     </li>
                     <li>
                         <strong>

@@ -9,8 +9,12 @@ Nie mylić z leadem **kursanta** do szkoły - to inny kierunek i inna funkcja.
 
 ## Co widzi właściciel szkoły
 
-Landing z obietnicą dla szkoły (kursanci bez abonamentu, bezpłatny system,
-koniec przepisywania danych) i formularz kontaktowy. Po wysłaniu formularz
+Landing z obietnicą dla szkoły (kursanci bez abonamentu, system bezpłatny do
+końca 2027, potem odpłatny z trzymiesięcznym wyprzedzeniem, bez podanej kwoty,
+koniec przepisywania danych) i formularz kontaktowy. Ten sam termin i to samo
+następstwo podają regulamin i polityka zwrotów (wersja 1.2). Na pierwszym ekranie
+stoi przycisk „Zgłoś szkołę” prowadzący do formularza, a nagłówek tej strony nie
+ma „Załóż konto”, bo właściciela szkoły prosimy o kontakt, nie o konto kursanta. Po wysłaniu formularz
 znika, a na jego miejscu pojawia się potwierdzenie z deklaracją kontaktu w
 ciągu jednego dnia roboczego.
 

@@ -26,7 +26,9 @@ test("the public header never wraps its nav and never hides it without a way bac
 
     const state = await page.evaluate(() => {
       const nav = document.querySelector("header nav");
-      const trigger = document.querySelector('button[aria-label="Otwórz menu"]');
+      const trigger = document.querySelector(
+        'button[aria-label="Otwórz menu"]',
+      );
       const visible = (el: Element | null) =>
         Boolean(el) && getComputedStyle(el as Element).display !== "none";
 
@@ -94,7 +96,9 @@ test("a phone reaches the login page from the drawer", async ({ page }) => {
   }
 });
 
-test("the drawer reaches every section the wide header does", async ({ page }) => {
+test("the drawer reaches every section the wide header does", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 900, height: 800 });
   await page.goto("/");
   await page.getByRole("button", { name: "Otwórz menu" }).click();
@@ -107,4 +111,28 @@ test("the drawer reaches every section the wide header does", async ({ page }) =
     "Egzamin teoretyczny",
     "Dla szkół jazdy",
   ]);
+});
+
+// AUD-68: a school owner is asked for a contact, so the for-schools page offers
+// the lead form instead of learner registration; other public pages keep it.
+test("the for-schools page leads to the lead form instead of registration", async ({
+  page,
+}) => {
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/dla-szkol-jazdy");
+
+    await expect(
+      page.getByRole("banner").getByRole("link", { name: /Załóż/ }),
+    ).toHaveCount(0);
+    const toForm = page.getByRole("link", { name: "Zgłoś szkołę" });
+    await expect(toForm).toBeInViewport();
+    await toForm.click();
+    await expect(page.locator("#zgloszenie")).toBeInViewport();
+  }
+
+  await page.goto("/");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: /Załóż/ }).first(),
+  ).toBeVisible();
 });
