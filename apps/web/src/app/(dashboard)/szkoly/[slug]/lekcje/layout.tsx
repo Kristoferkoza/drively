@@ -59,8 +59,8 @@ const LessonsLayout = async ({
     return (
         <div className="space-y-6">
             <DashboardHeader
-                title="Lekcje"
-                description="Plan jazd, kalendarz instruktorów, rozliczenia i historia zajęć"
+                title="Jazdy"
+                description="Plan jazd, kalendarz instruktorów, jazdy do potwierdzenia i historia zajęć"
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolSlug: slug,
                 })}

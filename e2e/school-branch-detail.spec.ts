@@ -32,7 +32,7 @@ test("branch list opens a detail with the team, the fleet and the lessons", asyn
   await staffedBranch.getByRole("link", { name: /szczegóły/i }).click();
   await page.waitForURL(/\/szkola\/oddzialy\/[0-9a-f-]{36}/);
 
-  for (const label of ["Zespół", "Flota", "Nadchodzące lekcje"]) {
+  for (const label of ["Zespół", "Flota", "Nadchodzące jazdy"]) {
     await expect(page.getByRole("heading", { name: label })).toBeVisible();
   }
 

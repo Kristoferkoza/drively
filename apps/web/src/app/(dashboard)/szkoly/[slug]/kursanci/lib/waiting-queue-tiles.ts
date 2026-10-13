@@ -21,7 +21,7 @@ export const getWaitingQueueTiles = (
                   helper: `Czekają na instruktora: ${instructorName}`,
               },
               {
-                  label: 'Propozycje w toku',
+                  label: 'Propozycje instruktora',
                   value: counts.withActiveProposalCount,
                   helper: 'Wysłane do decyzji kursanta',
               },
@@ -43,7 +43,7 @@ export const getWaitingQueueTiles = (
                   helper: 'Czekają na konkretnego instruktora',
               },
               {
-                  label: 'Propozycje w toku',
+                  label: 'Propozycje instruktora',
                   value: counts.withActiveProposalCount,
                   helper: 'Wysłane do decyzji kursanta',
               },

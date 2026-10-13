@@ -16,6 +16,7 @@ import { StudentsAreaShell } from './components/StudentsAreaShell';
 import { StudentsList } from './components/StudentsList';
 import { StudentsSummaryCards } from './components/StudentsSummaryCards';
 import { getSchoolStudents } from './lib/api/students';
+import { toReceivablesBucket } from './lib/constants';
 import { loadSchoolStudentsSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
@@ -66,7 +67,7 @@ const StudentsPage = async ({
             paymentStatus: platnosc,
             progress: postep,
             stage: etap,
-            receivables: naleznosci,
+            receivables: toReceivablesBucket(naleznosci),
             sortBy: sortowanie,
             limit,
             offset,

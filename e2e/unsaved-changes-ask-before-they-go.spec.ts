@@ -24,7 +24,7 @@ test("escape with typed text keeps the documentation dialog open until the loss 
     .getByRole("button", { name: "Dokumentacja" })
     .first()
     .click();
-  const dialog = page.getByRole("dialog", { name: "Dokumentacja lekcji" });
+  const dialog = page.getByRole("dialog", { name: "Dokumentacja jazdy" });
   await dialog.getByRole("button", { name: "Edytuj" }).click();
   const mistakes = dialog.getByLabel("Błędy do poprawy");
   await mistakes.fill("Zbyt późne hamowanie przed przejściem");

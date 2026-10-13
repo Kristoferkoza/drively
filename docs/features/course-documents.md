@@ -91,7 +91,7 @@ szkola oglada papier u siebie i zapisuje wylacznie wynik.
 Kazdy dokument ma jeden ze statusow:
 
 - **Brak** - dokument nie zostal jeszcze dostarczony,
-- **Otrzymany** - szkola dostala dokument poza systemem, ale jeszcze go nie zaakceptowala,
+- **Otrzymany** - szkola dostala dokument poza systemem, ale jeszcze go nie zaakceptowala; w panelu szkoly ma te sama plakietke co Oczekuje, „Do weryfikacji”, a nazwe „Otrzymany” widac tylko przy wyborze statusu,
 - **Oczekuje** - dokument czeka na decyzje szkoly,
 - **Do poprawy** - dokument wymaga poprawy,
 - **Zaakceptowany** - szkola zaakceptowala dokument,

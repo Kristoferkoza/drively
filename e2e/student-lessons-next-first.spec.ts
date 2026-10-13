@@ -41,7 +41,7 @@ test("the lessons tab starts with the next lesson and marks the instructor's own
   expect(card, "the instructor's demo learner").toBeTruthy();
   await page.goto(`${card}/lekcje`);
 
-  await expect(page.getByRole("heading", { name: "Lekcje kursanta" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Jazdy kursanta" })).toBeVisible();
   const labels = (await page.locator("div:has(> time)").allTextContents())
     .map((text) => text.replace(/\s+/g, " ").trim())
     .filter((text) => LESSON_TIME.test(text));

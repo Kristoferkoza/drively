@@ -104,7 +104,7 @@ test("an instructor can document a lesson on a 390 px screen without a target sm
   const dialog = page.getByRole("dialog").filter({ visible: true }).first();
   // Named, not just present: every assertion below would pass vacuously against
   // some other dialog that happened to be first in the tree.
-  await expect(dialog).toContainText("Dokumentacja lekcji");
+  await expect(dialog).toContainText("Dokumentacja jazdy");
   await settled(dialog);
 
   const dialogBox = await dialog.boundingBox();

@@ -85,7 +85,7 @@ export const StudentCourseRecentLessonsCard = ({
             header={
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <DetailSectionTitle>Lekcje kursanta</DetailSectionTitle>
+                        <DetailSectionTitle>Jazdy kursanta</DetailSectionTitle>
                         <p className="text-muted-foreground text-xs">
                             Najpierw najbliższe jazdy tego kursu, niżej te,
                             które już minęły.
@@ -162,7 +162,7 @@ export const StudentCourseRecentLessonsCard = ({
             ) : (
                 <EmptyState
                     icon={CalendarDays}
-                    title="Brak lekcji"
+                    title="Brak jazd"
                     description={getCourseLessonsEmptyDescription({
                         canManageLessons,
                         canScheduleLesson,

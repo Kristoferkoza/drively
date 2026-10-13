@@ -77,7 +77,7 @@ export const getVehicleColumns = ({
         ),
     }),
     createColumn<SchoolVehicle>({
-        header: 'Lekcje',
+        header: 'Jazdy',
         cell: (vehicle) => (
             <div className="space-y-1 text-sm">
                 <div>Zaplanowane: {vehicle.scheduledLessonsCount}</div>

@@ -52,7 +52,7 @@ class DrivingLessonSerializer(LessonDisplayFieldsMixin, serializers.ModelSeriali
     noShowNote = serializers.CharField(source="no_show_note", allow_blank=True)
     noShowMarkedByName = serializers.SerializerMethodField()
     noShowMarkedAt = serializers.DateTimeField(source="no_show_marked_at", allow_null=True)
-    # The rule of the "Do rozliczenia" list, so a row and the list never disagree.
+    # The rule of the "Do potwierdzenia" list, so a row and the list never disagree.
     awaitingSettlement = serializers.SerializerMethodField()
     canComplete = serializers.SerializerMethodField()
     canMarkNoShow = serializers.SerializerMethodField()

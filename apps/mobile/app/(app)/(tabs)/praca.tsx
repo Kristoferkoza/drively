@@ -161,7 +161,7 @@ export default function SchoolWorkHubScreen() {
                                                     already names the signature queue. */}
                                                 {summary.myPendingLessons
                                                     .length > 0 && (
-                                                    <Group title="Do rozliczenia">
+                                                    <Group title="Do potwierdzenia">
                                                         {mapRows(
                                                             summary.myPendingLessons,
                                                             (

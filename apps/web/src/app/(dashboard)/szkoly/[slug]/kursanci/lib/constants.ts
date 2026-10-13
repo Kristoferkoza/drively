@@ -53,14 +53,42 @@ export const studentStageOptions = [
 ] satisfies SelectOption[];
 
 // The receivables aging buckets, oldest debt last. The backend owns which bucket
-// an instalment falls into (`selectors/receivables_aging.py`); this names them.
-export const studentReceivablesOptions = [
-    { value: 'NOT_DUE', label: 'Niewymagalne' },
-    { value: 'OVERDUE_1_7', label: '1-7 dni po terminie' },
-    { value: 'OVERDUE_8_30', label: '8-30 dni po terminie' },
-    { value: 'OVERDUE_31_60', label: '31-60 dni po terminie' },
-    { value: 'OVERDUE_60_PLUS', label: 'Powyżej 60 dni po terminie' },
-] satisfies SelectOption[];
+// an instalment falls into (`selectors/receivables_aging.py`); this names them,
+// and the address carries the Polish slug rather than the backend key.
+const RECEIVABLES_BUCKETS = [
+    { slug: 'niewymagalne', bucket: 'NOT_DUE', label: 'Niewymagalne' },
+    {
+        slug: 'po-terminie-1-7',
+        bucket: 'OVERDUE_1_7',
+        label: '1-7 dni po terminie',
+    },
+    {
+        slug: 'po-terminie-8-30',
+        bucket: 'OVERDUE_8_30',
+        label: '8-30 dni po terminie',
+    },
+    {
+        slug: 'po-terminie-31-60',
+        bucket: 'OVERDUE_31_60',
+        label: '31-60 dni po terminie',
+    },
+    {
+        slug: 'po-terminie-ponad-60',
+        bucket: 'OVERDUE_60_PLUS',
+        label: 'Powyżej 60 dni po terminie',
+    },
+] as const;
+
+export const studentReceivablesOptions = RECEIVABLES_BUCKETS.map(
+    ({ slug, label }) => ({ value: slug, label }),
+) satisfies SelectOption[];
+
+/** The backend bucket for an address slug; none for a slug it does not know. */
+export const toReceivablesBucket = (slug: string): string | undefined =>
+    RECEIVABLES_BUCKETS.find((item) => item.slug === slug)?.bucket;
+
+export const toReceivablesSlug = (bucket: string): string =>
+    RECEIVABLES_BUCKETS.find((item) => item.bucket === bucket)?.slug ?? bucket;
 
 export const studentSortOptions = [
     { value: 'name-asc', label: 'Nazwisko A-Z' },
@@ -96,7 +124,7 @@ export const studentDetailTabOptions: TabOption[] = [
     },
     {
         value: 'lekcje',
-        label: 'Lekcje',
+        label: 'Jazdy',
         icon: CalendarDays,
     },
     {

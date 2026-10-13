@@ -8,22 +8,22 @@ a kursant umawia i sledzi swoje jazdy w sekcji **Moje kursy**.
 
 Panel lekcji szkoly jest podzielony na zakladki:
 
-- **Przeglad** - podsumowanie z licznikami i skrotami do pozostalych zakladek. Zaczyna od zaległości: karty „Jazdy do rozliczenia” i „Dokumentacja do uzupełnienia” stoją pierwsze, a „Historia lekcji” na końcu. Liczniki nad kartami to płaskie kafle bez ramki karty, bo nic nie otwierają; otwiera karta z przyciskiem „Otwórz”. Karta „Dzisiejsze jazdy” liczy dzisiejsze jazdy w zakresie patrzącego i otwiera „Nadchodzące” z filtrem „Dzisiaj”, więc liczba i lista dotyczą tych samych jazd; kalendarz instruktora otwiera się z własnej zakładki.
+- **Przeglad** - podsumowanie z licznikami i skrotami do pozostalych zakladek. Zaczyna od zaległości: karty „Jazdy do potwierdzenia” i „Dokumentacja do uzupełnienia” stoją pierwsze, a „Historia lekcji” na końcu. Liczniki nad kartami to płaskie kafle bez ramki karty, bo nic nie otwierają; otwiera karta z przyciskiem „Otwórz”. Karta „Dzisiejsze jazdy” liczy dzisiejsze jazdy w zakresie patrzącego i otwiera „Nadchodzące” z filtrem „Dzisiaj”, więc liczba i lista dotyczą tych samych jazd; kalendarz instruktora otwiera się z własnej zakładki.
 - **Nadchodzace** - lista zaplanowanych lekcji z filtrami (pusta mówi planującemu, kiedy pojawi się „Zaplanuj jazdę”, i prowadzi go do kursantów tylko wtedy, gdy ma wgląd w ich listę, a instruktorowi, że jazdy przyjdą po przypisaniu kursantów); mozna zawezic do dzis, jutro albo najblizszych 7 dni, szukac po imieniu, nazwisku lub e-mailu kursanta oraz filtrowac po kategorii prawa jazdy, a w szkole z więcej niż jednym instruktorem także po instruktorze (parametr `instruktor`). Filtr instruktora zawęża tylko zakres patrzącego: instruktor widzący wyłącznie swoje jazdy go nie ma, a osoba bez zarządzania lekcjami nie dostaje listy instruktorów. Okno wycofania pojazdu otwiera tę listę zawężoną do jednego pojazdu (parametr `pojazd`); nad listą stoi wtedy informacja „Pokazujesz jazdy jednego pojazdu.” z linkiem „Pokaż wszystkie”.
 - **Kalendarz** - grafik instruktora. Instruktor widzi swoj wlasny grafik; pracownik z szerszymi uprawnieniami moze wybrac, ktorego instruktora oglada.
-- **Rozliczenia** - minione lekcje, ktore czekaja na zamkniecie (oznaczenie jako zakonczona albo nieobecnosc). Zakladka jest widoczna tylko dla instruktorow i pracownikow zarzadzajacych lekcjami.
+- **Jazdy do potwierdzenia** - minione jazdy, ktore czekaja na zamkniecie (oznaczenie jako zakonczona albo nieobecnosc). Zakladka jest widoczna tylko dla instruktorow i pracownikow zarzadzajacych lekcjami.
 
 **Kto zamyka jazde.** Zakonczenie jazdy i oznaczenie nieobecnosci to czynnosc
 instruktora, ktory ja prowadzil - nie tylko pracownika zarzadzajacego lekcjami.
 Instruktor zamyka **wylacznie swoje** jazdy; zeby zamknac cudza, trzeba
 uprawnienia do zarzadzania lekcjami. Wczesniej trasa zadala uprawnienia do
 zarzadzania, wiec panel pokazywal instruktorowi przycisk **Zakoncz**, ktory
-konczyl sie odmowa - zakladka Rozliczenia byla dla niego widoczna i bezuzyteczna
+konczyl sie odmowa - zakladka Jazdy do potwierdzenia byla dla niego widoczna i bezuzyteczna
 jednoczesnie.
-- **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych. Ma wyszukiwanie kursanta, filtr kategorii i filtr instruktora jak „Nadchodzące”; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu. Zaczyna od najnowszych: pierwsza strona to ostatnie jazdy, które już się zaczęły, a starsze są na kolejnych. Jazda odwołana na termin w przyszłości też należy do historii, ale stoi za nimi wszystkimi. „Nadchodzące” i „Rozliczenia” idą od najwcześniejszej.
+- **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych. Ma wyszukiwanie kursanta, filtr kategorii i filtr instruktora jak „Nadchodzące”; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu. Zaczyna od najnowszych: pierwsza strona to ostatnie jazdy, które już się zaczęły, a starsze są na kolejnych. Jazda odwołana na termin w przyszłości też należy do historii, ale stoi za nimi wszystkimi. „Nadchodzące” i „Jazdy do potwierdzenia” idą od najwcześniejszej.
 
 **Jedno „dziś”.** Dzisiejsze jazdy to te, które zaczynają się dziś i jeszcze się
-nie skończyły: jazda trwająca się liczy, zakończona przechodzi do rozliczeń.
+nie skończyły: jazda trwająca się liczy, zakończona przechodzi do jazd do potwierdzenia.
 Jedna reguła backendu (`remaining_today_q`) liczy blok „Dziś N jazd, najbliższa
 …” na Starcie, kafel lekcji w centrum szkoły i filtr „Dzisiaj” na liście lekcji,
 więc wieczorem po ostatniej jeździe wszystkie trzy mówią zero, a „najbliższa” to
@@ -40,14 +40,14 @@ powstaje karta zajęć czekająca na podpis instruktora i kursanta, z linkiem do
 zakładki „Do uzupełnienia”, a komunikat po zakończeniu powtarza ten następny
 krok i ma przycisk „Do uzupełnienia”.
 
-**Menu „Akcje” przy jeździe.** W zakładkach Rozliczenia, Nadchodzące i Przeszłe
+**Menu „Akcje” przy jeździe.** W zakładkach Jazdy do potwierdzenia, Nadchodzące i Przeszłe
 menu ma jedną akcję wypełnioną: **Zakończ**, na pierwszym miejscu. Pod nią stoi
 „Zmień termin” albo dokumentacja jazdy, a **Odwołaj** i **Nieobecność** są po
 separatorze, z obrysem. Wybór Zakończ, Odwołaj albo Nieobecność zamyka menu i
 zostawia samo okno, a zamknięcie okna bez zapisu oddaje fokus przyciskowi
 „Akcje”. Miniona jazda, która wciąż jest zaplanowana, ma przy nazwisku plakietkę
-**Do rozliczenia**. Backend wystawia ją jako `awaitingSettlement`, liczone tą samą
-regułą co zakładka Rozliczenia, więc wiersz i lista się nie rozjadą.
+**Do potwierdzenia**. Backend wystawia ją jako `awaitingSettlement`, liczone tą samą
+regułą co zakładka Jazdy do potwierdzenia, więc wiersz i lista się nie rozjadą.
 
 ## Umawianie lekcji przez szkole
 
@@ -104,7 +104,7 @@ jak egzaminu.
 
 Zapis wsteczny tworzy lekcję od razu jako zakończoną: jedno przesłanie
 formularza zapisuje jazdę i zamyka ją, zamiast zostawiać drugi krok w
-zakładce „Jazdy do rozliczenia" (ta zakładka służy zaległościom, które
+zakładce „Jazdy do potwierdzenia" (ta zakładka służy zaległościom, które
 szkoła zapomniała zamknąć, nie jazdom wpisywanym świadomie po fakcie).
 Wszystkie zwykłe reguły nadal obowiązują: limit godzin kursu albo salda,
 dobowy limit godzin z § 11, kolizja instruktora, pojazdu i kursanta, zamknięty kurs blokuje wpis tak
@@ -257,7 +257,7 @@ zestawienie i sama odnotowuje ten dostęp w historii.
 
 „Wróć do lekcji” na stronie dokumentacji i na wydruku prowadzi na listę, z
 której ktoś przyszedł („Nadchodzące”, „Historia”, „Do uzupełnienia” albo
-„Rozliczenia”), razem z jej filtrami i stroną. Adres listy jedzie w parametrze
+„Jazdy do potwierdzenia”), razem z jej filtrami i stroną. Adres listy jedzie w parametrze
 `powrot`; inna wartość niż lista lekcji tej szkoły (także wejście z
 operacji albo wpisany adres) prowadzi na „Nadchodzące”. Przycisk „Historia” w
 „Do uzupełnienia” i blok „Zakres dostępu w tym widoku” widzi tylko osoba, która
@@ -361,32 +361,32 @@ zostawia na telefonie stanu, którego backend nie ma. Kiedy jazdę zamknął w
 międzyczasie ktoś w biurze, aplikacja pokazuje zdanie backendu, a nie własny
 komunikat o błędzie.
 
-### Lista jazd i kolejka do rozliczenia
+### Lista jazd i kolejka do potwierdzenia
 
 Agenda tygodnia odpowiada na pytanie „co mam w czwartek". Osobne pytanie
 brzmi „co jeszcze mnie czeka", i to jest lista jazd, otwierana filtrem **Do
-rozliczenia**. Jazda, która już się odbyła, a nadal jest zaplanowana, to
+potwierdzenia**. Jazda, która już się odbyła, a nadal jest zaplanowana, to
 niedokończona robota i nic innego w telefonie o tym nie mówi.
 
-Filtry: **Do rozliczenia**, **Nadchodzące**, **Zakończone** i **Zamknięte
+Filtry: **Do potwierdzenia**, **Nadchodzące**, **Zakończone** i **Zamknięte
 inaczej** (odwołane, nieobecności, wygasłe propozycje). Razem pokrywają
 wszystkie statusy backendu i żaden nie występuje w dwóch filtrach naraz,
 status, o który nikt nie pyta, to jazda nie do znalezienia, a status w dwóch
 miejscach to jazda policzona dwa razy.
 
-„Do rozliczenia" pyta backend o zakres `settlement`, tak samo jak zakładka
-**Rozliczenia** w panelu. Regułę (jazda zaplanowana, której koniec już minął)
+„Do potwierdzenia" pyta backend o zakres `settlement`, tak samo jak zakładka
+**Jazdy do potwierdzenia** w panelu. Regułę (jazda zaplanowana, której koniec już minął)
 trzyma wyłącznie backend i z tej samej reguły korzystają skrzynka biura oraz
 kalendarz kursanta, więc żadne z tych miejsc nie może się rozjechać w
 definicji zaległości. Ten sam zbiór ma swój skrócony podgląd
 na pulpicie pracy (sekcja „Twój grafik"), pod tą samą nazwą **Do
-rozliczenia**, żeby nie kolidowała z kolejką dokumentacji poniżej, która ma
-własną nazwę. Jazda przechodzi z „Dzisiejszych jazd" do „Do rozliczenia" w
+potwierdzenia**, żeby nie kolidowała z kolejką dokumentacji poniżej, która ma
+własną nazwę. Jazda przechodzi z „Dzisiejszych jazd" do „Do potwierdzenia" w
 chwili, gdy minie jej koniec, więc nigdy nie stoi w obu grupach naraz, a
-jazda zakończona dziś rano jest do rozliczenia już dziś, nie dopiero jutro.
-Liczby na kafelkach pulpitu (jazdy do rozliczenia, dzisiejsze, jutrzejsze,
+jazda zakończona dziś rano jest do potwierdzenia już dziś, nie dopiero jutro.
+Liczby na kafelkach pulpitu (jazdy do potwierdzenia, dzisiejsze, jutrzejsze,
 nadchodzące) mówią o całym zbiorze, a lista pod nimi pokazuje tylko pierwsze
-pozycje, więc siódma jazda do rozliczenia jest w liczbie, choć nie w podglądzie.
+pozycje, więc siódma jazda do potwierdzenia jest w liczbie, choć nie w podglądzie.
 
 Lista pobiera 50 pozycji. Jeśli jest ich więcej, **mówi o tym wprost**,
 pokazanie pięćdziesięciu ze stu dwudziestu bez słowa czytałoby się jak

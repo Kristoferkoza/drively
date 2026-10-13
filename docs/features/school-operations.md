@@ -77,7 +77,7 @@ listę jazd kursanta.
 
 Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Do potwierdzenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do potwierdzenia** zakładka **Rozliczenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta. Na telefonie przycisk pełnej listy stoi pod tytułem karty, a tytuł zawija się między słowami, bez ucinania. Karta **Propozycje instruktora** jest sama swoją zakładką, więc nie ma przycisku pełnej listy; każdy jej wiersz prowadzi do zakładki instruktora na karcie kursanta.
 
-Karta liczy w tym samym zakresie co lista **Jazdy do rozliczenia** w Lekcjach:
+Karta liczy w tym samym zakresie co lista **Jazdy do potwierdzenia** w Jazdach:
 właściciel i biuro widzą nierozliczone jazdy całej szkoły (albo swoich
 oddziałów), instruktor ze swoim zakresem danych tylko własne. Ta sama liczba
 wchodzi do kafla Operacji w centrum szkoły. Stan „Brak zaległych jazd” znaczy

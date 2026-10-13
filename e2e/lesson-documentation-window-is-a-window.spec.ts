@@ -88,7 +88,7 @@ test("the documentation page carries what the window gave up", async ({
   await page.waitForURL(/\/dokumentacja(\?|$)/);
 
   await expect(
-    page.getByRole("heading", { name: "Dokumentacja lekcji" }),
+    page.getByRole("heading", { name: "Dokumentacja jazdy" }),
   ).toBeVisible();
   await expect(page.getByText("Historia zmian")).toBeVisible();
   await expect(page.getByText("Korekty", { exact: false })).not.toHaveCount(0);

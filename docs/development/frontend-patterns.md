@@ -258,3 +258,16 @@ per route.
 - Copy: finance/settlement views use business labels (`wyplaty`,
   `konto rozliczeniowe`, `srodki szkoly`), not operator internals; shared
   labels in `finanse/lib/settlement-labels.ts`.
+- Glossary, one name per state (the owner's decision of 2026-10-08), guarded by
+  `tests/ui-copy-glossary.test.ts`:
+  - headings, tabs, tiles and column headers say "jazda"/"jazdy", never
+    "lekcja"; the `/lekcje` addresses stay, and print documents keep their
+    official wording;
+  - "rozliczenie" means money only; a past lesson or exam still awaiting its
+    outcome is "Do potwierdzenia" (the tab "Jazdy do potwierdzenia");
+  - an instructor-change proposal is "Propozycje instruktora", never
+    "Propozycje terminów";
+  - a delivered document awaiting review reads "Do weryfikacji" whether it was
+    received outside the system or uploaded; "Otrzymany" names only the option;
+  - a filter value in the address is a Polish slug, never a backend key
+    (`naleznosci=po-terminie-8-30`).

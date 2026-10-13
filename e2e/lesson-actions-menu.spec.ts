@@ -19,7 +19,7 @@ for (const width of [1440, 390]) {
 
     const row = page
       .locator("div.bg-muted")
-      .filter({ hasText: "Do rozliczenia" })
+      .filter({ hasText: "Do potwierdzenia" })
       .filter({ has: page.getByRole("button", { name: "Akcje lekcji" }) })
       .first();
     await expect(row).toBeVisible();

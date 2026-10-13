@@ -4,8 +4,8 @@ import { EntitySummaryCards } from '@/components/entity';
 
 import type { CourseExamListResponse } from '@/lib/course-exams/schemas';
 
-// "Do rozliczenia" replaced "Nadchodzące", a subset of "Zaplanowane" that read
-// the same number beside it and said nothing new.
+// "Do potwierdzenia" (past exams with no result) replaced "Nadchodzące", a subset of
+// "Zaplanowane" that read the same number beside it and said nothing new.
 export const ExamsSummaryCards = ({
     exams,
 }: {
@@ -20,7 +20,7 @@ export const ExamsSummaryCards = ({
             // below the first phone screen.
             {
                 icon: ClipboardCheck,
-                label: 'Do rozliczenia',
+                label: 'Do potwierdzenia',
                 value: exams.toSettleCount,
             },
         ]}

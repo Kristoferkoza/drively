@@ -14,8 +14,8 @@ import { UpcomingLessons } from '../nadchodzace/components/UpcomingLessons';
 import { groupPastLessonsByDay } from '../nadchodzace/lib/utils';
 
 export const metadata = privatePageMetadata(
-    'Rozliczenia jazd',
-    'Kontroluj rozliczenia lekcji praktycznych, instruktorów i kursantów.',
+    'Jazdy do potwierdzenia',
+    'Potwierdzaj odbyte jazdy albo nieobecność kursanta.',
 );
 interface LessonSettlementsPageProps {
     params: Promise<{ slug: string }>;
@@ -57,7 +57,7 @@ const LessonSettlementsPage = async ({
             schoolSlug={slug}
             groupedLessons={groupedLessons}
             totalCount={lessons.totalCount}
-            emptyMessage="Brak zaległych lekcji do rozliczenia."
+            emptyMessage="Brak jazd do potwierdzenia."
             showFilters={false}
             schedulingOptions={schedulingOptions}
         />

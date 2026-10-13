@@ -77,8 +77,8 @@ export const schoolLessonTabDefinitions: SchoolLessonTabDefinition[] = [
     {
         key: 'settlements',
         value: 'rozliczenia',
-        // Lessons waiting to be settled, not money.
-        label: 'Jazdy do rozliczenia',
+        // Past lessons awaiting their outcome; "rozliczenie" is reserved for money.
+        label: 'Jazdy do potwierdzenia',
         icon: BookOpenCheck,
         href: (schoolSlug) =>
             schoolRoutes.lessonTab.format({ schoolSlug, tab: 'rozliczenia' }),
@@ -326,7 +326,7 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
     {
         key: 'proposals',
         value: 'propozycje',
-        label: 'Propozycje',
+        label: 'Propozycje instruktora',
         icon: UserCog,
         href: (schoolSlug) =>
             schoolRoutes.operationsTab.format({

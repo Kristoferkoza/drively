@@ -79,7 +79,7 @@ const LessonDocumentationPage = async ({
         <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
             <div className="space-y-2">
                 <Heading level={1} size="lg">
-                    Dokumentacja lekcji
+                    Dokumentacja jazdy
                 </Heading>
                 <p className="text-muted-foreground text-sm">
                     {documentation.lesson.studentName} ·{' '}

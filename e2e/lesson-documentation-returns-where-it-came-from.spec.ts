@@ -24,7 +24,7 @@ test("documentation opened from the outstanding queue returns to it with its fil
     .getByRole("link", { name: /^Historia i korekty dokumentacji/ })
     .first()
     .click();
-  await expect(page.getByRole("heading", { name: "Dokumentacja lekcji" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dokumentacja jazdy" })).toBeVisible();
 
   await page.getByRole("link", { name: "Wróć do lekcji" }).click();
   await expect(page).toHaveURL(queue);
@@ -53,7 +53,7 @@ test("documentation opened from the history tab returns to it", async ({ page })
 
   await completed.getByRole("button", { name: "Akcje lekcji" }).click();
   await page.getByRole("link", { name: "Historia i korekty" }).click();
-  await expect(page.getByRole("heading", { name: "Dokumentacja lekcji" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Dokumentacja jazdy" })).toBeVisible();
 
   await page.getByRole("link", { name: "Wróć do lekcji" }).click();
   await expect(page).toHaveURL(historyPage);

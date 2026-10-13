@@ -63,7 +63,7 @@ export const UpcomingLessons = ({
                     title={
                         hasActiveFilters
                             ? 'Brak pasujących lekcji'
-                            : 'Brak lekcji'
+                            : 'Brak jazd'
                     }
                     description={
                         hasActiveFilters

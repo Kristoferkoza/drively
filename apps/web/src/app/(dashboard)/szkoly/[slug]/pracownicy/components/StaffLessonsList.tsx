@@ -46,7 +46,7 @@ export const StaffLessonsList = ({
             ) : (
                 <EmptyState
                     icon={CalendarDays}
-                    title="Brak lekcji"
+                    title="Brak jazd"
                     description={emptyText}
                     variant="inline"
                 />

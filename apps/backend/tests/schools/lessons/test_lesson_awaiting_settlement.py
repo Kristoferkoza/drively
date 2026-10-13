@@ -1,4 +1,4 @@
-"""A lesson row says it awaits settlement by the rule of the "Do rozliczenia" list."""
+"""A lesson row says it awaits settlement by the rule of the "Do potwierdzenia" list."""
 
 from datetime import timedelta
 

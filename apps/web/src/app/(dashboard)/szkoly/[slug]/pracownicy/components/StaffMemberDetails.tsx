@@ -53,12 +53,12 @@ export const StaffMemberDetails = ({
                 students={staff.activeStudents}
             />
             <StaffLessonsList
-                title="Nadchodzące lekcje"
+                title="Nadchodzące jazdy"
                 lessons={staff.upcomingLessons}
                 emptyText="Nadchodzące jazdy tej osoby pojawią się tutaj po zaplanowaniu."
             />
             <StaffLessonsList
-                title="Historia lekcji"
+                title="Historia jazd"
                 lessons={staff.lessonHistory}
                 emptyText="Zakończone i odwołane jazdy tej osoby pojawią się tutaj."
             />

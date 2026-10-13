@@ -109,7 +109,7 @@ describe('getAreaMetrics. AN-02 data correctness', () => {
         );
         // 50 waiting + 23 without-first-lesson + 10 proposals + 7 to settle
         assert.equal(valueOf(operations, 'Do zrobienia'), 90);
-        assert.equal(valueOf(operations, 'Rozliczenia'), 7);
+        assert.equal(valueOf(operations, 'Do potwierdzenia'), 7);
     });
 
     it('lesson tiles state the whole set, not the six or four previewed', () => {

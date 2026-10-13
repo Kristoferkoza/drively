@@ -21,12 +21,12 @@ for (const width of [1440, 390]) {
       .locator('[data-slot="card"]')
       .filter({ has: page.getByRole("link", { name: "Otwórz" }) })
       .locator('[data-slot="card-title"]');
-    await expect(cardTitles.first()).toHaveText("Jazdy do rozliczenia");
+    await expect(cardTitles.first()).toHaveText("Jazdy do potwierdzenia");
     await expect(cardTitles.nth(1)).toHaveText("Dokumentacja do uzupełnienia");
-    await expect(cardTitles.last()).toHaveText("Historia lekcji");
+    await expect(cardTitles.last()).toHaveText("Historia jazd");
 
     // The counters are flat tiles, not cards: none of them is a card frame.
-    const counter = page.getByText("Do rozliczenia", { exact: true }).first();
+    const counter = page.getByText("Do potwierdzenia", { exact: true }).first();
     await expect(counter).toBeVisible();
     await expect(
       page.locator('[data-slot="card"]').filter({ has: counter }),

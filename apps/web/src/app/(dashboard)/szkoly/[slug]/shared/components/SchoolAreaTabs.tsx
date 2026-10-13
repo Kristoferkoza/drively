@@ -81,7 +81,7 @@ export const SchoolOperationsTabs = createSchoolAreaTabs(
 );
 export const SchoolLessonsTabs = createSchoolAreaTabs(
     getAccessibleLessonTabs,
-    'Zakładki: Lekcje',
+    'Zakładki: Jazdy',
 );
 export const SchoolStudentsTabs = createSchoolAreaTabs(
     getAccessibleStudentTabs,

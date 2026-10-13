@@ -101,7 +101,7 @@ export const LessonDocumentationDialog = ({
                     buttons below them, so a phone never scrolls away from either. */}
                 <DialogContent className="flex max-h-[min(90vh,900px)] flex-col gap-3 overflow-y-hidden p-4 sm:max-w-6xl">
                     <DialogHeader>
-                        <DialogTitle>Dokumentacja lekcji</DialogTitle>
+                        <DialogTitle>Dokumentacja jazdy</DialogTitle>
                         <DialogDescription>
                             {documentation
                                 ? `${documentation.lesson.studentName} · ${formatDate(

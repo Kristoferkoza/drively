@@ -5,7 +5,8 @@ type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
     MISSING: { label: 'Brak', tone: 'destructive' },
-    RECEIVED: { label: 'Otrzymany', tone: 'pending' },
+    // Delivered and awaiting review either way, as on the web panel.
+    RECEIVED: { label: 'Do weryfikacji', tone: 'pending' },
     PENDING: { label: 'Do weryfikacji', tone: 'pending' },
     NEEDS_CORRECTION: { label: 'Do poprawy', tone: 'warning' },
     REJECTED: { label: 'Odrzucony', tone: 'destructive' },

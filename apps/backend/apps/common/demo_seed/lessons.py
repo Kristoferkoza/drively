@@ -267,7 +267,7 @@ def create_demo_lessons(
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.MANEUVERS,
             start_location=f"Plac manewrowy {BRAND_NAME}, ul. Radarowa 12",
-            start_location_note=("Zaległa jazda testowa widoczna jako zadanie do rozliczenia."),
+            start_location_note=("Zaległa jazda testowa widoczna jako zadanie do potwierdzenia."),
         ),
         lesson(
             enrollments["enrolled_b"],

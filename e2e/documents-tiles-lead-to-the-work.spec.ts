@@ -30,7 +30,7 @@ test("the document tiles add up, open their state and the name opens the course"
   await expect(page).toHaveURL(/[?&]stan=do-weryfikacji/);
   await expect(tiles.first()).toHaveAttribute("aria-current", "true");
   if (toReview > 0) {
-    await expect(page.locator("main tbody tr").first()).toContainText(/Do weryfikacji|Otrzymany/);
+    await expect(page.locator("main tbody tr").first()).toContainText("Do weryfikacji");
   }
 
   const name = page.locator("main tbody tr").first().getByRole("link").first();

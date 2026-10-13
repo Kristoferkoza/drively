@@ -278,7 +278,7 @@ def _lesson_requires_settlement_item(lesson, *, now):
         urgent=urgent,
         due_at=lesson.ends_at,
         state_since=lesson.ends_at,
-        title="Jazda do rozliczenia",
+        title="Jazda do potwierdzenia",
         subject_type="driving_lesson",
         subject_uuid=lesson.uuid,
         student=_person(student_user),

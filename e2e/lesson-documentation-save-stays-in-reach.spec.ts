@@ -21,10 +21,10 @@ test("at 390 px the documentation dialog keeps its title and save buttons in vie
     .filter({ visible: true })
     .first()
     .click();
-  const dialog = page.getByRole("dialog", { name: "Dokumentacja lekcji" });
+  const dialog = page.getByRole("dialog", { name: "Dokumentacja jazdy" });
   await dialog.getByRole("button", { name: "Edytuj" }).click();
 
-  const title = dialog.getByRole("heading", { name: "Dokumentacja lekcji" });
+  const title = dialog.getByRole("heading", { name: "Dokumentacja jazdy" });
   const cancel = dialog.getByRole("button", { name: "Anuluj" });
   const save = dialog.getByRole("button", { name: "Zapisz dokumentację" });
   await expect(cancel).toBeInViewport();

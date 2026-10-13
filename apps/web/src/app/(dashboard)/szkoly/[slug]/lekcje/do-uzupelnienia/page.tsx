@@ -14,7 +14,7 @@ import { OutstandingDocsTable } from './components/OutstandingDocsTable';
 
 export const metadata = privatePageMetadata(
     'Jazdy do uzupełnienia',
-    'Znajdź lekcje wymagające uzupełnienia dokumentacji lub rozliczenia.',
+    'Znajdź jazdy wymagające uzupełnienia dokumentacji lub potwierdzenia.',
 );
 interface OutstandingDocsPageProps {
     params: Promise<{ slug: string }>;

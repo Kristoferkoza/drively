@@ -45,7 +45,7 @@ export const UpcomingLessonItem = ({
                         hideScheduled
                     />
                     {lesson.awaitingSettlement && (
-                        <Badge variant="warning">Do rozliczenia</Badge>
+                        <Badge variant="warning">Do potwierdzenia</Badge>
                     )}
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <Badge variant="secondary">Saldo godzin</Badge>

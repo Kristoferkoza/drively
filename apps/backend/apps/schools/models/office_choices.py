@@ -14,7 +14,7 @@ class OperationsInboxEventType(models.TextChoices):
         "INSTRUCTOR_PROPOSAL_PENDING",
         "Propozycja instruktora bez odpowiedzi",
     )
-    LESSON_REQUIRES_SETTLEMENT = "LESSON_REQUIRES_SETTLEMENT", "Jazda do rozliczenia"
+    LESSON_REQUIRES_SETTLEMENT = "LESSON_REQUIRES_SETTLEMENT", "Jazda do potwierdzenia"
     LESSON_DOCUMENTATION_MISSING = "LESSON_DOCUMENTATION_MISSING", "Brak dokumentacji jazdy"
     LESSON_SIGNATURE_MISSING = "LESSON_SIGNATURE_MISSING", "Brak podpisu dokumentacji"
     LESSON_AMENDMENT_PENDING = "LESSON_AMENDMENT_PENDING", "Korekta wpisu do rozpatrzenia"

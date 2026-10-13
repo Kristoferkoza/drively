@@ -127,7 +127,7 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
     [
         'action:view_lesson_documentation',
         {
-            title: 'Dokumentacja lekcji jest poza Twoim zakresem',
+            title: 'Dokumentacja jazd jest poza Twoim zakresem',
             reason: 'Karty przeprowadzonych zajęć to dokument szkoły z danymi kursanta.',
             ask: ['canViewLessonDocumentation'],
         },
@@ -308,8 +308,8 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
     [
         'tab:operations:proposals',
         {
-            title: 'Propozycje terminów są poza Twoim zakresem',
-            reason: 'To propozycje terminów jazd wysyłane kursantom w imieniu szkoły.',
+            title: 'Propozycje instruktora są poza Twoim zakresem',
+            reason: 'To propozycje zmiany instruktora wysyłane kursantom w imieniu szkoły.',
             ask: ['canManageStudents'],
         },
     ],
@@ -324,8 +324,8 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
     [
         'tab:operations:lesson-settlements',
         {
-            title: 'Rozliczenia jazd są poza Twoim zakresem',
-            reason: 'Rozliczenia zajęć widzi ten, kto je prowadzi albo nimi zarządza.',
+            title: 'Jazdy do potwierdzenia są poza Twoim zakresem',
+            reason: 'Jazdy do potwierdzenia widzi ten, kto je prowadzi albo nimi zarządza.',
             ask: ['canTeachLessons', 'canManageLessons'],
         },
     ],

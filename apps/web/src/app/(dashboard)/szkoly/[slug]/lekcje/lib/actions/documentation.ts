@@ -101,7 +101,7 @@ export async function updateLessonDocumentationAction(
         }),
         success: (result) => ({
             success: true,
-            message: 'Dokumentacja lekcji została zapisana.',
+            message: 'Dokumentacja jazdy została zapisana.',
             data: result.documentation as LessonDocumentation,
         }),
         catchError: async (error) => ({

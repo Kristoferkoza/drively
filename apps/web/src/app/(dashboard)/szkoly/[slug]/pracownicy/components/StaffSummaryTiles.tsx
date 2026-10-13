@@ -31,7 +31,7 @@ export const StaffSummaryTiles = ({ staff }: StaffSummaryTilesProps) => (
                 <MetricTile
                     variant="bordered"
                     icon={Calendar}
-                    label="Nadchodzące lekcje"
+                    label="Nadchodzące jazdy"
                     value={staff.upcomingLessonsCount}
                     valueClassName="text-2xl font-bold tabular-nums"
                 />

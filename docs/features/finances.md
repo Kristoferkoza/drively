@@ -226,7 +226,7 @@ odmawia węższemu zasięgowi z nazwanym powodem, tak samo jak raport zarządczy
 Slowo "rozliczenie" znaczylo w panelu trzy rozne rzeczy naraz. Kazde ma teraz
 wlasna nazwe i wlasne miejsce:
 
-- **Jazdy do rozliczenia** (Lekcje) - jazdy, ktore sie odbyly i czekaja na
+- **Jazdy do potwierdzenia** (Jazdy) - jazdy, ktore sie odbyly i czekaja na
   domkniecie dokumentacji. Nie chodzi o pieniadze.
 - **Wyplaty z Drively** (Finanse) - pieniadze, ktore platforma przekazuje
   szkole po platnosciach kursantow.

@@ -123,9 +123,9 @@ kursanta dają więc różne, rozpoznawalne wiadomości.
 ## Widok w panelu szkoly
 
 Nad listą egzaminów szkoła widzi liczniki: egzaminy zaplanowane, zdane, niezdane
-oraz **do rozliczenia**, czyli zaplanowane, których termin już minął, a wyniku
+oraz **do potwierdzenia**, czyli zaplanowane, których termin już minął, a wyniku
 jeszcze nie ma. Lista domyślnie zaczyna od tego, czym biuro się zajmuje:
-najpierw zaplanowane od najbliższego terminu (te do rozliczenia są na samej
+najpierw zaplanowane od najbliższego terminu (te do potwierdzenia są na samej
 górze), potem wyniki od najnowszych. Listę można filtrować i sortować:
 
 - **szukaj** kursanta,

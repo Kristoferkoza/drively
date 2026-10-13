@@ -4,6 +4,7 @@ import { formatMoney } from '@/lib/formatters/money';
 import { schoolRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
+import { toReceivablesSlug } from '../kursanci/lib/constants';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { ReceivablesAging } from './analytics-schemas';
 
@@ -50,7 +51,7 @@ export const ReceivablesAgingSection = ({
                         <div className="flex items-baseline justify-between gap-3 text-sm">
                             {bucket.studentCount > 0 ? (
                                 <Link
-                                    href={`${schoolRoutes.students.format({ schoolSlug })}?naleznosci=${bucket.bucket}`}
+                                    href={`${schoolRoutes.students.format({ schoolSlug })}?naleznosci=${toReceivablesSlug(bucket.bucket)}`}
                                     className="hover:text-primary underline-offset-4 hover:underline max-sm:flex max-sm:min-h-11 max-sm:items-center"
                                 >
                                     {bucket.label}

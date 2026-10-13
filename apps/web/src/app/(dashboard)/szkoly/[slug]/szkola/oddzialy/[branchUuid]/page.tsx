@@ -238,13 +238,13 @@ const SchoolBranchPage = async ({
                 </BranchResourceSection>
 
                 <BranchResourceSection
-                    label="Nadchodzące lekcje"
+                    label="Nadchodzące jazdy"
                     canView={access.canViewLessons}
                     denied="lessons:view"
                     hint={`Najbliższe jazdy zaplanowane w tym oddziale (do ${RESOURCE_LIMIT}).`}
                 >
                     <StaticTable
-                        caption={`Nadchodzące lekcje oddziału ${branch.name}`}
+                        caption={`Nadchodzące jazdy oddziału ${branch.name}`}
                         data={lessons?.items ?? []}
                         columns={lessonColumns}
                         getRowKey={(lesson) => lesson.uuid}

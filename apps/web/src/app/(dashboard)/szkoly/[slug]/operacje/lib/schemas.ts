@@ -83,7 +83,7 @@ const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     LESSON_AMENDMENT_PENDING: 'Rozpatrz korektę',
     // The learner decides; the office can only follow it up or withdraw it.
     INSTRUCTOR_PROPOSAL_PENDING: 'Zobacz propozycję',
-    LESSON_REQUIRES_SETTLEMENT: 'Rozlicz jazdę',
+    LESSON_REQUIRES_SETTLEMENT: 'Potwierdź jazdę',
     EXAM_UPCOMING: 'Zobacz egzamin',
     VEHICLE_DOCUMENT_EXPIRING: 'Odnów dokument pojazdu',
     STUDENT_WAITING_FOR_INSTRUCTOR: 'Przypisz instruktora',

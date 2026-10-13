@@ -17,9 +17,9 @@ export type LessonFilterOption = {
 export const LESSON_FILTERS: [LessonFilterOption, ...LessonFilterOption[]] = [
     {
         key: 'settlement',
-        label: 'Do rozliczenia',
+        label: 'Do potwierdzenia',
         query: { scope: 'settlement' },
-        emptyTitle: 'Nic do rozliczenia',
+        emptyTitle: 'Nic do potwierdzenia',
         emptyDescription:
             'Każda odbyta jazda jest zamknięta. Nowe pojawią się tu po terminie.',
     },

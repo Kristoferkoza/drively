@@ -70,7 +70,7 @@ export const getBlockedRangeGroupTitle = (
 ) => {
     switch (source) {
         case 'scheduled_lesson':
-            return 'Lekcje';
+            return 'Jazdy';
         case 'instructor_unavailability':
             return 'Niedostępności';
         case 'existing_bookable_slot':

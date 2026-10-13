@@ -41,7 +41,7 @@ const getOperationTasks = (
     ...dashboard.pendingInstructorProposals.map((proposal) => ({
         id: `proposal-${proposal.uuid}`,
         title: proposal.studentName,
-        detail: `Zmiana instruktora wygasa za ${dayLabel(proposal.daysUntilExpires)}, ${formatPersonWithRole('nowy instruktor', proposal.proposedInstructorName)}`,
+        detail: `Propozycja instruktora wygasa za ${dayLabel(proposal.daysUntilExpires)}, ${formatPersonWithRole('nowy instruktor', proposal.proposedInstructorName)}`,
     })),
     ...dashboard.studentsWaitingForInstructor.map((student) => ({
         id: `waiting-${student.uuid}`,

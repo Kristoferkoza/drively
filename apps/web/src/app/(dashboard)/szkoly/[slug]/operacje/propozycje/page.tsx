@@ -4,7 +4,7 @@ import { PendingInstructorProposalsCard } from '../components/PendingInstructorP
 import { renderOperationsTabPage } from '../lib/render-operations-tab-page';
 
 export const metadata = privatePageMetadata(
-    'Propozycje terminów',
+    'Propozycje instruktora',
     'Obsługuj propozycje terminów i decyzje związane z grafikiem jazd.',
 );
 

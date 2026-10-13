@@ -15,7 +15,12 @@ interface DocumentPresentation extends StatusPresentation {
 
 const DOCUMENT_STATUS: Record<CourseDocumentStatus, DocumentPresentation> = {
     MISSING: { label: 'Brak', variant: 'warning' },
-    RECEIVED: { label: 'Otrzymany', variant: 'pending' },
+    // Delivered and awaiting review either way; the reviewer still picks "Otrzymany".
+    RECEIVED: {
+        label: 'Do weryfikacji',
+        variant: 'pending',
+        optionLabel: 'Otrzymany',
+    },
     PENDING: { label: 'Do weryfikacji', variant: 'pending' },
     NEEDS_CORRECTION: { label: 'Do poprawy', variant: 'destructive' },
     REJECTED: {

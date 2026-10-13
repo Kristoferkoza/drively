@@ -106,7 +106,7 @@ export const getAreaMetrics = (
                     value: dashboard.studentsWaitingForInstructorCount,
                 },
                 {
-                    label: 'Rozliczenia',
+                    label: 'Do potwierdzenia',
                     value: dashboard.pendingLessonsCount,
                 },
             ];

@@ -68,7 +68,7 @@ export const LessonsOverview = ({
         ...(showSettlements
             ? [
                   {
-                      label: 'Do rozliczenia',
+                      label: 'Do potwierdzenia',
                       value: counts.settlements,
                       helper: 'Przeszłe jazdy bez rozstrzygnięcia',
                       icon: WalletCards,
@@ -85,7 +85,7 @@ export const LessonsOverview = ({
                 {/* What waits for action comes first, the archive last. */}
                 {showSettlements && (
                     <LessonsOverviewCard
-                        title="Jazdy do rozliczenia"
+                        title="Jazdy do potwierdzenia"
                         description="Przeszłe zaplanowane lekcje, które trzeba oznaczyć jako odbyte albo nieobecność."
                         countLabel={getLessonCountLabel(counts.settlements)}
                         href={schoolRoutes.lessonTab.format({
@@ -108,7 +108,7 @@ export const LessonsOverview = ({
                     />
                 )}
                 <LessonsOverviewCard
-                    title="Nadchodzące lekcje"
+                    title="Nadchodzące jazdy"
                     description="Pełna lista zaplanowanych jazd z wyszukiwarką, filtrami i akcjami przełożenia albo odwołania zajęć."
                     countLabel={getLessonCountLabel(counts.upcoming)}
                     href={schoolRoutes.lessonTab.format({
@@ -132,7 +132,7 @@ export const LessonsOverview = ({
                     icon={CalendarClock}
                 />
                 <LessonsOverviewCard
-                    title="Historia lekcji"
+                    title="Historia jazd"
                     description="Archiwum odbytych, odwołanych, nieodbytych i starszych zaplanowanych zajęć."
                     countLabel={getLessonCountLabel(counts.history)}
                     href={schoolRoutes.lessonTab.format({
