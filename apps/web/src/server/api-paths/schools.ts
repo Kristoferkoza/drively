@@ -316,6 +316,9 @@ export const schoolsApiPaths = {
     membershipVehicles: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/vehicles/',
     ),
+    membershipVehicleSummary: apiPath(
+        '/api/v1/schools/memberships/{schoolSlug}/vehicles/summary/',
+    ),
     membershipVehicle: apiPath(
         '/api/v1/schools/memberships/{schoolSlug}/vehicles/{vehicleUuid}/',
     ),

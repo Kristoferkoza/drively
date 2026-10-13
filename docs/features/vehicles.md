@@ -48,7 +48,7 @@ Zakładka **Flota** pokazuje pełną listę pojazdów szkoły: dane pojazdu, kat
 status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Stąd osoby
 zarządzające flotą dodają nowe pojazdy, edytują ich dane i wycofują te, które nie
 są już używane. Przycisk „Dodaj pojazd” stoi tylko na tej zakładce, bo to tu
-pojawia się dodany pojazd; „Dostępność” i „Serwis” go nie mają.
+pojawia się dodany pojazd; „Serwis” go nie ma.
 
 Wycofanie pojazdu wymaga potwierdzenia. Dialog opisuje dokładnie, co się stanie
 (pojazd dostaje status „Wycofany” i znika z listy do wyboru przy planowaniu
@@ -61,19 +61,13 @@ zakresie widoczności pojawia się tylko wtedy, gdy widzisz mniej jazd tego
 pojazdu, niż ma ich szkoła. Lista nadchodzących pokazuje jazdy od dziś, więc
 minione, jeszcze nierozliczone jazdy na tym pojeździe są w „Rozliczeniach”.
 
-## Dostępność
+## Sumy w nagłówku
 
-Zakładka **Dostępność** grupuje pojazdy na aktywne, w serwisie i wycofane i
-pokazuje ich liczby. Przy pojazdach aktywnych i w serwisie widać liczniki jazd
-zaplanowanych i zakończonych, dzięki czemu łatwo ocenić, jak flota jest
-wykorzystywana. To uproszczony widok - pełny kalendarz rezerwacji pojazdów
-pojawi się później.
-
-Wycofany pojazd bez żadnej zaplanowanej jazdy znika z tej listy - został już
-tylko w historii. Jeśli jednak wciąż ma na sobie zaplanowane jazdy (np. odstawiono
-go do serwisu albo wycofano już po zaplanowaniu jazd), zostaje widoczny razem z
-tym licznikiem, żeby ta liczba zgadzała się z zakładką Flota, zamiast po prostu
-znikać razem z jazdami, które wciąż na nim stoją.
+Nagłówek obszaru **Pojazdy**, nad zakładkami „Flota” i „Serwis”, pokazuje, ile
+pojazdów jest aktywnych, w serwisie i wycofanych. Liczy je ta sama funkcja
+backendu co kafel w centrum szkoły i sekcja „Flota” w analityce
+(`vehicles/summary/`), w zakresie oddziałów osoby. Osobnej zakładki dostępności
+nie ma do czasu kalendarza rezerwacji pojazdów; jej stary adres odpowiada 404.
 
 ## Serwis
 

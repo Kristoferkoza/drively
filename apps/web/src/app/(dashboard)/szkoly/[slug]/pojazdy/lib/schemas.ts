@@ -27,6 +27,14 @@ export const schoolVehicleSchema = z.object({
 
 export const schoolVehiclesSchema = z.array(schoolVehicleSchema);
 
+// Counted by the backend function the hub tile and the fleet report read.
+export const schoolVehicleSummarySchema = z.object({
+    totalCount: z.number().int(),
+    activeCount: z.number().int(),
+    inServiceCount: z.number().int(),
+    retiredCount: z.number().int(),
+});
+
 export const schoolVehicleFormSchema = z.object({
     schoolSlug: schoolSlugSchema,
     vehicleUuid: z.uuid().optional(),
@@ -52,6 +60,7 @@ export const schoolVehicleFormSchema = z.object({
 });
 
 export type SchoolVehicle = z.infer<typeof schoolVehicleSchema>;
+export type SchoolVehicleSummary = z.infer<typeof schoolVehicleSummarySchema>;
 export type SchoolVehicleFormInput = z.infer<typeof schoolVehicleFormSchema>;
 export type VehicleStatus = z.infer<typeof vehicleStatusSchema>;
 export type VehicleTransmission = z.infer<typeof vehicleTransmissionSchema>;

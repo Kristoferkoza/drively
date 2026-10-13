@@ -58,6 +58,13 @@ class SchoolVehicleSerializer(serializers.ModelSerializer):
         return getattr(vehicle, "completed_lessons_count", 0)
 
 
+class SchoolVehicleSummarySerializer(serializers.Serializer):
+    totalCount = serializers.IntegerField()
+    activeCount = serializers.IntegerField()
+    inServiceCount = serializers.IntegerField()
+    retiredCount = serializers.IntegerField()
+
+
 class SchoolVehicleWriteSerializer(serializers.Serializer):
     brand = serializers.CharField(max_length=120, trim_whitespace=True)
     model = serializers.CharField(max_length=120, trim_whitespace=True)

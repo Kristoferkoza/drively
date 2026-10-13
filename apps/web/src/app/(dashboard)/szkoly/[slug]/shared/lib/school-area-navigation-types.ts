@@ -54,7 +54,7 @@ type SchoolStudentTabKey =
     | 'export';
 
 type SchoolStaffTabKey = 'team' | 'requests' | 'workload';
-type SchoolVehicleTabKey = 'fleet' | 'availability' | 'service';
+type SchoolVehicleTabKey = 'fleet' | 'service';
 type SchoolFinanceTabKey =
     | 'overview'
     | 'payments'

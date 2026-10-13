@@ -72,6 +72,7 @@ from ..api.vehicles import (
     SchoolVehicleDeactivateView,
     SchoolVehicleDetailView,
     SchoolVehicleListCreateView,
+    SchoolVehicleSummaryView,
 )
 
 urlpatterns = [
@@ -234,6 +235,11 @@ urlpatterns = [
         "memberships/<slug:school_uuid>/vehicles/",
         SchoolVehicleListCreateView.as_view(),
         name="school-vehicle-list-create",
+    ),
+    path(
+        "memberships/<slug:school_uuid>/vehicles/summary/",
+        SchoolVehicleSummaryView.as_view(),
+        name="school-vehicle-summary",
     ),
     path(
         "memberships/<slug:school_uuid>/vehicles/<uuid:vehicle_uuid>/",

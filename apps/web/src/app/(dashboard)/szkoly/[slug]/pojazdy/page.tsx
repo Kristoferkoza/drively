@@ -6,7 +6,7 @@ import { getOpenVehicleUuid } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Pojazdy szkoły',
-    'Zarządzaj flotą pojazdów szkoleniowych, ich dostępnością i stanem obsługi.',
+    'Zarządzaj flotą pojazdów szkoleniowych i ich stanem obsługi.',
 );
 
 export default renderVehiclesPage(

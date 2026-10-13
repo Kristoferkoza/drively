@@ -11,7 +11,7 @@ import {
 import type { SchoolDetails } from '../../lib/schemas';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { VehiclesAreaShell } from '../components/VehiclesAreaShell';
-import { getSchoolVehicles } from './api';
+import { getSchoolVehicleSummary, getSchoolVehicles } from './api';
 import type { SchoolVehicle } from './schemas';
 
 type Query = Record<string, string | string[] | undefined>;
@@ -30,7 +30,7 @@ interface VehiclesPageProps {
     searchParams: Promise<Query>;
 }
 
-// The scaffold the three vehicle tabs share. `export const metadata` stays in
+// The scaffold the vehicle tabs share. `export const metadata` stays in
 // each page.tsx, because Next requires it to be statically analysable.
 export const renderVehiclesPage =
     (
@@ -51,8 +51,9 @@ export const renderVehiclesPage =
             );
         }
 
-        const [vehicles, categories, query] = await Promise.all([
+        const [vehicles, summary, categories, query] = await Promise.all([
             getSchoolVehicles(slug),
+            getSchoolVehicleSummary(slug),
             getLicenseCategories(),
             searchParams,
         ]);
@@ -65,6 +66,7 @@ export const renderVehiclesPage =
                 categories={categories}
                 branchChoices={branchChoices}
                 canAddVehicle={addVehicle && access.canManageVehicles}
+                summary={summary}
             >
                 {render({
                     schoolSlug: slug,

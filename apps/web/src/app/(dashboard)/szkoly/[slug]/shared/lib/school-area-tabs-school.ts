@@ -155,18 +155,6 @@ export const schoolVehicleTabDefinitions: SchoolVehicleTabDefinition[] = [
         canAccess: canAccessVehicleArea,
     },
     {
-        key: 'availability',
-        value: 'dostepnosc',
-        label: 'Dostępność',
-        icon: CalendarDays,
-        href: (schoolSlug) =>
-            schoolRoutes.vehiclesTab.format({
-                schoolSlug,
-                tab: 'dostepnosc',
-            }),
-        canAccess: canAccessVehicleArea,
-    },
-    {
         key: 'service',
         value: 'serwis',
         label: 'Serwis',

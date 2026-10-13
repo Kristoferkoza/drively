@@ -11,11 +11,16 @@ from apps.common.query_serializers import read_query
 from ..selectors.branch_scope import apply_branch_scope
 from ..selectors.vehicles import (
     apply_school_vehicle_filters,
+    count_scoped_fleet,
     get_school_vehicle_queryset,
     lock_scoped_school_vehicle,
 )
 from ..serializers.queries import VehicleListQuerySerializer
-from ..serializers.vehicles import SchoolVehicleSerializer, SchoolVehicleWriteSerializer
+from ..serializers.vehicles import (
+    SchoolVehicleSerializer,
+    SchoolVehicleSummarySerializer,
+    SchoolVehicleWriteSerializer,
+)
 from ..services.branches import resolve_creation_branch
 from ..services.vehicles import deactivate_school_vehicle
 from .memberships import get_school_vehicle_management_membership, get_school_vehicle_membership
@@ -63,6 +68,24 @@ class SchoolVehicleListCreateView(APIView):
             get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
         )
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(responses=SchoolVehicleSummarySerializer)
+class SchoolVehicleSummaryView(APIView):
+
+    def get(self, request, school_uuid):
+        membership = get_school_vehicle_membership(request.user, school_uuid)
+        # The same count as the hub tile and the fleet report, never a count of the list.
+        counts = count_scoped_fleet(membership)
+        serializer = SchoolVehicleSummarySerializer(
+            {
+                "totalCount": counts["total"],
+                "activeCount": counts["active"],
+                "inServiceCount": counts["in_service"],
+                "retiredCount": counts["retired"],
+            }
+        )
+        return Response(serializer.data)
 
 
 @extend_schema_view(

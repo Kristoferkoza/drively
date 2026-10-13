@@ -1,7 +1,7 @@
 import pytest
 
-from apps.schools.models import SchoolVehicle, SchoolVehicleStatus
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.models import Branch, SchoolStaffDataScope, SchoolVehicle, SchoolVehicleStatus
+from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -117,3 +117,72 @@ def test_a_vehicle_is_not_saved_without_a_registration_number():
         assert response.data["registrationNumber"] == ["Podaj numer rejestracyjny."]
     existing.refresh_from_db()
     assert existing.registration_number == "KR 555AA"
+
+
+def test_the_vehicle_summary_counts_the_fleet_and_the_retired_cars_apart():
+    manager = create_user("vehicles-summary-manager@example.com")
+    school = create_school("OSK Flota Sumy")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    category = get_category("B")
+    create_vehicle(school, category, status=SchoolVehicleStatus.ACTIVE)
+    create_vehicle(school, category, status=SchoolVehicleStatus.SERVICE)
+    create_vehicle(school, category, status=SchoolVehicleStatus.RETIRED)
+    create_vehicle(create_school("OSK Inna Flota"), category)
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/vehicles/summary/"
+    )
+
+    assert response.status_code == 200
+    assert response.data == {
+        "totalCount": 2,
+        "activeCount": 1,
+        "inServiceCount": 1,
+        "retiredCount": 1,
+    }
+
+
+def test_the_vehicle_summary_is_refused_without_the_vehicle_view():
+    member = create_user("vehicles-summary-no-view@example.com")
+    school = create_school("OSK Flota Bez Wglądu")
+    create_membership(member, school, EMPTY_WORK_PERMISSIONS)
+
+    response = authenticated_client(member).get(
+        f"/api/v1/schools/memberships/{school.uuid}/vehicles/summary/"
+    )
+
+    assert response.status_code == 403
+
+
+def test_the_vehicle_summary_is_refused_to_someone_outside_the_school():
+    stranger = create_user("vehicles-summary-stranger@example.com")
+    school = create_school("OSK Flota Obca")
+    create_membership(stranger, create_school("OSK Własna"), MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(stranger).get(
+        f"/api/v1/schools/memberships/{school.uuid}/vehicles/summary/"
+    )
+
+    # A school the reader does not belong to is not found, rather than confirmed and refused.
+    assert response.status_code == 404
+
+
+def test_the_vehicle_summary_counts_only_the_cars_of_a_branch_readers_branches():
+    school = create_school("OSK Flota Oddziały")
+    here = Branch.objects.create(school=school, name="Kazimierz")
+    elsewhere = Branch.objects.create(school=school, name="Podgórze")
+    category = get_category("B")
+    create_vehicle(school, category, branch=here)
+    create_vehicle(school, category, branch=elsewhere)
+    reader = create_user("vehicles-summary-branch@example.com")
+    membership = create_membership(
+        reader, school, MANAGER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.BRANCHES
+    )
+    membership.branches.set([here])
+
+    response = authenticated_client(reader).get(
+        f"/api/v1/schools/memberships/{school.uuid}/vehicles/summary/"
+    )
+
+    assert response.status_code == 200
+    assert response.data["totalCount"] == 1

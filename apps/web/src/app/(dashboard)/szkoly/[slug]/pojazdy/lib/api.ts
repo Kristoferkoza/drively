@@ -6,9 +6,11 @@ import { readMutation } from '@/server/read-mutation';
 
 import {
     schoolVehicleSchema,
+    schoolVehicleSummarySchema,
     schoolVehiclesSchema,
     type SchoolVehicle,
     type SchoolVehicleFormInput,
+    type SchoolVehicleSummary,
 } from './schemas';
 import type { SchoolVehicleMutationResult } from './types';
 import { buildVehiclePayload } from './vehicle-payload';
@@ -22,6 +24,15 @@ const toVehicleMutationResult = (
         fallbackMessage: 'Nie udało się zapisać pojazdu.',
         failureCode: 'SCHOOL_VEHICLE_SAVE_FAILED',
     });
+
+export const getSchoolVehicleSummary = async (
+    schoolSlug: string,
+): Promise<SchoolVehicleSummary | null> =>
+    query(
+        schoolsApiPaths.membershipVehicleSummary.format({ schoolSlug }),
+        schoolVehicleSummarySchema.nullable(),
+        { fallback: null, fallbackStatuses: [403, 404] },
+    );
 
 export const getSchoolVehicles = async (
     schoolSlug: string,
