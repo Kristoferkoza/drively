@@ -1,5 +1,5 @@
-"""Booking an instructor is not adding hours to their week: another branch's office may book
-them (the lesson lands in the instructor's branch), but `extendAvailability` writes their
+"""Booking or moving an instructor's lesson is not adding hours to their week: another
+branch's office may book them (the lesson lands in the instructor's branch), but `extendAvailability` writes their
 schedule and needs a reach that includes them.
 """
 
@@ -14,8 +14,12 @@ from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
 )
-from apps.schools.services.lesson_mutations import create_school_driving_lesson
+from apps.schools.services.lesson_mutations import (
+    create_school_driving_lesson,
+    reschedule_school_driving_lesson,
+)
 from tests.helpers.schools import (
+    create_driving_lesson,
     create_membership,
     create_user,
     create_vehicle,
@@ -157,3 +161,79 @@ def test_their_own_office_may_extend_it(school, other_branch, other_branch_instr
         date=timezone.localtime(starts_at).date(),
         is_available=True,
     ).exists()
+
+
+def _lesson(school, instructor, vehicle, enrollment, branch):
+    return create_driving_lesson(
+        enrollment=enrollment,
+        school=school,
+        instructor=instructor,
+        vehicle=vehicle,
+        category=get_category("B"),
+        starts_at=_next_weekday_at(10),
+        practice_units=2,
+        branch=branch,
+    )
+
+
+def _no_slot_on(instructor, starts_at):
+    return not InstructorAvailabilitySlot.objects.filter(
+        instructor=instructor, date=timezone.localtime(starts_at).date()
+    ).exists()
+
+
+def test_it_cannot_extend_the_week_of_an_instructor_it_does_not_reach_when_rescheduling(
+    school, own_branch, branch_office, other_branch_instructor, vehicle, enrollment
+):
+    """A lesson the office can open, taught by someone outside its reach: moving it is no back door."""
+
+    lesson = _lesson(school, other_branch_instructor, vehicle, enrollment, own_branch)
+    starts_at = _next_weekday_at(22)
+
+    with pytest.raises(ValidationError) as refusal:
+        reschedule_school_driving_lesson(
+            membership=branch_office,
+            lesson_uuid=lesson.uuid,
+            data={
+                "startsAt": starts_at,
+                "endsAt": starts_at + timedelta(minutes=90),
+                "extendAvailability": True,
+            },
+            cancelled_by=branch_office.user,
+        )
+
+    assert "outside_instructor_availability" in str(refusal.value)
+    assert _no_slot_on(other_branch_instructor, starts_at)
+
+
+def test_switching_to_an_instructor_out_of_reach_does_not_extend_either_week(
+    school, own_branch, branch_office, other_branch_instructor, vehicle, enrollment
+):
+    own_instructor = create_membership(
+        create_user("own-branch-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    own_instructor.branches.add(own_branch)
+    create_weekly_availability(school, own_instructor)
+    lesson = _lesson(school, own_instructor, vehicle, enrollment, own_branch)
+    starts_at = _next_weekday_at(22)
+
+    with pytest.raises(ValidationError) as refusal:
+        reschedule_school_driving_lesson(
+            membership=branch_office,
+            lesson_uuid=lesson.uuid,
+            data={
+                "startsAt": starts_at,
+                "endsAt": starts_at + timedelta(minutes=90),
+                "instructorUuid": other_branch_instructor.user.uuid,
+                "extendAvailability": True,
+            },
+            cancelled_by=branch_office.user,
+        )
+
+    assert "outside_instructor_availability" in str(refusal.value)
+    assert _no_slot_on(other_branch_instructor, starts_at)
+    assert _no_slot_on(own_instructor, starts_at)

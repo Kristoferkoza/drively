@@ -277,3 +277,50 @@ def test_create_outside_availability_with_extend_flag_creates_slot(
         is_available=True,
     ).exists()
     assert lesson.starts_at == starts_at
+
+
+def test_reschedule_to_another_instructor_extends_the_new_instructors_week_only(
+    school, scheduled_lesson, outside_availability_range
+):
+    from apps.schools.models import SchoolStaffDataScope
+    from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+    from tests.helpers.schools import (
+        create_membership,
+        create_user,
+        create_weekly_availability,
+    )
+
+    new_instructor = create_membership(
+        create_user("reschedule-new-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    create_weekly_availability(school, new_instructor)
+    # The office reaches both instructors; a teaching member's own scope reaches neither.
+    office = create_membership(
+        create_user("reschedule-office@example.com"),
+        school,
+        MANAGER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    starts_at, ends_at = outside_availability_range
+
+    new_lesson = reschedule_school_driving_lesson(
+        membership=office,
+        lesson_uuid=scheduled_lesson.uuid,
+        data=_payload(
+            starts_at,
+            ends_at,
+            instructorUuid=new_instructor.user.uuid,
+            extendAvailability=True,
+        ),
+        cancelled_by=office.user,
+    )
+
+    on_that_day = InstructorAvailabilitySlot.objects.filter(
+        school=school, date=timezone.localtime(starts_at).date(), is_available=True
+    )
+    assert new_lesson.instructor_id == new_instructor.id
+    assert on_that_day.filter(instructor=new_instructor).exists()
+    assert not on_that_day.filter(instructor=scheduled_lesson.instructor).exists()

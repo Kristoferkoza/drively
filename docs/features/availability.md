@@ -32,6 +32,12 @@ wolnych terminów: kto zarządza zajęciami, przegląda terminy instruktorów
 swojego zasięgu, a kursanta w zapytaniu może wskazać tylko spośród tych,
 których widzi na liście kursantów.
 
+Ta sama granica dotyczy przycisku „Dodaj dostępność i zapisz mimo to” przy
+planowaniu i przekładaniu jazdy: biuro może zaplanować albo przełożyć jazdę
+instruktora innego oddziału w jego godzinach, ale poza nimi dostaje odmowę. Przy
+zmianie instruktora dodatkowy termin trafia do grafiku nowego instruktora, nie
+poprzedniego.
+
 Godziny zmienione w formularzu (także gotowym układem „Pn–Pt” albo „Cały
 tydzień”) i dodane albo usunięte wyjątki obowiązują dopiero po zapisie. Zmiana
 zakładki, link w panelu i wyjście ze strony przed zapisem pytają najpierw

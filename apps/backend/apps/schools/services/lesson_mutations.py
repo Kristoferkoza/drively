@@ -16,8 +16,6 @@ from ..models import (
 )
 from ..permissions import has_school_permission
 from ..selectors.object_scope import visible_to
-from .availability import create_availability_date_exception
-from .availability_slot_fields import is_lesson_within_availability
 from .course_closure import assert_enrollment_open
 from .lesson_conflicts import build_lesson_time_label
 from .lesson_documentation import (
@@ -195,36 +193,7 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
             code="lesson_not_reschedulable",
         )
 
-    extend_availability = data.get("extendAvailability", False)
-    new_starts_at = data.get("startsAt")
-    new_ends_at = data.get("endsAt")
-
-    if extend_availability and new_starts_at and new_ends_at:
-        local_start = timezone.localtime(new_starts_at)
-        local_end = timezone.localtime(new_ends_at)
-        create_availability_date_exception(
-            membership.school,
-            lesson.instructor,
-            {
-                "date": local_start.date(),
-                "starts_at": local_start.time(),
-                "ends_at": local_end.time(),
-                "is_available": True,
-                "note": "Dostępność dodana przy przeniesieniu jazdy.",
-            },
-        )
-    elif (
-        new_starts_at
-        and new_ends_at
-        and not is_lesson_within_availability(
-            membership.school, lesson.instructor, new_starts_at, new_ends_at
-        )
-    ):
-        raise ValidationError(
-            {"availability": ["Termin jest poza dostępnością instruktora."]},
-            code="outside_instructor_availability",
-        )
-
+    # The resolver checks availability on the instructor the lesson ends up with, within reach.
     payload = resolve_scheduled_lesson_payload(
         membership,
         data,
