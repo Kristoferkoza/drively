@@ -41,7 +41,10 @@ async function sweepFirstReady(
     const isReady = await expect
       .poll(ready, { timeout: 5000 })
       .toBe(true)
-      .then(() => true, () => false);
+      .then(
+        () => true,
+        () => false,
+      );
     if (!isReady) continue;
     expect(await undersizedTargets(page)).toEqual([]);
     return;
@@ -185,5 +188,61 @@ test.describe("no control on a phone is smaller than a thumb", () => {
     ).toBeVisible();
 
     expect(await undersizedTargets(page)).toEqual([]);
+  });
+
+  test("the learner's Start, its link to the remaining tasks", async ({
+    page,
+  }) => {
+    await signInAs(page, "student");
+    await page.goto("/strona-glowna");
+
+    const remaining = /^(Zobacz \d+ pozostał|Odpowiedz na propozycję)/;
+    await expect(
+      page.getByRole("link", { name: remaining }).first(),
+      "seed demo powinien dać kursantowi więcej niż jedno zadanie",
+    ).toBeVisible();
+
+    const small = await undersizedTargets(page);
+    expect(small.filter((target) => remaining.test(target.label))).toEqual([]);
+  });
+
+  test("the account deletion page, its link inside a sentence", async ({
+    page,
+  }) => {
+    await page.goto("/usuniecie-konta");
+    await expect(
+      page.getByRole("link", { name: "Profil → Akcje" }),
+    ).toBeVisible();
+
+    const small = await undersizedTargets(page);
+    expect(small.filter((target) => target.label.startsWith("Profil"))).toEqual(
+      [],
+    );
+  });
+
+  test("the More sheet, three footer links stacked and thumb sized", async ({
+    page,
+  }) => {
+    await signInAs(page, "student");
+    await page.goto("/strona-glowna");
+    await page.getByRole("button", { name: "Pokaż więcej widoków" }).click();
+    const sheet = page.getByRole("dialog");
+    const footer = sheet.getByRole("navigation", { name: "Nawigacja stopki" });
+    const names = ["Regulamin", "Polityka prywatności", "Zgłoś problem"];
+    for (const name of names) {
+      await expect(footer.getByText(name, { exact: true })).toBeVisible();
+    }
+
+    const small = await undersizedTargets(page);
+    expect(small.filter((target) => names.includes(target.label))).toEqual([]);
+
+    const tops = await Promise.all(
+      names.map(async (name) => {
+        const box = await footer.getByText(name, { exact: true }).boundingBox();
+        return box?.y ?? -1;
+      }),
+    );
+    expect(tops[0]).toBeLessThan(tops[1]);
+    expect(tops[1]).toBeLessThan(tops[2]);
   });
 });

@@ -26,6 +26,10 @@ import type { DashboardNavState } from '../lib/schemas';
 import { isRouteActive } from '../lib/utils';
 import { BottomNavMoreButton } from './BottomNavMoreButton';
 
+// One per row and thumb high: the sheet exists only on a phone.
+const FOOTER_LINK_CLASS =
+    'text-muted-foreground hover:text-foreground focus-visible:focus-ring inline-flex min-h-11 items-center rounded-md text-sm';
+
 export const BottomNavOverflowSheet = ({
     items,
     navState,
@@ -131,12 +135,12 @@ export const BottomNavOverflowSheet = ({
                         <ThemeToggle />
                         <nav
                             aria-label="Nawigacja stopki"
-                            className="flex flex-wrap gap-x-4 gap-y-1 px-4"
+                            className="flex flex-col items-start px-4"
                         >
                             <SheetClose asChild>
                                 <Link
                                     href={legalRoutes.terms.format()}
-                                    className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
+                                    className={FOOTER_LINK_CLASS}
                                 >
                                     Regulamin
                                 </Link>
@@ -144,7 +148,7 @@ export const BottomNavOverflowSheet = ({
                             <SheetClose asChild>
                                 <Link
                                     href={legalRoutes.privacy.format()}
-                                    className="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
+                                    className={FOOTER_LINK_CLASS}
                                 >
                                     Polityka prywatności
                                 </Link>
@@ -153,7 +157,7 @@ export const BottomNavOverflowSheet = ({
                                 phone reaches the report here. */}
                             <SupportReportDialog
                                 surface="WEB_APP"
-                                triggerClassName="text-muted-foreground hover:text-foreground focus-visible:focus-ring rounded-md text-sm"
+                                triggerClassName={FOOTER_LINK_CLASS}
                             />
                         </nav>
                     </div>

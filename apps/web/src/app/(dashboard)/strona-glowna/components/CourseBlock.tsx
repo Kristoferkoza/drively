@@ -206,7 +206,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                                 href={move.officialLink.href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"
+                                className="focus-visible:focus-ring text-primary-text inline-flex items-center rounded-md text-sm font-bold underline max-sm:min-h-11"
                             >
                                 {move.officialLink.label}
                             </a>
@@ -254,7 +254,7 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                         href={myCourseRoutes.details.format({
                             courseUuid: course.uuid,
                         })}
-                        className="focus-visible:focus-ring text-primary-text inline-block rounded-md text-sm font-bold underline"
+                        className="focus-visible:focus-ring text-primary-text inline-flex items-center rounded-md text-sm font-bold underline max-sm:min-h-11"
                     >
                         {formatRemainingTasksLabel(remaining, decision)}
                     </Link>

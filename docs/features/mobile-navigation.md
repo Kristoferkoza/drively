@@ -75,6 +75,9 @@ je w wysuwanej szufladzie; na telefonie jest to zwykły ekran, bo taki jest
 natywny kształt tej samej czynności. Pozycja jest zawsze w dokładnie jednym
 miejscu: albo na pasku, albo tutaj.
 
+Pod listą szuflada w panelu web ma przełącznik motywu oraz Regulamin, Politykę
+prywatności i Zgłoś problem, każdy w osobnym wierszu wysokim na kciuk (44 px).
+
 ## Wysokość ekranu
 
 Ekran wewnątrz zakładki nie dokłada własnego marginesu na dole. Pasek zakładek
