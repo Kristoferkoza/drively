@@ -490,6 +490,9 @@ wyjścia po zauważeniu błędu we własnym podpisanym wpisie.
 Po zamknięciu wpisu nic go już nie zmienia wprost, **zgłasza się korektę**,
 którą zatwierdza szkoła. Formularz pyta o pole, nową wartość i **powód**,
 i to powód jest tą połową, na której recenzent naprawdę podejmuje decyzję.
+Pole do korekty zaczyna puste („Wybierz pole do korekty”), bo pierwsze pole z
+listy nie jest niczyim wyborem; zapis bez niego pokazuje „Uzupełnij pole
+korekty, nową wartość i powód.”.
 
 Aplikacja wymaga na powód pełnego zdania, choć backendowi wystarczy
 cokolwiek niepustego. Korektę zamkniętego dokumentu prawnego czyta później

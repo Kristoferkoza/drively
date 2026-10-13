@@ -20,6 +20,12 @@ Parse `FormData` with `src/lib/forms/form-data.ts` (`getStringValue`,
 then map the typed error to a `FormState`. Map backend field errors to RHF with
 `applyFieldErrors` (`src/lib/forms/apply-field-errors.ts`).
 
+A required choice of a record (a person, a resource, a field to correct) starts
+from the form's context or the edited record, otherwise empty with the schema's
+Polish "Wybierz ..." message; never from the first entry of a list. A view
+selector (which instructor's calendar is shown) and a default the school
+configured (`isDefault`) are not this case.
+
 A `'use server'` module may export only async functions, and
 `createMutationAction` returns one, so exporting its result directly is legal:
 `branches/actions.ts` and `actions.ts` do exactly that and are

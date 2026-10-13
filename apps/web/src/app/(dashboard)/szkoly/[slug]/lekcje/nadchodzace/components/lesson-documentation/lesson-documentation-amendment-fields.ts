@@ -10,6 +10,15 @@ import type {
 // and not described here renders without a hint rather than disappearing.
 const FALLBACK_DESCRIPTION = { helper: '', placeholder: '' };
 
+// A correction to a closed record names its field on purpose: the first field of the
+// list is nobody's choice, so nothing chosen stays empty. A field the server no longer
+// offers clears itself.
+export const getAmendmentFieldName = (
+    fields: Record<string, string>,
+    chosenField: LessonEntryAmendmentFieldName,
+): LessonEntryAmendmentFieldName =>
+    chosenField && Object.hasOwn(fields, chosenField) ? chosenField : '';
+
 export const getAmendmentFieldDescription = (
     fieldName: LessonEntryAmendmentFieldName,
 ): { helper: string; placeholder: string } => {

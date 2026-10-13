@@ -13,7 +13,10 @@ import {
     type LessonEntryAmendmentFieldName,
 } from '@/lib/lesson/schemas/documentation-amendments';
 
-import { getAmendmentFieldDescription } from './lesson-documentation-amendment-fields';
+import {
+    getAmendmentFieldDescription,
+    getAmendmentFieldName,
+} from './lesson-documentation-amendment-fields';
 
 interface LessonDocumentationAmendmentFormProps {
     amendmentsCount: number | null;
@@ -49,13 +52,8 @@ const LessonDocumentationAmendmentFormFields = ({
     }));
     const [chosenField, setFieldName] =
         useState<LessonEntryAmendmentFieldName>('');
-    // Derived rather than synchronised: the list arrives after the first render,
-    // and this self-heals if the server stops offering the chosen field, which a
-    // name compiled into the client never could.
-    const fieldName =
-        chosenField && Object.hasOwn(fields, chosenField)
-            ? chosenField
-            : (fieldEntries[0]?.[0] ?? '');
+    // Derived rather than synchronised: the list arrives after the first render.
+    const fieldName = getAmendmentFieldName(fields, chosenField);
     const isStatusField = fieldName === 'status';
     const [newValue, setNewValue] = useState('');
     const [reason, setReason] = useState('');
@@ -91,15 +89,16 @@ const LessonDocumentationAmendmentFormFields = ({
 
     return (
         <div className="bg-muted/20 space-y-3 rounded-md border p-3">
-            {/* The list arrives with the corrections, so until it does there is
-                nothing honest to preselect; the placeholder says so. */}
+            {/* Starts empty even with the list loaded: the placeholder asks for a choice. */}
             <SingleSelect
                 label="Pole do korekty"
                 labelClassName="text-sm"
                 placeholder={
                     pending
                         ? 'Wczytuję pola do korekty…'
-                        : 'Brak pól do korekty'
+                        : fieldEntries.length === 0
+                          ? 'Brak pól do korekty'
+                          : 'Wybierz pole do korekty'
                 }
                 options={fieldOptions}
                 showClearOption={false}
