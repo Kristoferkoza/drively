@@ -16,6 +16,7 @@ import { dashboardRoutes } from '@/lib/routes';
 import { getSidebarBottomItems, getSidebarNavItems } from '../lib/constants';
 import { SIDEBAR_COLLAPSED_COOKIE } from '../lib/sidebar-preference';
 import { isRouteActive } from '../lib/utils';
+import { AccountMenu, type DashboardAccount } from './AccountMenu';
 import { useDashboardNavState } from './DashboardNavStateProvider';
 import { SidebarItem } from './SidebarItem';
 import { WorkNavSection } from './WorkNavSection';
@@ -51,8 +52,10 @@ const SidebarCollapseButton = ({
 
 export const Sidebar = ({
     defaultCollapsed = false,
+    account,
 }: {
     defaultCollapsed?: boolean;
+    account: DashboardAccount;
 }) => {
     const pathname = usePathname();
     const { navState } = useDashboardNavState();
@@ -166,6 +169,8 @@ export const Sidebar = ({
                         compact={collapsed}
                         className={collapsed ? 'mx-auto' : undefined}
                     />
+
+                    <AccountMenu account={account} collapsed={collapsed} />
                 </div>
             </nav>
         </aside>

@@ -176,7 +176,14 @@ powinien odkrywać innej liczby przy odzyskiwaniu.
 
 ## Wylogowanie
 
-Uzytkownik moze w kazdej chwili sie wylogowac, co konczy jego sesje.
+Użytkownik może w każdej chwili się wylogować, co kończy jego sesję.
+
+W panelu web wylogowanie jest dwa kliknięcia od każdej strony. Na komputerze
+dół paska bocznego pokazuje, kto jest zalogowany (awatar, imię i nazwisko,
+e-mail; po zwinięciu paska sam awatar), a kliknięcie otwiera menu konta z
+przyciskiem „Wyloguj się”. Na telefonie ten sam przycisk i to samo konto są na
+dole szuflady „Więcej”. Wylogowanie zostaje też w Profilu, w zakładce Akcje.
+Wszystkie miejsca używają jednego przycisku wylogowania.
 
 ## Wersja zaakceptowanego regulaminu i polityki
 

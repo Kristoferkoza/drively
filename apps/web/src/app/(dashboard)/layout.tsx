@@ -5,10 +5,12 @@ import { redirect } from 'next/navigation';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 import { createNextPathHref } from '@/lib/auth/next-path';
+import { formatFullName } from '@/lib/formatters/name';
 import { appendQueryString, authRoutes } from '@/lib/routes';
 import { getCurrentUser } from '@/server';
 
 import { Footer } from '../../components/Footer';
+import type { DashboardAccount } from './components/AccountMenu';
 import { BottomNav } from './components/BottomNav';
 import { DashboardNavStateProvider } from './components/DashboardNavStateProvider';
 import { Sidebar } from './components/Sidebar';
@@ -56,6 +58,11 @@ const RootLayout = async ({
     }
 
     const navState = await getDashboardNavState();
+    const account: DashboardAccount = {
+        fullName: formatFullName(profile, profile.email),
+        email: profile.email,
+        avatarUrl: profile.avatarUrl ?? null,
+    };
     const collapsedSidebar =
         (await cookies()).get(SIDEBAR_COLLAPSED_COOKIE)?.value === '1';
 
@@ -63,7 +70,10 @@ const RootLayout = async ({
         <NuqsAdapter>
             <DashboardNavStateProvider initialNavState={navState}>
                 <div className="bg-background flex h-dvh w-full">
-                    <Sidebar defaultCollapsed={collapsedSidebar} />
+                    <Sidebar
+                        defaultCollapsed={collapsedSidebar}
+                        account={account}
+                    />
                     <div className="flex flex-1 flex-col overflow-auto">
                         <main
                             id="main-content"
@@ -74,7 +84,7 @@ const RootLayout = async ({
                         </main>
                         <Footer className="hidden md:flex" />
                     </div>
-                    <BottomNav />
+                    <BottomNav account={account} />
                 </div>
             </DashboardNavStateProvider>
         </NuqsAdapter>

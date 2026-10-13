@@ -17,6 +17,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 
+import { LogoutButton } from '@/app/(auth)/wyloguj/components/LogoutButton';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { legalRoutes } from '@/lib/routes';
@@ -24,6 +25,7 @@ import { legalRoutes } from '@/lib/routes';
 import type { ResolvedNavItem } from '../lib/constants';
 import type { DashboardNavState } from '../lib/schemas';
 import { isRouteActive } from '../lib/utils';
+import { AccountIdentity, type DashboardAccount } from './AccountMenu';
 import { BottomNavMoreButton } from './BottomNavMoreButton';
 
 // One per row and thumb high: the sheet exists only on a phone.
@@ -32,12 +34,14 @@ const FOOTER_LINK_CLASS =
 
 export const BottomNavOverflowSheet = ({
     items,
+    account,
     navState,
     isActive,
     open,
     onOpenChange,
 }: {
     items: ResolvedNavItem[];
+    account: DashboardAccount;
     navState: DashboardNavState;
     isActive: boolean;
     open: boolean;
@@ -53,8 +57,6 @@ export const BottomNavOverflowSheet = ({
     useEffect(() => {
         onOpenChange(false);
     }, [onOpenChange, pathname]);
-
-    if (items.length === 0) return null;
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
@@ -128,9 +130,9 @@ export const BottomNavOverflowSheet = ({
                         </ul>
                     </nav>
 
-                    {/* On a phone this sheet is the only place the theme and the
-                        legal documents can be reached from: the sidebar that
-                        carries the footer disappears below 768 px. */}
+                    {/* On a phone this sheet is the only place the theme, the
+                        legal documents and signing out can be reached from: the
+                        sidebar that carries them disappears below 768 px. */}
                     <div className="border-border mt-4 space-y-2 border-t pt-4">
                         <ThemeToggle />
                         <nav
@@ -160,6 +162,10 @@ export const BottomNavOverflowSheet = ({
                                 triggerClassName={FOOTER_LINK_CLASS}
                             />
                         </nav>
+                        <div className="border-border flex flex-col gap-3 border-t px-4 pt-4">
+                            <AccountIdentity account={account} />
+                            <LogoutButton variant="outline" />
+                        </div>
                     </div>
                 </div>
             </SheetContent>

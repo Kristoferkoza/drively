@@ -77,6 +77,9 @@ miejscu: albo na pasku, albo tutaj.
 
 Pod listą szuflada w panelu web ma przełącznik motywu oraz Regulamin, Politykę
 prywatności i Zgłoś problem, każdy w osobnym wierszu wysokim na kciuk (44 px).
+Na samym dole pokazuje, kto jest zalogowany, i przycisk „Wyloguj się”. Przycisk
+„Więcej” jest więc na pasku zawsze, także gdy wszystkie pozycje mieszczą się na
+pasku.
 
 ## Wysokość ekranu
 

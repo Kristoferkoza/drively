@@ -8,11 +8,12 @@ import {
     getPrimaryMobileNavItems,
 } from '../lib/constants';
 import { isRouteActive } from '../lib/utils';
+import type { DashboardAccount } from './AccountMenu';
 import { BottomNavItem } from './BottomNavItem';
 import { BottomNavOverflowSheet } from './BottomNavOverflowSheet';
 import { useDashboardNavState } from './DashboardNavStateProvider';
 
-export const BottomNav = () => {
+export const BottomNav = ({ account }: { account: DashboardAccount }) => {
     const pathname = usePathname();
     const { navState } = useDashboardNavState();
     const [overflowOpen, setOverflowOpen] = useState(false);
@@ -50,6 +51,7 @@ export const BottomNav = () => {
 
                     <BottomNavOverflowSheet
                         items={overflowItems}
+                        account={account}
                         navState={navState}
                         isActive={isOverflowActive}
                         open={overflowOpen}
