@@ -70,6 +70,7 @@ class SchoolCalendarEventSerializer(CalendarEventSerializer):
     category = serializers.CharField(required=False)
     courseEnrollmentUuid = serializers.UUIDField(required=False, allow_null=True)
     drivingHourBalanceUuid = serializers.UUIDField(required=False, allow_null=True)
+    canComplete = serializers.BooleanField(required=False)
 
 
 class SchoolCalendarLegendItemSerializer(serializers.Serializer):

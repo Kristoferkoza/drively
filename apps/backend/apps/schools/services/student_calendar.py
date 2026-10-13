@@ -7,12 +7,10 @@ from apps.common.db_scope import set_current_user
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
-from ..selectors.lessons import lesson_awaits_settlement
 from .calendar import (
-    CALENDAR_LESSON_STATUS_LABELS,
-    CALENDAR_LESSON_STATUS_TONES,
     _build_base_event,
     _local_datetime,
+    lesson_status_display,
 )
 from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT, get_bookable_course_practice_units
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
@@ -38,34 +36,9 @@ STUDENT_CALENDAR_LESSON_STATUSES = (
     DrivingLessonStatus.NO_SHOW,
 )
 
-# A confirmed lesson whose time passed without the school closing it is no
-# longer "scheduled and confirmed": that label describes a future the calendar
-# no longer has, so the learner gets a state of their own here.
-STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS = "awaiting_school_confirmation"
-STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL = "Czeka na wpis"
-STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_TONE = "warning"
-
 
 def _vehicle_label(vehicle):
     return get_vehicle_display_name(vehicle)
-
-
-def _student_lesson_status(lesson):
-    """Resolves the (status, label, tone) triple the learner's calendar shows.
-
-    A scheduled lesson whose end has passed awaits the record of whether it happened rather than being a future appointment, so only it leaves the shared mapping.
-    """
-    if lesson_awaits_settlement(lesson):
-        return (
-            STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_STATUS,
-            STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_LABEL,
-            STUDENT_LESSON_AWAITING_SCHOOL_CONFIRMATION_TONE,
-        )
-    return (
-        lesson.status.lower(),
-        CALENDAR_LESSON_STATUS_LABELS.get(lesson.status, lesson.get_status_display()),
-        CALENDAR_LESSON_STATUS_TONES.get(lesson.status, "muted"),
-    )
 
 
 def _build_student_lesson_event(lesson):
@@ -76,7 +49,7 @@ def _build_student_lesson_event(lesson):
         else "Instruktor nieprzypisany"
     )
     status = lesson.status
-    display_status, status_label, tone = _student_lesson_status(lesson)
+    display_status, status_label, tone = lesson_status_display(lesson)
     return {
         **_build_base_event(
             event_type="lesson",

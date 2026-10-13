@@ -35,6 +35,8 @@ const rawSchoolCalendarEventSchema = z.object({
     category: licenseCategoryCodeSchema.optional(),
     courseEnrollmentUuid: z.uuid().nullable().optional(),
     drivingHourBalanceUuid: z.uuid().nullable().optional(),
+    // The backend's completion rule, true only once the lesson is due.
+    canComplete: z.boolean().optional(),
 });
 
 const rawSchoolCalendarLegendItemSchema = z.object(

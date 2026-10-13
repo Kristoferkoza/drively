@@ -5,6 +5,7 @@ import type {
 
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 
+import { CompleteLessonButton } from '../../lekcje/nadchodzace/components/CompleteLessonButton';
 import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
@@ -25,6 +26,22 @@ const BookableSlotCalendarActions = ({
     event,
     canManageBookableSlots,
 }: BookableSlotCalendarActionsProps) => {
+    // A lesson past its time waits for its entry; whoever may close it does so here.
+    if (event.type === 'lesson' && event.canComplete) {
+        return (
+            <CompleteLessonButton
+                schoolSlug={schoolSlug}
+                lesson={{
+                    uuid: event.uuid,
+                    studentName: event.studentName ?? event.title,
+                    date: event.date,
+                    startTime: event.startTime,
+                    endTime: event.endTime,
+                }}
+            />
+        );
+    }
+
     if (
         !canManageBookableSlots ||
         event.type !== 'bookable_slot' ||

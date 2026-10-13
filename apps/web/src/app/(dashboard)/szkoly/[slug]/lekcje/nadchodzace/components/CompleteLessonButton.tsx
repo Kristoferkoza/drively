@@ -4,19 +4,19 @@ import Link from 'next/link';
 
 import { Check } from 'lucide-react';
 
-import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';
 
 import { completeLessonAction } from '../../lib/actions/lesson';
 import { LessonOutcomeDialog } from './LessonOutcomeDialog';
 import {
     formatLessonActionSubject,
+    type LessonActionSubject,
     type MenuOpenedDialog,
 } from './lesson-action-dialog';
 
 interface CompleteLessonButtonProps {
     schoolSlug: string;
-    lesson: DrivingLesson;
+    lesson: LessonActionSubject & { uuid: string };
     triggerClassName?: string;
     menu?: MenuOpenedDialog;
 }

@@ -9,9 +9,11 @@ from ..models import (
 )
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
+from ..selectors.lessons import lesson_awaits_settlement
 from ..selectors.staff import get_school_teaching_instructors
 from .availability_segments import build_resolved_availability_segments
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .lessons import can_complete_driving_lesson
 
 CALENDAR_LESSON_STATUS_LABELS = {
     "PROPOSED": "Oczekuje na potwierdzenie",
@@ -30,6 +32,28 @@ CALENDAR_LESSON_STATUS_TONES = {
     "EXPIRED": "muted",
     "NO_SHOW": "destructive",
 }
+
+
+# A confirmed lesson whose time passed without anyone closing it is no longer
+# "scheduled and confirmed": every calendar shows it as waiting for its entry.
+LESSON_AWAITING_ENTRY_STATUS = "awaiting_school_confirmation"
+LESSON_AWAITING_ENTRY_LABEL = "Czeka na wpis"
+LESSON_AWAITING_ENTRY_TONE = "warning"
+
+
+def lesson_status_display(lesson):
+    """The (status, label, tone) a calendar shows for a lesson."""
+    if lesson_awaits_settlement(lesson):
+        return (
+            LESSON_AWAITING_ENTRY_STATUS,
+            LESSON_AWAITING_ENTRY_LABEL,
+            LESSON_AWAITING_ENTRY_TONE,
+        )
+    return (
+        lesson.status.lower(),
+        CALENDAR_LESSON_STATUS_LABELS.get(lesson.status, lesson.get_status_display()),
+        CALENDAR_LESSON_STATUS_TONES.get(lesson.status, "muted"),
+    )
 
 
 def _local_datetime(day, value):
@@ -107,12 +131,13 @@ def _lesson_source_label(lesson):
     return "Jazda"
 
 
-def _build_lesson_event(lesson):
+def _build_lesson_event(lesson, membership):
     student_name = _lesson_student_name(lesson)
     vehicle_name = (
         get_vehicle_display_name(lesson.vehicle) if lesson.vehicle_id else "Pojazd nieprzypisany"
     )
     status = lesson.status
+    display_status, status_label, tone = lesson_status_display(lesson)
     return {
         **_build_base_event(
             event_type="lesson",
@@ -122,18 +147,18 @@ def _build_lesson_event(lesson):
             starts_at=lesson.starts_at,
             ends_at=lesson.ends_at,
             instructor=lesson.instructor,
-            status=status.lower(),
-            status_label=CALENDAR_LESSON_STATUS_LABELS.get(
-                status,
-                lesson.get_status_display(),
-            ),
-            tone=CALENDAR_LESSON_STATUS_TONES.get(status, "muted"),
+            status=display_status,
+            status_label=status_label,
+            tone=tone,
             note=lesson.start_location or lesson.cancellation_reason,
             is_blocking=status in ACTIVE_LESSON_PROPOSAL_STATUSES,
             source="lesson",
         ),
         "studentName": student_name,
         "vehicleName": vehicle_name,
+        # The same rule as the lessons list's `canComplete`, offered only once the lesson is due.
+        "canComplete": lesson_awaits_settlement(lesson)
+        and can_complete_driving_lesson(membership, lesson),
         "category": lesson.category.code,
         "courseEnrollmentUuid": str(lesson.enrollment.uuid) if lesson.enrollment_id else None,
         "drivingHourBalanceUuid": (
@@ -342,7 +367,7 @@ def build_school_calendar_range(
     # Always filter, never skip: an empty list is a real case, and skipping it
     # used to mean every lesson in the school, the opposite of an empty roster.
     lessons = lessons.filter(instructor_id__in=instructor_ids)
-    events.extend(_build_lesson_event(lesson) for lesson in lessons)
+    events.extend(_build_lesson_event(lesson, membership) for lesson in lessons)
 
     events.sort(key=lambda item: (item["startsAt"], item["type"], item["uuid"]))
     return {

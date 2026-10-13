@@ -36,6 +36,7 @@ SHARED_FIELDS = [
                 "category",
                 "courseEnrollmentUuid",
                 "drivingHourBalanceUuid",
+                "canComplete",
             ],
         ),
         (

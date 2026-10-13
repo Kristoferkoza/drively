@@ -28,6 +28,7 @@ from tests.helpers.schools import (
     create_weekly_availability,
     get_category,
     get_next_available_lesson_start,
+    get_past_lesson_start,
 )
 
 pytestmark = pytest.mark.django_db
@@ -998,3 +999,58 @@ def test_instructor_cannot_reschedule_another_instructors_slot_but_manager_can()
     other_slot.refresh_from_db()
     assert other_slot.starts_at == time(9, 0)
     assert other_slot.ends_at == time(10, 0)
+
+
+def _move_into_the_past(lesson):
+    starts_at = get_past_lesson_start(hours_ago=26)
+    lesson.starts_at = starts_at
+    lesson.ends_at = starts_at + timedelta(minutes=90)
+    lesson.status = DrivingLessonStatus.SCHEDULED
+    lesson.save(update_fields=["starts_at", "ends_at", "status"])
+    return timezone.localtime(starts_at).date()
+
+
+def _lesson_event(client, school, instructor, day):
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": day.isoformat(),
+            "dateTo": day.isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+    assert response.status_code == 200
+    return next(event for event in response.data["events"] if event["type"] == "lesson")
+
+
+def test_school_calendar_marks_a_past_confirmed_lesson_awaiting_entry():
+    """The learner already saw "Czeka na wpis"; the school saw a future that had passed."""
+    _manager, instructor_user, school, instructor, _date, _slot, lesson = _create_calendar_fixture()
+    day = _move_into_the_past(lesson)
+
+    event = _lesson_event(authenticated_client(instructor_user), school, instructor, day)
+
+    assert (event["status"], event["statusLabel"], event["tone"]) == (
+        "awaiting_school_confirmation",
+        "Czeka na wpis",
+        "warning",
+    )
+    assert event["canComplete"] is True
+
+
+def test_school_calendar_offers_completion_only_to_who_may_close_the_lesson():
+    manager, _instructor_user, school, instructor, target_date, _slot, lesson = (
+        _create_calendar_fixture()
+    )
+    future = _lesson_event(authenticated_client(manager), school, instructor, target_date)
+    day = _move_into_the_past(lesson)
+    as_manager = _lesson_event(authenticated_client(manager), school, instructor, day)
+    SchoolStaffMembership.objects.filter(user=manager, school=school).update(
+        permissions={**MANAGER_WORK_PERMISSIONS, "canManageLessons": False},
+    )
+    as_viewer = _lesson_event(authenticated_client(manager), school, instructor, day)
+
+    assert future["canComplete"] is False
+    assert as_manager["canComplete"] is True
+    assert as_viewer["statusLabel"] == "Czeka na wpis"
+    assert as_viewer["canComplete"] is False

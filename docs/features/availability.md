@@ -162,6 +162,13 @@ Obie aplikacje biorą ten stan z flagi kursu, którą wylicza backend. Etykieta
 zmienia się sama w chwili, gdy minie koniec jazdy, kursant nie musi niczego
 odświeżać ręcznie.
 
+Kalendarz szkoły (web i aplikacja mobilna) pokazuje taką jazdę tak samo:
+„Czeka na wpis” w kolorze ostrzeżenia, z tej samej reguły backendu. Szuflada
+jazdy ma wtedy przycisk „Zakończ” dla osoby, która może ją zamknąć (zarządzanie
+zajęciami albo instruktor tej jazdy, kurs niezamknięty), według tej samej flagi
+`canComplete` co lista jazd. Nieobecność oznacza się, jak dotąd, na liście jazd.
+Agenda szkoły w aplikacji mobilnej dalej liczy taką jazdę do dziennej liczby jazd.
+
 Karta kursu (**Moje kursy**) i strona główna nadal liczą do postępu wyłącznie
 jazdy, które szkoła zamknęła jako odbyte.
 

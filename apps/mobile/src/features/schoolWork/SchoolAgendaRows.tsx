@@ -12,8 +12,14 @@ import { schoolRoutes } from '@/lib/routes';
 import { type CalendarEvent } from './calendarApi';
 
 // The backend filters the range by overlap alone, so a cancelled, expired or
-// no-show lesson arrives here too. An unknown status stays out of the counters.
-const COUNTED_LESSON_STATUSES = new Set(['proposed', 'scheduled', 'completed']);
+// no-show lesson arrives here too. An unknown status stays out of the counters;
+// a confirmed lesson past its time, awaiting its entry, is still a drive.
+const COUNTED_LESSON_STATUSES = new Set([
+    'proposed',
+    'scheduled',
+    'awaiting_school_confirmation',
+    'completed',
+]);
 
 // Times and counters are scanned down a column, so the digits must not shift.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };

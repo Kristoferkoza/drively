@@ -1,5 +1,6 @@
 import { toISODate } from '@/lib/date';
 
+import { isDrive } from './SchoolAgendaRows';
 import {
     addDays,
     formatWeekRange,
@@ -65,5 +66,14 @@ describe('groupEventsByDay', () => {
 
     it('returns an empty list for no events', () => {
         expect(groupEventsByDay([])).toEqual([]);
+    });
+});
+
+describe('isDrive', () => {
+    it('counts a confirmed lesson past its time, awaiting its entry, as a drive', () => {
+        expect(isDrive(event({ status: 'awaiting_school_confirmation' }))).toBe(
+            true,
+        );
+        expect(isDrive(event({ status: 'cancelled' }))).toBe(false);
     });
 });
