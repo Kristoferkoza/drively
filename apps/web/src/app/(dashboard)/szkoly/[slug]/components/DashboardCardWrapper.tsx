@@ -34,7 +34,9 @@ export const DashboardCardWrapper = ({
                     <BgIcon icon={icon} color={iconColor} />
 
                     <div className="min-w-0">
-                        <CardTitle className="truncate">{title}</CardTitle>
+                        <CardTitle className="wrap-break-word">
+                            {title}
+                        </CardTitle>
                         {description && (
                             <div className="text-muted-foreground mt-1 text-sm">
                                 {description}

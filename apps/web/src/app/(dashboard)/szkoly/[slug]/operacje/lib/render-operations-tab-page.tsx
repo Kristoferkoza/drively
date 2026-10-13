@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 
+import { toSchoolPolicy, type SchoolPolicy } from '@/lib/work-permissions';
+
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolDashboard } from '../../lib/api/school';
 import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
@@ -13,7 +15,11 @@ interface OperationsTabPageOptions {
     tab: SchoolOperationTabKey;
     /** The requirement the forbidden screen names back to the user. */
     denied: DeniedRequirement;
-    render: (dashboard: SchoolDashboardData, schoolSlug: string) => ReactNode;
+    render: (
+        dashboard: SchoolDashboardData,
+        schoolSlug: string,
+        policy: SchoolPolicy,
+    ) => ReactNode;
 }
 
 // The scaffold the single-card tabs share. `export const metadata` stays in each
@@ -38,5 +44,5 @@ export const renderOperationsTabPage =
         }
         if (!dashboard) notFound();
 
-        return render(dashboard, slug);
+        return render(dashboard, slug, toSchoolPolicy(schoolDetails));
     };

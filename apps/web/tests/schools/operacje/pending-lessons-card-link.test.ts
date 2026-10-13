@@ -18,3 +18,13 @@ describe('lessons waiting to be settled', () => {
         assert.doesNotMatch(cardSource, /schoolRoutes\.studentTab/);
     });
 });
+
+describe('the confirmation list of someone who sees only their own lessons', () => {
+    it('tells them they have no overdue lessons, and says what the name opens', () => {
+        assert.match(
+            cardSource,
+            /ownOnly \? 'Nie masz zaległych jazd' : 'Brak zaległych jazd'/,
+        );
+        assert.match(cardSource, /Nazwisko otwiera listę/);
+    });
+});

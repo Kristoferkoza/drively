@@ -11,15 +11,22 @@
 
 Sekcja **Szkoly > Operacje** zbiera biezaca prace biura: sprawy wymagajace
 reakcji, kursantow czekajacych na instruktora, planowanie pierwszej jazdy,
-propozycje przypisan i jazdy do rozliczenia. Kazda zakladka jest widoczna tylko
+propozycje przypisan i jazdy do potwierdzenia. Kazda zakladka jest widoczna tylko
 dla pracownika z odpowiednim uprawnieniem.
+
+„Do zrobienia” i „Skrzynka” czytaja skrzynke spraw, ktora backend daje tylko
+osobie z wgladem w kadre (`staff:view`), wiec bez tego uprawnienia obu zakladek
+nie widac. Instruktor bez wgladu w kadre wchodzi z kafla „Operacje” (i z adresu
+`/operacje`) prosto na swoje jazdy do potwierdzenia; ta zakladka stoi u niego
+pierwsza i nazywa sie „Moje jazdy do potwierdzenia”. Wlasna skrzynka spraw
+instruktora przyjdzie po pilocie.
 
 ## Do zrobienia
 
 Domyslna zakladka pokazuje kafle z najwazniejszymi sprawami. Kafel **Skrzynka
 spraw operacyjnych** jest podgladem: prezentuje kilka najpilniejszych spraw i
-prowadzi do pelnej skrzynki. Pracownik bez uprawnien operacyjnych widzi w tym
-miejscu informacje o braku dostepu, nie pusta liste.
+prowadzi do pelnej skrzynki. Zakladki nie widzi pracownik bez wgladu w kadre;
+wejscie na jej adres przenosi go tam, gdzie moze pracowac.
 
 ## Skrzynka spraw
 
@@ -53,9 +60,14 @@ swoim zakresie). Pozycja nazywa poprawiane pole, a klikniecie otwiera
 dokumentacje tej jazdy, gdzie lezy decyzja. Korekta czekajaca od wczoraj jest
 przeterminowana, bo wstrzymuje wpis w ksiedze.
 
-Pozycje karty **Do rozliczenia** na zakladce operacji otwieraja zakladke
-**Rozliczenia** w Lekcjach, na ktorej jazde oznacza sie jako odbyta albo
-nieobecnosc, a nie liste jazd kursanta.
+Zakladka i karta nazywaja sie **Do potwierdzenia** („rozliczenie” znaczy w
+panelu tylko pieniadze); u osoby, ktora prowadzi jazdy bez zarzadzania nimi,
+zakladka to **Moje jazdy do potwierdzenia**, a pusta lista mowi „Nie masz
+zaleglych jazd”. Wlasciciel i biuro widza w tym miejscu jazdy calej szkoly,
+wiec u nich zakladka nazywa sie **Jazdy do potwierdzenia**, a pusta lista
+„Brak zaleglych jazd”. Nazwisko na karcie otwiera zakladke **Rozliczenia** w
+Lekcjach, na ktorej jazde oznacza sie jako odbyta albo nieobecnosc, a nie liste
+jazd kursanta; podpowiedz pod nazwiskiem mowi to wprost.
 
 Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Propozycje instruktora**, **Do rozliczenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do rozliczenia** zakładka **Rozliczenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta.
 
@@ -159,8 +171,9 @@ liście już nie ma, otwiera samą listę.
 ## Zakres pracownika
 
 Skrzynka pokazuje wylacznie sprawy z uprawnien danego pracownika: typ sprawy,
-ktorego nie wolno mu ogladac, nie pojawia sie wcale, a instruktor widzi
-dokumentacje wlasnych jazd, nie calej szkoly.
+ktorego nie wolno mu ogladac, nie pojawia sie wcale. Skrzynka wymaga wgladu w
+kadre, wiec instruktor bez niego jej nie widzi; swoje zalegle jazdy ma na
+zakladce „Moje jazdy do potwierdzenia”.
 
 Zadania biura i zapytania kandydatów mają oddział. Zadanie trafia do oddziału
 wskazanego przez pracownika, który je założył: formularz pyta o oddział tylko

@@ -15,6 +15,7 @@ import { schoolRoutes } from '@/lib/routes';
 
 import {
     getDefaultFinanceAreaHref,
+    getDefaultOperationsAreaHref,
     getDefaultSchoolProfileAreaHref,
     getDefaultStudentAreaHref,
 } from './school-area-navigation-access';
@@ -37,7 +38,8 @@ export const schoolAreaPresentation: Record<
     },
     operations: {
         icon: ClipboardList,
-        href: (schoolSlug) => schoolRoutes.operations.format({ schoolSlug }),
+        href: (schoolSlug, policy) =>
+            getDefaultOperationsAreaHref(schoolSlug, policy),
     },
     lessons: {
         icon: CalendarDays,

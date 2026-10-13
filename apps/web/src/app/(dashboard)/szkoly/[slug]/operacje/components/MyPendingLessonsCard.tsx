@@ -19,15 +19,18 @@ export const MyPendingLessonsCard = ({
     lessons,
     totalCount,
     marker,
+    ownOnly = false,
 }: {
     schoolSlug: string;
     lessons: DrivingLesson[];
     totalCount: number;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;
+    /** The reader sees only their own lessons, so the empty list speaks to them. */
+    ownOnly?: boolean;
 }) => (
     <OperationsQueueCard
-        title="Do rozliczenia"
+        title="Do potwierdzenia"
         marker={marker}
         description="Zaległe jazdy z poprzednich dni"
         icon={ClipboardCheck}
@@ -45,11 +48,11 @@ export const MyPendingLessonsCard = ({
         itemKey={(lesson) => lesson.uuid}
         empty={{
             icon: ClipboardCheck,
-            title: 'Brak zaległych jazd',
+            title: ownOnly ? 'Nie masz zaległych jazd' : 'Brak zaległych jazd',
             description:
                 'Zaplanowane jazdy z poprzednich dni pojawią się tutaj, dopóki nie oznaczysz ich jako odbyte albo nieobecność.',
         }}
-        moreSuffix="do rozliczenia"
+        moreSuffix="do potwierdzenia"
         rowClassName="border-destructive/20 bg-destructive/5 border"
     >
         {(lesson) => {
@@ -93,10 +96,9 @@ export const MyPendingLessonsCard = ({
                             <IconText
                                 icon={CalendarClock}
                                 iconClassName="size-3"
-                                className="truncate"
                             >
-                                Oznacz lekcję jako odbytą albo nieobecność
-                                kursanta
+                                Nazwisko otwiera listę, w której oznaczysz jazdę
+                                jako odbytą albo nieobecność kursanta
                             </IconText>
 
                             {lesson.studentPhone && (

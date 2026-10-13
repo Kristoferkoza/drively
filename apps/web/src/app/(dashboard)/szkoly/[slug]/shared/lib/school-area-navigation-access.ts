@@ -115,6 +115,42 @@ export const canAccessFirstLessonPlanning = ({ capabilities }: SchoolPolicy) =>
 export const canAccessLessonSettlements = ({ permissions }: SchoolPolicy) =>
     permissions.canTeachLessons || permissions.canManageLessons;
 
+// The backend gives the operations inbox only to staff viewers, and the to-do overview reads it.
+export const canAccessOperationsOverview = (policy: SchoolPolicy) =>
+    canAccessOperationsHub(policy) && canAccessStaffArea(policy);
+
+// Someone who teaches without managing lessons gets only their own lessons to confirm.
+export const confirmsOnlyOwnLessons = ({ permissions }: SchoolPolicy) =>
+    permissions.canTeachLessons && !permissions.canManageLessons;
+
+export const getDefaultOperationsAreaHref = (
+    schoolSlug: string,
+    policy: SchoolPolicy,
+) => {
+    if (canAccessOperationsOverview(policy)) {
+        return schoolRoutes.operations.format({ schoolSlug });
+    }
+
+    if (canAccessLessonSettlements(policy)) {
+        return schoolRoutes.operationsTab.format({
+            schoolSlug,
+            tab: 'rozliczenia',
+        });
+    }
+
+    if (canAccessStudentOperations(policy)) {
+        return schoolRoutes.operationsTab.format({
+            schoolSlug,
+            tab: 'kolejka',
+        });
+    }
+
+    return schoolRoutes.operationsTab.format({
+        schoolSlug,
+        tab: 'pierwsza-jazda',
+    });
+};
+
 export const canAccessOutstandingDocs = ({ capabilities }: SchoolPolicy) =>
     hasCapability(capabilities, 'action:view_lesson_documentation');
 

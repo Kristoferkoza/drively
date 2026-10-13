@@ -299,3 +299,55 @@ describe('the documents that are one per centre (QA-29)', () => {
         assert.ok(tabs.includes('zadania'));
     });
 });
+
+describe('operations for someone who cannot view the team', () => {
+    // The backend gives the operations inbox only with staff:view (AUD-70).
+    const instructor = buildSchoolPolicy(
+        ['lessons:view'],
+        { canTeachLessons: true },
+        ['operations'],
+    );
+    const office = buildSchoolPolicy(
+        ['lessons:view', 'lessons:manage', 'staff:view'],
+        { canManageLessons: true, canViewStaff: true },
+        ['operations'],
+    );
+
+    it('lands an instructor on their own lessons to confirm, first and named as theirs', () => {
+        const area = getAccessibleSchoolAreas(instructor).find(
+            (item) => item.key === 'operations',
+        );
+        const tabs = getAccessibleOperationTabs(schoolSlug, instructor);
+
+        assert.equal(
+            area?.href(schoolSlug, instructor),
+            schoolRoutes.operationsTab.format({
+                schoolSlug,
+                tab: 'rozliczenia',
+            }),
+        );
+        assert.equal(tabs[0]?.value, 'rozliczenia');
+        assert.equal(tabs[0]?.label, 'Moje jazdy do potwierdzenia');
+        assert.ok(
+            !tabs.some((tab) => tab.value === '' || tab.value === 'skrzynka'),
+        );
+    });
+
+    it('keeps the to-do and inbox tabs for staff who can view the team', () => {
+        const area = getAccessibleSchoolAreas(office).find(
+            (item) => item.key === 'operations',
+        );
+        const tabs = getAccessibleOperationTabs(schoolSlug, office);
+
+        assert.equal(
+            area?.href(schoolSlug, office),
+            schoolRoutes.operations.format({ schoolSlug }),
+        );
+        assert.ok(tabs.some((tab) => tab.value === ''));
+        assert.ok(tabs.some((tab) => tab.value === 'skrzynka'));
+        assert.equal(
+            tabs.find((tab) => tab.value === 'rozliczenia')?.label,
+            'Jazdy do potwierdzenia',
+        );
+    });
+});

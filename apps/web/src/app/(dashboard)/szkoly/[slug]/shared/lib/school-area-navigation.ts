@@ -4,7 +4,11 @@ import { isRouteDisabled } from '@/lib/feature-flags';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safe-get';
 
-import { getDefaultSchoolProfileAreaHref } from './school-area-navigation-access';
+import {
+    confirmsOnlyOwnLessons,
+    getDefaultOperationsAreaHref,
+    getDefaultSchoolProfileAreaHref,
+} from './school-area-navigation-access';
 import { schoolAreaPresentation } from './school-area-navigation-definitions';
 import type {
     SchoolAreaDefinition,
@@ -113,11 +117,26 @@ export const getAccessibleSchoolProfileTabs = (
     ];
 };
 
+// The landing tab comes first; an instructor's confirmation list is theirs, and says so.
 export const getAccessibleOperationTabs = (
     schoolSlug: string,
     policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolOperationTabDefinitions);
+): TabOption[] => {
+    const tabs = getAccessibleTabs(
+        schoolSlug,
+        policy,
+        schoolOperationTabDefinitions,
+    ).map((tab) =>
+        tab.value === 'rozliczenia' && confirmsOnlyOwnLessons(policy)
+            ? { ...tab, label: 'Moje jazdy do potwierdzenia' }
+            : tab,
+    );
+    const landing = getDefaultOperationsAreaHref(schoolSlug, policy);
+    return [
+        ...tabs.filter((tab) => tab.href === landing),
+        ...tabs.filter((tab) => tab.href !== landing),
+    ];
+};
 
 export const getAccessibleLessonTabs = (
     schoolSlug: string,

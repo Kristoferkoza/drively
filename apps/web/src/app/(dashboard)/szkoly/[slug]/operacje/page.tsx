@@ -1,6 +1,7 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toSchoolPolicy } from '@/lib/work-permissions';
 import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
@@ -8,6 +9,10 @@ import {
     getSchoolDashboard,
     getSchoolOperationsInbox,
 } from '../lib/api/school';
+import {
+    canAccessOperationsOverview,
+    getDefaultOperationsAreaHref,
+} from '../shared/lib/school-area-navigation-access';
 import { OperationsOverview } from './components/OperationsOverview';
 
 export const metadata = privatePageMetadata(
@@ -23,8 +28,13 @@ const SchoolOperationsPage = async ({
     params: Promise<{ slug: string }>;
 }) => {
     const { slug } = await params;
-    const [{ schoolDetails }, dashboard, inbox] = await Promise.all([
-        getSchoolAccessOrNotFound(slug),
+    const { schoolDetails } = await getSchoolAccessOrNotFound(slug);
+    const policy = toSchoolPolicy(schoolDetails);
+    // A direct address or a back link still lands where this reader can work.
+    if (!canAccessOperationsOverview(policy)) {
+        redirect(getDefaultOperationsAreaHref(slug, policy));
+    }
+    const [dashboard, inbox] = await Promise.all([
         getSchoolDashboard(slug),
         // The card previews the most pressing cases; the full filtered list
         // lives in the "Skrzynka" tab.

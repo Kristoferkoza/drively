@@ -30,7 +30,7 @@ import {
     canAccessFirstLessonPlanning,
     canAccessLessonArea,
     canAccessLessonSettlements,
-    canAccessOperationsHub,
+    canAccessOperationsOverview,
     canAccessOutstandingDocs,
     canAccessSchoolPricing,
     canAccessSchoolWideDocuments,
@@ -246,7 +246,7 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
         icon: ClipboardList,
         href: (schoolSlug) => schoolRoutes.operations.format({ schoolSlug }),
         exact: true,
-        canAccess: canAccessOperationsHub,
+        canAccess: canAccessOperationsOverview,
     },
     {
         key: 'inbox',
@@ -255,7 +255,7 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
         icon: Inbox,
         href: (schoolSlug) =>
             schoolRoutes.operationsTab.format({ schoolSlug, tab: 'skrzynka' }),
-        canAccess: canAccessOperationsHub,
+        canAccess: canAccessOperationsOverview,
     },
     {
         key: 'authorityReports',
@@ -338,7 +338,8 @@ export const schoolOperationTabDefinitions: SchoolOperationTabDefinition[] = [
     {
         key: 'lessonSettlements',
         value: 'rozliczenia',
-        label: 'Rozliczenia jazd',
+        // Confirming a lesson took place, not money: the owner's wording of 2026-10-08.
+        label: 'Jazdy do potwierdzenia',
         icon: BookOpenCheck,
         href: (schoolSlug) =>
             schoolRoutes.operationsTab.format({
