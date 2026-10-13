@@ -11,8 +11,7 @@ from ..services.lesson_documentation.access import (
 )
 from .common import get_active_staff_memberships
 from .lesson_documentation import (
-    entry_awaits_learner,
-    entry_due_level,
+    entry_is_overdue,
     outstanding_official_entries,
 )
 from .lessons import remaining_today_q
@@ -21,7 +20,7 @@ from .lessons import remaining_today_q
 def documentation_backlog(membership, *, now):
     """What documentation this member can see is still outstanding, and how much of it is late.
 
-    Late is what `entry_due_level` calls due, the threshold the reminders and the inbox use; the scope is the outstanding list's, so a teaching member counts only their own lessons.
+    Late is `entry_is_overdue`, the same rule as the outstanding list's "all overdue" filter; the scope is that list's, so a teaching member counts only their own lessons.
     """
     entries = list(
         apply_outstanding_documentation_scope(
@@ -31,11 +30,7 @@ def documentation_backlog(membership, *, now):
     )
     return {
         "outstanding": len(entries),
-        "overdue": sum(
-            1
-            for entry in entries
-            if entry_due_level(entry, now=now) and not entry_awaits_learner(entry)
-        ),
+        "overdue": sum(1 for entry in entries if entry_is_overdue(entry, now=now)),
     }
 
 

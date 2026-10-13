@@ -299,3 +299,37 @@ def test_a_card_the_instructor_signed_waits_for_the_learner_on_the_list():
     assert rows[str(unsigned.lesson.uuid)]["waiting_on"] == "INSTRUCTOR"
     # The instructor's overdue filter no longer lists a card only the learner can finish.
     assert [row["lesson_uuid"] for row in overdue.data["results"]] == [str(unsigned.lesson.uuid)]
+
+
+def test_the_all_overdue_filter_lists_exactly_what_the_work_day_counts_as_late():
+    """The lessons card says "N po terminie"; the list filtered to all overdue must hold N rows.
+
+    Both thresholds, and on each the card waiting only for the learner, which the card leaves out.
+    """
+    from apps.schools.models import SchoolStaffMembership
+    from apps.schools.selectors.work_day import documentation_backlog
+
+    school = create_school("OSK Wszystkie Po Terminie")
+    create_weekly_availability(school)
+    manager = create_user("outstanding-all-overdue-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    now = timezone.now()
+    past_reminder = now - timedelta(hours=80)
+    past_escalation = now - timedelta(days=30)
+    late = _make_completed_entry(school, ended_at=past_reminder)
+    escalated = _make_completed_entry(school, ended_at=past_escalation)
+    for ended_at in (past_reminder, past_escalation):
+        waiting = _make_completed_entry(school, ended_at=ended_at)
+        waiting.instructor_signed_at = ended_at + timedelta(hours=1)
+        waiting.save(update_fields=["instructor_signed_at", "updated_at"])
+    _make_completed_entry(school, ended_at=now - timedelta(minutes=5))
+
+    resp = authenticated_client(manager).get(_outstanding_url(school), {"dueLevel": "overdue"})
+    membership = SchoolStaffMembership.objects.get(user=manager, school=school)
+
+    assert resp.status_code == 200
+    assert {row["lesson_uuid"] for row in resp.data["results"]} == {
+        str(late.lesson.uuid),
+        str(escalated.lesson.uuid),
+    }
+    assert resp.data["count"] == documentation_backlog(membership, now=now)["overdue"] == 2

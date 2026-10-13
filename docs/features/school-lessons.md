@@ -407,9 +407,11 @@ stronie głównej, w zakresie widzenia pytającego: instruktor liczy tylko wpisy
 ze swoich jazd. Plakietka mówi, co liczy („Do domknięcia: 3 wpisy
 dokumentacji”), i jest linkiem do zakładki „Do uzupełnienia” tej szkoły.
 
-Ekran filtruje po poziomie zaległości: **wszystkie**, **po terminie** (minął
-próg przypomnienia szkoły) i **eskalacja** (minął próg powiadomienia
-kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął,
+Ekran filtruje po poziomie zaległości: **wszystkie**, **wszystkie po terminie**
+(to samo, co liczba „po terminie” na karcie w Lekcjach i na Starcie: minął próg
+przypomnienia, a karta nie czeka tylko na kursanta; liczy to jedna reguła
+backendu), **po terminie** (minął próg przypomnienia, eskalacji jeszcze nie) i
+**eskalacja** (minął próg powiadomienia kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął,
 oznaczanie wpisu sprzed godziny nauczyłoby ignorowania koloru w tydzień.
 
 Wiersz otwiera dokumentację tej jazdy, czyli miejsce, w którym podpisuje się
@@ -427,7 +429,8 @@ kursanta, a nie na instruktora.
 **Karta podpisana przez instruktora czeka na kursanta.** Po progu przypomnienia
 taka karta ma w backendzie stan „Czeka na kursanta” (`STUDENT_SIGNATURE`), a nie
 „Po terminie”. Nie liczy się więc do zaległości instruktora: ani w „po terminie”
-na Starcie i w przeglądzie lekcji, ani w filtrze „po terminie” na liście. Lista
+na Starcie i w przeglądzie lekcji, ani w filtrach „po terminie” i „wszystkie po
+terminie” na liście. Lista
 „Do uzupełnienia” ma kolumnę **Czeka na** (instruktor albo kursant), a kolumna z
 czasem od zakończenia jazdy nazywa się **Od jazdy**. Skrzynka spraw biura dalej
 pokazuje brak podpisu kursanta jako sprawę na dziś, bo to biuro go dopilnowuje.

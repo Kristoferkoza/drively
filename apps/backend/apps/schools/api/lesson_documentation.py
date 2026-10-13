@@ -10,7 +10,9 @@ from apps.users.serializers.common import get_client_ip
 
 from ..models import LessonDocumentationAuditAction, LessonDocumentationReminderLevel
 from ..selectors.lesson_documentation import (
+    OVERDUE_DUE_FILTER,
     entry_due_level,
+    entry_is_overdue,
     outstanding_official_entries,
 )
 from ..selectors.lessons import (
@@ -82,11 +84,14 @@ class SchoolLessonDocumentationOutstandingListView(APIView):
                 LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE,
                 LessonDocumentationReminderLevel.MANAGER_ESCALATION,
             }
-            if wanted not in allowed:
+            if wanted == OVERDUE_DUE_FILTER:
+                filtered = [entry for entry in qs if entry_is_overdue(entry)]
+            elif wanted in allowed:
+                filtered = [entry for entry in qs if entry_due_level(entry) == wanted]
+            else:
                 raise DRFValidationError(
                     {"due_level": "Nieprawidłowy poziom zaległości."}, code="invalid_due_level"
                 )
-            filtered = [entry for entry in qs if entry_due_level(entry) == wanted]
             total_count = len(filtered)
             entries = filtered[offset : offset + limit]
         else:

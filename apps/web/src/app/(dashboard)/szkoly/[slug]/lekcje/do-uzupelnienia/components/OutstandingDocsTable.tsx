@@ -16,7 +16,7 @@ import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type { LessonDocumentationOutstandingItem } from '@/lib/lesson/schemas/documentation';
 
 import { useLessonReturnHref } from '../../lib/use-lesson-return-href';
-import { dueLevelLabel } from '../lib/due-level-label';
+import { DUE_LEVEL_FILTER_OPTIONS } from '../lib/due-level-label';
 import { getOutstandingDocsColumns } from './columns';
 
 interface OutstandingDocsTableProps {
@@ -54,19 +54,6 @@ export const OutstandingDocsTable = ({
         label: i.name,
     }));
 
-    // Documentation center (s2): backlog-state filter, using the
-    // same labels as the badge in the table (dueLevelLabel).
-    const dueLevelOptions = [
-        {
-            value: 'instructor_overdue',
-            label: dueLevelLabel('instructor_overdue'),
-        },
-        {
-            value: 'manager_escalation',
-            label: dueLevelLabel('manager_escalation'),
-        },
-    ];
-
     return (
         <div className="space-y-4" aria-busy={pending}>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -88,7 +75,7 @@ export const OutstandingDocsTable = ({
                     label="Stan zaległości"
                     showLabel={false}
                     placeholder="Każdy stan"
-                    options={dueLevelOptions}
+                    options={DUE_LEVEL_FILTER_OPTIONS}
                     value={stan ?? ''}
                     onValueChange={setDueLevel}
                     containerClassName="w-full sm:w-64"

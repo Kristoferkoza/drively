@@ -136,3 +136,12 @@ def entry_due_level(entry, *, now=None):
             return LessonDocumentationReminderLevel.STUDENT_SIGNATURE
         return LessonDocumentationReminderLevel.INSTRUCTOR_OVERDUE
     return None
+
+
+# A list filter, not a stored level: everything the work day counts as late.
+OVERDUE_DUE_FILTER = "OVERDUE"
+
+
+def entry_is_overdue(entry, *, now=None):
+    """Late on the school's side: past the reminder and not waiting only for the learner."""
+    return entry_due_level(entry, now=now) is not None and not entry_awaits_learner(entry)

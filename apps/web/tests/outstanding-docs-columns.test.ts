@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
-import { dueLevelLabel } from '@/app/(dashboard)/szkoly/[slug]/lekcje/do-uzupelnienia/lib/due-level-label';
+import {
+    DUE_LEVEL_FILTER_OPTIONS,
+    dueLevelLabel,
+} from '@/app/(dashboard)/szkoly/[slug]/lekcje/do-uzupelnienia/lib/due-level-label';
 
 const columns = readFileSync(
     'src/app/(dashboard)/szkoly/[slug]/lekcje/do-uzupelnienia/components/columns.tsx',
@@ -31,5 +34,18 @@ describe('outstanding documentation actions', () => {
         assert.match(actions, />\s*Kursant\s*</);
         assert.doesNotMatch(actions, />\s*Karta\s*</);
         assert.match(actions, /variant="outline"\s+icon=\{UserRound\}/);
+    });
+});
+
+describe('the backlog filter', () => {
+    it('offers all overdue entries first, under the lessons card wording', () => {
+        assert.deepEqual(
+            DUE_LEVEL_FILTER_OPTIONS.map((option) => option.value),
+            ['overdue', 'instructor_overdue', 'manager_escalation'],
+        );
+        assert.equal(
+            DUE_LEVEL_FILTER_OPTIONS[0]?.label,
+            'Wszystkie po terminie',
+        );
     });
 });
