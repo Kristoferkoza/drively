@@ -1092,3 +1092,34 @@ def test_calendar_range_tells_who_may_change_each_instructors_slots():
     assert instructors_seen_by(
         "calendar-lessons-and-slots@example.com", canManageAvailability=True
     ) == {str(instructor.user.uuid): True}
+
+
+def test_a_drive_across_the_repeated_october_hour_lasts_two_hours_in_both_calendars():
+    """02:15 summer time to 03:15 winter time reads 02:15-03:15 and lasts 120 minutes."""
+    from datetime import datetime
+
+    manager, _instructor_user, school, instructor, _date, _slot, lesson = _create_calendar_fixture()
+    lesson.starts_at = datetime.fromisoformat("2026-10-25T02:15:00+02:00")
+    lesson.ends_at = datetime.fromisoformat("2026-10-25T03:15:00+01:00")
+    lesson.status = DrivingLessonStatus.SCHEDULED
+    lesson.save(update_fields=["starts_at", "ends_at", "status", "updated_at"])
+    day = {"dateFrom": "2026-10-25", "dateTo": "2026-10-25"}
+
+    school_events = (
+        authenticated_client(manager)
+        .get(
+            f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+            {**day, "instructorUuid": str(instructor.user.uuid)},
+        )
+        .data["events"]
+    )
+    learner_events = (
+        authenticated_client(lesson.enrollment.user)
+        .get(f"/api/v1/schools/my-courses/{lesson.enrollment.uuid}/calendar/range/", day)
+        .data["events"]
+    )
+
+    for events in (school_events, learner_events):
+        event = next(row for row in events if row["uuid"] == str(lesson.uuid))
+        assert (event["startTime"], event["endTime"]) == ("02:15", "03:15")
+        assert event["durationMinutes"] == 120

@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from ...models import LessonOfficialEntryStatus
@@ -97,6 +98,20 @@ def _update_official_entry(entry, data, *, updated_by):
         "instructor_record_number_snapshot",
         update_fields,
     )
+
+    # The day of the lesson is the local day it started, as completion and amendments set it;
+    # an entry stored otherwise is left alone until one of the two is edited.
+    if {"lesson_date", "started_at"} & update_fields and (
+        timezone.localtime(entry.started_at).date() != entry.lesson_date
+    ):
+        raise ValidationError(
+            {
+                "officialEntry": {
+                    "lessonDate": ["Data lekcji musi odpowiadać dniu rozpoczęcia jazdy."]
+                }
+            },
+            code="lesson_date_mismatch",
+        )
 
     if "durationMinutes" not in data and {"started_at", "ended_at"} & update_fields:
         entry.duration_minutes = _get_duration_minutes_from_times(entry.started_at, entry.ended_at)

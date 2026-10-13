@@ -45,6 +45,7 @@ const makeLessonEvent = (
     endsAt: new Date('2026-07-01T13:00:00+02:00'),
     startTime: '12:00',
     endTime: '13:00',
+    durationMinutes: 60,
     title: 'Twoja jazda',
     subtitle: 'Adam Instruktor · Toyota Yaris · WI 10001',
     status: 'scheduled',
@@ -92,12 +93,32 @@ describe('toStudentScheduleCalendarEvents', () => {
         assert.equal(event.note, 'Plac manewrowy');
     });
 
-    it('computes durationMinutes for a lesson from its duration', () => {
+    it('carries the lesson length the backend sends', () => {
         const [event] = toStudentScheduleCalendarEvents([makeLessonEvent()]);
         assert.ok(event);
 
         assert.equal(event.durationMinutes, 60);
         assert.equal(event.isOwnLesson, true);
+    });
+
+    it('reads two hours for 02:15-03:15 on the night the clocks go back', () => {
+        const [event] = toStudentScheduleCalendarEvents([
+            makeLessonEvent({
+                date: '2026-10-25',
+                startsAt: new Date('2026-10-25T02:15:00+02:00'),
+                endsAt: new Date('2026-10-25T03:15:00+01:00'),
+                startTime: '02:15',
+                endTime: '03:15',
+                durationMinutes: 120,
+            }),
+        ]);
+        assert.ok(event);
+
+        assert.equal(event.durationMinutes, 120);
+        const length = getStudentScheduleCalendarEventDetails(event).find(
+            (detail) => detail.label === 'Długość jazdy',
+        );
+        assert.equal(length?.value, '2 godz.');
     });
 });
 

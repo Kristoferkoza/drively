@@ -106,6 +106,7 @@ def _build_base_event(
         "endsAt": _format_local_datetime(ends_at),
         "startTime": local_start.strftime("%H:%M"),
         "endTime": local_end.strftime("%H:%M"),
+        "durationMinutes": int(ends_at.timestamp() - starts_at.timestamp()) // 60,  # not wall-clock
         "title": title,
         "subtitle": subtitle,
         "status": status,

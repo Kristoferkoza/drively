@@ -115,7 +115,6 @@ class MyCourseCalendarEventSerializer(CalendarEventSerializer):
     # Bookable-slot-only metadata.
     bookableSlotUuid = serializers.UUIDField(required=False)
     vehicleUuid = serializers.UUIDField(required=False)
-    durationMinutes = serializers.IntegerField(required=False)
     canReserve = serializers.BooleanField(required=False)
 
 

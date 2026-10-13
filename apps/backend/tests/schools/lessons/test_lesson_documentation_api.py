@@ -1083,3 +1083,76 @@ def test_amendment_approval_detects_stale_official_entry_value():
     assert "value_changed_since_request" in str(response.data["codes"])
     amendment.refresh_from_db()
     assert amendment.status == LessonEntryAmendmentStatus.PENDING
+
+
+def _documented_lesson(slug, *, starts_at=None):
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture(
+        starts_at=starts_at
+    )
+    manager = create_user(f"lesson-doc-{slug}@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    return school, lesson, manager
+
+
+def test_a_lesson_date_other_than_the_start_day_is_refused():
+    from datetime import timedelta
+
+    school, lesson, manager = _documented_lesson("date-mismatch")
+    entry, _ = _complete_lesson_with_documentation(lesson, manager)
+    stored_date = entry.lesson_date
+
+    response = authenticated_client(manager).patch(
+        _documentation_url(school, lesson),
+        {"officialEntry": {"lessonDate": (stored_date + timedelta(days=1)).isoformat()}},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "lesson_date_mismatch" in str(response.data)
+    entry.refresh_from_db()
+    assert entry.lesson_date == stored_date
+
+
+def test_a_start_moved_to_another_day_without_its_date_is_refused():
+    from datetime import timedelta
+
+    school, lesson, manager = _documented_lesson("start-moved")
+    entry, _ = _complete_lesson_with_documentation(lesson, manager)
+
+    response = authenticated_client(manager).patch(
+        _documentation_url(school, lesson),
+        {
+            "officialEntry": {
+                "startedAt": (entry.started_at + timedelta(days=1)).isoformat(),
+                "endedAt": (entry.ended_at + timedelta(days=1)).isoformat(),
+            }
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "Data lekcji musi odpowiadać dniu rozpoczęcia jazdy." in str(response.data)
+
+
+def test_a_drive_across_the_repeated_october_hour_documents_its_real_length():
+    from datetime import date, datetime
+
+    # 02:15 summer time to 03:15 winter time: two hours on the road, one on the clock.
+    starts_at = datetime.fromisoformat("2026-10-25T02:15:00+02:00")
+    ends_at = datetime.fromisoformat("2026-10-25T03:15:00+01:00")
+    school, lesson, manager = _documented_lesson("fall-back", starts_at=starts_at)
+    lesson.ends_at = ends_at
+    lesson.save(update_fields=["ends_at", "updated_at"])
+
+    entry, _ = _complete_lesson_with_documentation(lesson, manager)
+    edited = authenticated_client(manager).patch(
+        _documentation_url(school, lesson),
+        {"officialEntry": {"startedAt": starts_at.isoformat(), "endedAt": ends_at.isoformat()}},
+        format="json",
+    )
+
+    assert entry.lesson_date == date(2026, 10, 25)
+    assert entry.duration_minutes == 120
+    assert edited.status_code == 200
+    assert edited.data["officialEntry"]["lessonDate"] == "2026-10-25"
+    assert edited.data["officialEntry"]["durationMinutes"] == 120

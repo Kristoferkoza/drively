@@ -19,7 +19,7 @@ import type {
 export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
     bookableSlotUuid?: string;
     canReserve?: boolean;
-    durationMinutes?: number;
+    durationMinutes: number;
     vehicleName?: string;
     isOwnLesson?: boolean;
     canReschedule?: boolean;
@@ -50,11 +50,7 @@ export const toStudentScheduleCalendarEvents = (
         visualRole: 'event',
         bookableSlotUuid: event.bookableSlotUuid,
         canReserve: event.canReserve,
-        durationMinutes:
-            event.durationMinutes ??
-            Math.round(
-                (event.endsAt.getTime() - event.startsAt.getTime()) / 60_000,
-            ),
+        durationMinutes: event.durationMinutes,
         vehicleName: event.vehicleName,
         isOwnLesson: event.isOwnLesson,
         canReschedule: event.canReschedule,

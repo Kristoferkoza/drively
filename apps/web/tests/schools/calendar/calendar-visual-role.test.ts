@@ -63,6 +63,7 @@ describe('school calendar visual roles', () => {
                 endsAt: new Date('2026-07-06T09:00:00.000Z'),
                 startTime: '08:00',
                 endTime: '09:00',
+                durationMinutes: 60,
                 title: 'Slot do rezerwacji',
                 subtitle: '',
                 status: 'available',

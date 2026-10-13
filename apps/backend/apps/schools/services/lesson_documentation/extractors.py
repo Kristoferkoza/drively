@@ -1,3 +1,5 @@
+from apps.common.aware_datetimes import to_real_utc
+
 from ...presenters.users import get_user_display_name
 
 
@@ -29,10 +31,9 @@ def _get_vehicle_registration(lesson):
 
 
 def _get_duration_minutes(lesson) -> int:
-    duration = lesson.ends_at - lesson.starts_at
-    return max(1, int(duration.total_seconds() // 60))
+    return _get_duration_minutes_from_times(lesson.starts_at, lesson.ends_at)
 
 
 def _get_duration_minutes_from_times(started_at, ended_at) -> int:
-    duration = ended_at - started_at
+    duration = to_real_utc(ended_at) - to_real_utc(started_at)
     return max(1, int(duration.total_seconds() // 60))

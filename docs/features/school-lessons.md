@@ -556,6 +556,13 @@ praktyczne i godzina rozpoczęcia. Godzina zakończenia i czas trwania nie
 zmieniają ani liczby jednostek, ani dnia, więc ich korekta nie może
 przekroczenia wywołać i nie jest nim znaczona.
 
+Data lekcji w dokumentacji wynika z godziny rozpoczęcia: zmiana daty albo
+godziny rozpoczęcia, po której data nie odpowiada dniowi startu, jest odrzucana
+zdaniem „Data lekcji musi odpowiadać dniu rozpoczęcia jazdy.”. Czas trwania
+liczy się z rzeczywistych godzin, także w nocy zmiany czasu: jazda 02:15-03:15
+w nocy przejścia na czas zimowy trwa dwie godziny, w dokumentacji i w
+kalendarzu, bo kalendarz dostaje długość jazdy od backendu.
+
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
 zamknął kartę. Odczyt zbiorczej karty przeprowadzonych zajęć kursu, także jej
 wydruk i każde archiwum dokumentów, to jeden wpis na kursie z osobą i jej

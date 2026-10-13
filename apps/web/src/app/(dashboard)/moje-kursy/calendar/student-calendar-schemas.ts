@@ -21,7 +21,6 @@ const rawStudentCalendarEventSchema = z.object({
     // Bookable-slot-only metadata.
     bookableSlotUuid: z.uuid().optional(),
     vehicleUuid: z.uuid().optional(),
-    durationMinutes: z.number().int().optional(),
     canReserve: z.boolean().optional(),
 });
 

@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
+from apps.common.aware_datetimes import to_real_utc
 from apps.common.db_scope import set_current_user
 
 from ..models import DrivingLesson, DrivingLessonStatus
@@ -76,15 +77,13 @@ def _build_student_lesson_event(lesson):
 
 def _build_student_bookable_slot_event(
     bookable_slot,
-    start_minutes,
-    end_minutes,
     vehicle,
     *,
     bookable_practice_units,
 ):
     starts_at = _local_datetime(bookable_slot.date, bookable_slot.starts_at)
     ends_at = _local_datetime(bookable_slot.date, bookable_slot.ends_at)
-    duration_minutes = end_minutes - start_minutes
+    duration_minutes = int((to_real_utc(ends_at) - to_real_utc(starts_at)).total_seconds() // 60)
     required_units = duration_minutes / MINUTES_PER_PRACTICE_UNIT
     can_reserve = required_units <= float(bookable_practice_units)
     vehicle_name = _vehicle_label(vehicle)
@@ -109,7 +108,6 @@ def _build_student_bookable_slot_event(
         "bookableSlotUuid": str(bookable_slot.uuid),
         "vehicleUuid": str(vehicle.uuid),
         "vehicleName": vehicle_name,
-        "durationMinutes": duration_minutes,
         "canReserve": can_reserve,
     }
 
@@ -150,7 +148,7 @@ def _build_student_bookable_slot_events(
     events = []
     current = date_from
     while current <= date_to:
-        for bookable_slot, start, end, vehicle in iter_student_bookable_slots_for_date(
+        for bookable_slot, _start, _end, vehicle in iter_student_bookable_slots_for_date(
             context,
             current,
             now=now,
@@ -158,8 +156,6 @@ def _build_student_bookable_slot_events(
             events.append(
                 _build_student_bookable_slot_event(
                     bookable_slot,
-                    start,
-                    end,
                     vehicle,
                     bookable_practice_units=bookable_practice_units,
                 )

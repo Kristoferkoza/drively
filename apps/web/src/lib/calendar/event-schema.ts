@@ -17,6 +17,8 @@ export const scheduleCalendarEventBaseShape = {
     endsAt: dateTimeSchema,
     startTime: z.string(),
     endTime: z.string(),
+    // From the offsets: the night the clocks go back, 02:15-03:15 lasts two hours.
+    durationMinutes: z.number().int(),
     title: z.string(),
     subtitle: z.string(),
     status: z.string(),

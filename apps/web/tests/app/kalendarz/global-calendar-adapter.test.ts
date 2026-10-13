@@ -18,6 +18,7 @@ const makeTheorySessionEvent = (
     endsAt: new Date('2026-08-17T19:00:00+02:00'),
     startTime: '17:00',
     endTime: '19:00',
+    durationMinutes: 120,
     title: 'Zajęcia teoretyczne',
     subtitle: 'Znaki drogowe · Sala 2, ul. Prosta 5',
     status: 'scheduled',

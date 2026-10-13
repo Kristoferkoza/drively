@@ -17,6 +17,7 @@ const makeEvent = (
     endsAt: new Date('2026-06-23T10:30:00.000Z'),
     startTime: '09:00',
     endTime: '10:30',
+    durationMinutes: 90,
     title: 'Lekcja',
     subtitle: '',
     status: 'scheduled',

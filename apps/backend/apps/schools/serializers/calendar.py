@@ -54,6 +54,7 @@ class CalendarEventSerializer(serializers.Serializer):
     endsAt = serializers.DateTimeField()
     startTime = serializers.CharField()
     endTime = serializers.CharField()
+    durationMinutes = serializers.IntegerField()
     title = serializers.CharField()
     subtitle = serializers.CharField(allow_blank=True)
     status = serializers.CharField(allow_blank=True)

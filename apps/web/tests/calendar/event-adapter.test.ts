@@ -18,6 +18,7 @@ const sourceEvent = (
     endsAt: new Date('2026-07-06T09:30:00.000Z'),
     startTime: '08:00',
     endTime: '09:30',
+    durationMinutes: 90,
     title: 'Jazda z Anną',
     subtitle: '',
     status: 'scheduled',
