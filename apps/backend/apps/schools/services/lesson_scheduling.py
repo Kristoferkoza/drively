@@ -309,6 +309,18 @@ def resolve_scheduled_lesson_payload(
         if data.get("extendAvailability", False) and may_extend:
             local_start = timezone.localtime(starts_at)
             local_end = timezone.localtime(ends_at)
+            # An extra availability is one range on one day; across midnight, or in the hour the
+            # clocks repeat in October, the wall-clock end is not after the start.
+            if local_start.date() != local_end.date() or local_end.time() <= local_start.time():
+                raise ValidationError(
+                    {
+                        "availability": [
+                            "Dostępność dodasz tylko dla jazdy, która zaczyna się i kończy "
+                            "tego samego dnia w jednym ciągu godzin. Wybierz inny termin."
+                        ]
+                    },
+                    code="availability_extension_unsupported",
+                )
             create_availability_date_exception(
                 school,
                 instructor,

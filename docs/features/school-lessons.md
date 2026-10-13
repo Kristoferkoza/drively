@@ -57,7 +57,8 @@ wskazuje instruktora, pojazd, date i czas trwania jazdy (zwykle 60, 90 lub 120
 minut). Z czasu trwania wynikają godziny praktyki zapisane przy jeździe: 60
 minut to jedna godzina, więc jazda 90-minutowa to 1,5 godz. Ta sama reguła ma
 jedno miejsce w backendzie i liczy godziny także w danych demo, dzięki czemu
-saldo godzin kursanta zgadza się z sumą czasu jego jazd.
+saldo godzin kursanta zgadza się z sumą czasu jego jazd. Termin jazdy spoza lat
+1900–2100 jest odrzucany zdaniem „Podaj datę z lat 1900–2100.”.
 
 Okno wypełnia tylko to, co wie z miejsca, z którego je otwarto: karta kursanta
 podaje jego kurs i przypisanego instruktora, kalendarz instruktora swojego

@@ -47,6 +47,8 @@ Oddział spoza zasięgu wpisującego jest odrzucany, żeby pole nie stało się
 obejściem zakresu danych. Drugi zapis tej samej osoby na ofertę, w której ma już
 aktywny kurs, kończy się zdaniem „Ta osoba ma już aktywny kurs w tej ofercie.
 Znajdziesz go na liście kursantów.”; zakończony kurs nie blokuje ponownego zapisu.
+Dwa jednoczesne zapisy tej samej nowej osoby dają jeden kurs; drugi dostaje to
+samo zdanie, a nie błąd serwera.
 
 Trzy widoki działają w drugą stronę: **książka ewidencji osób szkolonych i oba
 zgłoszenia do starosty wymagają zasięgu całej szkoły**. Pracownik z zakresem

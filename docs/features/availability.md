@@ -38,6 +38,12 @@ instruktora innego oddziału w jego godzinach, ale poza nimi dostaje odmowę. Pr
 zmianie instruktora dodatkowy termin trafia do grafiku nowego instruktora, nie
 poprzedniego.
 
+Tym przyciskiem nie da się dodać dostępności dla jazdy przez północ ani dla
+jazdy w powtórzonej godzinie w dniu zmiany czasu na zimowy (godzina końca na
+zegarze nie jest wtedy po godzinie startu). Biuro dostaje komunikat „Dostępność
+dodasz tylko dla jazdy, która zaczyna się i kończy tego samego dnia w jednym
+ciągu godzin. Wybierz inny termin.”, a nie błąd serwera.
+
 Godziny zmienione w formularzu (także gotowym układem „Pn–Pt” albo „Cały
 tydzień”) i dodane albo usunięte wyjątki obowiązują dopiero po zapisie. Zmiana
 zakładki, link w panelu i wyjście ze strony przed zapisem pytają najpierw

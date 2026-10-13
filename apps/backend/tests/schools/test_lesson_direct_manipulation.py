@@ -324,3 +324,90 @@ def test_reschedule_to_another_instructor_extends_the_new_instructors_week_only(
     assert new_lesson.instructor_id == new_instructor.id
     assert on_that_day.filter(instructor=new_instructor).exists()
     assert not on_that_day.filter(instructor=scheduled_lesson.instructor).exists()
+
+
+# ---------------------------------------------------------------------------
+# Edge terms the extension cannot express answer 400, not 500 (AUDPO-03)
+# ---------------------------------------------------------------------------
+
+
+def _assert_extension_refused(refusal, instructor):
+    assert refusal.value.get_codes()["availability"] == ["availability_extension_unsupported"]
+    assert "tego samego dnia" in str(refusal.value.detail["availability"][0])
+    assert not InstructorAvailabilitySlot.objects.filter(
+        instructor=instructor, date__isnull=False
+    ).exists()
+
+
+def test_create_across_midnight_with_extend_flag_is_refused_without_slot(
+    staff_membership, enrollment, vehicle
+):
+    target_date = timezone.localdate() + timedelta(days=2)
+    while target_date.weekday() >= 5:
+        target_date += timedelta(days=1)
+    starts_at = timezone.make_aware(datetime.combine(target_date, dtime(23, 0)))
+
+    with pytest.raises(DRFValidationError) as refusal:
+        create_school_driving_lesson(
+            membership=staff_membership,
+            data=_create_payload(
+                enrollment,
+                staff_membership,
+                vehicle,
+                starts_at,
+                starts_at + timedelta(hours=2),
+                extendAvailability=True,
+            ),
+        )
+
+    _assert_extension_refused(refusal, staff_membership)
+
+
+def test_reschedule_into_the_repeated_october_hour_with_extend_flag_is_refused(
+    staff_membership, scheduled_lesson
+):
+    # 2026-10-25: 02:30 summer time, then 02:30 winter time an hour later.
+    starts_at = datetime.fromisoformat("2026-10-25T02:30:00+02:00")
+    ends_at = datetime.fromisoformat("2026-10-25T02:30:00+01:00")
+
+    with pytest.raises(DRFValidationError) as refusal:
+        reschedule_school_driving_lesson(
+            membership=staff_membership,
+            lesson_uuid=scheduled_lesson.uuid,
+            data=_payload(starts_at, ends_at, extendAvailability=True),
+            cancelled_by=staff_membership.user,
+        )
+
+    _assert_extension_refused(refusal, staff_membership)
+
+
+def test_create_ending_before_its_start_on_the_clock_in_the_repeated_hour_is_refused(
+    staff_membership, enrollment, vehicle
+):
+    starts_at = datetime.fromisoformat("2026-10-25T02:15:00+02:00")
+    ends_at = datetime.fromisoformat("2026-10-25T02:00:00+01:00")
+
+    with pytest.raises(DRFValidationError) as refusal:
+        create_school_driving_lesson(
+            membership=staff_membership,
+            data=_create_payload(
+                enrollment, staff_membership, vehicle, starts_at, ends_at, extendAvailability=True
+            ),
+        )
+
+    _assert_extension_refused(refusal, staff_membership)
+
+
+@pytest.mark.parametrize(
+    "starts_at",
+    ["9999-12-31T10:00:00+01:00", "9999-12-31T23:30:00+00:00"],
+    ids=["last-day", "past-year-9999-in-school-time"],
+)
+def test_lesson_write_serializer_refuses_year_9999_in_polish(starts_at):
+    from apps.common.date_fields import OUT_OF_RANGE_MESSAGE
+    from apps.schools.serializers.lessons import DrivingLessonWriteSerializer
+
+    serializer = DrivingLessonWriteSerializer(data={"startsAt": starts_at, "endsAt": starts_at})
+
+    assert not serializer.is_valid()
+    assert [str(error) for error in serializer.errors["startsAt"]] == [OUT_OF_RANGE_MESSAGE]

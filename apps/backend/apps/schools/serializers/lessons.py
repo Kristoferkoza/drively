@@ -4,6 +4,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.aware_datetimes import to_real_utc
+from apps.common.date_fields import BoundedDateTimeField
 from apps.schools.lesson_rules import get_lesson_confirmation_deadline
 
 from ..models import DrivingLesson, DrivingLessonStatus, DrivingLessonTopic
@@ -247,8 +248,8 @@ class DrivingLessonFieldsSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)
     vehicleUuid = serializers.UUIDField(required=False, allow_null=True)
     category = serializers.CharField(required=False, max_length=16)
-    startsAt = serializers.DateTimeField(required=False)
-    endsAt = serializers.DateTimeField(required=False)
+    startsAt = BoundedDateTimeField(required=False)
+    endsAt = BoundedDateTimeField(required=False)
     topic = serializers.ChoiceField(
         choices=DrivingLessonTopic.choices,
         required=False,

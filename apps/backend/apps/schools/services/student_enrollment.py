@@ -4,7 +4,7 @@ Hours come from the offer, because a number typed per learner is one that will e
 """
 
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -64,14 +64,23 @@ def resolve_panel_learner_account(
     User = get_user_model()
     existing = User.objects.filter(email__iexact=email).first()
     if existing is None:
-        account = ensure_learner_account(
-            email=email,
-            first_name=first_name,
-            last_name=last_name,
-            phone=phone,
-        )
-        fill_missing_birth_date(account, birth_date)
-        return account
+        try:
+            # A savepoint: a request for the same new address may commit the account first.
+            with transaction.atomic():
+                account = ensure_learner_account(
+                    email=email,
+                    first_name=first_name,
+                    last_name=last_name,
+                    phone=phone,
+                )
+        except IntegrityError:
+            # That account is checked like any known one, never trusted as this request's own.
+            existing = User.objects.filter(email__iexact=email).first()
+            if existing is None:
+                raise
+        else:
+            fill_missing_birth_date(account, birth_date)
+            return account
 
     known_here = (
         CourseEnrollment.objects.filter(user=existing, school=membership.school).exists()

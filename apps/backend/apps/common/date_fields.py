@@ -19,3 +19,17 @@ class BoundedDateField(serializers.DateField):
         if not EARLIEST_DATE <= parsed <= LATEST_DATE:
             self.fail("out_of_range")
         return parsed
+
+
+class BoundedDateTimeField(serializers.DateTimeField):
+    # "overflow" is DRF's own refusal when the school's time zone walks the value past year 9999.
+    default_error_messages = {
+        "out_of_range": OUT_OF_RANGE_MESSAGE,
+        "overflow": OUT_OF_RANGE_MESSAGE,
+    }
+
+    def to_internal_value(self, value):
+        parsed = super().to_internal_value(value)
+        if not EARLIEST_DATE <= parsed.date() <= LATEST_DATE:
+            self.fail("out_of_range")
+        return parsed
