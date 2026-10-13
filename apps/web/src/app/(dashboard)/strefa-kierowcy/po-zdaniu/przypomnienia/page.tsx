@@ -18,6 +18,7 @@ import { formatDate } from '@/lib/formatters/date';
 import { driverZoneRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
+import { ConfirmDeleteButton } from '../../components/ConfirmDeleteButton';
 import { PendingActionButton } from '../../components/PendingActionButton';
 import {
     completeReminder,
@@ -26,7 +27,6 @@ import {
 } from '../../lib/actions/reminders';
 import { getDriverZoneReminders } from '../../lib/api';
 import type { DriverZoneReminder } from '../../lib/schemas';
-import { DeleteReminderButton } from './components/DeleteReminderButton';
 import { ReminderCreateForm } from './components/ReminderCreateForm';
 import { getReminderTypeLabel } from './components/reminder-options';
 
@@ -136,7 +136,12 @@ const ReminderCard = ({ reminder }: { reminder: DriverZoneReminder }) => {
                             </PendingActionButton>
                         </form>
                     )}
-                    <DeleteReminderButton action={deleteAction} />
+                    <ConfirmDeleteButton
+                        action={deleteAction}
+                        title="Usunąć przypomnienie?"
+                        description="Przypomnienie zostanie trwale usunięte i nie dostaniesz już o nim powiadomienia. Tej operacji nie można cofnąć."
+                        confirmLabel="Usuń przypomnienie"
+                    />
                 </div>
             </CardContent>
         </Card>

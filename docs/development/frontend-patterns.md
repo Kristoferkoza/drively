@@ -89,6 +89,17 @@ Rules:
   stan"), not "Wybierz…". Pass `clearOptionText` only where clearing means
   something else ("Brak przypisanego instruktora").
 
+### Destructive and money-writing confirmations
+
+A confirmation whose answer deletes, revokes, cancels, disables or locks passes
+`variant="destructive"` to `ConfirmDialog` (or `ConfirmActionButton`), so the
+confirm button is red; a money write (recording a payment, creating a refund)
+is confirmed with the default variant. A delete never fires on a single click:
+a bound server action behind a form goes through a confirmation that submits
+the form by id. `tests/components/confirm-dialog.test.ts` fails on a destructive
+answer without the variant and on a file that imports a destructive action with
+no confirmation, unless `CONFIRMED_ELSEWHERE` names it with the reason.
+
 ### Unsaved changes
 
 A form whose edits would be lost asks before they go, through

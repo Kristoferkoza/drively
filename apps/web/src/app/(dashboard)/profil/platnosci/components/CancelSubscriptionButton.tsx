@@ -45,6 +45,7 @@ export const CancelSubscriptionButton = ({
     return (
         <div className="space-y-2">
             <ConfirmDialog
+                variant="destructive"
                 trigger={
                     <Button
                         type="button"

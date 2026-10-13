@@ -82,6 +82,7 @@ export const SchoolJoinCodeControls = ({
                     />
 
                     <ConfirmDialog
+                        variant="destructive"
                         trigger={
                             <Button
                                 type="button"

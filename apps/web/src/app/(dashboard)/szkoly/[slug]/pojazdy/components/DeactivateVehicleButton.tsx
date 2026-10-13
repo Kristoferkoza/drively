@@ -211,6 +211,7 @@ export const DeactivateVehicleButton = ({
     // click (DESIGN.md: a destructive action names its effect and confirms).
     return (
         <ConfirmDialog
+            variant="destructive"
             onOpenChange={handleOpenChange}
             trigger={
                 <Button

@@ -111,6 +111,7 @@ export const OfficialEntryActions = ({
                                 title="Zablokować wpis oficjalny?"
                                 description="Po zablokowaniu wpisu dalsze zmiany będą wymagały osobnego procesu korekty. Upewnij się, że podpis instruktora i kursanta są poprawne."
                                 confirmLabel="Zablokuj wpis"
+                                variant="destructive"
                                 icon={LockKeyhole}
                                 pending={pending}
                                 onConfirm={onLock}

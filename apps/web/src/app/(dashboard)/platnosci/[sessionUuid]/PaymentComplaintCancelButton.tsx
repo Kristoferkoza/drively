@@ -51,6 +51,7 @@ export const PaymentComplaintCancelButton = ({
     return (
         <div className="mt-3 space-y-2">
             <ConfirmDialog
+                variant="destructive"
                 trigger={
                     <Button
                         type="button"

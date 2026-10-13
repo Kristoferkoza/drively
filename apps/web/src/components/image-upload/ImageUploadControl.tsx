@@ -143,6 +143,7 @@ export const ImageUploadControl = ({
                         and the button sits right under the dropzone. */}
                     {deleteAction && resolvedCurrentUrl && (
                         <ConfirmDialog
+                            variant="destructive"
                             trigger={
                                 <Button
                                     type="button"

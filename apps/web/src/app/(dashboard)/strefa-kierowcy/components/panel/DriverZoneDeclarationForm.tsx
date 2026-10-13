@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { NotebookPen } from 'lucide-react';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { EntityFormDialog } from '@/components/entity';
 import {
     DatePickerFormField,
@@ -92,18 +93,26 @@ export const DriverZoneDeclarationForm = ({
             {/* Its own footer: withdrawing the note is a second action beside saving it. */}
             <DialogFooter>
                 {declarationUuid && (
-                    <Button
-                        type="button"
-                        variant="destructive-outline"
-                        disabled={pending}
-                        onClick={() => {
+                    <ConfirmDialog
+                        trigger={
+                            <Button
+                                type="button"
+                                variant="destructive-outline"
+                                disabled={pending}
+                            >
+                                Usuń notatkę
+                            </Button>
+                        }
+                        variant="destructive"
+                        title="Usunąć notatkę?"
+                        description="Notatka i jej data znikną z Twojej listy. Tej operacji nie można cofnąć."
+                        confirmLabel="Usuń notatkę"
+                        onConfirm={() => {
                             void deleteLearnerDeclarationAction(
                                 declarationUuid,
                             ).then(() => setOpen(false));
                         }}
-                    >
-                        Usuń notatkę
-                    </Button>
+                    />
                 )}
                 <Button type="submit" loading={pending}>
                     Zapisz notatkę

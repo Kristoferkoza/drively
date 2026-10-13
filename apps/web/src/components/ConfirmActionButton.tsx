@@ -15,6 +15,7 @@ export const ConfirmActionButton = ({
     icon,
     pending,
     onConfirm,
+    variant,
 }: {
     title: string;
     description: string;
@@ -22,8 +23,11 @@ export const ConfirmActionButton = ({
     icon: LucideIcon;
     pending?: boolean;
     onConfirm: () => void;
+    /** `destructive` when the answer deletes, revokes, cancels or locks. */
+    variant?: 'default' | 'destructive';
 }) => (
     <ConfirmDialog
+        variant={variant}
         trigger={
             <Button
                 type="button"

@@ -50,6 +50,7 @@ const ConfirmInstallmentAction = ({
     dialogTitle,
     dialogDescription,
     confirmLabel,
+    variant,
 }: {
     formId: string;
     formAction: (formData: FormData) => void;
@@ -62,6 +63,8 @@ const ConfirmInstallmentAction = ({
     dialogTitle: string;
     dialogDescription: string;
     confirmLabel: string;
+    /** `destructive` for undoing a payment or deleting an instalment; recording one stays default. */
+    variant?: 'default' | 'destructive';
 }) => (
     <form id={formId} action={formAction}>
         <input type="hidden" name="schoolSlug" value={schoolSlug} />
@@ -69,6 +72,7 @@ const ConfirmInstallmentAction = ({
         <input type="hidden" name="installmentUuid" value={installmentUuid} />
 
         <ConfirmDialog
+            variant={variant}
             trigger={
                 <Button
                     type="button"
@@ -230,6 +234,7 @@ export const StudentInstallmentsCard = ({
                                                 dialogTitle="Cofnąć odnotowaną wpłatę?"
                                                 dialogDescription="Rata wróci do zaległości do rozliczenia. Poprawiaj to tylko wtedy, gdy wpłata została odnotowana przez pomyłkę."
                                                 confirmLabel="Cofnij wpłatę"
+                                                variant="destructive"
                                             />
                                         )}
                                     </div>
@@ -261,6 +266,7 @@ export const StudentInstallmentsCard = ({
                                                     dialogTitle="Usunąć ratę z harmonogramu?"
                                                     dialogDescription="Tej operacji nie można cofnąć. Rata zniknie z harmonogramu i z wydruku umowy."
                                                     confirmLabel="Usuń ratę"
+                                                    variant="destructive"
                                                 />
                                                 {/* Money, so it asks first, like undoing a payment does. */}
                                                 <ConfirmInstallmentAction

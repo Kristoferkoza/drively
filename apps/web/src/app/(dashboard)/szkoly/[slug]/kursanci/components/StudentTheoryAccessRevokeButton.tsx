@@ -46,6 +46,7 @@ export const StudentTheoryAccessRevokeButton = ({
     return (
         // The trigger is what Radix returns focus to when the dialog closes.
         <ConfirmDialog
+            variant="destructive"
             open={open}
             onOpenChange={setOpen}
             trigger={

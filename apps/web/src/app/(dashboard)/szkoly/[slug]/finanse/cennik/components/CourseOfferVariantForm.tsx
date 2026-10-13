@@ -177,6 +177,7 @@ export const CourseOfferVariantForm = ({
                                 title="Usunąć ten wariant?"
                                 description="Wariant zniknie z oferty i z cennika. Kursanci już zapisani na ten wariant zostają na kursie, ale bez przypisanego wariantu. Pozostałe warianty się nie zmienią."
                                 confirmLabel="Usuń wariant"
+                                variant="destructive"
                                 icon={Trash2}
                                 pending={deleting}
                                 onConfirm={() => removeVariant(variantUuid)}

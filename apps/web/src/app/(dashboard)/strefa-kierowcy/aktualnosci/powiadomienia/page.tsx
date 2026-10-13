@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { BellRing, PauseCircle, PlayCircle, Trash2 } from 'lucide-react';
+import { BellRing, PauseCircle, PlayCircle } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState } from '@/components/EmptyState';
@@ -14,6 +14,7 @@ import { getLicenseCategoryShortOptions } from '@/lib/category';
 import { getLicenseCategories } from '@/lib/category/api';
 import { driverZoneRoutes } from '@/lib/routes';
 
+import { ConfirmDeleteButton } from '../../components/ConfirmDeleteButton';
 import { PendingActionButton } from '../../components/PendingActionButton';
 import {
     deleteLegalUpdateSubscription,
@@ -112,18 +113,12 @@ const LegalUpdateSubscriptionCard = ({
                         {subscription.isActive ? 'Wstrzymaj' : 'Wznów'}
                     </PendingActionButton>
                 </form>
-                <form action={deleteAction}>
-                    <PendingActionButton
-                        variant="ghost"
-                        className="w-full sm:w-auto"
-                    >
-                        <Trash2
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        Usuń
-                    </PendingActionButton>
-                </form>
+                <ConfirmDeleteButton
+                    action={deleteAction}
+                    title="Usunąć subskrypcję?"
+                    description="Subskrypcja zostanie trwale usunięta i nie dostaniesz już powiadomień o pasujących zmianach w przepisach. Tej operacji nie można cofnąć."
+                    confirmLabel="Usuń subskrypcję"
+                />
             </CardContent>
         </Card>
     );

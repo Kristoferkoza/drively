@@ -43,6 +43,7 @@ export const HideBookableSlotButton = ({
                 <input type="hidden" name="slotUuid" value={slotUuid} />
             </form>
             <ConfirmDialog
+                variant="destructive"
                 trigger={
                     <Button
                         type="button"

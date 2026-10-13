@@ -112,6 +112,7 @@ export const SchoolBranchList = ({
                                 branch.isActive &&
                                 !branch.isDefault && (
                                     <ConfirmDialog
+                                        variant="destructive"
                                         trigger={
                                             <Button
                                                 type="button"

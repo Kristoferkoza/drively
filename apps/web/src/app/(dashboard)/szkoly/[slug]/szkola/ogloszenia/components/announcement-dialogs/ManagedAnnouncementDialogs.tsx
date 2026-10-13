@@ -63,6 +63,7 @@ export const ManagedAnnouncementDialogs = ({
             />
 
             <ConfirmDialog
+                variant="destructive"
                 open={activeDialog === 'delete'}
                 onOpenChange={(open) => {
                     setActiveDialog(open ? 'delete' : 'view');
