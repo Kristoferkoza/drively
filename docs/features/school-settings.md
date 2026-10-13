@@ -121,7 +121,8 @@ wyszukiwania.
 W pilocie (flaga `marketplace` wylaczona) przelacznika nie ma, a zapis
 preferencji w ogole nie wysyla aktywnosci szkoly, wiec nie zmieni jej wartosc
 pola, ktorego nikt nie widzial. Zostaje **minimalne wyprzedzenie**, z jakim
-kursant moze sam odwolac albo przelozyc jazde.
+kursant moze sam odwolac albo przelozyc jazde. Opis zakładki mówi wtedy tylko o
+tym wyprzedzeniu, bez widoczności w wyszukiwarce.
 
 ## Ustawienia szkoły w aplikacji mobilnej
 

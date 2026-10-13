@@ -78,6 +78,22 @@ export const canAddCalendarEntry = ({
         ),
     );
 
+/** Names only the tabs the add-entry dialog shows to this reader. */
+export const getCalendarEntryDialogDescription = ({
+    canManageBookableSlots,
+    canProposeLesson,
+}: {
+    canManageBookableSlots: boolean;
+    canProposeLesson: boolean;
+}): string => {
+    if (canManageBookableSlots && canProposeLesson) {
+        return 'Wybierz, czy chcesz wystawić kursantom slot do rezerwacji, czy wysłać konkretnemu kursantowi propozycję lekcji w tym terminie.';
+    }
+    return canManageBookableSlots
+        ? 'Wystaw kursantom slot do rezerwacji w tym terminie.'
+        : 'Wyślij konkretnemu kursantowi propozycję lekcji w tym terminie.';
+};
+
 /** A school closure or extra day opens the working hours, for whoever may change them. */
 export const getSchoolWorkingHoursHref = (
     event: Pick<SchoolCalendarEvent, 'type' | 'instructorUuid'>,

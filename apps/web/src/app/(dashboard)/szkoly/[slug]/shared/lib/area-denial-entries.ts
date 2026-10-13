@@ -152,7 +152,7 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
         'section:school-calendar',
         {
             title: 'Kalendarz szkoły jest poza Twoim zakresem',
-            reason: 'Kalendarz pokazuje grafiki, nieobecności i jazdy całej kadry.',
+            reason: 'Kalendarz szkoły pokazuje jej zamknięcia i dodatkowe terminy pracy.',
             ask: ['canManageAvailability'],
         },
     ],

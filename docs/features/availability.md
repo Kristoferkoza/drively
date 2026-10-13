@@ -97,11 +97,14 @@ nie ma osobnej strony jednej lekcji.
   Klikniecie pozycji otwiera panel ze szczegolami (status, notatka, instruktor,
   akcje). Z pustej kratki godzinowej mozna dodac nowy slot do rezerwacji albo
   wyslac kursantowi propozycje lekcji - plus pojawia sie tylko tam, gdzie nic nie
-  blokuje danej godziny. Wpis dostępności szkoły (zamknięcie albo dodatkowy
+  blokuje danej godziny. Opis tego okna nazywa tylko te możliwości, których
+  zakładki dana osoba widzi: sam slot, samą propozycję albo obie. Wpis dostępności szkoły (zamknięcie albo dodatkowy
   termin) ma w panelu link „Otwórz godziny pracy szkoły”, widoczny dla osoby,
   która może zmieniać dostępność kadry.
 - **Szkoła > Kalendarz** pokazuje wyłącznie zamknięcia szkoły i jej dodatkowe
-  terminy; panel każdego wpisu prowadzi do godzin pracy szkoły. Nie miesza w to
+  terminy; panel każdego wpisu prowadzi do godzin pracy szkoły. Legenda nazywa
+  te wpisy „Zamknięcia i dodatkowe terminy”, a odmowa dostępu i opis strony
+  mówią o tym samym, nie o grafikach i jazdach kadry. Nie miesza w to
   lekcji ani dostępności instruktorów; to miejsce na przyszłe wydarzenia
   ogólnoszkolne.
 - Gdy w tej samej godzinie tego samego dnia nakładają się grafik i wyjątek

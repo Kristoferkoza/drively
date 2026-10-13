@@ -25,7 +25,7 @@ import { SchoolAvailabilityCalendar } from './components/SchoolAvailabilityCalen
 
 export const metadata = privatePageMetadata(
     'Kalendarz szkoły',
-    'Sprawdzaj wydarzenia szkoły, lekcje i dostępność w jednym kalendarzu.',
+    'Sprawdzaj zamknięcia szkoły i jej dodatkowe terminy pracy.',
 );
 interface SchoolCalendarSearchParams {
     dzien?: string | string[];
@@ -80,9 +80,10 @@ const SchoolCalendarPage = async ({
     const schoolEvents = withSchoolScheduleCalendarVisualRoles(
         calendar.events.filter(isSchoolAvailabilityEvent),
     );
-    const schoolLegend = calendar.legend.filter((item) =>
-        schoolLegendTypes.has(item.type),
-    );
+    // The backend names this entry for every calendar; here it can only be a closure or an extra day.
+    const schoolLegend = calendar.legend
+        .filter((item) => schoolLegendTypes.has(item.type))
+        .map((item) => ({ ...item, label: 'Zamknięcia i dodatkowe terminy' }));
     return (
         <SchoolProfileAreaShell
             schoolSlug={slug}

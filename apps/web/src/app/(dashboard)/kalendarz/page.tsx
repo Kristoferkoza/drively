@@ -31,7 +31,7 @@ const CalendarPage = async ({
         <div className="space-y-6">
             <DashboardHeader
                 title="Mój kalendarz"
-                description="Wszystkie Twoje zajęcia i jazdy - jako kursant i jako instruktor - w jednym miejscu."
+                description="Twoje zaplanowane jazdy i zajęcia teoretyczne."
             />
             <GlobalUserCalendar
                 calendar={calendar}

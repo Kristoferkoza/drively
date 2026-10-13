@@ -1,3 +1,4 @@
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolPreferencesSettingsForm } from '../components/settings/SchoolPreferencesSettingsForm';
@@ -10,8 +11,10 @@ export const metadata = privatePageMetadata(
 
 export default renderSchoolSettingsPage({
     title: 'Preferencje',
-    description:
-        'Ustaw zachowanie profilu szkoły i jej widoczność w publicznej części aplikacji.',
+    // The visibility switch exists only with the marketplace module.
+    description: isModuleEnabled('marketplace')
+        ? 'Ustaw widoczność szkoły w publicznej wyszukiwarce i wyprzedzenie, z jakim kursant może sam odwołać albo przełożyć jazdę.'
+        : 'Ustaw, z jakim wyprzedzeniem kursant może sam odwołać albo przełożyć jazdę.',
     render: (settings, { schoolSlug, canEdit }) => (
         <SchoolPreferencesSettingsForm
             schoolSlug={schoolSlug}

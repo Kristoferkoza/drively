@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     canAddCalendarEntry,
+    getCalendarEntryDialogDescription,
     getCalendarInstructorName,
     getCalendarInstructorPreferredLessonDuration,
     getLessonSchedulingOptionsForCalendarInstructor,
@@ -203,5 +204,34 @@ describe('getSchoolWorkingHoursHref', () => {
             ),
             null,
         );
+    });
+});
+
+describe('the add-entry dialog description', () => {
+    it('offers both choices when slots and proposals are open', () => {
+        const text = getCalendarEntryDialogDescription({
+            canManageBookableSlots: true,
+            canProposeLesson: true,
+        });
+        assert.match(text, /slot/);
+        assert.match(text, /propozycj/);
+    });
+
+    it('names only the slot when no proposal can be made', () => {
+        const text = getCalendarEntryDialogDescription({
+            canManageBookableSlots: true,
+            canProposeLesson: false,
+        });
+        assert.match(text, /slot/);
+        assert.doesNotMatch(text, /propozycj/);
+    });
+
+    it('names only the proposal without the slot permission', () => {
+        const text = getCalendarEntryDialogDescription({
+            canManageBookableSlots: false,
+            canProposeLesson: true,
+        });
+        assert.match(text, /propozycj/);
+        assert.doesNotMatch(text, /slot/);
     });
 });

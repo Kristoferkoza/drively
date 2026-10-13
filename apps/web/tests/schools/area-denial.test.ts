@@ -254,3 +254,14 @@ describe('the denial names the permission and the way back', () => {
         }
     });
 });
+
+describe('the school calendar refusal', () => {
+    it('describes closures and extra terms, not the staff schedule', () => {
+        const { description } = describeAreaDenial('section:school-calendar');
+        // The second sentence quotes the permission label, which says "kadry" by itself.
+        const reason = description.split(' Poproś ')[0] ?? '';
+
+        assert.match(reason, /zamknięcia i dodatkowe terminy/);
+        assert.doesNotMatch(reason, /jazd|kadry|grafik/);
+    });
+});

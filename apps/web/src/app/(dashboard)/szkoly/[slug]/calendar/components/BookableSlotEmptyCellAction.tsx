@@ -25,6 +25,7 @@ import type {
 import { BookableSlotsForm } from './BookableSlotsForm';
 import { CalendarLessonProposalForm } from './CalendarLessonProposalForm';
 import {
+    getCalendarEntryDialogDescription,
     getLessonSchedulingOptionsForCalendarInstructor,
     hasCalendarLessonProposalOptions,
 } from './calendar-instructor-context';
@@ -83,9 +84,10 @@ export const BookableSlotEmptyCellAction = ({
                 <DialogHeader>
                     <DialogTitle>Dodaj wpis do kalendarza</DialogTitle>
                     <DialogDescription>
-                        Wybierz, czy chcesz wystawić kursantom slot do
-                        rezerwacji, czy wysłać konkretnemu kursantowi propozycję
-                        lekcji w tym terminie.
+                        {getCalendarEntryDialogDescription({
+                            canManageBookableSlots,
+                            canProposeLesson,
+                        })}
                     </DialogDescription>
                 </DialogHeader>
 
