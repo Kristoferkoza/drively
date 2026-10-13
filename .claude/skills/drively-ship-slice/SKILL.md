@@ -28,6 +28,15 @@ the subject) are the ones that have broken `main`.
    then `node scripts/claude/required-checks.mjs --base origin/main --run`.
    Formatting checked before that merge does not prove the tree you push.
    Do not squash locally: the `wip` commits stay, the squash merge folds them.
+   **A risky PR is reviewed before it is pushed.** It is risky when a file it
+   touches is under `apps/backend/apps/` outside `tests/` and `demo_seed/`, is a
+   migration, or is under `apps/web/src/server/` or a web `actions` directory.
+   Once the code is committed, start one `drively-reviewer` (`model: sonnet`) on
+   `git diff origin/main...HEAD`, while the full backend lane runs. Fix a
+   blocking finding in this PR and re-run the gates it touches; name the rest in
+   `## Ryzyka i ograniczenia` and the agent in `Subagents-used`. A finding only
+   the owner can settle is a question to them, unattended a park
+   (`drively-next-slice` §5).
 4. **Push**: `git push -u origin claude/<slug>` (a fast-forward; the pre-push
    hook refuses anything else).
 5. **Create the PR**: `gh pr create --base main --head claude/<slug> --title

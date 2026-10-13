@@ -16,10 +16,10 @@ gh pr list --state merged --base main --limit 300 --json number,headRefName,titl
 Keep PRs with `mergedAt` later than `reviewedMergedAt` (with no cursor, every
 PR listed) whose head starts with `claude/` and not `claude/analysis-`, oldest
 `mergedAt` first. Use the merge time, not the PR number: PRs merge out of
-number order. A PR is **risky** when a file it touches is under
-`apps/backend/apps/` outside `tests/` and `demo_seed/`, is a migration, or is
-under `apps/web/src/server/` or a web `actions` directory. A PR touching only
-copy, styles, docs or tests is not.
+number order. A PR is **risky** as `drively-ship-slice` step 3 defines it; a PR
+touching only copy, styles, docs or tests is not. A risky PR whose body's
+`Subagents-used` names `drively-reviewer` was reviewed before merging and
+counts as passed.
 
 Review the oldest eight risky PRs, one `drively-reviewer` each (`model: sonnet`,
 all in one message) on `gh pr diff <N>`: correctness, a changed contract, a

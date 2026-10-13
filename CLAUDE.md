@@ -193,12 +193,14 @@ authorized is still this section's job.
 Two standing exceptions, decided by the owner, each valid only inside its skill:
 
 1. **Unattended delivery** (`drively-next-slice`). A PR may be self-merged when
-   all four hold: the ID came from
+   all five hold: the ID came from
    `validate-backlog.mjs --next --autonomiczne` with `--bramki <lista>` or
    `--bez-bramek` naming the environment the session has; the local gates for
    the touched apps are green and `validate-backlog.mjs` reports zero errors;
    the PR closes exactly its row, deleting the row and its ID from every
-   `Zależy od`; the merge is `gh pr merge <N> --squash --subject …`.
+   `Zależy od`; a risky PR (`drively-ship-slice` step 3) had a
+   `drively-reviewer` pass with no blocking finding left open; the merge is
+   `gh pr merge <N> --squash --subject …`.
 2. **Parallel analysis** (`drively-analysis-turn`). A PR may be self-merged when
    its head is `claude/analysis-*` and
    `node scripts/claude/validate-proposals-append.mjs --base origin/main` is

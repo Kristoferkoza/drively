@@ -124,10 +124,11 @@ its ID wherever another row names it in `Zależy od`. The proof is the pull
 request number in the history, not a state column, and a dependency is satisfied
 exactly when its ID is gone. Forgetting the second half fails the validator.
 
-Merging is authorized for this mode and only this mode, on the four conditions
+Merging is authorized for this mode and only this mode, on the five conditions
 of **Git and release safety** in the root `CLAUDE.md`: the selector's pick, green
 gates with zero `validate-backlog.mjs` errors, a PR that closes exactly its row,
-and `gh pr merge <N> --squash --subject …`. Anything else stops at an open PR.
+a reviewed risky PR, and `gh pr merge <N> --squash --subject …`. Anything else
+stops at an open PR.
 
 ## 5. Park a row that turns out to need the owner
 
