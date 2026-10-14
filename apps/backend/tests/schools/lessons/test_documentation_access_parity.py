@@ -100,6 +100,20 @@ def _oracle_edit_teaching_note(m, lesson):
 
 
 def _oracle_sign_official_entry(m, lesson):
+    """Only the lesson's own instructor signs as instructor, a manager included."""
+    p = m.permissions
+    return bool(
+        lesson.instructor_id
+        and lesson.instructor_id == m.id
+        and (
+            _has(p, "canManageLessons")
+            or _has(p, "canTeachLessons")
+            or _has(p, "canSignLessonDocumentation")
+        )
+    )
+
+
+def _oracle_confirm_student_signature(m, lesson):
     p = m.permissions
     if _has(p, "canManageLessons"):
         return True
@@ -161,6 +175,7 @@ _LESSON_FUNCTIONS = [
     (access.can_edit_lesson_official_entry, _oracle_edit_official_entry),
     (access.can_edit_lesson_teaching_note, _oracle_edit_teaching_note),
     (access.can_sign_lesson_official_entry, _oracle_sign_official_entry),
+    (access.can_confirm_lesson_student_signature, _oracle_confirm_student_signature),
     (access.can_correct_lesson_official_entry, _oracle_correct_official_entry),
     (access.can_export_lesson_official_entry, _oracle_export_official_entry),
     (access.can_view_lesson_documentation_audit_log, _oracle_view_audit_log),

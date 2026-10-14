@@ -49,6 +49,7 @@ const documentation = (
     officialEntry,
     permissions: {
         canSignOfficialEntry: true,
+        canConfirmStudentSignature: true,
         canLockOfficialEntry: true,
         canCorrectOfficialEntry: false,
     },
@@ -128,7 +129,7 @@ describe('getStepCopy', () => {
     // naming who that is, so a staff member without the correction capability had no
     // way to find out from the screen.
     it('names who to contact for a correction on a locked entry', () => {
-        expect(getStepCopy('locked').description).toContain(
+        expect(getStepCopy('locked', true).description).toContain(
             'Skontaktuj się z właścicielem szkoły lub biurem',
         );
     });

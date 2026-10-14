@@ -121,11 +121,16 @@ def can_edit_lesson_teaching_note(membership, lesson) -> bool:
 
 
 def can_sign_lesson_official_entry(membership, lesson) -> bool:
-    if _manages_here(membership, lesson):
-        return True
+    # The instructor's signature is that person's own (§ 6 ust. 7), so managing
+    # lessons never signs someone else's card.
     return _is_own_lesson(membership, lesson) and has_capability(
         membership, "action:sign_lesson_documentation"
     )
+
+
+def can_confirm_lesson_student_signature(membership, lesson) -> bool:
+    """The office records the learner's paper signature, as does the lesson's instructor."""
+    return _manages_here(membership, lesson) or can_sign_lesson_official_entry(membership, lesson)
 
 
 def can_correct_lesson_official_entry(membership, lesson) -> bool:

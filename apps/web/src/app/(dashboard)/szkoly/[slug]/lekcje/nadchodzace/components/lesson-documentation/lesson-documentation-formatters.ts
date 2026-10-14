@@ -82,13 +82,18 @@ export const getOfficialEntrySignatureHint = ({
     instructorSigned,
     studentSigned,
     locked,
+    canSign,
 }: {
     instructorSigned: boolean;
     studentSigned: boolean;
     locked: boolean;
+    canSign: boolean;
 }): string => {
     if (locked) {
         return 'Wpis jest zablokowany. Każda zmiana wymaga zgłoszenia korekty.';
+    }
+    if (!instructorSigned && !canSign) {
+        return 'Karta czeka na podpis instruktora prowadzącego tę jazdę, który składa go na swoim koncie. Potem podpisuje kursant, w swoim panelu kursu.';
     }
     if (!instructorSigned) {
         return 'Najpierw podpisz wpis jako instruktor. Kursant podpisuje kartę sam, w swoim panelu kursu, a Ty blokujesz dokumentację po obu podpisach.';

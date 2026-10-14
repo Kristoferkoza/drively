@@ -468,6 +468,14 @@ obok, a temu właśnie ma zapobiegać podpis dwustronny.
 tej jednej metodzie: kursant, który nie podpisze sam, podpisuje na papierze, a
 pracownik ten fakt zapisuje. Potwierdzenie w sesji odrzuca tę ścieżkę.
 
+**Podpis instruktora składa wyłącznie instruktor tej jazdy.** To jego
+identyfikator i hasło, więc kierownik ani biuro nie podpisują karty za
+instruktora, także z uprawnieniem do zarządzania lekcjami: backend odrzuca taki
+podpis, a panel i aplikacja nie pokazują przycisku. Kierownik, który sam
+poprowadził jazdę, podpisuje ją jak każdy instruktor. Odnotowanie podpisu
+papierowego kursanta i zamknięcie karty zostają przy kierowniku, który do
+podpisu instruktora widzi na karcie, że czeka ona na instruktora.
+
 **Karta jest zbiorem migawek**, nie formularzem: dane kursanta, kategoria,
 numer ewidencyjny instruktora i rejestracja pojazdu zostały zapisane w chwili
 zamknięcia jazdy i nie zmieniają się później. Sprzedany za miesiąc samochód

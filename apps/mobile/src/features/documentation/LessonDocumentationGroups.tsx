@@ -46,9 +46,17 @@ export function NextStepCard({
     onSignStudent: () => void;
     onLock: () => void;
 }) {
-    const copy = getStepCopy(step);
     const entry = documentation.officialEntry;
     const canSign = documentation.permissions.canSignOfficialEntry;
+    const copy = getStepCopy(step, canSign);
+    const canConfirmStudent =
+        documentation.permissions.canConfirmStudentSignature;
+    // On the instructor's own step the copy already says who signs.
+    const watchesOnly =
+        !canConfirmStudent &&
+        step !== 'awaiting-instructor' &&
+        step !== 'locked' &&
+        step !== 'not-completed';
 
     return (
         // The single marker on this screen, on the single lifted card: what is
@@ -86,7 +94,7 @@ export function NextStepCard({
                 </Button>
             )}
 
-            {step === 'awaiting-student' && canSign && (
+            {step === 'awaiting-student' && canConfirmStudent && (
                 <Button
                     size="lg"
                     loading={busy}
@@ -122,7 +130,7 @@ export function NextStepCard({
                     </Button>
                 )}
 
-            {!canSign && step !== 'locked' && step !== 'not-completed' && (
+            {watchesOnly && (
                 <Text className="text-dense text-muted-foreground">
                     Podpis składa instruktor prowadzący tę jazdę.
                 </Text>

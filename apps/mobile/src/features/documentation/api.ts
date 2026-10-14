@@ -43,6 +43,7 @@ const officialEntrySchema = z.object({
 
 const permissionsSchema = z.object({
     canSignOfficialEntry: z.boolean(),
+    canConfirmStudentSignature: z.boolean(),
     canLockOfficialEntry: z.boolean(),
     canCorrectOfficialEntry: z.boolean().default(false),
 });

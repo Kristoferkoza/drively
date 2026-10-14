@@ -144,6 +144,7 @@ const lessonDocumentationPermissionsSchema = z.object({
     canEditOfficialEntry: z.boolean(),
     canEditTeachingNote: z.boolean(),
     canSignOfficialEntry: z.boolean(),
+    canConfirmStudentSignature: z.boolean(),
     canLockOfficialEntry: z.boolean(),
     canExportOfficialEntry: z.boolean(),
     canCorrectOfficialEntry: z.boolean().default(false),

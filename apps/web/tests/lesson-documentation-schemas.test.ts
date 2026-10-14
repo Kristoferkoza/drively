@@ -62,6 +62,7 @@ describe('rawLessonDocumentationSchema', () => {
                 canEditOfficialEntry: false,
                 canEditTeachingNote: false,
                 canSignOfficialEntry: false,
+                canConfirmStudentSignature: false,
                 canLockOfficialEntry: false,
                 canExportOfficialEntry: false,
                 canViewAuditLog: false,

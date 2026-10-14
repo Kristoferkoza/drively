@@ -32,16 +32,29 @@ export const OfficialEntryActions = ({
     const isLocked = Boolean(entry.lockedAt) || entry.status === 'locked';
     const instructorSigned = Boolean(entry.instructorSignedAt);
     const studentSigned = Boolean(entry.studentSignedAt);
-    const canSign = permissions.canSignOfficialEntry && !isLocked;
-    const canSignInstructor = canSign && !instructorSigned;
-    const canConfirmStudent = canSign && instructorSigned && !studentSigned;
+    const canSignInstructor =
+        permissions.canSignOfficialEntry && !isLocked && !instructorSigned;
+    const canConfirmStudent =
+        permissions.canConfirmStudentSignature &&
+        !isLocked &&
+        instructorSigned &&
+        !studentSigned;
     const canLock =
         permissions.canLockOfficialEntry &&
         instructorSigned &&
         studentSigned &&
         !isLocked;
 
-    if (!canSignInstructor && !canConfirmStudent && !canLock && !isLocked) {
+    // The office signs nothing for the instructor, yet follows the card to its paper signature and lock.
+    const followsCard = permissions.canConfirmStudentSignature;
+
+    if (
+        !canSignInstructor &&
+        !canConfirmStudent &&
+        !canLock &&
+        !isLocked &&
+        !followsCard
+    ) {
         return null;
     }
 
@@ -81,6 +94,7 @@ export const OfficialEntryActions = ({
                                 instructorSigned,
                                 studentSigned,
                                 locked: isLocked,
+                                canSign: permissions.canSignOfficialEntry,
                             })}
                         </p>
                     </div>

@@ -11,6 +11,7 @@ from ...models import (
 from ...presenters.schools import get_school_documentation_header
 from ...presenters.users import get_user_display_name
 from .access import (
+    can_confirm_lesson_student_signature,
     can_correct_lesson_official_entry,
     can_edit_lesson_official_entry,
     can_edit_lesson_teaching_note,
@@ -116,6 +117,7 @@ def build_lesson_documentation_payload(*, membership, lesson):
             "canEditOfficialEntry": can_edit_lesson_official_entry(membership, lesson),
             "canEditTeachingNote": can_edit_lesson_teaching_note(membership, lesson),
             "canSignOfficialEntry": can_sign_lesson_official_entry(membership, lesson),
+            "canConfirmStudentSignature": can_confirm_lesson_student_signature(membership, lesson),
             "canLockOfficialEntry": can_lock_lesson_official_entry(membership, lesson),
             "canExportOfficialEntry": can_export_lesson_official_entry(membership, lesson),
             "canCorrectOfficialEntry": can_correct_lesson_official_entry(membership, lesson),

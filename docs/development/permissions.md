@@ -290,6 +290,10 @@ the gate behind it.
 group**, so the screen can show it instead of leaving a control looking like the
 whole truth. An instructor edits and signs the documentation of their own
 lessons through `canTeachLessons`; the card says so under "Dokumentacja jazd".
+The instructor's signature belongs to the lesson's own instructor alone
+(`can_sign_lesson_official_entry`): `canManageLessons` records the learner's
+paper signature and locks the card (`can_confirm_lesson_student_signature`,
+`canConfirmStudentSignature` in the payload), but never signs for someone else.
 
 ## Shared policy engine (ABAC-04)
 

@@ -14,6 +14,7 @@ from ..lesson_daily_limit import (
     describe_documented_daily_practice_excess,
 )
 from .access import (
+    can_confirm_lesson_student_signature,
     can_edit_lesson_official_entry,
     can_edit_lesson_teaching_note,
     can_lock_lesson_official_entry,
@@ -147,7 +148,7 @@ def confirm_lesson_official_entry_student_signature(
     *, membership, lesson_uuid, signature_method, confirmed_by
 ):
     lesson = get_lesson_for_documentation_write(membership=membership, lesson_uuid=lesson_uuid)
-    if not can_sign_lesson_official_entry(membership, lesson):
+    if not can_confirm_lesson_student_signature(membership, lesson):
         raise PermissionDenied(
             "Nie masz uprawnień do potwierdzenia podpisu kursanta.",
             code="student_signature_confirmation_forbidden",

@@ -78,6 +78,7 @@ const buildDocumentation = (): LessonDocumentation =>
             canEditOfficialEntry: true,
             canEditTeachingNote: true,
             canSignOfficialEntry: true,
+            canConfirmStudentSignature: true,
             canLockOfficialEntry: true,
             canExportOfficialEntry: true,
             canCorrectOfficialEntry: true,

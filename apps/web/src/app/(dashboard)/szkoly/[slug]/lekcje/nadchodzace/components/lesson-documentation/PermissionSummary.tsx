@@ -12,7 +12,10 @@ export const PermissionSummary = ({
     const { permissions } = documentation;
     const actions = [
         permissions.canEditOfficialEntry ? 'Edycja wpisu oficjalnego' : null,
-        permissions.canSignOfficialEntry ? 'Podpis wpisu' : null,
+        permissions.canSignOfficialEntry ? 'Podpis instruktora' : null,
+        permissions.canConfirmStudentSignature
+            ? 'Podpis papierowy kursanta'
+            : null,
         permissions.canLockOfficialEntry ? 'Blokada wpisu' : null,
         permissions.canEditTeachingNote ? 'Edycja notatki' : null,
         permissions.canExportOfficialEntry ? 'Eksport' : null,

@@ -429,6 +429,41 @@ def test_instructor_can_sign_student_confirm_and_lock_own_official_entry():
     assert lock_response.data["officialEntry"]["lockedByName"] == "Adam Instruktor"
 
 
+def test_manager_cannot_sign_as_instructor_but_records_the_paper_signature_and_locks():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    _complete_lesson_with_documentation(lesson, instructor_user)
+    manager_user = create_user("lesson-doc-api-sign-manager@example.com")
+    create_membership(manager_user, school, MANAGER_WORK_PERMISSIONS)
+    manager = authenticated_client(manager_user)
+
+    permissions = manager.get(_documentation_url(school, lesson)).data["permissions"]
+    assert permissions["canSignOfficialEntry"] is False
+    assert permissions["canConfirmStudentSignature"] is True
+
+    refused = manager.post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "session_confirmation"},
+        format="json",
+    )
+    assert refused.status_code == 403
+    assert LessonOfficialEntry.objects.get(lesson=lesson).instructor_signed_at is None
+
+    signed = authenticated_client(instructor_user).post(
+        _instructor_signature_url(school, lesson),
+        {"signatureMethod": "session_confirmation"},
+        format="json",
+    )
+    assert signed.status_code == 200
+    assert signed.data["permissions"]["canSignOfficialEntry"] is True
+    for url, payload in (
+        (_student_signature_url(school, lesson), {"signatureMethod": "paper"}),
+        (_lock_documentation_url(school, lesson), {}),
+    ):
+        assert manager.post(url, payload, format="json").status_code == 200
+    assert LessonOfficialEntry.objects.get(lesson=lesson).is_locked
+
+
 def test_official_entry_with_missing_formal_data_cannot_be_signed():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     lesson.vehicle = None

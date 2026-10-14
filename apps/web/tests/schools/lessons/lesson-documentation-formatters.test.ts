@@ -24,17 +24,30 @@ describe('getOfficialEntrySignatureHint', () => {
         instructorSigned: boolean,
         studentSigned: boolean,
         locked = false,
+        canSign = true,
     ) =>
         getOfficialEntrySignatureHint({
             instructorSigned,
             studentSigned,
             locked,
+            canSign,
         });
 
     it('asks the instructor to sign first while nobody has', () => {
         assert.match(
             hint(false, false),
             /^Najpierw podpisz wpis jako instruktor\./,
+        );
+    });
+
+    it('tells the office the card waits for the instructor instead of asking it to sign', () => {
+        assert.match(
+            hint(false, false, false, false),
+            /czeka na podpis instruktora prowadzącego/,
+        );
+        assert.doesNotMatch(
+            hint(false, false, false, false),
+            /Najpierw podpisz/,
         );
     });
 

@@ -69,6 +69,7 @@ const entry = (
 
 const documentation = (
     permissions: LessonDocumentation['permissions'],
+    officialEntry: LessonOfficialEntry = entry(),
 ): LessonDocumentation => ({
     lesson: {
         uuid: 'lesson-1',
@@ -82,15 +83,23 @@ const documentation = (
         vehicleName: 'Toyota Yaris',
         category: 'B',
     },
-    officialEntry: entry(),
+    officialEntry,
     permissions,
 });
+
+const managerOnAnotherInstructorsLesson = {
+    canSignOfficialEntry: false,
+    canConfirmStudentSignature: true,
+    canLockOfficialEntry: true,
+    canCorrectOfficialEntry: true,
+};
 
 describe('lesson documentation screen', () => {
     it('names who to contact for a correction, for a member who cannot request one', async () => {
         mockedFetch.mockResolvedValue(
             documentation({
                 canSignOfficialEntry: false,
+                canConfirmStudentSignature: false,
                 canLockOfficialEntry: false,
                 canCorrectOfficialEntry: false,
             }),
@@ -109,6 +118,7 @@ describe('lesson documentation screen', () => {
         mockedFetch.mockResolvedValue(
             documentation({
                 canSignOfficialEntry: false,
+                canConfirmStudentSignature: false,
                 canLockOfficialEntry: false,
                 canCorrectOfficialEntry: false,
             }),
@@ -117,5 +127,44 @@ describe('lesson documentation screen', () => {
         renderWithProviders(<DocumentationScreen />);
 
         expect(await screen.findByText('29.07.2026, 09:00-10:30')).toBeTruthy();
+    });
+
+    it('leaves the instructor signature to the instructor, even for the office', async () => {
+        mockedFetch.mockResolvedValue(
+            documentation(
+                managerOnAnotherInstructorsLesson,
+                entry({
+                    instructorSignedAt: null,
+                    studentSignedAt: null,
+                    lockedAt: null,
+                }),
+            ),
+        );
+
+        renderWithProviders(<DocumentationScreen />);
+
+        expect(
+            await screen.findByText('Czeka na podpis instruktora'),
+        ).toBeTruthy();
+        expect(screen.queryByText('Twój podpis')).toBeNull();
+        expect(screen.queryByText('Podpisz jako instruktor')).toBeNull();
+    });
+
+    it('lets the office record the paper signature once the instructor signed', async () => {
+        mockedFetch.mockResolvedValue(
+            documentation(
+                managerOnAnotherInstructorsLesson,
+                entry({ studentSignedAt: null, lockedAt: null }),
+            ),
+        );
+
+        renderWithProviders(<DocumentationScreen />);
+
+        expect(
+            await screen.findByText('Podpis papierowy kursanta'),
+        ).toBeTruthy();
+        expect(
+            screen.queryByText('Podpis składa instruktor prowadzący tę jazdę.'),
+        ).toBeNull();
     });
 });

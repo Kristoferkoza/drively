@@ -86,6 +86,18 @@ const STEP_COPY: Record<DocumentationStep, StepCopy> = {
     },
 };
 
-export function getStepCopy(step: DocumentationStep): StepCopy {
-    return STEP_COPY[step];
+// The office sees the card too, but the instructor's signature is only the instructor's own.
+const AWAITING_ANOTHER_INSTRUCTOR: StepCopy = {
+    title: 'Czeka na podpis instruktora',
+    description:
+        'Kartę podpisuje instruktor prowadzący tę jazdę, na swoim koncie. Potem kursant podpisze ją u siebie.',
+};
+
+export function getStepCopy(
+    step: DocumentationStep,
+    canSign: boolean,
+): StepCopy {
+    return step === 'awaiting-instructor' && !canSign
+        ? AWAITING_ANOTHER_INSTRUCTOR
+        : STEP_COPY[step];
 }

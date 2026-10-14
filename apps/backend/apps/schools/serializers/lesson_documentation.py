@@ -180,6 +180,7 @@ class LessonDocumentationPermissionsSerializer(serializers.Serializer):
     canEditOfficialEntry = serializers.BooleanField()
     canEditTeachingNote = serializers.BooleanField()
     canSignOfficialEntry = serializers.BooleanField()
+    canConfirmStudentSignature = serializers.BooleanField()
     canLockOfficialEntry = serializers.BooleanField()
     canExportOfficialEntry = serializers.BooleanField()
     canCorrectOfficialEntry = serializers.BooleanField(required=False)
