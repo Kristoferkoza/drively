@@ -60,15 +60,11 @@ from .choices import (
 from .document_snapshots import GeneratedDocumentSnapshot
 from .documents import CourseDocument
 from .driving_hour_balances import DrivingHourBalance
-from .enrollments import (
-    CourseEnrollment,
-    CourseInstructorAssignmentHistory,
-    CourseRequirementStatus,
-    InstructorAssignmentProposal,
-)
+from .enrollments import CourseEnrollment, CourseRequirementStatus
 from .exams import CourseExam
 from .funnel import FunnelEvent
 from .installments import CourseInstallment
+from .instructor_assignments import CourseInstructorAssignmentHistory, InstructorAssignmentProposal
 from .leads import SchoolLead
 from .lesson_documentation import (
     LessonDocumentationAuditLog,

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from apps.schools.models import (
@@ -194,9 +195,10 @@ def test_closing_freezes_the_ordinal_name_and_instructor_the_register_prints():
     assert entry["instructorRecordNumber"] == "EWI-0001"
 
 
-def test_a_closed_courses_ordinal_does_not_move_when_an_earlier_course_is_added_later():
-    """`Lp. 1` printed today has to stay `Lp. 1` on a re-print,
-    even once a course that started earlier is entered afterwards."""
+def test_a_course_added_later_with_an_earlier_start_never_repeats_a_printed_number():
+    """`Lp. 1` printed today has to stay `Lp. 1` on a re-print, and a course
+    that started earlier but is entered afterwards takes the next number, live
+    and once closed."""
     school = create_school("OSK Ewidencja Numer Po Zamknieciu")
     manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
     closed = _enrollment(school, "closed-first", started_at=date(2026, 8, 17))
@@ -207,12 +209,33 @@ def test_a_closed_courses_ordinal_does_not_move_when_an_earlier_course_is_added_
 
     # Entered afterwards with an earlier start date - the kind of backdated
     # row a roster import produces (roster_import.py).
-    _enrollment(school, "earlier-later", started_at=date(2026, 7, 1))
+    backdated = _enrollment(school, "earlier-later", started_at=date(2026, 7, 1))
 
     second_read = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"]
-    closed_entry = next(e for e in second_read if e["enrollmentUuid"] == str(closed.uuid))
-    assert closed_entry["ordinal"] == 1
-    assert closed_entry["isClosed"] is True
+    assert [(e["enrollmentUuid"], e["ordinal"], e["isClosed"]) for e in second_read] == [
+        (str(closed.uuid), 1, True),
+        (str(backdated.uuid), 2, False),
+    ]
+
+    close_course_enrollment(
+        backdated, reason=CourseClosureReason.INTERRUPTED, closed_by=manager.user
+    )
+    third_read = _client(manager).get(REGISTER_URL.format(uuid=school.uuid)).data["entries"]
+    assert [(e["enrollmentUuid"], e["ordinal"]) for e in third_read] == [
+        (str(closed.uuid), 1),
+        (str(backdated.uuid), 2),
+    ]
+
+
+def test_the_database_refuses_a_number_already_given_in_the_same_year():
+    school = create_school("OSK Ewidencja Unikalny Numer")
+    frozen = {"closed_at": timezone.now(), "closure_reason": CourseClosureReason.INTERRUPTED}
+    _enrollment(school, "first", started_at=date(2026, 2, 1), closed_ordinal=1, **frozen)
+    # Another year's book starts its own count.
+    _enrollment(school, "last-year", started_at=date(2025, 2, 1), closed_ordinal=1, **frozen)
+
+    with pytest.raises(IntegrityError), transaction.atomic():
+        _enrollment(school, "repeat", started_at=date(2026, 9, 1), closed_ordinal=1, **frozen)
 
 
 def test_an_open_course_reports_the_attendance_register_not_the_dead_counter():

@@ -42,8 +42,7 @@ def create_background_archived_courses(
     # Past the running roster, so no archived learner shares a name with one.
     first_person_index = background_instructor_count() + background_student_count()
     variant = get_default_variant(offer)
-    # Oldest first: closing freezes the register number among the courses that
-    # exist, and a later start never moves an earlier one.
+    # Oldest first: closing gives out the register numbers, so they follow the start dates.
     for index in range(BACKGROUND_ARCHIVED_COURSE_COUNT):
         started_days_ago = _OLDEST_START_DAYS_AGO - index * _START_SPACING_DAYS
         user = create_background_user(

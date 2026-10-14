@@ -276,11 +276,16 @@ toku widzi poprawioną liczbę od razu, bez dodatkowego kroku. Korekta jest
 możliwa tylko dla kursu wciąż otwartego - po zamknięciu wpis w książce jest
 zamrożony (§ 17) i nie ma już czego przesuwać.
 
-Numeracja biegnie **w obrebie rocznika rozpoczecia**, tak jak w papierowej
-ksiazce prowadzonej rocznikami. Numer wpisu nie zmienia sie po przelaczeniu
-widoku na pojedynczy rocznik ani, dla wpisu zamknietego, w czasie - kolejny,
-wczesniej rozpoczety zapis w tym samym roczniku przesuwa tylko numery kursow
-wciaz w toku.
+Numeracja biegnie **w obrębie rocznika rozpoczęcia**, tak jak w papierowej
+książce prowadzonej rocznikami. Numer nadaje **zamknięcie kursu**: kurs dostaje
+kolejny numer swojego rocznika w kolejności zamykania, nie dat rozpoczęcia, więc
+kurs dopisany później z wcześniejszą datą rozpoczęcia nie powtórzy numeru już
+wydrukowanego. Kurs w toku pokazuje numer podglądowy, następny po zamkniętych
+wpisach rocznika; może się on zmienić, gdy wcześniej zamknie się inny kurs.
+W obrębie szkoły i rocznika żaden numer nie powtarza się ani przed zamknięciem,
+ani po nim (pilnuje tego też baza danych), a wpisy rocznika stoją w kolejności
+numerów. Numer wpisu nie zmienia się po przełączeniu widoku na pojedynczy rocznik
+ani, dla wpisu zamkniętego, w czasie.
 
 Tozsamosc kursanta identyfikuje **data urodzenia, nie PESEL** - § 6 pyta o date,
 a produkt nie zbiera numeru, ktory musialby potem chronic przez dziesiec lat.

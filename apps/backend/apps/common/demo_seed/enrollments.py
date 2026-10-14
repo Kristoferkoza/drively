@@ -9,7 +9,7 @@ from apps.schools.models import (
     CourseOfferVariantType,
 )
 from apps.schools.presenters.users import get_user_display_name
-from apps.schools.services.training_register import current_ordinal
+from apps.schools.services.training_register import next_closed_ordinal
 
 from .offers import get_active_service_addon_selections
 from .time_helpers import demo_datetime_at
@@ -325,7 +325,9 @@ def close_demo_enrollment(enrollment, *, reason, closed_at, note):
     enrollment.closure_note = note
     enrollment.closed_theory_hours = enrollment.theory_done
     enrollment.closed_practice_hours = enrollment.practice_done
-    enrollment.closed_ordinal = current_ordinal(enrollment)
+    # A rerun keeps the number, as the register keeps a closed entry's.
+    if enrollment.closed_ordinal is None:
+        enrollment.closed_ordinal = next_closed_ordinal(enrollment)
     # Same guard as `close_course_enrollment`: an already-anonymised account
     # already carries the real identity here, reading the (cleared) live
     # account now would overwrite it.

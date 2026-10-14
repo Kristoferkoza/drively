@@ -212,7 +212,7 @@ SCHOOL_WIDE_BY_DESIGN = {
         "_get_student_booking_vehicle": "keyed to the learner's own booking, not to a staff reach",
     },
     "services/training_register.py": {
-        "current_ordinal": "a statutory report about the whole centre, behind a school-wide gate",
+        "next_closed_ordinal": "a statutory register about the whole centre, written by a closing the view scoped",
     },
     "services/weekly_analytics_report.py": {
         "_build_weekly_report": "a scheduled report with no request to scope by",

@@ -18,11 +18,12 @@ from ..models import (
     CourseExamStatus,
     DrivingLesson,
     DrivingLessonStatus,
+    DrivingSchool,
 )
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
 from .completion_certificates import REQUIREMENT_LABELS, evaluate_completion_eligibility
-from .training_register import current_ordinal
+from .training_register import next_closed_ordinal
 
 
 @transaction.atomic
@@ -36,6 +37,9 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
             {"reason": "Nieprawidłowy powód zakończenia kursu."}, code="invalid_closure_reason"
         )
 
+    # The school first, as certificate issuing does: two closings would otherwise
+    # read the same highest number and print it twice.
+    DrivingSchool.objects.select_for_update(of=("self",)).get(pk=enrollment.school_id)
     locked = CourseEnrollment.objects.select_for_update(of=("self",)).get(pk=enrollment.pk)
     if locked.closed_at is not None:
         raise DRFValidationError(
@@ -104,7 +108,7 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     _, theory_total, theory_hours = get_theory_attendance_summary(locked)
     locked.closed_theory_hours = theory_hours if theory_total else locked.theory_done
     locked.closed_practice_hours = locked.practice_done
-    locked.closed_ordinal = current_ordinal(locked)
+    locked.closed_ordinal = next_closed_ordinal(locked)
     # An account anonymised before closing already carries the real identity
     # here, and the live one was cleared on purpose, so reading it now would
     # overwrite the one copy the erasure was supposed to leave behind.

@@ -1,7 +1,9 @@
 """The training register § 6 asks for, with § 17's hours, kept for ten years.
 
-Derived rather than stored, because a parallel table would be a second copy free to drift. The ordinal counts within the start year, like one paper book per year, and a closed entry's number is frozen with its hours. Identification is the date of birth, which is what § 6 asks for.
+Derived rather than stored, because a parallel table would be a second copy free to drift. The ordinal counts within the start year, like one paper book per year, and closing gives an entry the year's next number, frozen with its hours. Identification is the date of birth, which is what § 6 asks for.
 """
+
+from django.db.models import Max
 
 from ..models import CourseClosureReason, CourseEnrollment
 from ..presenters.users import get_user_display_name
@@ -35,22 +37,16 @@ def _open_theory_hours(enrollment, theory_summaries) -> int:
     return theory_hours if theory_total else enrollment.theory_done
 
 
-def current_ordinal(enrollment) -> int:
-    """Where this entry sits in its start year's sequence right now.
+def next_closed_ordinal(enrollment) -> int:
+    """The number closing gives an entry: the next one in its start year's book.
 
-    One definition for both callers: closing freezes the number, the register recomputes it live for whatever is still open.
+    Given in closing order rather than by start date, so a course entered later with an earlier start cannot take a number already printed. The caller holds the school's row lock.
     """
-    if enrollment.started_at is None:
-        return 0
-    siblings = list(
-        CourseEnrollment.objects.filter(
-            school_id=enrollment.school_id,
-            started_at__year=enrollment.started_at.year,
-        )
-        .order_by("started_at", "created_at", "id")
-        .values_list("id", flat=True)
-    )
-    return siblings.index(enrollment.id) + 1
+    highest = CourseEnrollment.objects.filter(
+        school_id=enrollment.school_id,
+        started_at__year=enrollment.started_at.year,
+    ).aggregate(highest=Max("closed_ordinal"))["highest"]
+    return (highest or 0) + 1
 
 
 def _entry(enrollment, ordinal, entry_year, theory_summaries):
@@ -62,10 +58,7 @@ def _entry(enrollment, ordinal, entry_year, theory_summaries):
     frozen_identity = closed or user.anonymized_at
 
     return {
-        # The live count keeps every entry's position honest while it is still
-        # a preview; once closed, the position that was true at closing wins,
-        # regardless of what gets inserted into the year afterwards.
-        "ordinal": enrollment.closed_ordinal if closed else ordinal,
+        "ordinal": ordinal,
         # The year the ordinal counts within, so the table can show where one
         # book ends and the next begins instead of printing two rows numbered 1.
         "registerYear": entry_year,
@@ -118,14 +111,29 @@ def build_training_register(school, *, enrollments, year=None) -> dict:
     # was one query for every course the school ever ran.
     theory_summaries = get_theory_attendance_summaries(ordered)
 
+    # A closed entry keeps the number closing gave it; an open one previews its
+    # place after the year's highest, so no number is printed twice.
+    last_ordinal: dict[int | None, int] = {}
+    for enrollment in ordered:
+        if enrollment.closed_at is not None:
+            entry_year = enrollment.started_at.year if enrollment.started_at else None
+            last_ordinal[entry_year] = max(
+                last_ordinal.get(entry_year, 0), enrollment.closed_ordinal or 0
+            )
+
     entries = []
-    ordinals: dict[int | None, int] = {}
     for enrollment in ordered:
         entry_year = enrollment.started_at.year if enrollment.started_at else None
-        ordinals[entry_year] = ordinals.get(entry_year, 0) + 1
+        if enrollment.closed_at is None:
+            last_ordinal[entry_year] = last_ordinal.get(entry_year, 0) + 1
+            ordinal = last_ordinal[entry_year]
+        else:
+            ordinal = enrollment.closed_ordinal or 0
         if year is not None and entry_year != year:
             continue
-        entries.append(_entry(enrollment, ordinals[entry_year], entry_year, theory_summaries))
+        entries.append(_entry(enrollment, ordinal, entry_year, theory_summaries))
+    # Each year's book reads in number order: closed entries first, as they closed.
+    entries.sort(key=lambda entry: (entry["registerYear"] or 0, entry["ordinal"]))
 
     closed_count = sum(1 for entry in entries if entry["isClosed"])
 
