@@ -21,11 +21,11 @@ test("only the course overview carries the progress card, and the title appears 
 
   await page.goto(course!);
   await expect(page.getByText("Postęp kursu", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: /^Kurs kat\./ })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: /^Kat\. / })).toHaveCount(1);
 
   for (const tab of ["jazdy", "formalnosci", "egzaminy", "wiadomosci"]) {
     await page.goto(`${course}/${tab}`);
-    await expect(page.getByRole("heading", { name: /^Kurs kat\./ })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: /^Kat\. / })).toHaveCount(1);
     await expect(page.getByText("Postęp kursu", { exact: true })).toHaveCount(0);
   }
 });
