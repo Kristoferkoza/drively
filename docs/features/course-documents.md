@@ -80,6 +80,15 @@ może go zwrócić; pola wracają, gdy tamta szkoła odda profil do starostwa.
 kursanta. Numer trafia do profilu kandydata tej osoby. Kursant widzi numer w
 swoim profilu i w formalnościach kursu, ale sam go nie wpisuje ani nie poprawia.
 
+Szkoła widzi profil tylko w czasie szkolenia, więc **zamknięcie kursu zamraża w
+nim stan profilu**: numer PKK oraz daty pobrania i zwrotu. Książka ewidencji,
+pakiet ukończenia i formalności zamkniętego kursu pokazują ten zamrożony stan,
+nawet gdy profil zmieni się później. Zapis dokumentu zamkniętego kursu przechodzi,
+ale numer z dokumentu PKK nie trafia już do profilu. Formalności zamkniętego
+kursu zapisują się, gdy oba pola powtarzają zamrożony stan; ich zmiana kończy się
+komunikatem „Kurs jest zamknięty, obiegu profilu PKK nie można już zmienić.”
+Zwrot profilu trzeba więc odnotować przed zamknięciem kursu.
+
 ## Dostarczanie dokumentow
 
 Kursant dostarcza dokument szkole poza systemem: przynosi go do biura albo

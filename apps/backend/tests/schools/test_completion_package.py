@@ -161,6 +161,7 @@ def test_a_pkk_out_of_the_readers_rls_scope_reads_as_not_yet_returned():
             raise CandidateProfile.DoesNotExist
 
     class Enrollment:
+        closed_at = None
         requirement_status = OutOfScopeRequirements()
 
     assert _pkk_returned_at(Enrollment()) is None

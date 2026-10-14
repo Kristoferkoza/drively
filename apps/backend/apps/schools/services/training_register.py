@@ -8,7 +8,7 @@ from django.db.models import Max
 from ..models import CourseClosureReason, CourseEnrollment
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summaries
-from .candidate_profile import read_for as read_candidate_profile
+from .candidate_profile import course_pkk
 from .print_templates import working_layout_label
 
 REGISTER_VERSION = working_layout_label("książka ewidencji osób szkolonych")
@@ -22,14 +22,11 @@ _CLOSURE_LABELS = dict(CourseClosureReason.choices)
 
 
 def _pkk_number(enrollment) -> str:
-    """The number the register prints, read from the profile that owns it.
+    """The number the register prints, frozen with the entry once the course closes.
 
     An entry without one is legitimate: the course may still be waiting for the office.
     """
-    requirements = getattr(enrollment, "requirement_status", None)
-    profile = read_candidate_profile(requirements)
-
-    return profile.pkk_number if profile else ""
+    return course_pkk(enrollment).number
 
 
 def _open_theory_hours(enrollment, theory_summaries) -> int:

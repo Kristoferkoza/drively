@@ -159,7 +159,7 @@ export const updateSchoolStudentReadiness = async (
         fallbackMessage: '',
         failureCode: 'SCHOOL_STUDENT_READINESS_UPDATE_FAILED',
         // A stale save answers 409, which the action reads to revalidate.
-        refusalStatuses: [403, 404, 409],
+        refusalStatuses: [400, 403, 404, 409],
     });
 };
 

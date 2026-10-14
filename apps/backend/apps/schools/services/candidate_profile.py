@@ -3,7 +3,8 @@
 Every move lives here, so "blocked by two schools at once" is impossible by construction rather than by discipline.
 """
 
-from datetime import date
+from datetime import date, datetime
+from typing import NamedTuple
 
 from django.db import transaction
 from django.utils import timezone
@@ -36,6 +37,33 @@ def read_for(requirement_status) -> CandidateProfile | None:
         return requirement_status.candidate_profile
     except CandidateProfile.DoesNotExist:
         return None
+
+
+class CoursePkk(NamedTuple):
+    number: str
+    downloaded_at: datetime | None
+    returned_at: datetime | None
+
+
+def course_pkk(enrollment) -> CoursePkk:
+    """What a course states about its PKK profile: live while it runs, frozen at closing.
+
+    Row level security hides the profile from a school once its course closes, so a closed course answers with its copy.
+    """
+    if enrollment.closed_at is not None:
+        return CoursePkk(
+            enrollment.closed_pkk_number,
+            enrollment.closed_pkk_downloaded_at,
+            enrollment.closed_pkk_returned_at,
+        )
+
+    profile = read_for(getattr(enrollment, "requirement_status", None))
+    if profile is None:
+        return CoursePkk("", None, None)
+    # The dates of another school's borrow are its own, not this course's.
+    if _held_by_another_school(profile, enrollment.school_id):
+        return CoursePkk(profile.pkk_number, None, None)
+    return CoursePkk(profile.pkk_number, profile.blocked_at, profile.released_at)
 
 
 def _held_by_another_school(profile: CandidateProfile, school_id: int) -> bool:

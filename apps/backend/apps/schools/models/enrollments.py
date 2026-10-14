@@ -184,6 +184,11 @@ class CourseEnrollment(UuidModel, TimeStampedModel):
     closed_ordinal = models.PositiveIntegerField(null=True, blank=True)
     closed_instructor_name = models.CharField(max_length=255, blank=True)
     closed_instructor_record_number = models.CharField(max_length=64, blank=True)
+    # What the course said about its PKK profile when it closed: the school's
+    # read of the profile ends with the training (row level security).
+    closed_pkk_number = models.CharField(max_length=32, blank=True)
+    closed_pkk_downloaded_at = models.DateTimeField(null=True, blank=True)
+    closed_pkk_returned_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ("status", "-started_at", "-created_at")

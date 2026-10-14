@@ -22,6 +22,7 @@ from ..models import (
 )
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import get_theory_attendance_summary
+from .candidate_profile import course_pkk
 from .completion_certificates import REQUIREMENT_LABELS, evaluate_completion_eligibility
 from .training_register import next_closed_ordinal
 
@@ -98,6 +99,8 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
                 code="course_requirements_unmet",
             )
 
+    # Read while the course is still open: once closed it answers with this copy.
+    pkk = course_pkk(locked)
     locked.closed_at = timezone.now()
     locked.closure_reason = reason
     locked.closure_note = note or ""
@@ -130,6 +133,7 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     locked.closed_instructor_record_number = (
         instructor.instructor_record_number if instructor else ""
     )
+    locked.closed_pkk_number, locked.closed_pkk_downloaded_at, locked.closed_pkk_returned_at = pkk
     locked.status = CourseEnrollmentStatus.INACTIVE
     locked.save(
         update_fields=[
@@ -144,6 +148,9 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
             "student_birth_date",
             "closed_instructor_name",
             "closed_instructor_record_number",
+            "closed_pkk_number",
+            "closed_pkk_downloaded_at",
+            "closed_pkk_returned_at",
             "status",
             "updated_at",
         ]

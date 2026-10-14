@@ -3,10 +3,7 @@ from datetime import datetime
 from rest_framework import serializers
 
 from ..models import CourseRequirementStatus
-from ..services.candidate_profile import (
-    is_held_by_another_school,
-    read_for as read_candidate_profile_for,
-)
+from ..services.candidate_profile import course_pkk, is_held_by_another_school
 from ..services.readiness import update_manual_readiness
 from .documents import CourseDocumentSerializer
 
@@ -35,16 +32,13 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
     pkkHeldByAnotherSchool = serializers.SerializerMethodField()
 
     def get_pkkNumber(self, status) -> str:
-        profile = read_candidate_profile_for(status)
-        return profile.pkk_number if profile else ""
+        return course_pkk(status.enrollment).number
 
     def get_pkkDownloadedAt(self, status) -> datetime | None:
-        profile = read_candidate_profile_for(status)
-        return profile.blocked_at if profile else None
+        return course_pkk(status.enrollment).downloaded_at
 
     def get_pkkReturnedAt(self, status) -> datetime | None:
-        profile = read_candidate_profile_for(status)
-        return profile.released_at if profile else None
+        return course_pkk(status.enrollment).returned_at
 
     def get_pkkHeldByAnotherSchool(self, status) -> bool:
         return is_held_by_another_school(status.enrollment)

@@ -9,6 +9,7 @@ from apps.schools.selectors.theory import (
     measured_theory_hours,
     theory_attendance_ratio,
 )
+from apps.schools.services.candidate_profile import course_pkk
 
 from .documents import (
     get_course_document_meta,
@@ -31,13 +32,6 @@ def format_hours_pl(value) -> str:
         quantized = quantized.to_integral_value()
 
     return f"{quantized:f}".replace(".", ",")
-
-
-def _profile_number(requirement_status) -> str:
-    """The number from the candidate profile, or nothing if there is none yet."""
-    profile = requirement_status.candidate_profile
-
-    return profile.pkk_number if profile else ""
 
 
 def build_requirement_item(
@@ -263,7 +257,7 @@ def build_readiness_payload(enrollment, *, include_staff_notes=False):
         "pkkNumber": (
             pkk_document.document_number
             if pkk_document is not None
-            else _profile_number(requirement_status)
+            else course_pkk(requirement_status.enrollment).number
         ),
         # The note promises staff-only visibility and the office writes things
         # here the learner should not read, so it is blanked for that audience

@@ -342,6 +342,7 @@ def test_an_entry_whose_profile_is_out_of_rls_scope_prints_a_blank_pkk_column():
             raise CandidateProfile.DoesNotExist
 
     class Enrollment:
+        closed_at = None
         requirement_status = OutOfScopeRequirements()
 
     assert _pkk_number(Enrollment()) == ""

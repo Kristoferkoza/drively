@@ -113,26 +113,21 @@ def get_course_documents_for_enrollment(enrollment):
     )
 
 
-def sync_readiness_from_documents(enrollment, *, updated_by):
+def sync_readiness_from_document(document, *, updated_by=None):
+    enrollment = document.enrollment
     requirement_status = get_or_create_requirement_status(enrollment)
-    pkk_document = CourseDocument.objects.filter(
-        enrollment=enrollment, type=CourseDocumentType.PKK
-    ).first()
-    if pkk_document is not None and pkk_document.document_number:
+    # Only the PKK document carries the number, and a closed course no longer
+    # reaches the profile: what it states about it froze at closing.
+    if (
+        document.type == CourseDocumentType.PKK
+        and document.document_number
+        and enrollment.closed_at is None
+    ):
         # The number read off the document belongs to the person's profile, so
         # it is recorded there and this course only keeps the link.
-        profile = get_or_create_for_enrollment(requirement_status.enrollment)
-        assign_number(
-            profile,
-            number=pkk_document.document_number,
-            issued_at=profile.issued_at,
-        )
+        profile = get_or_create_for_enrollment(enrollment)
+        assign_number(profile, number=document.document_number, issued_at=profile.issued_at)
         requirement_status.candidate_profile = profile
-    requirement_status.updated_by = updated_by
+    requirement_status.updated_by = updated_by if updated_by is not None else document.verified_by
     requirement_status.save(update_fields=["candidate_profile", "updated_by", "updated_at"])
     return requirement_status
-
-
-def sync_readiness_from_document(document, *, updated_by=None):
-    reviewer = updated_by if updated_by is not None else document.verified_by
-    return sync_readiness_from_documents(document.enrollment, updated_by=reviewer)

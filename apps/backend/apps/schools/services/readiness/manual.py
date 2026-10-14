@@ -1,4 +1,5 @@
 from django.db import transaction
+from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.schools.models import CourseEnrollment, CourseRequirementStatus
@@ -34,6 +35,19 @@ READINESS_MANUAL_FIELD_MAP = {
 READINESS_BORROW_KEYS = ("pkkDownloaded", "pkkReturned")
 
 
+def _refuse_moved_ticks_on_closed_course(enrollment, validated_data):
+    """A closed course no longer reaches the profile, so its ticks can only repeat what closing froze."""
+    frozen = {
+        "pkkDownloaded": enrollment.closed_pkk_downloaded_at is not None,
+        "pkkReturned": enrollment.closed_pkk_returned_at is not None,
+    }
+    if any(validated_data.get(key) not in (None, frozen[key]) for key in READINESS_BORROW_KEYS):
+        raise DRFValidationError(
+            {"detail": "Kurs jest zamknięty, obiegu profilu PKK nie można już zmienić."},
+            code="course_closed",
+        )
+
+
 def _sync_candidate_profile(requirement_status, validated_data):
     """Route the borrow ticks to the profile that owns them.
 
@@ -43,6 +57,10 @@ def _sync_candidate_profile(requirement_status, validated_data):
         return None
 
     enrollment = requirement_status.enrollment
+    if enrollment.closed_at is not None:
+        _refuse_moved_ticks_on_closed_course(enrollment, validated_data)
+        return None
+
     profile = get_or_create_for_enrollment(enrollment)
     ticks = {key: validated_data.get(key) for key in READINESS_BORROW_KEYS}
     if requirement_status.candidate_profile_id != profile.id:

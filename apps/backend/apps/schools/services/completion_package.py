@@ -12,17 +12,12 @@ from ..models import (
     TrainingCompletionCertificate,
 )
 from ..selectors.theory import THEORY_COUNTER_SOURCE_SENTENCE
-from .candidate_profile import read_for as read_candidate_profile
+from .candidate_profile import course_pkk
 
 
 def _pkk_returned_at(enrollment):
-    """When the profile came back, or ``None``. Read from the profile that owns it.
-
-    A profile outside the reader's scope raises rather than reading as missing, which had already 500'd the whole package on one course out of 97.
-    """
-    requirements = getattr(enrollment, "requirement_status", None)
-    profile = read_candidate_profile(requirements)
-    return profile.released_at if profile else None
+    """When the profile came back, or ``None``; a closed course reads the date it froze."""
+    return course_pkk(enrollment).returned_at
 
 
 def _document(key, title, *, available, reason="", route=""):

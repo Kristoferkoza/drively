@@ -257,7 +257,7 @@ numer PKK, zakres szkolenia, date rozpoczecia, instruktora wraz z jego numerem
 ewidencyjnym, liczbe zrealizowanych godzin oraz date i powod zakonczenia.
 
 Ksiazka **nie jest osobna tabela do wypelniania** - wynika z danych, ktore
-szkola juz prowadzi. Kurs zamkniety pokazuje godziny, numer porzadkowy, dane
+szkola juz prowadzi. Kurs zamkniety pokazuje godziny, numer porzadkowy, numer PKK, dane
 kursanta i instruktora z chwili zamkniecia (§ 17) - zamkniety wpis juz sie nie
 zmienia, nawet gdy kursant zmieni potem nazwisko na koncie albo do kursu
 zostanie przypisany inny instruktor. Kurs w toku pokazuje stan biezacy i jest
