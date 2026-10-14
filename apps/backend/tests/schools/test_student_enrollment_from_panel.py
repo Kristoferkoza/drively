@@ -9,15 +9,19 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     CourseEnrollmentSource,
     CourseEnrollmentStatus,
     SchoolCourseOffer,
+    SchoolStaffDataScope,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
     MANAGER_WORK_PERMISSIONS,
+    OFFICE_WORK_PERMISSIONS,
 )
+from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -202,3 +206,72 @@ def test_the_enrolment_records_who_created_it():
     # An enrolment reaches somebody's name, phone and whole training history,
     # so the one thing it must not be is anonymous.
     assert CourseEnrollment.objects.get(school=school).created_by_id == office.user.id
+
+
+def _branch_office(email="branch-office@example.com"):
+    """A school with branches B1 and B2 and an office that reaches only B1."""
+
+    school = create_school(f"OSK {email}")
+    ensure_default_branch(school)
+    b1 = Branch.objects.create(school=school, name="B1")
+    b2 = Branch.objects.create(school=school, name="B2")
+    office = create_membership(
+        create_user(email),
+        school,
+        OFFICE_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    office.branches.set([b1])
+    return school, office, b1, b2
+
+
+def _learner_in(school, branch, email):
+    learner = create_user(email, first_name="Ola", last_name="Zdalna")
+    create_enrollment(
+        user=learner,
+        school=school,
+        branch=branch,
+        status=CourseEnrollmentStatus.ACTIVE,
+        started_at=date(2026, 1, 10),
+    )
+    return learner
+
+
+def test_a_branch_office_cannot_attach_a_learner_known_only_to_another_branch():
+    school, office, _b1, b2 = _branch_office()
+    learner = _learner_in(school, b2, "b2@example.com")
+
+    response = authenticated_client(office.user).post(
+        _url(school), _payload(_offer(school), email="b2@example.com"), format="json"
+    )
+
+    assert response.status_code == 400
+    assert "email_already_registered" in str(response.data["codes"])
+    assert CourseEnrollment.objects.filter(user=learner).count() == 1
+    assert "Ola" not in str(response.data)
+    assert "Zdalna" not in str(response.data)
+
+
+def test_a_branch_office_attaches_a_learner_it_already_sees_in_its_branch():
+    school, office, b1, _b2 = _branch_office("b1-office@example.com")
+    learner = _learner_in(school, b1, "b1@example.com")
+
+    response = authenticated_client(office.user).post(
+        _url(school), _payload(_offer(school), email="b1@example.com"), format="json"
+    )
+
+    assert response.status_code == 201
+    assert CourseEnrollment.objects.filter(user=learner, branch=b1).count() == 2
+
+
+def test_a_branch_office_attaches_a_member_of_the_school_staff():
+    school, office, b1, _b2 = _branch_office("staff-office@example.com")
+    colleague = create_user("kolega@example.com")
+    create_membership(colleague, school, INSTRUCTOR_WORK_PERMISSIONS)
+
+    response = authenticated_client(office.user).post(
+        _url(school), _payload(_offer(school), email="kolega@example.com"), format="json"
+    )
+
+    assert response.status_code == 201
+    assert CourseEnrollment.objects.get(user=colleague).branch == b1

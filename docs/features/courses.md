@@ -31,7 +31,11 @@ i bez żadnej zgody: ta osoba o nic nie prosiła, więc do czasu zaproszenia
 (`PANEL-03`) nie może się zalogować. Adres, który należy do konta niezwiązanego
 z tą szkołą, jest **odrzucany**: lista kursantów czyta imię, nazwisko i telefon
 z konta, więc dopisanie obcej osoby oznaczałoby wydanie jej danych temu, kto
-zgadł adres. Kursanta, który ma już konto, szkoła przyjmuje kodem dostępu.
+zgadł adres. Pracownik z zakresem oddziałów albo własnych kursantów przyjmuje
+istniejące konto tylko wtedy, gdy ta osoba ma kurs w jego zasięgu albo pracuje
+w szkole; kursant znany tylko innemu oddziałowi jest odrzucany tak samo, bo nowy
+kurs trafiłby do oddziału piszącego i pokazałby mu dane kursanta, którego nie widzi.
+Kursanta, który ma już konto, szkoła przyjmuje kodem dostępu.
 
 Każdy zapis notuje, kto go utworzył.
 

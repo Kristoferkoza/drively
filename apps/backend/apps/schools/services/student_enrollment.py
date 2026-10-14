@@ -16,6 +16,7 @@ from ..models import (
     CourseEnrollmentSource,
     CourseEnrollmentStatus,
 )
+from ..selectors.students import apply_student_scope
 from .branches import resolve_creation_branch
 from .readiness import sync_required_course_documents
 
@@ -59,7 +60,7 @@ def resolve_panel_learner_account(
 ):
     """The account a school may put on one of its own courses from the panel.
 
-    A known address is usable only for somebody already tied to this school, because the roster reads the name off the account and a guessed address would otherwise read back the identity behind it.
+    A known address is usable only for somebody already within the writer's reach, because the roster reads the name off the account and a guessed address would otherwise read back the identity behind it.
     """
     User = get_user_model()
     existing = User.objects.filter(email__iexact=email).first()
@@ -83,7 +84,9 @@ def resolve_panel_learner_account(
             return account
 
     known_here = (
-        CourseEnrollment.objects.filter(user=existing, school=membership.school).exists()
+        apply_student_scope(
+            CourseEnrollment.objects.filter(user=existing, school=membership.school), membership
+        ).exists()
         or membership.school.staff_memberships.filter(user=existing).exists()
     )
     if not known_here:

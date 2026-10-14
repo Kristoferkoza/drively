@@ -206,7 +206,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     },
     "services/student_enrollment.py": {
         "fill_learner_birth_date_from_card": "keyed to a learner the view resolved inside the caller's reach; the guardian requirement belongs to every course here",
-        "resolve_panel_learner_account": "a known address is usable only for somebody already tied to this school, which is the check itself",
     },
     "services/student_lesson_booking.py": {
         "_get_student_booking_slot": "keyed to the learner's own booking, not to a staff reach",

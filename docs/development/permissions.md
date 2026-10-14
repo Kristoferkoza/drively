@@ -213,6 +213,12 @@ and does not count), a named branch has to be within the member's reach, and
 with one branch nothing changes. `tests/schools/test_branch_choice_on_create.py`
 pins the four cases.
 
+An address that already has an account is attached only when
+`apply_student_scope` reaches one of its enrollments or the account is school
+staff, because the new course lands in the writer's branch and would otherwise
+show a learner from a branch the writer cannot see;
+`tests/schools/test_student_enrollment_from_panel.py` pins it.
+
 ### Another instructor's calendar and slots
 
 Two named keys in `apps/backend/apps/schools/services/teaching_instructors.py`
