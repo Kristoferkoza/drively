@@ -15,6 +15,7 @@ from apps.schools.models import (
     CourseInstallment,
     CoursePayment,
     CoursePaymentStatus,
+    SchoolCourseOffer,
     SchoolStaffDataScope,
     StudentLead,
 )
@@ -210,14 +211,33 @@ def test_the_dashboard_revenue_chart_counts_only_the_readers_money(two_branches)
     theirs = _enrollment(school, branch=elsewhere)
     _payment(mine, 500)
     _payment(theirs, 900)
+    # An instalment reaches the reader through its enrolment, as the payment does.
+    for enrollment, amount in ((mine, 100), (theirs, 200)):
+        CourseInstallment.objects.create(
+            enrollment=enrollment,
+            amount=amount,
+            due_on=timezone.localdate(),
+            paid_at=timezone.now(),
+        )
+    # Bought off an offer and not enrolled yet, so it belongs to no branch.
+    CoursePayment.objects.create(
+        user=create_user("chart-buyer@example.com"),
+        course_offer=SchoolCourseOffer.objects.create(
+            school=school, category=get_category("B"), name="Kurs B", base_price=50
+        ),
+        provider_reference="scope-test-unenrolled",
+        amount=50,
+        status=CoursePaymentStatus.SUCCEEDED,
+        paid_at=timezone.now(),
+    )
 
     scoped = _member(
         school, "chart-branch@example.com", scope=SchoolStaffDataScope.BRANCHES, branches=[here]
     )
     school_wide = _member(school, "chart-wide@example.com", scope=SchoolStaffDataScope.SCHOOL)
 
-    assert _revenue(scoped) == 500
-    assert _revenue(school_wide) == 1400
+    assert _revenue(scoped) == 600
+    assert _revenue(school_wide) == 1750
 
 
 def test_the_training_funnel_follows_only_the_readers_cohort(two_branches):

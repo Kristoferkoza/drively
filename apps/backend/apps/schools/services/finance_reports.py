@@ -16,7 +16,11 @@ from ..models import (
 )
 from ..presenters.dates import MONTH_LABELS
 from ..presenters.users import get_user_display_name
-from ..selectors.course_settlement import get_course_settlement
+from ..selectors.course_settlement import (
+    get_course_receipts,
+    get_course_settlement,
+    sum_receipts_by_month,
+)
 from ..selectors.finances import (
     apply_school_finance_filters,
     get_school_finance_enrollments,
@@ -83,6 +87,8 @@ def _settlement_fields(enrollment):
         "settlementState": settlement["state"],
         "receivedAmount": settlement["received"],
         "outstandingAmount": settlement["remaining"],
+        # Dated money for the revenue months; the payment serializer leaves it out.
+        "receipts": get_course_receipts(enrollment),
     }
 
 
@@ -188,21 +194,15 @@ def build_school_finance_rows(membership, params):
     return build_finance_payment_rows(enrollments)
 
 
+def _revenue_by_month(rows):
+    # A refund reduces revenue in the month the payment landed; proper
+    # accounting periods arrive with the corrections ledger.
+    receipts = (receipt for row in rows for receipt in row["receipts"])
+    return sum_receipts_by_month(receipts, year=timezone.localdate().year)
+
+
 def build_finance_monthly_revenue(rows):
-    current_year = timezone.localdate().year
-    revenue_by_month = dict.fromkeys(range(1, 13), 0)
-
-    for row in rows:
-        paid_at = row["paidAt"]
-        if row["status"] not in COURSE_PAYMENT_PAID_STATUSES or paid_at is None:
-            continue
-        paid_at = timezone.localtime(paid_at)
-        if paid_at.year != current_year:
-            continue
-        # A refund reduces revenue in the month the payment landed; proper
-        # accounting periods arrive with the corrections ledger.
-        revenue_by_month[paid_at.month] += row["amount"] - row["refundedAmount"]
-
+    revenue_by_month = _revenue_by_month(rows)
     return [
         {
             "month": month,
@@ -231,9 +231,10 @@ def build_finance_category_totals(rows):
 
         totals[key]["outstandingAmount"] += row["outstandingAmount"]
         # Counted like revenue by offer: an enrolment not yet paid is arrears, not a payment.
+        totals[key]["revenue"] += row["receivedAmount"]
+        totals[key]["paymentsCount"] += len(row["receipts"])
+        # Only a checkout carries fees and an amount the platform owes the school.
         if row["status"] in COURSE_PAYMENT_PAID_STATUSES:
-            totals[key]["paymentsCount"] += 1
-            totals[key]["revenue"] += row["amount"] - row["refundedAmount"]
             totals[key]["platformFeeAmount"] += row["platformFeeAmount"]
             totals[key]["providerFeeAmount"] += row["providerFeeAmount"]
             totals[key]["sellerAmount"] += row["sellerAmount"]
@@ -244,11 +245,12 @@ def build_finance_category_totals(rows):
 def build_finance_summary(rows):
     current_month = timezone.localdate().month
     current_year = timezone.localdate().year
-    total_revenue = 0
+    # Money paid before import counts in the total only, since it has no month.
+    total_revenue = sum(row["receivedAmount"] for row in rows)
+    monthly_revenue = _revenue_by_month(rows)[current_month]
     total_platform_fee_amount = 0
     total_provider_fee_amount = 0
     total_seller_amount = 0
-    monthly_revenue = 0
     monthly_platform_fee_amount = 0
     monthly_provider_fee_amount = 0
     monthly_seller_amount = 0
@@ -256,10 +258,8 @@ def build_finance_summary(rows):
 
     for row in rows:
         outstanding_amount += row["outstandingAmount"]
-        is_paid_family = row["status"] in COURSE_PAYMENT_PAID_STATUSES
-        if is_paid_family:
-            net_amount = row["amount"] - row["refundedAmount"]
-            total_revenue += net_amount
+        # Fees and the school's share exist only for money that went through checkout.
+        if row["status"] in COURSE_PAYMENT_PAID_STATUSES:
             total_platform_fee_amount += row["platformFeeAmount"]
             total_provider_fee_amount += row["providerFeeAmount"]
             total_seller_amount += row["sellerAmount"]
@@ -267,7 +267,6 @@ def build_finance_summary(rows):
             if paid_at is not None:
                 local_paid_at = timezone.localtime(paid_at)
                 if local_paid_at.year == current_year and local_paid_at.month == current_month:
-                    monthly_revenue += net_amount
                     monthly_platform_fee_amount += row["platformFeeAmount"]
                     monthly_provider_fee_amount += row["providerFeeAmount"]
                     monthly_seller_amount += row["sellerAmount"]

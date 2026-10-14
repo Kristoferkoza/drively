@@ -23,11 +23,29 @@ from .installments import installment_is_overdue, overdue_installment_q
 SETTLEMENT_STATE_ANNOTATION = "settlement_state"
 
 
-def _checkout_net(enrollment):
+def get_course_receipts(enrollment, *, installments=None):
+    """Each payment the course received and when: paid instalments and the checkout net of refunds.
+
+    Money paid before import is received too, but has no date, so callers add it to totals only.
+    """
+    installments = enrollment.installments.all() if installments is None else installments
+    receipts = [(item.paid_at, item.amount) for item in installments if item.is_paid]
     payment = getattr(enrollment, "payment", None)
-    if payment is None or payment.status not in COURSE_PAYMENT_PAID_STATUSES:
-        return 0
-    return payment.amount - payment.refunded_amount
+    if payment is not None and payment.status in COURSE_PAYMENT_PAID_STATUSES:
+        receipts.append((payment.paid_at, payment.amount - payment.refunded_amount))
+    return receipts
+
+
+def sum_receipts_by_month(receipts, *, year):
+    """Money received in each month of ``year``, by the local day it landed; a refund lowers its payment's month."""
+    by_month = dict.fromkeys(range(1, 13), 0)
+    for paid_at, amount in receipts:
+        if paid_at is None:
+            continue
+        landed = timezone.localtime(paid_at)
+        if landed.year == year:
+            by_month[landed.month] += amount
+    return by_month
 
 
 def _state(*, has_overdue, received, agreed):
@@ -45,9 +63,9 @@ def get_course_settlement(enrollment, *, today=None, installments=None):
     """State and amounts of one course; reads prefetched ``installments`` when the caller loaded them."""
     today = today or timezone.localdate()
     installments = list(enrollment.installments.all() if installments is None else installments)
-    paid_installments = sum(item.amount for item in installments if item.is_paid)
     overdue_installments = [item for item in installments if installment_is_overdue(item, today)]
-    received = paid_installments + _checkout_net(enrollment) + enrollment.prepaid_before_import
+    receipts = get_course_receipts(enrollment, installments=installments)
+    received = sum(amount for _, amount in receipts) + enrollment.prepaid_before_import
     agreed = enrollment.total_price
     return {
         "state": _state(has_overdue=bool(overdue_installments), received=received, agreed=agreed),

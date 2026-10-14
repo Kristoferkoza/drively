@@ -28,8 +28,8 @@ Zakladka startowa pokazuje finanse szkoly w jednym miejscu:
 - przychody miesiac po miesiacu (szkoła bez przychodu widzi zamiast wykresu
   zer pusty stan, jak przy podziale na kategorie),
 - przychody w podziale na kategorie kursow (liczba płatności w kategorii i w
-  „Przychodzie według oferty” liczy tylko płatności opłacone, także później
-  zwrócone; kurs bez wpłaty widać w zaległościach, nie w liczbie płatności),
+  „Przychodzie według oferty” liczy zapłacone raty i płatności opłacone, także
+  później zwrócone; kurs bez wpłaty widać w zaległościach, nie w liczbie płatności),
 - kwoty zalegle (jeszcze nierozliczone),
 - skrocone rozliczenie z platforma (tylko z wlaczonym modulem `marketplace`).
 
@@ -45,6 +45,21 @@ wszystkie z jednej funkcji w backendzie. Kurs, do którego dotarła część cen
 go do „z zaległością”, a obraz zarządczy nazywa go osobno („z 3 opłaconych i 1
 spłaconego częściowo z 5”). Średnia wartość zapisu dzieli wszystko, co wpłynęło
 na kursy, także raty, przez liczbę kursów, do których dotarła jakakolwiek wpłata.
+
+**Przychód to to, co rozliczenie kursu uznaje za wpłacone.** Zapłacona rata
+wchodzi do miesiąca, w którym ją zapłacono, a płatność przez operatora do
+miesiąca wpłaty, pomniejszona o zwroty. Wpłata sprzed importu nie ma daty, więc
+wchodzi do „Przychodu łącznie”, do kategorii i do oferty, ale do żadnego
+miesiąca. Tak liczą kafle przychodu, wykres miesięcy, podział na kategorie,
+„Przychód według oferty” w obrazie zarządczym i „Wpływy w tym miesiącu” na
+pulpicie, z jednej funkcji w backendzie (`get_course_receipts`). „Należne
+szkołom”, prowizja i koszty płatności dotyczą tylko płatności przez operatora:
+ratę szkoła przyjmuje sama, więc platforma nie jest jej nic winna.
+
+Filtry strony (status płatności, zakres dat) zawężają kursy, nie wpłaty: kurs,
+który przeszedł filtr, wnosi wszystkie swoje wpłaty, także raty spoza wybranego
+zakresu. Zakres dat dobiera kurs po dniu płatności przez operatora, a kurs bez
+niej po dniu rozpoczęcia.
 
 ## Platnosci
 

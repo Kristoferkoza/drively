@@ -2,7 +2,7 @@
 divided by enrolments, and service orders not counted as extra lessons.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -486,6 +486,47 @@ def test_a_course_paid_in_instalments_owes_only_what_is_left(school):
     row = next(row for row in body["payments"] if row["enrollmentUuid"] == str(enrollment.uuid))
     assert row["outstandingAmount"] == 3200
     assert body["summary"]["outstandingAmount"] == 3200
+
+
+def test_an_instalment_paid_this_month_is_revenue_on_every_card(school):
+    """A course added in the panel has no checkout, and the money it received is still revenue."""
+    owner = create_user("mf-revenue@example.com")
+    create_membership(
+        owner,
+        school,
+        OWNER_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    enrollment = _enroll(school, offer=_offer(school, name="Kurs z ratami"), total_price=4200)
+    enrollment.prepaid_before_import = 500
+    enrollment.save(update_fields=["prepaid_before_import"])
+    today = timezone.localdate()
+    CourseInstallment.objects.create(
+        enrollment=enrollment, amount=1000, due_on=today, paid_at=timezone.now()
+    )
+    CourseInstallment.objects.create(
+        enrollment=enrollment, amount=2700, due_on=today + timedelta(days=60)
+    )
+    client = authenticated_client(owner)
+    base = f"/api/v1/schools/memberships/{school.uuid}"
+
+    finances = client.get(f"{base}/finances/").json()
+    managerial = client.get(f"{base}/finances/managerial/").json()
+    dashboard = client.get(f"{base}/dashboard/").json()
+
+    # Money paid before import has no month, so it reaches the total and no chart.
+    assert finances["summary"]["monthlyRevenue"] == 1000
+    assert finances["summary"]["totalRevenue"] == 1500
+    assert [month["revenue"] for month in finances["monthlyRevenue"]] == [
+        1000 if index == today.month else 0 for index in range(1, 13)
+    ]
+    assert dashboard["finances"][today.month - 1]["revenue"] == 1000
+    (category,) = finances["categoryTotals"]
+    (by_offer,) = managerial["revenueByOffer"]
+    assert category["revenue"] == by_offer["revenue"] == 1500
+    assert category["paymentsCount"] == by_offer["paymentsCount"] == 1
+    assert "receipts" not in finances["payments"][0]
 
 
 def test_category_and_offer_payment_counts_agree_for_the_same_amount(school):

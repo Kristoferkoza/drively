@@ -12,7 +12,6 @@ from apps.payments.seller_accounts import find_school_seller_account
 from apps.payments.settlements import get_seller_payout_totals
 
 from ..models import (
-    COURSE_PAYMENT_PAID_STATUSES,
     CourseEnrollment,
     CourseInstallment,
     CoursePayment,
@@ -25,6 +24,7 @@ from ..services.payments import (
     count_course_settlement,
     is_course_partly_paid,
 )
+from .course_settlement import get_course_receipts, get_course_settlement
 
 # Payouts under way, drafted or scheduled: from the school's side both are
 # money it does not have yet. Not "pending", which the settlement card keeps for
@@ -78,33 +78,33 @@ def _revenue_by_offer(school) -> list[dict]:
     The category breakdown answers "which licence sells", this answers "which of my offers sells".
     """
 
-    rows = (
-        CoursePayment.objects.filter(
-            enrollment__school=school,
-            status__in=COURSE_PAYMENT_PAID_STATUSES,
-            enrollment__course_offer__isnull=False,
-        )
-        .values(
-            "enrollment__course_offer__uuid",
-            "enrollment__course_offer__name",
-        )
-        .annotate(
-            # Net, and sorted by net: ordering by gross would put an offer that
-            # sold well and was refunded above one that kept its money.
-            revenue=Sum("amount") - Sum("refunded_amount"),
-            payments_count=Count("id"),
-        )
-        .order_by("-revenue")
+    totals: dict = {}
+    enrollments = (
+        CourseEnrollment.objects.filter(school=school, course_offer__isnull=False)
+        .select_related("payment", "course_offer")
+        .prefetch_related("installments")
     )
-    return [
-        {
-            "offerUuid": str(row["enrollment__course_offer__uuid"]),
-            "title": row["enrollment__course_offer__name"] or "Bez nazwy",
-            "revenue": row["revenue"] or 0,
-            "paymentsCount": row["payments_count"],
-        }
-        for row in rows
-    ]
+    for enrollment in enrollments:
+        # The finance page's rule, so this card and the category breakdown agree.
+        receipts = get_course_receipts(enrollment)
+        received = get_course_settlement(enrollment)["received"]
+        offer = enrollment.course_offer
+        if offer is None or not (receipts or received):
+            continue
+        entry = totals.setdefault(
+            offer.uuid,
+            {
+                "offerUuid": str(offer.uuid),
+                "title": offer.name or "Bez nazwy",
+                "revenue": 0,
+                "paymentsCount": 0,
+            },
+        )
+        entry["revenue"] += received
+        entry["paymentsCount"] += len(receipts)
+    # Net, and sorted by net: ordering by gross would put an offer that
+    # sold well and was refunded above one that kept its money.
+    return sorted(totals.values(), key=lambda item: item["revenue"], reverse=True)
 
 
 def _enrollment_economics(school) -> dict:
