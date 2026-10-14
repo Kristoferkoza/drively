@@ -1,12 +1,11 @@
 """The printable certificate of completed training, the only form art. 27 recognises.
 
-The layout follows what the statute requires the sheet to state rather than a scanned template, so it carries a working-layout version and never claims compliance with an official one. Only an issued certificate produces a document.
+The layout follows what the statute requires the sheet to state rather than a scanned template, so it carries a working-layout version and never claims compliance with an official one. Only an issued certificate produces a document, printed from what issuing froze.
 """
 
 from rest_framework.exceptions import NotFound
 
 from ..models import TrainingCompletionCertificate
-from ..presenters.users import get_user_display_name
 from ..selectors.theory import theory_source_label
 from .document_templates import (
     COMPLETION_CERTIFICATE,
@@ -29,37 +28,22 @@ def build_completion_certificate_document(enrollment) -> dict:
             code="certificate_not_issued",
         )
 
-    student = enrollment.user
-    school = enrollment.school
-    issuer = certificate.issued_by
+    details = certificate.issued_details
     snapshot = certificate.requirements_snapshot or {}
 
     template = get_template(COMPLETION_CERTIFICATE)
     payload = {
         "number": certificate.number,
         "issuedAt": certificate.issued_at,
-        "issuedByName": (get_user_display_name(issuer) if issuer else ""),
+        "issuedByName": details["issuedByName"],
         "template": describe_template(template),
         "templateVersion": template.version_label,
         "legalBasis": LEGAL_BASIS,
-        "school": {
-            "name": school.name,
-            "city": school.city,
-            "street": school.street,
-            "registryNumber": school.registry_number,
-        },
-        "student": {
-            "fullName": get_user_display_name(student),
-            "birthDate": student.birth_date,
-        },
+        "school": details["school"],
+        "student": details["student"],
         "training": {
-            "category": enrollment.category,
-            "courseLabel": enrollment.course_label,
-            "startedAt": enrollment.started_at,
-            # The certificate states what the training amounted to. A closed
-            # course reports the hours snapshotted at closing; an
-            # open one has no closing date to state, and says so.
-            "closedAt": enrollment.closed_at,
+            # A course still open at issue has no closing date to state, and says so.
+            **details["training"],
             "theoryHours": snapshot.get("theoryDone", ""),
             "practiceHours": snapshot.get("practiceDone", ""),
             "theoryAttendancePercent": snapshot.get("theoryAttendancePercent", 0),

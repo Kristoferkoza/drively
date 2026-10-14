@@ -4,6 +4,7 @@ Art. 27 ust. 4-5 sets the conditions and has the manager sign, so the gate lives
 """
 
 from django.conf import settings
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 
 from apps.common.db_scope import TenantScopedManager
@@ -47,6 +48,9 @@ class TrainingCompletionCertificate(UuidModel, TimeStampedModel):
     # enrollment keeps moving and the certificate stays auditable against the
     # state it was issued on.
     requirements_snapshot = models.JSONField(default=dict, blank=True)
+    # The rest of what the sheet states, as it stood at issue: a reprint under the
+    # same number must not follow a later rename, edit or account deletion.
+    issued_details = models.JSONField(default=dict, blank=True, encoder=DjangoJSONEncoder)
 
     class Meta:
         ordering = ("-issued_at", "-id")

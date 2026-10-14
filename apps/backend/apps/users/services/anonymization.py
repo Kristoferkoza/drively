@@ -106,6 +106,7 @@ ERASURE: dict[str, Erasure] = {
     "schools.StudentLead.handled_by": Erasure.KEEP,
     "schools.TheoryAttendance.marked_by": Erasure.KEEP,
     "schools.TheorySession.created_by": Erasure.KEEP,
+    # The signer's name stays in the certificate's issued_details: it is part of the issued sheet.
     "schools.TrainingCompletionCertificate.issued_by": Erasure.KEEP,
     "schools.TrainingCompletionCertificateRefusal.requested_by": Erasure.KEEP,
     # Theory history stays for statistics: the account it hangs on names nobody.

@@ -427,6 +427,16 @@ a nazwisko kierownika stoi pod linią. Ten układ to wersja 2 wzoru zaświadczen
 obecności stoi na wydruku ze źródłem liczby, opisanym w
 [teorii szkoły](school-theory.md#źródło-liczby-godzin-teorii-bez-list-obecności).
 
+Wydanie **zamraża treść zaświadczenia**: imię i nazwisko oraz datę urodzenia
+kursanta, osobę wydającą, dane ośrodka i kursu (kategorię, nazwę, datę
+rozpoczęcia i zamknięcia), obok godzin i obecności zmierzonych w chwili wydania.
+Każdy kolejny wydruk pod tym samym numerem pokazuje dokładnie to, nawet gdy
+kursant zmieni nazwisko, szkoła poprawi swoje dane albo ktoś usunie konto. Konto
+usunięte przed wydaniem nie zamienia się na wydruku w „Konto usunięte”:
+zaświadczenie niesie tożsamość, którą przy usunięciu konta zachowała książka
+ewidencji. Kurs otwarty w chwili wydania zostaje na zaświadczeniu bez daty
+zamknięcia.
+
 Przed wydaniem **nie ma czego drukowac** - trasa wydruku odpowiada "nie
 znaleziono". Arkusz wygladajacy jak zaswiadczenie bylby zaswiadczeniem dla
 kazdego, kto go dostanie.

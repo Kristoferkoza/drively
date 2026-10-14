@@ -25,6 +25,7 @@ from apps.schools.permissions import (
 )
 from apps.schools.selectors.theory import THEORY_COUNTER_SOURCE_LABEL
 from apps.schools.services.completion_certificates import evaluate_completion_eligibility
+from apps.users.services.anonymization import anonymize_user
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -450,3 +451,52 @@ def test_there_is_no_document_before_the_manager_signs_one():
     response = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
 
     assert response.status_code == 404
+
+
+def test_a_reprint_states_what_the_certificate_said_at_issue():
+    """The same number and date must not print a later rename or edit."""
+    school = create_school("OSK Zaswiadczenie Zamrozone")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "zamrozone-manager")
+    enrollment = _enrollment(school, slug="zamrozone")
+    student = enrollment.user
+    student.birth_date = date(2005, 3, 1)
+    student.save(update_fields=["birth_date"])
+    _issue(client, school, enrollment)
+    issuer_name = client.get(
+        CERTIFICATE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+    ).data["certificate"]["issuedByName"]
+
+    student.last_name = "Nowak"
+    student.birth_date = date(2004, 1, 1)
+    student.save(update_fields=["last_name", "birth_date"])
+    school.name = "OSK Po Zmianie"
+    school.save(update_fields=["name"])
+    enrollment.course_label = "Po zmianie"
+    enrollment.save(update_fields=["course_label"])
+    issuer = TrainingCompletionCertificate.objects.get(enrollment=enrollment).issued_by
+    issuer.first_name = "Inny"
+    issuer.save(update_fields=["first_name"])
+
+    data = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)).data
+
+    assert data["student"] == {"fullName": "Lena K", "birthDate": "2005-03-01"}
+    assert data["school"]["name"] == "OSK Zaswiadczenie Zamrozone"
+    assert data["training"]["courseLabel"] == "Standardowy"
+    assert data["issuedByName"] == issuer_name
+    assert issuer_name != "Inny"
+
+
+def test_a_certificate_issued_after_the_account_was_deleted_prints_the_real_identity():
+    """The owner's call: the sheet keeps the person, as the register does."""
+    school = create_school("OSK Zaswiadczenie Usuniete")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "usuniete-manager")
+    enrollment = _enrollment(school, slug="usuniete")
+    student = enrollment.user
+    student.birth_date = date(2005, 3, 1)
+    student.save(update_fields=["birth_date"])
+    anonymize_user(student)
+
+    assert _issue(client, school, enrollment).status_code == 201
+    data = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)).data
+
+    assert data["student"] == {"fullName": "Lena K", "birthDate": "2005-03-01"}

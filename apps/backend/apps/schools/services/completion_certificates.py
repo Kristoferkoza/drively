@@ -13,6 +13,7 @@ from ..models import (
     TrainingCompletionCertificate,
     TrainingCompletionCertificateRefusal,
 )
+from ..presenters.users import get_user_display_name
 from ..selectors.enrollment_state import has_completed_practice
 from ..selectors.theory import (
     THEORY_ATTENDANCE_THRESHOLD,
@@ -72,6 +73,33 @@ def evaluate_completion_eligibility(enrollment) -> dict:
     }
 
 
+def _issued_details(enrollment, issued_by) -> dict:
+    """Everything the sheet states besides the measured hours, as it stands at issue."""
+    student = enrollment.user
+    school = enrollment.school
+    # A deleted account left its real identity on the enrollment, which the register prints too.
+    anonymized = bool(student.anonymized_at)
+    return {
+        "issuedByName": get_user_display_name(issued_by),
+        "school": {
+            "name": school.name,
+            "city": school.city,
+            "street": school.street,
+            "registryNumber": school.registry_number,
+        },
+        "student": {
+            "fullName": enrollment.student_name if anonymized else get_user_display_name(student),
+            "birthDate": enrollment.student_birth_date if anonymized else student.birth_date,
+        },
+        "training": {
+            "category": enrollment.category,
+            "courseLabel": enrollment.course_label,
+            "startedAt": enrollment.started_at,
+            "closedAt": enrollment.closed_at,
+        },
+    }
+
+
 def _next_certificate_number(school, *, issued_at) -> str:
     """``<kolejny>/<rok>`` within the school, counted from what exists.
 
@@ -111,6 +139,7 @@ def _issue_when_eligible(enrollment, *, issued_by):
         issued_at=issued_at,
         issued_by=issued_by,
         requirements_snapshot=evaluation["snapshot"],
+        issued_details=_issued_details(locked, issued_by),
     )
     return certificate, None, evaluation
 

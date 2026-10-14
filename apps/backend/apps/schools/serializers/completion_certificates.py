@@ -1,6 +1,5 @@
 from rest_framework import serializers
 
-from ..presenters.users import get_user_display_name
 from .document_templates import DocumentTemplateSerializer
 
 
@@ -11,10 +10,8 @@ class TrainingCompletionCertificateSerializer(serializers.Serializer):
     issuedByName = serializers.SerializerMethodField()
 
     def get_issuedByName(self, obj) -> str:
-        user = obj.issued_by
-        if user is None:
-            return ""
-        return get_user_display_name(user)
+        # The name the print carries, frozen at issue.
+        return obj.issued_details["issuedByName"]
 
 
 class TrainingCompletionRequirementSerializer(serializers.Serializer):
