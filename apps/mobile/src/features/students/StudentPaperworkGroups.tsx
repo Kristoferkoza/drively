@@ -16,7 +16,7 @@ import {
 
 type Document = Student['documents'][number];
 
-type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
+type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'default';
 
 // The count covers required documents only, so an absent optional document does
 // not read as an incomplete file. A row turns red exactly when it belongs to that

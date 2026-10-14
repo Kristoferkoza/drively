@@ -19,21 +19,19 @@ export const SubmissionModerationBadges = ({
             {post.statusLabel}
         </Badge>
         {post.licenseCategory && (
-            <Badge variant="secondary">Kat. {post.licenseCategory}</Badge>
+            <Badge variant="default">Kat. {post.licenseCategory}</Badge>
         )}
         {post.contentFreshnessStatus !== 'CURRENT' && (
             <Badge variant="warning">{post.contentFreshnessStatusLabel}</Badge>
         )}
         {post.materialTypeLabel && (
-            <Badge variant="secondary">{post.materialTypeLabel}</Badge>
+            <Badge variant="default">{post.materialTypeLabel}</Badge>
         )}
         {post.materialDifficultyLevelLabel && (
-            <Badge variant="secondary">
-                {post.materialDifficultyLevelLabel}
-            </Badge>
+            <Badge variant="default">{post.materialDifficultyLevelLabel}</Badge>
         )}
         {post.materialDurationRangeLabel && (
-            <Badge variant="secondary">{post.materialDurationRangeLabel}</Badge>
+            <Badge variant="default">{post.materialDurationRangeLabel}</Badge>
         )}
         {post.commercialLabelLabel && (
             <Badge variant="pending">{post.commercialLabelLabel}</Badge>

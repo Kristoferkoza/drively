@@ -94,7 +94,9 @@ Rules:
 A confirmation whose answer deletes, revokes, cancels, disables or locks passes
 `variant="destructive"` to `ConfirmDialog` (or `ConfirmActionButton`), so the
 confirm button is red; a money write (recording a payment, creating a refund)
-is confirmed with the default variant. A delete never fires on a single click:
+is confirmed with the default variant. That confirm is the only filled red
+button: its trigger, and any destructive button outside a dialog, is
+`destructive-outline`. A delete never fires on a single click:
 a bound server action behind a form goes through a confirmation that submits
 the form by id. `tests/components/confirm-dialog.test.ts` fails on a destructive
 answer without the variant and on a file that imports a destructive action with

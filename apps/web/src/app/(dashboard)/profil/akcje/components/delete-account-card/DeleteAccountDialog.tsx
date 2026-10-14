@@ -46,7 +46,7 @@ export const DeleteAccountDialog = ({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
         <AlertDialogTrigger asChild>
             <Button
-                variant="destructive"
+                variant="destructive-outline"
                 icon={Trash2}
                 className="w-full gap-2 sm:w-auto"
             >

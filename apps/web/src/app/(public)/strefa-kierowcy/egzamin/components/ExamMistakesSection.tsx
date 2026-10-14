@@ -44,7 +44,7 @@ const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (
                         />
                         <h3 className="font-bold">{mistake.title}</h3>
                     </div>
-                    <Badge variant="secondary">
+                    <Badge variant="default">
                         {severityLabels[mistake.severity]}
                     </Badge>
                 </div>

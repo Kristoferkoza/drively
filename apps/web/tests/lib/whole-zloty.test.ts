@@ -45,7 +45,7 @@ const FIELD_FILES = [
     'src/app/(dashboard)/szkoly/[slug]/finanse/uslugi/components/service-dialog/ServiceFormFields.tsx',
 ];
 
-describe('amount fields in whole złote', () => {
+describe('amount fields in whole zloty', () => {
     for (const [form, messageFor] of Object.entries(AMOUNT_FORMS)) {
         it(`gives the whole-zloty sentence for groszy in the ${form} form`, () => {
             assert.equal(messageFor('1 000,5'), WHOLE_ZLOTY_MESSAGE);
@@ -70,7 +70,7 @@ describe('amount fields in whole złote', () => {
         assert.equal(AMOUNT_FORMS.service(''), undefined);
     });
 
-    it('labels every price field in złote and every hour field in hours', () => {
+    it('labels every price field in zloty and every hour field in hours', () => {
         const labels = FIELD_FILES.flatMap((file) =>
             [
                 ...readFileSync(file, 'utf8').matchAll(

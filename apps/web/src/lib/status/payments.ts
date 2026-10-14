@@ -69,7 +69,7 @@ export const getPaymentStatusFilterLabel = (status: PaymentStatus): string =>
     safeGet(PAYMENT_STATUS, status)?.pluralLabel ?? status;
 
 export const getPaymentStatusVariant = (status: PaymentStatus): BadgeVariant =>
-    safeGet(PAYMENT_STATUS, status)?.variant ?? 'secondary';
+    safeGet(PAYMENT_STATUS, status)?.variant ?? 'default';
 
 // Where a course's money stands across instalments, the checkout and money paid
 // before import; the backend derives it (`selectors/course_settlement.py`).
@@ -114,7 +114,7 @@ export const getCourseSettlementFilterLabel = (
 export const getCourseSettlementVariant = (
     state: CourseSettlementState,
 ): BadgeVariant =>
-    safeGet(COURSE_SETTLEMENT_STATE, state)?.variant ?? 'secondary';
+    safeGet(COURSE_SETTLEMENT_STATE, state)?.variant ?? 'default';
 
 // An absent status used to fall back to the active one, so a school the provider
 // had not confirmed read as confirmed. Absence is a state with its own name here,

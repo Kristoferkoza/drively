@@ -91,7 +91,7 @@ export const ProfileAvatarTab = ({
                             </CardDescription>
                         </div>
                         <Badge
-                            variant={uploadLocked ? 'warning' : 'secondary'}
+                            variant={uploadLocked ? 'warning' : 'default'}
                             className="shrink-0"
                         >
                             {uploadLocked

@@ -98,7 +98,7 @@ export const QuickReviewQuizClient = ({
             question={currentQuestion}
             badges={
                 <>
-                    <Badge variant="secondary" icon={Zap}>
+                    <Badge variant="default" icon={Zap}>
                         Szybka powtórka
                     </Badge>
                     <Badge showIcon={false}>{quiz.progressLabel}</Badge>

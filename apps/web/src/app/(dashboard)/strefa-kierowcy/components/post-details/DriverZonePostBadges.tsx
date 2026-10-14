@@ -32,43 +32,41 @@ export const DriverZonePostBadges = ({ post }: DriverZonePostBadgesProps) => (
         )}
 
         {post.licenseCategory && (
-            <Badge variant="secondary">Kat. {post.licenseCategory}</Badge>
+            <Badge variant="default">Kat. {post.licenseCategory}</Badge>
         )}
 
         {post.legalScopeLabel && (
-            <Badge variant="secondary">{post.legalScopeLabel}</Badge>
+            <Badge variant="default">{post.legalScopeLabel}</Badge>
         )}
 
         {post.legalImpactLevelLabel && (
-            <Badge variant="secondary">{post.legalImpactLevelLabel}</Badge>
+            <Badge variant="default">{post.legalImpactLevelLabel}</Badge>
         )}
 
         {post.materialTypeLabel && (
-            <Badge variant="secondary">{post.materialTypeLabel}</Badge>
+            <Badge variant="default">{post.materialTypeLabel}</Badge>
         )}
 
         {post.learningCategoryLabel && (
-            <Badge variant="secondary">{post.learningCategoryLabel}</Badge>
+            <Badge variant="default">{post.learningCategoryLabel}</Badge>
         )}
 
         {post.courseStageLabel && (
-            <Badge variant="secondary">{post.courseStageLabel}</Badge>
+            <Badge variant="default">{post.courseStageLabel}</Badge>
         )}
 
         {post.materialDifficultyLevelLabel && (
-            <Badge variant="secondary">
-                {post.materialDifficultyLevelLabel}
-            </Badge>
+            <Badge variant="default">{post.materialDifficultyLevelLabel}</Badge>
         )}
 
         {post.materialDurationRangeLabel && (
-            <Badge variant="secondary">{post.materialDurationRangeLabel}</Badge>
+            <Badge variant="default">{post.materialDurationRangeLabel}</Badge>
         )}
 
         {post.city && <Badge>{post.city}</Badge>}
 
         {post.tags.map((tag) => (
-            <Badge key={tag.value} variant="secondary">
+            <Badge key={tag.value} variant="default">
                 {tag.label}
             </Badge>
         ))}

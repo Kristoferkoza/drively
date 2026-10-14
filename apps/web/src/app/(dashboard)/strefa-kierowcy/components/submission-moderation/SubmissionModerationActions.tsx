@@ -39,7 +39,7 @@ export const SubmissionModerationActions = ({
                 action="REJECT"
                 label="Odrzuć zgłoszenie"
                 description={REJECT_SUBMISSION_DESCRIPTION}
-                variant="destructive"
+                variant="destructive-outline"
             />
         </div>
     </>

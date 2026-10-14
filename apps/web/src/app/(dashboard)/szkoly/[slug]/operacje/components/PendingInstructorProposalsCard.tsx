@@ -128,7 +128,7 @@ export const PendingInstructorProposalsCard = ({
                         variant={
                             proposal.daysUntilExpires <= 1
                                 ? 'destructive'
-                                : 'secondary'
+                                : 'default'
                         }
                         className="w-fit"
                     >

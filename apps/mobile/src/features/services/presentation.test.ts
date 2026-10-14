@@ -114,15 +114,15 @@ describe('getBalanceStatus', () => {
         });
         expect(getBalanceStatus('used_up')).toEqual({
             label: 'Wykorzystane',
-            variant: 'secondary',
+            variant: 'default',
         });
-        expect(getBalanceStatus('cancelled').variant).toBe('secondary');
+        expect(getBalanceStatus('cancelled').variant).toBe('default');
     });
 
     it('degrades a status it has never seen', () => {
         expect(getBalanceStatus('frozen')).toEqual({
             label: 'frozen',
-            variant: 'secondary',
+            variant: 'default',
         });
     });
 });

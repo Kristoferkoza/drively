@@ -32,7 +32,7 @@ describe('getLessonStatusBadge', () => {
     it('degrades an unknown status instead of crashing', () => {
         expect(getLessonStatusBadge('rescheduled_twice')).toEqual({
             label: 'rescheduled_twice',
-            variant: 'secondary',
+            variant: 'default',
         });
     });
 });

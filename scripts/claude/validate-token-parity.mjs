@@ -158,7 +158,8 @@ const PARITY = [
   // Statuses: web separates the text role (`-text`, corrected for WCAG on a
   // wash) from the fill; mobile has one flat name. Fill against fill agrees,
   // text against fill is a different role on each side.
-  { web: "success-text", mobile: "success", light: "match",
+  { web: "success-text", mobile: "success", light:
+      "web success-text is a darkened green FOR TEXT (WCAG on a wash over muted), mobile success is the #15803D fill; different roles",
     dark: "web success-text (text on dark) against mobile success (a fill); different roles, both derived from green" },
   { web: "warning", mobile: "warning-bg", light: "match",
     dark: "the web dark warning background against mobile warning-bg: both dark ambers, tuned independently" },

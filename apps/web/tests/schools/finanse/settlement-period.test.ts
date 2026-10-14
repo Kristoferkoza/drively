@@ -60,7 +60,7 @@ describe('the hourly rate form', () => {
             hourlyRate,
         }).success;
 
-    it('takes whole złoty, and an empty field clears the rate', () => {
+    it('takes whole zloty, and an empty field clears the rate', () => {
         assert.equal(parse('80'), true);
         assert.equal(parse(''), true);
     });

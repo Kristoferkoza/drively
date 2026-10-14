@@ -45,7 +45,7 @@ export const getServiceOrderColumns = ({
                     {getSchoolServiceFulfillmentLabel(order.fulfillmentType)}
                 </div>
                 {order.drivingHourBalanceUuid && (
-                    <Badge variant="secondary">Saldo godzin</Badge>
+                    <Badge variant="default">Saldo godzin</Badge>
                 )}
             </div>
         ),

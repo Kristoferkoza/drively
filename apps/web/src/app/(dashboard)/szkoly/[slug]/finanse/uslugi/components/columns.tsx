@@ -123,10 +123,10 @@ export const getServiceColumns = ({
                     {service.isActive ? 'Aktywna' : 'Nieaktywna'}
                 </Badge>
                 {service.availableAsCourseAddon && (
-                    <Badge variant="pending">Dodatek do kursu</Badge>
+                    <Badge variant="default">Dodatek do kursu</Badge>
                 )}
                 {service.availableStandalone && (
-                    <Badge variant="secondary">Osobno</Badge>
+                    <Badge variant="default">Osobno</Badge>
                 )}
             </div>
         ),

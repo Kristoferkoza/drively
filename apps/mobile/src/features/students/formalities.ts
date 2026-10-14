@@ -1,7 +1,7 @@
 import { type StudentDetail } from './api';
 
 type Document = StudentDetail['documents'][number];
-type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
+type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'default';
 
 const STATUS: Record<string, { label: string; tone: Tone }> = {
     MISSING: { label: 'Brak', tone: 'destructive' },
@@ -15,7 +15,7 @@ const STATUS: Record<string, { label: string; tone: Tone }> = {
 
 const UNKNOWN: { label: string; tone: Tone } = {
     label: 'Nieznany',
-    tone: 'secondary',
+    tone: 'default',
 };
 
 export function documentStatus(status: string): { label: string; tone: Tone } {

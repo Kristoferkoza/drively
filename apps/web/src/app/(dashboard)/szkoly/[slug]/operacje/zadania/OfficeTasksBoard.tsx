@@ -247,9 +247,7 @@ export const OfficeTasksBoard = ({
                             </div>
                             <div className="flex items-center gap-2">
                                 {task.status === 'DONE' && (
-                                    <Badge variant="secondary">
-                                        Zakończone
-                                    </Badge>
+                                    <Badge variant="default">Zakończone</Badge>
                                 )}
                                 {task.isOverdue && (
                                     <Badge variant="destructive">

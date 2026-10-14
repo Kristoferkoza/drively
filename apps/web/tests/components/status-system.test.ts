@@ -24,7 +24,6 @@ describe('status tone glyph map', () => {
     it('leaves neutral tones without a glyph', () => {
         assert.equal(BADGE_VARIANT_ICON.default, undefined);
         assert.equal(BADGE_VARIANT_ICON.primary, undefined);
-        assert.equal(BADGE_VARIANT_ICON.secondary, undefined);
     });
 });
 
@@ -45,13 +44,17 @@ describe('badge speaks in sentence case, not in caps', () => {
         assert.match(badgeVariants({ variant: 'destructive' }), /danger-text/);
         assert.match(badgeVariants({ variant: 'pending' }), /info-text/);
         assert.match(badgeVariants({ variant: 'warning' }), /warning-text/);
+        assert.match(badgeVariants({ variant: 'success' }), /success-text/);
     });
 
     it('tints the status tones instead of filling them', () => {
-        // `warning` was the odd one out: filled amber with forced near-black
-        // text, the only dark-text variant here. A tone that shouts over the
-        // tones beside it stops reading as one of them.
-        for (const variant of ['destructive', 'pending', 'warning'] as const) {
+        // A filled "in order" badge shouted over a pale "overdue" one beside it.
+        for (const variant of [
+            'success',
+            'destructive',
+            'pending',
+            'warning',
+        ] as const) {
             const classes = badgeVariants({ variant });
             assert.match(classes, /bg-\w+-\d+\/\d+/);
             assert.doesNotMatch(classes, /!text-/);

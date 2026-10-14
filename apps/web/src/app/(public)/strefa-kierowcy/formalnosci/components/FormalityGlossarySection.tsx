@@ -26,7 +26,7 @@ const FormalityGlossaryCard = ({ item }: FormalityGlossaryCardProps) => (
                     <h3 className="font-bold">{item.term}</h3>
                 </IconText>
                 {item.category && (
-                    <Badge variant="secondary" className="shrink-0">
+                    <Badge variant="default" className="shrink-0">
                         {item.category}
                     </Badge>
                 )}
@@ -68,7 +68,7 @@ export const FormalityGlossarySection = ({
                     wpisy redakcyjne.
                 </p>
             </div>
-            <Badge variant="secondary" className="w-fit">
+            <Badge variant="default" className="w-fit">
                 {formatCountPl(items.length, {
                     one: 'pojęcie',
                     few: 'pojęcia',

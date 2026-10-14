@@ -4,7 +4,7 @@
 
 type LessonStatusBadge = {
     label: string;
-    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
+    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'default';
 };
 
 const STATUS_BADGES: Record<string, LessonStatusBadge> = {
@@ -12,7 +12,7 @@ const STATUS_BADGES: Record<string, LessonStatusBadge> = {
     scheduled: { label: 'Zaplanowana', variant: 'pending' },
     completed: { label: 'Zakończona', variant: 'success' },
     cancelled: { label: 'Odwołana', variant: 'destructive' },
-    expired: { label: 'Wygasła', variant: 'secondary' },
+    expired: { label: 'Wygasła', variant: 'default' },
     no_show: { label: 'Nieobecność', variant: 'destructive' },
 };
 
@@ -20,7 +20,7 @@ export function getLessonStatusBadge(status: string): LessonStatusBadge {
     return (
         STATUS_BADGES[status] ?? {
             label: status,
-            variant: 'secondary',
+            variant: 'default',
         }
     );
 }

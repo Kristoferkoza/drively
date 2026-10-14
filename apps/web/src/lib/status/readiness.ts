@@ -29,7 +29,7 @@ const READINESS_VARIANT: Record<CourseReadinessStatus, BadgeVariant> = {
 const READINESS_ITEM: Record<CourseReadinessItemStatus, StatusPresentation> = {
     COMPLETED: { label: 'Spełnione', variant: 'success' },
     MISSING: { label: 'Brakuje', variant: 'warning' },
-    NOT_REQUIRED: { label: 'Niewymagane', variant: 'secondary' },
+    NOT_REQUIRED: { label: 'Niewymagane', variant: 'default' },
     // An empty attendance register used to read the same as a genuinely
     // inapplicable requirement, telling the learner it did not concern them. This
     // gets its own tone and, through BADGE_VARIANT_ICON, the clock glyph.
@@ -38,7 +38,7 @@ const READINESS_ITEM: Record<CourseReadinessItemStatus, StatusPresentation> = {
 
 export const getReadinessStatusVariant = (
     status: CourseReadinessStatus,
-): BadgeVariant => safeGet(READINESS_VARIANT, status) ?? 'secondary';
+): BadgeVariant => safeGet(READINESS_VARIANT, status) ?? 'default';
 
 export const getReadinessItemStatusLabel = (
     status: CourseReadinessItemStatus,
@@ -46,4 +46,4 @@ export const getReadinessItemStatusLabel = (
 
 export const getReadinessItemStatusVariant = (
     status: CourseReadinessItemStatus,
-): BadgeVariant => safeGet(READINESS_ITEM, status)?.variant ?? 'secondary';
+): BadgeVariant => safeGet(READINESS_ITEM, status)?.variant ?? 'default';

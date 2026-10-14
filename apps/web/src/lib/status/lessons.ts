@@ -34,7 +34,7 @@ const LESSON_STATUS: Record<WorkLessonStatus, LessonPresentation> = {
     expired: {
         label: 'Wygasła',
         compactLabel: 'Wygasłe',
-        variant: 'secondary',
+        variant: 'default',
     },
     no_show: {
         label: 'Nieobecność',
@@ -51,4 +51,4 @@ export const getCompactLessonStatusLabel = (status: WorkLessonStatus): string =>
 
 export const getLessonStatusVariant = (
     status: WorkLessonStatus,
-): BadgeVariant => safeGet(LESSON_STATUS, status)?.variant ?? 'secondary';
+): BadgeVariant => safeGet(LESSON_STATUS, status)?.variant ?? 'default';

@@ -92,7 +92,7 @@ export const StudentCompletionCertificateCard = ({
                     {certificate ? (
                         <Badge variant="success">Wydane</Badge>
                     ) : (
-                        <Badge variant={eligible ? 'secondary' : 'warning'}>
+                        <Badge variant={eligible ? 'default' : 'warning'}>
                             {eligible
                                 ? 'Gotowe do wydania'
                                 : 'Przesłanki niespełnione'}

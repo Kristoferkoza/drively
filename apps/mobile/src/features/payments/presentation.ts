@@ -22,7 +22,7 @@ export function formatPaymentAmount(payment: Payment, amount: number): string {
 
 type PaymentPresentation = {
     label: string;
-    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
+    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'default';
 };
 
 // Parity with web lib/payments/labels/checkout-sessions.ts, word and tone,
@@ -46,7 +46,7 @@ const ORDER_STATE: Record<string, string> = {
 };
 
 export function getPaymentStatus(status: string): PaymentPresentation {
-    return STATUS[status] ?? { label: status, variant: 'secondary' };
+    return STATUS[status] ?? { label: status, variant: 'default' };
 }
 
 // Parity with web lib/payments/labels/complaints.ts.
@@ -82,15 +82,13 @@ export function getBillingPeriodLabel(billingPeriod: string): string {
 // map still degrades safely if that changes.
 const SUBSCRIPTION_STATUS: Record<string, PaymentPresentation> = {
     ACTIVE: { label: 'Aktywna', variant: 'success' },
-    CANCELLED: { label: 'Anulowana', variant: 'secondary' },
-    EXPIRED: { label: 'Wygasła', variant: 'secondary' },
+    CANCELLED: { label: 'Anulowana', variant: 'default' },
+    EXPIRED: { label: 'Wygasła', variant: 'default' },
     PAST_DUE: { label: 'Wymaga płatności', variant: 'warning' },
 };
 
 export function getSubscriptionStatus(status: string): PaymentPresentation {
-    return (
-        SUBSCRIPTION_STATUS[status] ?? { label: status, variant: 'secondary' }
-    );
+    return SUBSCRIPTION_STATUS[status] ?? { label: status, variant: 'default' };
 }
 
 // `EXPIRED` may quote `currentPeriodEnd` as the day access ended, because the expiry

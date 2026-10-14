@@ -17,7 +17,7 @@ export const CourseClosureNote = ({ course }: { course: MyCourse }) => {
 
     return (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-            <Badge variant="secondary">{course.closureReasonLabel}</Badge>
+            <Badge variant="default">{course.closureReasonLabel}</Badge>
             <IconText
                 icon={CalendarX2}
                 className="text-muted-foreground gap-1"

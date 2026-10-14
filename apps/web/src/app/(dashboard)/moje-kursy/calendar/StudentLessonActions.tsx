@@ -106,7 +106,7 @@ export const StudentLessonActions = ({
                     <DialogTrigger asChild>
                         <Button
                             type="button"
-                            variant="destructive"
+                            variant="destructive-outline"
                             icon={XCircle}
                         >
                             Odwołaj jazdę

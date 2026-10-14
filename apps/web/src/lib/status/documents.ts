@@ -45,7 +45,7 @@ export const getDocumentStateLabel = (state: CourseDocumentState): string =>
 
 export const getDocumentStateVariant = (
     state: CourseDocumentState,
-): BadgeVariant => safeGet(DOCUMENT_STATE, state)?.variant ?? 'secondary';
+): BadgeVariant => safeGet(DOCUMENT_STATE, state)?.variant ?? 'default';
 
 export const getDocumentStatusLabel = (status: CourseDocumentStatus): string =>
     safeGet(DOCUMENT_STATUS, status)?.label ?? status;
@@ -58,4 +58,4 @@ export const getDocumentStatusOptionLabel = (
 
 export const getDocumentStatusVariant = (
     status: CourseDocumentStatus,
-): BadgeVariant => safeGet(DOCUMENT_STATUS, status)?.variant ?? 'secondary';
+): BadgeVariant => safeGet(DOCUMENT_STATUS, status)?.variant ?? 'default';

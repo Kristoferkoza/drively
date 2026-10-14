@@ -216,7 +216,7 @@ export const DeactivateVehicleButton = ({
             trigger={
                 <Button
                     type="button"
-                    variant="destructive"
+                    variant="destructive-outline"
                     size="sm"
                     disabled={disabled || pending}
                 >

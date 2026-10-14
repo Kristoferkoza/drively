@@ -62,7 +62,6 @@ const getBadgeVariant = (event: ScheduleCalendarEventSummary) => {
         case 'destructive':
             return 'destructive';
         case 'secondary':
-            return 'secondary';
         case 'info':
         case 'muted':
             return 'default';

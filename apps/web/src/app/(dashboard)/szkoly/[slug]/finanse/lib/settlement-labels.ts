@@ -55,6 +55,6 @@ export const getFinancePayoutStatusVariant = (status: string): BadgeVariant => {
         case 'FAILED':
             return 'destructive';
         default:
-            return 'secondary';
+            return 'default';
     }
 };

@@ -10,7 +10,6 @@ describe('Badge', () => {
         ['warning', 'Serwis'],
         ['destructive', 'Wycofany'],
         ['pending', 'Oczekuje'],
-        ['secondary', 'Nieaktywny'],
         ['default', 'Zakończony'],
     ] as const)('renders the %s tone with its label', (variant, label) => {
         render(<Badge variant={variant}>{label}</Badge>);

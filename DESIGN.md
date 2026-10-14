@@ -199,6 +199,12 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
 - Status domenowy nie może być zgadywany przez frontend na podstawie daty, jeśli
   backend może dostarczyć prawdziwy stan.
 - Czerwony jest zarezerwowany dla błędu, ryzyka i destrukcji, nie dekoracji.
+- Plakietki mają jedną skalę tintów: neutralna (`default`), informacja i
+  oczekiwanie (`pending`), zrobione (`success`), uwaga (`warning`), alarm
+  (`destructive`). Stan, który wymaga działania, nigdy nie jest cichszy od
+  stanu w porządku, a jeden ton nie niesie dwóch znaczeń: cecha rekordu
+  („Osobno”, „Zapisy”) jest neutralna, nie informacyjna. Wypełnia tylko marka
+  (`primary`: liczniki, kategorie).
 
 ### Karty i powierzchnie
 
@@ -322,6 +328,10 @@ zamierzona rozbieżność wartości ma wpisany powód w `PARITY`.
 
 - CTA nazywa skutek: „Odwołaj jazdę”, „Zwróć 120 zł”, nie „Potwierdź”.
 - Modal potwierdzenia jest wymagany, gdy skutku nie można łatwo odwrócić.
+- Wypełniona czerwień jest tylko na przycisku zatwierdzającym w oknie
+  potwierdzenia. Przycisk destrukcyjny poza oknem, także ten, który okno
+  otwiera, ma czerwony obrys (`destructive-outline`), żeby rzadka akcja nie
+  była najgłośniejszym elementem ekranu.
 - Po akcji pokazujemy prawdziwy stan serwera oraz identyfikowalny błąd/retry.
 - Nie stosujemy optimistic update do nieodwracalnego statusu płatności,
   dokumentu lub lekcji bez jawnej strategii rollback.

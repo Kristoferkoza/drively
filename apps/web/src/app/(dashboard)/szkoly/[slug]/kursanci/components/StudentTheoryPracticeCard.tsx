@@ -33,7 +33,7 @@ export const StudentTheoryPracticeCard = ({
                         </p>
                     </div>
                     {signal.attemptCount > 0 && (
-                        <Badge variant="secondary">
+                        <Badge variant="default">
                             Zdane próby: {signal.passedCount}/
                             {signal.attemptCount}
                         </Badge>

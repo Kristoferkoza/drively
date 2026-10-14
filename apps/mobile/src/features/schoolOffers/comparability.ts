@@ -19,9 +19,9 @@ export function missingForComparison(offer: SchoolOffer): string[] {
 // described as one nobody can sign up for.
 export function offerAvailability(offer: SchoolOffer): {
     label: string;
-    variant: 'success' | 'warning' | 'secondary';
+    variant: 'success' | 'warning' | 'default';
 } {
-    if (!offer.isActive) return { label: 'Nieaktywna', variant: 'secondary' };
+    if (!offer.isActive) return { label: 'Nieaktywna', variant: 'default' };
     if (!offer.acceptsEnrollments) {
         return { label: 'Bez zapisów', variant: 'warning' };
     }

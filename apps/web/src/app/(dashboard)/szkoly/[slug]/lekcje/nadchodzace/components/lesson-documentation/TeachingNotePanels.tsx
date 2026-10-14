@@ -44,7 +44,7 @@ export const TeachingNotePanel = ({
     return (
         <Section title="Notatka instruktorska">
             <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">{note.visibilityLabel}</Badge>
+                <Badge variant="default">{note.visibilityLabel}</Badge>
                 {note.progressRating ? (
                     <Badge variant="default">
                         Postęp: {note.progressRating}/5

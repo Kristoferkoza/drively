@@ -78,7 +78,7 @@ export const FirstLessonPlanningCard = ({
                             variant={
                                 student.daysSinceInstructorAssigned > 3
                                     ? 'destructive'
-                                    : 'secondary'
+                                    : 'default'
                             }
                             className="w-fit shrink-0"
                         >

@@ -41,7 +41,7 @@ export const TheoryCategoriesSection = ({
         <div className="flex items-center justify-between gap-3">
             <SectionHeader label="Kategorie pytań" />
             {!hasTheoryAccess && (
-                <Badge variant="secondary">
+                <Badge variant="default">
                     {canBuyAccess ? 'Subskrypcja' : 'Pełny dostęp'}
                 </Badge>
             )}

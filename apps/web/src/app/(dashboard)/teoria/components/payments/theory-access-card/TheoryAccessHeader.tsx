@@ -35,7 +35,7 @@ export const TheoryAccessHeader = ({
                     </CardDescription>
                 </div>
 
-                <Badge variant="secondary">Plan darmowy</Badge>
+                <Badge variant="default">Plan darmowy</Badge>
             </div>
         </CardHeader>
     );

@@ -40,7 +40,7 @@ const daysUntil = (date: Date) =>
 
 const statusFor = (validUntil: Date | null) => {
     if (!validUntil) {
-        return { label: 'Nieprowadzone', variant: 'secondary' as const };
+        return { label: 'Nieprowadzone', variant: 'default' as const };
     }
     const days = daysUntil(validUntil);
     if (days < 0)

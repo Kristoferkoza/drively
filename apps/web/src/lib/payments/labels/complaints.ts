@@ -24,7 +24,7 @@ const PAYMENT_COMPLAINT_STATUS: Record<
     IN_REVIEW: { label: 'W weryfikacji', variant: 'pending' },
     RESOLVED: { label: 'Rozwiązana', variant: 'success' },
     REJECTED: { label: 'Odrzucona', variant: 'destructive' },
-    CANCELLED: { label: 'Anulowana', variant: 'secondary' },
+    CANCELLED: { label: 'Anulowana', variant: 'default' },
 };
 
 export const getPaymentComplaintStatusLabel = (
@@ -34,4 +34,4 @@ export const getPaymentComplaintStatusLabel = (
 export const getPaymentComplaintStatusVariant = (
     status: PaymentComplaintStatus,
 ): BadgeVariant =>
-    safeGet(PAYMENT_COMPLAINT_STATUS, status)?.variant ?? 'secondary';
+    safeGet(PAYMENT_COMPLAINT_STATUS, status)?.variant ?? 'default';

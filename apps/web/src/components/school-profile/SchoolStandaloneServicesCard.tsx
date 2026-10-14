@@ -93,9 +93,7 @@ export const SchoolStandaloneServicesCard = ({
                     </div>
                     <Badge
                         variant={
-                            selectedServices.length > 0
-                                ? 'success'
-                                : 'secondary'
+                            selectedServices.length > 0 ? 'success' : 'default'
                         }
                     >
                         {selectedServices.length > 0

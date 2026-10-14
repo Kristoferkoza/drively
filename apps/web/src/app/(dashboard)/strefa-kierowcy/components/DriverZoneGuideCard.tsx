@@ -31,7 +31,7 @@ export const DriverZoneGuideCard = ({
             <CardHeader className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
                     <BgIcon icon={Icon} color={color} />
-                    {badge && <Badge variant="secondary">{badge}</Badge>}
+                    {badge && <Badge variant="default">{badge}</Badge>}
                 </div>
                 <div className="space-y-2">
                     <CardTitle className="text-balance">{title}</CardTitle>

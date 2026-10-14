@@ -62,7 +62,7 @@ export const StudentCompletionPackageCard = ({
                                 packageState.readyCount ===
                                 packageState.totalCount
                                     ? 'success'
-                                    : 'secondary'
+                                    : 'default'
                             }
                         >
                             Gotowe: {packageState.readyCount}/

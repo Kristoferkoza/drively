@@ -28,8 +28,8 @@ const STATUS_VARIANTS: Record<RoadmapStatus, BadgeVariant> = {
     DONE: 'success',
     IN_PROGRESS: 'default',
     WAITING_SCHOOL: 'pending',
-    BLOCKED: 'secondary',
-    NOT_APPLICABLE: 'secondary',
+    BLOCKED: 'default',
+    NOT_APPLICABLE: 'default',
 };
 
 const DECLARATION_KINDS = Object.keys(

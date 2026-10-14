@@ -40,4 +40,4 @@ export const getCourseExamStatusLabel = (status: CourseExamStatus): string =>
 
 export const getCourseExamStatusVariant = (
     status: CourseExamStatus,
-): BadgeVariant => safeGet(EXAM_STATUS, status)?.variant ?? 'secondary';
+): BadgeVariant => safeGet(EXAM_STATUS, status)?.variant ?? 'default';

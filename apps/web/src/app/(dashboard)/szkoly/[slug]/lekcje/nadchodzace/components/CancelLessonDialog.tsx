@@ -68,7 +68,7 @@ export const CancelLessonDialog = ({
                 <DialogTrigger asChild>
                     <Button
                         size="sm"
-                        variant="destructive"
+                        variant="destructive-outline"
                         icon={XCircle}
                         className={triggerClassName}
                     >

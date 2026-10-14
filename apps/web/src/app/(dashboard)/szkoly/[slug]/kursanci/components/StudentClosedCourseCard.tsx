@@ -45,7 +45,7 @@ export const StudentClosedCourseCard = ({
             header={
                 <div className="flex flex-wrap items-start justify-between gap-2">
                     <DetailSectionTitle>Kurs zamknięty</DetailSectionTitle>
-                    <Badge variant="secondary">
+                    <Badge variant="default">
                         {getClosureReasonLabel(closure)}
                     </Badge>
                 </div>

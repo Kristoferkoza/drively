@@ -31,7 +31,7 @@ export const SelectedCourseCard = ({
         <CardHeader>
             <div className="flex items-center justify-between gap-3">
                 <CardTitle>Wybrany kurs</CardTitle>
-                <Badge variant="secondary">Kat. {category}</Badge>
+                <Badge variant="default">Kat. {category}</Badge>
             </div>
         </CardHeader>
 

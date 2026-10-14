@@ -42,7 +42,7 @@ const GuestTheoryExamStartPage = () => {
                         className="rounded-md"
                     />
                     <div className="space-y-2">
-                        <Badge variant="secondary" showIcon={false}>
+                        <Badge variant="default" showIcon={false}>
                             Jedno darmowe podejście dziennie
                         </Badge>
                         <div className="space-y-1">

@@ -85,7 +85,7 @@ export const StudentInstructorHistoryList = ({
                             <p className="font-bold">
                                 {getHistoryTitle(entry)}
                             </p>
-                            <Badge variant="secondary" showIcon={false}>
+                            <Badge variant="default" showIcon={false}>
                                 {
                                     instructorAssignmentHistoryActionLabels[
                                         entry.action

@@ -47,7 +47,7 @@ const FORMALITIES_VARIANT: Record<FormalitiesStatus, BadgeVariant> = {
 };
 
 const getFormalitiesBadgeVariant = (status: FormalitiesStatus): BadgeVariant =>
-    safeGet(FORMALITIES_VARIANT, status) ?? 'secondary';
+    safeGet(FORMALITIES_VARIANT, status) ?? 'default';
 
 const getWaitingInstructorColumns = (schoolSlug: string) => [
     createColumn<SchoolWaitingInstructorStudent>({

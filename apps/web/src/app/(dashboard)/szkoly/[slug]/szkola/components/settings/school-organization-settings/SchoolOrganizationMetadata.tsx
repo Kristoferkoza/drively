@@ -40,7 +40,7 @@ export const SchoolRegistryStatus = ({
         <div className="bg-muted/40 flex min-h-12 items-center gap-2 rounded-md border px-3 py-2">
             <Badge
                 variant={
-                    organization.isRegistryVerified ? 'success' : 'secondary'
+                    organization.isRegistryVerified ? 'success' : 'default'
                 }
             >
                 {organization.isRegistryVerified

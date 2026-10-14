@@ -193,7 +193,7 @@ export const StudentCourseCalendar = ({
                                 : 'Szkoła nie przypisała jeszcze instruktora do kursu, więc nie ma tu nowych wolnych terminów. Twoje już zaplanowane jazdy widzisz poniżej.'}
                         </CardDescription>
                     </div>
-                    <Badge variant="secondary" showIcon={false}>
+                    <Badge variant="default" showIcon={false}>
                         Do zarezerwowania:{' '}
                         {formatPracticeHours(calendar.bookablePracticeUnits)}
                     </Badge>

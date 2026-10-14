@@ -74,7 +74,7 @@ export const StudentLeadsBoard = ({
                 </div>
                 <div className="flex flex-wrap gap-2">
                     {leads.waitingCount > 0 && (
-                        <Badge variant="secondary">
+                        <Badge variant="default">
                             Czeka na miejsce: {leads.waitingCount}
                         </Badge>
                     )}
@@ -148,7 +148,7 @@ export const StudentLeadsBoard = ({
                                     <div className="flex flex-wrap items-center gap-2">
                                         {lead.isWaitingForSeat && (
                                             <Badge
-                                                variant="secondary"
+                                                variant="default"
                                                 showIcon={false}
                                             >
                                                 Czeka na miejsce
@@ -158,7 +158,7 @@ export const StudentLeadsBoard = ({
                                             variant={
                                                 lead.status === 'NEW'
                                                     ? 'default'
-                                                    : 'secondary'
+                                                    : 'default'
                                             }
                                         >
                                             {lead.statusLabel}

@@ -102,7 +102,7 @@ export function OrderRow({
         formatDate(order.createdAt),
     );
     const settled =
-        status.variant === 'success' || status.variant === 'secondary';
+        status.variant === 'success' || status.variant === 'default';
 
     return (
         <View

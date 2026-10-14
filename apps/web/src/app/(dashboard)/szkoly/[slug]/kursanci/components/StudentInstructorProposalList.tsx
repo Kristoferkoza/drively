@@ -28,8 +28,8 @@ const proposalStatusVariants = {
     PENDING: 'pending',
     ACCEPTED: 'success',
     DECLINED: 'destructive',
-    EXPIRED: 'secondary',
-    CANCELLED: 'secondary',
+    EXPIRED: 'default',
+    CANCELLED: 'default',
 } as const satisfies Record<
     StudentInstructorAssignmentProposal['status'],
     BadgeVariant

@@ -69,7 +69,7 @@ export const getDocumentColumns = ({
                     </p>
                 )}
                 {!document.required && (
-                    <Badge variant="secondary" showIcon={false}>
+                    <Badge variant="default" showIcon={false}>
                         Opcjonalny
                     </Badge>
                 )}

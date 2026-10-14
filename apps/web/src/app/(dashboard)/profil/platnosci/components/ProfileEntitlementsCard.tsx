@@ -63,9 +63,7 @@ export const ProfileEntitlementsCard = ({
                         <div className="space-y-2 sm:text-right">
                             <Badge
                                 variant={
-                                    entitlement.isActive
-                                        ? 'success'
-                                        : 'secondary'
+                                    entitlement.isActive ? 'success' : 'default'
                                 }
                             >
                                 {getPaymentEntitlementStatusLabel(entitlement)}

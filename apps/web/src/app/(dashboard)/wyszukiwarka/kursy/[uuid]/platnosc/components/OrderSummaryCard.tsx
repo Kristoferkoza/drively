@@ -60,7 +60,7 @@ export const OrderSummaryCard = ({
                         </p>
                     </div>
 
-                    <Badge variant="secondary" className="shrink-0">
+                    <Badge variant="default" className="shrink-0">
                         Kat. {category}
                     </Badge>
                 </div>

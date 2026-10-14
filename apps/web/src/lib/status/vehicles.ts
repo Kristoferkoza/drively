@@ -16,4 +16,4 @@ export const getVehicleStatusLabel = (status: VehicleStatus): string =>
     safeGet(VEHICLE_STATUS, status)?.label ?? status;
 
 export const getVehicleStatusVariant = (status: VehicleStatus): BadgeVariant =>
-    safeGet(VEHICLE_STATUS, status)?.variant ?? 'secondary';
+    safeGet(VEHICLE_STATUS, status)?.variant ?? 'default';

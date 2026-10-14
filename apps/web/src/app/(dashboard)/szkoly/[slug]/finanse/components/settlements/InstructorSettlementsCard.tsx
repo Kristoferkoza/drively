@@ -112,7 +112,7 @@ export const InstructorSettlementsCard = ({
                     <DateTime date={settlements.dateTo} format="date" />.
                 </CardDescription>
                 <CardAction>
-                    <Badge variant="secondary" className="tabular-nums">
+                    <Badge variant="default" className="tabular-nums">
                         Razem: {formatSettlementHours(settlements.totalHours)}
                         {totalAmount.amount ? ` · ${totalAmount.amount}` : ''}
                     </Badge>

@@ -47,7 +47,7 @@ export const getMembershipStatusPresentation = (
 ): StatusPresentation =>
     safeGet(MEMBERSHIP_STATUS_PRESENTATION, status) ?? {
         label: status,
-        variant: 'secondary',
+        variant: 'default',
     };
 
 interface MembershipStatusActionCopy {

@@ -49,7 +49,9 @@ const StatusTransitionButton = ({
             trigger={
                 <Button
                     type="button"
-                    variant={copy.destructive ? 'destructive' : 'outline'}
+                    variant={
+                        copy.destructive ? 'destructive-outline' : 'outline'
+                    }
                     size="sm"
                     disabled={pending}
                 >

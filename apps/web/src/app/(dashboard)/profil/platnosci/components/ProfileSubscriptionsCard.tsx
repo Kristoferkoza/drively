@@ -57,7 +57,7 @@ export const ProfileSubscriptionsCard = ({
                                     variant={
                                         subscription.status === 'ACTIVE'
                                             ? 'success'
-                                            : 'secondary'
+                                            : 'default'
                                     }
                                 >
                                     {

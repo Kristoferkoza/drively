@@ -32,7 +32,7 @@ describe('documentStatus', () => {
     it('names an unknown status instead of rendering the raw key', () => {
         expect(documentStatus('SOMETHING_NEW')).toEqual({
             label: 'Nieznany',
-            tone: 'secondary',
+            tone: 'default',
         });
     });
 });

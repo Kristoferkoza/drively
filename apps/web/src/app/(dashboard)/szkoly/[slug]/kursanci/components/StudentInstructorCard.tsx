@@ -29,7 +29,7 @@ const WAIT_ESTIMATE_VARIANT: Record<
     BadgeVariant
 > = {
     ASSIGNED: 'success',
-    UNKNOWN: 'secondary',
+    UNKNOWN: 'default',
     SHORT: 'success',
     MEDIUM: 'warning',
     LONG: 'warning',
@@ -38,7 +38,7 @@ const WAIT_ESTIMATE_VARIANT: Record<
 
 const getWaitEstimateBadgeVariant = (
     level: StudentWaitEstimate['level'],
-): BadgeVariant => safeGet(WAIT_ESTIMATE_VARIANT, level) ?? 'secondary';
+): BadgeVariant => safeGet(WAIT_ESTIMATE_VARIANT, level) ?? 'default';
 
 // Scoped to students waiting for the same preferred instructor, a different
 // measure from the school-wide queue tile. The backend never counts it once an
@@ -89,7 +89,7 @@ export const StudentInstructorCard = ({
                         </IconText>
                         <Badge
                             variant={
-                                instructor.assigned ? 'success' : 'secondary'
+                                instructor.assigned ? 'success' : 'default'
                             }
                         >
                             {instructor.assigned ? 'Przypisany' : 'Oczekuje'}

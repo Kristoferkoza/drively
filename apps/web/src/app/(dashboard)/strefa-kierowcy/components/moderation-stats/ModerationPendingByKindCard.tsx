@@ -22,7 +22,7 @@ export const ModerationPendingByKindCard = ({
                     className="flex items-center justify-between gap-3 rounded-none border p-3"
                 >
                     <span>{item.label}</span>
-                    <Badge variant={item.count > 0 ? 'pending' : 'secondary'}>
+                    <Badge variant={item.count > 0 ? 'pending' : 'default'}>
                         {formatModerationCount(item.count)}
                     </Badge>
                 </div>

@@ -40,7 +40,7 @@ export const FreshDriverGlossarySection = ({
                     pierwszym samochodzie i ubezpieczeniu.
                 </p>
             </div>
-            <Badge variant="secondary" className="w-fit">
+            <Badge variant="default" className="w-fit">
                 Po kursie
             </Badge>
         </div>

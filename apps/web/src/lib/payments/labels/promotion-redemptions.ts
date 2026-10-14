@@ -14,7 +14,7 @@ const PAYMENT_PROMOTION_REDEMPTION_STATUS: Record<
 > = {
     APPLIED: { label: 'Zastosowany', variant: 'pending' },
     REDEEMED: { label: 'Zrealizowany', variant: 'success' },
-    CANCELLED: { label: 'Anulowany', variant: 'secondary' },
+    CANCELLED: { label: 'Anulowany', variant: 'default' },
 };
 
 export const getPaymentPromotionRedemptionStatusLabel = (
@@ -25,5 +25,4 @@ export const getPaymentPromotionRedemptionStatusLabel = (
 export const getPaymentPromotionRedemptionStatusVariant = (
     status: PaymentPromotionRedemptionStatus,
 ): BadgeVariant =>
-    safeGet(PAYMENT_PROMOTION_REDEMPTION_STATUS, status)?.variant ??
-    'secondary';
+    safeGet(PAYMENT_PROMOTION_REDEMPTION_STATUS, status)?.variant ?? 'default';

@@ -70,11 +70,13 @@ export const SchoolBranchList = ({
                                 <span className="font-bold">{branch.name}</span>
 
                                 {branch.isDefault && (
-                                    <Badge variant="secondary">Główny</Badge>
+                                    <Badge variant="pending" showIcon={false}>
+                                        Główny
+                                    </Badge>
                                 )}
 
                                 {!branch.isActive && (
-                                    <Badge variant="secondary">Wyłączony</Badge>
+                                    <Badge variant="default">Wyłączony</Badge>
                                 )}
                             </div>
 

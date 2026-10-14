@@ -50,4 +50,4 @@ export const getReviewStatusFilterLabel = (status: ReviewStatus): string =>
     safeGet(REVIEW_STATUS, status)?.pluralLabel ?? status;
 
 export const getReviewStatusVariant = (status: ReviewStatus): BadgeVariant =>
-    safeGet(REVIEW_STATUS, status)?.variant ?? 'secondary';
+    safeGet(REVIEW_STATUS, status)?.variant ?? 'default';

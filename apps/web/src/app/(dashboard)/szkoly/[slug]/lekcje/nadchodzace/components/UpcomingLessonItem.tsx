@@ -48,7 +48,7 @@ export const UpcomingLessonItem = ({
                         <Badge variant="warning">Do potwierdzenia</Badge>
                     )}
                     {lesson.sourceType === 'driving_hour_balance' && (
-                        <Badge variant="secondary">Saldo godzin</Badge>
+                        <Badge variant="default">Saldo godzin</Badge>
                     )}
                     <Badge variant="primary">Kat. {lesson.category}</Badge>
                     {lesson.vehicleUnavailable && (

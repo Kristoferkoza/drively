@@ -111,9 +111,7 @@ export const getCourseOfferColumns = ({
                 <Badge variant={offer.isActive ? 'success' : 'default'}>
                     {offer.isActive ? 'Aktywna' : 'Nieaktywna'}
                 </Badge>
-                <Badge
-                    variant={offer.acceptsEnrollments ? 'pending' : 'default'}
-                >
+                <Badge variant="default">
                     {offer.acceptsEnrollments ? 'Zapisy' : 'Bez zapisów'}
                 </Badge>
             </div>

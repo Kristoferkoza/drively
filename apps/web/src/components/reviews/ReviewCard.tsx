@@ -86,7 +86,7 @@ export const ReviewCard = <TReview extends ReviewCardData>({
 
                     <div className="flex shrink-0 items-center gap-2">
                         <Badge
-                            variant="secondary"
+                            variant="default"
                             showIcon={false}
                             className="text-xs"
                         >

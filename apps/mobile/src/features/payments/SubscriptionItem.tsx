@@ -123,7 +123,7 @@ export function SubscriptionItem({
                     {active ? (
                         // Cancelled, but the period already paid for runs on.
                         <>
-                            <Badge variant="secondary">Anulowana</Badge>
+                            <Badge variant="default">Anulowana</Badge>
                             <Text className="text-dense text-muted-foreground">
                                 {`Dostęp masz jeszcze do ${endsOn}.`}
                             </Text>

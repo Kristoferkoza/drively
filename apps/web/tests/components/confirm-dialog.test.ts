@@ -161,6 +161,33 @@ describe('a confirmation that deletes, revokes or cancels is red', () => {
 
         assert.deepEqual(plain, []);
     });
+
+    it('leaves the filled red to the confirm button, never to its trigger', () => {
+        const triggers = walk('src')
+            .filter((file) => file.endsWith('.tsx'))
+            .flatMap((file) => {
+                const source = read(file);
+                return [
+                    ...source.matchAll(
+                        /(?:trigger=\{|Trigger asChild>)\s*<Button\b/g,
+                    ),
+                ].map((match) => ({
+                    file,
+                    props: ownProps(
+                        source,
+                        match.index + match[0].indexOf('<Button'),
+                    ),
+                }));
+            });
+
+        assert.ok(triggers.length >= 30, `${triggers.length}`);
+        assert.deepEqual(
+            triggers
+                .filter(({ props }) => /variant="destructive"/.test(props))
+                .map(({ file }) => file),
+            [],
+        );
+    });
 });
 
 // Files that import a destructive or money-writing action without a confirmation of

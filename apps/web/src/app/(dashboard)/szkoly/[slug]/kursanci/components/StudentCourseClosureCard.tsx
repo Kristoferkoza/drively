@@ -148,7 +148,7 @@ export const StudentCourseClosureCard = ({
                         <DetailSectionTitle>
                             Zakończenie kursu
                         </DetailSectionTitle>
-                        <Badge variant="secondary">{reasonLabel}</Badge>
+                        <Badge variant="default">{reasonLabel}</Badge>
                     </div>
                 }
             >

@@ -44,7 +44,7 @@ export const SchoolCategories = ({
             {visible.map((c) => (
                 <Badge
                     key={c}
-                    variant={c === selectedCategory ? 'secondary' : 'default'}
+                    variant={c === selectedCategory ? 'default' : 'default'}
                 >
                     {c}
                 </Badge>

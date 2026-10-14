@@ -30,7 +30,7 @@ interface SubmissionModerationActionFormProps {
     action: DriverZoneSubmissionModerationAction;
     label: string;
     description: string;
-    variant: 'default' | 'destructive' | 'outline';
+    variant: 'default' | 'destructive-outline' | 'outline';
 }
 
 const SubmissionActionIcon = ({

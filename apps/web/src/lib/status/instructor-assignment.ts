@@ -11,8 +11,8 @@ type WaitEstimateLevel = z.infer<typeof studentWaitEstimateSchema>['level'];
 // learner's own card keeps its own map, because there an assigned instructor is
 // the good outcome rather than a neutral one.
 const WAIT_ESTIMATE_VARIANT: Record<WaitEstimateLevel, BadgeVariant> = {
-    ASSIGNED: 'secondary',
-    UNKNOWN: 'secondary',
+    ASSIGNED: 'default',
+    UNKNOWN: 'default',
     SHORT: 'success',
     MEDIUM: 'warning',
     LONG: 'warning',
@@ -21,4 +21,4 @@ const WAIT_ESTIMATE_VARIANT: Record<WaitEstimateLevel, BadgeVariant> = {
 
 export const getWaitEstimateVariant = (
     level: WaitEstimateLevel,
-): BadgeVariant => safeGet(WAIT_ESTIMATE_VARIANT, level) ?? 'secondary';
+): BadgeVariant => safeGet(WAIT_ESTIMATE_VARIANT, level) ?? 'default';

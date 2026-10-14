@@ -9,7 +9,7 @@ export const getDriverZoneKindBadgeVariant = (
 ): BadgeVariant => {
     switch (kind) {
         case 'EDUCATIONAL_MATERIAL':
-            return 'secondary';
+            return 'default';
         case 'LEGAL_UPDATE':
             return 'pending';
         default: {

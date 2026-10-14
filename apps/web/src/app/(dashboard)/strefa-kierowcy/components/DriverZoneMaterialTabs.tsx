@@ -68,7 +68,7 @@ export const DriverZoneMaterialTabs = ({
                 >
                     {tab.label}
                     {count !== undefined && count > 0 && (
-                        <Badge variant="secondary" showIcon={false}>
+                        <Badge variant="default" showIcon={false}>
                             {count}
                         </Badge>
                     )}

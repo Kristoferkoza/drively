@@ -14,7 +14,7 @@ import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 import { Text } from './Text';
 
 type BadgeVariant =
-    'success' | 'warning' | 'destructive' | 'pending' | 'secondary' | 'default';
+    'success' | 'warning' | 'destructive' | 'pending' | 'default';
 
 // Web mirrors this tone-to-glyph map in components/ui/badge.tsx
 // (BADGE_VARIANT_ICON); change a glyph there and change it here too.
@@ -50,12 +50,6 @@ const VARIANTS: Record<
         label: 'text-muted-foreground',
         icon: Clock,
         colorKey: 'muted-foreground',
-    },
-    secondary: {
-        container: 'bg-secondary/10',
-        label: 'text-secondary',
-        icon: null,
-        colorKey: 'secondary',
     },
     default: {
         container: 'bg-muted',

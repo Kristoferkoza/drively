@@ -97,7 +97,7 @@ describe('getPaymentStatus', () => {
     it('degrades a status it has never seen instead of crashing', () => {
         expect(getPaymentStatus('CHARGED_BACK')).toEqual({
             label: 'CHARGED_BACK',
-            variant: 'secondary',
+            variant: 'default',
         });
     });
 });
@@ -113,11 +113,11 @@ describe('getSubscriptionStatus', () => {
         });
         expect(getSubscriptionStatus('CANCELLED')).toEqual({
             label: 'Anulowana',
-            variant: 'secondary',
+            variant: 'default',
         });
         expect(getSubscriptionStatus('EXPIRED')).toEqual({
             label: 'Wygasła',
-            variant: 'secondary',
+            variant: 'default',
         });
         expect(getSubscriptionStatus('PAST_DUE')).toEqual({
             label: 'Wymaga płatności',
@@ -128,7 +128,7 @@ describe('getSubscriptionStatus', () => {
     it('degrades a status it has never seen instead of crashing', () => {
         expect(getSubscriptionStatus('TRIALING')).toEqual({
             label: 'TRIALING',
-            variant: 'secondary',
+            variant: 'default',
         });
     });
 });

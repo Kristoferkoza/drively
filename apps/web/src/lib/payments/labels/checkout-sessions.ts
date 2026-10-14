@@ -32,7 +32,7 @@ export const showsCheckoutStatus = (
 export const getPaymentCheckoutStatusVariant = (
     status: PaymentCheckoutStatus,
 ): BadgeVariant =>
-    safeGet(PAYMENT_CHECKOUT_STATUS, status)?.variant ?? 'secondary';
+    safeGet(PAYMENT_CHECKOUT_STATUS, status)?.variant ?? 'default';
 
 // Order and transaction statuses carry no badge tone of their own: they are
 // read as plain text beside the session status, so they stay label maps.

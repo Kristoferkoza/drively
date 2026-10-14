@@ -32,7 +32,7 @@ export const SchoolMembershipAccess = ({
             <Badge>{roleLabel}</Badge>
 
             {visibleAreas.map((area) => (
-                <Badge key={area.key} variant="secondary">
+                <Badge key={area.key} variant="default">
                     {area.label}
                 </Badge>
             ))}

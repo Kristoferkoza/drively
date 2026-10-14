@@ -38,7 +38,7 @@ export const AnnouncementViewDialogActions = ({
         </div>
 
         <Button
-            variant="destructive"
+            variant="destructive-outline"
             size="sm"
             icon={Trash2}
             onClick={onDelete}

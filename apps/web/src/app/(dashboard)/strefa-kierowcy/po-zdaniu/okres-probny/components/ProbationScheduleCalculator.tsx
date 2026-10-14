@@ -257,7 +257,7 @@ export const ProbationScheduleCalculator = () => {
                                         <Badge
                                             variant={
                                                 row.date < todayIso
-                                                    ? 'secondary'
+                                                    ? 'default'
                                                     : 'default'
                                             }
                                         >

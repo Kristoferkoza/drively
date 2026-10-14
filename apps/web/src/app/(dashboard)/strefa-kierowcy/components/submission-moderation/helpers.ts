@@ -17,4 +17,4 @@ const SUBMISSION_STATUS_VARIANT: Record<
 
 export const getSubmissionStatusBadgeVariant = (
     status: DriverZoneModerationSubmission['status'],
-): BadgeVariant => safeGet(SUBMISSION_STATUS_VARIANT, status) ?? 'secondary';
+): BadgeVariant => safeGet(SUBMISSION_STATUS_VARIANT, status) ?? 'default';

@@ -14,7 +14,7 @@ export function formatUnits(units: number, unitLabel: string): string {
 
 type Presentation = {
     label: string;
-    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'secondary';
+    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'default';
 };
 
 // Keys are the backend enum lower-cased, exactly as it is sent. A key that is not
@@ -22,15 +22,15 @@ type Presentation = {
 // the screen verbatim.
 const BALANCE_STATUS: Record<string, Presentation> = {
     active: { label: 'Aktywne', variant: 'success' },
-    used_up: { label: 'Wykorzystane', variant: 'secondary' },
-    cancelled: { label: 'Anulowane', variant: 'secondary' },
+    used_up: { label: 'Wykorzystane', variant: 'default' },
+    cancelled: { label: 'Anulowane', variant: 'default' },
 };
 
 export function getBalanceStatus(status: string): Presentation {
     return (
         BALANCE_STATUS[status.toLowerCase()] ?? {
             label: status,
-            variant: 'secondary',
+            variant: 'default',
         }
     );
 }
@@ -41,14 +41,14 @@ const ORDER_FULFILLMENT: Record<string, Presentation> = {
     PENDING: { label: 'Oczekuje na realizację', variant: 'pending' },
     IN_PROGRESS: { label: 'W realizacji', variant: 'pending' },
     COMPLETED: { label: 'Zrealizowana', variant: 'success' },
-    CANCELLED: { label: 'Anulowana', variant: 'secondary' },
+    CANCELLED: { label: 'Anulowana', variant: 'default' },
 };
 
 export function getOrderStatus(order: ServiceOrder): Presentation {
     return (
         ORDER_FULFILLMENT[order.fulfillmentStatus.toUpperCase()] ?? {
             label: order.fulfillmentStatus,
-            variant: 'secondary',
+            variant: 'default',
         }
     );
 }

@@ -112,9 +112,9 @@ const SERVICE_ORDER_FULFILLMENT_STATUS_VARIANT: Record<
 
 export const getServiceOrderStatusVariant = (
     status: ServiceOrderStatus,
-): BadgeVariant => safeGet(SERVICE_ORDER_STATUS_VARIANT, status) ?? 'secondary';
+): BadgeVariant => safeGet(SERVICE_ORDER_STATUS_VARIANT, status) ?? 'default';
 
 export const getServiceOrderFulfillmentStatusVariant = (
     status: ServiceOrderFulfillmentStatus,
 ): BadgeVariant =>
-    safeGet(SERVICE_ORDER_FULFILLMENT_STATUS_VARIANT, status) ?? 'secondary';
+    safeGet(SERVICE_ORDER_FULFILLMENT_STATUS_VARIANT, status) ?? 'default';

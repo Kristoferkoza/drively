@@ -19,7 +19,7 @@ export const getCourseStatusLabel = (status: CourseStatus): string =>
     safeGet(COURSE_STATUS, status)?.label ?? status;
 
 export const getCourseStatusVariant = (status: CourseStatus): BadgeVariant =>
-    safeGet(COURSE_STATUS, status)?.variant ?? 'secondary';
+    safeGet(COURSE_STATUS, status)?.variant ?? 'default';
 
 export const isActiveCourseStatus = (status: CourseStatus): boolean =>
     status === 'ACTIVE';

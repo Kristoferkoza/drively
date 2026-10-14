@@ -131,7 +131,7 @@ const registerColumns = [
                     </span>
                 </>
             ) : (
-                <Badge variant="secondary">Szkolenie w toku</Badge>
+                <Badge variant="default">Szkolenie w toku</Badge>
             ),
     }),
 ];

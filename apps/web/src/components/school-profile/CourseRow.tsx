@@ -74,7 +74,7 @@ export const CourseRow = ({
                         </span>
 
                         <Badge
-                            variant={isSelected ? 'secondary' : 'default'}
+                            variant={isSelected ? 'default' : 'default'}
                             showIcon={false}
                         >
                             Kat. {course.category}

@@ -57,7 +57,7 @@ export const MyServiceOrderCard = ({ order }: MyServiceOrderCardProps) => (
                                 status={order.fulfillmentStatus}
                             />
                             {order.drivingHourBalanceUuid && (
-                                <Badge variant="secondary">Saldo godzin</Badge>
+                                <Badge variant="default">Saldo godzin</Badge>
                             )}
                         </div>
 

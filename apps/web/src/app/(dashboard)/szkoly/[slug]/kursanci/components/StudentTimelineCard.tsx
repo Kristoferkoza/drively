@@ -55,7 +55,7 @@ export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
                                     )}
                                 </p>
                             </div>
-                            <Badge variant="secondary" showIcon={false}>
+                            <Badge variant="default" showIcon={false}>
                                 {studentTimelineCategoryLabels[item.category]}
                             </Badge>
                         </div>

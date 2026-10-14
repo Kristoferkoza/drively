@@ -49,7 +49,7 @@ const SessionRow = ({
                     <DateTime date={session.endsAt} format="time" />
                 </p>
                 <Badge
-                    variant={session.markedCount > 0 ? 'success' : 'secondary'}
+                    variant={session.markedCount > 0 ? 'success' : 'default'}
                 >
                     {session.markedCount > 0
                         ? `Obecnych: ${session.presentCount} z ${session.markedCount}`

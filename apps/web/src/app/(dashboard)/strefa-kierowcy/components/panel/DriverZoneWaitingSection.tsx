@@ -24,7 +24,7 @@ export const DriverZoneWaitingSection = ({
                         <div className="flex flex-wrap items-center gap-2">
                             <Badge
                                 variant={
-                                    track.isOverdue ? 'warning' : 'secondary'
+                                    track.isOverdue ? 'warning' : 'default'
                                 }
                             >
                                 {track.ownerLabel}

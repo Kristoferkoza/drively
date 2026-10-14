@@ -107,7 +107,7 @@ export const StaffAccessCard = ({
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-wrap gap-2">
-                    <Badge variant="secondary">{scopeLabel(dataScope)}</Badge>
+                    <Badge variant="default">{scopeLabel(dataScope)}</Badge>
                     {catalog.groups
                         .flatMap(groupKeys)
                         .map((key) =>
