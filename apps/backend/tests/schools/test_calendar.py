@@ -479,6 +479,103 @@ def test_branch_scoped_office_with_no_matching_instructor_sees_no_events_not_the
     assert response.data["events"] == []
 
 
+def test_branch_office_calendar_hides_learner_and_pickup_of_another_branchs_lesson():
+    school = create_school("OSK Kalendarz Dwa Oddzialy")
+    branch = Branch.objects.create(school=school, name="Mokotów")
+    other_branch = Branch.objects.create(school=school, name="Praga")
+    clerk = create_membership(
+        create_user("calendar-two-branch-clerk@example.com"),
+        school,
+        {"canManageLessons": True},
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    clerk.branches.set([branch])
+    instructor = create_membership(
+        create_user("calendar-two-branch-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    instructor.branches.set([branch, other_branch])
+    category = get_category("B")
+    vehicle = create_vehicle(school, category)
+    target_start = get_next_available_lesson_start(days_ahead=3)
+
+    def lesson_for(last_name, lesson_branch, starts_at, **fields):
+        enrollment = create_enrollment(
+            user=create_user(
+                f"calendar-two-branch-{last_name.lower()}@example.com",
+                first_name="Anna",
+                last_name=last_name,
+            ),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            assigned_instructor=instructor,
+            started_at=date(2026, 1, 10),
+            practice_done=2,
+            practice_required=30,
+        )
+        return create_driving_lesson(
+            enrollment=enrollment,
+            school=school,
+            branch=lesson_branch,
+            instructor=instructor,
+            vehicle=vehicle,
+            category=category,
+            starts_at=starts_at,
+            **fields,
+        )
+
+    here = lesson_for("Bliska", branch, target_start, start_location="ul. Puławska 1")
+    there = lesson_for(
+        "Daleka", other_branch, target_start + timedelta(hours=2), start_location="ul. Targowa 9"
+    )
+    cancelled_there = lesson_for(
+        "Odwolana",
+        other_branch,
+        target_start + timedelta(hours=4),
+        status=DrivingLessonStatus.CANCELLED,
+        cancellation_reason="Kursantka ma grypę",
+    )
+    # Both are due, so only the branch decides whether the office may close them here.
+    due_here = lesson_for("Zalegla", branch, get_past_lesson_start(hours_ago=2))
+    due_there = lesson_for("Zaleglaobca", other_branch, get_past_lesson_start(hours_ago=5))
+    client = authenticated_client(clerk.user)
+
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/range/",
+        {
+            "dateFrom": due_there.starts_at.date().isoformat(),
+            "dateTo": target_start.date().isoformat(),
+            "instructorUuid": str(instructor.user.uuid),
+        },
+    )
+
+    assert response.status_code == 200
+    lessons = {
+        event["uuid"]: event for event in response.data["events"] if event["type"] == "lesson"
+    }
+    assert set(lessons) == {
+        str(lesson.uuid) for lesson in (here, there, cancelled_there, due_here, due_there)
+    }
+    assert lessons[str(here.uuid)]["studentName"] == "Anna Bliska"
+    assert lessons[str(here.uuid)]["note"] == "ul. Puławska 1"
+    assert lessons[str(due_here.uuid)]["canComplete"] is True
+    for lesson in (there, cancelled_there, due_there):
+        hidden = lessons[str(lesson.uuid)]
+        assert hidden["title"] == hidden["studentName"] == "Kursant poza Twoim zasięgiem"
+        assert hidden["note"] == ""
+        assert "Standardowy" not in hidden["subtitle"]
+        assert hidden["courseEnrollmentUuid"] is None
+        assert hidden["canComplete"] is False
+    assert lessons[str(there.uuid)]["isBlocking"] is True
+    for leaked in ("Daleka", "Odwolana", "Zaleglaobca", "Targowa", "grypę"):
+        assert leaked not in str(response.data)
+
+
 def _create_branch_scoped_slot_fixture():
     school = create_school("OSK Sloty Oddzialy")
     branch = Branch.objects.create(school=school, name="Mokotów")

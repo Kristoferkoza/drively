@@ -15,6 +15,8 @@ from .availability_slot_fields import (
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
 OUT_OF_REACH_STUDENT = "kursant poza Twoim zasięgiem"
+# Spelled out because `str.capitalize()` would lowercase the courtesy "Twoim".
+OUT_OF_REACH_STUDENT_NAME = "Kursant poza Twoim zasięgiem"
 
 
 def _format_lesson_conflict(lesson, *, named=True):
@@ -39,7 +41,7 @@ def _format_lesson_preview(lesson, *, named=True, lesson_payload=None):
         "date": starts_at.date().isoformat(),
         "from": starts_at.strftime("%H:%M"),
         "to": ends_at.strftime("%H:%M"),
-        "studentName": (_get_student_name(lesson) if named else OUT_OF_REACH_STUDENT.capitalize()),
+        "studentName": _get_student_name(lesson) if named else OUT_OF_REACH_STUDENT_NAME,
         "summary": _format_lesson_conflict(lesson, named=named),
         # The whole lesson with the reader's actions on it; None for one the reader may not open.
         "lesson": lesson_payload,

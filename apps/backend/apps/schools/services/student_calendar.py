@@ -8,13 +8,9 @@ from apps.common.db_scope import set_current_user
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
-from .calendar import (
-    _build_base_event,
-    _local_datetime,
-    lesson_status_display,
-)
+from .calendar import _build_base_event, _local_datetime
 from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT, get_bookable_course_practice_units
-from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES, lesson_status_display
 from .lessons import expire_unconfirmed_lesson_proposals
 from .student_bookable_slots import (
     iter_student_bookable_slots_for_date,

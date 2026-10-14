@@ -137,7 +137,10 @@ startem.
 ## Wolne terminy i grafik instruktora
 
 Kalendarz instruktora pokazuje jego lekcje, wolne terminy do rezerwacji, bloki
-niedostepnosci i tlo z jego dostepnoscia. Instruktor (lub szkola) przygotowuje
+niedostepnosci i tlo z jego dostepnoscia. Jazda spoza zasięgu czytającego (np. jazda
+innego oddziału instruktora pracującego w kilku oddziałach) zostaje w kalendarzu jako
+zajęty termin podpisany „Kursant poza Twoim zasięgiem”, bez miejsca zbiórki, kursu i
+akcji zakończenia, tak jak w podglądzie zmian dostępności. Instruktor (lub szkola) przygotowuje
 **wolne terminy**, ktore kursant moze potem sam zarezerwowac:
 
 - **Reczne dodawanie** - z pustego miejsca w kalendarzu mozna utworzyc pojedynczy wolny termin; formularz podpowiada standardowy zakres i od razu pokazuje, czy termin miesci sie w dostepnosci, czy koliduje z inna pozycja.

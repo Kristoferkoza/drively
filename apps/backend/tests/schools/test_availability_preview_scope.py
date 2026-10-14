@@ -10,7 +10,10 @@ from django.utils import timezone
 
 from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembership
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
-from apps.schools.services.availability_conflicts import OUT_OF_REACH_STUDENT
+from apps.schools.services.availability_conflicts import (
+    OUT_OF_REACH_STUDENT,
+    OUT_OF_REACH_STUDENT_NAME,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_lesson_fixture, create_membership, create_user
 
@@ -102,7 +105,7 @@ def test_a_narrower_reader_counts_the_collision_without_the_name(school_with_one
     assert response.data["conflictingLessonsCount"] == 1
     [conflict] = response.data["conflictingLessons"]
     assert conflict["uuid"] == str(lesson.uuid)
-    assert conflict["studentName"] == OUT_OF_REACH_STUDENT.capitalize()
+    assert conflict["studentName"] == OUT_OF_REACH_STUDENT_NAME
     assert "Lena" not in conflict["summary"]
     assert "Kursantka" not in conflict["summary"]
 

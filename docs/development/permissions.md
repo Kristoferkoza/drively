@@ -227,6 +227,9 @@ decide what a member may do with a colleague's calendar:
 - **Viewing** it needs `canManageLessons` or `canManageStaff`
   (`CALENDAR_VIEW_OTHERS_PERMISSION_KEYS`). `canManageAvailability` alone does
   not open it, because the calendar carries student names and pickup addresses.
+  Within a reachable instructor, each lesson outside the reader's
+  `apply_instructor_lesson_scope` is sent as a busy block (`lessons_named_to`):
+  no learner, pickup location, course or `canComplete`.
 - **Changing its bookable slots** (generator preview and commit, adding,
   hiding, moving) needs `canManageAvailability`
   (`SLOT_MANAGE_OTHERS_PERMISSION_KEYS`), within the caller's branch reach.
