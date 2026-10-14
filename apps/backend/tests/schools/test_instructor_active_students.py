@@ -2,20 +2,25 @@
 uses to decide who gets the next student.
 """
 
+import ast
 from datetime import date, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 from django.utils import timezone
 
 from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.selectors.analytics_scope import enrollment_reach
 from apps.schools.selectors.staff_counts import with_active_students_count
 from apps.schools.selectors.student_wait_estimates import (
     build_school_student_wait_estimate,
     build_school_student_wait_estimates,
 )
 from apps.schools.selectors.students import get_scoped_enrollment_ids
+from apps.schools.services.course_chat import get_staff_chat_enrollments
+from apps.schools.services.lesson_documentation.access import can_view_enrollment_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -27,6 +32,8 @@ from tests.helpers.schools import (
 )
 
 pytestmark = pytest.mark.django_db
+
+SCHOOLS_ROOT = Path(__file__).resolve().parents[2] / "apps" / "schools"
 
 
 def _instructor(school):
@@ -165,6 +172,62 @@ def test_only_a_lesson_that_takes_place_lets_a_stand_in_reach_the_student(status
     assert _count(instructor) == (1 if reaches else 0)
     scoped = {row["pk"] for row in get_scoped_enrollment_ids(instructor)}
     assert (covered.pk in scoped) is reaches
+    assert get_staff_chat_enrollments(instructor).filter(pk=covered.pk).exists() is reaches
+    assert (covered.pk in {row["id"] for row in enrollment_reach(instructor)}) is reaches
+    assert can_view_enrollment_documentation(instructor, covered) is reaches
+
+
+TEACHER_LOOKUPS = ("instructor", "instructor_id", "instructor__in")
+
+
+def _chain(node):
+    """The keywords of every ``filter`` in a queryset chain, and the expression it starts from."""
+    keywords = set()
+    while isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        if node.func.attr == "filter":
+            keywords |= {keyword.arg or "" for keyword in node.keywords}
+        node = node.func.value
+    return keywords, node
+
+
+def _teaches_with_no_status(keywords, prefix=""):
+    lookups = {f"{prefix}{lookup}" for lookup in TEACHER_LOOKUPS}
+    return bool(keywords & lookups) and f"{prefix}status__in" not in keywords
+
+
+def _stand_in_reads_without_status(path):
+    """Enrolments reached through an instructor's lessons with no status filter.
+
+    Three spellings: lessons narrowed to ``values("enrollment[_id]")``, an enrolment's
+    ``driving_lessons`` relation, and a ``driving_lessons__instructor`` lookup.
+    """
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+            continue
+        method = node.func.attr
+        keywords, start = _chain(node.func.value if method != "filter" else node)
+        to_enrollments = method in {"values", "values_list"} and any(
+            isinstance(arg, ast.Constant) and arg.value in {"enrollment", "enrollment_id"}
+            for arg in node.args
+        )
+        through_relation = method == "filter" and ast.unparse(start).endswith("driving_lessons")
+        if ((to_enrollments or through_relation) and _teaches_with_no_status(keywords)) or (
+            method == "filter" and _teaches_with_no_status(keywords, "driving_lessons__")
+        ):
+            found.add(f"{path.relative_to(SCHOOLS_ROOT).as_posix()}:{node.lineno}")
+    return sorted(found)
+
+
+def test_no_scope_reads_a_stand_in_from_lessons_of_every_status():
+    found = [
+        line
+        for path in sorted(SCHOOLS_ROOT.rglob("*.py"))
+        if "migrations" not in path.parts
+        for line in _stand_in_reads_without_status(path)
+    ]
+
+    assert found == []
 
 
 def test_home_connections_and_student_list_agree_for_a_stand_in():

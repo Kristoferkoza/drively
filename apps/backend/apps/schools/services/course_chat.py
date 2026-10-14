@@ -16,11 +16,11 @@ from ..models import (
     CourseClosureReason,
     CourseEnrollment,
     CourseEnrollmentStatus,
-    DrivingLesson,
     SchoolStaffMembershipStatus,
 )
 from ..presenters.users import get_user_display_name
 from ..selectors.object_scope import visible_to
+from ..selectors.staff_counts import taught_students_q
 
 COURSE_CHAT_MESSAGE_MAX_LENGTH = 2000
 
@@ -193,9 +193,7 @@ def get_staff_chat_enrollments(membership):
         queryset,
         membership,
         owner_field="assigned_instructor",
-        also_own=Q(
-            pk__in=DrivingLesson.objects.filter(instructor=membership).values("enrollment_id")
-        ),
+        also_own=taught_students_q(membership),
     )
 
 

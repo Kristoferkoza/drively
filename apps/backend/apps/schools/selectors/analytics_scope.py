@@ -3,10 +3,8 @@
 An aggregate still belongs to somebody, and seven copies of a scope decision drift, so the ladder lives here once; two entry points, because analytics rows either name an instructor and a branch or reach both through their enrolment.
 """
 
-from django.db.models import Q
-
-from ..models import DrivingLesson
 from .object_scope import visible_to
+from .staff_counts import taught_students_q
 
 
 def visible_enrollments(queryset, membership):
@@ -18,9 +16,7 @@ def visible_enrollments(queryset, membership):
         queryset,
         membership,
         owner_field="assigned_instructor",
-        also_own=Q(
-            pk__in=DrivingLesson.objects.filter(instructor=membership).values("enrollment_id")
-        ),
+        also_own=taught_students_q(membership),
     )
 
 

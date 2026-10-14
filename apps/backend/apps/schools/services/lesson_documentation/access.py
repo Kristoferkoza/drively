@@ -7,6 +7,7 @@ from ...capabilities import has_capability
 from ...permissions import has_school_permission
 from ...selectors.branch_scope import within_branch_scope
 from ...selectors.object_scope import visible_to
+from ...selectors.staff_counts import TEACHING_LESSON_STATUSES
 
 
 def _is_own_lesson(membership, lesson) -> bool:
@@ -63,7 +64,9 @@ def can_view_enrollment_documentation(membership, enrollment) -> bool:
     if _manages_here(membership, enrollment):
         return True
     if has_school_permission(membership, "canTeachLessons"):
-        return enrollment.driving_lessons.filter(instructor=membership).exists()
+        return enrollment.driving_lessons.filter(
+            instructor=membership, status__in=TEACHING_LESSON_STATUSES
+        ).exists()
     return has_capability(membership, "action:view_lesson_documentation") and within_branch_scope(
         membership, enrollment
     )

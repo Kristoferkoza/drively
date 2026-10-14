@@ -8,6 +8,7 @@ from itertools import product
 import pytest
 
 from apps.schools.models import SchoolStaffDataScope
+from apps.schools.selectors.staff_counts import TEACHING_LESSON_STATUSES
 from apps.schools.services.lesson_documentation import access
 
 _MEMBERSHIP_ID = 7
@@ -210,8 +211,10 @@ class _FakeExists:
 class _FakeLessonRelation:
     def __init__(self, teaches):
         self._teaches = teaches
+        self.filters = []
 
     def filter(self, **kwargs):
+        self.filters.append(kwargs)
         return _FakeExists(self._teaches)
 
 
@@ -225,7 +228,9 @@ def _oracle_view_enrollment(m, enrollment):
     if _has(p, "canManageLessons"):
         return True
     if _has(p, "canTeachLessons"):
-        return enrollment.driving_lessons.filter(instructor=m).exists()
+        return enrollment.driving_lessons.filter(
+            instructor=m, status__in=TEACHING_LESSON_STATUSES
+        ).exists()
     return bool(_has(p, "canViewLessonDocumentation") or _has(p, "canEditLessonDocumentation"))
 
 
@@ -233,10 +238,12 @@ def _oracle_view_enrollment(m, enrollment):
 def test_enrollment_documentation_matches_oracle(teaches):
     for perms in _permission_dicts():
         membership = _Membership(perms)
-        enrollment = _FakeEnrollment(teaches)
+        gated, expected = _FakeEnrollment(teaches), _FakeEnrollment(teaches)
         assert access.can_view_enrollment_documentation(
-            membership, enrollment
-        ) == _oracle_view_enrollment(membership, enrollment)
+            membership, gated
+        ) == _oracle_view_enrollment(membership, expected)
+        # The fake answers any filter, so the lesson lookup itself is compared too.
+        assert gated.driving_lessons.filters == expected.driving_lessons.filters
 
 
 # --- apply_outstanding_documentation_scope: queryset branch selection ---------

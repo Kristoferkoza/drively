@@ -30,9 +30,10 @@ Modul kursantow nie pokazuje kazdemu pracownikowi calej szkoly:
 - pracownik z recznie nadanym samym podgladem kursantow, bez zadnej z powyzszych
   rol, widzi cala szkole - tak jak to uprawnienie znaczylo do tej pory.
 
-Zakres obowiazuje wszedzie tam, gdzie modul czyta kursanta: liste, wyszukiwarke
-(instruktor nie znajdzie po nazwisku kursanta, ktorego nie uczy), karte kursanta,
-checkliste gotowosci i przypisywanie instruktora. Karta kursanta spoza zakresu nie
+Zakres obowiązuje wszędzie tam, gdzie moduł czyta kursanta: listę, wyszukiwarkę
+(instruktor nie znajdzie po nazwisku kursanta, którego nie uczy), kartę kursanta,
+checklistę gotowości, przypisywanie instruktora, czat kursu, kartę dokumentacji
+jazd, raty i płatności oraz liczby analityki. Karta kursanta spoza zakresu nie
 otwiera sie - strona pokazuje "nie znaleziono", a nie pusta karte.
 
 Pracownik przypisany do **kilku oddziałów** wskazuje oddział w formularzu, gdy
