@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { courseReadinessUpdateSchema } from '@/lib/course-readiness/schemas';
+import { getOptionalBooleanValue } from '@/lib/forms/form-data';
 
 /**
  * The form ticks the PKK boxes and the server writes the dates, so the payload carries
@@ -36,14 +37,29 @@ describe('PKK profile cycle', () => {
         assert.equal(parsed.data?.pkkReturned, true);
     });
 
-    it('refuses a payload that leaves the return unanswered', () => {
-        // Not optional: the form always states both, so a missing key means a
-        // caller built the payload by hand and would silently clear the date.
-        const { pkkReturned: _omitted, ...withoutReturn } = payload();
+    it('says nothing about the profile when another school holds it', () => {
+        // The form offers no ticks then, and an unticked box would read as
+        // "never collected" to the server.
+        const {
+            pkkDownloaded: _downloaded,
+            pkkReturned: _returned,
+            ...withoutTicks
+        } = payload();
+        const parsed = courseReadinessUpdateSchema.safeParse(withoutTicks);
 
+        assert.equal(parsed.success, true);
+        assert.equal(Object.hasOwn(parsed.data ?? {}, 'pkkDownloaded'), false);
+        assert.equal(Object.hasOwn(parsed.data ?? {}, 'pkkReturned'), false);
+    });
+
+    it('reads a box the form did not offer as absent, not as unticked', () => {
+        const formData = new FormData();
+        formData.set('pkkDownloaded', 'false');
+
+        assert.equal(getOptionalBooleanValue(formData, 'pkkDownloaded'), false);
         assert.equal(
-            courseReadinessUpdateSchema.safeParse(withoutReturn).success,
-            false,
+            getOptionalBooleanValue(formData, 'pkkReturned'),
+            undefined,
         );
     });
 

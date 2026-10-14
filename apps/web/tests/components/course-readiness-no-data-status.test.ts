@@ -37,6 +37,7 @@ const buildReadinessPayload = (theoryAttendanceStatus: string) => ({
         pkkNumber: '',
         pkkDownloadedAt: null,
         pkkReturnedAt: null,
+        pkkHeldByAnotherSchool: false,
         medicalCertificateValidUntil: null,
         theoryCompleted: false,
         theoryPassedInWord: false,

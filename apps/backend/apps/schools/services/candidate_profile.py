@@ -38,6 +38,10 @@ def read_for(requirement_status) -> CandidateProfile | None:
         return None
 
 
+def _held_by_another_school(profile: CandidateProfile, school_id: int) -> bool:
+    return profile.blocked_by_school_id not in (None, school_id)
+
+
 def _refuse_if_archived(profile: CandidateProfile) -> None:
     if profile.status == CandidateProfileStatus.ARCHIVED:
         raise CandidateProfileTransitionError(
@@ -97,31 +101,45 @@ def block_for_school(profile: CandidateProfile, *, school) -> CandidateProfile:
 
 
 @transaction.atomic
-def release(profile: CandidateProfile) -> CandidateProfile:
+def release(profile: CandidateProfile, *, school) -> CandidateProfile:
     """The school hands the profile back, so another one may take it."""
-    _refuse_if_archived(profile)
+    locked = CandidateProfile.objects.select_for_update().get(pk=profile.pk)
+    _refuse_if_archived(locked)
+    if _held_by_another_school(locked, school.id):
+        raise CandidateProfileTransitionError(
+            "Profil trzyma inna szkoła i tylko ona może go zwrócić."
+        )
 
-    profile.status = CandidateProfileStatus.AVAILABLE
-    profile.blocked_by_school = None
-    profile.released_at = timezone.now()
-    profile.save(update_fields=("status", "blocked_by_school", "released_at", "updated_at"))
-    return profile
+    locked.status = CandidateProfileStatus.AVAILABLE
+    locked.blocked_by_school = None
+    locked.released_at = timezone.now()
+    locked.save(update_fields=("status", "blocked_by_school", "released_at", "updated_at"))
+    return locked
 
 
-def get_or_create_for_enrollment(enrollment) -> CandidateProfile:
-    """The live profile this course is about, created on first mention.
-
-    Filtered rather than `get_or_create`, because the constraint ignores archived rows and a plain lookup could hand back one closed years ago.
-    """
-    profile = (
-        CandidateProfile.objects.filter(user=enrollment.user, category=enrollment.category)
+def _live_profile(enrollment) -> CandidateProfile | None:
+    # Filtered rather than `get`, because the constraint ignores archived rows
+    # and a plain lookup could hand back one closed years ago.
+    return (
+        CandidateProfile.objects.filter(user_id=enrollment.user_id, category=enrollment.category)
         .exclude(status=CandidateProfileStatus.ARCHIVED)
         .first()
     )
+
+
+def get_or_create_for_enrollment(enrollment) -> CandidateProfile:
+    """The live profile this course is about, created on first mention."""
+    profile = _live_profile(enrollment)
     if profile is not None:
         return profile
 
     return CandidateProfile.objects.create(user=enrollment.user, category=enrollment.category)
+
+
+def is_held_by_another_school(enrollment) -> bool:
+    """Whether another school holds the profile this course is about, linked to the course yet or not."""
+    profile = _live_profile(enrollment)
+    return profile is not None and _held_by_another_school(profile, enrollment.school_id)
 
 
 @transaction.atomic
@@ -132,11 +150,15 @@ def apply_borrow_flags(
 
     The front desk thinks in two boxes and the profile has one state, so they are folded here rather than in the view.
     """
+    # Locked, so a hold another school takes meanwhile is seen before a tick undoes it.
+    profile = CandidateProfile.objects.select_for_update().get(pk=profile.pk)
     _refuse_if_archived(profile)
+    # The boxes record this school's own borrow; another school's hold is not theirs to clear.
+    if _held_by_another_school(profile, school.id):
+        return profile
 
     if downloaded is True and profile.status != CandidateProfileStatus.BLOCKED:
-        block_for_school(profile, school=school)
-        profile.refresh_from_db()
+        profile = block_for_school(profile, school=school)
     elif downloaded is False:
         # Un-ticking says the profile was never collected, so the borrow leaves
         # no trace: an untrue date is worse than an empty one.
@@ -146,7 +168,7 @@ def apply_borrow_flags(
         profile.save(update_fields=("status", "blocked_by_school", "blocked_at", "updated_at"))
 
     if returned is True and profile.released_at is None:
-        release(profile)
+        profile = release(profile, school=school)
     elif returned is False and profile.released_at is not None:
         profile.released_at = None
         profile.save(update_fields=("released_at", "updated_at"))

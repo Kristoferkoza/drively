@@ -67,9 +67,10 @@ def test_a_second_school_cannot_take_a_blocked_profile():
 @pytest.mark.django_db
 def test_releasing_frees_the_profile_for_the_next_school():
     profile = _available_profile("pkk-release@example.com")
-    block_for_school(profile, school=create_school("OSK Pierwsza"))
+    school = create_school("OSK Pierwsza")
+    block_for_school(profile, school=school)
 
-    release(profile)
+    release(profile, school=school)
 
     profile.refresh_from_db()
     assert profile.status == CandidateProfileStatus.AVAILABLE

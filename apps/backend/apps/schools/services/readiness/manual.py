@@ -34,7 +34,7 @@ READINESS_MANUAL_FIELD_MAP = {
 READINESS_BORROW_KEYS = ("pkkDownloaded", "pkkReturned")
 
 
-def _sync_candidate_profile(enrollment, validated_data):
+def _sync_candidate_profile(requirement_status, validated_data):
     """Route the borrow ticks to the profile that owns them.
 
     None when the form said nothing, so an unrelated edit creates no empty profile.
@@ -42,12 +42,17 @@ def _sync_candidate_profile(enrollment, validated_data):
     if not any(key in validated_data for key in READINESS_BORROW_KEYS):
         return None
 
+    enrollment = requirement_status.enrollment
     profile = get_or_create_for_enrollment(enrollment)
+    ticks = {key: validated_data.get(key) for key in READINESS_BORROW_KEYS}
+    if requirement_status.candidate_profile_id != profile.id:
+        # A form not linked to the profile showed both boxes empty, so its false is silence.
+        ticks = {key: value or None for key, value in ticks.items()}
     apply_borrow_flags(
         profile,
         school=enrollment.school,
-        downloaded=validated_data.get("pkkDownloaded"),
-        returned=validated_data.get("pkkReturned"),
+        downloaded=ticks["pkkDownloaded"],
+        returned=ticks["pkkReturned"],
     )
     profile.refresh_from_db()
     return profile
@@ -82,7 +87,7 @@ def update_manual_readiness(enrollment, validated_data, *, updated_by):
         if input_key in validated_data:
             setattr(requirement_status, model_field, validated_data[input_key])
 
-    profile = _sync_candidate_profile(enrollment, validated_data)
+    profile = _sync_candidate_profile(requirement_status, validated_data)
     if profile is not None:
         requirement_status.candidate_profile = profile
 

@@ -39,7 +39,7 @@ class SchoolCandidateProfileActionView(APIView):
         if action == "block":
             profile = block_for_school(profile, school=school)
         else:
-            profile = release(profile)
+            profile = release(profile, school=school)
         return Response(CandidateProfileSerializer(profile).data)
 
 

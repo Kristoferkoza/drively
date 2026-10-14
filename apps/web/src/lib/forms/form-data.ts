@@ -27,6 +27,13 @@ export const getBooleanValue = (formData: FormData, name: string): boolean => {
     return value === 'true' || value === 'on';
 };
 
+// Absent rather than false when the form did not offer the box at all.
+export const getOptionalBooleanValue = (
+    formData: FormData,
+    name: string,
+): boolean | undefined =>
+    formData.has(name) ? getBooleanValue(formData, name) : undefined;
+
 export const getFormArrayIndexes = (
     formData: FormData,
     fieldName: string,

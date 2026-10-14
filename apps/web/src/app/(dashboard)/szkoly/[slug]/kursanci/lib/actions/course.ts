@@ -10,7 +10,10 @@ import {
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
 import { createFieldGetter } from '@/lib/form';
-import { getBooleanValue } from '@/lib/forms/form-data';
+import {
+    getBooleanValue,
+    getOptionalBooleanValue,
+} from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
@@ -41,8 +44,8 @@ const getReadinessInput = (
     const parsed = courseReadinessWriteSchema.safeParse({
         expectedUpdatedAt: getField('expectedUpdatedAt') ?? '',
         notes: getField('notes') ?? '',
-        pkkDownloaded: getBooleanValue(formData, 'pkkDownloaded'),
-        pkkReturned: getBooleanValue(formData, 'pkkReturned'),
+        pkkDownloaded: getOptionalBooleanValue(formData, 'pkkDownloaded'),
+        pkkReturned: getOptionalBooleanValue(formData, 'pkkReturned'),
         medicalCertificateValidUntil:
             getField('medicalCertificateValidUntil') ?? '',
         theoryCompleted: getBooleanValue(formData, 'theoryCompleted'),

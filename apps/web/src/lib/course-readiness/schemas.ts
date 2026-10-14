@@ -83,6 +83,9 @@ const courseReadinessManualSchema = z.object({
     // back, and the server decides the moment.
     pkkDownloadedAt: dateTimeSchema.nullable(),
     pkkReturnedAt: dateTimeSchema.nullable(),
+    // The ticks record this school's own borrow, so none are offered while
+    // another school holds the profile.
+    pkkHeldByAnotherSchool: z.boolean(),
     // Read as a date, sent as a date string: the office types this one directly, so
     // the write side keeps the wire string the date-picker adapter produces.
     medicalCertificateValidUntil: dateSchema.nullable(),
@@ -101,11 +104,14 @@ export const courseReadinessUpdateSchema = courseReadinessManualSchema
         pkkNumber: true,
         pkkDownloadedAt: true,
         pkkReturnedAt: true,
+        pkkHeldByAnotherSchool: true,
         medicalCertificateValidUntil: true,
     })
     .extend({
-        pkkDownloaded: z.boolean(),
-        pkkReturned: z.boolean(),
+        // Absent only while another school holds the profile; the server then
+        // leaves it alone, where a false would read as "not collected".
+        pkkDownloaded: z.boolean().optional(),
+        pkkReturned: z.boolean().optional(),
         notes: z.string().trim(),
         // The date-picker adapter's wire format ("yyyy-MM-dd") or empty when
         // cleared; the empty case becomes null only once it reaches the API

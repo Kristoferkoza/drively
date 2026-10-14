@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 
 import { Save } from 'lucide-react';
 
+import { NoticeBox } from '@/components/NoticeBox';
 import {
     CheckboxFormField,
     DatePickerFormField,
@@ -42,9 +43,14 @@ export const CourseReadinessForm = ({
     action,
 }: CourseReadinessFormProps) => {
     const router = useRouter();
+    const { pkkHeldByAnotherSchool } = readiness.manual;
     const storedValues = {
-        pkkDownloaded: readiness.manual.pkkDownloadedAt !== null,
-        pkkReturned: readiness.manual.pkkReturnedAt !== null,
+        pkkDownloaded: pkkHeldByAnotherSchool
+            ? undefined
+            : readiness.manual.pkkDownloadedAt !== null,
+        pkkReturned: pkkHeldByAnotherSchool
+            ? undefined
+            : readiness.manual.pkkReturnedAt !== null,
         medicalCertificateValidUntil: toDateInputValue(
             readiness.manual.medicalCertificateValidUntil,
         ),
@@ -84,23 +90,36 @@ export const CourseReadinessForm = ({
                     value={readiness.updatedAt?.toISOString() ?? ''}
                 />
                 <div className="grid gap-3 md:grid-cols-2">
-                    <CheckboxFormField
-                        control={form.control}
-                        name="pkkDownloaded"
-                        label="Profil PKK pobrany ze starostwa"
-                        description={formatPkkDate(
-                            readiness.manual.pkkDownloadedAt,
-                        )}
-                    />
-                    <CheckboxFormField
-                        control={form.control}
-                        name="pkkReturned"
-                        label="Profil PKK zwrócony do starostwa"
-                        description={
-                            formatPkkDate(readiness.manual.pkkReturnedAt) ||
-                            'Pakiet ukończenia czeka na tę pozycję.'
-                        }
-                    />
+                    {pkkHeldByAnotherSchool ? (
+                        <NoticeBox
+                            size="sm"
+                            className="md:col-span-2"
+                            title="Profil PKK pobrała inna szkoła"
+                            description="Pobranie i zwrot odnotujesz tutaj, gdy tamta szkoła odda profil do starostwa."
+                        />
+                    ) : (
+                        <>
+                            <CheckboxFormField
+                                control={form.control}
+                                name="pkkDownloaded"
+                                label="Profil PKK pobrany ze starostwa"
+                                description={formatPkkDate(
+                                    readiness.manual.pkkDownloadedAt,
+                                )}
+                            />
+                            <CheckboxFormField
+                                control={form.control}
+                                name="pkkReturned"
+                                label="Profil PKK zwrócony do starostwa"
+                                description={
+                                    formatPkkDate(
+                                        readiness.manual.pkkReturnedAt,
+                                    ) ||
+                                    'Pakiet ukończenia czeka na tę pozycję.'
+                                }
+                            />
+                        </>
+                    )}
                     <DatePickerFormField
                         control={form.control}
                         name="medicalCertificateValidUntil"

@@ -3,7 +3,10 @@ from datetime import datetime
 from rest_framework import serializers
 
 from ..models import CourseRequirementStatus
-from ..services.candidate_profile import read_for as read_candidate_profile_for
+from ..services.candidate_profile import (
+    is_held_by_another_school,
+    read_for as read_candidate_profile_for,
+)
 from ..services.readiness import update_manual_readiness
 from .documents import CourseDocumentSerializer
 
@@ -27,6 +30,9 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
     # asks "where is this PKK now".
     pkkDownloadedAt = serializers.SerializerMethodField()
     pkkReturnedAt = serializers.SerializerMethodField()
+    # The two ticks record this school's own borrow, so while another school
+    # holds the profile the form says so instead of offering them.
+    pkkHeldByAnotherSchool = serializers.SerializerMethodField()
 
     def get_pkkNumber(self, status) -> str:
         profile = read_candidate_profile_for(status)
@@ -39,6 +45,9 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
     def get_pkkReturnedAt(self, status) -> datetime | None:
         profile = read_candidate_profile_for(status)
         return profile.released_at if profile else None
+
+    def get_pkkHeldByAnotherSchool(self, status) -> bool:
+        return is_held_by_another_school(status.enrollment)
 
     # The expiry signal the school already tracks for an instructor's medical
     # exam and a vehicle's inspection, applied to the candidate's certificate.
@@ -59,6 +68,7 @@ class CourseReadinessManualSerializer(serializers.ModelSerializer):
             "pkkNumber",
             "pkkDownloadedAt",
             "pkkReturnedAt",
+            "pkkHeldByAnotherSchool",
             "medicalCertificateValidUntil",
             "theoryCompleted",
             "theoryPassedInWord",

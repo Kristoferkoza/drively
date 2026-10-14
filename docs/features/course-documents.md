@@ -70,6 +70,12 @@ zaznaczenie nie przesuwa daty (profil wrocil wtedy, kiedy wrocil), a odznaczenie
 kasuje zapis, bo pomylke trzeba dac sie cofnac. Pozycja **Zwrot profilu PKK do
 starostwa** w pakiecie ukonczenia odhacza sie dokladnie tym polem.
 
+Profil jest jeden na osobę i kategorię, a w danej chwili może go trzymać tylko
+jedna szkoła. Gdy kursant ma kurs w dwóch szkołach, a profil pobrała ta druga,
+formularz pierwszej zamiast obu pól pokazuje, że profil pobrała inna szkoła (bez
+jej nazwy). Zapis checklisty w pierwszej szkole nie zmienia wtedy profilu i nie
+może go zwrócić; pola wracają, gdy tamta szkoła odda profil do starostwa.
+
 **Numer PKK wpisuje szkoła**, przy dokumencie PKK, gdy dostanie profil od
 kursanta. Numer trafia do profilu kandydata tej osoby. Kursant widzi numer w
 swoim profilu i w formalnościach kursu, ale sam go nie wpisuje ani nie poprawia.
