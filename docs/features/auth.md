@@ -82,6 +82,11 @@ Uzytkownik loguje sie adresem e-mail i haslem. Po poprawnym zalogowaniu trafia n
 swoja strone glowna. Bledne dane koncza sie komunikatem o nieprawidlowym
 logowaniu.
 
+**Wielkość liter w adresie nie ma znaczenia.** Każde konto zapisuje adres
+małymi literami, niezależnie od tego, czy założył je kursant, szkoła w panelu,
+import listy, czy logowanie przez Google, a logowanie hasłem znajduje konto bez
+względu na wielkość wpisanych liter.
+
 Na stronach publicznych logowanie jest w naglowku obok „Załóż konto”. Na
 telefonie (ponizej 640 px) obok przycisku rejestracji nie ma na nie miejsca, wiec
 „Zaloguj się” jest w menu otwieranym ikona w naglowku. Zalogowany uzytkownik

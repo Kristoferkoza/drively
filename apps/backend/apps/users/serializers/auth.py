@@ -57,7 +57,7 @@ class RegisterSerializer(AccountConsentValidationMixin, serializers.ModelSeriali
         # Uniqueness is not enforced here, a distinct field error letting anyone
         # probe who is registered: a taken address gets the same 201 as a new
         # one, and the database constraint is the floor against a real duplicate.
-        return User.objects.normalize_email(value).lower()
+        return User.objects.normalize_email(value)
 
     def validate_password(self, value: str) -> str:
         validate_password(value)

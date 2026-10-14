@@ -15,6 +15,15 @@ class UserManager(BaseUserManager["User"]):
 
     use_in_migrations = True
 
+    @classmethod
+    def normalize_email(cls, email: str | None) -> str:
+        # Django lowers only the domain; one stored form keeps every path agreeing with the sign-in.
+        return super().normalize_email(email).lower()
+
+    def get_by_natural_key(self, username: str | None) -> "User":
+        # Exact on the stored form: iexact folds Unicode the login throttle's key keeps apart.
+        return self.get(email=self.normalize_email(username))
+
     def create_user(self, email: str, password: str | None = None, **extra_fields):
         if not email:
             raise ValueError("The e-mail address is required.")
