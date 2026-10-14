@@ -1,12 +1,6 @@
 'use client';
 
-import { SearchIcon } from 'lucide-react';
-
-import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
-
-import { NO_COURSES_DESCRIPTION } from '@/app/(dashboard)/moje-kursy/lib/empty-states';
-import { isModuleEnabled } from '@/lib/feature-flags';
-import { searchRoutes } from '@/lib/routes';
+import { NoCoursesEmptyState } from '@/app/(dashboard)/moje-kursy/components/NoCoursesEmptyState';
 import { sortCoursesByStatus } from '@/lib/status/courses';
 
 import type { StudentCourse } from '../../lib/schemas';
@@ -20,22 +14,7 @@ export const StudentCoursesSection = ({
     const sorted = sortCoursesByStatus(courses);
 
     if (sorted.length === 0) {
-        return (
-            <EmptyState
-                title="Brak kursów"
-                description={NO_COURSES_DESCRIPTION}
-                action={
-                    isModuleEnabled('marketplace') ? (
-                        <EmptyStateAction
-                            href={searchRoutes.categoryPicker.format()}
-                            icon={SearchIcon}
-                        >
-                            Szukaj kursu
-                        </EmptyStateAction>
-                    ) : undefined
-                }
-            />
-        );
+        return <NoCoursesEmptyState />;
     }
 
     return (

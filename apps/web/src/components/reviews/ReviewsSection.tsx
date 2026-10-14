@@ -8,6 +8,7 @@ import {
     type TransitionStartFunction,
 } from 'react';
 
+import { SearchX, Star } from 'lucide-react';
 import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
@@ -135,6 +136,7 @@ export const ReviewsSection = <TReview extends SectionReview>({
                             ))
                         ) : (
                             <EmptyState
+                                icon={hasActiveFilters ? SearchX : Star}
                                 title={
                                     hasActiveFilters
                                         ? 'Brak pasujących opinii'

@@ -1,3 +1,5 @@
+import { ShoppingBag } from 'lucide-react';
+
 import { EmptyState } from '@/components/EmptyState';
 import { StaticTable } from '@/components/static-table';
 import {
@@ -31,6 +33,7 @@ export const ServicesList = ({
     if (services.length === 0) {
         return (
             <EmptyState
+                icon={ShoppingBag}
                 title="Brak usług dodatkowych"
                 description={getServicesEmptyDescription(canManagePricing)}
                 variant="card"

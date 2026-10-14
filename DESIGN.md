@@ -353,6 +353,8 @@ tworzy. „Filtr niczego nie znalazł" nazywa filtr i prowadzi do jego wyczyszcz
 Wypisanie drugiego, gdy żaden filtr nie jest ustawiony, wysyła świeże konto na
 poszukiwanie ustawienia, którego nie ma. Sortowanie nie jest filtrem: zmienia
 kolejność, nigdy nie usuwa wiersza, więc nie liczy się do tego rozróżnienia.
+Ikona lupy z krzyżykiem należy tylko do drugiego przypadku; pusta lista bez
+filtra pokazuje ikonę swojej dziedziny.
 
 #### Czym jest ekran ładowania (decyzja właściciela, 2026-08-09)
 

@@ -1,7 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react';
 import Link from 'next/link';
 
-import { SearchX, type LucideIcon } from 'lucide-react';
+import { Inbox, type LucideIcon } from 'lucide-react';
 
 import { StateFrame, type StateFrameProps } from '@/components/StateFrame';
 import { Button } from '@/components/ui/button';
@@ -43,8 +43,9 @@ export const EmptyStateAction = ({
 };
 
 // An empty state explains and leads to an action, in the sign's own blue.
+// A list a search or filter emptied passes SearchX itself; the default says nothing is here yet.
 export const EmptyState = ({
-    icon = SearchX,
+    icon = Inbox,
     ...props
 }: StateFrameProps & { icon?: LucideIcon }) => (
     <StateFrame icon={icon} {...props} />

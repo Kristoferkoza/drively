@@ -1,17 +1,12 @@
-import { SearchIcon } from 'lucide-react';
-
-import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
 
-import { isModuleEnabled } from '@/lib/feature-flags';
-import { searchRoutes } from '@/lib/routes';
 import { sortCoursesByStatus } from '@/lib/status/courses';
 
 import { JoinRequestBlock } from '../../strona-glowna/components/JoinRequestBlock';
 import type { PendingJoinRequest } from '../../szkoly/lib/schemas';
-import { NO_COURSES_DESCRIPTION } from '../lib/empty-states';
 import type { MyCourse } from '../lib/schemas';
 import { CourseCard } from './CourseCard';
+import { NoCoursesEmptyState } from './NoCoursesEmptyState';
 
 export const CourseList = ({
     courses,
@@ -28,22 +23,7 @@ export const CourseList = ({
     }
 
     if (sortedCourses.length === 0) {
-        return (
-            <EmptyState
-                title="Brak kursów"
-                description={NO_COURSES_DESCRIPTION}
-                action={
-                    isModuleEnabled('marketplace') ? (
-                        <EmptyStateAction
-                            href={searchRoutes.categoryPicker.format()}
-                            icon={SearchIcon}
-                        >
-                            Znajdź kurs
-                        </EmptyStateAction>
-                    ) : undefined
-                }
-            />
-        );
+        return <NoCoursesEmptyState />;
     }
 
     return (

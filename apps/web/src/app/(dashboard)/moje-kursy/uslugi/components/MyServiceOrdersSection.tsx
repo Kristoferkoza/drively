@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react';
 
-import { SearchIcon, SearchX } from 'lucide-react';
+import { SearchIcon, SearchX, ShoppingBag } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { ServiceOrderFilters } from '@/components/ServiceOrderFilters';
@@ -65,7 +65,7 @@ export const MyServiceOrdersSection = ({
                         // Filtered and never-bought are opposite situations, so
                         // they get opposite actions: a filter emptying the list is
                         // not a reason to send an owner off to find a school.
-                        icon={hasActiveFilters ? SearchX : undefined}
+                        icon={hasActiveFilters ? SearchX : ShoppingBag}
                         title={
                             hasActiveFilters
                                 ? 'Brak pasujących usług'

@@ -1,4 +1,4 @@
-import { SearchIcon } from 'lucide-react';
+import { Car, SearchIcon } from 'lucide-react';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { Heading } from '@/components/Heading';
@@ -29,6 +29,7 @@ export const DrivingHourBalanceList = ({
     if (sortedBalances.length === 0) {
         return (
             <EmptyState
+                icon={Car}
                 title="Brak kupionych jazd doszkalających"
                 description="Po zakupie pakietu godzin poza kursem zobaczysz tutaj dostępne, zaplanowane i wykorzystane jednostki jazdy."
                 action={

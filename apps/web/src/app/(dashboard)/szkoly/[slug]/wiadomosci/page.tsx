@@ -1,7 +1,7 @@
 import { MessageCircle } from 'lucide-react';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { EmptyState } from '@/components/EmptyState';
+import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -51,6 +51,17 @@ const SchoolMessagesPage = async ({
                     icon={MessageCircle}
                     title="Brak wiadomości od kursantów."
                     description="Wątki pojawią się tutaj, gdy kursant napisze pierwszą wiadomość - albo gdy Ty napiszesz do kursanta z jego karty."
+                    action={
+                        access.canViewStudents ? (
+                            <EmptyStateAction
+                                href={schoolRoutes.students.format({
+                                    schoolSlug: slug,
+                                })}
+                            >
+                                Przejdź do kursantów
+                            </EmptyStateAction>
+                        ) : undefined
+                    }
                 />
             ) : (
                 <div className="space-y-2">

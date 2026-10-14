@@ -222,3 +222,71 @@ describe('the lesson documentation page does not blend a missing permission into
         );
     });
 });
+
+describe('the no-results icon belongs to a search, not to an empty list', () => {
+    const read = (path: string) => readFileSync(path, 'utf8');
+    // The props of the first EmptyState tag, up to the title it always carries.
+    const emptyStateProps = (source: string) => {
+        const start = source.indexOf('<EmptyState\n');
+        return source.slice(start, source.indexOf('title=', start));
+    };
+
+    it('the empty state defaults to a neutral icon, never SearchX', () => {
+        assert.doesNotMatch(
+            emptyStateSource,
+            /import {[^}]*SearchX|icon = SearchX/,
+        );
+        assert.match(emptyStateSource, /icon = Inbox/);
+    });
+
+    it('the named empty lists carry an icon of their own', () => {
+        const lists = {
+            courses:
+                'src/app/(dashboard)/moje-kursy/components/NoCoursesEmptyState.tsx',
+            remedialHours:
+                'src/app/(dashboard)/moje-kursy/jazdy-doszkalajace/components/DrivingHourBalanceList.tsx',
+            schoolServices:
+                'src/app/(dashboard)/szkoly/[slug]/finanse/uslugi/components/ServicesList.tsx',
+            schoolMessages:
+                'src/app/(dashboard)/szkoly/[slug]/wiadomosci/page.tsx',
+        };
+        for (const [name, path] of Object.entries(lists)) {
+            const props = emptyStateProps(read(path));
+            assert.match(props, /icon=\{(?!SearchX)\w+\}/, name);
+        }
+    });
+
+    it('a filtered list keeps SearchX and an unfiltered one gets its domain icon', () => {
+        const filtered = {
+            myServices:
+                'src/app/(dashboard)/moje-kursy/uslugi/components/MyServiceOrdersSection.tsx',
+            reviews: 'src/components/reviews/ReviewsSection.tsx',
+        };
+        for (const [name, path] of Object.entries(filtered)) {
+            assert.match(
+                emptyStateProps(read(path)),
+                /icon=\{hasActiveFilters \? SearchX : (?!undefined)\w+\}/,
+                name,
+            );
+        }
+    });
+
+    it('school search results keep the no-results icon', () => {
+        assert.match(
+            emptyStateProps(
+                read('src/components/school-search/results/SchoolsList.tsx'),
+            ),
+            /icon=\{SearchX\}/,
+        );
+    });
+
+    it('the empty school inbox leads to the learners for a reader who can see them', () => {
+        const page = read(
+            'src/app/(dashboard)/szkoly/[slug]/wiadomosci/page.tsx',
+        );
+        assert.match(
+            page,
+            /access\.canViewStudents \? \(\s*<EmptyStateAction\s+href=\{schoolRoutes\.students\.format/,
+        );
+    });
+});

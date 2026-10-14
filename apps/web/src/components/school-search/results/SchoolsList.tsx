@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 
+import { SearchX } from 'lucide-react';
 import {
     parseAsString,
     parseAsStringLiteral,
@@ -138,6 +139,7 @@ export const SchoolsList = ({
                 // change it, when what actually matched nothing was a name, a
                 // city or a price they had typed themselves.
                 <EmptyState
+                    icon={SearchX}
                     title="Nie znaleźliśmy pasujących szkół"
                     description={
                         hasFiltersBeyondCategory

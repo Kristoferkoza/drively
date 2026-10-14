@@ -20,7 +20,7 @@ describe('my courses with a pending join request', () => {
 
     it('shows a waiting join request instead of the empty course list', () => {
         const request = listSource.indexOf('<JoinRequestBlock');
-        const empty = listSource.indexOf('title="Brak kursów"');
+        const empty = listSource.indexOf('<NoCoursesEmptyState');
 
         assert.ok(request > 0, 'the list renders the join request block');
         assert.ok(
