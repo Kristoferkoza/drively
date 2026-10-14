@@ -246,7 +246,10 @@ decide what a member may do with a colleague's calendar:
   Own slots need only `canTeachLessons`. `can_manage_instructor_slots` is the
   one predicate; the preview and the commit resolve the instructor through the
   same `resolve_bookable_slot_instructor`, so a preview never shows slots its
-  commit would refuse (403 `not_own_slots`).
+  commit would refuse (403 `not_own_slots`). The preview's blocked ranges name
+  a lesson's learner, topic and vehicle only when the reader may view the
+  calendar (own, or the viewing keys) and `lessons_named_to` reaches the
+  lesson; the slot key alone gets the hours under a neutral label.
 
 The calendar range sends `canManageSlots` per instructor, and the web reads
 it for the selected instructor instead of combining keys itself.

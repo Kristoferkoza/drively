@@ -139,6 +139,11 @@ zarezerwować, a jazda przechodząca przez północ jest odrzucana. Wystawianie
 slotów, planowanie i rezerwacja liczą dostępność dnia tą samą regułą: grafik i
 dodatkowe terminy tego dnia razem, bez zablokowanych godzin.
 
+Podgląd generatora slotów dla innego instruktora pokazuje jego zaplanowane jazdy
+jako zajęte godziny. Kursanta, temat i pojazd widzi tylko osoba, która może
+otworzyć kalendarz tego instruktora; samo uprawnienie do zarządzania
+dostępnością daje godziny z etykietą „Lekcja: Kursant poza Twoim zasięgiem”.
+
 ## Wolne terminy widziane przez kursanta
 
 W zakladce **Jazdy** swojego kursu kursant widzi kalendarz z wlasnymi lekcjami

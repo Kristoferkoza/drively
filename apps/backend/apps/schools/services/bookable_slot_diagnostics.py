@@ -2,6 +2,7 @@ from datetime import datetime
 
 from django.utils import timezone
 
+from .availability_conflicts import OUT_OF_REACH_STUDENT_NAME
 from .time_ranges import (
     minutes_to_label,
     time_to_minutes,
@@ -156,7 +157,7 @@ def _availability_block_payloads_for_date(slots, date_value):
     ]
 
 
-def _lesson_block_payloads_for_date(lessons, date_value):
+def _lesson_block_payloads_for_date(lessons, date_value, named):
     payloads = []
     for lesson in lessons:
         local_start = timezone.localtime(lesson.starts_at)
@@ -170,8 +171,16 @@ def _lesson_block_payloads_for_date(lessons, date_value):
                 time_to_minutes(local_end.time()),
                 source=SLOT_GENERATION_BLOCK_SOURCE_SCHEDULED_LESSON,
                 source_label="Lekcja",
-                label=_build_lesson_block_label(lesson),
-                description=_build_lesson_block_description(lesson),
+                label=(
+                    _build_lesson_block_label(lesson)
+                    if lesson.pk in named
+                    else f"Lekcja: {OUT_OF_REACH_STUDENT_NAME}"
+                ),
+                description=(
+                    _build_lesson_block_description(lesson)
+                    if lesson.pk in named
+                    else "Termin zajęty przez zaplanowaną lekcję."
+                ),
             )
         )
     return payloads

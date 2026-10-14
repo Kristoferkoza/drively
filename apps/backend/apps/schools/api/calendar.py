@@ -206,6 +206,7 @@ class SchoolCalendarBookableSlotGenerationPreviewView(APIView):
         payload = generate_instructor_bookable_slot_preview(
             school=membership.school,
             instructor=instructor,
+            viewer=membership,
             date_from=data["dateFrom"],
             date_to=data["dateTo"],
             preferred_duration_minutes=data.get(

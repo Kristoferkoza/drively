@@ -5,10 +5,12 @@ from rest_framework.exceptions import ValidationError
 
 from ..date_windows import iter_dates
 from ..models import InstructorAvailabilitySlot
+from ..permissions import has_any_school_permission
 from ..slot_rules import (  # re-exported: this module is the public door to slot generation
     SLOT_DURATION_CHOICES as SLOT_GENERATION_DURATIONS,
     SLOT_GENERATION_MAX_RANGE_DAYS,
 )
+from .availability_conflicts import lessons_named_to
 from .availability_slot_fields import availability_ranges_for_date
 from .bookable_slot_diagnostics import (
     _availability_block_payloads_for_date,
@@ -22,6 +24,7 @@ from .lesson_slots import (
     _lesson_ranges_for_date,
 )
 from .student_bookable_slots import _get_active_bookable_lesson_slots
+from .teaching_instructors import CALENDAR_VIEW_OTHERS_PERMISSION_KEYS
 from .time_ranges import (
     minutes_to_time,
     range_overlaps,
@@ -132,6 +135,7 @@ def generate_instructor_bookable_slot_preview(
     *,
     school,
     instructor,
+    viewer,
     date_from,
     date_to,
     preferred_duration_minutes,
@@ -162,6 +166,11 @@ def generate_instructor_bookable_slot_preview(
         date_to,
         select_related=("category", "driving_hour_balance__user", "enrollment__user", "vehicle"),
     )
+    # The slot key alone does not open a colleague's calendar, so neither does its preview.
+    may_view_calendar = instructor.id == viewer.id or has_any_school_permission(
+        viewer, CALENDAR_VIEW_OTHERS_PERMISSION_KEYS
+    )
+    named_lessons = lessons_named_to(scheduled_lessons, viewer) if may_view_calendar else set()
     lesson_ranges_by_date = _lesson_ranges_by_date(scheduled_lessons, date_from, date_to)
     existing_slot_ranges_by_date = _slot_ranges_by_date(existing_slots)
     existing_slot_uuids_to_delete = (
@@ -221,6 +230,7 @@ def generate_instructor_bookable_slot_preview(
                         *_lesson_block_payloads_for_date(
                             scheduled_lessons,
                             date_value,
+                            named_lessons,
                         ),
                         *_existing_slot_block_payloads_for_date(
                             existing_slots,

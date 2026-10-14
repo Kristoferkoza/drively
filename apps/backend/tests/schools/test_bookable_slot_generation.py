@@ -96,6 +96,7 @@ def test_bookable_slot_generation_prefers_configured_duration_without_dead_time(
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=target_date,
         date_to=target_date,
         preferred_duration_minutes=90,
@@ -124,6 +125,7 @@ def test_bookable_slot_generation_uses_two_hour_slot_when_preferred_duration_lea
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=target_date,
         date_to=target_date,
         preferred_duration_minutes=90,
@@ -148,6 +150,7 @@ def test_bookable_slot_generation_uses_instructor_availability_without_school_ho
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=target_date,
         date_to=target_date,
         preferred_duration_minutes=120,
@@ -182,6 +185,7 @@ def test_bookable_slot_generation_preview_accepts_custom_date_range():
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=date_from,
         date_to=date_to,
         preferred_duration_minutes=120,
@@ -251,6 +255,7 @@ def test_bookable_slot_generation_respects_availability_lessons_and_existing_slo
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=target_date,
         date_to=target_date,
         preferred_duration_minutes=90,
@@ -312,6 +317,7 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=target_date,
         date_to=target_date,
         preferred_duration_minutes=60,
@@ -384,6 +390,7 @@ def test_bookable_slot_generation_preview_returns_typed_warning_codes():
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=target_date,
         date_to=target_date,
         preferred_duration_minutes=90,
@@ -449,6 +456,7 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
     preview = generate_instructor_bookable_slot_preview(
         school=school,
         instructor=instructor,
+        viewer=instructor,
         date_from=target_date,
         date_to=target_date,
         preferred_duration_minutes=90,
@@ -487,6 +495,7 @@ def test_bookable_slot_generation_rejects_unsupported_preferred_duration():
         generate_instructor_bookable_slot_preview(
             school=school,
             instructor=instructor,
+            viewer=instructor,
             date_from=target_date,
             date_to=target_date,
             preferred_duration_minutes=45,
