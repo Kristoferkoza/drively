@@ -71,16 +71,14 @@ export const CourseOfferBaseFields = ({
                     control={form.control}
                     name="basePrice"
                     label="Cena bazowa (zł)"
-                    type="number"
-                    min={1}
-                    step={1}
+                    inputMode="decimal"
                 />
 
                 <div className="grid grid-cols-2 gap-3">
                     <InputFormField
                         control={form.control}
                         name="theoryHours"
-                        label="Teoria"
+                        label="Teoria (godz.)"
                         type="number"
                         min={0}
                         step={1}
@@ -88,7 +86,7 @@ export const CourseOfferBaseFields = ({
                     <InputFormField
                         control={form.control}
                         name="practiceHours"
-                        label="Praktyka"
+                        label="Praktyka (godz.)"
                         type="number"
                         min={0}
                         step={1}

@@ -86,9 +86,7 @@ const ServiceSalesContextFields = ({
                 control={form.control}
                 name={priceName}
                 label={priceLabel}
-                type="number"
-                min={0}
-                step={1}
+                inputMode="decimal"
             />
             {fields.length === 0 ? (
                 <p className="text-muted-foreground text-xs">
@@ -98,7 +96,7 @@ const ServiceSalesContextFields = ({
                 <div className="space-y-2">
                     <p className="text-muted-foreground grid grid-cols-[1fr_1fr_2rem] gap-2 text-xs">
                         <span>Od ilości</span>
-                        <span>Cena za sztukę</span>
+                        <span>Cena za sztukę (zł)</span>
                     </p>
                     {/* Two tiers show and the rest scroll; `relative` keeps the rows' hidden labels from stretching the dialog. */}
                     <div className="relative -mx-1 max-h-24 space-y-2 overflow-y-auto p-1">
@@ -126,11 +124,9 @@ const ServiceSalesContextFields = ({
                                     name={
                                         `${rulesName}.${index}.unitPrice` as const
                                     }
-                                    label="Cena jednostkowa"
+                                    label="Cena jednostkowa (zł)"
                                     showLabel={false}
-                                    type="number"
-                                    min={0}
-                                    step={1}
+                                    inputMode="decimal"
                                     placeholder="Cena jednostkowa"
                                     inputClassName="h-10 max-sm:h-12"
                                 />
@@ -219,7 +215,7 @@ export const ServiceFormFields = ({
                     availableName="availableAsCourseAddon"
                     availableLabel="Dodatek do kursu"
                     priceName="courseAddonPrice"
-                    priceLabel="Cena z kursem"
+                    priceLabel="Cena z kursem (zł)"
                     rulesName="courseAddonDiscountRules"
                 />
                 <ServiceSalesContextFields
@@ -227,7 +223,7 @@ export const ServiceFormFields = ({
                     availableName="availableStandalone"
                     availableLabel="Sprzedaż osobna"
                     priceName="standalonePrice"
-                    priceLabel="Cena osobno"
+                    priceLabel="Cena osobno (zł)"
                     rulesName="standaloneDiscountRules"
                 />
                 {/* What both ways of selling share, beside them rather than below. */}

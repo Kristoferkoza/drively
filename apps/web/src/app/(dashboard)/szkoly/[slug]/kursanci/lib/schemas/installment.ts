@@ -5,6 +5,7 @@ import {
     createCourseInstallmentSummarySchema,
 } from '@/lib/course-installments';
 import { createRawSchema } from '@/lib/schemas/transforms';
+import { WHOLE_ZLOTY_MESSAGE, parseAmountInput } from '@/lib/whole-zloty';
 
 // The instalment schedule the school agreed with the student.
 // Money that arrives by transfer or in cash is recorded by the office, this is
@@ -24,30 +25,18 @@ export type CourseInstallmentSummary = z.infer<
     typeof courseInstallmentSummarySchema
 >;
 
-// Money typed by hand carries thousands separators and a comma decimal mark, both
-// stripped before parsing. Exported because the enrolment form takes a price typed
-// the same way, and a second copy of this rule would drift.
-export const normalizeAmountInput = (value: string) =>
-    value.replace(/\s/g, '').replace(',', '.');
-
-// Shared between agreeing a new instalment and correcting one. Amount stays in
-// whole złote all the way to the database, and groszy are rejected rather than
-// rounded: a schedule 50 gr off what was agreed is worse than a message.
+// Shared between agreeing a new instalment and correcting one.
 const installmentFormFieldsSchema = z.object({
     amount: z
         .string()
         .min(1, 'Podaj kwotę raty.')
         .refine(
-            (value) => Number.isFinite(Number(normalizeAmountInput(value))),
-            'Wpisz samą liczbę, np. 1200.',
+            (value) => Number.isInteger(parseAmountInput(value)),
+            WHOLE_ZLOTY_MESSAGE,
         )
         .refine(
-            (value) => Number(normalizeAmountInput(value)) > 0,
+            (value) => parseAmountInput(value) > 0,
             'Kwota raty musi być większa od zera.',
-        )
-        .refine(
-            (value) => Number.isInteger(Number(normalizeAmountInput(value))),
-            'Podaj kwotę w pełnych złotych.',
         ),
     dueOn: z.string().min(1, 'Podaj termin płatności.'),
     note: z.string().max(255).optional(),
@@ -72,8 +61,8 @@ export const courseInstallmentUpdateFormSchema = z
 const installmentPayloadFieldsSchema = z.object({
     amount: z.preprocess(
         (value) =>
-            typeof value === 'string' ? normalizeAmountInput(value) : value,
-        z.coerce.number().int().positive(),
+            typeof value === 'string' ? parseAmountInput(value) : value,
+        z.number().int().positive(),
     ),
     dueOn: z.string().min(1),
     note: z.string().max(255).optional(),

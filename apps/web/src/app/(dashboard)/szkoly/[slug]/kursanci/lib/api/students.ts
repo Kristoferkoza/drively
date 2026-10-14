@@ -5,6 +5,7 @@ import {
     type CourseReadiness,
     type CourseReadinessUpdateInput,
 } from '@/lib/course-readiness/schemas';
+import { parseAmountInput } from '@/lib/whole-zloty';
 import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { readMutation, type MutationResult } from '@/server/read-mutation';
@@ -35,7 +36,6 @@ import type {
     StudentBirthDateInput,
     StudentEnrollmentCreateInput,
 } from '../schemas/enrollment';
-import { normalizeAmountInput } from '../schemas/installment';
 import {
     rawTheoryPracticeSignalSchema,
     type TheoryPracticeSignal,
@@ -290,7 +290,7 @@ export const createSchoolStudentEnrollment = async (
             offerUuid: input.offerUuid,
             // The form hands over what was typed; whole zloty is what the
             // API takes, and this is the one place the two meet.
-            totalPrice: Number(normalizeAmountInput(input.totalPrice)),
+            totalPrice: parseAmountInput(input.totalPrice),
             ...(input.startedAt ? { startedAt: input.startedAt } : {}),
             ...(input.branchUuid ? { branchUuid: input.branchUuid } : {}),
         },

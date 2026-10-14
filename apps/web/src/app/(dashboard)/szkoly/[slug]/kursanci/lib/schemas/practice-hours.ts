@@ -1,10 +1,9 @@
 import { z } from 'zod';
 
-import { normalizeAmountInput } from './installment';
+import { parseAmountInput as parseAmount } from '@/lib/whole-zloty';
 
 // Typed as "2" or "1,5"; the backend takes half hours, from 0.5 to 20 at a time.
 const parseHours = (value: string) => Number(value.trim().replace(',', '.'));
-const parseAmount = (value: string) => Number(normalizeAmountInput(value));
 
 // What the dialog holds. Kept out of the `'use server'` module, whose exports reach
 // the client as proxies.

@@ -2,8 +2,7 @@ import { z } from 'zod';
 
 import { optionalBirthDateSchema } from '@/lib/birth-date';
 import { formatIsoDate } from '@/lib/formatters/date';
-
-import { normalizeAmountInput } from './installment';
+import { WHOLE_ZLOTY_MESSAGE, parseAmountInput } from '@/lib/whole-zloty';
 
 // What the dialog holds, every field still the string the input gave it. Kept out
 // of the `'use server'` module, because a schema imported from one reaches the
@@ -24,11 +23,11 @@ export const studentEnrollmentCreateFormSchema = z.object({
         .string()
         .min(1, 'Podaj uzgodnioną cenę kursu.')
         .refine(
-            (value) => Number.isInteger(Number(normalizeAmountInput(value))),
-            'Cena musi być liczbą całkowitą w złotych.',
+            (value) => Number.isInteger(parseAmountInput(value)),
+            WHOLE_ZLOTY_MESSAGE,
         )
         .refine(
-            (value) => Number(normalizeAmountInput(value)) >= 0,
+            (value) => parseAmountInput(value) >= 0,
             'Cena nie może być ujemna.',
         ),
     startedAt: z.string(),

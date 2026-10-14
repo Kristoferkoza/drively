@@ -104,10 +104,8 @@ export const CourseOfferVariantForm = ({
                         <InputFormField
                             control={form.control}
                             name="price"
-                            label="Cena"
-                            type="number"
-                            min={0}
-                            step={1}
+                            label="Cena (zł)"
+                            inputMode="decimal"
                         />
                     </div>
 
@@ -122,7 +120,7 @@ export const CourseOfferVariantForm = ({
                         <InputFormField
                             control={form.control}
                             name="theoryHours"
-                            label="Teoria"
+                            label="Teoria (godz.)"
                             type="number"
                             min={0}
                             step={1}
@@ -130,7 +128,7 @@ export const CourseOfferVariantForm = ({
                         <InputFormField
                             control={form.control}
                             name="practiceHours"
-                            label="Praktyka"
+                            label="Praktyka (godz.)"
                             type="number"
                             min={0}
                             step={1}

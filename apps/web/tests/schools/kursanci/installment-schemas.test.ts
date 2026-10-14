@@ -8,6 +8,7 @@ import {
     courseInstallmentUpdateFormSchema,
     courseInstallmentUpdateSchema,
 } from '@/app/(dashboard)/szkoly/[slug]/kursanci/lib/schemas/installment';
+import { WHOLE_ZLOTY_MESSAGE } from '@/lib/whole-zloty';
 
 // A thousands-separator space ("1 200") must give the same result as "1200", in the field
 // the office types into and in the schema the server action parses.
@@ -51,10 +52,7 @@ describe('courseInstallmentFormSchema amount', () => {
 
         assert.equal(parsed.success, false);
         if (parsed.success) return;
-        assert.equal(
-            parsed.error.issues[0]?.message,
-            'Wpisz samą liczbę, np. 1200.',
-        );
+        assert.equal(parsed.error.issues[0]?.message, WHOLE_ZLOTY_MESSAGE);
     });
 
     it('still rejects zero as not greater than zero', () => {
@@ -90,10 +88,7 @@ describe('courseInstallmentFormSchema amount', () => {
 
         assert.equal(parsed.success, false);
         if (parsed.success) return;
-        assert.equal(
-            parsed.error.issues[0]?.message,
-            'Podaj kwotę w pełnych złotych.',
-        );
+        assert.equal(parsed.error.issues[0]?.message, WHOLE_ZLOTY_MESSAGE);
     });
 
     it('still rejects grosze with a dot', () => {
@@ -103,10 +98,7 @@ describe('courseInstallmentFormSchema amount', () => {
 
         assert.equal(parsed.success, false);
         if (parsed.success) return;
-        assert.equal(
-            parsed.error.issues[0]?.message,
-            'Podaj kwotę w pełnych złotych.',
-        );
+        assert.equal(parsed.error.issues[0]?.message, WHOLE_ZLOTY_MESSAGE);
     });
 
     it('accepts a space thousands separator combined with grosze rejection order', () => {
@@ -116,10 +108,7 @@ describe('courseInstallmentFormSchema amount', () => {
 
         assert.equal(parsed.success, false);
         if (parsed.success) return;
-        assert.equal(
-            parsed.error.issues[0]?.message,
-            'Podaj kwotę w pełnych złotych.',
-        );
+        assert.equal(parsed.error.issues[0]?.message, WHOLE_ZLOTY_MESSAGE);
     });
 });
 

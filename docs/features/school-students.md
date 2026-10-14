@@ -248,6 +248,10 @@ Na zakladce **Formalnosci** szkola prowadzi harmonogram rat uzgodniony z
 kursantem: kwote, termin i opis kazdej raty. Wplate gotowka albo przelewem
 odnotowuje biuro osobnym przyciskiem - to **harmonogram, nie bramka platnosci**.
 
+Kwotę raty i cenę uzgodnioną przy zapisie kursanta wpisuje się w pełnych
+złotych, także ze spacją tysięcy („1 200”). Kwotę z groszami formularz odrzuca
+zdaniem „Podaj kwotę w pełnych złotych, np. 1200.”, tym samym co w cenniku i w usługach.
+
 Pieniądze kursu stoją na zakładce obok siebie, w dwóch blokach o dwóch
 pojęciach: **Zapłata za kurs** (płatność online przez bramkę) i zaraz pod nią
 **Harmonogram rat**. Kwoty rat to dane obsługi kursanta: widzi je każdy, kto

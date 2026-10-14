@@ -11,12 +11,13 @@ import {
     schoolServiceFulfillmentTypeSchema,
     schoolServiceTypeSchema,
 } from '@/lib/school-services';
+import { wholeZlotyFormValueSchema } from '@/lib/whole-zloty';
 
 const quantityFormValueSchema = z.coerce.number().int().min(1).max(100);
 
 const discountRuleFormSchema = z.object({
     minQuantity: quantityFormValueSchema,
-    unitPrice: nonnegativeIntegerFormValueSchema,
+    unitPrice: wholeZlotyFormValueSchema,
 });
 
 type DiscountRuleFormData = z.output<typeof discountRuleFormSchema>;
@@ -87,8 +88,8 @@ export const schoolServiceFormSchema = z
         serviceType: z.string().pipe(schoolServiceTypeSchema),
         fulfillmentType: z.string().pipe(schoolServiceFulfillmentTypeSchema),
         categories: z.array(licenseCategoryCodeSchema).default([]),
-        courseAddonPrice: nonnegativeIntegerFormValueSchema,
-        standalonePrice: nonnegativeIntegerFormValueSchema,
+        courseAddonPrice: wholeZlotyFormValueSchema,
+        standalonePrice: wholeZlotyFormValueSchema,
         unitLabel: z.string().trim().min(1).max(32).default('szt.'),
         minQuantity: quantityFormValueSchema.default(1),
         maxQuantity: quantityFormValueSchema.default(1),

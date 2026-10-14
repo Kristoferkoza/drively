@@ -51,6 +51,10 @@ Usluga ma osobna cene jako dodatek do kursu i osobna jako samodzielny zakup:
 - **rabaty ilosciowe** ustawia sie osobno dla dodatku do kursu i dla osobnego zakupu, np. 10 godzin jazd doszkalajacych taniej dla kursanta niz dla osoby z zewnatrz,
 - kazdy zakup ma ilosc w widelkach min-max ustawionych przez szkole.
 
+Ceny i ceny progów wpisuje się w pełnych złotych, także ze spacją tysięcy, w
+polach z „(zł)” w etykiecie; kwotę z groszami formularz odrzuca zdaniem
+„Podaj kwotę w pełnych złotych, np. 1200.”. Puste pole ceny znaczy 0 zł.
+
 Dodatek do kursu moze byc **darmowy** - np. gdy szkola finansuje badania
 lekarskie przy zakupie kursu; darmowy dodatek jest oznaczony jako "darmowy".
 Darmowa cena dodatku nie zamienia jednak osobnego zakupu w darmowa platnosc -

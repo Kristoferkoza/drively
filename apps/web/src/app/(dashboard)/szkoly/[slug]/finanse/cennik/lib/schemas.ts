@@ -11,6 +11,7 @@ import {
     nonnegativeIntegerFormValueSchema,
     schoolSlugSchema,
 } from '@/lib/schemas/transforms';
+import { wholeZlotyFormValueSchema } from '@/lib/whole-zloty';
 
 const courseOfferVariantSchema = courseVariantIdentitySchema.extend({
     price: z.number().int().nonnegative(),
@@ -70,11 +71,11 @@ export const courseOfferSchema = courseOfferVerificationSchema.extend({
 
 export const courseOffersSchema = z.array(courseOfferSchema);
 
-// An empty price coerces to 0 and is refused, so a missing price never saves as free.
-const positivePriceFormValueSchema = z.coerce
-    .number()
-    .int()
-    .positive('Podaj cenę większą od 0 zł.');
+// An empty price reads as 0 and is refused, so a missing price never saves as free.
+const positivePriceFormValueSchema = wholeZlotyFormValueSchema.refine(
+    (price) => price > 0,
+    'Podaj cenę większą od 0 zł.',
+);
 
 const courseOfferFormVariantSchema = z.object({
     uuid: z.uuid().optional(),

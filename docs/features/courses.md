@@ -80,6 +80,10 @@ szkoly warianty widac w cenniku kursu, razem z cena i liczba godzin. Wariant
 kursu jest tez jednym z podstawowych filtrow wyszukiwarki - obok kategorii i
 sortowania.
 
+Cenę bazową i cenę wariantu wpisuje się w pełnych złotych, także ze spacją
+tysięcy; kwotę z groszami formularz odrzuca zdaniem „Podaj kwotę w pełnych złotych, np. 1200.”. Pola cen mają w
+etykiecie „(zł)”, a pola teorii i praktyki „(godz.)”.
+
 ## Liczba miejsc w ofercie
 
 Szkola moze podac, ile osob przyjmuje na dana oferte. To pole jest
