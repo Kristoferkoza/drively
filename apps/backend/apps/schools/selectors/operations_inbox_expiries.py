@@ -45,9 +45,12 @@ def _exam_upcoming_item(exam, *, now):
 
 
 def _exam_upcoming_items(membership, *, now):
+    from .students import get_scoped_enrollment_ids
+
     exams = (
         CourseExam.objects.filter(
             school=membership.school,
+            enrollment__in=get_scoped_enrollment_ids(membership),
             status=CourseExamStatus.SCHEDULED,
             scheduled_at__isnull=False,
             scheduled_at__gte=now,

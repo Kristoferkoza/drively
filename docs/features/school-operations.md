@@ -186,6 +186,14 @@ poza wycofanymi, więc także auto w serwisie, a pracownik z zakresem oddziału
 widzi tylko auta swoich oddziałów. Skrzynka i raport floty biorą listę
 dokumentów (przegląd, OC, AC) i zakres floty z jednego miejsca w backendzie.
 
+„Jazda do potwierdzenia” obejmuje te same jazdy co lista „Jazdy do
+potwierdzenia”: całej szkoły, oddziałów pracownika albo jego własne. „Zbliżający
+się egzamin” i „Propozycja instruktora bez odpowiedzi”, w skrzynce i na karcie
+propozycji w centrum szkoły, obejmują tylko kursantów z zakresu pracownika, tak
+jak listy egzaminów i kursantów. Biuro jednego oddziału nie widzi więc jazd,
+egzaminów ani propozycji z innego oddziału, a liczniki skrzynki i kafel w
+centrum szkoły liczą te same sprawy, które skrzynka pokazuje.
+
 Zadania biura i zapytania kandydatów mają oddział. Zadanie trafia do oddziału
 wskazanego przez pracownika, który je założył: formularz pyta o oddział tylko
 wtedy, gdy pracownik ma więcej niż jeden, a oddział spoza jego zasięgu jest

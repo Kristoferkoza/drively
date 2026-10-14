@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from ..capabilities import can_manage_student_assignments, has_capability
 from ..models import (
-    DrivingLesson,
     InstructorAssignmentProposal,
     LessonDocumentationReminderLevel,
     LessonEntryAmendment,
@@ -24,7 +23,6 @@ from .lesson_documentation import (
     entry_reminder_due_at,
     outstanding_official_entries,
 )
-from .lessons import awaiting_settlement_q
 from .operations_inbox_items import (
     _build_item,
     _current_week_end,
@@ -174,10 +172,13 @@ def _instructor_proposal_item(proposal, *, now):
 
 
 def _instructor_proposal_pending_items(membership, *, now):
+    from .students import get_scoped_enrollment_ids
+
     proposals = (
         InstructorAssignmentProposal.objects.filter(
             active_instructor_proposal_q(now),
             school=membership.school,
+            enrollment__in=get_scoped_enrollment_ids(membership),
         )
         .select_related("enrollment__user", "proposed_instructor__user")
         .order_by("expires_at", "created_at", "id")
@@ -288,9 +289,8 @@ def _lesson_requires_settlement_item(lesson, *, now):
 
 
 def _lesson_requires_settlement_items(membership, *, now):
-    lessons = (
-        DrivingLesson.objects.filter(awaiting_settlement_q(now), school=membership.school)
-        .select_related("enrollment__user", "instructor__user")
-        .order_by("ends_at", "id")
-    )
+    from .dashboard.lessons import get_school_pending_lesson_completions
+
+    # The "Jazdy do potwierdzenia" list's own scope, so the inbox never names a lesson that list hides.
+    lessons = get_school_pending_lesson_completions(membership, now=now).order_by("ends_at", "id")
     return [_lesson_requires_settlement_item(lesson, now=now) for lesson in lessons]
