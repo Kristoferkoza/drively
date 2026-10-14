@@ -26,11 +26,27 @@ class _OptionalBoundedDateField(OptionalDateField, BoundedDateField):
 
 
 class AuthorityParticipantsQuerySerializer(serializers.Serializer):
-    """``intakeFrom`` is the day an intake started; without it the list covers every active course."""
+    """``intakeFrom`` to ``intakeTo`` are the days an intake started; without them the list covers every active course."""
 
     intakeFrom = _OptionalBoundedDateField(
         error_messages={"invalid": "Data musi mieć format YYYY-MM-DD."}
     )
+    intakeTo = _OptionalBoundedDateField(
+        error_messages={"invalid": "Data musi mieć format YYYY-MM-DD."}
+    )
+
+    def validate(self, attrs):
+        intake_from, intake_to = attrs.get("intakeFrom"), attrs.get("intakeTo")
+        if intake_to is not None and intake_from is None:
+            raise serializers.ValidationError(
+                {"intakeFrom": "Podaj początek naboru."}, code="intake_end_without_start"
+            )
+        if intake_to is not None and intake_to < intake_from:
+            raise serializers.ValidationError(
+                {"intakeTo": "Koniec naboru nie może być wcześniej niż jego początek."},
+                code="intake_end_before_start",
+            )
+        return attrs
 
 
 class YearQuerySerializer(serializers.Serializer):

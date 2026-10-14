@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/card';
 
 import { formatDate } from '@/lib/formatters/date';
+import { toUtcDate } from '@/lib/lesson/available-slots';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -49,7 +50,19 @@ const SchoolAuthorityReportsPage = async ({
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
     const { slug } = await params;
-    const { naborOd } = await loadAuthorityReportSearchParams(searchParams);
+    const { naborOd, naborDo } =
+        await loadAuthorityReportSearchParams(searchParams);
+    // The API refuses a day off the calendar or outside 1900-2100; a hand-edited address gets the warning, not a 400.
+    const asReportDay = (value: string) =>
+        toUtcDate(value) && value >= '1900-01-01' && value <= '2100-12-31'
+            ? value
+            : undefined;
+    const intakeFrom = asReportDay(naborOd);
+    // ISO days compare as text; an end before the start is left to the one-day default.
+    const intakeTo =
+        intakeFrom && asReportDay(naborDo) && naborDo >= intakeFrom
+            ? naborDo
+            : undefined;
     const { access, denial } = await getStudentOperationsAccess(
         slug,
         'tab:operations:authority-reports',
@@ -64,7 +77,7 @@ const SchoolAuthorityReportsPage = async ({
             }),
             rawAuthorityParticipantsReportSchema,
             {
-                params: { intakeFrom: naborOd || undefined },
+                params: { intakeFrom, intakeTo },
                 nullableStatuses: [404],
             },
         ),
@@ -130,7 +143,16 @@ const SchoolAuthorityReportsPage = async ({
                             Nabór od{' '}
                             <strong>
                                 {formatDate(participants.intakeFrom)}
-                            </strong>{' '}
+                            </strong>
+                            {participants.intakeTo ? (
+                                <>
+                                    {' '}
+                                    do{' '}
+                                    <strong>
+                                        {formatDate(participants.intakeTo)}
+                                    </strong>
+                                </>
+                            ) : null}{' '}
                             · {participants.participantCount}{' '}
                             {pluralizePl(participants.participantCount, {
                                 one: 'osoba',
@@ -173,7 +195,7 @@ const SchoolAuthorityReportsPage = async ({
                             }
                             description={
                                 participants.intakeFrom
-                                    ? 'Zgłoszenie obejmuje kursantów z aktywnym kursem rozpoczętym od wybranego dnia. Wybierz dzień, w którym zaczął się nabór.'
+                                    ? 'Zgłoszenie obejmuje kursantów z aktywnym kursem rozpoczętym w wybranych dniach. Sprawdź początek naboru i dzień, do którego trwał.'
                                     : 'Zgłoszenie obejmuje kursantów z aktywnym kursem, więc wypełni się, gdy szkoła zapisze pierwszego kursanta.'
                             }
                             variant="inline"

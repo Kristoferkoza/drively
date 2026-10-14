@@ -160,6 +160,45 @@ def test_the_participants_report_covers_one_intake_and_its_first_class():
     assert response.data["firstSession"]["topic"] == "Pierwsze zajęcia naboru"
 
 
+def test_the_participants_report_leaves_out_a_later_intake_entered_ahead():
+    """A course is entered with its future start, so October's intake is on file in September;
+    the list and its count are the chosen days only, the end defaulting to the start."""
+    school, client = _school_with_manager("OSK Starosta Kolejny Nabor")
+    for slug, name, started_at in (
+        ("a", "Abacki", date(2026, 9, 1)),
+        ("b", "Babacki", date(2026, 9, 3)),
+        ("later", "Pozny", date(2026, 10, 1)),
+    ):
+        enrollment = _enrollment(school, slug, name)
+        enrollment.started_at = started_at
+        enrollment.save(update_fields=["started_at"])
+    url = PARTICIPANTS_URL.format(uuid=school.uuid)
+
+    one_day = client.get(url, {"intakeFrom": "2026-09-01"})
+    september = client.get(url, {"intakeFrom": "2026-09-01", "intakeTo": "2026-09-30"})
+
+    assert one_day.data["intakeTo"] == "2026-09-01"
+    assert one_day.data["participantCount"] == 1
+    assert september.data["intakeTo"] == "2026-09-30"
+    assert september.data["participantCount"] == 2
+    names = [row["fullName"] for row in september.data["participants"]]
+    assert len(names) == 2
+    assert all("Pozny" not in name for name in names)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [{"intakeTo": "2026-09-30"}, {"intakeFrom": "2026-09-10", "intakeTo": "2026-09-01"}],
+    ids=["end-without-start", "end-before-start"],
+)
+def test_the_participants_report_refuses_an_intake_end_it_cannot_place(query):
+    school, client = _school_with_manager("OSK Starosta Zly Koniec")
+
+    response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid), query)
+
+    assert response.status_code == 400
+
+
 def test_the_participants_report_without_an_intake_says_so():
     school, client = _school_with_manager("OSK Starosta Bez Naboru")
     _enrollment(school, "a")
@@ -167,6 +206,7 @@ def test_the_participants_report_without_an_intake_says_so():
     response = client.get(PARTICIPANTS_URL.format(uuid=school.uuid))
 
     assert response.data["intakeFrom"] is None
+    assert response.data["intakeTo"] is None
     assert response.data["participantCount"] == 1
 
 

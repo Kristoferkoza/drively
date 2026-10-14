@@ -15,6 +15,7 @@ const authorityParticipantsReportSchema = z.object({
     reportVersion: z.string(),
     legalBasis: z.string(),
     intakeFrom: dateSchema.nullable(),
+    intakeTo: dateSchema.nullable(),
     participantCount: z.number(),
     firstSession: z
         .object({

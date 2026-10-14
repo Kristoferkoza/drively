@@ -29,10 +29,10 @@ def _person_row(enrollment):
     }
 
 
-def build_participants_report(membership, *, intake_from=None):
+def build_participants_report(membership, *, intake_from=None, intake_to=None):
     """Art. 27 ust. 1 pkt 1: the participants of one course intake plus the date of its first class.
 
-    Without ``intake_from`` the list is every active course and the nearest class ahead, which the page warns cannot be filed.
+    The intake is the courses started from ``intake_from`` to ``intake_to``, one day unless the end is given. Without a start the list is every active course and the nearest class ahead, which the page warns cannot be filed.
     """
     enrollments = (
         CourseEnrollment.objects.filter(
@@ -46,7 +46,9 @@ def build_participants_report(membership, *, intake_from=None):
     # first class is the first one on or after the day it started.
     sessions_from = timezone.now()
     if intake_from is not None:
-        enrollments = enrollments.filter(started_at__gte=intake_from)
+        # A course can be entered ahead of its start, so a later intake is already on file.
+        intake_to = intake_to or intake_from
+        enrollments = enrollments.filter(started_at__range=(intake_from, intake_to))
         sessions_from = get_local_day_bounds(intake_from)[0]
     first_session = (
         TheorySession.objects.filter(
@@ -64,6 +66,7 @@ def build_participants_report(membership, *, intake_from=None):
         "reportVersion": REPORT_VERSION,
         "legalBasis": "art. 27 ust. 1 pkt 1 ustawy o kierujących pojazdami",
         "intakeFrom": intake_from,
+        "intakeTo": intake_to,
         "participantCount": len(participants),
         "firstSession": (
             {

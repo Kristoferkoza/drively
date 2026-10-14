@@ -27,8 +27,10 @@ class SchoolAuthorityParticipantsReportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_wide_student_management_membership(request.user, school_uuid)
-        intake_from = read_query(AuthorityParticipantsQuerySerializer, request).get("intakeFrom")
-        payload = build_participants_report(membership, intake_from=intake_from)
+        query = read_query(AuthorityParticipantsQuerySerializer, request)
+        payload = build_participants_report(
+            membership, intake_from=query.get("intakeFrom"), intake_to=query.get("intakeTo")
+        )
         return Response(AuthorityParticipantsReportSerializer(payload).data)
 
 

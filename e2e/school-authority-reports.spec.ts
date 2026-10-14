@@ -56,4 +56,9 @@ test("the participants report names its intake, or warns that it cannot be filed
   await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia?naborOd=2026-09-01");
   await expect(page.getByText("Wybierz początek naboru")).toBeHidden();
   await expect(page.getByText(/Nabór od/)).toContainText("01.09.2026");
+
+  // ANL-03: the page passes the intake's end to the report; which courses it keeps is the backend test's.
+  await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia?naborOd=2026-09-01&naborDo=2026-09-30");
+  await expect(page.getByText(/Nabór od/)).toContainText("do 30.09.2026");
+  await expect(page.getByRole("button", { name: "Do dnia" })).toBeEnabled();
 });

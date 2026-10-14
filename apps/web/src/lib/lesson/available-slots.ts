@@ -10,7 +10,7 @@ const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export const isIsoDateString = (value: unknown): value is string =>
     typeof value === 'string' && ISO_DATE_PATTERN.test(value);
 
-const toUtcDate = (value: string): Date | null => {
+export const toUtcDate = (value: string): Date | null => {
     if (!isIsoDateString(value)) return null;
 
     const [year = 0, month = 0, day = 0] = value.split('-').map(Number);
