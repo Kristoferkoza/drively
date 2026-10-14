@@ -6,6 +6,7 @@ from ..models import (
     PaymentProduct,
     PaymentProviderFeePolicy,
 )
+from .read_only import OperatorApiOnlyAdmin
 
 
 class PaymentPriceInline(admin.TabularInline):
@@ -25,7 +26,7 @@ class PaymentPriceInline(admin.TabularInline):
 
 
 @admin.register(PaymentProduct)
-class PaymentProductAdmin(admin.ModelAdmin):
+class PaymentProductAdmin(OperatorApiOnlyAdmin):
     list_display = ("code", "name", "product_type", "access_mode", "is_active")
     list_filter = ("product_type", "access_mode", "is_active")
     search_fields = ("code", "name")
@@ -33,7 +34,7 @@ class PaymentProductAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentPrice)
-class PaymentPriceAdmin(admin.ModelAdmin):
+class PaymentPriceAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "code",
         "product",
@@ -50,7 +51,7 @@ class PaymentPriceAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentCommissionPolicy)
-class PaymentCommissionPolicyAdmin(admin.ModelAdmin):
+class PaymentCommissionPolicyAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "code",
         "name",
@@ -70,7 +71,7 @@ class PaymentCommissionPolicyAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentProviderFeePolicy)
-class PaymentProviderFeePolicyAdmin(admin.ModelAdmin):
+class PaymentProviderFeePolicyAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "code",
         "name",

@@ -1,10 +1,11 @@
 from django.contrib import admin
 
 from ..models import PaymentComplaint
+from .read_only import OperatorApiOnlyAdmin
 
 
 @admin.register(PaymentComplaint)
-class PaymentComplaintAdmin(admin.ModelAdmin):
+class PaymentComplaintAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "subject",
         "complaint_type",

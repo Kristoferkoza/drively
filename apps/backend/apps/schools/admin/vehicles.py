@@ -17,5 +17,5 @@ class SchoolVehicleAdmin(admin.ModelAdmin):
     )
     search_fields = ("brand", "model", "registration_number", "school__name")
     list_filter = ("status", "transmission", "license_category", "school__city")
-    readonly_fields = ("uuid",)
+    readonly_fields = ("uuid", "status")
     autocomplete_fields = ("school", "license_category")

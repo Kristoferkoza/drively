@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from apps.payments.admin.read_only import OperatorApiOnlyAdmin
+
 from ..models import DrivingHourBalance, SchoolService, SchoolServiceOrder
 
 
@@ -30,7 +32,7 @@ class SchoolServiceAdmin(admin.ModelAdmin):
 
 
 @admin.register(SchoolServiceOrder)
-class SchoolServiceOrderAdmin(admin.ModelAdmin):
+class SchoolServiceOrderAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "school",
         "service",
@@ -53,7 +55,7 @@ class SchoolServiceOrderAdmin(admin.ModelAdmin):
 
 
 @admin.register(DrivingHourBalance)
-class DrivingHourBalanceAdmin(admin.ModelAdmin):
+class DrivingHourBalanceAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "school",
         "service",

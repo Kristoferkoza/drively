@@ -1,10 +1,11 @@
 from django.contrib import admin
 
 from ..models import PaymentEntitlement, PaymentSubscription
+from .read_only import OperatorApiOnlyAdmin
 
 
 @admin.register(PaymentEntitlement)
-class PaymentEntitlementAdmin(admin.ModelAdmin):
+class PaymentEntitlementAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "user",
         "code",
@@ -27,7 +28,7 @@ class PaymentEntitlementAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentSubscription)
-class PaymentSubscriptionAdmin(admin.ModelAdmin):
+class PaymentSubscriptionAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "user",
         "product",

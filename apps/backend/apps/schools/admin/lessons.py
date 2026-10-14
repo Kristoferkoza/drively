@@ -9,6 +9,7 @@ from ..models import (
     LessonOfficialEntry,
     LessonTeachingNote,
 )
+from ..services.lesson_documentation import _is_official_entry_frozen
 
 
 @admin.register(DrivingLesson)
@@ -46,6 +47,7 @@ class DrivingLessonAdmin(admin.ModelAdmin):
         "uuid",
         "created_at",
         "updated_at",
+        "status",
         "completed_at",
         "cancelled_at",
         "no_show_marked_at",
@@ -83,15 +85,28 @@ class LessonOfficialEntryAdmin(admin.ModelAdmin):
         "vehicle_registration_snapshot",
     )
     list_filter = ("status", "category_snapshot", "lesson_date", "school__city")
-    readonly_fields = ("uuid", "created_at", "updated_at")
-    autocomplete_fields = (
-        "lesson",
-        "school",
-        "enrollment",
-        "created_by",
-        "updated_by",
+    readonly_fields = (
+        "uuid",
+        "status",
+        "instructor_signed_at",
+        "student_signed_at",
+        "locked_at",
         "locked_by",
+        "created_at",
+        "updated_at",
     )
+    autocomplete_fields = ("lesson", "school", "enrollment", "created_by", "updated_by")
+
+    # A signed entry changes only through an amendment, which keeps the old value's hash and the audit row.
+    def has_change_permission(self, request, obj=None):
+        return (
+            obj is None or not _is_official_entry_frozen(obj)
+        ) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return (
+            obj is None or not _is_official_entry_frozen(obj)
+        ) and super().has_delete_permission(request, obj)
 
 
 @admin.register(LessonTeachingNote)
@@ -140,7 +155,7 @@ class LessonEntryAmendmentAdmin(admin.ModelAdmin):
         "requested_by__email",
     )
     list_filter = ("status", "field_name", "school__city", "created_at")
-    readonly_fields = ("uuid", "old_value_hash", "created_at", "updated_at")
+    readonly_fields = ("uuid", "status", "old_value_hash", "created_at", "updated_at")
     autocomplete_fields = (
         "official_entry",
         "school",

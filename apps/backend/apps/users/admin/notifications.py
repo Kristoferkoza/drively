@@ -8,6 +8,7 @@ class UserNotificationDeliveryInline(admin.TabularInline):
     extra = 0
     readonly_fields = (
         "uuid",
+        "status",
         "created_at",
         "updated_at",
     )
@@ -54,4 +55,4 @@ class UserNotificationDeliveryAdmin(admin.ModelAdmin):
         "provider_message_id",
         "error_message",
     )
-    readonly_fields = ("uuid", "created_at", "updated_at")
+    readonly_fields = ("uuid", "status", "created_at", "updated_at")

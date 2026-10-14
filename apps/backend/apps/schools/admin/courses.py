@@ -1,5 +1,7 @@
 from django.contrib import admin
 
+from apps.payments.admin.read_only import OperatorApiOnlyAdmin
+
 from ..models import (
     CourseEnrollment,
     CoursePayment,
@@ -22,7 +24,7 @@ class CourseEnrollmentAdmin(admin.ModelAdmin):
     list_display = ("user", "school", "category", "course_label", "status", "started_at")
     search_fields = ("user__email", "school__name", "category", "course_label")
     list_filter = ("status", "category", "school__city")
-    readonly_fields = ("uuid", "created_at", "updated_at")
+    readonly_fields = ("uuid", "status", "created_at", "updated_at")
     autocomplete_fields = ("user", "school")
 
 
@@ -47,7 +49,7 @@ class CourseRequirementStatusAdmin(admin.ModelAdmin):
 
 
 @admin.register(CoursePayment)
-class CoursePaymentAdmin(admin.ModelAdmin):
+class CoursePaymentAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "provider_reference",
         "user",

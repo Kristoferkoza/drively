@@ -189,6 +189,13 @@ podman compose exec backend black --check .
   `MEDIA_ROOT` per pytest process from `tests/conftest.py`, so generated WebP
   files neither leak into the real media directory nor collide between parallel
   workers.
+- The Django admin does not edit a field a service changes with its trail (a
+  status, an amount, a bought or used unit balance, a payment, refund, lock or
+  expiry date):
+  `tests/test_admin_service_fields.py` builds every registered admin form and
+  fails on such a field unless `ADMIN_EDITABLE` names it with the reason. Close
+  a new one with `readonly_fields`, or with `OperatorApiOnlyAdmin`
+  (`apps/payments/admin/read_only.py`) for a payment model the operator API writes.
 - A rate-limit test lowers its scope through
   `tests.helpers.throttling.throttle_rate`, which also stops the throttle
   clock for the test. Patching `THROTTLE_RATES` by hand reintroduces the race

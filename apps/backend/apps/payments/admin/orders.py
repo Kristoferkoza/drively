@@ -1,6 +1,7 @@
 from django.contrib import admin
 
 from ..models import PaymentOrder, PaymentOrderLine
+from .read_only import OperatorApiOnlyAdmin
 
 
 class PaymentOrderLineInline(admin.TabularInline):
@@ -21,7 +22,7 @@ class PaymentOrderLineInline(admin.TabularInline):
 
 
 @admin.register(PaymentOrder)
-class PaymentOrderAdmin(admin.ModelAdmin):
+class PaymentOrderAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "uuid",
         "user",
@@ -47,7 +48,7 @@ class PaymentOrderAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentOrderLine)
-class PaymentOrderLineAdmin(admin.ModelAdmin):
+class PaymentOrderLineAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "order",
         "line_key",

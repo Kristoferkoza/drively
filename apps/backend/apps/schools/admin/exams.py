@@ -23,5 +23,5 @@ class CourseExamAdmin(admin.ModelAdmin):
         "result_note",
     )
     list_filter = ("kind", "type", "status", "school__city")
-    readonly_fields = ("uuid", "created_at", "updated_at")
+    readonly_fields = ("uuid", "status", "created_at", "updated_at")
     autocomplete_fields = ("enrollment", "school", "created_by", "updated_by")

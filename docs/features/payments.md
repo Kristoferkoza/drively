@@ -244,6 +244,8 @@ do konsumenckiego ekranu platnosci, a kolejka reklamacji wraca do monitoringu.
 Sekcje, ktorych obsluga odbywa sie w panelu administracyjnym Django (zdarzenia
 operatora, zwroty, subskrypcje, sesje platnosci), otwieraja go pod adresem
 backendu w nowej karcie, zamiast prowadzic do nieistniejacej strony weba.
+Statusu, kwot ani dat ważności nie zmienia się tam: robią to widoki obsługi
+i serwisy płatności, które zapisują autora zmiany.
 
 ## Płatności w aplikacji mobilnej
 

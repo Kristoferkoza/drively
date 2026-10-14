@@ -8,10 +8,11 @@ from ..models import (
     PaymentRefund,
     PaymentTransaction,
 )
+from .read_only import OperatorApiOnlyAdmin
 
 
 @admin.register(PaymentCheckoutSession)
-class PaymentCheckoutSessionAdmin(admin.ModelAdmin):
+class PaymentCheckoutSessionAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "provider_reference",
         "idempotency_key",
@@ -79,7 +80,7 @@ class PaymentCheckoutConsentAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentTransaction)
-class PaymentTransactionAdmin(admin.ModelAdmin):
+class PaymentTransactionAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "provider_reference",
         "checkout_session",
@@ -100,7 +101,7 @@ class PaymentTransactionAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentRefund)
-class PaymentRefundAdmin(admin.ModelAdmin):
+class PaymentRefundAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "provider_reference",
         "checkout_session",
@@ -141,7 +142,7 @@ class PaymentProviderEventAdmin(admin.ModelAdmin):
         "transaction__provider_reference",
         "error",
     )
-    readonly_fields = ("uuid", "created_at", "updated_at")
+    readonly_fields = ("uuid", "status", "created_at", "updated_at")
 
     # The platform's own record (the operator's writes with their author among them) stays as written.
     def has_change_permission(self, request, obj=None):

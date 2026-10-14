@@ -13,5 +13,5 @@ class CourseDocumentAdmin(admin.ModelAdmin):
         "document_number",
     )
     list_filter = ("type", "status")
-    readonly_fields = ("uuid", "created_at", "updated_at", "verified_at")
+    readonly_fields = ("uuid", "status", "created_at", "updated_at", "verified_at")
     autocomplete_fields = ("enrollment", "verified_by")

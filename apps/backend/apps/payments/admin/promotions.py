@@ -1,10 +1,11 @@
 from django.contrib import admin
 
 from ..models import PaymentPromotionCode, PaymentPromotionRedemption
+from .read_only import OperatorApiOnlyAdmin
 
 
 @admin.register(PaymentPromotionCode)
-class PaymentPromotionCodeAdmin(admin.ModelAdmin):
+class PaymentPromotionCodeAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "code",
         "name",
@@ -29,7 +30,7 @@ class PaymentPromotionCodeAdmin(admin.ModelAdmin):
 
 
 @admin.register(PaymentPromotionRedemption)
-class PaymentPromotionRedemptionAdmin(admin.ModelAdmin):
+class PaymentPromotionRedemptionAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "promotion_code",
         "user",

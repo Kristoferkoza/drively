@@ -7,19 +7,7 @@ from rest_framework.exceptions import ValidationError as DRFValidationError
 from ..models import PaymentPayout, PaymentSellerAccount
 from ..permissions import PAYMENT_ADMIN_PERMISSION
 from ..seller_accounts import approve_seller_account
-
-
-class OperatorApiOnlyAdmin(admin.ModelAdmin):
-    """Read-only here: every change goes through the payment admin API, which applies the rules and records who made it."""
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
+from .read_only import OperatorApiOnlyAdmin
 
 
 @admin.register(PaymentSellerAccount)

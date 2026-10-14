@@ -13,7 +13,7 @@ class SchoolStaffMembershipAdmin(admin.ModelAdmin):
     )
     search_fields = ("user__email", "school__name")
     list_filter = ("status", "school__city")
-    readonly_fields = ("created_at", "updated_at")
+    readonly_fields = ("status", "created_at", "updated_at")
     autocomplete_fields = ("user", "school")
 
 
@@ -22,5 +22,5 @@ class SchoolStaffJoinRequestAdmin(admin.ModelAdmin):
     list_display = ("user", "school", "status", "requested_at", "responded_at")
     search_fields = ("user__email", "user__first_name", "user__last_name", "school__name")
     list_filter = ("status", "school__city")
-    readonly_fields = ("uuid", "requested_at", "responded_at")
+    readonly_fields = ("uuid", "status", "requested_at", "responded_at")
     autocomplete_fields = ("user", "school", "reviewed_by")

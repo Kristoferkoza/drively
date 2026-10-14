@@ -1,10 +1,11 @@
 from django.contrib import admin
 
 from ..models import PaymentBillingDocument
+from .read_only import OperatorApiOnlyAdmin
 
 
 @admin.register(PaymentBillingDocument)
-class PaymentBillingDocumentAdmin(admin.ModelAdmin):
+class PaymentBillingDocumentAdmin(OperatorApiOnlyAdmin):
     list_display = (
         "number",
         "document_type",
