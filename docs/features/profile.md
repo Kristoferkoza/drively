@@ -108,12 +108,14 @@ konta. Dlatego w chwili usunięcia produkt przepisuje te dane na kurs
 (`student_name`, `student_birth_date`) i księga bierze je stamtąd, tak samo jak
 już bierze nazwisko instruktora. Konto zostaje w bazie jako wpis bez danych
 osobowych, oznaczony datą usunięcia, i w listach szkoły widać przy nim „Konto
-usunięte".
+usunięte". Gdy konto usuwa instruktor, z kursów jego kursantów znika skopiowany
+przy przypisaniu numer telefonu; nazwisko instruktora zostaje, bo czyta je
+księga.
 
 Ze Strefy Kierowcy usunięcie konta kasuje to, co osoba prowadziła dla siebie:
 deklaracje z notatką, przypomnienia, subskrypcje zmian prawa oraz zapisane i
 ukończone materiały. Opublikowane wpisy zostają, bo czytają je inni, ale bez
-autora. Profil kandydata z numerem PKK zostaje, bo numer trafia na urzędową
+autora i bez jego adresu e-mail i telefonu kontaktowego. Profil kandydata z numerem PKK zostaje, bo numer trafia na urzędową
 dokumentację szkoły. Dla każdego modelu wskazującego na osobę zapisana jest
 decyzja (usunąć, odłączyć albo zachować), a test wykrywa model bez decyzji.
 
@@ -122,7 +124,8 @@ miejsce są czyszczone, bo adres IP sam jest daną osobową. Powiadomienia są
 kasowane, bo ich tytuł i treść to wolny tekst o osobie. Historia nauki teorii i
 egzaminów próbnych, ustawienia powiadomień, stan przeczytania czatu kursu i
 wpisy płatności zostają przy koncie bez danych osobowych: płatności z obowiązku
-rachunkowego, reszta dla statystyk. Polityka prywatności mówi to samo w
+rachunkowego (reklamacja płatności traci tylko podany w niej adres e-mail),
+reszta dla statystyk. Polityka prywatności mówi to samo w
 „Okresie przechowywania”.
 
 ## Profil w aplikacji mobilnej

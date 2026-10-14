@@ -4,7 +4,7 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.common.db_scope import set_current_user
+from apps.common.db_scope import set_current_school, set_current_user
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD, delete_owned_media_url
 from apps.common.models import fit_to_column
 from apps.users.models import (
@@ -215,10 +215,34 @@ def _delete_notifications(user: User) -> None:
 
 
 def _detach_driver_zone_posts(user: User) -> None:
-    """Keeps the person's published posts, which others read, without their name."""
+    """Keeps the person's published posts, which others read, without their name or contact."""
     from apps.driver_zone.models import DriverZonePost
 
-    DriverZonePost.objects.filter(author=user).update(author=None, author_name="")
+    DriverZonePost.objects.filter(author=user).update(
+        author=None, author_name="", contact_email="", contact_phone=""
+    )
+
+
+def _strip_complaint_contact(user: User) -> None:
+    """Keeps the person's payment complaints for accounting without the address they gave."""
+    from apps.payments.models import PaymentComplaint
+
+    PaymentComplaint.objects.filter(user=user).exclude(contact_email="").update(contact_email="")
+
+
+def _clear_instructor_phone(user: User) -> None:
+    """Clears the phone copied onto the enrollments the person teaches: the register keeps their name, not their number."""
+    from apps.schools.models import CourseEnrollment, SchoolStaffMembership
+
+    for membership in SchoolStaffMembership.objects.filter(user=user):
+        # The trainees' enrollments sit behind the school scope, and the
+        # person's own membership is the proof of it.
+        set_current_school(membership.school_id)
+        CourseEnrollment.objects.filter(assigned_instructor=membership).exclude(
+            instructor_phone=""
+        ).update(instructor_phone="")
+    # Leaving the last school named would widen every query after this loop.
+    set_current_school(None)
 
 
 @transaction.atomic
@@ -236,6 +260,8 @@ def anonymize_user(user: User) -> User:
     _delete_support_reports(user)
     _delete_driver_zone_rows(user)
     _detach_driver_zone_posts(user)
+    _strip_complaint_contact(user)
+    _clear_instructor_phone(user)
     _strip_login_events(user)
     _delete_notifications(user)
 

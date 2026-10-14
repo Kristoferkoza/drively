@@ -18,7 +18,13 @@ from apps.driver_zone.models import (
     DriverZoneSavedEducationalMaterial,
     LearnerDeclaration,
 )
-from apps.schools.models import CandidateProfile, SchoolReview, SchoolReviewStatus
+from apps.payments.models import PaymentComplaint
+from apps.schools.models import (
+    CandidateProfile,
+    SchoolReview,
+    SchoolReviewStatus,
+    SchoolStaffMembershipStatus,
+)
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.users.models import (
     SocialAccount,
@@ -30,8 +36,14 @@ from apps.users.models import (
 from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, ERASURE, anonymize_user
 from tests.driver_zone.helpers import create_post
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_enrollment, create_school, get_category
+from tests.helpers.schools import (
+    create_enrollment,
+    create_membership,
+    create_school,
+    get_category,
+)
 from tests.helpers.users import create_person
+from tests.payments.helpers import create_paid_checkout
 from tests.users.test_social_auth import (
     configure_social_auth,
     finish_google_callback,
@@ -314,16 +326,21 @@ def test_anonymisation_deletes_what_the_person_kept_in_the_driver_zone():
         assert not model.objects.filter(user=person).exists(), model.__name__
 
 
-def test_anonymisation_keeps_the_persons_posts_without_their_name_and_the_pkk_profile():
+def test_anonymisation_keeps_the_persons_posts_without_their_name_or_contact_and_the_pkk_profile():
     person = create_person("autorka@example.com")
-    post = create_post(author=person, author_name="Anna Kowalska")
+    post = create_post(
+        author=person,
+        author_name="Anna Kowalska",
+        contact_email="autorka@example.com",
+        contact_phone="+48 500 100 200",
+    )
     CandidateProfile.objects.create(user=person, pkk_number="12345678901234567890")
 
     anonymize_user(person)
 
     post.refresh_from_db()
     assert post.author is None
-    assert post.author_name == ""
+    assert (post.author_name, post.contact_email, post.contact_phone) == ("", "", "")
     assert CandidateProfile.objects.get(user=person).pkk_number == "12345678901234567890"
 
 
@@ -377,3 +394,76 @@ def test_anonymisation_deletes_the_notifications_and_keeps_the_rest_for_statisti
     assert ExamSession.objects.get(pk=session.pk).user == person
     assert TheoryPracticeAnswer.objects.filter(user=person).count() == 1
     assert UserNotificationPreferences.objects.filter(user=person).exists()
+
+
+def test_anonymisation_keeps_the_payment_complaint_without_the_contact_address():
+    person = create_person("reklamacja@example.com")
+    checkout = create_paid_checkout(person)
+    complaint = PaymentComplaint.objects.create(
+        user=person,
+        checkout_session=checkout,
+        subject="Brak dostępu",
+        message="Po płatności nie widzę teorii.",
+        contact_email="reklamacja@example.com",
+    )
+
+    anonymize_user(person)
+
+    complaint.refresh_from_db()
+    assert complaint.contact_email == ""
+    assert complaint.subject == "Brak dostępu"
+
+
+def test_deleting_an_instructor_account_clears_their_phone_on_the_trainees_enrollments():
+    """The phone is copied onto the trainee's enrollment at assignment; deleting the instructor
+    goes through the API so that PostgreSQL's school policies apply to the trainees' rows.
+    """
+    school = create_school("OSK Telefon")
+    instructor = create_person("instruktor-telefon@example.com")
+    colleague = create_person("kolega-telefon@example.com")
+    teaches = create_membership(instructor, school, {"canTeachLessons": True})
+    colleague_teaches = create_membership(colleague, school, {"canTeachLessons": True})
+    # Ending a membership does not unassign its trainees, so a former school keeps the copy too.
+    taught_before = create_membership(
+        instructor,
+        create_school("OSK Dawniej"),
+        {"canTeachLessons": True},
+        status=SchoolStaffMembershipStatus.REVOKED,
+    )
+    taught_elsewhere = create_enrollment(
+        user=create_person("kursant-c@example.com"),
+        school=taught_before.school,
+        assigned_instructor=taught_before,
+        instructor_name="Anna Kowalska",
+        started_at=date(2026, 1, 10),
+        instructor_phone="+48 500 100 200",
+    )
+    taught = create_enrollment(
+        user=create_person("kursant-a@example.com"),
+        school=school,
+        assigned_instructor=teaches,
+        instructor_name="Anna Kowalska",
+        started_at=date(2026, 1, 10),
+        instructor_phone="+48 500 100 200",
+    )
+    other = create_enrollment(
+        user=create_person("kursant-b@example.com"),
+        school=school,
+        assigned_instructor=colleague_teaches,
+        instructor_name="Anna Kowalska",
+        started_at=date(2026, 1, 10),
+        instructor_phone="+48 600 700 800",
+    )
+
+    response = authenticated_client(instructor).delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO", "currentPassword": PASSWORD},
+        format="json",
+    )
+
+    assert response.status_code == 204, response.content
+    for enrollment in (taught, taught_elsewhere, other):
+        enrollment.refresh_from_db()
+    assert (taught.instructor_name, taught.instructor_phone) == ("Anna Kowalska", "")
+    assert taught_elsewhere.instructor_phone == ""
+    assert other.instructor_phone == "+48 600 700 800"
