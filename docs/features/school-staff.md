@@ -59,7 +59,7 @@ roli - dla instruktora widac przede wszystkim jego prace z kursantami:
 
 - **podsumowanie** - liczba aktywnych kursantów, nadchodzące jazdy i kategorie, których uczy. Obie liczby obejmują cały zbiór, a nie tylko pokazany podgląd: aktywny kursant to ten sam kursant, którego liczą pulpit, powiązania i obciążenie (przypisany na stałe albo prowadzony w zastępstwie, na otwartym kursie), także jeśli nie miał jeszcze żadnej jazdy,
 - **kursanci** - podgląd do ośmiu przypisanych kursantów z przejściem do ich profili,
-- **jazdy** - podgląd do ośmiu nadchodzących i ośmiu historycznych lekcji z oznaczeniem statusu,
+- **jazdy** - podgląd do ośmiu nadchodzących i ośmiu historycznych lekcji z oznaczeniem statusu. Kursantów i ich liczbę widzi tylko osoba z dostępem do podglądu kursantów, a jazdy i ich liczbę tylko osoba z dostępem do podglądu jazd. Obie listy obejmują wyłącznie to, co czytający widzi na własnych listach kursantów i jazd: biuro jednego oddziału nie zobaczy na karcie instruktora kursantów ani jazd z drugiego oddziału, w którym ten instruktor też uczy,
 - **kontakt** - e-mail i opcjonalnie telefon,
 - **uprawnienia** - co dana osoba moze robic w panelu, pokazane jako lista przyznanych dostepow,
 - **dostepnosc** - tygodniowy grafik oraz wyjatki od niego, w tym urlopy i inne odstepstwa.

@@ -13,7 +13,7 @@ from ...models import (
 from ...permissions import WORK_PERMISSION_PRESETS, normalize_work_permissions
 from ...presenters.availability import build_date_exceptions, build_weekly_availability
 from ...presenters.users import get_user_display_name
-from ...selectors.staff_counts import active_students
+from ...selectors.staff import get_staff_card_students
 from ..lessons import DrivingLessonSerializer
 from ..work_permissions import WorkPermissionsSerializerMixin
 
@@ -142,12 +142,12 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         return membership.prefetched_upcoming_staff_lessons
 
     def get_activeStudentsCount(self, membership) -> int:
-        return active_students(membership).count()
+        return get_staff_card_students(self.context["reader"], membership).count()
 
     @extend_schema_field(StaffStudentSummarySerializer(many=True))
     def get_activeStudents(self, membership):
         enrollments = (
-            active_students(membership)
+            get_staff_card_students(self.context["reader"], membership)
             .select_related("user")
             .order_by("user__last_name", "user__first_name", "user__email")[:8]
         )

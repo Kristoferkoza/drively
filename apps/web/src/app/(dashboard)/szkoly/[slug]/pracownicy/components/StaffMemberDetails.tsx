@@ -27,6 +27,8 @@ interface StaffMemberDetailsProps {
     catalog: PermissionCatalog | null;
     canManageAvailability: boolean;
     canManageLessons: boolean;
+    canViewStudents: boolean;
+    canViewLessons: boolean;
     schedulingOptions: LessonSchedulingOptions | null;
     isSelf: boolean;
     membershipHistory: StaffMembershipAuditHistory | null;
@@ -41,27 +43,40 @@ export const StaffMemberDetails = ({
     categoryOptions,
     canManageAvailability,
     canManageLessons,
+    canViewStudents,
+    canViewLessons,
     schedulingOptions,
     isSelf,
     membershipHistory,
 }: StaffMemberDetailsProps) => (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-6">
-            <StaffSummaryTiles staff={staff} />
-            <StaffStudentsList
-                schoolSlug={schoolSlug}
-                students={staff.activeStudents}
+            <StaffSummaryTiles
+                staff={staff}
+                canViewStudents={canViewStudents}
+                canViewLessons={canViewLessons}
             />
-            <StaffLessonsList
-                title="Nadchodzące jazdy"
-                lessons={staff.upcomingLessons}
-                emptyText="Nadchodzące jazdy tej osoby pojawią się tutaj po zaplanowaniu."
-            />
-            <StaffLessonsList
-                title="Historia jazd"
-                lessons={staff.lessonHistory}
-                emptyText="Zakończone i odwołane jazdy tej osoby pojawią się tutaj."
-            />
+            {/* Without the key the backend sends empty lists, which must not read as "no students". */}
+            {canViewStudents && (
+                <StaffStudentsList
+                    schoolSlug={schoolSlug}
+                    students={staff.activeStudents}
+                />
+            )}
+            {canViewLessons && (
+                <>
+                    <StaffLessonsList
+                        title="Nadchodzące jazdy"
+                        lessons={staff.upcomingLessons}
+                        emptyText="Nadchodzące jazdy tej osoby pojawią się tutaj po zaplanowaniu."
+                    />
+                    <StaffLessonsList
+                        title="Historia jazd"
+                        lessons={staff.lessonHistory}
+                        emptyText="Zakończone i odwołane jazdy tej osoby pojawią się tutaj."
+                    />
+                </>
+            )}
         </div>
 
         <div className="space-y-4">

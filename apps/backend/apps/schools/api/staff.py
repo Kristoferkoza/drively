@@ -175,7 +175,7 @@ class SchoolStaffDetailView(APIView):
             get_staff_detail_queryset(membership, now),
             user__uuid=staff_uuid,
         )
-        serializer = SchoolStaffDetailSerializer(staff_member)
+        serializer = SchoolStaffDetailSerializer(staff_member, context={"reader": membership})
         return Response(serializer.data)
 
 

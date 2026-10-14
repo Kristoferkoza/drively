@@ -2,6 +2,7 @@
 
 from django.db.models import Prefetch, Q
 
+from ..capabilities import has_capability
 from ..models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
@@ -12,9 +13,10 @@ from ..models import (
     SchoolStaffMembershipStatus,
 )
 from ..permissions import has_school_permission, normalize_work_permissions
-from .lessons import get_driving_lesson_queryset
+from .lessons import apply_instructor_lesson_scope, get_driving_lesson_queryset
 from .object_scope import instructor_within_branch_scope
-from .staff_counts import with_active_students_count
+from .staff_counts import active_students, with_active_students_count
+from .students import apply_student_scope
 
 # What the roster's access filter accepts: the stored scope is the only short,
 # true answer the roster has about a person, and an unrecognised value means
@@ -108,7 +110,12 @@ def get_staff_detail_queryset(membership, now):
 
     Two prefetches over the same relation because the card shows what is coming separately from what already happened, and one ordering cannot serve both.
     """
-
+    # The card's lessons are the reader's own lesson list narrowed to this member, never wider.
+    lessons = (
+        apply_instructor_lesson_scope(get_driving_lesson_queryset(), membership)
+        if has_capability(membership, "lessons:view")
+        else get_driving_lesson_queryset().none()
+    )
     return (
         apply_staff_scope(
             SchoolStaffMembership.objects.filter(school=membership.school),
@@ -128,20 +135,27 @@ def get_staff_detail_queryset(membership, now):
             ),
             Prefetch(
                 "driving_lessons",
-                queryset=get_driving_lesson_queryset()
-                .filter(status=DrivingLessonStatus.SCHEDULED, starts_at__gte=now)
-                .order_by("starts_at", "id"),
+                queryset=lessons.filter(
+                    status=DrivingLessonStatus.SCHEDULED, starts_at__gte=now
+                ).order_by("starts_at", "id"),
                 to_attr="prefetched_upcoming_staff_lessons",
             ),
             Prefetch(
                 "driving_lessons",
-                queryset=get_driving_lesson_queryset()
-                .exclude(status=DrivingLessonStatus.SCHEDULED)
-                .order_by("-starts_at", "-id"),
+                queryset=lessons.exclude(status=DrivingLessonStatus.SCHEDULED).order_by(
+                    "-starts_at", "-id"
+                ),
                 to_attr="prefetched_staff_lesson_history",
             ),
         )
     )
+
+
+def get_staff_card_students(reader, staff_member):
+    """The member's active students as the reader's own student list would show them."""
+    if not has_capability(reader, "students:view"):
+        return active_students(staff_member).none()
+    return apply_student_scope(active_students(staff_member), reader)
 
 
 def count_pending_staff_join_requests(school):

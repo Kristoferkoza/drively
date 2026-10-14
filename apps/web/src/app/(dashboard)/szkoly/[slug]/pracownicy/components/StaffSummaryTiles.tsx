@@ -9,9 +9,15 @@ import type { StaffMemberDetails } from '../lib/schemas';
 
 interface StaffSummaryTilesProps {
     staff: StaffMemberDetails;
+    canViewStudents: boolean;
+    canViewLessons: boolean;
 }
 
-export const StaffSummaryTiles = ({ staff }: StaffSummaryTilesProps) => (
+export const StaffSummaryTiles = ({
+    staff,
+    canViewStudents,
+    canViewLessons,
+}: StaffSummaryTilesProps) => (
     <Card marker>
         <CardHeader>
             <CardTitle>{staff.fullName}</CardTitle>
@@ -20,21 +26,31 @@ export const StaffSummaryTiles = ({ staff }: StaffSummaryTilesProps) => (
             </p>
         </CardHeader>
         <CardContent>
-            <MetricTileGrid className="md:grid-cols-3 xl:grid-cols-3">
-                <MetricTile
-                    variant="bordered"
-                    icon={Users}
-                    label="Aktywni kursanci"
-                    value={staff.activeStudentsCount}
-                    valueClassName="text-2xl font-bold tabular-nums"
-                />
-                <MetricTile
-                    variant="bordered"
-                    icon={Calendar}
-                    label="Nadchodzące jazdy"
-                    value={staff.upcomingLessonsCount}
-                    valueClassName="text-2xl font-bold tabular-nums"
-                />
+            <MetricTileGrid
+                className={
+                    canViewStudents && canViewLessons
+                        ? 'md:grid-cols-3 xl:grid-cols-3'
+                        : 'xl:grid-cols-2'
+                }
+            >
+                {canViewStudents && (
+                    <MetricTile
+                        variant="bordered"
+                        icon={Users}
+                        label="Aktywni kursanci"
+                        value={staff.activeStudentsCount}
+                        valueClassName="text-2xl font-bold tabular-nums"
+                    />
+                )}
+                {canViewLessons && (
+                    <MetricTile
+                        variant="bordered"
+                        icon={Calendar}
+                        label="Nadchodzące jazdy"
+                        value={staff.upcomingLessonsCount}
+                        valueClassName="text-2xl font-bold tabular-nums"
+                    />
+                )}
                 <MetricTile
                     variant="bordered"
                     icon={Shield}

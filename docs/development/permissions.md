@@ -162,6 +162,16 @@ instructor outside the reach is refused as `instructor_out_of_reach`, the same
 answer a uuid from another school gets, and
 `tests/schools/test_instructor_assignment_scope.py` pins both sides.
 
+The staff card's nested lists are the reader's own lists narrowed to the member
+on the card: its active students go through `apply_student_scope` and need
+`students:view`, its upcoming lessons and history go through
+`apply_instructor_lesson_scope` and need `lessons:view` (`get_staff_card_students`
+and `get_staff_detail_queryset`). `staff:view` opens the card, never the
+learners on it, so a branch office reading an instructor who also teaches in a
+second branch sees only its own branch's learners and lessons there, and the
+counts follow the lists. `tests/schools/test_staff_card_scope.py` pins both keys
+and the branch reach.
+
 ### Three views require the reach of the whole school (QA-29)
 
 The training register and the two reports for the authority resolve their
