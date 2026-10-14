@@ -38,7 +38,9 @@ export const SchoolPreferencesSettingsForm = ({
             },
         });
 
-    useFormStateToast(state);
+    useFormStateToast(state, {
+        onSuccess: () => form.reset(form.getValues()),
+    });
 
     return (
         <SchoolSettingsFormCard

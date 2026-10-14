@@ -91,7 +91,7 @@ export const DriverZoneDeclarationForm = ({
             />
 
             {/* Its own footer: withdrawing the note is a second action beside saving it. */}
-            <DialogFooter>
+            <DialogFooter sticky>
                 {declarationUuid && (
                     <ConfirmDialog
                         trigger={

@@ -46,7 +46,7 @@ export const LessonScheduleDialogFooter = ({
                     description={noticeDescription}
                 />
             )}
-            <DialogFooter>
+            <DialogFooter sticky>
                 {needsAvailability && (
                     <Button
                         type="button"

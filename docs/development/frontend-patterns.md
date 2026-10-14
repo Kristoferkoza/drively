@@ -113,8 +113,15 @@ catches in-app link clicks in the capture phase, tabs included, and asks
 `confirmDiscard(close)`. No draft is kept. A form built on
 `useHookFormActionState` reads `form.formState.isDirty` and calls
 `form.reset(form.getValues())` on success, because the hook does not reset
-after a save. Guarded today: the lesson documentation dialog, both schedule
-editors, the school data form and the theory attendance sheet.
+after a save. `EntityFormDialog` and `SchoolSettingsFormCard` carry the guard
+themselves, so their forms only reset on success; the close after a save
+bypasses the question. Built by hand: the lesson documentation dialog, both
+schedule editors, the theory attendance sheet, the staff access card and the
+announcement edit dialog. A long form keeps its save in view: a dialog footer
+through `<DialogFooter sticky>` (it must end the dialog content), a page or
+card through `StickyCTAWrapper`. `tests/lib/unsaved-changes.test.ts` fails on a
+school, staff or learner form without the guard unless `UNGUARDED` names it
+with the reason, a short form with its save right under the fields.
 
 ## Reading what a mutation answered
 

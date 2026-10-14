@@ -26,8 +26,11 @@ Publiczny profil szkoly widoczny dla kursantow. Szkola ustawia tu:
 - **godziny kontaktu** - dowolny, wielolinijkowy opis (np. osobno biuro, infolinia, godziny jazd), z gotowymi szablonami do szybkiego uzupelnienia,
 - **dokladna lokalizacje na mapie** - wspolrzedne ustawia sie i czysci zawsze razem. Bez nich na profilu znika link do Map Google, a szkola nie pojawia sie w wynikach wyszukiwania wg odleglosci.
 
-Zmienione, a niezapisane dane szkoły nie giną bez pytania: zmiana zakładki,
-link w panelu i wyjście ze strony najpierw pytają „Odrzucić niezapisane zmiany?”.
+Zmienione, a niezapisane dane szkoły, organizacji i preferencji nie giną bez
+pytania: zmiana zakładki, link w panelu i wyjście ze strony najpierw pytają
+„Odrzucić niezapisane zmiany?”. Przycisk zapisu każdej z tych zakładek zostaje
+u dołu ekranu, gdy formularz jest dłuższy niż ekran. Okno edycji ogłoszenia
+pyta o to samo, zanim zamknie się ze zmienioną treścią.
 
 ## Logo i zdjecie szkoly
 

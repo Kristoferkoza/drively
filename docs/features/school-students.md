@@ -214,6 +214,12 @@ dostaje ryzyk, które by je podsuwały („Brak aktywności w jazdach”, „Bra
 zaplanowanej pierwszej jazdy”, ryzyk instruktora i egzaminu); zostają tylko
 ryzyka dokumentów i płatności.
 
+Okna edycji w obszarze kursantów (zapis kursanta, raty, godziny jazd, dostęp do
+teorii, data urodzenia, dokumenty, zajęcia teoretyczne i egzaminy) pytają
+„Odrzucić niezapisane zmiany?”, zanim zamkną się ze zmienionymi polami, a ich
+przycisk zapisu zostaje u dołu okna. Krótkie formularze na karcie (przypisanie
+i propozycja instruktora, zamknięcie kursu) mają zapis tuż pod polami.
+
 ## Postep kursu
 
 Postep jest pogrupowany na trzy czesci: **teoria**, **pierwsza pomoc** i

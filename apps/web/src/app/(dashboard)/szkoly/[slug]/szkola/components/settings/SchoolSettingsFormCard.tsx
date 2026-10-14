@@ -5,9 +5,12 @@ import type { ReactNode, RefObject, SubmitEventHandler } from 'react';
 import { Save } from 'lucide-react';
 import type { FieldValues, UseFormReturn } from 'react-hook-form';
 
+import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
+
+import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 
 import { SettingsFormNotice } from './SettingsFormNotice';
 
@@ -17,7 +20,8 @@ interface SchoolSettingsFormValues {
     section: string;
 }
 
-/** No heading of its own: the settings page above already names the section. */
+/** No heading of its own: the settings page above already names the section. A form
+ *  only resets itself after a save; the card asks before unsaved edits are left. */
 interface SchoolSettingsFormCardProps<
     TFieldValues extends FieldValues & SchoolSettingsFormValues,
 > {
@@ -40,34 +44,39 @@ export const SchoolSettingsFormCard = <
     formRef,
     handleSubmit,
     children,
-}: SchoolSettingsFormCardProps<TFieldValues>) => (
-    <Card>
-        <CardContent>
-            <Form {...form}>
-                <form
-                    method="post"
-                    ref={formRef}
-                    onSubmit={handleSubmit}
-                    className="space-y-6"
-                    noValidate
-                >
-                    <SettingsFormNotice canEdit={canEdit} />
+}: SchoolSettingsFormCardProps<TFieldValues>) => {
+    const { discardDialog } = useUnsavedChangesGuard(form.formState.isDirty);
 
-                    {children}
+    return (
+        <Card>
+            {discardDialog}
+            <CardContent>
+                <Form {...form}>
+                    <form
+                        method="post"
+                        ref={formRef}
+                        onSubmit={handleSubmit}
+                        className="space-y-6"
+                        noValidate
+                    >
+                        <SettingsFormNotice canEdit={canEdit} />
 
-                    <div className="flex sm:justify-end">
-                        <Button
-                            type="submit"
-                            className="w-full sm:w-auto"
-                            icon={Save}
-                            loading={pending}
-                            disabled={!canEdit}
-                        >
-                            {submitLabel}
-                        </Button>
-                    </div>
-                </form>
-            </Form>
-        </CardContent>
-    </Card>
-);
+                        {children}
+
+                        <StickyCTAWrapper className="bg-card/80 -mx-6 flex px-6 sm:justify-end">
+                            <Button
+                                type="submit"
+                                className="w-full sm:w-auto"
+                                icon={Save}
+                                loading={pending}
+                                disabled={!canEdit}
+                            >
+                                {submitLabel}
+                            </Button>
+                        </StickyCTAWrapper>
+                    </form>
+                </Form>
+            </CardContent>
+        </Card>
+    );
+};

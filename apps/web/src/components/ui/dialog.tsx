@@ -94,16 +94,22 @@ const DialogHeader = ({ className, ...props }: React.ComponentProps<'div'>) => {
 const DialogFooter = ({
     className,
     showCloseButton = false,
+    sticky = false,
     children,
     ...props
 }: React.ComponentProps<'div'> & {
     showCloseButton?: boolean;
+    /** Keeps the actions in view under a long form; the footer must end the dialog content, whose p-6 it covers
+     *  (a sticky offset counts from inside the scroll container's padding, hence -bottom-6). */
+    sticky?: boolean;
 }) => {
     return (
         <div
             data-slot="dialog-footer"
             className={cn(
                 'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
+                sticky &&
+                    'bg-background sticky -bottom-6 -mx-6 -mb-6 border-t px-6 pt-4 pb-6',
                 className,
             )}
             {...props}

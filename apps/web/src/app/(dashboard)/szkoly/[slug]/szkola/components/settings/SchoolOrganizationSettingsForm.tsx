@@ -40,7 +40,9 @@ export const SchoolOrganizationSettingsForm = ({
 
     const fieldsDisabled = !canEdit || pending;
 
-    useFormStateToast(state);
+    useFormStateToast(state, {
+        onSuccess: () => form.reset(form.getValues()),
+    });
 
     return (
         <div className="space-y-4">

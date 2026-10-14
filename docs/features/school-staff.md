@@ -181,6 +181,10 @@ nie jest.
 Zmiana obowiazuje **od razu** i zostawia wpis w historii czlonkostwa: kto,
 kiedy i co zmienil.
 
+„Zapisz zmiany” zostaje u dołu ekranu pod długą listą przełączników, a
+niezapisany wybór nie ginie bez pytania: link w panelu i wyjście ze strony
+najpierw pytają „Odrzucić niezapisane zmiany?”.
+
 Dwie rzeczy sa niemozliwe:
 
 - **nadanie uprawnienia, ktorego samemu sie nie ma** - odmowa nazywa brakujace

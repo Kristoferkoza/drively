@@ -18,9 +18,13 @@ import {
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
+import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { cn } from '@/lib/cn';
 
-interface EntityFormDialogProps<TFieldValues extends FieldValues> {
+interface EntityFormDialogProps<
+    TFieldValues extends FieldValues,
+    TTransformedValues = TFieldValues,
+> {
     /** Editing an existing record picks the labels, the icon and the button. */
     isEditing?: boolean;
     /** Replaces the default add-or-edit button when a dialog opens from its own control. */
@@ -38,7 +42,7 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
         open?: boolean;
         setOpen?: (open: boolean) => void;
         pending: boolean;
-        form: UseFormReturn<TFieldValues>;
+        form: UseFormReturn<TFieldValues, unknown, TTransformedValues>;
         formRef: RefObject<HTMLFormElement | null>;
         handleSubmit: SubmitEventHandler<HTMLFormElement>;
     };
@@ -48,9 +52,13 @@ interface EntityFormDialogProps<TFieldValues extends FieldValues> {
     children: ReactNode;
 }
 
-// The shell every add-or-edit dialog shares: a trigger, a scrollable body and a
-// footer whose submit button carries the pending state.
-export const EntityFormDialog = <TFieldValues extends FieldValues>({
+// The shell every add-or-edit dialog shares: a trigger, a scrollable body, a
+// footer whose submit button carries the pending state, and a question before
+// a close drops unsaved edits (the close after a save bypasses it).
+export const EntityFormDialog = <
+    TFieldValues extends FieldValues,
+    TTransformedValues = TFieldValues,
+>({
     isEditing = false,
     trigger,
     triggerRef,
@@ -63,72 +71,84 @@ export const EntityFormDialog = <TFieldValues extends FieldValues>({
     contentClassName,
     withCancel = true,
     children,
-}: EntityFormDialogProps<TFieldValues>) => {
+}: EntityFormDialogProps<TFieldValues, TTransformedValues>) => {
     const TriggerIcon = isEditing ? Edit : Plus;
+    const { confirmDiscard, discardDialog } = useUnsavedChangesGuard(
+        open === true && form.formState.isDirty,
+    );
+    const close = () => confirmDiscard(() => setOpen?.(false));
 
     return (
-        <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild ref={triggerRef}>
-                {trigger ?? (
-                    <Button
-                        size="sm"
-                        variant={isEditing ? 'outline' : 'default'}
-                    >
-                        <TriggerIcon
-                            className="size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        {triggerLabel ??
-                            (isEditing ? 'Edytuj' : createTriggerLabel)}
-                    </Button>
-                )}
-            </DialogTrigger>
-            <DialogContent
-                className={cn(
-                    'max-h-[90vh] overflow-y-auto sm:max-w-3xl',
-                    contentClassName,
-                )}
+        <>
+            {discardDialog}
+            <Dialog
+                open={open}
+                onOpenChange={(nextOpen) =>
+                    nextOpen ? setOpen?.(true) : close()
+                }
             >
-                <DialogHeader>
-                    <DialogTitle>{title}</DialogTitle>
-                    <DialogDescription>{description}</DialogDescription>
-                </DialogHeader>
+                <DialogTrigger asChild ref={triggerRef}>
+                    {trigger ?? (
+                        <Button
+                            size="sm"
+                            variant={isEditing ? 'outline' : 'default'}
+                        >
+                            <TriggerIcon
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            {triggerLabel ??
+                                (isEditing ? 'Edytuj' : createTriggerLabel)}
+                        </Button>
+                    )}
+                </DialogTrigger>
+                <DialogContent
+                    className={cn(
+                        'max-h-[90vh] overflow-y-auto sm:max-w-3xl',
+                        contentClassName,
+                    )}
+                >
+                    <DialogHeader>
+                        <DialogTitle>{title}</DialogTitle>
+                        <DialogDescription>{description}</DialogDescription>
+                    </DialogHeader>
 
-                <Form {...form}>
-                    <form
-                        method="post"
-                        ref={formRef}
-                        onSubmit={handleSubmit}
-                        className="space-y-6"
-                        noValidate
-                    >
-                        {children}
+                    <Form {...form}>
+                        <form
+                            method="post"
+                            ref={formRef}
+                            onSubmit={handleSubmit}
+                            className="space-y-6"
+                            noValidate
+                        >
+                            {children}
 
-                        {submitLabel && (
-                            <DialogFooter>
-                                {withCancel && (
+                            {submitLabel && (
+                                <DialogFooter sticky>
+                                    {withCancel && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            disabled={pending}
+                                            onClick={close}
+                                        >
+                                            Anuluj
+                                        </Button>
+                                    )}
                                     <Button
-                                        type="button"
-                                        variant="ghost"
+                                        type="submit"
+                                        className="w-full sm:w-auto"
                                         disabled={pending}
-                                        onClick={() => setOpen?.(false)}
                                     >
-                                        Anuluj
+                                        {submitLabel}
+                                        {pending && <Spinner />}
                                     </Button>
-                                )}
-                                <Button
-                                    type="submit"
-                                    className="w-full sm:w-auto"
-                                    disabled={pending}
-                                >
-                                    {submitLabel}
-                                    {pending && <Spinner />}
-                                </Button>
-                            </DialogFooter>
-                        )}
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+                                </DialogFooter>
+                            )}
+                        </form>
+                    </Form>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 };

@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { Radio, RadioGroup } from '@/components/ui/radio';
 import { Switch } from '@/components/ui/switch';
 
+import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { cn } from '@/lib/cn';
 import {
     getPermissionLabel,
@@ -72,6 +74,7 @@ export const StaffAccessCard = ({
         catalog.groups
             .flatMap(groupKeys)
             .some((key) => held(draft, key) !== held(permissions, key));
+    const { discardDialog } = useUnsavedChangesGuard(dirty);
 
     const branches = catalog.branches;
     const implications = catalog.implications.filter((item) =>
@@ -124,6 +127,7 @@ export const StaffAccessCard = ({
 
     return (
         <Card>
+            {discardDialog}
             <CardHeader>
                 <CardTitle>Dostęp</CardTitle>
                 <CardDescription>
@@ -339,14 +343,16 @@ export const StaffAccessCard = ({
                     })}
                 </section>
 
-                <Button
-                    type="button"
-                    icon={Save}
-                    disabled={!dirty || saving}
-                    onClick={handleSave}
-                >
-                    Zapisz zmiany
-                </Button>
+                <StickyCTAWrapper className="bg-card/80 -mx-6 px-6">
+                    <Button
+                        type="button"
+                        icon={Save}
+                        disabled={!dirty || saving}
+                        onClick={handleSave}
+                    >
+                        Zapisz zmiany
+                    </Button>
+                </StickyCTAWrapper>
             </CardContent>
         </Card>
     );

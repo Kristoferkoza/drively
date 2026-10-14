@@ -24,6 +24,7 @@ import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 
 import { useDialogFormReset } from '@/hooks/use-dialog-form-reset';
+import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 
 import { updateAnnouncement } from '../lib/actions';
 import {
@@ -69,6 +70,10 @@ export const AnnouncementEditDialog = ({
     const content = useWatch({ control: form.control, name: 'content' });
 
     useDialogFormReset({ form, open, values: defaultFormValues });
+    const { confirmDiscard, discardDialog } = useUnsavedChangesGuard(
+        open && form.formState.isDirty,
+    );
+    const close = () => confirmDiscard(() => onOpenChange(false));
 
     const canSave =
         title.trim().length >= 10 &&
@@ -98,69 +103,77 @@ export const AnnouncementEditDialog = ({
     });
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-                <DialogHeader>
-                    <DialogTitle>Edytuj ogłoszenie</DialogTitle>
-                    <DialogDescription>
-                        Zmień treść ogłoszenia i zapisz.
-                    </DialogDescription>
-                </DialogHeader>
+        <>
+            {discardDialog}
+            <Dialog
+                open={open}
+                onOpenChange={(nextOpen) =>
+                    nextOpen ? onOpenChange(true) : close()
+                }
+            >
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+                    <DialogHeader>
+                        <DialogTitle>Edytuj ogłoszenie</DialogTitle>
+                        <DialogDescription>
+                            Zmień treść ogłoszenia i zapisz.
+                        </DialogDescription>
+                    </DialogHeader>
 
-                <Form {...form}>
-                    <form
-                        method="post"
-                        onSubmit={handleSave}
-                        className="space-y-4 py-2"
-                        aria-label="Formularz edycji ogłoszenia"
-                        noValidate
-                    >
-                        <InputFormField
-                            control={form.control}
-                            name="title"
-                            label="Tytuł"
-                            placeholder="Tytuł ogłoszenia..."
-                            disabled={pending}
-                            description={`${title.trim().length} / min. 10 - max. 150 znaków`}
-                        />
-
-                        <TextareaFormField
-                            control={form.control}
-                            name="content"
-                            label="Treść"
-                            placeholder="Treść ogłoszenia..."
-                            rows={6}
-                            disabled={pending}
-                            description={`${content.trim().length} / min. 10 - max. 1000 znaków`}
-                        />
-
-                        <SwitchFormField
-                            control={form.control}
-                            name="pinned"
-                            label="Przypnij na górze listy"
-                            disabled={pending}
-                        />
-
-                        <DialogFooter>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                onClick={() => onOpenChange(false)}
+                    <Form {...form}>
+                        <form
+                            method="post"
+                            onSubmit={handleSave}
+                            className="space-y-4 pt-2"
+                            aria-label="Formularz edycji ogłoszenia"
+                            noValidate
+                        >
+                            <InputFormField
+                                control={form.control}
+                                name="title"
+                                label="Tytuł"
+                                placeholder="Tytuł ogłoszenia..."
                                 disabled={pending}
-                            >
-                                Anuluj
-                            </Button>
-                            <Button
-                                type="submit"
-                                disabled={!canSave || pending}
-                            >
-                                Zapisz zmiany
-                                {pending && <Spinner />}
-                            </Button>
-                        </DialogFooter>
-                    </form>
-                </Form>
-            </DialogContent>
-        </Dialog>
+                                description={`${title.trim().length} / min. 10 - max. 150 znaków`}
+                            />
+
+                            <TextareaFormField
+                                control={form.control}
+                                name="content"
+                                label="Treść"
+                                placeholder="Treść ogłoszenia..."
+                                rows={6}
+                                disabled={pending}
+                                description={`${content.trim().length} / min. 10 - max. 1000 znaków`}
+                            />
+
+                            <SwitchFormField
+                                control={form.control}
+                                name="pinned"
+                                label="Przypnij na górze listy"
+                                disabled={pending}
+                            />
+
+                            <DialogFooter sticky>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={close}
+                                    disabled={pending}
+                                >
+                                    Anuluj
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    disabled={!canSave || pending}
+                                >
+                                    Zapisz zmiany
+                                    {pending && <Spinner />}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </Form>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 };
