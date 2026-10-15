@@ -26,6 +26,13 @@ Publiczny profil szkoly widoczny dla kursantow. Szkola ustawia tu:
 - **godziny kontaktu** - dowolny, wielolinijkowy opis (np. osobno biuro, infolinia, godziny jazd), z gotowymi szablonami do szybkiego uzupelnienia,
 - **dokladna lokalizacje na mapie** - wspolrzedne ustawia sie i czysci zawsze razem. Bez nich na profilu znika link do Map Google, a szkola nie pojawia sie w wynikach wyszukiwania wg odleglosci.
 
+Formularz dzieli te pola na trzy grupy z nagłówkami: „Szkoła” (nazwa i opis),
+„Adres” (adres i położenie na mapie) oraz „Kontakt” (telefon, e-mail, strona i
+godziny kontaktu).
+
+Ogłoszenie szkoły przypina się tym samym polem „Przypnij ogłoszenie” przy
+dodawaniu i w edycji; przypięte stoi wyżej na liście.
+
 Zmienione, a niezapisane dane szkoły, organizacji i preferencji nie giną bez
 pytania: zmiana zakładki, link w panelu i wyjście ze strony najpierw pytają
 „Odrzucić niezapisane zmiany?”. Przycisk zapisu każdej z tych zakładek zostaje

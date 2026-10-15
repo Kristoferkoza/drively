@@ -45,7 +45,11 @@ przejeździły przed wycofaniem.
 ## Flota
 
 Zakładka **Flota** pokazuje pełną listę pojazdów szkoły: dane pojazdu, kategorię,
-status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Stąd osoby
+status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Najpierw stoją auta
+aktywne, potem te w serwisie, na końcu wycofane; w obrębie statusu kolejność
+wyznacza kategoria, marka i model. Tę kolejność ustala backend, więc web i
+aplikacja pokazują ją tak samo. Okno „Dodaj pojazd” dzieli pola na grupę
+„Pojazd” i grupę „Terminy techniczne i serwis”, opisaną jako opcjonalna. Stąd osoby
 zarządzające flotą dodają nowe pojazdy, edytują ich dane i wycofują te, które nie
 są już używane. Przycisk „Dodaj pojazd” stoi tylko na tej zakładce, bo to tu
 pojawia się dodany pojazd; „Serwis” go nie ma.

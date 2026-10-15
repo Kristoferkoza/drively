@@ -7,8 +7,8 @@ import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import {
+    CheckboxFormField,
     InputFormField,
-    SwitchFormField,
     TextareaFormField,
 } from '@/components/form-fields';
 import { Button } from '@/components/ui/button';
@@ -33,6 +33,7 @@ import {
     type AnnouncementEditFormData,
     type AnnouncementEditFormInput,
 } from '../lib/schemas';
+import { announcementPinnedField } from './announcement-dialogs/announcement-dialog-helpers';
 
 export const AnnouncementEditDialog = ({
     schoolSlug,
@@ -146,10 +147,9 @@ export const AnnouncementEditDialog = ({
                                 description={`${content.trim().length} / min. 10 - max. 1000 znaków`}
                             />
 
-                            <SwitchFormField
+                            <CheckboxFormField
                                 control={form.control}
-                                name="pinned"
-                                label="Przypnij na górze listy"
+                                {...announcementPinnedField}
                                 disabled={pending}
                             />
 

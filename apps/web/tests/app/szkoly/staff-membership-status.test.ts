@@ -64,6 +64,15 @@ describe('staff membership status transitions (QA-WEB-037)', () => {
         );
     });
 
+    it('paints only the revoke button red, since a suspension can be restored', () => {
+        assert.deepEqual(
+            (['active', 'suspended', 'revoked'] as const).map(
+                (target) => getMembershipStatusActionCopy(target).buttonVariant,
+            ),
+            ['outline', 'outline', 'destructive-outline'],
+        );
+    });
+
     it('refuses copy for a target this screen never offers', () => {
         assert.throws(() => getMembershipStatusActionCopy('invited'));
         assert.throws(() => getMembershipStatusActionCopy('pending'));

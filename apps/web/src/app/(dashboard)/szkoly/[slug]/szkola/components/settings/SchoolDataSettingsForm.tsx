@@ -1,6 +1,6 @@
 'use client';
 
-import { InputFormField, PhoneFormField } from '@/components/form-fields';
+import { FormSection } from '@/components/form-controls';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
@@ -50,38 +50,34 @@ export const SchoolDataSettingsForm = ({
             formRef={formRef}
             handleSubmit={handleSubmit}
         >
-            <div className="grid gap-4 sm:grid-cols-2">
-                <SchoolDataPublicFields
-                    control={form.control}
-                    disabled={fieldsDisabled}
-                />
-                <SchoolDataAddressFields
-                    control={form.control}
-                    disabled={fieldsDisabled}
-                />
-                <PhoneFormField
-                    control={form.control}
-                    name="phone"
-                    label="Telefon"
-                    disabled={fieldsDisabled}
-                />
-                <SchoolDataCoordinatesFields
-                    control={form.control}
-                    disabled={fieldsDisabled}
-                />
-                <SchoolDataContactFields
-                    control={form.control}
-                    disabled={fieldsDisabled}
-                />
-                <InputFormField
-                    control={form.control}
-                    name="website"
-                    label="Strona internetowa"
-                    type="url"
-                    disabled={fieldsDisabled}
-                    placeholder="https://"
-                />
-            </div>
+            <FormSection title="Szkoła">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <SchoolDataPublicFields
+                        control={form.control}
+                        disabled={fieldsDisabled}
+                    />
+                </div>
+            </FormSection>
+            <FormSection title="Adres">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <SchoolDataAddressFields
+                        control={form.control}
+                        disabled={fieldsDisabled}
+                    />
+                    <SchoolDataCoordinatesFields
+                        control={form.control}
+                        disabled={fieldsDisabled}
+                    />
+                </div>
+            </FormSection>
+            <FormSection title="Kontakt">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <SchoolDataContactFields
+                        control={form.control}
+                        disabled={fieldsDisabled}
+                    />
+                </div>
+            </FormSection>
         </SchoolSettingsFormCard>
     );
 };

@@ -58,6 +58,8 @@ interface MembershipStatusActionCopy {
     successMessage: string;
     errorMessage: string;
     destructive: boolean;
+    // Only the step with no way back is red; a suspension is undone by a restore.
+    buttonVariant: 'outline' | 'destructive-outline';
 }
 
 // Only the three targets this screen ever offers (`active`, `suspended`,
@@ -75,6 +77,7 @@ const REACHABLE_ACTION_COPY: Partial<
         successMessage: 'Dostęp został przywrócony.',
         errorMessage: 'Nie udało się przywrócić dostępu.',
         destructive: false,
+        buttonVariant: 'outline',
     },
     suspended: {
         buttonLabel: 'Zawieś',
@@ -85,6 +88,7 @@ const REACHABLE_ACTION_COPY: Partial<
         successMessage: 'Członkostwo zostało zawieszone.',
         errorMessage: 'Nie udało się zawiesić członkostwa.',
         destructive: true,
+        buttonVariant: 'outline',
     },
     revoked: {
         buttonLabel: 'Zakończ członkostwo',
@@ -95,6 +99,7 @@ const REACHABLE_ACTION_COPY: Partial<
         successMessage: 'Członkostwo zostało zakończone.',
         errorMessage: 'Nie udało się zakończyć członkostwa.',
         destructive: true,
+        buttonVariant: 'destructive-outline',
     },
 };
 

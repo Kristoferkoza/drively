@@ -18,6 +18,7 @@ import { useDialogForm } from '@/hooks/use-dialog-form';
 
 import { createAnnouncement } from '../lib/actions';
 import { createAnnouncementSchema } from '../lib/schemas';
+import { announcementPinnedField } from './announcement-dialogs/announcement-dialog-helpers';
 
 const getTrimmedLength = (value: unknown) =>
     typeof value === 'string' ? value.trim().length : 0;
@@ -87,12 +88,7 @@ export const AnnouncementCreateDialog = ({
 
             <CheckboxFormField
                 control={form.control}
-                name="pinned"
-                label="Przypnij ogłoszenie"
-                description="Przypięte ogłoszenie będzie widoczne wyżej na liście."
-                className="items-center justify-between"
-                contentClassName="flex-1"
-                checkboxClassName="mt-0"
+                {...announcementPinnedField}
             />
         </EntityFormDialog>
     );

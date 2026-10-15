@@ -95,6 +95,27 @@ def test_school_vehicle_deactivate_retires_vehicle():
     assert vehicle.is_active is False
 
 
+def test_the_fleet_lists_cars_in_use_before_the_garage_and_the_retired():
+    manager = create_user("vehicles-order-manager@example.com")
+    school = create_school("OSK Kolejność")
+    category = get_category("B")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    for brand, status in (
+        ("Audi", SchoolVehicleStatus.RETIRED),
+        ("BMW", SchoolVehicleStatus.SERVICE),
+        ("Citroen", SchoolVehicleStatus.ACTIVE),
+        ("Dacia", SchoolVehicleStatus.ACTIVE),
+    ):
+        create_vehicle(school, category, brand=brand, status=status)
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/vehicles/"
+    )
+
+    assert response.status_code == 200
+    assert [vehicle["brand"] for vehicle in response.data] == ["Citroen", "Dacia", "BMW", "Audi"]
+
+
 def test_a_vehicle_is_not_saved_without_a_registration_number():
     """The plate is what a car is called; a blank one also slipped past uniqueness."""
     manager = create_user("vehicles-plate-manager@example.com")

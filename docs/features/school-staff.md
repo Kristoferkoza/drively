@@ -208,7 +208,10 @@ status członkostwa i, poza własnym profilem, może go zmienić:
   powrotu.
 
 Każda zmiana wymaga potwierdzenia, działa **od razu** i zostawia wpis w
-historii członkostwa, tak samo jak zmiana uprawnień. Szkoła, która rozstaje
+historii członkostwa, tak samo jak zmiana uprawnień. Na czerwono stoi tylko
+„Zakończ członkostwo”, jedyny krok bez powrotu; „Zawieś” i „Przywróć dostęp”
+to zwykłe przyciski z obrysem, a różnicę skutków nadal opisuje okno
+potwierdzenia. Szkoła, która rozstaje
 się z pracownikiem, kończy w ten sposób jego członkostwo z tego samego
 miejsca, z którego wycofuje ofertę albo pojazd - samo wyzerowanie uprawnień
 zostawia go aktywnym członkiem zespołu.

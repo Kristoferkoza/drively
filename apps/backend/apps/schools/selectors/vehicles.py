@@ -1,4 +1,4 @@
-from django.db.models import Count, Q
+from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.utils import timezone
 
 from apps.common.search import filter_by_words
@@ -9,11 +9,18 @@ from .lessons import with_lesson_status_counts
 
 
 def get_school_vehicle_queryset(school):
+    # Cars on the road first, then the garage; a retired car would otherwise sit among them.
+    status_rank = Case(
+        When(status=SchoolVehicleStatus.ACTIVE, then=Value(0)),
+        When(status=SchoolVehicleStatus.SERVICE, then=Value(1)),
+        default=Value(2),
+        output_field=IntegerField(),
+    )
     return with_lesson_status_counts(
         SchoolVehicle.objects.filter(school=school).select_related("license_category"),
         DrivingLessonStatus.SCHEDULED,
         DrivingLessonStatus.COMPLETED,
-    ).order_by("license_category__display_order", "brand", "model")
+    ).order_by(status_rank, "license_category__display_order", "brand", "model")
 
 
 def exclude_vehicles_with_expired_documents(queryset):

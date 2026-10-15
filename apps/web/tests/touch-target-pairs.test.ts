@@ -43,7 +43,7 @@ describe('hand-assembled control and label pairs', () => {
         assert.deepEqual(
             offenders,
             [],
-            'Render the pair through CheckboxFormField or SwitchFormField, or put max-sm:min-h-11 on the label that htmlFor points at.',
+            'Render the pair through CheckboxFormField, or put max-sm:min-h-11 on the label that htmlFor points at.',
         );
     });
 
