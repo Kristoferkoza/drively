@@ -27,11 +27,14 @@ const REVIEW_AUDIENCE_NOTE =
 
 export const CourseReviewForm = ({
     createReviewAction,
+    submitVariant = 'default',
 }: {
     createReviewAction: (
         prev: FormState,
         formData: FormData,
     ) => Promise<FormState>;
+    // A card whose own action is primary sends the review as a secondary one.
+    submitVariant?: 'default' | 'outline';
 }) => {
     const router = useRouter();
     const [confirmOpen, setConfirmOpen] = useState(false);
@@ -97,6 +100,7 @@ export const CourseReviewForm = ({
 
                     <Button
                         type="button"
+                        variant={submitVariant}
                         size="sm"
                         icon={Save}
                         loading={pending}

@@ -5,7 +5,7 @@ import { describe, it } from 'node:test';
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import {
     buildAskSchoolHref,
-    getSchoolQuestions,
+    getNextCourseOffer,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 
 // Literal paths relative to the runner's cwd (`apps/web`).
@@ -32,51 +32,55 @@ const course = (overrides: Partial<MyCourse>): MyCourse =>
     }) as MyCourse;
 
 describe('what comes next in the school', () => {
-    it('offers a graduate extra lessons and the other categories, without the one finished', () => {
-        assert.deepEqual(
-            getSchoolQuestions(course({})).map((question) => question.label),
-            ['Jazdy doszkalające', 'Kategoria A: Motocykle', 'Kategoria C'],
-        );
+    it('names extra lessons and the other categories to a graduate, without the one finished', () => {
+        assert.deepEqual(getNextCourseOffer(course({})), [
+            'jazdy doszkalające',
+            'kategoria A (Motocykle)',
+            'kategoria C',
+        ]);
     });
 
     it('offers nothing to an interrupted or running course', () => {
         assert.deepEqual(
-            getSchoolQuestions(course({ closureReason: 'INTERRUPTED' })),
+            getNextCourseOffer(course({ closureReason: 'INTERRUPTED' })),
             [],
         );
         assert.deepEqual(
-            getSchoolQuestions(course({ status: 'ACTIVE', closureReason: '' })),
+            getNextCourseOffer(course({ status: 'ACTIVE', closureReason: '' })),
             [],
         );
     });
 
     it('opens this course chat with the question ready to send', () => {
-        const [, categoryA] = getSchoolQuestions(course({}));
-        assert.ok(categoryA);
-
         assert.equal(
             buildAskSchoolHref(
                 '22222222-2222-4222-8222-222222222222',
-                categoryA.message,
+                'Dzień dobry, chcę zapytać o kolejny kurs.',
             ),
             `/moje-kursy/22222222-2222-4222-8222-222222222222/wiadomosci?wiadomosc=${encodeURIComponent(
-                'Dzień dobry, chcę zapytać o kurs na kategorię A.',
+                'Dzień dobry, chcę zapytać o kolejny kurs.',
             )}`,
         );
     });
 
-    it('renders the questions in the closed course block with an ask button each', () => {
+    it('asks once about the next course, above the review request', () => {
         const closedBranch = courseBlockSource.slice(
             courseBlockSource.indexOf('if (isClosedCourse(course))'),
-            courseBlockSource.indexOf('const { move, remaining }'),
+            courseBlockSource.indexOf('const { move, remaining, decision }'),
         );
-        assert.match(closedBranch, /Co dalej w tej szkole/);
+        const nextStep = closedBranch.indexOf('Co dalej w tej szkole');
+        assert.ok(nextStep > 0);
+        assert.ok(nextStep < closedBranch.indexOf('Jak oceniasz kurs?'));
+        assert.ok(nextStep < closedBranch.indexOf('Twoja opinia o kursie'));
+        assert.equal(closedBranch.match(/Zapytaj o kolejny kurs/g)?.length, 1);
         assert.match(
             closedBranch,
-            /buildAskSchoolHref\(\s*course\.uuid,\s*question\.message,?\s*\)/,
+            /buildAskSchoolHref\(\s*course\.uuid,\s*NEXT_COURSE_QUESTION,?\s*\)/,
         );
-        assert.match(closedBranch, /Zapytaj szkołę/);
+        assert.doesNotMatch(closedBranch, /Zapytaj szkołę|\.map\(/);
         assert.doesNotMatch(closedBranch, /cena|zł|Kup|Zamów/i);
+        // "Otwórz kurs" stays the card's only primary action.
+        assert.match(closedBranch, /submitVariant="outline"/);
     });
 
     it('puts the prepared question into the first composer only', () => {

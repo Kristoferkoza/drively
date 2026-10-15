@@ -16,8 +16,8 @@ import {
     buildSchoolRecommendation,
     formatCourseTitle,
     getCourseReviewView,
+    getNextCourseOffer,
     getPracticeProgressSegments,
-    getSchoolQuestions,
     isClosedCourse,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 import { getDriverZonePanelData } from '@/app/(dashboard)/strefa-kierowcy/lib/panel/active-course';
@@ -35,6 +35,8 @@ import {
     pickHomeMove,
 } from '../lib/blocks';
 import { HomeBlockCard } from './HomeBlockCard';
+
+const NEXT_COURSE_QUESTION = 'Dzień dobry, chcę zapytać o kolejny kurs.';
 
 // The move comes from the driver zone's own calculation, so the two screens
 // cannot disagree about what is outstanding. This one shows the first and counts
@@ -66,9 +68,10 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
 
     const course = panel.course;
 
-    // A graduate keeps the course, told how it ended; nothing is left to do in it.
+    // A graduate keeps the course, told how it ended; what comes next in the
+    // school stands above the review request.
     if (isClosedCourse(course)) {
-        const schoolQuestions = getSchoolQuestions(course);
+        const nextCourseOffer = getNextCourseOffer(course);
         const reviewView = getCourseReviewView(course);
 
         return (
@@ -94,6 +97,30 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                         </IconText>
                     )}
                     <CourseClosureNote course={course} />
+                    {nextCourseOffer.length > 0 && (
+                        <div className="space-y-2">
+                            <p className="font-bold">Co dalej w tej szkole</p>
+                            <p className="text-muted-foreground text-sm wrap-break-word">
+                                Szkoła prowadzi też:{' '}
+                                {nextCourseOffer.join(', ')}.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <Link
+                                    href={buildAskSchoolHref(
+                                        course.uuid,
+                                        NEXT_COURSE_QUESTION,
+                                    )}
+                                    className="focus-visible:focus-ring text-primary-text inline-flex items-center rounded-md text-sm font-bold underline max-sm:min-h-11"
+                                >
+                                    Zapytaj o kolejny kurs
+                                </Link>
+                                <ShareSchoolButton
+                                    schoolName={course.school.name}
+                                    text={buildSchoolRecommendation(course)}
+                                />
+                            </div>
+                        </div>
+                    )}
                     {reviewView?.kind === 'preview' && (
                         <div className="space-y-2">
                             <p className="font-bold">Twoja opinia o kursie</p>
@@ -108,40 +135,9 @@ export const CourseBlock = async ({ marker = false }: { marker?: boolean }) => {
                                     null,
                                     course.uuid,
                                 )}
+                                submitVariant="outline"
                             />
                         </div>
-                    )}
-                    {schoolQuestions.length > 0 && (
-                        <div className="space-y-2">
-                            <p className="font-bold">Co dalej w tej szkole</p>
-                            <ul className="divide-border divide-y rounded-md border">
-                                {schoolQuestions.map((question) => (
-                                    <li
-                                        key={question.key}
-                                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
-                                    >
-                                        <span className="text-sm wrap-break-word">
-                                            {question.label}
-                                        </span>
-                                        <Link
-                                            href={buildAskSchoolHref(
-                                                course.uuid,
-                                                question.message,
-                                            )}
-                                            className="focus-visible:focus-ring text-primary-text rounded-md text-sm font-bold underline"
-                                        >
-                                            Zapytaj szkołę
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
-                    {schoolQuestions.length > 0 && (
-                        <ShareSchoolButton
-                            schoolName={course.school.name}
-                            text={buildSchoolRecommendation(course)}
-                        />
                     )}
                 </div>
             </HomeBlockCard>

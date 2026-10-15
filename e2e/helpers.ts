@@ -193,6 +193,12 @@ export const demoTheoryHeavy = {
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
 
+/** A graduate: the B course closed as completed after a passed state exam. */
+export const demoPassed = {
+  email: process.env.DRIVELY_E2E_PASSED_EMAIL ?? "passed@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
+
 /** The platform's payment desk: the complaint queue and its refund decisions. */
 export const demoPaymentsStaff = {
   email:

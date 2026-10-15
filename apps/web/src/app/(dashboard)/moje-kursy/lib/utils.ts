@@ -33,40 +33,27 @@ export const getCourseReviewView = (
     return isClosedCourse(course) ? { kind: 'ask' } : null;
 };
 
-export interface SchoolQuestion {
-    key: string;
-    label: string;
-    message: string;
-}
-
-// A graduate is offered what else the school does, asked in the course chat:
-// no prices and no ordering. An interrupted course is not asked.
-export const getSchoolQuestions = (
+// What else the school does, named to a graduate who asks about it in the
+// course chat: no prices and no ordering. An interrupted course is not asked.
+export const getNextCourseOffer = (
     course: Pick<
         MyCourse,
         'status' | 'closureReason' | 'category' | 'schoolOfferCategories'
     >,
-): SchoolQuestion[] => {
+): string[] => {
     if (!isClosedCourse(course) || course.closureReason !== 'COMPLETED') {
         return [];
     }
 
     return [
-        {
-            key: 'extra-lessons',
-            label: 'Jazdy doszkalające',
-            message: 'Dzień dobry, chcę zapytać o jazdy doszkalające.',
-        },
+        'jazdy doszkalające',
         ...course.schoolOfferCategories
             .filter((category) => category.code !== course.category)
-            .map((category) => ({
-                key: `category:${category.code}`,
-                label:
-                    category.name && category.name !== category.code
-                        ? `Kategoria ${category.code}: ${category.name}`
-                        : `Kategoria ${category.code}`,
-                message: `Dzień dobry, chcę zapytać o kurs na kategorię ${category.code}.`,
-            })),
+            .map((category) =>
+                category.name && category.name !== category.code
+                    ? `kategoria ${category.code} (${category.name})`
+                    : `kategoria ${category.code}`,
+            ),
     ];
 };
 
