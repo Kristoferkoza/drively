@@ -12,7 +12,8 @@ import { Form } from '@/components/ui/form';
 
 import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 
-import { SettingsFormNotice } from './SettingsFormNotice';
+import { ReadOnlyNotice } from '../../../shared/components/ReadOnlyNotice';
+import { getSettingsReadOnlyNotice } from '../../../shared/lib/empty-states';
 
 /** Every section posts to the same action, so each form carries the school and the section in its values. */
 interface SchoolSettingsFormValues {
@@ -59,7 +60,9 @@ export const SchoolSettingsFormCard = <
                         className="space-y-6"
                         noValidate
                     >
-                        <SettingsFormNotice canEdit={canEdit} />
+                        <ReadOnlyNotice
+                            notice={getSettingsReadOnlyNotice(canEdit)}
+                        />
 
                         {children}
 

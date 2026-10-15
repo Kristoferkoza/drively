@@ -14,7 +14,9 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../../lib/access';
+import { ReadOnlyNotice } from '../../../shared/components/ReadOnlyNotice';
 import { SchoolAreaForbidden } from '../../../shared/components/SchoolAreaForbidden';
+import { getPricingReadOnlyNotice } from '../../../shared/lib/empty-states';
 import { CourseOfferFlagsForm } from '../components/CourseOfferFlagsForm';
 import { CourseOfferVariantsSection } from '../components/CourseOfferVariantsSection';
 import { CourseOfferVerificationForm } from '../components/CourseOfferVerificationForm';
@@ -76,6 +78,10 @@ const CourseOfferPage = async ({
                     </p>
                 </div>
             </div>
+
+            <ReadOnlyNotice
+                notice={getPricingReadOnlyNotice(canManagePricing)}
+            />
 
             <CourseOfferFlagsForm
                 defaultFormValues={getCourseOfferFlagsFormValues(slug, offer)}

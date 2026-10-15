@@ -198,7 +198,9 @@ sprzedaży (oferta aktywna, przyjmuje zapisy, raty), warianty kursu oraz
 weryfikację ceny (źródło ceny, najbliższy start kursu i to, co zawiera cena).
 Każda z tych części ma własny przycisk zapisu i zapisuje tylko swoje pola, więc
 zapis wariantów nie zmienia ustawień sprzedaży. Kto widzi cennik, ale nie może
-nim zarządzać, widzi stronę oferty bez przycisków zapisu.
+nim zarządzać, widzi stronę oferty bez przycisków zapisu, z wyłączonymi polami.
+Na cenniku, usługach i stronie oferty stoi nad nimi ten sam pasek „tylko
+podgląd” co w ustawieniach szkoły; mówi, kto zmienia cennik.
 
 Każdy wariant to zwinięty wiersz z nazwą, trybem, ceną i stanem (domyślny,
 aktywny, bez zapisów). Po rozwinięciu wariant edytuje się i zapisuje osobno:
@@ -215,7 +217,10 @@ dostepem do finansow. Cennik i uslugi szkoly widza pracownicy z dostepem do
 oferty. Pracownik z dostepem tylko do oferty trafia od razu do cennika, bez
 podgladu przychodow, także gdy wpisze adres przeglądu finansów wprost: panel
 przenosi go do cennika zamiast pokazać odmowę. Nikt nie widzi zakladek, ktorych
-nie moze otworzyc.
+nie moze otworzyc. Kafel „Finanse” w centrum szkoły pokazuje takiej osobie oferty
+i zapisy, bez wpływów: liczby, której nie może zobaczyć, nie ma na kaflu wcale.
+Tak samo karta kursanta pomija kafel „Wartość kursu”, gdy backend nie podaje
+kwoty.
 
 Sam dostęp do finansów nie mówi jednak nic o **zasięgu danych**. Pracownik z
 zasięgiem oddziałów albo własnych kursantów widzi na liście płatności to, co

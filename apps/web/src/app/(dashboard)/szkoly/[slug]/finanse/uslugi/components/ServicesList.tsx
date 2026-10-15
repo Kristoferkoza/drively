@@ -12,7 +12,11 @@ import {
 
 import type { LicenseCategory } from '@/lib/category';
 
-import { getServicesEmptyDescription } from '../../../shared/lib/empty-states';
+import { ReadOnlyNotice } from '../../../shared/components/ReadOnlyNotice';
+import {
+    getPricingReadOnlyNotice,
+    getServicesEmptyDescription,
+} from '../../../shared/lib/empty-states';
 import type { SchoolService } from '../lib/schemas';
 import { ServiceDialog } from './ServiceDialog';
 import { getServiceColumns } from './columns';
@@ -59,7 +63,10 @@ export const ServicesList = ({
                     dodatki do kursów.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+                <ReadOnlyNotice
+                    notice={getPricingReadOnlyNotice(canManagePricing)}
+                />
                 <StaticTable
                     data={services}
                     columns={getServiceColumns({

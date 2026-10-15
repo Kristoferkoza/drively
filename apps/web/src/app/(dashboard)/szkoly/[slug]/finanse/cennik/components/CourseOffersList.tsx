@@ -10,7 +10,11 @@ import {
 
 import type { LicenseCategory } from '@/lib/category';
 
-import { getCourseOffersEmptyDescription } from '../../../shared/lib/empty-states';
+import { ReadOnlyNotice } from '../../../shared/components/ReadOnlyNotice';
+import {
+    getCourseOffersEmptyDescription,
+    getPricingReadOnlyNotice,
+} from '../../../shared/lib/empty-states';
 import type { CourseOffer } from '../lib/schemas';
 import { CourseOfferDialog } from './CourseOfferDialog';
 import { getCourseOfferColumns } from './columns';
@@ -56,7 +60,10 @@ export const CourseOffersList = ({
                     dodatkami kursów.
                 </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+                <ReadOnlyNotice
+                    notice={getPricingReadOnlyNotice(canManagePricing)}
+                />
                 <StaticTable
                     data={offers}
                     columns={getCourseOfferColumns({

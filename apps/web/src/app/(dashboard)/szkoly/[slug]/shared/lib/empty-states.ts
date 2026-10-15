@@ -80,6 +80,11 @@ export const getCourseOffersEmptyDescription = (canManagePricing: boolean) =>
         ? 'Dodaj pierwszą ofertę: zapis kursanta wybiera kurs z cennika, a kurs niesie godziny, których wymaga kategoria.'
         : `Oferty kursów dodaje ${whoCan('canManagePricing')}.`;
 
+export const getPricingReadOnlyNotice = (canManagePricing: boolean) =>
+    canManagePricing
+        ? null
+        : `Masz dostęp tylko do podglądu cennika. Zmienia go ${whoCan('canManagePricing')}.`;
+
 export const getServicesEmptyDescription = (canManagePricing: boolean) =>
     canManagePricing
         ? 'Dodaj jazdy doszkalające, podstawienie auta na egzamin, badania lub inne usługi szkoły.'

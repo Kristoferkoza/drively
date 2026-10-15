@@ -12,6 +12,7 @@ import {
     getCourseOffersEmptyDescription,
     getDocumentsEmptyDescription,
     getInstallmentsEmptyDescription,
+    getPricingReadOnlyNotice,
     getServicesEmptyDescription,
     getSettingsReadOnlyNotice,
     getStudentLeadsEmptyDescription,
@@ -65,8 +66,32 @@ describe('an empty list names the first step its reader can take', () => {
         );
         assert.match(
             branches,
-            /<SettingsFormNotice\s+canEdit=\{access\.canEditSchoolSettings\}/,
+            /<ReadOnlyNotice\s+notice=\{getSettingsReadOnlyNotice\(\s*access\.canEditSchoolSettings,?\s*\)\}/,
         );
+    });
+
+    it('(3b) tells a reader without the pricing right that the price list is a preview', () => {
+        assert.match(
+            getPricingReadOnlyNotice(false) ?? '',
+            /tylko do podglądu cennika/,
+        );
+        assert.equal(getPricingReadOnlyNotice(true), null);
+
+        for (const file of [
+            'cennik/components/CourseOffersList.tsx',
+            'cennik/[offerUuid]/page.tsx',
+            'uslugi/components/ServicesList.tsx',
+        ]) {
+            const source = readFileSync(
+                `src/app/(dashboard)/szkoly/[slug]/finanse/${file}`,
+                'utf8',
+            );
+            assert.match(
+                source,
+                /<ReadOnlyNotice\s+notice=\{getPricingReadOnlyNotice\(\s*canManagePricing,?\s*\)\}/,
+                file,
+            );
+        }
     });
 
     it('(4) gives the scheduler a first step and tells an instructor what changes', () => {

@@ -7,11 +7,12 @@ import {
     getSchoolAccessOrForbidden,
     isSchoolAreaDenied,
 } from '../../lib/access';
+import { ReadOnlyNotice } from '../../shared/components/ReadOnlyNotice';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { getSettingsReadOnlyNotice } from '../../shared/lib/empty-states';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolBranchForm } from '../components/branches/SchoolBranchForm';
 import { SchoolBranchList } from '../components/branches/SchoolBranchList';
-import { SettingsFormNotice } from '../components/settings/SettingsFormNotice';
 import { getSchoolBranches } from '../lib/branches/api';
 
 export const metadata = privatePageMetadata(
@@ -52,7 +53,11 @@ const SchoolBranchesPage = async ({
                     </p>
                 </div>
 
-                <SettingsFormNotice canEdit={access.canEditSchoolSettings} />
+                <ReadOnlyNotice
+                    notice={getSettingsReadOnlyNotice(
+                        access.canEditSchoolSettings,
+                    )}
+                />
 
                 <SchoolBranchList
                     schoolSlug={slug}

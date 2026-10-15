@@ -17,6 +17,8 @@ import { cn } from '@/lib/cn';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { resolveMediaUrl } from '@/lib/media-url';
 
+import { ReadOnlyNotice } from '../../../shared/components/ReadOnlyNotice';
+import { getSettingsReadOnlyNotice } from '../../../shared/lib/empty-states';
 import {
     deleteSchoolCoverImageAction,
     deleteSchoolLogoAction,
@@ -24,7 +26,6 @@ import {
     uploadSchoolLogoAction,
 } from '../../lib/settings/actions';
 import type { SchoolSettingsData } from '../../lib/settings/schemas';
-import { SettingsFormNotice } from './SettingsFormNotice';
 
 // The search and the public profile are the only places these images show, and
 // the pilot has neither, so the copy does not send the school looking there.
@@ -63,7 +64,7 @@ export const SchoolMediaSettingsSection = ({
     return (
         <Card>
             <CardContent className="space-y-6">
-                <SettingsFormNotice canEdit={canEdit} />
+                <ReadOnlyNotice notice={getSettingsReadOnlyNotice(canEdit)} />
 
                 <SchoolMediaPreview
                     schoolName={settings.name}

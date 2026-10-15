@@ -8,11 +8,6 @@ import type { SchoolDashboardData } from '../../lib/schemas/dashboard';
 import type { SchoolAreaMetric } from '../components/SchoolAreaCard';
 import type { SchoolAreaDefinition } from './school-area-navigation';
 
-// `finances.*.revenue` is a real 0 for a school with no income and a fabricated 0
-// for a viewer without `canViewFinances`. Reading the same permission the backend
-// gated on is how the tile tells them apart without a parallel flag.
-const NO_FINANCES_ACCESS_LABEL = 'Brak dostępu';
-
 // `import type` is erased at compile time, so pulling the metric type from a
 // component file does not import React runtime, this module stays testable
 // under node:test.
@@ -165,15 +160,19 @@ export const getAreaMetrics = (
             ];
         case 'finances':
             return [
-                {
-                    // The period is part of the label: this tile is the month, the analytics totals are not.
-                    label: 'Wpływy w tym miesiącu',
-                    value: hasPermission(permissions, 'canViewFinances')
-                        ? formatMoney(
-                              getCurrentMonthRevenue(dashboard.finances),
-                          )
-                        : NO_FINANCES_ACCESS_LABEL,
-                },
+                // `finances.*.revenue` is a fabricated 0 for a viewer without
+                // `canViewFinances`, so the backend's own gate leaves the metric out.
+                ...(hasPermission(permissions, 'canViewFinances')
+                    ? [
+                          {
+                              // The period is part of the label: this tile is the month, the analytics totals are not.
+                              label: 'Wpływy w tym miesiącu',
+                              value: formatMoney(
+                                  getCurrentMonthRevenue(dashboard.finances),
+                              ),
+                          },
+                      ]
+                    : []),
                 { label: 'Oferty', value: dashboard.pricing.activeOffersCount },
                 {
                     label: 'Zapisy w tym miesiącu',

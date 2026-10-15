@@ -226,22 +226,20 @@ describe('getAreaMetrics. QA-DESIGN-028: revenue never fakes a zero', () => {
             withFinancesAccess,
         );
         // getCurrentMonthRevenue picks the current month, not January; the
-        // metric only has to prove it is not the fabricated "no access" zero.
-        assert.notEqual(
-            valueOf(finances, 'Wpływy w tym miesiącu'),
-            'Brak dostępu',
-        );
+        // metric only has to prove it is there and reads as money.
+        assert.match(String(valueOf(finances, 'Wpływy w tym miesiącu')), /zł/);
     });
 
-    it('reads as "no access", not as a real zero, for a viewer without it', () => {
+    it('leaves the revenue out, neither a zero nor a refusal, for a viewer without it', () => {
         const finances = getAreaMetrics(
             'finances',
             dashboard,
             withoutFinancesAccess,
         );
-        assert.equal(
-            valueOf(finances, 'Wpływy w tym miesiącu'),
-            'Brak dostępu',
+        assert.equal(valueOf(finances, 'Wpływy w tym miesiącu'), undefined);
+        assert.deepEqual(
+            finances.map((metric) => metric.label),
+            ['Oferty', 'Zapisy w tym miesiącu'],
         );
     });
 });
