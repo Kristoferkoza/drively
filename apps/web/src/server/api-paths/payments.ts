@@ -16,6 +16,9 @@ export const paymentsApiPaths = {
     paymentComplaintAdminResolve: apiPath(
         '/api/v1/payments/admin/complaints/{complaintUuid}/resolve/',
     ),
+    paymentComplaintAdminReopen: apiPath(
+        '/api/v1/payments/admin/complaints/{complaintUuid}/reopen/',
+    ),
     paymentOperationsSummary: apiPath('/api/v1/payments/admin/operations/'),
     entitlements: apiPath('/api/v1/payments/entitlements/'),
     promotionCodePreview: apiPath('/api/v1/payments/promotion-codes/preview/'),

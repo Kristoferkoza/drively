@@ -18,6 +18,7 @@ import type { PaymentComplaint } from '@/lib/payments/schemas';
 import { PaymentComplaintAdminActions } from './PaymentComplaintAdminActions';
 import { PaymentComplaintInfoGrid } from './PaymentComplaintInfoGrid';
 import { PaymentComplaintRefundNotice } from './PaymentComplaintRefundNotice';
+import { PaymentComplaintReopenButton } from './PaymentComplaintReopenButton';
 import { PaymentComplaintResolutionNotice } from './PaymentComplaintResolutionNotice';
 
 interface PaymentComplaintAdminCardProps {
@@ -57,7 +58,12 @@ export const PaymentComplaintAdminCard = ({
                 <PaymentComplaintResolutionNotice complaint={complaint} />
             )}
 
-            <PaymentComplaintAdminActions complaint={complaint} />
+            {complaint.canBeDecided && (
+                <PaymentComplaintAdminActions complaint={complaint} />
+            )}
+            {complaint.canBeReopened && (
+                <PaymentComplaintReopenButton complaint={complaint} />
+            )}
         </CardContent>
     </Card>
 );

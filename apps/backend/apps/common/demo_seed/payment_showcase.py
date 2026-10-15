@@ -20,7 +20,13 @@ from apps.payments.choices import (
     PaymentSellerAccountType,
     PaymentSubscriptionStatus,
 )
-from apps.payments.complaints import create_payment_complaint, update_payment_complaint_status
+from apps.payments.complaints import (
+    can_decide_payment_complaint,
+    can_reopen_payment_complaint,
+    create_payment_complaint,
+    reopen_payment_complaint,
+    update_payment_complaint_status,
+)
 from apps.payments.constants import (
     COURSE_ENROLLMENT_COMMISSION_RATE,
     COURSE_ENROLLMENT_PRODUCT_CODE,
@@ -100,6 +106,16 @@ def get_or_create_demo_complaint(
     return complaint
 
 
+def set_demo_complaint_status(*, complaint, support, actor=None, **decision) -> None:
+    # Browser QA closes demo complaints, and a closed one changes only after a reopen;
+    # one that created a refund keeps its decision.
+    if not can_decide_payment_complaint(complaint):
+        if not can_reopen_payment_complaint(complaint):
+            return
+        reopen_payment_complaint(complaint=complaint, actor=support)
+    update_payment_complaint_status(complaint=complaint, actor=actor or support, **decision)
+
+
 def create_demo_payment_complaints(*, users, now, premium_session, refund_session, failed_session):
     support = users["payments_staff"]
 
@@ -114,10 +130,10 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         ),
     )
     if invoice_complaint.status != PaymentComplaintStatus.IN_REVIEW:
-        update_payment_complaint_status(
+        set_demo_complaint_status(
             complaint=invoice_complaint,
+            support=support,
             status=PaymentComplaintStatus.IN_REVIEW,
-            actor=support,
             resolution_note="Demo: sprawa jest weryfikowana przez support.",
         )
 
@@ -133,10 +149,10 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         requested_amount=refund_session.amount,
     )
     if refund_complaint.refund_id is None:
-        update_payment_complaint_status(
+        set_demo_complaint_status(
             complaint=refund_complaint,
+            support=support,
             status=PaymentComplaintStatus.RESOLVED,
-            actor=support,
             resolution_note="Demo: reklamacja zaakceptowana i zwrot utworzony przez support.",
             create_refund=True,
             refund_amount=refund_session.amount,
@@ -158,10 +174,10 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         requested_amount=premium_session.amount,
     )
     if open_refund_complaint.status != PaymentComplaintStatus.IN_REVIEW:
-        update_payment_complaint_status(
+        set_demo_complaint_status(
             complaint=open_refund_complaint,
+            support=support,
             status=PaymentComplaintStatus.IN_REVIEW,
-            actor=support,
             resolution_note="Demo: sprawa czeka na decyzję o zwrocie.",
         )
 
@@ -176,10 +192,10 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         ),
     )
     if rejected_complaint.status != PaymentComplaintStatus.REJECTED:
-        update_payment_complaint_status(
+        set_demo_complaint_status(
             complaint=rejected_complaint,
+            support=support,
             status=PaymentComplaintStatus.REJECTED,
-            actor=support,
             resolution_note=(
                 "Demo: dostęp nie został nadany, bo operator odrzucił płatność. "
                 "Użytkownik powinien utworzyć nowy checkout."
@@ -194,8 +210,9 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         message="Użytkownik sam anulował sprawę po znalezieniu dokumentu w historii płatności.",
     )
     if cancelled_complaint.status != PaymentComplaintStatus.CANCELLED:
-        update_payment_complaint_status(
+        set_demo_complaint_status(
             complaint=cancelled_complaint,
+            support=support,
             status=PaymentComplaintStatus.CANCELLED,
             actor=users["passed"],
             resolution_note="Demo: zgłoszenie anulowane przez użytkownika.",

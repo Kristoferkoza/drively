@@ -38,6 +38,7 @@ from .api.catalog import PaymentProductListView
 from .api.checkouts import PaymentCheckoutSessionDetailView, PaymentCheckoutSessionListCreateView
 from .api.complaints import (
     PaymentComplaintAdminListView,
+    PaymentComplaintAdminReopenView,
     PaymentComplaintAdminStatusUpdateView,
     PaymentComplaintCancelView,
     PaymentComplaintListCreateView,
@@ -285,6 +286,11 @@ admin_complaint_urlpatterns = [
         "admin/complaints/<uuid:complaint_uuid>/resolve/",
         PaymentComplaintAdminStatusUpdateView.as_view(),
         name="payment-admin-complaint-status-update",
+    ),
+    path(
+        "admin/complaints/<uuid:complaint_uuid>/reopen/",
+        PaymentComplaintAdminReopenView.as_view(),
+        name="payment-admin-complaint-reopen",
     ),
 ]
 

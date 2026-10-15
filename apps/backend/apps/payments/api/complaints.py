@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 
 from apps.common.query_serializers import read_query
 
-from ..complaints import cancel_payment_complaint_for_user
+from ..complaints import cancel_payment_complaint_for_user, reopen_payment_complaint
 from ..permissions import IsPaymentAdmin
 from ..selectors.complaints import get_all_complaints, get_user_complaints
 from ..selectors.orders import get_user_checkout_sessions
@@ -107,3 +107,16 @@ class PaymentComplaintAdminStatusUpdateView(APIView):
         complaint = serializer.save()
         response_serializer = PaymentComplaintAdminSerializer(complaint)
         return Response(response_serializer.data)
+
+
+@extend_schema(request=None, responses=PaymentComplaintAdminSerializer)
+class PaymentComplaintAdminReopenView(APIView):
+    permission_classes = (IsPaymentAdmin,)
+
+    def post(self, request, complaint_uuid):
+        complaint = get_object_or_404(
+            get_all_complaints(),
+            uuid=complaint_uuid,
+        )
+        complaint = reopen_payment_complaint(complaint=complaint, actor=request.user)
+        return Response(PaymentComplaintAdminSerializer(complaint).data)

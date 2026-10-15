@@ -45,6 +45,7 @@ export const PaymentComplaintAdminActions = ({
 }: PaymentComplaintAdminActionsProps) => {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
+    // The form renders only for an open complaint: IN_REVIEW is its status, or the step after NEW.
     const [status, setStatus] =
         useState<PaymentComplaintSupportStatus>('IN_REVIEW');
     const [resolutionNote, setResolutionNote] = useState(

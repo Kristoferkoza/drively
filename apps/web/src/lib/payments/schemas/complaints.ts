@@ -19,9 +19,11 @@ export const paymentComplaintSchema = z.object({
     contactEmail: z.string(),
     requestedAmount: z.number().int().nonnegative().nullable(),
     currency: z.string().min(1),
-    // Internal support PII: only returned by staff/admin endpoints, omitted on
-    // user-facing complaint responses. Optional so both payloads validate.
+    // Internal support PII and the support actions: only returned by staff/admin
+    // endpoints, omitted on user-facing complaint responses. Optional so both payloads validate.
     handledByEmail: z.string().nullable().optional(),
+    canBeDecided: z.boolean().optional(),
+    canBeReopened: z.boolean().optional(),
     handledAt: z.string().nullable(),
     resolvedAt: z.string().nullable(),
     resolutionNote: z.string(),

@@ -34,6 +34,15 @@ def can_cancel_payment_complaint(complaint: PaymentComplaint) -> bool:
     return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
 
 
+def can_decide_payment_complaint(complaint: PaymentComplaint) -> bool:
+    return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
+
+
+def can_reopen_payment_complaint(complaint: PaymentComplaint) -> bool:
+    # A refund cannot be undone, so a complaint that created one keeps its decision.
+    return complaint.status in PAYMENT_COMPLAINT_FINAL_STATUSES and complaint.refund_id is None
+
+
 def build_payment_complaint_event_id(
     *,
     complaint: PaymentComplaint,
@@ -104,6 +113,50 @@ def create_payment_complaint(
 
 @transaction.atomic
 def update_payment_complaint_status(
+    *,
+    complaint: PaymentComplaint,
+    status: str,
+    actor,
+    resolution_note: str = "",
+    create_refund: bool = False,
+    refund_amount: int | None = None,
+    refund_type: str | None = None,
+) -> PaymentComplaint:
+    complaint.refresh_from_db(from_queryset=PaymentComplaint.objects.select_for_update())
+    if not can_decide_payment_complaint(complaint):
+        raise PaymentCheckoutError(
+            "Ta reklamacja jest już zamknięta. Aby zmienić decyzję, najpierw otwórz ją ponownie.",
+            code="complaint_already_final",
+        )
+    return _change_payment_complaint_status(
+        complaint=complaint,
+        status=status,
+        actor=actor,
+        resolution_note=resolution_note,
+        create_refund=create_refund,
+        refund_amount=refund_amount,
+        refund_type=refund_type,
+    )
+
+
+@transaction.atomic
+def reopen_payment_complaint(*, complaint: PaymentComplaint, actor) -> PaymentComplaint:
+    complaint.refresh_from_db(from_queryset=PaymentComplaint.objects.select_for_update())
+    if not can_reopen_payment_complaint(complaint):
+        raise PaymentCheckoutError(
+            "Ponownie otworzyć można tylko zamkniętą reklamację bez utworzonego zwrotu.",
+            code="complaint_cannot_reopen",
+        )
+    # The payer reads the note beside the status, so the old decision's reason goes with it.
+    return _change_payment_complaint_status(
+        complaint=complaint,
+        status=PaymentComplaintStatus.IN_REVIEW,
+        actor=actor,
+    )
+
+
+@transaction.atomic
+def _change_payment_complaint_status(
     *,
     complaint: PaymentComplaint,
     status: str,

@@ -17,6 +17,9 @@ export const webApiRoutes = {
     resolveComplaint: routePath(
         '/api/payments/admin/complaints/{complaintUuid}/resolve',
     ),
+    reopenComplaint: routePath(
+        '/api/payments/admin/complaints/{complaintUuid}/reopen',
+    ),
     redeemPromotionCode: routePath('/api/payments/promotion-codes/redeem'),
     previewPromotionCode: routePath('/api/payments/promotion-codes/preview'),
     theoryExamSession: routePath('/api/theory/exam-session'),

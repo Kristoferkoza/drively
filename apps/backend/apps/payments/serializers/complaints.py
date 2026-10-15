@@ -10,6 +10,8 @@ from ..choices import (
 )
 from ..complaints import (
     can_cancel_payment_complaint,
+    can_decide_payment_complaint,
+    can_reopen_payment_complaint,
     create_payment_complaint,
     update_payment_complaint_status,
 )
@@ -77,14 +79,27 @@ class PaymentComplaintAdminSerializer(PaymentComplaintSerializer):
     """
 
     handledByEmail = serializers.SerializerMethodField()
+    canBeDecided = serializers.SerializerMethodField()
+    canBeReopened = serializers.SerializerMethodField()
 
     class Meta(PaymentComplaintSerializer.Meta):
-        fields = (*PaymentComplaintSerializer.Meta.fields, "handledByEmail")
+        fields = (
+            *PaymentComplaintSerializer.Meta.fields,
+            "handledByEmail",
+            "canBeDecided",
+            "canBeReopened",
+        )
 
     def get_handledByEmail(self, complaint) -> str | None:
         if complaint.handled_by_id is None:
             return None
         return complaint.handled_by.email
+
+    def get_canBeDecided(self, complaint) -> bool:
+        return can_decide_payment_complaint(complaint)
+
+    def get_canBeReopened(self, complaint) -> bool:
+        return can_reopen_payment_complaint(complaint)
 
 
 class PaymentComplaintCreateSerializer(serializers.Serializer):
