@@ -21,7 +21,7 @@ export const StepConfirmation = () => {
     return (
         <div className="space-y-5">
             <StepHeader
-                title="Potwierdzenie"
+                title="Zgody"
                 description="Sprawdź dane i zaakceptuj wymagane zgody"
             />
 

@@ -332,3 +332,8 @@ Strony publiczne (strona główna i egzamin teoretyczny) obiecują o koncie jedn
 Zdanie stoi w jednej stałej (`ACCOUNT_PROMISE` w `lib/theory-exam-facts.ts`) i
 nie mówi ani o „bezpłatnym dostępie do teorii”, ani o „pełnej bazie pytań” za
 samo założenie konta.
+
+Wejście na `/egzamin-teoretyczny/start` od razu zakłada sesję gościa i zużywa
+dzisiejsze podejście, więc oba przyciski „Rozpocznij darmowy egzamin” mają nad
+sobą zasady: jeden pełny egzamin próbny dziennie, 32 pytania w 25 minut,
+przerwany egzamin też zużywa podejście (`GUEST_EXAM_RULES` w tym samym pliku).

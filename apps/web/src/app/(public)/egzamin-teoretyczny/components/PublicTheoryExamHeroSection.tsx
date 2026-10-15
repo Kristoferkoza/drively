@@ -6,7 +6,7 @@ import { ExamPreview, PageHero } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
 import { authRoutes, publicRoutes } from '@/lib/routes';
-import { ACCOUNT_PROMISE } from '@/lib/theory-exam-facts';
+import { ACCOUNT_PROMISE, GUEST_EXAM_RULES } from '@/lib/theory-exam-facts';
 
 import { examPreview } from '../lib/content';
 
@@ -15,7 +15,7 @@ export const PublicTheoryExamHeroSection = () => (
         bleedTop
         eyebrow="Darmowy test na prawo jazdy"
         title="Sprawdź, czy zdasz egzamin teoretyczny na prawo jazdy"
-        lede={`Rozwiąż próbny test w formacie zgodnym z egzaminem państwowym i od razu poznaj wynik. Darmowe podejście działa bez logowania. ${ACCOUNT_PROMISE}`}
+        lede={`Rozwiąż próbny test w formacie zgodnym z egzaminem państwowym i od razu poznaj wynik. ${GUEST_EXAM_RULES} ${ACCOUNT_PROMISE}`}
         actions={
             <>
                 <Button asChild icon={ArrowRight} iconPosition="end">

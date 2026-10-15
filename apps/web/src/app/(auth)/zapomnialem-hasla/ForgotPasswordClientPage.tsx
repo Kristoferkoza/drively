@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, Mail, Repeat2 } from 'lucide-react';
@@ -13,8 +12,6 @@ import { InputFormField } from '@/components/form-fields';
 import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
-
-import { authRoutes } from '@/lib/routes';
 
 import { AuthResult } from '../components/AuthResult';
 import { AuthScreen } from '../components/AuthScreen';
@@ -102,18 +99,6 @@ export const ForgotPasswordClientPage = () => {
                             </Button>
                         </form>
                     </Form>
-
-                    <p className="text-muted-foreground text-center text-sm">
-                        Pamiętasz hasło?{' '}
-                        <Link
-                            href={authRoutes.login.format()}
-                            // The answer at the end of a sentence: padding
-                            // would stretch the line, so the reach grows around it.
-                            className="text-primary-text hover:text-primary-text/80 relative font-bold transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
-                        >
-                            Zaloguj się
-                        </Link>
-                    </p>
                 </>
             ) : (
                 <AuthResult

@@ -13,6 +13,12 @@ Rejestracja przebiega w kilku krokach. Uzytkownik podaje:
 - **haslo** wraz z jego potwierdzeniem,
 - **zgody** - potwierdzenie poprawnosci danych oraz akceptacje regulaminu i polityki prywatnosci.
 
+Trzeci krok nazywa się „Zgody” i na pasku kroków, i w nagłówku. Rejestracja i
+ekrany odzyskiwania dostępu (`/zapomnialem-hasla`, `/sprawdz-email`) mają jedno
+wyjście do logowania, w nagłówku ekranu; na rejestracji i `/sprawdz-email`
+zachowuje ono adres powrotu (`next`). Pierwszy krok rejestracji nie ma więc przycisku „Powrót”, a pod
+formularzami nie ma drugiego linku „Zaloguj się”.
+
 Po zalozeniu konta uzytkownik trafia na ekran z prosba o sprawdzenie skrzynki -
 na podany adres wysylamy wiadomosc weryfikacyjna. Gdy e-mail jest juz zajety albo
 dane sa niepoprawne, formularz pokazuje czytelny komunikat.

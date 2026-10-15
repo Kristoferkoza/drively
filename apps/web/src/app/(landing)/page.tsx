@@ -13,7 +13,6 @@ import { FAQSection } from './components/FAQSection';
 import { FeaturesSection } from './components/FeaturesSection';
 import { HeroSection } from './components/HeroSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
-import { JourneyStrip } from './components/JourneyStrip';
 import { SchoolSection } from './components/SchoolSection';
 
 export const metadata = publicPageMetadata({
@@ -34,7 +33,6 @@ const LandingPage = async () => {
             showThemeToggle
         >
             <HeroSection />
-            <JourneyStrip />
             <HowItWorksSection />
             <FeaturesSection />
             <SchoolSection />

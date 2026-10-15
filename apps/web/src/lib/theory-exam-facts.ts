@@ -32,6 +32,10 @@ export const formatFreeExamAttempts = (forms: PluralForms): string =>
         ? `jeden ${forms.one}`
         : formatCountPl(FREE_EXAM_ATTEMPTS_PER_DAY, forms);
 
+// Stands above every button that starts the guest exam, because opening it already
+// spends the day's attempt (docs/features/theory.md).
+export const GUEST_EXAM_RULES = `Bez logowania masz ${formatFreeExamAttempts(FULL_MOCK_EXAM_FORMS)} dziennie: 32 pytania w 25 minut. Liczy się rozpoczęcie, więc przerwany egzamin też zużywa to podejście.`;
+
 /** Prose that counts questions stays literal: Polish inflects nouns after a numeral. */
 export const theoryExamPreviewFacts = [
     {

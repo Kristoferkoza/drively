@@ -4,14 +4,14 @@ import { CtaBand } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
 import { authRoutes, publicRoutes } from '@/lib/routes';
-import { ACCOUNT_PROMISE } from '@/lib/theory-exam-facts';
+import { ACCOUNT_PROMISE, GUEST_EXAM_RULES } from '@/lib/theory-exam-facts';
 
 export const TheoryExamFinalCtaSection = () => (
     <CtaBand
         bleedBottom
         titleId="final-cta-heading"
         title="Rozwiąż próbny test teraz"
-        description={`Darmowe podejście jest bez logowania. ${ACCOUNT_PROMISE}`}
+        description={`${GUEST_EXAM_RULES} ${ACCOUNT_PROMISE}`}
         actions={
             <>
                 <Button

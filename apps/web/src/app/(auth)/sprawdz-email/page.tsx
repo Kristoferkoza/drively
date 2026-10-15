@@ -35,7 +35,7 @@ const CheckEmailPage = async ({ searchParams }: CheckEmailPageProps) => {
 
             <AuthTopBar loginHref={loginHref} />
 
-            <CheckEmailCard initialEmail={email ?? ''} nextPath={nextPath} />
+            <CheckEmailCard initialEmail={email ?? ''} />
         </AuthScreen>
     );
 };

@@ -45,6 +45,10 @@ export const footerLegalLinks: PublicSiteNavItem[] = [
         href: legalRoutes.courseTerms.format(),
         label: 'Warunki uczestnictwa w kursie',
     },
+    {
+        href: legalRoutes.refunds.format(),
+        label: 'Polityka zwrotów i rezygnacji',
+    },
     { href: `mailto:${BRAND_EMAIL}`, label: BRAND_EMAIL },
 ];
 

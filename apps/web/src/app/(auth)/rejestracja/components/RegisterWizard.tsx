@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { useWatch } from 'react-hook-form';
 
@@ -9,8 +8,6 @@ import { Form } from '@/components/ui/form';
 
 import { useFormStateErrorToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
-import { createNextPathHref } from '@/lib/auth/next-path';
-import { authRoutes } from '@/lib/routes';
 
 import { register } from '../lib/actions';
 import { WIZARD_STEPS } from '../lib/constants';
@@ -49,7 +46,6 @@ interface RegisterWizardProps {
 }
 
 export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
-    const router = useRouter();
     const [stepIndex, setStepIndex] = useState(0);
 
     const { form, formRef, handleSubmit, pending, state } =
@@ -92,13 +88,6 @@ export const RegisterWizard = ({ nextPath }: RegisterWizardProps) => {
     }, [state.success]);
 
     const handleBack = () => {
-        if (stepIndex === 0) {
-            router.push(
-                createNextPathHref(authRoutes.login.format(), nextPath),
-            );
-            return;
-        }
-
         setStepIndex((i) => i - 1);
     };
 

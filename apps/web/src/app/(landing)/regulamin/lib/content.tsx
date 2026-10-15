@@ -229,7 +229,12 @@ export const termsSections: LegalSectionData[] = [
                     Konsumentowi przysługuje prawo odstąpienia od umowy zawartej
                     na odległość w terminie 14 dni, z zastrzeżeniem usług
                     cyfrowych, których wykonywanie rozpoczęto za wyraźną zgodą
-                    Użytkownika przed upływem tego terminu.
+                    Użytkownika przed upływem tego terminu. Zasady odstąpienia i
+                    zwrotów opisuje{' '}
+                    <Link href={legalRoutes.refunds.format()}>
+                        Polityka zwrotów i rezygnacji
+                    </Link>
+                    .
                 </li>
             </ol>
         ),

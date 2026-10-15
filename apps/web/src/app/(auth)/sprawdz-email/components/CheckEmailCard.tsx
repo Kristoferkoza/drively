@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import Link from 'next/link';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { MailCheck, Repeat2 } from 'lucide-react';
@@ -13,9 +12,6 @@ import { EmailInput } from '@/components/inputs/EmailInput';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 
-import { createNextPathHref } from '@/lib/auth/next-path';
-import { authRoutes } from '@/lib/routes';
-
 import { AuthResult } from '../../components/AuthResult';
 import { requestPublicEmailVerificationAction } from '../actions';
 import {
@@ -26,13 +22,9 @@ import {
 
 interface CheckEmailCardProps {
     initialEmail?: string;
-    nextPath?: string | null;
 }
 
-export const CheckEmailCard = ({
-    initialEmail = '',
-    nextPath,
-}: CheckEmailCardProps) => {
+export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
     // Only a real address is repeated as the one we sent to; any other text from the URL is not.
     const sentTo = emailVerificationRequestSchema.safeParse({
         email: initialEmail,
@@ -42,10 +34,6 @@ export const CheckEmailCard = ({
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [pending, startTransition] = useTransition();
-
-    const loginHref = nextPath
-        ? createNextPathHref(authRoutes.login.format(), nextPath)
-        : authRoutes.login.format();
 
     const form = useForm<
         EmailVerificationRequestInput,
@@ -129,10 +117,6 @@ export const CheckEmailCard = ({
                             : sentTo
                               ? 'Wyślij link ponownie'
                               : 'Wyślij link'}
-                    </Button>
-
-                    <Button variant="outline" asChild className="w-full">
-                        <Link href={loginHref}>Przejdź do logowania</Link>
                     </Button>
                 </form>
             </Form>

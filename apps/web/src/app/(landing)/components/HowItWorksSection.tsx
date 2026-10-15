@@ -14,8 +14,7 @@ const steps: Step[] = [
     {
         icon: UserPlus,
         title: 'Załóż darmowe konto',
-        description:
-            'Rejestracja zajmuje mniej niż minutę. Bez karty kredytowej, bez zobowiązań.',
+        description: 'Rejestracja zajmuje mniej niż minutę.',
     },
     {
         icon: BookOpen,
@@ -49,7 +48,6 @@ export const HowItWorksSection = () => (
             titleId="how-it-works-title"
             eyebrow="Jak to działa?"
             title="Trzy kroki do prawa jazdy"
-            description="Zacznij w kilka sekund - bez karty kredytowej, bez zobowiązań."
         />
 
         <StepSequence steps={steps} className="mx-auto mt-14 max-w-5xl" />
