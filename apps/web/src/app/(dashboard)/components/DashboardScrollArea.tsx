@@ -10,9 +10,27 @@ export const DashboardScrollArea = ({ children }: { children: ReactNode }) => {
     const pathname = usePathname();
 
     useEffect(() => {
-        // Next has already brought a linked section (`#naleznosci`) into view.
-        if (window.location.hash) return;
-        ref.current?.scrollTo({ top: 0 });
+        const scroller = ref.current;
+        if (!scroller) return;
+        const id = decodeURIComponent(window.location.hash.slice(1));
+        if (!id) {
+            scroller.scrollTo({ top: 0 });
+            return;
+        }
+        // The page streams in after its loading skeleton, so the browser's own jump to
+        // the section misses it; the section only counts once it sits in this column.
+        const reveal = () => {
+            const target = document.getElementById(id);
+            if (!target || !scroller.contains(target)) return false;
+            target.scrollIntoView({ block: 'start' });
+            return true;
+        };
+        if (reveal()) return;
+        const observer = new MutationObserver(() => {
+            if (reveal()) observer.disconnect();
+        });
+        observer.observe(scroller, { childList: true, subtree: true });
+        return () => observer.disconnect();
     }, [pathname]);
 
     return (

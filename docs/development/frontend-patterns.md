@@ -270,7 +270,9 @@ per route.
   add a tab and its permission predicate together. The dashboard scrolls a
   column (`DashboardScrollArea` in `(dashboard)/components`), not the window,
   so Next's scroll reset never reaches it; that component returns it to the
-  top when the path changes and leaves a `#section` link to Next.
+  top when the path changes, and for an address with `#section` it scrolls the
+  section into view once it lands in the column: a page streamed after its
+  `loading.tsx` skeleton outran the browser's own jump, which a reload skipped.
 - Copy: finance/settlement views use business labels (`wyplaty`,
   `konto rozliczeniowe`, `srodki szkoly`), not operator internals; shared
   labels in `finanse/lib/settlement-labels.ts`.
