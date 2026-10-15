@@ -39,6 +39,8 @@ from tests.schools.lessons.test_documentation_card import (
 pytestmark = pytest.mark.django_db
 
 PACKAGE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/completion-package/"
+INSTALMENTS_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/installments/"
+FINANCES_URL = "/api/v1/schools/memberships/{uuid}/finances/"
 
 
 def _client(school, slug, permissions):
@@ -245,3 +247,29 @@ def test_an_internal_exam_sheet_counts_only_once_the_exam_has_a_result():
     assert _entry(pending, "internalExam")["reason"] == "Egzamin wewnętrzny nie ma jeszcze wyniku."
     assert _entry(resolved, "internalExam")["route"] == f"egzamin/{exam.uuid}"
     assert resolved.data["readyCount"] == pending.data["readyCount"] + 1
+
+
+def test_the_settlement_owes_what_the_instalment_and_finance_views_owe():
+    """A paid deposit and an unscheduled part of the price are owed in all three places."""
+    school = create_school("OSK Pakiet Zaliczka")
+    client, _ = _client(school, "deposit", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "deposit", total_price=4200)
+    CourseInstallment.objects.create(
+        enrollment=enrollment, amount=1000, due_on=date(2026, 3, 1), paid_at=timezone.now()
+    )
+    CourseInstallment.objects.create(
+        enrollment=enrollment, amount=1200, due_on=timezone.localdate() + timedelta(days=30)
+    )
+
+    package = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+    instalments = client.get(INSTALMENTS_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+    finances = client.get(FINANCES_URL.format(uuid=school.uuid))
+
+    row = next(
+        item
+        for item in finances.data["payments"]
+        if str(item["enrollmentUuid"]) == str(enrollment.uuid)
+    )
+    assert instalments.data["outstandingAmount"] == 3200
+    assert row["outstandingAmount"] == 3200
+    assert _entry(package, "settlement")["reason"] == "Do rozliczenia pozostało 3200 zł."

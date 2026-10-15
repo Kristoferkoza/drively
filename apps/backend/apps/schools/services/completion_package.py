@@ -8,10 +8,10 @@ from ..models import (
     CourseExam,
     CourseExamKind,
     CourseExamStatus,
-    CourseInstallment,
     TheoryAttendance,
     TrainingCompletionCertificate,
 )
+from ..selectors.course_settlement import get_course_settlement
 from ..selectors.theory import THEORY_COUNTER_SOURCE_SENTENCE
 from .candidate_profile import course_pkk
 from .lesson_documentation.card import evaluate_enrollment_documentation
@@ -142,8 +142,9 @@ def build_completion_package(enrollment, membership) -> dict:
     # Money is the one thing the spec names outright: whoever only keeps lesson
     # records has no business seeing what the student paid.
     if has_capability(membership, "finances:view"):
-        installments = CourseInstallment.objects.filter(enrollment=enrollment)
-        outstanding = sum(item.amount for item in installments if item.paid_at is None)
+        # The course's settlement, as the instalment and finance views read it: a deposit and
+        # the price not yet scheduled count too.
+        outstanding = get_course_settlement(enrollment)["remaining"]
         documents.append(
             _document(
                 "settlement",

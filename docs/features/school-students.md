@@ -361,6 +361,11 @@ Kazda pozycja ma **wlasne uprawnienie**. Rozliczenie kursanta widzi wylacznie
 pracownik z dostepem do finansow - kto prowadzi tylko dokumentacje jazd, nie
 zobaczy, ile kursant zaplacil.
 
+Rozliczenie podaje kwotę, która zostaje do zapłaty za kurs, policzoną tak samo jak
+na karcie rat i na liście finansów. Od ceny kursu odejmuje wszystko, co wpłynęło:
+opłacone raty (także zaliczkę), płatność online po zwrotach i kwotę wpłaconą przed
+importem. Część ceny, której nie rozpisano jeszcze na raty, też jest do zapłaty.
+
 ## Zakonczenie kursu
 
 Na zakładce **Formalności** kierownik szkoły zamyka kurs jednym z dwóch
