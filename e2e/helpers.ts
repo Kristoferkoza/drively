@@ -184,6 +184,13 @@ export const demoOffice = {
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
 
+/** A clerk who prices the offer and sees no money: the price list without finances. */
+export const demoPricingClerk = {
+  email:
+    process.env.DRIVELY_E2E_PRICING_CLERK_EMAIL ?? "office-pricing@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
+
 /** Owner of the seed's fresh school: a panel with nothing in it yet (QA-34). */
 export const demoFreshOwner = {
   email: process.env.DRIVELY_E2E_FRESH_OWNER_EMAIL ?? "owner-new@drively.com",

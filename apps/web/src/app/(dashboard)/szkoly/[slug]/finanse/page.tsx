@@ -1,9 +1,14 @@
+import { redirect } from 'next/navigation';
+
+import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
+import { getWorkSchoolDetails } from '../lib/api/school';
 import { AreaDenialState } from '../shared/components/AreaDenialState';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
+import { canAccessSchoolPricing } from '../shared/lib/school-area-navigation-access';
 import { FinanceOverviewPanel } from './components/FinanceOverviewPanel';
 import { ManagerialFinancePanel } from './components/ManagerialFinancePanel';
 import { getSchoolFinances, getSchoolManagerialFinance } from './lib/api';
@@ -23,6 +28,12 @@ const FinanceOverviewPage = async ({
         requireCapabilitiesAny: ['finances:view'],
     });
     if (isSchoolAreaDenied(access)) {
+        // A direct address lands where the navigation link does: whoever only
+        // prices courses gets the price list instead of a refusal.
+        const schoolDetails = await getWorkSchoolDetails(slug);
+        if (schoolDetails && canAccessSchoolPricing(schoolDetails)) {
+            redirect(schoolRoutes.pricing.format({ schoolSlug: slug }));
+        }
         return (
             <SchoolAreaForbidden
                 titleAs="h2"

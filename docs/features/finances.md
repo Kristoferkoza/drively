@@ -213,7 +213,9 @@ przypisanego wariantu.
 Przychody, platnosci, rozliczenia i zamowienia uslug widza pracownicy z
 dostepem do finansow. Cennik i uslugi szkoly widza pracownicy z dostepem do
 oferty. Pracownik z dostepem tylko do oferty trafia od razu do cennika, bez
-podgladu przychodow. Nikt nie widzi zakladek, ktorych nie moze otworzyc.
+podgladu przychodow, także gdy wpisze adres przeglądu finansów wprost: panel
+przenosi go do cennika zamiast pokazać odmowę. Nikt nie widzi zakladek, ktorych
+nie moze otworzyc.
 
 Sam dostęp do finansów nie mówi jednak nic o **zasięgu danych**. Pracownik z
 zasięgiem oddziałów albo własnych kursantów widzi na liście płatności to, co
