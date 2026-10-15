@@ -228,9 +228,14 @@ zlozyc staroscie na podstawie art. 27 ustawy o kierujacych pojazdami:
   wcześniejszego. Nagłówek powtarza oba dni naboru i liczbę osób z listy. Bez daty lista obejmuje wszystkich aktywnych
   kursantów i najbliższe zajęcia od dziś, a ekran i wydruk ostrzegają, że w tej
   postaci dokumentu nie da się złożyć,
-- **roczne sprawozdanie o przeprowadzonych kursach** (art. 27 ust. 1 pkt 6) -
-  zestawienie kursow rozpoczetych i zakonczonych w danym roku, w podziale na
-  kategorie, skladane do 31 stycznia.
+- **roczne sprawozdanie o przeprowadzonych kursach** (art. 27 ust. 1 pkt 6):
+  zestawienie kursów rozpoczętych i zakończonych w danym roku, w podziale na
+  kategorie, składane do 31 stycznia roku następnego. Karta podaje termin pełną
+  datą („termin złożenia: 31.01.2027” dla roku 2026). Domyślnie pokazuje rok
+  poprzedni, czyli ten, za który przypada najbliższe sprawozdanie, a pole „Rok
+  sprawozdania” (parametr `rok` w adresie, `year` w API) pozwala wybrać rok
+  bieżący, w którym liczby jeszcze rosną, albo wcześniejszy rok z kursami szkoły.
+  Listę lat i termin wyznacza backend.
 
 Zgloszenia z terminami egzaminow wewnetrznych (dawny pkt 3) i danymi
 uczestnikow po zakonczeniu kursu (dawny pkt 4) zostaly usuniete: oba przepisy

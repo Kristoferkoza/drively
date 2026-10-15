@@ -40,6 +40,6 @@ class SchoolAuthorityAnnualReportView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_wide_student_management_membership(request.user, school_uuid)
-        year = read_query(YearQuerySerializer, request)["year"] or timezone.now().year - 1
+        year = read_query(YearQuerySerializer, request)["year"] or timezone.localdate().year - 1
         payload = build_annual_report(membership, year=year)
         return Response(AuthorityAnnualReportSerializer(payload).data)

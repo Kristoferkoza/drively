@@ -41,7 +41,8 @@ const authorityAnnualReportSchema = z.object({
     reportVersion: z.string(),
     legalBasis: z.string(),
     year: z.number(),
-    deadline: z.string(),
+    deadline: dateSchema,
+    availableYears: z.array(z.number()),
     categories: z.array(
         z.object({
             category: z.string(),

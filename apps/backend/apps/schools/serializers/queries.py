@@ -52,7 +52,8 @@ class AuthorityParticipantsQuerySerializer(serializers.Serializer):
 class YearQuerySerializer(serializers.Serializer):
     """``year`` when it is a year, the caller's fallback otherwise."""
 
-    year = ClampedIntegerField(default=None, minimum=1)
+    # The ceiling keeps the annual report's deadline, 31 January of the next year, a valid date.
+    year = ClampedIntegerField(default=None, minimum=1, maximum=9998)
 
 
 class OfficeTaskListQuerySerializer(serializers.Serializer):

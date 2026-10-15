@@ -3,6 +3,8 @@
 The product generates the document and the school files it, because we do not pretend to an integration that does not exist. Pkt 3 and pkt 4 were removed rather than relabelled voluntary: both are repealed, and pkt 4 disclosed a graduate's PESEL and address without a basis.
 """
 
+from datetime import date
+
 from django.utils import timezone
 
 from apps.common.day_bounds import get_local_day_bounds
@@ -81,9 +83,6 @@ def build_participants_report(membership, *, intake_from=None, intake_to=None):
     }
 
 
-ANNUAL_REPORT_DEADLINE = "31 stycznia"
-
-
 def build_annual_report(membership, *, year):
     """Art. 27 ust. 1 pkt 6: what the school ran during one calendar year.
 
@@ -131,13 +130,23 @@ def build_annual_report(membership, *, year):
 
     categories = sorted(by_category.values(), key=lambda row: row["category"])
 
+    # The running year is always offered, so the next report can be followed before it is due.
+    this_year = timezone.localdate().year
+    years = {this_year, this_year - 1}
+    courses = CourseEnrollment.objects.filter(school=membership.school).order_by()
+    for field in ("started_at__year", "closed_at__year"):
+        years.update(courses.values_list(field, flat=True).distinct())
+
     return {
         "schoolName": membership.school.name,
         "generatedAt": timezone.now(),
         "reportVersion": REPORT_VERSION,
         "legalBasis": "art. 27 ust. 1 pkt 6 ustawy o kierujących pojazdami",
         "year": year,
-        "deadline": ANNUAL_REPORT_DEADLINE,
+        "deadline": date(year + 1, 1, 31),
+        "availableYears": sorted(
+            (item for item in years if item and item <= this_year), reverse=True
+        ),
         "categories": categories,
         "startedTotal": sum(row["startedCount"] for row in categories),
         "closedTotal": sum(row["closedCount"] for row in categories),

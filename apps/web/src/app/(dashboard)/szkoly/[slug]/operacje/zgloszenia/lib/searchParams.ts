@@ -4,6 +4,8 @@ import { createLoader, parseAsString } from 'nuqs/server';
 export const authorityReportParsers = {
     naborOd: parseAsString.withDefault(''),
     naborDo: parseAsString.withDefault(''),
+    // The annual report's year, passed as typed: the API clamps it or falls back to the year due.
+    rok: parseAsString.withDefault(''),
 };
 
 export const loadAuthorityReportSearchParams = createLoader(

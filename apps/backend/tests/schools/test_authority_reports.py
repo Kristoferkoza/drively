@@ -285,6 +285,42 @@ def test_the_annual_report_counts_what_the_school_ran_in_one_year():
     assert row["interruptedCount"] == 0
 
 
+def test_the_annual_report_names_its_deadline_as_a_full_date():
+    """31 January of the following year, so a deadline already past does not read as one ahead."""
+    school, client = _school_with_manager("OSK Raport Termin")
+
+    response = client.get(ANNUAL_URL.format(uuid=school.uuid), {"year": "2025"})
+    furthest = client.get(ANNUAL_URL.format(uuid=school.uuid), {"year": "99999"})
+
+    assert response.data["deadline"] == "2026-01-31"
+    assert furthest.status_code == 200
+    assert furthest.data["deadline"] == "9999-01-31"
+
+
+def test_the_annual_report_offers_the_running_year_with_its_own_courses():
+    """The year due is the default, the running year a choice counting what it has so far, and
+    another school's years stay out of the list."""
+    school, client = _school_with_manager("OSK Raport Biezacy")
+    this_year = timezone.localdate().year
+    running = _enrollment(school, "running-year")
+    running.started_at = date(this_year, 1, 2)
+    running.save(update_fields=["started_at"])
+    older = _enrollment(school, "older-year")
+    older.started_at = date(2019, 3, 1)
+    older.save(update_fields=["started_at"])
+    elsewhere = _enrollment(create_school("OSK Raport Obcy"), "other-school")
+    elsewhere.started_at = date(2011, 3, 1)
+    elsewhere.save(update_fields=["started_at"])
+
+    default = client.get(ANNUAL_URL.format(uuid=school.uuid))
+    current = client.get(ANNUAL_URL.format(uuid=school.uuid), {"year": str(this_year)})
+
+    assert default.data["year"] == this_year - 1
+    assert default.data["availableYears"] == [this_year, this_year - 1, 2019]
+    assert current.data["startedTotal"] == 1
+    assert current.data["deadline"] == f"{this_year + 1}-01-31"
+
+
 def test_a_course_running_over_the_new_year_is_started_but_not_finished():
     """That is the truth about it; forcing a closed shape would falsify it."""
     school, client = _school_with_manager("OSK Raport Przelom")

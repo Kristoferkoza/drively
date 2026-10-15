@@ -24,6 +24,7 @@ import { pluralizePl } from '@/utils/pluralize-pl';
 
 import { getStudentOperationsAccess } from '../../lib/student-operations-access';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { AuthorityAnnualYearSelect } from './AuthorityAnnualYearSelect';
 import { AuthorityReportIntakeFilter } from './AuthorityReportIntakeFilter';
 import { AuthorityReportPrintButton } from './AuthorityReportPrintButton';
 import {
@@ -50,7 +51,7 @@ const SchoolAuthorityReportsPage = async ({
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) => {
     const { slug } = await params;
-    const { naborOd, naborDo } =
+    const { naborOd, naborDo, rok } =
         await loadAuthorityReportSearchParams(searchParams);
     // The API refuses a day off the calendar or outside 1900-2100; a hand-edited address gets the warning, not a 400.
     const asReportDay = (value: string) =>
@@ -86,7 +87,7 @@ const SchoolAuthorityReportsPage = async ({
                 schoolSlug: slug,
             }),
             rawAuthorityAnnualReportSchema,
-            { nullableStatuses: [404] },
+            { params: { year: rok }, nullableStatuses: [404] },
         ),
     ]);
     if (isForbidden(participants) || isForbidden(annual)) {
@@ -227,10 +228,16 @@ const SchoolAuthorityReportsPage = async ({
                     </CardTitle>
                     <CardDescription className="text-xs">
                         {annual.legalBasis} · rok {annual.year} · termin
-                        złożenia: {annual.deadline}
+                        złożenia: {formatDate(annual.deadline)}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                    <div data-authority-report-chrome>
+                        <AuthorityAnnualYearSelect
+                            year={annual.year}
+                            availableYears={annual.availableYears}
+                        />
+                    </div>
                     <p className="text-sm">
                         Rozpoczęte kursy: <strong>{annual.startedTotal}</strong>{' '}
                         · zakończone: <strong>{annual.closedTotal}</strong>
