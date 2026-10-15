@@ -1,9 +1,12 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { Heading } from '@/components/Heading';
 import { getScheduleCalendarWeek } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
+import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 import { isForbidden } from '@/server';
@@ -20,6 +23,7 @@ import {
     withSchoolScheduleCalendarVisualRoles,
 } from '../../lib/calendar-visual-role';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
+import { canAccessLessonTab } from '../../shared/lib/school-area-navigation';
 import { SchoolProfileAreaShell } from '../components/SchoolProfileAreaShell';
 import { SchoolAvailabilityCalendar } from './components/SchoolAvailabilityCalendar';
 
@@ -84,11 +88,9 @@ const SchoolCalendarPage = async ({
     const schoolLegend = calendar.legend
         .filter((item) => schoolLegendTypes.has(item.type))
         .map((item) => ({ ...item, label: 'Zamknięcia i dodatkowe terminy' }));
+    const policy = toSchoolPolicy(access.schoolDetails);
     return (
-        <SchoolProfileAreaShell
-            schoolSlug={slug}
-            policy={toSchoolPolicy(access.schoolDetails)}
-        >
+        <SchoolProfileAreaShell schoolSlug={slug} policy={policy}>
             <div className="space-y-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div className="space-y-1">
@@ -104,14 +106,34 @@ const SchoolCalendarPage = async ({
                             {'„Godziny pracy".'}
                         </p>
                     </div>
-                    <p className="text-muted-foreground text-sm md:text-right">
-                        {formatCountPl(schoolEvents.length, {
-                            one: 'wpis',
-                            few: 'wpisy',
-                            many: 'wpisów',
-                        })}{' '}
-                        w wybranym tygodniu
-                    </p>
+                    <div className="flex flex-col items-start gap-2 md:items-end">
+                        <p className="text-muted-foreground text-sm md:text-right">
+                            {schoolEvents.length > 0
+                                ? `${formatCountPl(schoolEvents.length, {
+                                      one: 'wpis',
+                                      few: 'wpisy',
+                                      many: 'wpisów',
+                                  })} w wybranym tygodniu`
+                                : 'Brak wyjątków w tym tygodniu'}
+                        </p>
+                        {/* Lessons never show here, so the same week opens where they do. */}
+                        {canAccessLessonTab(policy, 'calendar') && (
+                            <Button asChild variant="outline" size="sm">
+                                <Link
+                                    href={appendQueryString(
+                                        schoolRoutes.lessonCalendar.format({
+                                            schoolSlug: slug,
+                                        }),
+                                        new URLSearchParams({
+                                            dzien: selectedDate,
+                                        }),
+                                    )}
+                                >
+                                    Kalendarz jazd
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 <SchoolAvailabilityCalendar

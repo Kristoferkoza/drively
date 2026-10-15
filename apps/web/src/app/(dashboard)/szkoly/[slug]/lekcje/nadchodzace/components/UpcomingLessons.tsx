@@ -30,6 +30,8 @@ interface UpcomingLessonsProps {
     /** The instructors the reader may filter by; absent without lesson management. */
     instructors?: LessonSchedulingOptions['instructors'];
     categories?: LicenseCategory[];
+    /** The lesson a link opened this list for; marked when it is on this page. */
+    highlightedLessonUuid?: string;
 }
 
 export const UpcomingLessons = ({
@@ -44,6 +46,7 @@ export const UpcomingLessons = ({
     schedulingOptions,
     instructors = [],
     categories = [],
+    highlightedLessonUuid,
 }: UpcomingLessonsProps) => {
     const [pending, startTransition] = useTransition();
     return (
@@ -92,6 +95,7 @@ export const UpcomingLessons = ({
                         disabled={pending}
                         schoolSlug={schoolSlug}
                         schedulingOptions={schedulingOptions}
+                        highlightedLessonUuid={highlightedLessonUuid}
                     />
                 ))
             )}

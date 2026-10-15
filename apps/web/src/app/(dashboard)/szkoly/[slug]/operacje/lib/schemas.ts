@@ -6,6 +6,7 @@ import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safe-get';
 
 import { STUDENT_INSTALLMENTS_ANCHOR } from '../../kursanci/lib/constants';
+import { getSettlementLessonPath } from '../../lekcje/lib/settlement-lesson';
 import { getVehicleEditPath } from '../../pojazdy/lib/searchParams';
 
 const operationsInboxPersonSchema = z.object({
@@ -149,10 +150,7 @@ export const getOperationsInboxItemHref = (
                 lessonUuid: item.subjectUuid,
             });
         case 'LESSON_REQUIRES_SETTLEMENT':
-            return schoolRoutes.lessonTab.format({
-                schoolSlug,
-                tab: 'rozliczenia',
-            });
+            return getSettlementLessonPath(schoolSlug, item.subjectUuid);
         case 'INSTRUCTOR_PROPOSAL_PENDING':
             return schoolRoutes.operationsTab.format({
                 schoolSlug,

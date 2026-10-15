@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { Heading } from '@/components/Heading';
 import { SchoolCodeInput } from '@/components/school-code/SchoolCodeInput';
 
 import { PendingJoinRequestCard } from './components/PendingJoinRequestCard';
 import { WorkSchoolCard } from './components/WorkSchoolCard';
 import { getPendingJoinRequests, getSchoolMemberships } from './lib/api';
+import { JOIN_REQUESTS_ANCHOR } from './lib/constants';
 
 export const metadata: Metadata = {
     title: 'Wybór szkoły',
@@ -34,14 +36,20 @@ const SchoolsPickerPage = async () => {
             )}
 
             {pendingJoinRequests.length > 0 && (
-                <ul className="space-y-3">
-                    {pendingJoinRequests.map((request) => (
-                        <PendingJoinRequestCard
-                            key={request.uuid}
-                            request={request}
-                        />
-                    ))}
-                </ul>
+                <section
+                    id={JOIN_REQUESTS_ANCHOR}
+                    className="scroll-mt-24 space-y-3"
+                >
+                    <Heading level={2}>Prośby o dołączenie</Heading>
+                    <ul className="space-y-3">
+                        {pendingJoinRequests.map((request) => (
+                            <PendingJoinRequestCard
+                                key={request.uuid}
+                                request={request}
+                            />
+                        ))}
+                    </ul>
+                </section>
             )}
 
             <SchoolCodeInput />

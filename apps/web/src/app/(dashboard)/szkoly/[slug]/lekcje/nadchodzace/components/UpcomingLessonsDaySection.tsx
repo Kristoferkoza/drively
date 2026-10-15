@@ -15,6 +15,7 @@ interface UpcomingLessonsDaySectionProps {
     disabled: boolean;
     schoolSlug: string;
     schedulingOptions?: LessonSchedulingOptions | null;
+    highlightedLessonUuid?: string;
 }
 
 export const UpcomingLessonsDaySection = ({
@@ -23,6 +24,7 @@ export const UpcomingLessonsDaySection = ({
     disabled,
     schoolSlug,
     schedulingOptions,
+    highlightedLessonUuid,
 }: UpcomingLessonsDaySectionProps) => (
     <section
         className={cn(
@@ -39,6 +41,7 @@ export const UpcomingLessonsDaySection = ({
                     lesson={lesson}
                     schoolSlug={schoolSlug}
                     schedulingOptions={schedulingOptions}
+                    highlighted={lesson.uuid === highlightedLessonUuid}
                 />
             ))}
         </div>

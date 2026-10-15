@@ -22,6 +22,7 @@ import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 import { safeGet } from '@/utils/safe-get';
 
+import { COURSE_INSTRUCTOR_PROPOSAL_ANCHOR } from '../lib/course-paths';
 import type { MyCourse } from '../lib/schemas';
 import {
     formatCourseTitle,
@@ -135,13 +136,19 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                     )}
 
                     {hasPendingInstructorProposal && (
-                        <IconText
-                            icon={MessageSquare}
-                            className="text-primary-text gap-1 font-bold"
-                            iconClassName="size-3"
+                        <Link
+                            href={`${myCourseRoutes.details.format({ courseUuid: course.uuid })}#${COURSE_INSTRUCTOR_PROPOSAL_ANCHOR}`}
+                            className="text-primary-text inline-flex items-center font-bold underline-offset-4 hover:underline max-sm:min-h-11"
                         >
-                            Propozycja instruktora
-                        </IconText>
+                            <IconText
+                                as="span"
+                                icon={MessageSquare}
+                                className="gap-1"
+                                iconClassName="size-3"
+                            >
+                                Propozycja instruktora
+                            </IconText>
+                        </Link>
                     )}
                 </div>
 

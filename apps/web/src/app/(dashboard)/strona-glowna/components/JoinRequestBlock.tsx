@@ -3,6 +3,7 @@ import { Clock3 } from 'lucide-react';
 import { formatDate } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
 
+import { JOIN_REQUESTS_ANCHOR } from '../../szkoly/lib/constants';
 import type { PendingJoinRequest } from '../../szkoly/lib/schemas';
 import { HomeBlockCard } from './HomeBlockCard';
 
@@ -23,8 +24,10 @@ export const JoinRequestBlock = ({
                 ? 'Szkoła jeszcze nie rozpatrzyła Twojej prośby'
                 : 'Szkoły jeszcze nie rozpatrzyły Twoich próśb'
         }
-        actionLabel="Zobacz szkoły"
-        actionHref={schoolRoutes.list.format()}
+        actionLabel={
+            requests.length === 1 ? 'Sprawdź prośbę' : 'Sprawdź prośby'
+        }
+        actionHref={`${schoolRoutes.list.format()}#${JOIN_REQUESTS_ANCHOR}`}
         marker={marker}
     >
         <ul className="mt-5 space-y-2">

@@ -13,6 +13,9 @@ nie widzi tego modulu.
 Osoba, ktora wyslala prosbe o dolaczenie, widzi ja na **stronie glownej** jako
 osobny blok („Szkola jeszcze nie rozpatrzyla Twojej prosby”, szkola, miasto i
 data wyslania) az do decyzji szkoly; sama decyzja przychodzi powiadomieniem.
+Przycisk bloku „Sprawdź prośbę” (przy kilku „Sprawdź prośby”) otwiera sekcję
+**Prośby o dołączenie** na stronie wyboru szkoły (`/szkoly#prosby-o-dolaczenie`),
+a nie samą listę szkół.
 
 Nowa prośba powiadamia od razu każdą osobę, która może ją rozpatrzyć („Nowa prośba o dołączenie do kadry”, z linkiem do listy oczekujących). Ponowne wysłanie tego samego kodu nie powiadamia drugi raz. Dopóki prośba czeka, jest też sprawą w skrzynce Operacji, z liczbą dni od wysłania.
 

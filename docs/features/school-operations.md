@@ -72,10 +72,13 @@ wiec u nich zakladka nazywa sie **Jazdy do potwierdzenia**, a pusta lista
 „Brak zaleglych jazd”. Każdy wiersz karty ma przyciski „Zakończ” i
 „Nieobecność”, te same okna co w menu jazdy; każdy pokazuje się tylko wtedy,
 gdy backend pozwala tej osobie zapisać dany wynik. Po zapisie jazda znika z
-karty. Nazwisko na karcie otwiera zakładkę **Rozliczenia** w Lekcjach, a nie
-listę jazd kursanta.
+karty. Nazwisko na karcie otwiera zakładkę **Jazdy do potwierdzenia** w Lekcjach
+z tą jazdą wyróżnioną i przewiniętą do widoku (parametr `jazda`), a nie listę
+jazd kursanta. Sprawa „Jazda do potwierdzenia” w skrzynce prowadzi tak samo.
+Lista idzie od najstarszej jazdy, więc jazda z karty jest na jej pierwszej
+stronie; jazda spoza bieżącej strony otwiera listę bez wyróżnienia.
 
-Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Do potwierdzenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do potwierdzenia** zakładka **Rozliczenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta. Na telefonie przycisk pełnej listy stoi pod tytułem karty, a tytuł zawija się między słowami, bez ucinania. Karta **Propozycje instruktora** jest sama swoją zakładką, więc nie ma przycisku pełnej listy; każdy jej wiersz prowadzi do zakładki instruktora na karcie kursanta.
+Karty kolejek (**Kolejka do instruktora**, **Pierwsza jazda**, **Do potwierdzenia**) mają jedną pełną listę: prowadzi do niej przycisk w nagłówku karty i link „+N więcej”. Liczba w „+N więcej” to liczba z backendu, nie długość podglądu. Na „Do zrobienia” karta pokazuje cztery wiersze, a na własnej zakładce całą listę z odpowiedzi. Pełną listą **Pierwszej jazdy** jest lista kursantów z filtrem postępu „Bez pierwszej jazdy”, a **Do potwierdzenia** zakładka **Jazdy do potwierdzenia** w Lekcjach. Każdy wiersz **Pierwszej jazdy** ma przycisk „Zaplanuj”, który otwiera okno planowania na karcie tego kursanta. Na telefonie przycisk pełnej listy stoi pod tytułem karty, a tytuł zawija się między słowami, bez ucinania. Karta **Propozycje instruktora** jest sama swoją zakładką, więc nie ma przycisku pełnej listy; każdy jej wiersz prowadzi do zakładki instruktora na karcie kursanta.
 
 Karta liczy w tym samym zakresie co lista **Jazdy do potwierdzenia** w Jazdach:
 właściciel i biuro widzą nierozliczone jazdy całej szkoły (albo swoich

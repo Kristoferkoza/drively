@@ -5,25 +5,37 @@ import { LessonStatusBadge } from '@/components/status';
 import { TimeRange } from '@/components/time/TimeRange';
 import { Badge } from '@/components/ui/badge';
 
+import { cn } from '@/lib/cn';
 import type {
     DrivingLesson as Lesson,
     LessonSchedulingOptions,
 } from '@/lib/lesson/schemas';
 
+import { getSettlementLessonAnchor } from '../../lib/settlement-lesson';
 import { LessonActionsMenu } from './LessonActionsMenu';
 
 interface UpcomingLessonItemProps {
     lesson: Lesson;
     schoolSlug: string;
     schedulingOptions?: LessonSchedulingOptions | null;
+    /** The lesson a link opened the list for. */
+    highlighted?: boolean;
 }
 
 export const UpcomingLessonItem = ({
     lesson,
     schoolSlug,
     schedulingOptions,
+    highlighted = false,
 }: UpcomingLessonItemProps) => (
-    <div className="bg-muted rounded-md px-4 py-3 transition-colors">
+    <div
+        id={highlighted ? getSettlementLessonAnchor(lesson.uuid) : undefined}
+        aria-current={highlighted || undefined}
+        className={cn(
+            'bg-muted rounded-md px-4 py-3 transition-colors',
+            highlighted && 'ring-primary scroll-mt-24 ring-2',
+        )}
+    >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="flex items-center gap-3 lg:w-28 lg:shrink-0">
                 <TimeRange

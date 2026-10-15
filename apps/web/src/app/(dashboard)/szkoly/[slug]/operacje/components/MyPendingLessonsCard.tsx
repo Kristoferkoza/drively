@@ -10,6 +10,7 @@ import { formatDate } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';
 
+import { getSettlementLessonPath } from '../../lekcje/lib/settlement-lesson';
 import { CompleteLessonButton } from '../../lekcje/nadchodzace/components/CompleteLessonButton';
 import { NoShowLessonButton } from '../../lekcje/nadchodzace/components/NoShowLessonButton';
 import { OperationsQueueCard } from './OperationsQueueCard';
@@ -60,10 +61,10 @@ export const MyPendingLessonsCard = ({
         {(lesson) => {
             // The row is for settling the lesson, so it opens the tab where that
             // is done, not the learner's list of lessons.
-            const settlementHref = schoolRoutes.lessonTab.format({
+            const settlementHref = getSettlementLessonPath(
                 schoolSlug,
-                tab: 'rozliczenia',
-            });
+                lesson.uuid,
+            );
 
             return (
                 <div className="flex items-start gap-3">

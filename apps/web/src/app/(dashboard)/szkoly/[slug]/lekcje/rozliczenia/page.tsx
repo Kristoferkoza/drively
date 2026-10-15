@@ -59,6 +59,7 @@ const LessonSettlementsPage = async ({
             totalCount={lessons.totalCount}
             emptyMessage="Brak jazd do potwierdzenia."
             showFilters={false}
+            highlightedLessonUuid={pagination.jazda}
             schedulingOptions={schedulingOptions}
         />
     );

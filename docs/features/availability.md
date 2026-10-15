@@ -106,7 +106,9 @@ nie ma osobnej strony jednej lekcji.
   te wpisy „Zamknięcia i dodatkowe terminy”, a odmowa dostępu i opis strony
   mówią o tym samym, nie o grafikach i jazdach kadry. Nie miesza w to
   lekcji ani dostępności instruktorów; to miejsce na przyszłe wydarzenia
-  ogólnoszkolne.
+  ogólnoszkolne. Tydzień bez wpisów mówi „Brak wyjątków w tym tygodniu”, a
+  przycisk „Kalendarz jazd” (dla osoby z dostępem do kalendarza lekcji) otwiera
+  **Lekcje > Kalendarz** na tym samym tygodniu.
 - Gdy w tej samej godzinie tego samego dnia nakładają się grafik i wyjątek
   (niedostępność albo dodatkowy termin), kalendarz nie rysuje ich jako dwóch
   równorzędnych wpisów. Pokazuje jeden już rozstrzygnięty stan, według tej

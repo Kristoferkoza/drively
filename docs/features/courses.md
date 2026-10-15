@@ -384,6 +384,8 @@ dopiero po nim podaje nowe nazwisko, np. „Obecny instruktor, Jan Kowalski, nie
 ma wolnych terminów, dlatego szkoła proponuje:”. Powód opisuje więc dotychczasowe
 przypisanie (albo instruktora wskazanego przy zapisie), a nie proponowaną osobę.
 Powód organizacyjny i „inny” nie są przypisywane nikomu z nazwiska.
+Na liście **Moje kursy** otwarta propozycja to link „Propozycja instruktora” w
+wierszu instruktora; otwiera Przegląd kursu przewinięty do tej karty.
 Otwarta propozycja stoi też na górze zakładki **Jazdy**, nad kalendarzem, z
 „Akceptuję zmianę” i „Wolę poczekać” oraz zdaniem, że kalendarz pokazuje terminy
 obecnego instruktora i może być pusty. Kursant, który przewija puste dni, widzi

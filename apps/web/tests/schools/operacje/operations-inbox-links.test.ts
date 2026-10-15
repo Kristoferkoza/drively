@@ -47,11 +47,14 @@ describe('getOperationsInboxItemHref', () => {
         );
     });
 
-    it('routes settlements, proposals, exams and vehicles to their tabs', () => {
+    it('routes a lesson to confirm to that lesson on the settlement list', () => {
         assert.equal(
             href('LESSON_REQUIRES_SETTLEMENT'),
-            '/szkoly/warszawa-autowera/lekcje/rozliczenia',
+            `/szkoly/warszawa-autowera/lekcje/rozliczenia?jazda=${SUBJECT}#jazda-${SUBJECT}`,
         );
+    });
+
+    it('routes proposals, exams and vehicles to their tabs', () => {
         assert.equal(
             href('INSTRUCTOR_PROPOSAL_PENDING'),
             '/szkoly/warszawa-autowera/operacje/propozycje',
