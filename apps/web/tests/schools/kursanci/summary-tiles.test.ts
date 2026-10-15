@@ -16,23 +16,35 @@ describe('getStudentSummaryTiles', () => {
         const labels = getStudentSummaryTiles(counts, {
             canAssignInstructors: true,
             canCheckPayments: true,
+            dataScope: 'school',
         }).map((tile) => tile.label);
 
         assert.deepEqual(labels, [
-            'Kursanci łącznie',
+            'Kursanci w szkole',
             'Aktywni',
             'Bez instruktora',
             'Do sprawdzenia płatność',
         ]);
     });
 
-    it('leaves an instructor the tiles they can act on', () => {
+    it('leaves an instructor the tiles they can act on, named for their own students', () => {
         const labels = getStudentSummaryTiles(counts, {
             canAssignInstructors: false,
             canCheckPayments: false,
+            dataScope: 'own',
         }).map((tile) => tile.label);
 
-        assert.deepEqual(labels, ['Kursanci łącznie', 'Aktywni']);
+        assert.deepEqual(labels, ['Twoi kursanci', 'Aktywni']);
+    });
+
+    it('names the branches for a branch-scoped reader', () => {
+        const [total] = getStudentSummaryTiles(counts, {
+            canAssignInstructors: true,
+            canCheckPayments: false,
+            dataScope: 'branches',
+        });
+
+        assert.equal(total?.label, 'Kursanci oddziałów');
     });
 });
 

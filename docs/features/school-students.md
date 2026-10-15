@@ -71,18 +71,21 @@ Lista pokazuje kursy kursantow wraz z najwazniejszymi danymi: kursant i jego
 kontakt, kategoria, kurs, status, instruktor, postep, cena, status platnosci oraz
 daty ostatniej i najblizszej jazdy.
 
-Nad listą widać liczniki: ilu kursantów łącznie, ilu aktywnych, ilu bez
+Nad listą widać liczniki: ilu kursantów w zakresie patrzącego, ilu aktywnych, ilu bez
 instruktora i przy ilu płatność wymaga sprawdzenia. „Bez instruktora” widzi tylko
 osoba, która może przypisać instruktora, a „Do sprawdzenia płatność” tylko osoba
 z dostępem do finansów; instruktor widzi same dwa pierwsze. Na telefonie liczniki
 stoją po dwa w rzędzie, a filtry listy w jednym rzędzie, więc pierwszy wiersz
-listy jest na pierwszym ekranie. **Liczą cały zbiór po
-zastosowaniu filtrów, a nie stronę na ekranie** (`L26-HYG-16`). Wcześniej trzy
-z nich liczyły widoczną stronę, domyślnie dziesięć wierszy, i tylko jeden z nich
-przyznawał się do tego w etykiecie: przy dziewięćdziesięciu kursantach „bez
-instruktora: 3" znaczyło „trzech wśród dziesięciu, których widzisz". Liczniki
-idą teraz z odpowiedzi backendu, tak jak na sąsiednich ekranach dokumentów
-i egzaminów.
+listy jest na pierwszym ekranie. **Liczą całą szkołę, a u instruktora jego
+kursantów, niezależnie od filtrów i wyszukiwania**, więc przesłany link z
+filtrem nie udaje stanu szkoły (decyzja właściciela z 2026-10-08). Zakres nazywa
+pierwszy kafel: „Kursanci w szkole”, „Kursanci oddziałów” albo „Twoi kursanci”.
+Etykieta, a nie zdanie nad kaflami, bo dodatkowa linia zepchnęłaby pierwszy
+wiersz listy z pierwszego ekranu telefonu. Przy zdawalności i przy kaflu
+„Aktywni kursanci” w analityce zakres mówi zdanie „Liczone dla całej szkoły.”,
+„Liczone dla kursantów Twoich oddziałów.” albo „Liczone dla Twoich kursantów.”.
+Liczby idą z odpowiedzi backendu, nie ze strony na ekranie, więc przy
+dziewięćdziesięciu kursantach nie liczą dziesięciu widocznych wierszy.
 
 „Bez instruktora” to **aktywne** kursy, których nikt nie prowadzi, a kursy
 zamknięte się w tej liczbie nie mieszczą. Tę samą populację liczą: licznik i

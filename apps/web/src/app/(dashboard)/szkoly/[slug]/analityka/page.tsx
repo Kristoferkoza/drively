@@ -5,6 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { DATA_SCOPE_COUNT_NOTES } from '@/lib/work-permissions';
 import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
@@ -221,7 +222,10 @@ const SchoolAnalyticsPage = async ({
                                 schoolSlug={slug}
                             />
                         ))}
-                    <SchoolAnalyticsCharts analytics={analytics} />
+                    <SchoolAnalyticsCharts
+                        analytics={analytics}
+                        scopeNote={DATA_SCOPE_COUNT_NOTES[access.dataScope]}
+                    />
                 </>
             )}
         </div>

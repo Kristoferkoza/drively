@@ -2,20 +2,15 @@ import z from 'zod';
 
 import { courseExamSchema } from '@/lib/course-exams/schemas';
 import { paginatedSchema } from '@/lib/pagination';
+import { DATA_SCOPE_COUNT_NOTES } from '@/lib/work-permissions';
 import { safeGet } from '@/utils/safe-get';
 
 // The membership data scope a figure was counted over, as the backend reports it.
 const passRateScopeSchema = z.enum(['school', 'branches', 'own']);
 type PassRateScope = z.infer<typeof passRateScopeSchema>;
 
-const PASS_RATE_SCOPE_NOTES: Record<PassRateScope, string> = {
-    school: 'Liczone dla całej szkoły.',
-    branches: 'Liczone dla kursantów Twoich oddziałów.',
-    own: 'Liczone dla Twoich kursantów.',
-};
-
 export const getPassRateScopeNote = (scope: PassRateScope) =>
-    safeGet(PASS_RATE_SCOPE_NOTES, scope);
+    safeGet(DATA_SCOPE_COUNT_NOTES, scope);
 
 const practicalExamAttemptSummarySchema = z.object({
     passRate: z.int().min(0).max(100),

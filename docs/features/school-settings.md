@@ -112,7 +112,7 @@ Pozostale informacje sa tylko do odczytu:
 
 - **kod dolaczenia dla pracownikow** - kod, ktorym nowi czlonkowie zespolu dolaczaja do szkoly,
 - **stan weryfikacji w rejestrze**,
-- **liczniki aktywnych** pracownikow, pojazdow, ofert kursow i kursantow - kafelki prowadza wprost do odpowiednich modulow panelu.
+- **liczniki aktywnych** pracownikow, pojazdow, ofert kursow i kursantow - kafelki prowadza wprost do odpowiednich modulow panelu. Kafel „Aktywni kursanci” liczy całą szkołę bez względu na to, kto patrzy, i mówi to podpisem „Liczone dla całej szkoły.”, bo lista, którą otwiera, pokazuje instruktorowi tylko jego kursantów.
 
 ## Preferencje
 

@@ -114,8 +114,10 @@ const CategoryChart = <TPoint extends { count: number }>({
 
 export const SchoolAnalyticsCharts = ({
     analytics,
+    scopeNote,
 }: {
     analytics: SchoolAnalytics;
+    scopeNote: string;
 }) => (
     <div className="space-y-4">
         <MetricTileGrid className="sm:grid-cols-3 xl:grid-cols-3">
@@ -123,6 +125,7 @@ export const SchoolAnalyticsCharts = ({
                 variant="summary"
                 label="Aktywni kursanci"
                 value={analytics.activeStudentCount}
+                helper={scopeNote}
             />
             {analytics.showMoney && analytics.money && (
                 <>

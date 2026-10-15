@@ -1,5 +1,6 @@
 export { PERMISSION_KEYS, getEnabledPermissionAreas } from './constants';
 export {
+    DATA_SCOPE_COUNT_NOTES,
     DATA_SCOPE_LABELS,
     type DataScope,
     type WorkPermissions,

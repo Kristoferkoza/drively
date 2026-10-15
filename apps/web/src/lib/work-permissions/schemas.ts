@@ -69,6 +69,13 @@ export const DATA_SCOPE_LABELS: Record<DataScope, string> = {
     school: 'Cała szkoła',
 };
 
+// Said beside a count read over the viewer's whole reach, which no list filter narrows.
+export const DATA_SCOPE_COUNT_NOTES: Record<DataScope, string> = {
+    own: 'Liczone dla Twoich kursantów.',
+    branches: 'Liczone dla kursantów Twoich oddziałów.',
+    school: 'Liczone dla całej szkoły.',
+};
+
 // The panel's module registry, resolved and ordered by the backend. Only the
 // modules this membership reaches are sent, so the client never re-decides who
 // sees a tile, it decides how to draw one.

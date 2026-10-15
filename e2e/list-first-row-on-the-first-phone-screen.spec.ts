@@ -54,7 +54,19 @@ test("an instructor sees only the counters they can act on", async ({ page }) =>
   await signInAs(page, "instructor");
   await page.goto(`${SCHOOL}/kursanci`);
 
-  await expect(page.getByText("Kursanci łącznie", { exact: true })).toBeVisible();
+  await expect(page.getByText("Twoi kursanci", { exact: true })).toBeVisible();
   await expect(page.getByText("Bez instruktora", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Do sprawdzenia płatność", { exact: true })).toHaveCount(0);
+});
+
+test("the counters name the whole school and a search leaves them as they were", async ({ page }) => {
+  await signInAs(page, "owner");
+  await page.goto(`${SCHOOL}/kursanci`);
+
+  const total = page.locator("main .grid > *").filter({ hasText: "Kursanci w szkole" });
+  const before = (await total.textContent()) ?? "";
+  expect(before).toMatch(/\d/);
+
+  await page.goto(`${SCHOOL}/kursanci?szukaj=nikt-taki-nie-istnieje`);
+  await expect(total).toHaveText(before);
 });

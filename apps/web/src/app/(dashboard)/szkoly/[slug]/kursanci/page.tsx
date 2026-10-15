@@ -128,6 +128,7 @@ const StudentsPage = async ({
                 unpaidCount={summary.unpaidCount}
                 canAssignInstructors={access.canManageStudents}
                 canCheckPayments={access.canViewFinances}
+                dataScope={access.dataScope}
             />
 
             <StudentsList

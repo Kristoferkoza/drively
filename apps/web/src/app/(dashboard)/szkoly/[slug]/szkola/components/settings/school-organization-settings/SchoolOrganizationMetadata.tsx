@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 
 import { formatDateTime } from '@/lib/formatters/date';
 import { schoolRoutes } from '@/lib/routes';
+import { DATA_SCOPE_COUNT_NOTES } from '@/lib/work-permissions';
 
 import type { SchoolSettingsOrganization } from '../../../lib/settings/schemas';
 
@@ -13,16 +14,18 @@ interface StatTileProps {
     label: string;
     value: number | string;
     href: string;
+    helper?: string;
 }
 
 // The drill-down affordance rides the edge, not a fill change: hovering a
 // count must not repaint the tile (DESIGN.md, "meaning on the edge").
-const StatTile = ({ label, value, href }: StatTileProps) => (
+const StatTile = ({ label, value, href, helper }: StatTileProps) => (
     <Link href={href} className="focus-visible:focus-ring block rounded-lg">
         <MetricTile
             variant="summary"
             label={label}
             value={value}
+            helper={helper}
             className="hover:border-primary/60 h-full"
         />
     </Link>
@@ -85,6 +88,8 @@ export const SchoolOrganizationStats = ({
             label="Aktywni kursanci"
             value={organization.activeStudentsCount}
             href={schoolRoutes.students.format({ schoolSlug })}
+            // Counted over the whole school whoever looks; the list it opens keeps the viewer's reach.
+            helper={DATA_SCOPE_COUNT_NOTES.school}
         />
     </div>
 );
