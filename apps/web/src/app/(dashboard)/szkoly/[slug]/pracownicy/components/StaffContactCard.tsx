@@ -20,16 +20,21 @@ export const StaffContactCard = ({ staff }: StaffContactCardProps) => (
                 {staff.email}
             </IconText>
             {staff.phoneNumber && (
-                <Button
-                    variant="outline"
-                    className="w-full"
-                    asChild
-                    icon={Phone}
-                >
-                    <a href={`tel:${staff.phoneNumber.replace(/\s/g, '')}`}>
-                        Zadzwoń
-                    </a>
-                </Button>
+                <>
+                    <IconText icon={Phone} className="gap-2">
+                        {staff.phoneNumber}
+                    </IconText>
+                    <Button
+                        variant="outline"
+                        className="w-full"
+                        asChild
+                        icon={Phone}
+                    >
+                        <a href={`tel:${staff.phoneNumber.replace(/\s/g, '')}`}>
+                            Zadzwoń
+                        </a>
+                    </Button>
+                </>
             )}
         </CardContent>
     </Card>
