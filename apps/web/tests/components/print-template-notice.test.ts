@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 
 import {
     PRINT_WORKING_LAYOUT_NOTICE,
+    PRINT_WORKING_LAYOUT_NOTICE_V2,
     printTemplateLine,
 } from '@/lib/print/template-version';
 
@@ -34,15 +35,22 @@ describe('the printed sheet names its template', () => {
         );
         assert.equal(
             printTemplateLine('internalExamSheet'),
-            `Wzór: arkusz przebiegu egzaminu wewnętrznego · ${PRINT_WORKING_LAYOUT_NOTICE}`,
+            `Wzór: arkusz przebiegu egzaminu wewnętrznego · ${PRINT_WORKING_LAYOUT_NOTICE_V2}`,
         );
     });
 
     it('never claims the layout is compliant', () => {
-        assert.ok(
-            !/(?<!nie)oznaczony jako zgodny/.test(PRINT_WORKING_LAYOUT_NOTICE),
-        );
-        assert.match(PRINT_WORKING_LAYOUT_NOTICE, /oczekuje na potwierdzenie/);
+        for (const notice of [
+            PRINT_WORKING_LAYOUT_NOTICE,
+            PRINT_WORKING_LAYOUT_NOTICE_V2,
+        ]) {
+            assert.ok(!/(?<!nie)oznaczony jako zgodny/.test(notice));
+            assert.match(notice, /oczekuje na potwierdzenie/);
+        }
+    });
+
+    it('marks the exam sheet with only the examiner signature as version 2', () => {
+        assert.match(PRINT_WORKING_LAYOUT_NOTICE_V2, /^układ roboczy v2 /);
     });
 });
 

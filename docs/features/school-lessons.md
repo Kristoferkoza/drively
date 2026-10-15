@@ -290,10 +290,11 @@ szukać brakujących wpisów.
 
 Karta „Dokumentacja szkolenia” na zakładce Lekcje kursanta czyta tę samą
 zgodność liczników: gdy suma wpisów oficjalnych nie zgadza się z licznikiem
-kursu (np. licznik 12 godz. i jeden wpis), karta nie mówi „Gotowa”: ma odznakę
-„Rozbieżne”, obok „Niekompletna” albo „Z ostrzeżeniami”, gdy wpisy mają też
-inne braki, a pod liczbą wpisów stoją obie wartości z odsyłaczem „Sprawdź
-braki na podglądzie karty”.
+kursu (np. licznik 12 godz. i jeden wpis), karta zostaje przy swoim stanie
+(„Gotowa”, „Z ostrzeżeniami” albo „Niekompletna”) i ma obok odznakę
+„Rozbieżne”, a pod liczbą wpisów stoją obie wartości z odsyłaczem „Sprawdź
+braki na podglądzie karty”. Rozbieżność nie blokuje stanu „Gotowa”, ale nie da
+się jej przeoczyć.
 
 ## Retencja dokumentacji szkoleniowej
 

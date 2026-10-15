@@ -18,7 +18,7 @@ interface PrintPageActionsProps {
     titleAs?: 'h1' | 'h2';
 }
 
-/** Actions stack under the heading: two labels plus a description never fit one row. */
+/** Actions stack under the description: two labels plus a description never fit one row. */
 export const PrintPageActions = ({
     title,
     description,
@@ -32,7 +32,8 @@ export const PrintPageActions = ({
         className="bg-card flex flex-col gap-3 rounded-lg border p-4"
     >
         <div className="space-y-1">
-            <TitleTag className="text-xl font-bold">{title}</TitleTag>
+            {/* The document below prints the same title, so on screen it shows once. */}
+            <TitleTag className="sr-only">{title}</TitleTag>
             <p className="text-muted-foreground text-sm">{description}</p>
         </div>
         <div className="flex flex-wrap gap-2">

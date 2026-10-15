@@ -27,6 +27,7 @@ PUBLISHED_FINGERPRINTS = {
     (COMPLETION_CERTIFICATE, 1): "e31178057ed3c051",
     (COMPLETION_CERTIFICATE, 2): "ca5238ee9eb1db8b",
     (STUDENT_CONTRACT, 1): "1525e074acbf464c",
+    (STUDENT_CONTRACT, 2): "9a6d730c8c6b80b5",
     (THEORY_SCHEDULE, 1): "d086746a71a345c2",
 }
 
@@ -95,13 +96,14 @@ def test_the_described_template_carries_the_section_order():
     described = describe_template(get_template(STUDENT_CONTRACT))
 
     assert described["key"] == STUDENT_CONTRACT
-    assert described["version"] == 1
+    assert described["version"] == 2
     assert [section["key"] for section in described["sections"]] == [
         "parties",
         "scope",
         "price",
         "duties",
         "privacy",
+        "conclusion",
         "signatures",
     ]
 

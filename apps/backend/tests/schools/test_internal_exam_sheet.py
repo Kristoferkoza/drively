@@ -70,31 +70,29 @@ def test_the_sheet_carries_the_scope_the_remarks_and_the_result():
     assert response.data["remarks"].startswith("Pewna jazda")
     assert response.data["status"] == CourseExamStatus.PASSED
     assert response.data["examinerSignedAt"] is None
-    assert response.data["studentSignedAt"] is None
+    assert "studentSignedAt" not in response.data
 
 
-def test_the_examiner_signs_and_the_student_signs_after_them():
+def test_the_examiner_signature_is_the_only_one_the_sheet_takes():
     school, enrollment, exam, client = _setup()
-    url = _url(school, enrollment, exam)
 
-    examiner = client.post(url, {}, format="json")
-    student = client.post(url, {"signature": "student"}, format="json")
+    response = client.post(_url(school, enrollment, exam), {}, format="json")
 
-    assert examiner.status_code == 200
-    assert examiner.data["examinerSignedAt"] is not None
-    assert student.status_code == 200
-    assert student.data["studentSignedAt"] is not None
+    assert response.status_code == 200
+    assert response.data["examinerSignedAt"] is not None
+    assert "studentSignedAt" not in response.data
 
 
-def test_the_student_cannot_sign_before_the_examiner():
-    """A sheet the examiner has not closed is not the document the student is
-    confirming."""
+def test_a_request_for_the_student_signature_signs_nothing():
+    """The sheet has no line for the student, and asking for one must not turn
+    into the examiner's signature either."""
     school, enrollment, exam, client = _setup()
 
     response = client.post(_url(school, enrollment, exam), {"signature": "student"}, format="json")
 
     assert response.status_code == 400
     exam.refresh_from_db()
+    assert exam.examiner_signed_at is None
     assert exam.student_signed_at is None
 
 

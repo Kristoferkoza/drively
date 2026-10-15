@@ -21,7 +21,6 @@ const internalExamSheetSchema = z.object({
     examinerName: z.string(),
     examinerAssigned: z.boolean(),
     examinerSignedAt: dateTimeSchema.nullable(),
-    studentSignedAt: dateTimeSchema.nullable(),
 });
 
 export const rawInternalExamSheetSchema = createRawSchema(

@@ -36,7 +36,6 @@ export const signInternalExamSheetAsExaminer = async (
                 input.schoolSlug,
                 input.courseUuid,
                 input.examUuid,
-                'examiner',
             ),
         isSuccess: examSheetSigned,
         revalidate: () => getExamSheetPaths(input),
@@ -53,32 +52,4 @@ export const signInternalExamSheetAsExaminer = async (
         }),
         errorMessage: 'Nie udało się podpisać arkusza jako egzaminator.',
         logLabel: 'signInternalExamSheetAsExaminer',
-    });
-
-export const confirmInternalExamSheetStudentSignature = async (
-    input: SignInternalExamSheetInput,
-): Promise<FormState> =>
-    runMutationAction({
-        mutate: () =>
-            signSchoolInternalExamSheet(
-                input.schoolSlug,
-                input.courseUuid,
-                input.examUuid,
-                'student',
-            ),
-        isSuccess: examSheetSigned,
-        revalidate: () => getExamSheetPaths(input),
-        success: () => ({
-            success: true,
-            message: 'Podpis kursanta został potwierdzony.',
-        }),
-        failure: (result) => ({
-            success: false,
-            message: getSignatureErrorMessage(
-                result,
-                'Nie udało się potwierdzić podpisu kursanta.',
-            ),
-        }),
-        errorMessage: 'Nie udało się potwierdzić podpisu kursanta.',
-        logLabel: 'confirmInternalExamSheetStudentSignature',
     });

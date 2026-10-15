@@ -70,7 +70,9 @@ test("the exam sheet leaves room to sign and keeps the missing e-signature off p
   const missing = page.getByText("Brak podpisu elektronicznego");
   await expect(missing.first()).toBeVisible();
 
-  await expectRoomToSign(page, ["Podpis egzaminatora", "Podpis osoby szkolonej"]);
+  await expectRoomToSign(page, ["Podpis egzaminatora"]);
+  // The sheet carries only the examiner's signature.
+  await expect(page.getByText("Podpis osoby szkolonej")).toHaveCount(0);
   await expect(missing.first()).toBeHidden();
 
   expectNoPageErrors(telemetry);

@@ -9,15 +9,11 @@ import {
     type InternalExamSheet,
 } from '../exam-sheet-schemas';
 
-type InternalExamSheetSignature = 'examiner' | 'student';
-
-// The sheet's own signature endpoint. Either signer is a staff member confirming
-// the signature in person, so both branches call the same membership-scoped POST.
+// The sheet's own signature endpoint: the examiner's, confirmed in person by staff.
 export const signSchoolInternalExamSheet = async (
     schoolSlug: string,
     courseUuid: string,
     examUuid: string,
-    signature: InternalExamSheetSignature,
 ): Promise<MutationResult<'sheet', InternalExamSheet>> => {
     const response = await api.post(
         schoolsApiPaths.membershipInternalExamSheet.format({
@@ -25,16 +21,12 @@ export const signSchoolInternalExamSheet = async (
             courseUuid,
             examUuid,
         }),
-        { signature },
     );
 
     return readMutation(response, {
         key: 'sheet',
         parse: (raw) => rawInternalExamSheetSchema.parse(raw),
-        fallbackMessage:
-            signature === 'student'
-                ? 'Nie udało się potwierdzić podpisu kursanta.'
-                : 'Nie udało się podpisać arkusza jako egzaminator.',
+        fallbackMessage: 'Nie udało się podpisać arkusza jako egzaminator.',
         failureCode: 'INTERNAL_EXAM_SHEET_SIGN_FAILED',
     });
 };

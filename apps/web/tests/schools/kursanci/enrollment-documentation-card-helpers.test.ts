@@ -231,10 +231,11 @@ describe('getDocumentationCardBadges', () => {
         ]);
     });
 
-    it('says the counters disagree instead of calling the record ready', () => {
-        // A 12-hour counter against one documented lesson: every entry may be
-        // complete, the record book still does not match the course.
+    it('keeps a complete record ready and names the counter mismatch beside it', () => {
+        // A 12-hour counter against one documented lesson: every entry is
+        // complete, so the record is ready, and the card still shows the gap.
         assert.deepEqual(getDocumentationCardBadges('ready', false), [
+            { label: 'Gotowa', variant: 'success' },
             { label: 'Rozbieżne', variant: 'warning' },
         ]);
     });

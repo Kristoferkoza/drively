@@ -2,8 +2,8 @@ from rest_framework import serializers
 
 
 class InternalExamSheetSignSerializer(serializers.Serializer):
-    # The examiner signs unless the office records the learner's signature.
-    signature = serializers.ChoiceField(choices=("examiner", "student"), required=False)
+    # The sheet has one signature line, the examiner's.
+    signature = serializers.ChoiceField(choices=("examiner",), required=False)
 
 
 class InternalExamSheetSerializer(serializers.Serializer):
@@ -22,4 +22,3 @@ class InternalExamSheetSerializer(serializers.Serializer):
     examinerName = serializers.CharField(allow_blank=True)
     examinerAssigned = serializers.BooleanField()
     examinerSignedAt = serializers.DateTimeField(allow_null=True)
-    studentSignedAt = serializers.DateTimeField(allow_null=True)

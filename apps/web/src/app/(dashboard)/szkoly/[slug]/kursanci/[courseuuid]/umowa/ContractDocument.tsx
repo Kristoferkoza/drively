@@ -5,6 +5,13 @@ import { formatNumber } from '@/lib/formatters/number';
 
 import type { StudentContract } from './contract-schemas';
 
+// Filled in by hand on paper, like the signatures under it.
+const BlankLine = () => (
+    <span className="inline-block w-36 border-b align-bottom">
+        <span className="sr-only">do wpisania</span>
+    </span>
+);
+
 export const ContractDocument = ({
     contract,
 }: {
@@ -167,6 +174,12 @@ export const ContractDocument = ({
                     {contract.privacyNoticeVersion}
                 </p>
             </section>
+
+            {/* No conclusion date is stored, and a printed one would be the print date. */}
+            <p data-contract-conclusion className="pt-4 text-sm">
+                Umowę zawarto w miejscowości{' '}
+                {contract.school.city || <BlankLine />} dnia <BlankLine />.
+            </p>
 
             <section className="grid gap-8 pt-10 sm:grid-cols-2">
                 <p className="w-full border-t pt-1 text-xs">

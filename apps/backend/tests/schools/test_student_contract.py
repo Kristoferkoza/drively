@@ -65,7 +65,8 @@ def test_the_contract_states_the_parties_the_course_and_the_price():
     assert response.data["student"]["fullName"] == "Ola Kursantka"
     assert response.data["course"]["totalPrice"] == 3300
     # Never claims a legal review nobody has done.
-    assert "wzór roboczy" in response.data["templateVersion"]
+    assert "wzór roboczy v2" in response.data["templateVersion"]
+    assert response.data["template"]["sections"][-2]["key"] == "conclusion"
 
 
 def test_the_payment_terms_come_from_the_agreed_instalments():

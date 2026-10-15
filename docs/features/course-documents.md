@@ -343,3 +343,14 @@ dokument i to jest gorsze niż odmowa.
 Wzory żyją w kodzie i jest ich dziś kilka: zaświadczenie o ukończeniu szkolenia,
 umowa o szkolenie i harmonogram zajęć teoretycznych. Edytora wzorów nie ma
 świadomie.
+
+Umowa o szkolenie jest w wersji 2, nadal roboczej i czekającej na weryfikację
+prawną. Nad podpisami stoi zdanie „Umowę zawarto w miejscowości … dnia …”.
+Miejscowość to miasto szkoły, a gdy szkoła go nie podała, linia do wpisania.
+Data jest zawsze linią do wpisania ręcznie: produkt nie zna dnia zawarcia umowy,
+a data wydruku nie jest tą datą.
+
+Strony wydruku dokumentów kursanta (umowa, zaświadczenie, harmonogram teorii,
+arkusz egzaminu wewnętrznego i karta przeprowadzonych zajęć) mają na ekranie
+jedną szerokość, arkusza A4, na którym się drukują. Tytuł stoi tylko na samym
+dokumencie; nad nim zostają opis i przyciski powrotu oraz druku.

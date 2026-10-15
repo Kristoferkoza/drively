@@ -11,6 +11,7 @@ make a change to that one place deliberate instead of incidental.
 
 from apps.schools.services.print_templates import (
     LEGAL_REVIEW_NOTICE,
+    LEGAL_REVIEW_NOTICE_V2,
     WORKING_LAYOUT_NOTICE,
     legal_review_label,
     working_layout_label,
@@ -31,6 +32,15 @@ def test_the_contract_waits_on_a_lawyer_and_says_so_differently():
     assert legal_review_label("umowa o szkolenie") == (f"umowa o szkolenie · {LEGAL_REVIEW_NOTICE}")
 
 
+def test_the_second_contract_version_is_still_a_draft_for_a_lawyer():
+    assert LEGAL_REVIEW_NOTICE_V2 == (
+        "wzór roboczy v2 (2026-10), projekt do weryfikacji prawnej, nieoznaczony jako zgodny"
+    )
+    assert legal_review_label("umowa o szkolenie", LEGAL_REVIEW_NOTICE_V2) == (
+        f"umowa o szkolenie · {LEGAL_REVIEW_NOTICE_V2}"
+    )
+
+
 def test_every_document_label_keeps_its_template_and_its_notice():
     assert working_layout_label("zgłoszenie do starosty") == (f"zgłoszenie do starosty · {NOTICE}")
     assert working_layout_label("książka ewidencji osób szkolonych") == (
@@ -45,7 +55,7 @@ def test_every_document_label_keeps_its_template_and_its_notice():
 
 
 def test_no_notice_ever_calls_a_draft_layout_compliant():
-    for notice in (WORKING_LAYOUT_NOTICE, LEGAL_REVIEW_NOTICE):
+    for notice in (WORKING_LAYOUT_NOTICE, LEGAL_REVIEW_NOTICE, LEGAL_REVIEW_NOTICE_V2):
         assert "nieoznaczony jako zgodny" in notice or "zgodny" not in notice
 
 
@@ -57,9 +67,9 @@ def test_the_four_services_take_the_sentence_from_one_place():
     assert REPORT_VERSION.endswith(NOTICE)
     assert REGISTER_VERSION.endswith(NOTICE)
 
-    labels = [variants[0].label for variants in TEMPLATES.values() if variants]
+    labels = [variants[-1].label for variants in TEMPLATES.values() if variants]
     drafts = [label for label in labels if label.endswith(NOTICE)]
-    legal = [label for label in labels if label.endswith(LEGAL_REVIEW_NOTICE)]
+    legal = [label for label in labels if label.endswith(LEGAL_REVIEW_NOTICE_V2)]
 
     # Two layouts wait on practitioners, the contract waits on a lawyer, and no
     # template is left without a version line at all.

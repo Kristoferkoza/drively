@@ -67,7 +67,7 @@ export function DocumentationPrintPage<T>({
     }
 
     return (
-        <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+        <main className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
             <style>{routeStyles}</style>
             <PrintPageActions
                 titleAs={titleAs}

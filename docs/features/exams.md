@@ -155,23 +155,23 @@ nigdy pojedynczych podejsc konkretnych kursantow.
 ## Arkusz przebiegu egzaminu wewnetrznego
 
 Egzamin wewnetrzny ma wlasny dokument: **arkusz przebiegu**. Zbiera zakres
-egzaminu, przebieg i uwagi, wynik oraz egzaminatora, a na koncu miejsca na
-podpis egzaminatora i osoby szkolonej wraz z data zlozenia podpisu. Nad każdą
-linią podpisu zostają 3 cm wolnego papieru, a nazwisko stoi pod linią. Podpis
+egzaminu, przebieg i uwagi, wynik oraz egzaminatora, a na końcu miejsce na
+podpis egzaminatora wraz z datą złożenia podpisu. Podpisu osoby szkolonej arkusz
+nie ma. Nad linią podpisu zostają 3 cm wolnego papieru, a nazwisko stoi pod
+linią. Linia wzoru na arkuszu mówi „układ roboczy v2”: to nadal układ roboczy,
+który czeka na potwierdzenie praktyków OSK. Podpis
 elektroniczny drukuje się z datą, a jego brak („Brak podpisu elektronicznego”)
 widać tylko na ekranie. Wiersz „Wynik” przed wpisaniem wyniku mówi „jeszcze
 brak”, a nie status egzaminu, a przy odwołanym egzaminie „brak, egzamin
 odwołany”.
 
-Kolejnosc podpisow nie jest przypadkowa:
+Podpis egzaminatora ma swoje warunki:
 
 - arkusz podpisuje sie **po zapisaniu wyniku** - podpis pod pustym wynikiem
   niczego nie potwierdza,
 - arkusz podpisuje **przypisany egzaminator** - dopóki egzamin nie ma
   egzaminatora, backend odmawia podpisu, a strona arkusza zamiast przycisku
   prosi o przypisanie go w edycji egzaminu,
-- kursant podpisuje **po egzaminatorze** - arkusz, ktorego egzaminator nie
-  zamknal, nie jest dokumentem, ktory kursant potwierdza,
 - podpisu nie sklada sie dwa razy.
 
 Arkusz dotyczy wylacznie egzaminow wewnetrznych; egzamin panstwowy dokumentuje
@@ -192,10 +192,11 @@ ani egzaminatora, ani zakresu nie da się już zmienić - podobnie jak wyniku i
 kursanta.
 
 **Podpisanie arkusza.** Na stronie arkusza pracownik z uprawnieniem do
-zarządzania egzaminami podpisuje go w dwóch krokach: najpierw „Podpisz jako
-egzaminator” (dostępne dopiero po zapisaniu wyniku), potem „Potwierdź podpis
-kursanta” - obie akcje potwierdza obecność drugiej strony, elektroniczny
-podpis nie zastępuje własnoręcznego złożonego poza panelem.
+zarządzania egzaminami podpisuje go przyciskiem „Podpisz jako egzaminator”
+(dostępnym dopiero po zapisaniu wyniku). Akcja potwierdza obecność egzaminatora,
+a elektroniczny podpis nie zastępuje własnoręcznego złożonego poza panelem.
+Backend przyjmuje tylko podpis egzaminatora: żądanie podpisu kursanta kończy się
+odmową i niczego nie podpisuje.
 
 ## Egzaminy w aplikacji mobilnej
 

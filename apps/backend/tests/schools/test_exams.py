@@ -1286,9 +1286,9 @@ def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():
 
 
 def test_a_signed_internal_exam_sheet_can_not_be_reassigned():
-    """A signature belongs to the examiner and the student who signed it;
-    moving the exam to a different student afterwards would leave the
-    printed sheet attributing someone else's signature to them."""
+    """The examiner signed the sheet of one student's exam; moving the exam
+    to a different student afterwards would put that signature under an
+    exam the other student never took."""
     manager = create_user("reassign-signed-manager@example.com")
     signed_student = create_user("reassign-signed-student@example.com")
     other_student = create_user("reassign-signed-other@example.com")

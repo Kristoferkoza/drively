@@ -116,16 +116,15 @@ const MISMATCH_BADGE: DocumentationCardBadge = {
     variant: 'warning',
 };
 
-/** A record book that disagrees with the course counter is never "ready"; the mismatch stands beside any other gap rather than hiding it. */
+/** A record book that disagrees with the course counter keeps its status, with the mismatch named beside it rather than hiding either. */
 export const getDocumentationCardBadges = (
     status: EnrollmentDocumentationCompletenessStatus,
     practiceHoursReconciled: boolean,
 ): DocumentationCardBadge[] => {
     const completeness =
         safeGet(COMPLETENESS_BADGES, status) ?? COMPLETENESS_BADGES.blocked;
-    if (practiceHoursReconciled) return [completeness];
-    return status === 'ready'
-        ? [MISMATCH_BADGE]
+    return practiceHoursReconciled
+        ? [completeness]
         : [completeness, MISMATCH_BADGE];
 };
 

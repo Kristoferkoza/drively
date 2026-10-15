@@ -22,10 +22,15 @@ LEGAL_REVIEW_NOTICE = (
     "wzór roboczy v1 (2026-07) — projekt do weryfikacji prawnej, nieoznaczony jako zgodny"
 )
 
+# Version 2 adds the date and place of conclusion and is still waiting on the same review.
+LEGAL_REVIEW_NOTICE_V2 = (
+    "wzór roboczy v2 (2026-10), projekt do weryfikacji prawnej, nieoznaczony jako zgodny"
+)
+
 
 def working_layout_label(template: str) -> str:
     return f"{template} · {WORKING_LAYOUT_NOTICE}"
 
 
-def legal_review_label(template: str) -> str:
-    return f"{template} · {LEGAL_REVIEW_NOTICE}"
+def legal_review_label(template: str, notice: str = LEGAL_REVIEW_NOTICE) -> str:
+    return f"{template} · {notice}"

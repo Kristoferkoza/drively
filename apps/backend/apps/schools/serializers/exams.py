@@ -345,9 +345,9 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
             for key, field in self.SHEET_LOCKED_FIELDS
             if key in attrs and attrs[key] != getattr(instance, field)
         ]
-        # The signature is the examiner's and the student's, so reassigning
-        # the exam to a different enrollment after it was signed would leave
-        # the printed sheet attributing someone else's signature to them.
+        # The signed sheet names the student who was examined, so reassigning
+        # the exam to a different enrollment would put the examiner's
+        # signature under an exam that student never took.
         reassigned = (
             "enrollmentUuid" in attrs and attrs["enrollmentUuid"] != instance.enrollment.uuid
         )

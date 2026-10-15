@@ -11,10 +11,7 @@ from ..serializers.internal_exam_sheet import (
     InternalExamSheetSerializer,
     InternalExamSheetSignSerializer,
 )
-from ..services.internal_exam_sheet import (
-    sign_exam_sheet_as_examiner,
-    sign_exam_sheet_as_student,
-)
+from ..services.internal_exam_sheet import sign_exam_sheet_as_examiner
 from .memberships import (
     get_school_exam_management_membership,
     get_school_student_membership,
@@ -53,7 +50,6 @@ def _sheet_payload(exam):
         # The signature needs one; the name alone may be a fallback to the signer.
         "examinerAssigned": exam.examiner_id is not None,
         "examinerSignedAt": exam.examiner_signed_at,
-        "studentSignedAt": exam.student_signed_at,
     }
 
 
@@ -85,13 +81,9 @@ class SchoolInternalExamSheetView(APIView):
     @transaction.atomic
     def post(self, request, school_uuid, enrollment_uuid, exam_uuid):
         membership = get_school_exam_management_membership(request.user, school_uuid)
+        InternalExamSheetSignSerializer(data=request.data).is_valid(raise_exception=True)
         exam = self._get_exam(membership, enrollment_uuid, exam_uuid, for_update=True)
-
-        signature = (request.data or {}).get("signature")
-        if signature == "student":
-            sign_exam_sheet_as_student(exam)
-        else:
-            sign_exam_sheet_as_examiner(exam, signed_by=request.user)
+        sign_exam_sheet_as_examiner(exam, signed_by=request.user)
 
         exam.refresh_from_db()
         return Response(InternalExamSheetSerializer(_sheet_payload(exam)).data)

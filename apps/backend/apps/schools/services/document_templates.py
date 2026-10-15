@@ -8,7 +8,7 @@ import json
 from dataclasses import dataclass, replace
 from typing import Any
 
-from .print_templates import legal_review_label, working_layout_label
+from .print_templates import LEGAL_REVIEW_NOTICE_V2, legal_review_label, working_layout_label
 
 COMPLETION_CERTIFICATE = "completionCertificate"
 STUDENT_CONTRACT = "studentContract"
@@ -55,6 +55,21 @@ _COMPLETION_CERTIFICATE_V1 = DocumentTemplate(
     ),
 )
 
+_STUDENT_CONTRACT_V1 = DocumentTemplate(
+    key=STUDENT_CONTRACT,
+    version=1,
+    label=legal_review_label("umowa o szkolenie"),
+    required_fields=("school.name", "student.fullName", "course.category"),
+    sections=(
+        TemplateSection("parties", "Strony umowy"),
+        TemplateSection("scope", "Zakres szkolenia"),
+        TemplateSection("price", "Cena i harmonogram płatności"),
+        TemplateSection("duties", "Obowiązki stron"),
+        TemplateSection("privacy", "Informacja o przetwarzaniu danych"),
+        TemplateSection("signatures", "Podpisy"),
+    ),
+)
+
 # Published versions, oldest first. A new version is appended; the entries above
 # it are never edited.
 TEMPLATES: dict[str, tuple[DocumentTemplate, ...]] = {
@@ -73,18 +88,16 @@ TEMPLATES: dict[str, tuple[DocumentTemplate, ...]] = {
         ),
     ),
     STUDENT_CONTRACT: (
-        DocumentTemplate(
-            key=STUDENT_CONTRACT,
-            version=1,
-            label=legal_review_label("umowa o szkolenie"),
-            required_fields=("school.name", "student.fullName", "course.category"),
+        _STUDENT_CONTRACT_V1,
+        # Version 2 says when and where the parties concluded it, above the signatures.
+        replace(
+            _STUDENT_CONTRACT_V1,
+            version=2,
+            label=legal_review_label("umowa o szkolenie", LEGAL_REVIEW_NOTICE_V2),
             sections=(
-                TemplateSection("parties", "Strony umowy"),
-                TemplateSection("scope", "Zakres szkolenia"),
-                TemplateSection("price", "Cena i harmonogram płatności"),
-                TemplateSection("duties", "Obowiązki stron"),
-                TemplateSection("privacy", "Informacja o przetwarzaniu danych"),
-                TemplateSection("signatures", "Podpisy"),
+                *_STUDENT_CONTRACT_V1.sections[:-1],
+                TemplateSection("conclusion", "Data i miejsce zawarcia umowy"),
+                _STUDENT_CONTRACT_V1.sections[-1],
             ),
         ),
     ),

@@ -29,7 +29,7 @@ import {
 
 export const metadata = privatePageMetadata(
     'Arkusz przebiegu egzaminu wewnętrznego',
-    'Dokument przebiegu egzaminu wewnętrznego wraz z podpisami egzaminatora i kursanta.',
+    'Dokument przebiegu egzaminu wewnętrznego wraz z podpisem egzaminatora.',
 );
 
 // A missing electronic signature is a screen state: on paper the free space
@@ -82,12 +82,12 @@ const SchoolInternalExamSheetPage = async ({
     const canManageExams = access.canManageExams || access.canManageStudents;
 
     return (
-        <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+        <main className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
             <style>{EXAM_SHEET_PRINT_STYLES}</style>
             <PrintPageActions
                 chromeAttr="data-exam-sheet-print-chrome"
                 title="Arkusz egzaminu wewnętrznego"
-                description="Dokument przebiegu egzaminu z miejscem na podpis egzaminatora i osoby szkolonej."
+                description="Dokument przebiegu egzaminu z miejscem na podpis egzaminatora."
                 backHref={schoolRoutes.studentTab.format({
                     schoolSlug: slug,
                     courseUuid: courseuuid,
@@ -174,12 +174,6 @@ const SchoolInternalExamSheetPage = async ({
                             signedAt={sheet.examinerSignedAt}
                         />
                     </PrintSignature>
-                    <PrintSignature
-                        caption="Podpis osoby szkolonej"
-                        name={sheet.studentName}
-                    >
-                        <ElectronicSignature signedAt={sheet.studentSignedAt} />
-                    </PrintSignature>
                 </section>
 
                 <ExamSheetSignatureActions
@@ -189,7 +183,6 @@ const SchoolInternalExamSheetPage = async ({
                     status={sheet.status}
                     examinerAssigned={sheet.examinerAssigned}
                     examinerSignedAt={sheet.examinerSignedAt}
-                    studentSignedAt={sheet.studentSignedAt}
                     canSign={canManageExams}
                 />
             </article>
