@@ -197,6 +197,14 @@ Widzi przygotowane przez niego wolne terminy, moze je filtrowac po dlugosci (60,
 przypisane do terminu. Ten sam widok jest dostepny jako kalendarz, gdzie kursant
 widzi swoje jazdy i wolne terminy obok siebie.
 
+Gdy w oglądanym tygodniu kalendarza nie ma żadnego wolnego terminu, nad siatką
+stoi informacja z przyciskiem „Najbliższy wolny termin”. Przycisk przenosi
+kalendarz na dzień pierwszego wolnego terminu, szukanego tym samym zapytaniem o
+zakres kalendarza przez 31 dni od dnia po tym tygodniu (albo od dziś, gdy tydzień
+już minął). Gdy w tym czasie nie ma żadnego, informacja podaje, do kiedy szukano,
+i odsyła do szkoły. Kurs bez przypisanego instruktora tej informacji nie ma, bo
+nowe wolne terminy nie mogą się w nim pojawić.
+
 Kursant nie zarezerwuje wiecej godzin, niz zostalo mu w kursie - juz zaplanowane i
 zaproponowane jazdy pomniejszaja dostepna pule. Obowiązuje go też dobowy limit
 godzin z § 11, ten sam co w panelu szkoły. Jesli kurs nie ma aktywnego

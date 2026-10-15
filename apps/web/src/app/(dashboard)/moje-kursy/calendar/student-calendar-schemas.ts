@@ -50,6 +50,11 @@ export type StudentCalendarEvent = z.infer<
 export type StudentCalendarRange = z.infer<
     typeof rawStudentCalendarRangeSchema
 >;
+/** The first free slot after a week without one, and the last day the search reached. */
+export interface NextFreeSlotLookup {
+    searchedUntil: string;
+    slot: Pick<StudentCalendarEvent, 'date' | 'startTime'> | null;
+}
 export type StudentCalendarEventType = z.infer<
     typeof studentCalendarEventTypeSchema
 >;

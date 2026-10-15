@@ -1,3 +1,5 @@
+import { addDays, formatISO, max } from 'date-fns';
+
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
@@ -30,6 +32,22 @@ export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
 const STUDENT_EVENT_KIND_LABELS: Record<StudentCalendarEventType, string> = {
     lesson: 'Jazda',
     bookable_slot: 'Wolny termin',
+};
+
+// The calendar range endpoint answers at most 31 days, so the search reaches that far.
+const FREE_SLOT_SEARCH_DAYS = 30;
+
+const toDateParam = (date: Date): string =>
+    formatISO(date, { representation: 'date' });
+
+/** Where the next free slot is looked for after a week without one: from the next day, or from today once that week is over. */
+export const getNextFreeSlotSearchRange = (weekEnd: Date, today: Date) => {
+    const dateFrom = max([addDays(weekEnd, 1), today]);
+
+    return {
+        dateFrom: toDateParam(dateFrom),
+        dateTo: toDateParam(addDays(dateFrom, FREE_SLOT_SEARCH_DAYS)),
+    };
 };
 
 const formatLessonDuration = (minutes: number): string => {

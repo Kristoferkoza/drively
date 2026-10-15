@@ -13,8 +13,10 @@ import {
 import { query, type QueryParams } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
+import { getNextFreeSlotSearchRange } from '../../calendar/student-calendar-adapter';
 import {
     rawStudentCalendarRangeSchema,
+    type NextFreeSlotLookup,
     type StudentCalendarRange,
 } from '../../calendar/student-calendar-schemas';
 import {
@@ -106,6 +108,25 @@ export const getMyCourseCalendarRange = async (
             nullableStatuses: [400, 403, 404],
         },
     );
+};
+
+// Null when the range read fails, so a failed lookup never reads as "no free slots".
+export const getMyCourseNextFreeSlot = async (
+    uuid: string,
+    weekEnd: Date,
+): Promise<NextFreeSlotLookup | null> => {
+    const range = getNextFreeSlotSearchRange(weekEnd, new Date());
+    const calendar = await getMyCourseCalendarRange(uuid, range);
+    if (!calendar) return null;
+
+    const slot = calendar.events.find(
+        (event) => event.type === 'bookable_slot',
+    );
+
+    return {
+        searchedUntil: range.dateTo,
+        slot: slot ? { date: slot.date, startTime: slot.startTime } : null,
+    };
 };
 
 export const getMyCourseReadiness = cache(

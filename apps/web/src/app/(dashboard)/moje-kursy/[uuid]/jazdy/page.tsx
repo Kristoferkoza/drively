@@ -17,7 +17,11 @@ import {
     respondToMyCourseInstructorProposalAction,
     signMyCourseLessonCardAction,
 } from '../../lib/actions/lessons';
-import { getMyCourse, getMyCourseCalendarRange } from '../../lib/api/courses';
+import {
+    getMyCourse,
+    getMyCourseCalendarRange,
+    getMyCourseNextFreeSlot,
+} from '../../lib/api/courses';
 import { getMyCourseLessonCards } from '../../lib/api/lessons';
 
 export const metadata = privatePageMetadata(
@@ -83,6 +87,17 @@ const MyCourseBookingPage = async ({
         (proposal) => proposal.isActive,
     );
 
+    // A week without a free slot says when the next one is; without an
+    // instructor no slot can appear, so there is nothing to look for.
+    const nextFreeSlot =
+        calendar?.instructorUuid &&
+        !calendar.events.some((event) => event.type === 'bookable_slot')
+            ? await getMyCourseNextFreeSlot(
+                  uuid,
+                  weekDays.at(-1) ?? selectedDay,
+              )
+            : null;
+
     // A missing course-level instructor no longer suppresses the calendar: the
     // learner's own lessons render regardless. Only a genuine fetch failure
     // returns no calendar, and the booking card is its fallback.
@@ -99,6 +114,7 @@ const MyCourseBookingPage = async ({
                 <StudentCourseCalendar
                     courseUuid={uuid}
                     calendar={calendar}
+                    nextFreeSlot={nextFreeSlot}
                     selectedDay={selectedDay}
                     weekDays={weekDays}
                     selectedDate={selectedDate}

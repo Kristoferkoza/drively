@@ -29,6 +29,7 @@ import {
     rescheduleMyCourseLessonAction,
 } from '../lib/actions/lessons';
 import { StudentLessonActions } from './StudentLessonActions';
+import { StudentNextFreeSlotNotice } from './StudentNextFreeSlotNotice';
 import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';
 import {
@@ -36,7 +37,10 @@ import {
     toStudentScheduleCalendarEvents,
     type StudentScheduleCalendarEvent,
 } from './student-calendar-adapter';
-import type { StudentCalendarRange } from './student-calendar-schemas';
+import type {
+    NextFreeSlotLookup,
+    StudentCalendarRange,
+} from './student-calendar-schemas';
 
 const MINUTES_PER_PRACTICE_UNIT = 60;
 
@@ -45,6 +49,7 @@ const initialLessonActionState: FormState = { success: false };
 interface StudentCourseCalendarProps {
     courseUuid: string;
     calendar: StudentCalendarRange;
+    nextFreeSlot: NextFreeSlotLookup | null;
     selectedDay: Date;
     weekDays: readonly Date[];
     selectedDate: string;
@@ -56,6 +61,7 @@ interface StudentCourseCalendarProps {
 export const StudentCourseCalendar = ({
     courseUuid,
     calendar,
+    nextFreeSlot,
     selectedDay,
     weekDays,
     selectedDate,
@@ -236,6 +242,10 @@ export const StudentCourseCalendar = ({
                             Zrezygnuj z przełożenia
                         </Button>
                     </div>
+                )}
+
+                {nextFreeSlot && (
+                    <StudentNextFreeSlotNotice lookup={nextFreeSlot} />
                 )}
 
                 <ScheduleCalendar<StudentScheduleCalendarEvent>

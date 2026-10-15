@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    getNextFreeSlotSearchRange,
     getStudentScheduleCalendarEventDetails,
     toStudentScheduleCalendarEvents,
 } from '@/app/(dashboard)/moje-kursy/calendar/student-calendar-adapter';
@@ -145,5 +146,27 @@ describe('getStudentScheduleCalendarEventDetails', () => {
         assert.ok(duration);
 
         assert.equal(duration.value, '2 godz.');
+    });
+});
+
+describe('getNextFreeSlotSearchRange', () => {
+    it('searches the 31 days after a current week', () => {
+        assert.deepEqual(
+            getNextFreeSlotSearchRange(
+                new Date(2026, 9, 18),
+                new Date(2026, 9, 15, 10, 0),
+            ),
+            { dateFrom: '2026-10-19', dateTo: '2026-11-18' },
+        );
+    });
+
+    it('searches from today when the week is already over', () => {
+        assert.deepEqual(
+            getNextFreeSlotSearchRange(
+                new Date(2026, 9, 4),
+                new Date(2026, 9, 15, 10, 0),
+            ),
+            { dateFrom: '2026-10-15', dateTo: '2026-11-14' },
+        );
     });
 });
