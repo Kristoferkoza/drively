@@ -1,6 +1,7 @@
 import { Clock3 } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 
 import { formatDate } from '@/lib/formatters/date';
 
@@ -21,7 +22,9 @@ export const PendingJoinRequestCard = ({
         <BgIcon size="xl" icon={Clock3} color="yellow" />
 
         <div className="space-y-1">
-            <h3 className="text-lg font-bold">{request.schoolName}</h3>
+            <Heading level={3} size="md">
+                {request.schoolName}
+            </Heading>
             <p className="text-muted-foreground text-sm">
                 {request.schoolCity}
             </p>

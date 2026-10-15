@@ -22,7 +22,7 @@ const PAGES = [
     join('shared', 'components', 'DocumentationPrintPage.tsx'),
 ];
 const A4_SHELL =
-    /<main className="mx-auto max-w-\[210mm\] space-y-4 p-4 sm:p-6">\s*<style>/;
+    /<div className="mx-auto max-w-\[210mm\] space-y-4 p-4 sm:p-6">\s*<style>/;
 
 describe('student print documents share one A4 width', () => {
     for (const page of PAGES) {

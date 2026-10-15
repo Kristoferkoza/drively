@@ -287,9 +287,9 @@ const SchoolTrainingRegisterPage = async ({
                                 className="space-y-2"
                             >
                                 {yearGroups.length > 1 && (
-                                    <h4 className="font-heading text-sm font-bold">
+                                    <Heading level={4}>
                                         {formatRegisterYearHeading(group.year)}
-                                    </h4>
+                                    </Heading>
                                 )}
                                 <StaticTable
                                     data={group.entries}

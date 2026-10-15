@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { Heading } from '@/components/Heading';
 import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -136,9 +137,9 @@ export const StaffAccessCard = ({
             </CardHeader>
             <CardContent className="space-y-6">
                 <section className="space-y-2">
-                    <h3 className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
+                    <Heading level={3} size="label">
                         Czyje dane widzi
-                    </h3>
+                    </Heading>
                     <RadioGroup
                         value={scope}
                         onValueChange={(value) => setScope(value as DataScope)}
@@ -213,9 +214,9 @@ export const StaffAccessCard = ({
                 </section>
 
                 <section className="space-y-3">
-                    <h3 className="text-muted-foreground text-xs font-bold tracking-wide uppercase">
+                    <Heading level={3} size="label">
                         Co może robić
-                    </h3>
+                    </Heading>
                     {catalog.groups.map((group) => {
                         const counts = groupCounts(draft, group);
                         const granted = implications.filter(

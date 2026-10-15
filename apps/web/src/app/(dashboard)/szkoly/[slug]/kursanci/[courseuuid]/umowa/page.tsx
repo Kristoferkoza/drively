@@ -51,7 +51,7 @@ const SchoolStudentContractPage = async ({
     if (!contract) notFound();
 
     return (
-        <main className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
+        <div className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
             <style>{CONTRACT_PRINT_STYLES}</style>
             <PrintPageActions
                 chromeAttr="data-contract-print-chrome"
@@ -64,7 +64,7 @@ const SchoolStudentContractPage = async ({
                 })}
             />
             <ContractDocument contract={contract} />
-        </main>
+        </div>
     );
 };
 

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Users } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { filterSearchableOptions } from '@/components/select/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -339,9 +340,9 @@ export const TheoryAttendanceSheet = ({
 
                 {archivedEntries.length > 0 && (
                     <section className="space-y-2">
-                        <h3 className="font-heading text-label">
+                        <Heading level={3} size="label">
                             Kursanci spoza aktywnej listy
-                        </h3>
+                        </Heading>
                         <p className="text-muted-foreground text-xs">
                             Ich kurs został zamknięty po tych zajęciach. Wpis
                             zostaje w ewidencji i nie zmienia się przy zapisie

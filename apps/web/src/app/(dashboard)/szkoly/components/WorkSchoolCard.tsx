@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Building2, ChevronRight } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { SchoolMembershipAccess } from '@/components/work-permissions/SchoolMembershipAccess';
 
 import { cn } from '@/lib/cn';
@@ -34,9 +35,13 @@ export const WorkSchoolCard = ({
                 <div className="w-full space-y-2">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <h3 className="group-hover:text-primary-text text-lg font-bold">
+                            <Heading
+                                level={3}
+                                size="md"
+                                className="group-hover:text-primary-text"
+                            >
                                 {membership.schoolName}
-                            </h3>
+                            </Heading>
                             <p className="text-muted-foreground text-sm">
                                 {membership.city}
                             </p>

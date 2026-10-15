@@ -5,6 +5,7 @@ import Image from 'next/image';
 
 import { ImageIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SchoolLogo } from '@/components/SchoolLogo';
 import { ImageUploadControl } from '@/components/image-upload/ImageUploadControl';
 import {
@@ -170,7 +171,7 @@ const MediaUploadPanel = ({
     return (
         <section className="border-border space-y-4 rounded-md border p-4">
             <div className="space-y-1">
-                <h3 className="font-bold">{title}</h3>
+                <Heading level={3}>{title}</Heading>
                 <p className="text-muted-foreground text-sm">{description}</p>
             </div>
             {children}
@@ -197,9 +198,9 @@ const SchoolMediaPreview = ({
             aria-labelledby="school-media-preview-title"
         >
             <div className="space-y-1">
-                <h3 id="school-media-preview-title" className="font-bold">
+                <Heading level={3} id="school-media-preview-title">
                     Podgląd w aplikacji
-                </h3>
+                </Heading>
                 <p className="text-muted-foreground text-sm">
                     Tak media będą odbierane w karcie szkoły: zdjęcie buduje
                     tło, a logo pomaga szybko rozpoznać szkołę przy nazwie.

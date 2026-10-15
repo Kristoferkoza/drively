@@ -1,3 +1,4 @@
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -37,11 +38,11 @@ export const SettlementPayoutsList = ({
                         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                             <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h3 className="font-bold tabular-nums">
+                                    <Heading level={3} className="tabular-nums">
                                         {formatMoney(payout.payoutAmount, {
                                             currency: payout.currency,
                                         })}
-                                    </h3>
+                                    </Heading>
                                     <Badge
                                         variant={getFinancePayoutStatusVariant(
                                             payout.status,

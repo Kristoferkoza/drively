@@ -55,7 +55,7 @@ const LessonDocumentationPage = async ({
 
     if (!documentation) {
         return (
-            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+            <div className="max-w-3xl space-y-4">
                 <EmptyState
                     icon={FileQuestion}
                     title="Nie ma takiej dokumentacji"
@@ -66,7 +66,7 @@ const LessonDocumentationPage = async ({
                         </EmptyStateAction>
                     }
                 />
-            </main>
+            </div>
         );
     }
 
@@ -76,11 +76,9 @@ const LessonDocumentationPage = async ({
     ]);
 
     return (
-        <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+        <div className="max-w-4xl space-y-6">
             <div className="space-y-2">
-                <Heading level={1} size="lg">
-                    Dokumentacja jazdy
-                </Heading>
+                <Heading level={2}>Dokumentacja jazdy</Heading>
                 <p className="text-muted-foreground text-sm">
                     {documentation.lesson.studentName} ·{' '}
                     {formatDate(documentation.lesson.date)} ·{' '}
@@ -138,7 +136,7 @@ const LessonDocumentationPage = async ({
                     }
                 />
             )}
-        </main>
+        </div>
     );
 };
 

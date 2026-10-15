@@ -2,6 +2,7 @@
 
 import { Calendar, Pin, User } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -30,7 +31,7 @@ export const AnnouncementsListItem = ({
                     <div className="space-y-2">
                         {item.pinned ? (
                             <IconText icon={Pin} iconTone="danger" size="sm">
-                                <h3 className="text-foreground font-bold">
+                                <Heading level={3}>
                                     {item.title}
                                     {/* The pin icon is decorative, so a screen reader hears why an older
                                         notice sits above a newer one. */}
@@ -38,12 +39,10 @@ export const AnnouncementsListItem = ({
                                         {' '}
                                         (przypięte na górze listy)
                                     </span>
-                                </h3>
+                                </Heading>
                             </IconText>
                         ) : (
-                            <h3 className="text-foreground font-bold">
-                                {item.title}
-                            </h3>
+                            <Heading level={3}>{item.title}</Heading>
                         )}
 
                         <p className="line-clamp-2 text-xs">{item.content}</p>

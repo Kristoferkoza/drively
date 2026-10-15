@@ -147,7 +147,9 @@ const MySchedulePage = async ({
                     className="scroll-mt-24 space-y-4 border-t pt-8"
                 >
                     <div className="space-y-1">
-                        <h3 className="font-bold">Urlopy</h3>
+                        <Heading level={3} size="md">
+                            Urlopy
+                        </Heading>
                         <p className="text-muted-foreground text-sm">
                             Dodaj urlop jako zakres dni. Wpis nadpisuje
                             tygodniowy grafik na wybrane dni.
@@ -173,7 +175,9 @@ const MySchedulePage = async ({
                     className="scroll-mt-24 space-y-4 border-t pt-8"
                 >
                     <div className="space-y-1">
-                        <h3 className="font-bold">Dodatkowe terminy</h3>
+                        <Heading level={3} size="md">
+                            Dodatkowe terminy
+                        </Heading>
                         <p className="text-muted-foreground text-sm">
                             Dodaj pojedynczy termin pracy poza standardowym
                             grafikiem instruktora.

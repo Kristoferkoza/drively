@@ -52,14 +52,13 @@ const AreaTasks = ({
     highlight: Extract<SchoolAreaHighlight, { kind: 'tasks' }>;
 }) => (
     <div className="border-border mt-4 border-t pt-3">
-        {/* One column. Two of them turned a short list of pending cases into
-            something the eye has to scan in a Z shape, and the order (deadlines
-            first) stopped being readable. */}
+        {/* One column with the reason right after the name: two columns read in
+            a Z shape, and a wide tile pushed the reason 600 px from its name. */}
         <ul className="space-y-2">
             {highlight.tasks.map((task) => (
                 <li
                     key={task.id}
-                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5"
+                    className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5"
                 >
                     <span className="truncate text-sm font-bold">
                         {task.title}

@@ -6,6 +6,7 @@ import { Inbox } from 'lucide-react';
 import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { EntityListContent } from '@/components/entity';
 import { createNullableFilterSetter } from '@/components/entity/filters';
 import { Pagination } from '@/components/pagination';
@@ -137,15 +138,16 @@ export const OperationsInboxList = ({
                                         )}
                                         aria-hidden="true"
                                     />
-                                    <h3
+                                    <Heading
+                                        level={3}
+                                        size="sm"
                                         className={cn(
-                                            'font-heading text-base font-bold',
                                             group.bucket === 'OVERDUE' &&
                                                 'text-danger-text',
                                         )}
                                     >
                                         {group.label}
-                                    </h3>
+                                    </Heading>
                                     <span className="text-muted-foreground text-sm tabular-nums">
                                         ({group.count})
                                     </span>

@@ -183,9 +183,10 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   podsekcja. Etykieta wersalikami (`text-label`, `SectionHeader`) jest
   nierozmiarowym wariantem tej samej rodziny. Każdy nagłówek renderuje
   prymityw `Heading` z `apps/web/src/components/Heading.tsx` (`level`
-  wybiera znacznik, `size` rozmiar); poza nim `<h1>`/`<h2>` piszemy tylko w
-  dokumentach do druku (`*Document.tsx`), a hero strony publicznej skaluje
-  `lg` w górę przez `className`.
+  wybiera znacznik, `size` rozmiar); poza nim znacznik nagłówka dowolnego
+  poziomu piszemy tylko w dokumentach do druku (`*Document.tsx`), a hero
+  strony publicznej skaluje `lg` w górę przez `className`. Karty jednej
+  strony szczegółów mają jeden rozmiar tytułu (`DetailSectionTitle`).
 
 ### Kolor i status
 

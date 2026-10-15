@@ -2,6 +2,7 @@
 
 import { Plus } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { NoticeBox } from '@/components/NoticeBox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,7 +84,7 @@ export const BookableSlotGenerationDraftReview = ({
         <div className="rounded-lg border p-4">
             <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                 <div>
-                    <h3 className="font-bold">Proponowane sloty</h3>
+                    <Heading level={3}>Proponowane sloty</Heading>
                     <p className="text-muted-foreground text-sm">
                         Możesz dodać slot ręcznie, usunąć propozycję albo
                         zmienić datę, godziny i długość przed zapisem.

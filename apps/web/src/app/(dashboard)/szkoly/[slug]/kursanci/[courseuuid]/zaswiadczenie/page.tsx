@@ -67,7 +67,7 @@ const SchoolCompletionCertificatePage = async ({
     }
 
     return (
-        <main className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
+        <div className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
             <style>{CERTIFICATE_PRINT_STYLES}</style>
             <PrintPageActions
                 chromeAttr="data-certificate-print-chrome"
@@ -80,7 +80,7 @@ const SchoolCompletionCertificatePage = async ({
                 })}
             />
             <CertificateDocument certificate={certificate} />
-        </main>
+        </div>
     );
 };
 

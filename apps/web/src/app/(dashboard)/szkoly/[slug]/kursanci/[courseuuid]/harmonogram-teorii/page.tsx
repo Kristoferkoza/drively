@@ -50,7 +50,7 @@ const SchoolTheorySchedulePage = async ({
     if (!schedule) notFound();
 
     return (
-        <main className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
+        <div className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
             <style>{THEORY_SCHEDULE_PRINT_STYLES}</style>
             <PrintPageActions
                 chromeAttr="data-theory-schedule-print-chrome"
@@ -63,7 +63,7 @@ const SchoolTheorySchedulePage = async ({
                 })}
             />
             <TheoryScheduleDocument schedule={schedule} />
-        </main>
+        </div>
     );
 };
 

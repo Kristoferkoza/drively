@@ -20,7 +20,7 @@ export const PrintRecordMissing = ({
     backHref,
     backLabel,
 }: PrintRecordMissingProps) => (
-    <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+    <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
         <Heading level={titleLevel} size="lg">
             {title}
         </Heading>
@@ -28,5 +28,5 @@ export const PrintRecordMissing = ({
         <Button asChild variant="outline">
             <Link href={backHref}>{backLabel}</Link>
         </Button>
-    </main>
+    </div>
 );

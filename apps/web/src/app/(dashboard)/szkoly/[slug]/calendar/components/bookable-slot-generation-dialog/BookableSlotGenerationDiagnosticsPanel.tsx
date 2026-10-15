@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 
 import { Info } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Checkbox } from '@/components/ui/checkbox';
 
 import { cn } from '@/lib/cn';
@@ -150,7 +151,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                         aria-hidden="true"
                     />
                     <div className="grid gap-1">
-                        <h3 className="font-bold">Diagnostyka podglądu</h3>
+                        <Heading level={3}>Diagnostyka podglądu</Heading>
                         <p className="text-muted-foreground text-sm">
                             Sprawdź, z jakiej dostępności korzysta generator i
                             co zostało odjęte przed utworzeniem propozycji.

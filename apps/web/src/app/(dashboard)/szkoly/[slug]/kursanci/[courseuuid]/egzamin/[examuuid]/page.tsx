@@ -82,7 +82,7 @@ const SchoolInternalExamSheetPage = async ({
     const canManageExams = access.canManageExams || access.canManageStudents;
 
     return (
-        <main className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
+        <div className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
             <style>{EXAM_SHEET_PRINT_STYLES}</style>
             <PrintPageActions
                 chromeAttr="data-exam-sheet-print-chrome"
@@ -152,14 +152,14 @@ const SchoolInternalExamSheetPage = async ({
                 </DetailList>
 
                 <section className="space-y-1">
-                    <h3 className="text-sm font-bold">Zakres egzaminu</h3>
+                    <Heading level={3}>Zakres egzaminu</Heading>
                     <p className="text-sm">
                         {sheet.courseScope || 'Nie odnotowano zakresu.'}
                     </p>
                 </section>
 
                 <section className="space-y-1">
-                    <h3 className="text-sm font-bold">Przebieg i uwagi</h3>
+                    <Heading level={3}>Przebieg i uwagi</Heading>
                     <p className="text-sm">
                         {sheet.remarks || sheet.resultNote || 'Brak uwag.'}
                     </p>
@@ -186,7 +186,7 @@ const SchoolInternalExamSheetPage = async ({
                     canSign={canManageExams}
                 />
             </article>
-        </main>
+        </div>
     );
 };
 

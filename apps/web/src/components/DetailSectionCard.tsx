@@ -12,6 +12,8 @@ interface DetailSectionCardProps {
     loose?: boolean;
     /** An anchor a link elsewhere on the page lands on. */
     id?: string;
+    /** The edge of the section a reader should look at first. */
+    summary?: boolean;
 }
 
 /** A subsection of a detail page, with the panel's 16 px padding set once. */
@@ -20,8 +22,13 @@ export const DetailSectionCard = ({
     children,
     loose = false,
     id,
+    summary = false,
 }: DetailSectionCardProps) => (
-    <Card id={id} className={cn(id && 'scroll-mt-24')}>
+    <Card
+        id={id}
+        variant={summary ? 'summary' : 'default'}
+        className={cn(id && 'scroll-mt-24')}
+    >
         {/* One header block: the header's two-row grid would add an empty row and its gap. */}
         <CardHeader className={cn('block p-4', children && 'pb-0')}>
             {header}

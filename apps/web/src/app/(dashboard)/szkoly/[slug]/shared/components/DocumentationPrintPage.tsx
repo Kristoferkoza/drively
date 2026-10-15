@@ -40,7 +40,7 @@ export function DocumentationPrintPage<T>({
 
     if (isForbidden(record)) {
         return (
-            <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+            <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
                 <AreaDenialState
                     titleAs={titleAs}
                     denied="action:view_lesson_documentation"
@@ -50,7 +50,7 @@ export function DocumentationPrintPage<T>({
                         </EmptyStateAction>
                     }
                 />
-            </main>
+            </div>
         );
     }
 
@@ -67,7 +67,7 @@ export function DocumentationPrintPage<T>({
     }
 
     return (
-        <main className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
+        <div className="mx-auto max-w-[210mm] space-y-4 p-4 sm:p-6">
             <style>{routeStyles}</style>
             <PrintPageActions
                 titleAs={titleAs}
@@ -77,6 +77,6 @@ export function DocumentationPrintPage<T>({
                 backLabel={backLabel}
             />
             {children(record)}
-        </main>
+        </div>
     );
 }

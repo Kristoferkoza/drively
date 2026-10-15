@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from 'react';
 
+import { Heading } from '@/components/Heading';
 import { DetailItem } from '@/components/detail-list';
 import { SingleSelect } from '@/components/select';
 import type { SingleSelectBaseProps } from '@/components/select/single-select/types';
@@ -57,9 +58,9 @@ export const Section = ({
     return (
         <section className="space-y-3" aria-labelledby={headingId}>
             <div className="space-y-1">
-                <h3 id={headingId} className="text-sm font-bold">
+                <Heading level={3} id={headingId}>
                     {title}
-                </h3>
+                </Heading>
                 {description && (
                     <p className="text-muted-foreground text-xs">
                         {description}

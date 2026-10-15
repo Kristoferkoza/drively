@@ -2,11 +2,14 @@ import Link from 'next/link';
 
 import { CheckCircle2 } from 'lucide-react';
 
+import {
+    DetailSectionCard,
+    DetailSectionTitle,
+} from '@/components/DetailSectionCard';
 import { EmptyState } from '@/components/EmptyState';
 import { COURSE_READINESS_DOCUMENTS_ANCHOR } from '@/components/course-readiness/readiness-card/CourseReadinessDocuments';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { schoolRoutes } from '@/lib/routes/schools';
@@ -88,82 +91,78 @@ export const StudentRisksCard = ({
 }: StudentRisksCardProps) => (
     // No marker here: the identity card above already carries the one marker
     // this view is allowed, and two of them stop meaning "start reading here".
-    <Card variant="summary">
-        <CardHeader>
-            <CardTitle as="h2">Ryzyka kursanta</CardTitle>
-        </CardHeader>
-        <CardContent>
-            {risks.length > 0 ? (
-                <div className="space-y-2">
-                    {risks.map((risk) => (
-                        <div
-                            key={risk.id}
-                            className="bg-card flex flex-col gap-3 rounded-none border p-3 text-sm sm:flex-row sm:items-start sm:justify-between"
-                        >
-                            <div className="flex min-w-0 gap-3">
-                                <span
-                                    className={cn(
-                                        'mt-1 size-2.5 shrink-0 rounded-[2px]',
-                                        riskSeverityMarkers[risk.severity],
-                                    )}
-                                    aria-hidden="true"
-                                />
-                                <div className="min-w-0 space-y-1">
-                                    <p className="font-bold">{risk.title}</p>
-                                    <p className="text-muted-foreground text-xs">
-                                        {riskCategoryLabels[risk.category]}
-                                    </p>
-                                    <p className="text-muted-foreground text-xs">
-                                        {risk.description}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
-                                <Badge
-                                    variant={
-                                        riskSeverityVariants[risk.severity]
-                                    }
-                                >
-                                    {riskSeverityLabels[risk.severity]}
-                                </Badge>
-                                {risk.actionLabel && (
-                                    <Button
-                                        asChild
-                                        size="sm"
-                                        variant={
-                                            risk.severity === 'HIGH'
-                                                ? 'default'
-                                                : 'outline'
-                                        }
-                                    >
-                                        <Link
-                                            href={`${schoolRoutes.studentTab.format(
-                                                {
-                                                    schoolSlug,
-                                                    courseUuid,
-                                                    tab: riskCategoryTabs[
-                                                        risk.category
-                                                    ],
-                                                },
-                                            )}${getRiskAnchor(risk)}`}
-                                        >
-                                            {risk.actionLabel}
-                                        </Link>
-                                    </Button>
+    <DetailSectionCard
+        summary
+        header={<DetailSectionTitle>Ryzyka kursanta</DetailSectionTitle>}
+    >
+        {risks.length > 0 ? (
+            <div className="space-y-2">
+                {risks.map((risk) => (
+                    <div
+                        key={risk.id}
+                        className="bg-card flex flex-col gap-3 rounded-none border p-3 text-sm sm:flex-row sm:items-start sm:justify-between"
+                    >
+                        <div className="flex min-w-0 gap-3">
+                            <span
+                                className={cn(
+                                    'mt-1 size-2.5 shrink-0 rounded-[2px]',
+                                    riskSeverityMarkers[risk.severity],
                                 )}
+                                aria-hidden="true"
+                            />
+                            <div className="min-w-0 space-y-1">
+                                <p className="font-bold">{risk.title}</p>
+                                <p className="text-muted-foreground text-xs">
+                                    {riskCategoryLabels[risk.category]}
+                                </p>
+                                <p className="text-muted-foreground text-xs">
+                                    {risk.description}
+                                </p>
                             </div>
                         </div>
-                    ))}
-                </div>
-            ) : (
-                <EmptyState
-                    icon={CheckCircle2}
-                    title="Brak wykrytych ryzyk"
-                    description="Kursant nie ma aktualnie najważniejszych blokad operacyjnych."
-                    variant="inline"
-                />
-            )}
-        </CardContent>
-    </Card>
+
+                        <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                            <Badge
+                                variant={riskSeverityVariants[risk.severity]}
+                            >
+                                {riskSeverityLabels[risk.severity]}
+                            </Badge>
+                            {risk.actionLabel && (
+                                <Button
+                                    asChild
+                                    size="sm"
+                                    variant={
+                                        risk.severity === 'HIGH'
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                >
+                                    <Link
+                                        href={`${schoolRoutes.studentTab.format(
+                                            {
+                                                schoolSlug,
+                                                courseUuid,
+                                                tab: riskCategoryTabs[
+                                                    risk.category
+                                                ],
+                                            },
+                                        )}${getRiskAnchor(risk)}`}
+                                    >
+                                        {risk.actionLabel}
+                                    </Link>
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        ) : (
+            <EmptyState
+                icon={CheckCircle2}
+                title="Brak wykrytych ryzyk"
+                description="Kursant nie ma aktualnie najważniejszych blokad operacyjnych."
+                variant="inline"
+            />
+        )}
+    </DetailSectionCard>
 );

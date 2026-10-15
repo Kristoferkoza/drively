@@ -127,8 +127,9 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
 - Barrel files use explicit named exports, never `export *`.
 - Headings render through `Heading` (`src/components/Heading.tsx`): `level`
   picks the tag, `size` the step of the scale in `DESIGN.md`; a literal
-  `<h1>`/`<h2>` lives only in print documents (`*Document.tsx`) and in
-  `PrintSection`.
+  heading tag of any level lives only in print documents (`*Document.tsx`) and
+  in `PrintSection`, and the school panel leaves `<main>` to the dashboard
+  layout (`tests/app/szkoly/school-heading-scale.test.ts`).
 - A print document is built from `PrintSection` and `PrintRows`
   (`src/components/print/PrintSection.tsx`); never a local copy of either. A
   print page whose record does not exist yet renders `PrintRecordMissing`
