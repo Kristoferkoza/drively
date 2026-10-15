@@ -48,7 +48,12 @@ Zakładka **Flota** pokazuje pełną listę pojazdów szkoły: dane pojazdu, kat
 status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Najpierw stoją auta
 aktywne, potem te w serwisie, na końcu wycofane; w obrębie statusu kolejność
 wyznacza kategoria, marka i model. Tę kolejność ustala backend, więc web i
-aplikacja pokazują ją tak samo. Kolumna „Badania i OC” ma jedną plakietkę
+aplikacja pokazują ją tak samo. Nad tabelą stoi pole szukania po numerze
+rejestracyjnym, marce lub modelu oraz filtr statusu („Aktywny”, „Serwis”,
+„Wycofany”); oba zapisują się w adresie (`szukaj`, `status`), a filtrowanie
+wykonuje backend. Gdy nic nie pasuje, lista mówi „Brak pojazdów dla wybranych
+filtrów” i zostawia filtry na miejscu; szkoła bez żadnego pojazdu widzi zamiast
+nich pusty stan „Brak pojazdów”. Zakładka „Serwis” filtrów nie ma. Kolumna „Badania i OC” ma jedną plakietkę
 najbliższego terminu: najpierw dokument po terminie („Przegląd po terminie”),
 potem brak daty przeglądu albo OC („Brak daty OC”), potem najbliższa z dat
 („OC za 13 dni”), a gdy wszystkie są dalej niż 30 dni, „Aktualne”. Pojazd

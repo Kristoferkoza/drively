@@ -23,7 +23,12 @@ interface VehiclesPageContext {
     branchChoices: SchoolDetails['branchChoices'];
     canManageVehicles: boolean;
     searchParams: Query;
+    /** Whether the search or the status filter narrowed `vehicles`. */
+    filtered: boolean;
 }
+
+const readText = (value: Query[string]) =>
+    typeof value === 'string' ? value.trim() : '';
 
 interface VehiclesPageProps {
     params: Promise<{ slug: string }>;
@@ -35,10 +40,17 @@ interface VehiclesPageProps {
 export const renderVehiclesPage =
     (
         render: (context: VehiclesPageContext) => ReactNode,
-        { addVehicle = false }: { addVehicle?: boolean } = {},
+        // Only the fleet tab shows the filters, so only it reads them.
+        {
+            addVehicle = false,
+            filterable = false,
+        }: { addVehicle?: boolean; filterable?: boolean } = {},
     ) =>
     async ({ params, searchParams }: VehiclesPageProps) => {
-        const { slug } = await params;
+        const [{ slug }, query] = await Promise.all([params, searchParams]);
+        const filters = filterable
+            ? { search: readText(query.szukaj), status: readText(query.status) }
+            : { search: '', status: '' };
         const access = await getSchoolAccessOrForbidden(slug, {
             requireCapabilitiesAny: ['vehicles:view'],
         });
@@ -51,11 +63,10 @@ export const renderVehiclesPage =
             );
         }
 
-        const [vehicles, summary, categories, query] = await Promise.all([
-            getSchoolVehicles(slug),
+        const [vehicles, summary, categories] = await Promise.all([
+            getSchoolVehicles(slug, filters),
             getSchoolVehicleSummary(slug),
             getLicenseCategories(),
-            searchParams,
         ]);
         const { branchChoices } = access.schoolDetails;
 
@@ -75,6 +86,7 @@ export const renderVehiclesPage =
                     branchChoices,
                     canManageVehicles: access.canManageVehicles,
                     searchParams: query,
+                    filtered: Boolean(filters.search || filters.status),
                 })}
             </VehiclesAreaShell>
         );

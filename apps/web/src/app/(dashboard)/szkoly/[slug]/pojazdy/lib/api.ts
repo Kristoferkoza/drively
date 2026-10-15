@@ -36,13 +36,14 @@ export const getSchoolVehicleSummary = async (
 
 export const getSchoolVehicles = async (
     schoolSlug: string,
-    params: { branch?: string } = {},
+    // `search` matches the brand, model and registration number.
+    params: { branch?: string; search?: string; status?: string } = {},
 ): Promise<SchoolVehicle[]> => {
     return query(
         schoolsApiPaths.membershipVehicles.format({ schoolSlug }),
         schoolVehiclesSchema,
         {
-            params: { branch: params.branch },
+            params,
             fallback: [],
             fallbackStatuses: [403, 404],
         },

@@ -12,6 +12,10 @@ const VEHICLE_STATUS: Record<VehicleStatus, StatusPresentation> = {
     RETIRED: { label: 'Wycofany', variant: 'destructive' },
 };
 
+export const vehicleStatusOptions = Object.entries(VEHICLE_STATUS).map(
+    ([value, { label }]) => ({ value, label }),
+);
+
 export const getVehicleStatusLabel = (status: VehicleStatus): string =>
     safeGet(VEHICLE_STATUS, status)?.label ?? status;
 

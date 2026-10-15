@@ -17,6 +17,7 @@ export default renderVehiclesPage(
         branchChoices,
         canManageVehicles,
         searchParams,
+        filtered,
     }) => (
         <VehiclesList
             schoolSlug={schoolSlug}
@@ -25,7 +26,8 @@ export default renderVehiclesPage(
             categories={categories}
             branchChoices={branchChoices}
             openVehicleUuid={getOpenVehicleUuid(searchParams.pojazd, vehicles)}
+            filtered={filtered}
         />
     ),
-    { addVehicle: true },
+    { addVehicle: true, filterable: true },
 );
