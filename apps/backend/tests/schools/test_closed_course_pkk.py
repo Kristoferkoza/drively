@@ -113,7 +113,7 @@ def test_a_closed_course_saves_its_documents_without_reaching_the_profile():
 
     for document, payload in (
         (medical, {"status": "ACCEPTED"}),
-        (pkk, {"status": "ACCEPTED", "documentNumber": "5555555555"}),
+        (pkk, {"status": "ACCEPTED", "documentNumber": "55555555555555555555"}),
     ):
         response = client.patch(
             DOCUMENT_URL.format(school=school.uuid, document=document.uuid), payload, format="json"

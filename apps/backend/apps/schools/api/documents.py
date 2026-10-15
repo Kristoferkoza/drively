@@ -67,11 +67,12 @@ class SchoolCourseDocumentDetailView(APIView):
             uuid=document_uuid,
         )
         serializer = CourseDocumentUpdateSerializer(
+            document,
             data=request.data,
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
-        document = serializer.update(document, serializer.validated_data)
+        document = serializer.save()
         response_serializer = SchoolCourseDocumentSerializer(
             document,
             context={"request": request},

@@ -79,6 +79,10 @@ może go zwrócić; pola wracają, gdy tamta szkoła odda profil do starostwa.
 **Numer PKK wpisuje szkoła**, przy dokumencie PKK, gdy dostanie profil od
 kursanta. Numer trafia do profilu kandydata tej osoby. Kursant widzi numer w
 swoim profilu i w formalnościach kursu, ale sam go nie wpisuje ani nie poprawia.
+Numer PKK ma 20 cyfr. Spacje wklejone w środku numeru znikają przy zapisie. Inny
+ciąg backend odrzuca komunikatem przy polu numeru: „Numer PKK ma 20 cyfr,
+wpisano 12.” albo „Numer PKK składa się wyłącznie z cyfr.”. Numery innych
+dokumentów nie mają sprawdzanego formatu.
 
 Szkoła widzi profil tylko w czasie szkolenia, więc **zamknięcie kursu zamraża w
 nim stan profilu**: numer PKK oraz daty pobrania i zwrotu. Książka ewidencji,
