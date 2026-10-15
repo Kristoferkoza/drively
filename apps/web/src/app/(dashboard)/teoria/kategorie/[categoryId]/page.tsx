@@ -8,9 +8,12 @@ import { getTheoryDashboardPath } from '@/lib/routes';
 import {
     findTheoryCategoryByRouteParam,
     getTheoryCategories,
+    getTheoryCategoryHref,
 } from '../../lib/categories';
 import { getTheoryCategoryQuestions } from '../../lib/category-questions';
+import { getTheoryHrefWithLicenseCategory } from '../../lib/license-category-url';
 import { resolveTheoryQuizAccess } from '../../lib/theory-quiz-access';
+import { findNextTheoryCategory } from '../../lib/utils';
 import { CategoryQuizClient } from './CategoryQuizClient';
 
 interface TheoryCategoryPageProps {
@@ -50,6 +53,7 @@ const TheoryCategoryPage = async ({
         selectedLicenseCategoryCode,
     );
     const questions = questionsResult.questions;
+    const nextCategory = findNextTheoryCategory(categories, category.id);
 
     return (
         <div className="space-y-6">
@@ -68,6 +72,15 @@ const TheoryCategoryPage = async ({
                 initialQuestions={questions}
                 loadErrorMessage={questionsResult.errorMessage}
                 licenseCategoryCode={selectedLicenseCategoryCode}
+                nextCategory={
+                    nextCategory && {
+                        name: nextCategory.name,
+                        href: getTheoryHrefWithLicenseCategory(
+                            getTheoryCategoryHref(nextCategory),
+                            selectedLicenseCategoryCode,
+                        ),
+                    }
+                }
             />
         </div>
     );

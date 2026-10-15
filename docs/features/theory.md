@@ -28,17 +28,27 @@ odpowiedzi. Jeśli ostatnia odpowiedź na dane pytanie była błędna, pytanie
 przestaje się liczyć jako opanowane - dlatego warto wracać do błędów. Na pulpicie
 widzisz procent postępu dla wybranej kategorii.
 
+Karta postępu objaśnia obie liczby jednym zdaniem. Pod „Skuteczność”: to
+odsetek rozwiązanych pytań, na które ostatnia odpowiedź jest dobra. Pod „Jeszcze
+N do mistrzostwa”: mistrzostwo to dobra ostatnia odpowiedź na każde pytanie, a
+egzamin zdaje się od 68 z 74 pkt (próg z `theoryExamFacts`). Pulpit nie ma linii
+„Następny krok”: start nauki zostaje neutralny.
+
 ## Nauka według kategorii
 
 Materiał teorii jest podzielony na kategorie nauki (np. przepisy ruchu, obsługa
 pojazdu) - bardziej szczegółowe niż jeden wspólny zestaw. Wybierasz kategorię i
 ćwiczysz jej pytania po kolei, od razu z informacją zwrotną po każdej odpowiedzi.
 Kolejka pytań zmienia się w miarę odpowiadania, więc skupiasz się na tym, czego
-jeszcze nie umiesz.
+jeszcze nie umiesz. Gdy w kategorii nie zostało nic do zaliczenia, główny
+przycisk „Następna: <kategoria>” otwiera nieukończoną kategorię z najniższym
+postępem (przy remisie pierwszą w katalogu); gdy wszystkie są ukończone, zostaje
+„Wróć do teorii”.
 
 Ekran nauki zaczyna się od pytania, tak samo w kategorii, w szybkiej powtórce i w
-pracy nad błędami. Nad pytaniem są tylko plakietki (numer, zakres, punkty,
-temat), bo tytuł strony nazywa już tryb albo kategorię; zdjęcie albo nagranie ma
+pracy nad błędami. Nad pytaniem są tylko plakietki (numer, zakres, punkty) i
+temat zwykłym tekstem („Temat: …”), bo temat tylko informuje i nie może wyglądać
+jak przycisk, a tytuł strony nazywa już tryb albo kategorię; zdjęcie albo nagranie ma
 proporcje 16:9, „Tak” i „Nie” stoją obok siebie, a opis trybu jest pod
 przyciskiem. Na telefonie 390x844 pytanie podstawowe z odpowiedziami i
 przyciskiem mieści się na pierwszym ekranie. Sprawdzenie bez wybranej odpowiedzi

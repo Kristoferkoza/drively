@@ -4,7 +4,6 @@ import Link from 'next/link';
 
 import { ArrowRight, RotateCcw } from 'lucide-react';
 
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { theoryRoutes } from '@/lib/routes';
@@ -26,6 +25,7 @@ interface CategoryQuizClientProps {
     initialQuestions: TheoryCategoryQuestion[];
     loadErrorMessage?: string;
     licenseCategoryCode: string;
+    nextCategory: { name: string; href: string } | null;
 }
 
 const getNextButtonLabel = (result: PracticeAnswerResult) =>
@@ -46,6 +46,7 @@ export const CategoryQuizClient = ({
     initialQuestions,
     loadErrorMessage,
     licenseCategoryCode,
+    nextCategory,
 }: CategoryQuizClientProps) => {
     const quiz = useTheoryPracticeFlow<
         TheoryCategoryQuestion,
@@ -103,7 +104,21 @@ export const CategoryQuizClient = ({
                                 Przećwicz kategorię ponownie
                             </Button>
                         )}
-                        <Button asChild>
+                        {nextCategory && (
+                            <Button
+                                asChild
+                                icon={ArrowRight}
+                                iconPosition="end"
+                            >
+                                <Link href={nextCategory.href}>
+                                    Następna: {nextCategory.name}
+                                </Link>
+                            </Button>
+                        )}
+                        <Button
+                            asChild
+                            variant={nextCategory ? 'outline' : 'default'}
+                        >
                             <Link href={theoryHref}>Wróć do teorii</Link>
                         </Button>
                     </>
@@ -120,11 +135,8 @@ export const CategoryQuizClient = ({
                     progressLabel={quiz.progressLabel}
                     scope={currentQuestion.scope}
                     points={currentQuestion.points}
-                >
-                    {currentQuestion.topic && (
-                        <Badge variant="pending">{currentQuestion.topic}</Badge>
-                    )}
-                </TheoryQuestionBadges>
+                    topic={currentQuestion.topic}
+                />
             }
             description={
                 <>

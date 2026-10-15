@@ -1,4 +1,26 @@
-import type { AccentVariants } from './types';
+import type { AccentVariants, TheoryModule, TheoryModuleId } from './types';
+
+const getProgressShare = (category: TheoryModule) =>
+    category.completedQuestions / category.totalQuestions;
+
+// The unfinished category with the lowest progress; a tie keeps the catalog order.
+export const findNextTheoryCategory = (
+    categories: TheoryModule[],
+    currentId: TheoryModuleId,
+): TheoryModule | null =>
+    categories
+        .filter(
+            (category) =>
+                category.id !== currentId &&
+                category.completedQuestions < category.totalQuestions,
+        )
+        .reduce<TheoryModule | null>(
+            (lowest, category) =>
+                !lowest || getProgressShare(category) < getProgressShare(lowest)
+                    ? category
+                    : lowest,
+            null,
+        );
 
 export const getAccentClasses = (
     accent: AccentVariants,

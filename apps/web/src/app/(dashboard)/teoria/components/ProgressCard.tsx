@@ -7,6 +7,7 @@ import {
     formatNumber,
     formatPercent,
 } from '@/lib/formatters/number';
+import { theoryExamFacts } from '@/lib/theory-exam-facts';
 
 interface ProgressCardProps {
     totalDone: number;
@@ -55,6 +56,10 @@ export const ProgressCard = ({
                         <p className="font-heading text-xl font-bold tabular-nums">
                             {formatPercent(safeAccuracy)}
                         </p>
+                        <p className="text-muted-foreground max-w-60 text-xs">
+                            Odsetek rozwiązanych pytań, na które ostatnia
+                            odpowiedź jest dobra.
+                        </p>
                     </div>
                 </div>
 
@@ -73,6 +78,12 @@ export const ProgressCard = ({
                         mistrzostwa
                     </span>
                 </div>
+
+                <p className="text-muted-foreground text-xs">
+                    Mistrzostwo to dobra ostatnia odpowiedź na każde pytanie, a
+                    egzamin zdaje się od {theoryExamFacts.passScore} z{' '}
+                    {theoryExamFacts.maxScore} pkt.
+                </p>
             </CardContent>
         </Card>
     );

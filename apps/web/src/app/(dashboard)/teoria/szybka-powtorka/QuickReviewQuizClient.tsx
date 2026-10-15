@@ -99,11 +99,9 @@ export const QuickReviewQuizClient = ({
                     progressLabel={quiz.progressLabel}
                     scope={currentQuestion.scope}
                     points={currentQuestion.points}
+                    topic={currentQuestion.topic}
                 >
                     <Badge variant="pending">{categoryLabel}</Badge>
-                    {currentQuestion.topic && (
-                        <Badge variant="pending">{currentQuestion.topic}</Badge>
-                    )}
                 </TheoryQuestionBadges>
             }
             description="Odpowiedz na 5 pytań jak w krótkim egzaminie. Wynik i podsumowanie zobaczysz po ostatnim pytaniu."
