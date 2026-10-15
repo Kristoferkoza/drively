@@ -131,6 +131,15 @@ const getScheduleCalendarFilterParamValues = (
         .filter(Boolean);
 };
 
+// A legend item carrying a pattern is a key, not a filter: lesson statuses are
+// not filterable event types. A single type could only hide the whole calendar.
+export const getScheduleCalendarFilterLegend = (
+    legend: readonly ScheduleCalendarLegendItem[] | undefined,
+): ScheduleCalendarLegendItem[] => {
+    const types = legend?.filter((item) => !item.pattern) ?? [];
+    return types.length > 1 ? types : [];
+};
+
 // The URL stores hidden legend identifiers rather than visible ones, which
 // keeps the default route clean: no filter param means everything is visible,
 // and hiding everything is spelled out by listing all legend types.

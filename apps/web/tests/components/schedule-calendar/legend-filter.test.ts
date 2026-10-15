@@ -10,6 +10,7 @@ import {
     getScheduleCalendarDayA11yLabel,
     getScheduleCalendarEventSummary,
     getScheduleCalendarFilterA11ySummary,
+    getScheduleCalendarFilterLegend,
     getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarLegendVisibilityState,
 } from '@/components/schedule-calendar/utils';
@@ -40,6 +41,26 @@ const makeEvent = (
 });
 
 describe('schedule calendar legend filters', () => {
+    it('offers no filter for a single type, which could only hide the whole calendar', () => {
+        const single = [{ type: 'closure', label: 'Zamknięcia' }];
+        const pattern = {
+            type: 'proposed',
+            label: 'Propozycja',
+            pattern: 'dashed' as const,
+        };
+
+        assert.deepEqual(getScheduleCalendarFilterLegend(single), []);
+        assert.deepEqual(
+            getScheduleCalendarFilterLegend([...single, pattern]),
+            [],
+        );
+        assert.deepEqual(
+            getScheduleCalendarFilterLegend([...legend, pattern]),
+            legend,
+        );
+        assert.deepEqual(getScheduleCalendarFilterLegend(undefined), []);
+    });
+
     it('normalizes hidden legend types from repeated and comma-separated params', () => {
         const hiddenTypes = getScheduleCalendarHiddenLegendTypes(
             ['lesson,bookable_slot', 'unknown'],

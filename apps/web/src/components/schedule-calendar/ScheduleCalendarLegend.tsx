@@ -55,24 +55,28 @@ export const ScheduleCalendarLegend = ({
             {patternLegend.length > 0 && (
                 <ScheduleCalendarLegendPatternKey items={patternLegend} />
             )}
-            <div className="ml-auto flex items-center gap-2">
-                <p className="text-muted-foreground text-xs font-bold tabular-nums">
-                    {visibilityState.visibleCount}/{visibilityState.totalCount}{' '}
-                    widoczne
-                </p>
-                {hiddenEventCount > 0 && (
-                    <p className="text-warning-text text-xs font-bold tabular-nums">
-                        {formatScheduleCalendarHiddenEventBadge(
-                            hiddenEventCount,
-                        )}
+            {/* A box of fixed size: the badge and the button appearing never
+                re-wrap the row, so hiding a type does not move the grid. */}
+            {legend.length > 0 && (
+                <div className="ml-auto flex min-h-11 w-full items-center justify-end gap-2 sm:min-h-9 sm:w-84">
+                    <p className="text-muted-foreground text-xs font-bold tabular-nums">
+                        {visibilityState.visibleCount}/
+                        {visibilityState.totalCount} widoczne
                     </p>
-                )}
-                {visibilityState.hasHiddenTypes && (
-                    <ScheduleCalendarLegendShowAllButton
-                        onShowAll={onShowAll}
-                    />
-                )}
-            </div>
+                    {hiddenEventCount > 0 && (
+                        <p className="text-warning-text text-xs font-bold tabular-nums">
+                            {formatScheduleCalendarHiddenEventBadge(
+                                hiddenEventCount,
+                            )}
+                        </p>
+                    )}
+                    {visibilityState.hasHiddenTypes && (
+                        <ScheduleCalendarLegendShowAllButton
+                            onShowAll={onShowAll}
+                        />
+                    )}
+                </div>
+            )}
         </div>
     );
 };

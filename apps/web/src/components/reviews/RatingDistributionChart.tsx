@@ -29,6 +29,10 @@ export const RatingDistributionChart = ({
     onRatingClick,
 }: RatingDistributionChartProps) => {
     const maxCount = Math.max(...ratingCounts.map((item) => item.count), 1);
+    // The backend drops a rating it has no bar for, so such a value filters nothing.
+    const activeItem = ratingCounts.find(
+        (item) => String(item.rating) === activeRating,
+    );
 
     return (
         <Card>
@@ -47,6 +51,40 @@ export const RatingDistributionChart = ({
             </CardHeader>
 
             <CardContent className="space-y-3">
+                {/* The list it filters starts far below, so the filter is named here,
+                    on a line of fixed height that never moves the bar under the pointer. */}
+                <div className="flex min-h-10 items-center justify-between gap-3 max-sm:min-h-11">
+                    <p
+                        aria-live="polite"
+                        className={cn(
+                            'text-sm',
+                            !activeItem && 'text-muted-foreground',
+                        )}
+                    >
+                        {activeItem ? (
+                            <>
+                                Lista opinii: tylko ocena{' '}
+                                <span className="font-bold">
+                                    {activeItem.rating} ★
+                                </span>
+                            </>
+                        ) : (
+                            'Kliknij słupek, żeby zawęzić listę opinii do jednej oceny.'
+                        )}
+                    </p>
+                    {activeItem && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="xs"
+                            className="shrink-0"
+                            onClick={() => onRatingClick(activeItem.rating)}
+                        >
+                            Pokaż wszystkie
+                        </Button>
+                    )}
+                </div>
+
                 {ratingCounts.map(({ rating, count }) => {
                     const isActive = activeRating === String(rating);
                     const percent = calculatePercent(count, maxCount);

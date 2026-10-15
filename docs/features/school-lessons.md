@@ -164,8 +164,11 @@ Nad siatką stoi **legenda**: kliknięcie pozycji chowa lub przywraca dany typ
 wpisu, a licznik obok mówi, ile typów jest widocznych i ile wpisów schowały
 filtry. Obok niej stoi klucz wzorów, bo dwa stany karty rozpoznaje się nie po
 kolorze: **propozycja ma przerywaną ramkę**, a **nieobecność jest zakreskowana
-w skos**. Gdy legenda chowa wszystkie typy, kalendarz mówi to raz, nad siatką,
-dla całego tygodnia, bez drugiego pustego stanu pod widokiem dnia.
+w skos**. Licznik, liczba schowanych wpisów i przycisk „Pokaż wszystko” stoją w
+polu stałej wielkości, więc schowanie typu nie przesuwa siatki. Gdy w wybranym
+dniu zostały tylko schowane wpisy, widok dnia mówi to pod osią czasu, nie nad
+nią. Legenda pojawia się dopiero od dwóch typów wpisów: filtr z jednym typem
+umiałby tylko schować cały kalendarz.
 
 **Własne godziny instruktora są tłem.** W swoim kalendarzu instruktor widzi
 własny grafik (godziny z tygodnia i dodatkowe godziny z wyjątków) jako warstwę

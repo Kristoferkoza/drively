@@ -110,6 +110,42 @@ test.describe("kalendarz jazd", () => {
     expect(errors, `Błędy konsoli:\n${errors.join("\n")}`).toEqual([]);
   });
 
+  test("hiding a type in the day view leaves the grid where it was", async ({
+    page,
+  }) => {
+    await signInAsOwner(page);
+    await page.goto(`${CALENDAR_PATH}?widok=dzien`);
+
+    const dayGrid = page.getByRole("region", {
+      name: "Dzienna oś czasu kalendarza",
+    });
+    const before = await dayGrid.boundingBox();
+    await page
+      .getByRole("group", { name: "Legenda kalendarza" })
+      .locator("button[aria-pressed]")
+      .first()
+      .click();
+
+    await expect(
+      page.getByRole("button", { name: "Pokaż wszystko" }),
+    ).toBeVisible();
+    expect((await dayGrid.boundingBox())!.y).toBe(before!.y);
+  });
+
+  test("the school calendar has one kind of entry, so it shows no legend", async ({
+    page,
+  }) => {
+    await signInAsOwner(page);
+    await page.goto("/szkoly/warszawa-autowera/szkola/kalendarz?widok=dzien");
+
+    await expect(
+      page.getByRole("region", { name: "Dzienna oś czasu kalendarza" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("group", { name: "Legenda kalendarza" }),
+    ).toHaveCount(0);
+  });
+
   test("below md the calendar stays in the day view and offers no week", async ({
     page,
   }) => {

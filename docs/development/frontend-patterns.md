@@ -267,7 +267,10 @@ per route.
   (`StudentsAreaShell`, ...) using `SchoolAreaTabs`. Area cards, tabs and
   permission predicates live in `szkoly/[slug]/shared/lib/school-area-navigation*.ts`
   and `school-area-tabs-*.ts`;
-  add a tab and its permission predicate together.
+  add a tab and its permission predicate together. The dashboard scrolls a
+  column (`DashboardScrollArea` in `(dashboard)/components`), not the window,
+  so Next's scroll reset never reaches it; that component returns it to the
+  top when the path changes and leaves a `#section` link to Next.
 - Copy: finance/settlement views use business labels (`wyplaty`,
   `konto rozliczeniowe`, `srodki szkoly`), not operator internals; shared
   labels in `finanse/lib/settlement-labels.ts`.

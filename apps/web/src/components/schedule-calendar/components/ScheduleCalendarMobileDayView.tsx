@@ -26,8 +26,6 @@ interface ScheduleCalendarMobileDayViewProps<
     filterA11ySummary?: string;
     /** True when this is only the narrow-screen fallback, so CSS must hide it above `md`. */
     isBreakpointScoped?: boolean;
-    /** The legend hides every type this week; the calendar says so once, above the grid. */
-    isWeekFilteredOut?: boolean;
 }
 
 // The hour rail and a single day column keep event height meaningful, which a
@@ -44,7 +42,6 @@ export const ScheduleCalendarMobileDayView = <
     emptyDescription = 'Nie ma jeszcze wpisów w wybranym dniu.',
     filterA11ySummary,
     isBreakpointScoped = true,
-    isWeekFilteredOut = false,
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
@@ -86,7 +83,8 @@ export const ScheduleCalendarMobileDayView = <
                         onEventDraftChange={onEventDraftChange}
                     />
                 </ScheduleCalendarTimeline>
-                {events.length === 0 && !isWeekFilteredOut && (
+                {/* Under the timeline, so hiding a type never moves the grid. */}
+                {events.length === 0 && (
                     <div className="border-t p-4">
                         <EmptyState
                             variant="compact"

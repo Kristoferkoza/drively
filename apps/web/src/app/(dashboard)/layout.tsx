@@ -13,6 +13,7 @@ import { Footer } from '../../components/Footer';
 import type { DashboardAccount } from './components/AccountMenu';
 import { BottomNav } from './components/BottomNav';
 import { DashboardNavStateProvider } from './components/DashboardNavStateProvider';
+import { DashboardScrollArea } from './components/DashboardScrollArea';
 import { Sidebar } from './components/Sidebar';
 import { getDashboardNavState } from './lib/api';
 import { SIDEBAR_COLLAPSED_COOKIE } from './lib/sidebar-preference';
@@ -74,7 +75,7 @@ const RootLayout = async ({
                         defaultCollapsed={collapsedSidebar}
                         account={account}
                     />
-                    <div className="flex flex-1 flex-col overflow-auto">
+                    <DashboardScrollArea>
                         <main
                             id="main-content"
                             tabIndex={-1}
@@ -83,7 +84,7 @@ const RootLayout = async ({
                             {children}
                         </main>
                         <Footer className="hidden md:flex" />
-                    </div>
+                    </DashboardScrollArea>
                     <BottomNav account={account} />
                 </div>
             </DashboardNavStateProvider>

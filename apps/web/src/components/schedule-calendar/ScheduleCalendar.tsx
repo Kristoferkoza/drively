@@ -11,7 +11,6 @@ import {
 
 import { ScheduleCalendarLegend } from './ScheduleCalendarLegend';
 import { ScheduleCalendarDesktopWeekView } from './components/ScheduleCalendarDesktopWeekView';
-import { ScheduleCalendarFilteredEmptyState } from './components/ScheduleCalendarFilteredEmptyState';
 import { ScheduleCalendarMobileDayView } from './components/ScheduleCalendarMobileDayView';
 import { ScheduleCalendarNavigation } from './components/ScheduleCalendarNavigation';
 import {
@@ -33,6 +32,7 @@ import {
     filterScheduleCalendarEventsByHiddenLegendTypes,
     getScheduleCalendarEventsForDate,
     getScheduleCalendarFilterA11ySummary,
+    getScheduleCalendarFilterLegend,
     getScheduleCalendarHiddenLegendTypes,
     getScheduleCalendarLegendVisibilityState,
     groupScheduleCalendarEventsByDate,
@@ -89,11 +89,8 @@ export const ScheduleCalendar = <
         parseAsArrayOf(parseAsString).withDefault([]),
     );
 
-    // A legend item carrying a pattern is a key, not a filter: lesson statuses
-    // are not filterable event types, so they must stay out of every count and
-    // out of the hidden-type set.
     const filterLegend = useMemo(
-        () => legend?.filter((item) => !item.pattern) ?? [],
+        () => getScheduleCalendarFilterLegend(legend),
         [legend],
     );
     const patternLegend = useMemo(
@@ -156,10 +153,6 @@ export const ScheduleCalendar = <
         [filterLegend, hiddenLegendTypes],
     );
 
-    const shouldShowFilteredEmptyState =
-        legendVisibilityState.hasHiddenTypes &&
-        events.length > 0 &&
-        visibleEvents.length === 0;
     const filterA11ySummary = getScheduleCalendarFilterA11ySummary({
         visibleEventCount: visibleEvents.length,
         totalEventCount: events.length,
@@ -213,7 +206,7 @@ export const ScheduleCalendar = <
             />
             {/* The key sits above the grid, where the reader meets the colours
                 it decodes (mockup `docs/design/02-kalendarz.html`). */}
-            {legend?.length ? (
+            {filterLegend.length > 0 || patternLegend.length > 0 ? (
                 <ScheduleCalendarLegend
                     legend={filterLegend}
                     patternLegend={patternLegend}
@@ -226,17 +219,9 @@ export const ScheduleCalendar = <
                     onShowAll={handleShowAllLegendTypes}
                 />
             ) : null}
-            {shouldShowFilteredEmptyState && (
-                <ScheduleCalendarFilteredEmptyState
-                    hiddenCount={legendVisibilityState.hiddenCount}
-                    totalCount={legendVisibilityState.totalCount}
-                    onShowAll={handleShowAllLegendTypes}
-                />
-            )}
             {showMobileView && (
                 <ScheduleCalendarMobileDayView
                     isBreakpointScoped={!isDayView}
-                    isWeekFilteredOut={shouldShowFilteredEmptyState}
                     selectedDay={selectedDay}
                     selectedDate={selectedDate}
                     events={selectedDayEvents}

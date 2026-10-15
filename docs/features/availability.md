@@ -102,9 +102,10 @@ nie ma osobnej strony jednej lekcji.
   termin) ma w panelu link „Otwórz godziny pracy szkoły”, widoczny dla osoby,
   która może zmieniać dostępność kadry.
 - **Szkoła > Kalendarz** pokazuje wyłącznie zamknięcia szkoły i jej dodatkowe
-  terminy; panel każdego wpisu prowadzi do godzin pracy szkoły. Legenda nazywa
-  te wpisy „Zamknięcia i dodatkowe terminy”, a odmowa dostępu i opis strony
-  mówią o tym samym, nie o grafikach i jazdach kadry. Nie miesza w to
+  terminy; panel każdego wpisu prowadzi do godzin pracy szkoły. Strona nie ma
+  legendy, bo pokazuje jeden rodzaj wpisów, a filtr z jednym typem umiałby
+  tylko schować cały kalendarz; odmowa dostępu i opis strony mówią o
+  zamknięciach i dodatkowych terminach, nie o grafikach i jazdach kadry. Nie miesza w to
   lekcji ani dostępności instruktorów; to miejsce na przyszłe wydarzenia
   ogólnoszkolne. Tydzień bez wpisów mówi „Brak wyjątków w tym tygodniu”, a
   przycisk „Kalendarz jazd” (dla osoby z dostępem do kalendarza lekcji) otwiera

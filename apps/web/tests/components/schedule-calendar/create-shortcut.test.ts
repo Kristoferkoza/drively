@@ -69,14 +69,21 @@ describe('schedule calendar create shortcut', () => {
 });
 
 describe('schedule calendar with every type hidden', () => {
-    it('says so once for the week, with no second empty state for the day', () => {
-        assert.match(
-            calendarSource,
-            /isWeekFilteredOut=\{shouldShowFilteredEmptyState\}/,
+    it('keeps the grid in place: the legend row and the space under the day timeline say it', () => {
+        const legendAt = calendarSource.indexOf('<ScheduleCalendarLegend');
+        const dayViewAt = calendarSource.indexOf(
+            '<ScheduleCalendarMobileDayView',
         );
-        assert.match(
-            mobileDaySource,
-            /events\.length === 0 && !isWeekFilteredOut && \(/,
+        const betweenLegendAndGrid = calendarSource.slice(
+            calendarSource.indexOf('/>', legendAt),
+            dayViewAt,
+        );
+
+        assert.ok(legendAt > 0 && dayViewAt > legendAt);
+        assert.doesNotMatch(betweenLegendAndGrid, /<[A-Z]/);
+        assert.ok(
+            mobileDaySource.indexOf('</ScheduleCalendarTimeline>') <
+                mobileDaySource.indexOf('Wpisy są ukryte przez legendę'),
         );
     });
 });

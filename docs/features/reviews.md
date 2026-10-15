@@ -43,7 +43,10 @@ Listę można:
 - sortować po dacie i ocenie.
 
 Nad listą jest wykres rozkładu ocen (5-1 gwiazdek) - kliknięcie słupka filtruje
-listę po wybranej ocenie.
+listę po wybranej ocenie. Lista zaczyna się daleko pod wykresem, więc nad
+słupkami stoi wiersz stałej wysokości: bez filtra podpowiada, że słupek zawęża
+listę, a z filtrem mówi „Lista opinii: tylko ocena N ★” i ma przycisk „Pokaż
+wszystkie”.
 
 ## Zgłaszanie opinii
 

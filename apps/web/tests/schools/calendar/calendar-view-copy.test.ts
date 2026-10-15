@@ -15,11 +15,11 @@ describe('calendar and settings copy follows the view', () => {
         assert.doesNotMatch(source, /description="[^"]* - /);
     });
 
-    it('the school calendar promises no lessons and labels its own legend', () => {
+    it('the school calendar promises no lessons and offers no legend for its one kind of entry', () => {
         const source = page('szkoly/[slug]/szkola/kalendarz/page.tsx');
 
         assert.doesNotMatch(source, /lekcje/);
-        assert.match(source, /label: 'Zamknięcia i dodatkowe terminy'/);
+        assert.doesNotMatch(source, /legend=/);
     });
 
     it('the preferences description mentions visibility only with the marketplace', () => {

@@ -33,15 +33,12 @@ export const metadata = privatePageMetadata(
 );
 interface SchoolCalendarSearchParams {
     dzien?: string | string[];
-    ukryteTypyKalendarza?: string | string[];
 }
 
 interface SchoolCalendarPageProps {
     params: Promise<{ slug: string }>;
     searchParams: Promise<SchoolCalendarSearchParams>;
 }
-
-const schoolLegendTypes = new Set(['availability_segment']);
 
 const SchoolCalendarPage = async ({
     params,
@@ -84,10 +81,6 @@ const SchoolCalendarPage = async ({
     const schoolEvents = withSchoolScheduleCalendarVisualRoles(
         calendar.events.filter(isSchoolAvailabilityEvent),
     );
-    // The backend names this entry for every calendar; here it can only be a closure or an extra day.
-    const schoolLegend = calendar.legend
-        .filter((item) => schoolLegendTypes.has(item.type))
-        .map((item) => ({ ...item, label: 'Zamknięcia i dodatkowe terminy' }));
     const policy = toSchoolPolicy(access.schoolDetails);
     return (
         <SchoolProfileAreaShell schoolSlug={slug} policy={policy}>
@@ -142,7 +135,6 @@ const SchoolCalendarPage = async ({
                     weekDays={weekDays}
                     selectedDate={selectedDate}
                     events={schoolEvents}
-                    legend={schoolLegend}
                     emptyTitle="Brak wyjątków tego dnia"
                     emptyDescription="W wybranym dniu nie ma zamknięć ani dodatkowych terminów szkoły."
                 />
