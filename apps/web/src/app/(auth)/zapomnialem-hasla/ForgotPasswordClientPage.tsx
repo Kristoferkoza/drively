@@ -30,6 +30,7 @@ export const ForgotPasswordClientPage = () => {
     const [isPending, startTransition] = useTransition();
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [submittedEmail, setSubmittedEmail] = useState('');
+    const [linkLifetime, setLinkLifetime] = useState<string>();
     const [error, setError] = useState<string | null>(null);
 
     const form = useForm<PasswordResetRequestFormValues>({
@@ -47,6 +48,7 @@ export const ForgotPasswordClientPage = () => {
             }
 
             setSubmittedEmail(email);
+            setLinkLifetime(result.linkLifetime);
             setIsSubmitted(true);
         });
     });
@@ -111,7 +113,7 @@ export const ForgotPasswordClientPage = () => {
                             <span className="text-foreground font-bold">
                                 {submittedEmail}
                             </span>
-                            .
+                            .{linkLifetime && ` ${linkLifetime}`}
                         </>
                     }
                 >

@@ -208,10 +208,11 @@ class SchoolStudentEnrollmentCreatedSerializer(serializers.Serializer):
 
 
 class SchoolStudentInvitationResponseSerializer(serializers.Serializer):
-    """A confirmation, and in development the link that was e-mailed.
+    """A confirmation, how long the e-mailed link works, and in development the link itself.
 
     The debug field is optional rather than absent, the schema describing what a client may receive.
     """
 
     detail = serializers.CharField()
+    linkLifetime = serializers.CharField()
     debugInvitationUrl = serializers.CharField(required=False)

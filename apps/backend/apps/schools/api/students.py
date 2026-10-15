@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
-from apps.users.emails import send_school_invitation_message
+from apps.users.emails import describe_link_lifetime, send_school_invitation_message
 from apps.users.exceptions import EmailUnavailable
 from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
 
@@ -307,7 +307,7 @@ class SchoolStudentInvitationView(APIView):
                 "Nie udało się wysłać zaproszenia. Spróbuj ponownie za chwilę."
             ) from None
 
-        data = {"detail": "Zaproszenie zostało wysłane."}
+        data = {"detail": "Zaproszenie zostało wysłane.", "linkLifetime": describe_link_lifetime()}
         if settings.EMAIL_DEBUG_LINKS:
             data["debugInvitationUrl"] = invitation_url
         return Response(data)

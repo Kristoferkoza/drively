@@ -12,8 +12,8 @@ export const termsMeta: LegalDocumentMeta = {
     eyebrow: 'Dokument prawny',
     title: 'Regulamin',
     lede: `Zasady korzystania z platformy ${BRAND_NAME} - dla kursantów, instruktorów i szkół jazdy.`,
-    version: '1.2',
-    updatedAt: '2026-10-13',
+    version: '1.3',
+    updatedAt: '2026-10-15',
 };
 
 export const termsSections: LegalSectionData[] = [
@@ -285,7 +285,7 @@ export const termsSections: LegalSectionData[] = [
                 <li>
                     Operator może zmienić Regulamin z ważnych przyczyn (np.
                     zmiana przepisów lub zakresu Usług), informując o tym
-                    Użytkowników z odpowiednim wyprzedzeniem.
+                    Użytkowników z trzymiesięcznym wyprzedzeniem.
                 </li>
                 <li>
                     W sprawach nieuregulowanych stosuje się prawo polskie. Spory

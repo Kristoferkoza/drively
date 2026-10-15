@@ -146,18 +146,6 @@ export const parseApiErrorMessage = async (
     return error.message;
 };
 
-// A success answered with `{ detail }` carries the backend's own sentence; the
-// fallback covers an empty or unreadable body.
-export const parseApiSuccessMessage = async (
-    response: Response,
-    fallback: string,
-): Promise<string> => {
-    const raw: unknown = await response.json().catch(() => null);
-    return isRecord(raw) && typeof raw.detail === 'string'
-        ? raw.detail
-        : fallback;
-};
-
 // Mutation clients report `message?: string` and let the action supply the Polish
 // fallback, so no message has to stay undefined. Reading `body.detail` by hand
 // drops every field-keyed DRF validation error.

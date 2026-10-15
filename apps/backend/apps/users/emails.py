@@ -17,6 +17,23 @@ REGISTRATION_PENDING_DETAIL = (
 )
 
 
+def _count_pl(count: int, one: str, few: str, many: str) -> str:
+    if count == 1:
+        return f"1 {one}"
+    if count % 10 in (2, 3, 4) and count % 100 not in (12, 13, 14):
+        return f"{count} {few}"
+    return f"{count} {many}"
+
+
+def describe_link_lifetime() -> str:
+    """How long an e-mailed link works: every one is a `default_token_generator` token, expired by this setting."""
+    seconds = settings.PASSWORD_RESET_TIMEOUT
+    days, rest = divmod(seconds, 24 * 3600)
+    if days and not rest:
+        return f"Link działa przez {_count_pl(days, 'dzień', 'dni', 'dni')}."
+    return f"Link działa przez {_count_pl(seconds // 3600, 'godzinę', 'godziny', 'godzin')}."
+
+
 def build_credentials(user):
     return (
         urlsafe_base64_encode(force_bytes(user.pk)),
@@ -48,7 +65,8 @@ def send_email_verification_message(user):
         title="Potwierdź adres e-mail",
         intro=(
             f"Dziękujemy za rejestrację w {BRAND_NAME}. Kliknij przycisk poniżej, "
-            "aby potwierdzić adres e-mail i odblokować logowanie do aplikacji."
+            "aby potwierdzić adres e-mail i odblokować logowanie do aplikacji. "
+            f"{describe_link_lifetime()}"
         ),
         button_label="Potwierdź e-mail",
         button_url=verification_url,
@@ -73,7 +91,8 @@ def send_password_reset_message(user):
         title="Reset hasła",
         intro=(
             f"Otrzymaliśmy prośbę o reset hasła w {BRAND_NAME}. Kliknij przycisk "
-            "poniżej, aby ustawić nowe hasło."
+            "poniżej, aby ustawić nowe hasło. "
+            f"{describe_link_lifetime()}"
         ),
         button_label="Ustaw nowe hasło",
         button_url=reset_url,
@@ -97,7 +116,8 @@ def send_school_invitation_message(user, *, school_name):
         intro=(
             f"{school_name} zapisała Cię na kurs i założyła Ci konto w {BRAND_NAME}. "
             "Ustaw hasło, żeby zobaczyć swój harmonogram jazd, dokumenty i "
-            "uzgodnione wpłaty."
+            "uzgodnione wpłaty. "
+            f"{describe_link_lifetime()}"
         ),
         button_label="Ustaw hasło i wejdź",
         button_url=invitation_url,

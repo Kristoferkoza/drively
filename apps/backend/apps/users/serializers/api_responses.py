@@ -10,12 +10,13 @@ from .profile import UserLoginEventSerializer, UserSerializer
 
 
 class DetailResponseSerializer(serializers.Serializer):
-    """A neutral message, and in development the link that was e-mailed.
+    """A neutral message, how long an e-mailed link works, and in development the link itself.
 
     Reset and verification answer the same way whether the account exists or not, and the debug fields are optional rather than absent: the schema describes what a client may receive.
     """
 
     detail = serializers.CharField()
+    linkLifetime = serializers.CharField(required=False)
     debugResetUrl = serializers.CharField(required=False)
     debugEmailVerificationUrl = serializers.CharField(required=False)
 

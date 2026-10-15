@@ -20,7 +20,7 @@ const REPORT_ERROR_MESSAGE =
     'Nie udało się wysłać zgłoszenia. Spróbuj ponownie.';
 const REPORT_INVALID_MESSAGE = 'Uzupełnij formularz zgłoszenia.';
 const REPORT_SUCCESS_MESSAGE =
-    'Zgłoszenie zostało wysłane. Odezwiemy się najszybciej, jak to możliwe.';
+    'Zgłoszenie zostało wysłane. Odpowiemy w ciągu 2 dni roboczych.';
 
 const getSupportReportInput = (
     signedIn: boolean,

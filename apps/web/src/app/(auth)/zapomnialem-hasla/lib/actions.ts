@@ -1,22 +1,29 @@
 'use server';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
-import { parseApiErrorMessage, parseApiSuccessMessage } from '@/lib/api-errors';
+import { parseApiErrorMessage } from '@/lib/api-errors';
+import { readLinkSent } from '@/lib/auth/link-sent';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { backendFetch } from '@/server';
 import { authApiPaths } from '@/server/api-paths/auth';
 
 import { passwordResetRequestSchema } from './schemas';
 
+interface PasswordResetRequestResult {
+    success: boolean;
+    message: string;
+    linkLifetime?: string;
+}
+
 export const requestPasswordReset = async (
     email: string,
-): Promise<{ success: boolean; message: string }> => {
+): Promise<PasswordResetRequestResult> => {
     const validated = passwordResetRequestSchema.safeParse({ email });
     if (!validated.success) {
         return { success: false, message: INVALID_DATA_MESSAGE };
     }
 
-    return runMutationAction<Response, { success: boolean; message: string }>({
+    return runMutationAction<Response, PasswordResetRequestResult>({
         mutate: () =>
             backendFetch(authApiPaths.passwordResetRequest.format(), {
                 method: 'POST',
@@ -31,13 +38,16 @@ export const requestPasswordReset = async (
             success: false,
             message: await parseApiErrorMessage(response, INVALID_DATA_MESSAGE),
         }),
-        success: async (response) => ({
-            success: true,
-            message: await parseApiSuccessMessage(
-                response,
-                'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
-            ),
-        }),
+        success: async (response) => {
+            const { detail, linkLifetime } = await readLinkSent(response);
+            return {
+                success: true,
+                message:
+                    detail ??
+                    'Jeśli konto istnieje, wysłaliśmy link do resetowania hasła.',
+                linkLifetime,
+            };
+        },
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel: 'requestPasswordReset',
     });

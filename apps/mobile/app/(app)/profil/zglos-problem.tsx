@@ -113,8 +113,8 @@ export default function SupportReportScreen() {
             </KeyboardAvoiding>
 
             <Text className="px-5 pt-4 text-dense text-muted-foreground">
-                Zgłoszenie trafia do zespołu {BRAND_NAME}. Odezwiemy się
-                najszybciej, jak to możliwe.
+                Zgłoszenie trafia do zespołu {BRAND_NAME}. Odpowiemy w ciągu 2
+                dni roboczych.
             </Text>
         </Screen>
     );

@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { linkSentSchema, type LinkSent } from '@/lib/auth/link-sent';
 import {
     rawCourseReadinessSchema,
     type CourseReadiness,
@@ -306,7 +307,7 @@ export const createSchoolStudentEnrollment = async (
 export const sendSchoolStudentInvitation = async (
     schoolSlug: string,
     courseUuid: string,
-): Promise<MutationResult<'sent'>> => {
+): Promise<MutationResult<'sent', LinkSent>> => {
     const response = await api.post(
         schoolsApiPaths.membershipStudentInvitation.format({
             schoolSlug,
@@ -317,6 +318,7 @@ export const sendSchoolStudentInvitation = async (
 
     return readMutation(response, {
         key: 'sent',
+        parse: (raw) => linkSentSchema.parse(raw),
         fallbackMessage: 'Nie udało się wysłać zaproszenia.',
         failureCode: 'SCHOOL_STUDENT_INVITATION_FAILED',
     });

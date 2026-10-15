@@ -1,7 +1,8 @@
 import 'server-only';
 
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
-import { parseApiErrorMessage, parseApiSuccessMessage } from '@/lib/api-errors';
+import { parseApiErrorMessage } from '@/lib/api-errors';
+import { readLinkSent } from '@/lib/auth/link-sent';
 import { UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 
 interface EmailVerificationRequestResult {
@@ -26,10 +27,15 @@ export const runEmailVerificationRequest = (
                 UNEXPECTED_SERVER_ERROR,
             ),
         }),
-        success: async (response) => ({
-            success: true,
-            message: await parseApiSuccessMessage(response, successFallback),
-        }),
+        success: async (response) => {
+            const { detail, linkLifetime } = await readLinkSent(response);
+            return {
+                success: true,
+                message: [detail ?? successFallback, linkLifetime]
+                    .filter(Boolean)
+                    .join(' '),
+            };
+        },
         errorMessage: UNEXPECTED_SERVER_ERROR,
         logLabel,
     });

@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.throttling import AtomicScopedRateThrottle
-from apps.users.emails import send_email_verification_message
+from apps.users.emails import describe_link_lifetime, send_email_verification_message
 from apps.users.exceptions import EmailUnavailable
 from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
@@ -37,7 +37,8 @@ class EmailVerificationRequestView(APIView):
             "detail": (
                 "Jeśli konto z podanym adresem e-mail istnieje i wymaga "
                 "weryfikacji, wysłaliśmy link potwierdzający."
-            )
+            ),
+            "linkLifetime": describe_link_lifetime(),
         }
 
         if not user:

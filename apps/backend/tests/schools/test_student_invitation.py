@@ -58,6 +58,7 @@ def test_the_invitation_carries_an_account_all_the_way_to_signed_in(settings):
 
     invited = _invite(office, school, enrollment)
     assert invited.status_code == 200
+    assert invited.data["linkLifetime"] == "Link działa przez 3 dni."
 
     uid, token = invited.data["debugInvitationUrl"].rstrip("/").split("/")[-2:]
     client = APIClient()

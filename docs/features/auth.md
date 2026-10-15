@@ -167,6 +167,13 @@ Nieprawidlowy lub przeterminowany link pokazuje komunikat i „Poproś o nowy li
 bez formularza; gdy sprawdzenie sie nie uda (limit, awaria), strona pokazuje
 formularz, a decyduje zapis.
 
+Każda wiadomość z linkiem (potwierdzenie adresu, reset hasła, zaproszenie
+szkoły) mówi, jak długo link działa, np. „Link działa przez 3 dni.”. Zdanie
+składa backend z ustawienia `PASSWORD_RESET_TIMEOUT`, które wygasza wszystkie
+trzy linki, i oddaje je też w polu `linkLifetime` odpowiedzi. Web pokazuje je
+na ekranie po prośbie o reset, po ponownej wysyłce linku potwierdzającego i w
+potwierdzeniu wysłania zaproszenia w panelu szkoły.
+
 Jeśli poczta jest chwilowo niedostępna, ekran mówi o tym wprost i prosi o
 ponowną próbę, zamiast odsyłać do skrzynki po wiadomość, która nie wyszła.
 

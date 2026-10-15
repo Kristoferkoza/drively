@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.throttling import AtomicScopedRateThrottle
-from apps.users.emails import send_password_reset_message
+from apps.users.emails import describe_link_lifetime, send_password_reset_message
 from apps.users.exceptions import EmailUnavailable
 from apps.users.serializers.api_responses import DetailResponseSerializer
 from apps.users.serializers.auth import (
@@ -59,7 +59,8 @@ class PasswordResetRequestView(APIView):
             "detail": (
                 "Jeśli konto z podanym adresem e-mail istnieje, wysłaliśmy link "
                 "do zresetowania hasła."
-            )
+            ),
+            "linkLifetime": describe_link_lifetime(),
         }
         if settings.EMAIL_DEBUG_LINKS and reset_url:
             data["debugResetUrl"] = reset_url

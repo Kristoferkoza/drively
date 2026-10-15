@@ -84,4 +84,5 @@ test("a learner the school just entered is offered a way into their account", as
   await expect(page.getByText("Zaproszenie zostało wysłane.")).toBeVisible({
     timeout: PANEL_MUTATION_TIMEOUT,
   });
+  await expect(page.getByText(/Link działa przez \d+/)).toBeVisible();
 });

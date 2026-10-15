@@ -52,7 +52,8 @@ zapisie, który już był, każe odezwać się do szkoły. Gdy aktywny kurs nie 
 zaplanowanej jazdy, przycisk prowadzi do jazd tego kursu (przy kilku kursach
 opis wskazuje listę poniżej). Gdy kursów nie ma, a prośba o dołączenie do szkoły
 czeka na rozpatrzenie, w miejscu pustej listy stoi ta prośba (szkoła, miasto, data
-wysłania), tak jak na **Starcie**.
+wysłania), tak jak na **Starcie**. Pod prośbą stoi „Gdy szkoła odpowie, zobaczysz
+to tutaj.”, bez obiecanego czasu odpowiedzi, bo ten zależy od szkoły.
 
 ## Czym jest kurs i jego warianty
 

@@ -31,6 +31,10 @@ export const GuestExamLimitState = () => (
                         Załóż konto, aby wrócić do nauki, odblokować pełną
                         teorię i przejść do planu z kolejnymi funkcjami.
                     </p>
+                    {/* The backend counts a guest's attempts per calendar day in Warsaw. */}
+                    <p className="text-sm font-bold sm:text-base">
+                        Kolejne darmowe podejście możesz zacząć jutro od 00:00.
+                    </p>
                 </div>
             </div>
 

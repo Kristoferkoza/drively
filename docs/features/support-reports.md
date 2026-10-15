@@ -22,6 +22,9 @@ musi. Na telefonie, gdzie stopki panelu nie ma, „Zgłoś problem” jest w ark
 Zgłoszenie działa niezależnie od bramki akceptacji regulaminu: osoba, którą ta
 bramka blokuje, musi mieć jak zgłosić właśnie tę blokadę.
 
+Po wysłaniu web i aplikacja mobilna obiecują to samo: „Odpowiemy w ciągu 2 dni
+roboczych.”.
+
 ## Gdzie trafiają zgłoszenia
 
 Wszystkie zgłoszenia trafiają do jednego miejsca widocznego dla zespołu

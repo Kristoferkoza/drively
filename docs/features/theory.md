@@ -337,3 +337,6 @@ Wejście na `/egzamin-teoretyczny/start` od razu zakłada sesję gościa i zuży
 dzisiejsze podejście, więc oba przyciski „Rozpocznij darmowy egzamin” mają nad
 sobą zasady: jeden pełny egzamin próbny dziennie, 32 pytania w 25 minut,
 przerwany egzamin też zużywa podejście (`GUEST_EXAM_RULES` w tym samym pliku).
+Ekran wyczerpanego limitu gościa mówi, kiedy wrócić: „Kolejne darmowe podejście
+możesz zacząć jutro od 00:00.”, bo backend liczy podejścia według dnia
+kalendarzowego w strefie Europe/Warsaw.

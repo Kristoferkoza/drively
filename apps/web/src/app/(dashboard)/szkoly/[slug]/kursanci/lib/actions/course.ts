@@ -267,10 +267,15 @@ export const sendStudentInvitation = async (
         // The card stops offering the invitation once the learner uses the
         // account, and that state is read on this page.
         revalidate: ({ input }) => [schoolRoutes.student.format(input)],
-        success: () => ({
+        success: ({ result }) => ({
             success: true,
             message: 'Zaproszenie zostało wysłane.',
-            description: 'Kursant ustawi hasło z linku w wiadomości.',
+            description: [
+                'Kursant ustawi hasło z linku w wiadomości.',
+                result.sent?.linkLifetime,
+            ]
+                .filter(Boolean)
+                .join(' '),
         }),
         failure: ({ result }) => ({
             success: false,

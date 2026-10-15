@@ -8,7 +8,7 @@ PRIVACY_DOCUMENT = "privacy"
 
 # Keep in step with the documents themselves: `termsMeta.version` in the web
 # terms page (`app/(landing)/regulamin/lib/content.tsx`) and its privacy twin.
-CURRENT_TERMS_VERSION = "1.2"
+CURRENT_TERMS_VERSION = "1.3"
 CURRENT_PRIVACY_VERSION = "1.2"
 
 CURRENT_VERSIONS = {

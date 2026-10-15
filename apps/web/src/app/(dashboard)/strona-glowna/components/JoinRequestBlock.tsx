@@ -42,5 +42,8 @@ export const JoinRequestBlock = ({
                 </li>
             ))}
         </ul>
+        <p className="text-muted-foreground mt-3 text-sm">
+            Gdy szkoła odpowie, zobaczysz to tutaj.
+        </p>
     </HomeBlockCard>
 );
