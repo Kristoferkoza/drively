@@ -4,6 +4,7 @@ import { formatPracticeHours } from '@/lib/formatters/number';
 import { formatCountPl, formatDaysPl, pluralizePl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection } from './AnalyticsSection';
+import { ANALYTICS_SECTION_ID } from './analytics-answers';
 import type { SchoolSla } from './analytics-schemas';
 
 // The unrecordable wait is rendered with its reason, because a report that drops
@@ -17,6 +18,7 @@ const formatHours = (hours: number) => {
 export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
     return (
         <AnalyticsSection
+            id={ANALYTICS_SECTION_ID.sla}
             title="Czas obsługi"
             description={
                 <>

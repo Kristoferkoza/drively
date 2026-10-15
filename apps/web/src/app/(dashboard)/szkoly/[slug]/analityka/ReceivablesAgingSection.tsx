@@ -6,6 +6,7 @@ import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { toReceivablesSlug } from '../kursanci/lib/constants';
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
+import { ANALYTICS_SECTION_ID } from './analytics-answers';
 import type { ReceivablesAging } from './analytics-schemas';
 
 // The backend filters each bucket's list with the same range it summed, so a
@@ -22,6 +23,7 @@ export const ReceivablesAgingSection = ({
 
     return (
         <AnalyticsSection
+            id={ANALYTICS_SECTION_ID.receivables}
             title="Należności według wieku"
             description="Uzgodnione raty, które nie zostały opłacone. Nieudana próba płatności nie jest tu zaległością: liczy się termin rat i to, czy pieniądze wpłynęły. Kliknij koszyk, żeby zobaczyć tych kursantów."
         >

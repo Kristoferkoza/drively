@@ -16,6 +16,8 @@ interface AnalyticsSectionProps {
     title: ReactNode;
     description: ReactNode;
     children: ReactNode;
+    /** The address an answer tile at the top of the page opens. */
+    id?: string;
 }
 
 /** The surface every analytics report sits on. */
@@ -23,8 +25,9 @@ export const AnalyticsSection = ({
     title,
     description,
     children,
+    id,
 }: AnalyticsSectionProps) => (
-    <Card>
+    <Card id={id} className="scroll-mt-6">
         <CardHeader>
             <CardTitle>{title}</CardTitle>
             <CardDescription className="text-xs">{description}</CardDescription>

@@ -4,6 +4,7 @@ import { formatPercent, formatPracticeHours } from '@/lib/formatters/number';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection } from './AnalyticsSection';
+import { ANALYTICS_SECTION_ID } from './analytics-answers';
 import type { CapacityPlan } from './analytics-schemas';
 
 /** Shows the two inputs next to the answer: a forecast nobody can argue with is one nobody trusts. */
@@ -14,6 +15,7 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
 
     return (
         <AnalyticsSection
+            id={ANALYTICS_SECTION_ID.capacity}
             title={<>Pojemność na najbliższe {plan.horizonWeeks} tyg.</>}
             description={
                 <>

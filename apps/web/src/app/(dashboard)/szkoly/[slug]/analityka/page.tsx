@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
+import { EntitySummaryCards } from '@/components/entity';
 
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { schoolRoutes } from '@/lib/routes';
@@ -22,6 +23,7 @@ import { SchoolFunnelSection } from './SchoolFunnelSection';
 import { ServiceSlaSection } from './ServiceSlaSection';
 import { StudentPipelineSection } from './StudentPipelineSection';
 import { TrainingFunnelSection } from './TrainingFunnelSection';
+import { buildAnalyticsAnswers } from './analytics-answers';
 import {
     rawCapacityPlanSchema,
     rawDocumentationReportSchema,
@@ -166,6 +168,12 @@ const SchoolAnalyticsPage = async ({
         ),
     ]);
 
+    const answers = buildAnalyticsAnswers({
+        capacity: capacity && !isForbidden(capacity) ? capacity : null,
+        sla: sla && !isForbidden(sla) ? sla : null,
+        aging: aging && !isForbidden(aging) ? aging : null,
+    });
+
     return (
         <div className="space-y-6">
             <DashboardHeader
@@ -181,6 +189,17 @@ const SchoolAnalyticsPage = async ({
                 <AreaDenialState denied="section:analytics" titleAs="h2" />
             ) : (
                 <>
+                    {/* Answers and trends come first; the reports below explain a number, so they follow it. */}
+                    {answers.length > 0 && (
+                        <EntitySummaryCards
+                            items={answers}
+                            className="grid-cols-1 sm:grid-cols-3 xl:grid-cols-3"
+                        />
+                    )}
+                    <SchoolAnalyticsCharts
+                        analytics={analytics}
+                        scopeNote={DATA_SCOPE_COUNT_NOTES[access.dataScope]}
+                    />
                     {funnel && !isForbidden(funnel) && (
                         <SchoolFunnelSection funnel={funnel} />
                     )}
@@ -222,10 +241,6 @@ const SchoolAnalyticsPage = async ({
                                 schoolSlug={slug}
                             />
                         ))}
-                    <SchoolAnalyticsCharts
-                        analytics={analytics}
-                        scopeNote={DATA_SCOPE_COUNT_NOTES[access.dataScope]}
-                    />
                 </>
             )}
         </div>

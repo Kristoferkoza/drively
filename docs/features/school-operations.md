@@ -317,6 +317,13 @@ szkoly zadaje naprawde:
   „Zapisy w tym miesiacu”), wiec obu liczb nie da sie wziac za ten sam okres,
 - **gdzie stoja kursanci** - aktywne kursy wedlug postepu praktyki.
 
+Strona zaczyna się od **kafli z odpowiedziami**: niedobór godzin na najbliższe
+tygodnie, wpisy po terminie (jazdy z okna raportu czasu obsługi, które dłużej
+niż cel czekają na wpis) i należności po terminie. Kafel przepisuje liczbę z
+raportu niżej i otwiera go kliknięciem, a raport, którego czytający nie widzi,
+nie ma też kafla. Za kaflami stoją najważniejsze liczby i wykresy, a dopiero za
+nimi lejki i raporty szczegółowe, które te liczby objaśniają.
+
 Wykresow jest **kilka, nie kilkanascie**. Tablica dwudziestu paneli, ktorej nikt
 nie czyta, jest gorsza od czterech liczb, na ktore ktos reaguje.
 
@@ -333,7 +340,7 @@ skonczyl, nie stoi w miejscu.
 
 ### Skad biora sie kursanci
 
-Nad wykresami stoi lejek pozyskania: ile osob **zobaczylo szkole w wynikach**,
+Pod wykresami stoi lejek pozyskania: ile osob **zobaczylo szkole w wynikach**,
 ile **otworzylo jej profil**, ile **otworzylo oferte** i ile **oplacilo zapis**.
 Przy kazdym kroku procent liczony jest od kroku **powyzej**, bo „polowa osob,
 ktore otworzyly oferte, zaplacila" to zdanie, na ktore da sie zareagowac, a ten
@@ -406,7 +413,8 @@ bramkowana osobnym uprawnieniem to należności, które bez „Finanse: podgląd
 pokazują komunikat o braku dostępu zamiast liczb.
 
 Poza tym, co opisane wyżej, reszta poczeka na sygnał, że jest potrzebna:
-raport cykliczny konfigurowalny przez szkołę i osobny warehouse analityczny.
+raport cykliczny konfigurowalny przez szkołę, eksport analityki do pliku (aż
+poproszą o niego szkoły) i osobny warehouse analityczny.
 
 ## Skrzynka operacyjna w aplikacji mobilnej
 

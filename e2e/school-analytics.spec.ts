@@ -28,3 +28,38 @@ test("the analytics page shows real numbers, not a placeholder", async ({
 
   expectNoPageErrors(telemetry);
 });
+
+test("the answer tiles lead the page and open the report behind each number", async ({
+  page,
+}) => {
+  const telemetry = trackPageTelemetry(page);
+
+  await signInAs(page, "owner");
+
+  await page.goto("/szkoly/warszawa-autowera/analityka");
+
+  for (const label of [
+    "Niedobór godzin",
+    "Wpisy po terminie",
+    "Należności po terminie",
+  ]) {
+    await expect(page.getByRole("link", { name: label })).toBeInViewport();
+  }
+
+  const chartsTop = await page
+    .getByRole("heading", { name: "Gdzie stoją kursanci" })
+    .boundingBox();
+  const reportsTop = await page
+    .getByRole("heading", { name: "Czas obsługi" })
+    .boundingBox();
+  expect(chartsTop!.y).toBeLessThan(reportsTop!.y);
+
+  await page.getByRole("link", { name: "Należności po terminie" }).click();
+
+  await expect(page).toHaveURL(/#naleznosci$/);
+  await expect(
+    page.getByRole("heading", { name: "Należności według wieku" }),
+  ).toBeInViewport();
+
+  expectNoPageErrors(telemetry);
+});
