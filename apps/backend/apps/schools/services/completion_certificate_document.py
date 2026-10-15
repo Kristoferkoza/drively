@@ -45,6 +45,7 @@ def build_completion_certificate_document(enrollment) -> dict:
             # A course still open at issue has no closing date to state, and says so.
             **details["training"],
             "theoryHours": snapshot.get("theoryDone", ""),
+            "firstAidHours": snapshot.get("firstAidDone", ""),
             "practiceHours": snapshot.get("practiceDone", ""),
             "theoryAttendancePercent": snapshot.get("theoryAttendancePercent", 0),
             # Read off the frozen class count, so a certificate issued before

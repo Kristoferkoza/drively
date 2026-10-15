@@ -27,7 +27,9 @@ const buildRawState = (overrides: Record<string, unknown> = {}) => ({
     ],
     snapshot: {
         theory_done: '10',
-        theory_required: '30',
+        theory_required: '26',
+        first_aid_done: '4',
+        first_aid_required: '4',
         theory_attendance_percent: 33,
         theory_source_label: '',
         theory_exempt_state_exam: false,
@@ -52,6 +54,8 @@ describe('completion certificate state schema', () => {
         assert.equal(parsed.requirements[0]?.met, false);
         assert.equal(parsed.snapshot.theoryAttendancePercent, 33);
         assert.equal(parsed.snapshot.theoryExemptStateExam, false);
+        assert.equal(parsed.snapshot.firstAidDone, 4);
+        assert.equal(parsed.snapshot.firstAidRequired, 4);
     });
 
     it('reads an art. 23a exemption alongside low theory attendance', () => {
@@ -60,6 +64,8 @@ describe('completion certificate state schema', () => {
                 snapshot: {
                     theory_done: '0',
                     theory_required: '26',
+                    first_aid_done: '0',
+                    first_aid_required: '4',
                     theory_attendance_percent: 0,
                     theory_source_label:
                         'z licznika szkoły, brak list obecności',

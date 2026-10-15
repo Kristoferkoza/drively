@@ -24,6 +24,8 @@ class ContractCourseSerializer(serializers.Serializer):
     courseLabel = serializers.CharField(allow_blank=True)
     startedAt = serializers.DateField(allow_null=True)
     theoryRequired = serializers.IntegerField()
+    # Apart from theoryRequired, which does not include it.
+    firstAidRequired = serializers.IntegerField()
     practiceRequired = serializers.DecimalField(max_digits=5, decimal_places=2)
     totalPrice = serializers.IntegerField()
 

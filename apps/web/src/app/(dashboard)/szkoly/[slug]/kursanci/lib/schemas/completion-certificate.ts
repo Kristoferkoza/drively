@@ -30,6 +30,8 @@ const completionCertificateStateSchema = z.object({
     snapshot: z.object({
         theoryDone: decimalNumberSchema,
         theoryRequired: decimalNumberSchema,
+        firstAidDone: decimalNumberSchema,
+        firstAidRequired: decimalNumberSchema,
         theoryAttendancePercent: z.number(),
         // Empty when the attendance register is the source.
         theorySourceLabel: z.string(),

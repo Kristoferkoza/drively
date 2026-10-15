@@ -5,6 +5,7 @@ import {
 import { SegmentedProgressLegend } from '@/components/SegmentedProgress';
 
 import { getCombinedTheoryProgress } from '@/app/(dashboard)/moje-kursy/lib/utils';
+import { formatTheoryAndFirstAidHours } from '@/lib/course-first-aid-hours';
 import { formatPracticeHours } from '@/lib/formatters/number';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
@@ -66,7 +67,10 @@ export const StudentCourseProgressCard = ({
             <ProgressSummary
                 label="Teoria"
                 value={theoryProgress}
-                note={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} godz.`}
+                note={formatTheoryAndFirstAidHours(
+                    progress.theory,
+                    progress.firstAid,
+                )}
             />
             <ProgressSummary label="Praktyka" value={progress.practice} />
 

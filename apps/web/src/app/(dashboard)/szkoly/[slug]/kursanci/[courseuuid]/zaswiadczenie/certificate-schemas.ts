@@ -5,6 +5,7 @@ import {
     dateSchema,
     dateTimeSchema,
     decimalNumberSchema,
+    nullableDecimalNumberSchema,
 } from '@/lib/schemas/transforms';
 
 // The printable certificate. Art. 27 allows electronic
@@ -32,6 +33,8 @@ const completionCertificateDocumentSchema = z.object({
         startedAt: dateSchema.nullable(),
         closedAt: dateTimeSchema.nullable(),
         theoryHours: decimalNumberSchema,
+        // Null on a certificate issued before the snapshot kept first aid.
+        firstAidHours: nullableDecimalNumberSchema,
         practiceHours: decimalNumberSchema,
         theoryAttendancePercent: z.number(),
         // Empty when the attendance register is the source.

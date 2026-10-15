@@ -9,6 +9,7 @@ import {
     getCombinedTheoryProgress,
     toLessonDateTime,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
+import { formatTheoryAndFirstAidHours } from '@/lib/course-first-aid-hours';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { myCourseRoutes } from '@/lib/routes/my-courses';
 import {
@@ -120,7 +121,10 @@ export const CourseCard = ({ course }: { course: StudentCourse }) => {
                         done={theoryProgress.done}
                         required={theoryProgress.required}
                         icon={BookOpen}
-                        caption={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} godz.`}
+                        caption={formatTheoryAndFirstAidHours(
+                            progress.theory,
+                            progress.firstAid,
+                        )}
                     />
                     <ProgressRow
                         label="Praktyka"

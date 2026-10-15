@@ -258,6 +258,40 @@ def test_a_certificate_issued_before_the_label_still_names_its_source():
     assert document.data["training"]["theorySourceLabel"] == THEORY_COUNTER_SOURCE_LABEL
 
 
+def test_the_certificate_states_first_aid_hours_beside_theory():
+    school = create_school("OSK Pierwsza Pomoc")
+    enrollment = _enrollment(school, slug="pomoc", theory_done=26, theory_required=26)
+    enrollment.first_aid_done = 4
+    enrollment.first_aid_required = 4
+    enrollment.save(update_fields=["first_aid_done", "first_aid_required"])
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-pomoc")
+
+    response = _issue(client, school, enrollment)
+    document = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert response.status_code == 201
+    assert response.data["snapshot"]["theoryRequired"] == "26"
+    assert response.data["snapshot"]["firstAidDone"] == "4"
+    assert response.data["snapshot"]["firstAidRequired"] == "4"
+    assert document.data["training"]["theoryHours"] == "26"
+    assert document.data["training"]["firstAidHours"] == "4"
+
+
+def test_a_certificate_issued_before_first_aid_hours_prints_none():
+    """A frozen snapshot is not backfilled, so the print leaves first aid out."""
+    school = create_school("OSK Stara Pomoc")
+    enrollment = _enrollment(school, slug="stara-pomoc")
+    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-stara-pomoc")
+    _issue(client, school, enrollment)
+    certificate = TrainingCompletionCertificate.objects.get(enrollment=enrollment)
+    certificate.requirements_snapshot.pop("firstAidDone")
+    certificate.save(update_fields=["requirements_snapshot"])
+
+    document = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert document.data["training"]["firstAidHours"] == ""
+
+
 def test_a_school_cannot_waive_the_internal_exam_through_its_own_checklist():
     """``internal_exam_required=False`` governs the school's readiness checklist;
     a school setting does not waive a statutory condition."""

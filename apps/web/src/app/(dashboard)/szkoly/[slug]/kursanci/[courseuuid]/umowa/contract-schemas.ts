@@ -31,6 +31,7 @@ const studentContractSchema = z.object({
         courseLabel: z.string(),
         startedAt: dateSchema.nullable(),
         theoryRequired: z.number(),
+        firstAidRequired: z.number(),
         practiceRequired: decimalNumberSchema,
         totalPrice: z.number(),
     }),

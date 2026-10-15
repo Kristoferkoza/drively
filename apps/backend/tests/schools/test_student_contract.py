@@ -49,6 +49,8 @@ def _enrollment(school, slug):
         course_label="Standardowy",
         status="ACTIVE",
         started_at=date(2026, 1, 10),
+        theory_required=26,
+        first_aid_required=4,
         total_price=3300,
     )
 
@@ -64,6 +66,9 @@ def test_the_contract_states_the_parties_the_course_and_the_price():
     assert response.data["school"]["name"] == "OSK Umowa"
     assert response.data["student"]["fullName"] == "Ola Kursantka"
     assert response.data["course"]["totalPrice"] == 3300
+    # First aid is stated beside theory, not hidden inside it.
+    assert response.data["course"]["theoryRequired"] == 26
+    assert response.data["course"]["firstAidRequired"] == 4
     # Never claims a legal review nobody has done.
     assert "wzór roboczy v2" in response.data["templateVersion"]
     assert response.data["template"]["sections"][-2]["key"] == "conclusion"

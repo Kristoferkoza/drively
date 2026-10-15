@@ -67,6 +67,7 @@ def build_student_contract(enrollment) -> dict:
             "courseLabel": enrollment.course_label,
             "startedAt": enrollment.started_at,
             "theoryRequired": enrollment.theory_required,
+            "firstAidRequired": enrollment.first_aid_required,
             "practiceRequired": enrollment.practice_required,
             "totalPrice": enrollment.total_price,
         },

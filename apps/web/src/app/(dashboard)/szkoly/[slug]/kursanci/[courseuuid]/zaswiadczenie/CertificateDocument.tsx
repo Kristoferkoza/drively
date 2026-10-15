@@ -2,6 +2,7 @@ import { DetailItem, DetailList } from '@/components/detail-list';
 import { PrintSignature } from '@/components/print/PrintSignature';
 import { DateTime } from '@/components/time/DateTime';
 
+import { formatTheoryAndFirstAidHours } from '@/lib/course-first-aid-hours';
 import { formatPercent, formatPracticeHours } from '@/lib/formatters/number';
 
 import type { CompletionCertificateDocument } from './certificate-schemas';
@@ -108,9 +109,11 @@ export const CertificateDocument = ({
                     )}
                 </Field>
                 <Field label="Zrealizowane godziny">
-                    teoria{' '}
-                    {formatPracticeHours(certificate.training.theoryHours)} ·
-                    praktyka{' '}
+                    {formatTheoryAndFirstAidHours(
+                        certificate.training.theoryHours,
+                        certificate.training.firstAidHours ?? 0,
+                    )}{' '}
+                    · praktyka{' '}
                     {formatPracticeHours(certificate.training.practiceHours)}
                 </Field>
                 <Field label="Obecność na zajęciach teoretycznych">

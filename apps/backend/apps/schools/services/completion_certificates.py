@@ -60,6 +60,8 @@ def evaluate_completion_eligibility(enrollment) -> dict:
         "snapshot": {
             "theoryDone": str(measured_theory_hours(enrollment, theory_summary)),
             "theoryRequired": str(enrollment.theory_required),
+            "firstAidDone": str(enrollment.first_aid_done),
+            "firstAidRequired": str(enrollment.first_aid_required),
             "theoryAttendancePercent": int(theory_ratio * 100),
             "theoryClassesAttended": theory_present,
             "theoryClassesHeld": theory_total,

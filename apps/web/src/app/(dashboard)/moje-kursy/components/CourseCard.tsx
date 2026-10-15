@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
+import { formatTheoryAndFirstAidHours } from '@/lib/course-first-aid-hours';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
@@ -183,7 +184,10 @@ export const CourseCard = ({ course }: { course: MyCourse }) => {
                         )}
                         // First aid is a legal subset of theory
                         // hours, not a separate block next to it.
-                        caption={`w tym pierwsza pomoc: ${course.progress.firstAid.done}/${course.progress.firstAid.required} godz.`}
+                        caption={formatTheoryAndFirstAidHours(
+                            course.progress.theory,
+                            course.progress.firstAid,
+                        )}
                     />
                     <CoursePracticeProgressRow
                         progress={course.progress.practice}

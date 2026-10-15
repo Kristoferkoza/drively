@@ -1,5 +1,7 @@
 import { BookOpen } from 'lucide-react';
 
+import { formatTheoryAndFirstAidHours } from '@/lib/course-first-aid-hours';
+
 import type { MyCourse } from '../lib/schemas';
 import { getCombinedTheoryProgress } from '../lib/utils';
 import { CoursePracticeProgressRow } from './CoursePracticeProgressRow';
@@ -21,7 +23,10 @@ export const CourseProgressCard = ({ progress }: CourseProgressCardProps) => (
             // First aid is a legal subset of theory hours, not a
             // separate block next to it, so it is named here instead of
             // getting a third, sibling progress bar.
-            caption={`w tym pierwsza pomoc: ${progress.firstAid.done}/${progress.firstAid.required} godz.`}
+            caption={formatTheoryAndFirstAidHours(
+                progress.theory,
+                progress.firstAid,
+            )}
         />
         <CoursePracticeProgressRow progress={progress.practice} />
     </div>

@@ -1,5 +1,6 @@
 import { DateTime } from '@/components/time/DateTime';
 
+import { formatTheoryAndFirstAidHours } from '@/lib/course-first-aid-hours';
 import { formatMoney } from '@/lib/formatters/money';
 import { formatNumber } from '@/lib/formatters/number';
 
@@ -68,9 +69,12 @@ export const ContractDocument = ({
                     {contract.course.courseLabel
                         ? ` (${contract.course.courseLabel})`
                         : ''}
-                    , obejmujące {formatNumber(contract.course.theoryRequired)}{' '}
-                    godzin zajęć teoretycznych i{' '}
-                    {formatNumber(contract.course.practiceRequired)} godzin
+                    , obejmujące{' '}
+                    {formatTheoryAndFirstAidHours(
+                        contract.course.theoryRequired,
+                        contract.course.firstAidRequired,
+                    )}{' '}
+                    oraz {formatNumber(contract.course.practiceRequired)} godzin
                     zajęć praktycznych
                     {contract.course.startedAt ? ', rozpoczęte ' : ''}
                     {contract.course.startedAt && (

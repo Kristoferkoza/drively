@@ -23,6 +23,8 @@ class TrainingCompletionRequirementSerializer(serializers.Serializer):
 class TrainingCompletionSnapshotSerializer(serializers.Serializer):
     theoryDone = serializers.CharField()
     theoryRequired = serializers.CharField()
+    firstAidDone = serializers.CharField()
+    firstAidRequired = serializers.CharField()
     theoryAttendancePercent = serializers.IntegerField()
     theorySourceLabel = serializers.CharField(allow_blank=True)
     theoryExemptStateExam = serializers.BooleanField()
@@ -61,6 +63,8 @@ class CompletionCertificateDocumentTrainingSerializer(serializers.Serializer):
     startedAt = serializers.DateField(allow_null=True)
     closedAt = serializers.DateTimeField(allow_null=True)
     theoryHours = serializers.CharField(allow_blank=True)
+    # Blank on a certificate whose snapshot predates the first aid hours.
+    firstAidHours = serializers.CharField(allow_blank=True)
     practiceHours = serializers.CharField(allow_blank=True)
     theoryAttendancePercent = serializers.IntegerField()
     theorySourceLabel = serializers.CharField(allow_blank=True)

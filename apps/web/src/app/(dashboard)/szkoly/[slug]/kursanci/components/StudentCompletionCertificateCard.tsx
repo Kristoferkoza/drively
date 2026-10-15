@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
+import { formatTheoryAndFirstAidHours } from '@/lib/course-first-aid-hours';
 import { formatNumber, formatPercent } from '@/lib/formatters/number';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
@@ -161,8 +162,18 @@ export const StudentCompletionCertificateCard = ({
             )}
 
             <p className="text-muted-foreground text-xs">
-                Teoria: {formatNumber(snapshot.theoryDone)} z{' '}
-                {formatNumber(snapshot.theoryRequired)} godzin (
+                Zrealizowano:{' '}
+                {formatTheoryAndFirstAidHours(
+                    {
+                        done: snapshot.theoryDone,
+                        required: snapshot.theoryRequired,
+                    },
+                    {
+                        done: snapshot.firstAidDone,
+                        required: snapshot.firstAidRequired,
+                    },
+                )}{' '}
+                (obecność na teorii{' '}
                 {formatPercent(snapshot.theoryAttendancePercent)}
                 {snapshot.theorySourceLabel &&
                     `, ${snapshot.theorySourceLabel}`}

@@ -185,8 +185,12 @@ widzi też swoje dokumenty, egzaminy i listę gotowości.
 
 Pasek **teorii** pokazuje jedną liczbę godzin, zgodną z tą z oferty (np. 30 h
 dla kat. B) - pierwsza pomoc jest w nim policzona jako podkategoria, z
-podpisem „w tym pierwsza pomoc: X/Y h", a nie osobnym, trzecim paskiem obok
-teorii i praktyki. Prawnie jest to bowiem część tych samych godzin teorii
+podpisem „X/26 godz. teorii + Y/4 godz. pierwszej pomocy", a nie osobnym, trzecim paskiem obok
+teorii i praktyki. To samo zdanie stoi na karcie kursanta w panelu szkoły, w § 2
+umowy („26 godz. teorii + 4 godz. pierwszej pomocy”) oraz na karcie i wydruku
+zaświadczenia o ukończeniu szkolenia. Kategoria bez wymaganej pierwszej pomocy
+ma samo „godz. teorii”, a zaświadczenie wydane, zanim migawka zapisywała
+pierwszą pomoc, drukuje tylko godziny teorii. Prawnie jest to bowiem część tych samych godzin teorii
 (§ 9 ust. 1 pkt 1 rozporządzenia szkoleniowego, Dz.U. 2018 poz. 1885; pełna
 tabela w `docs/research/2026-08-14-egzamin-teoretyczny-pl.md` §4.1), więc
 liczenie jej osobno zawyżałoby sumę godzin kursu ponad to, co kursant widział
