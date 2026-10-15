@@ -5,6 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "./auth-state";
 import {
   demoFreshOwner,
+  expandCourseCompletion,
   fetchAsSignedIn,
   entityLinks,
   firstSchoolSlug,
@@ -30,6 +31,7 @@ test("the office downloads a course's documents as one archive", async ({
 }) => {
   // The package card sits on the course's formalities tab.
   await page.goto(`${await firstCoursePath(page)}/formalnosci`);
+  await expandCourseCompletion(page);
 
   const downloading = page.waitForEvent("download", { timeout: 60_000 });
   await page.getByRole("button", { name: "Pobierz komplet (ZIP)" }).click();

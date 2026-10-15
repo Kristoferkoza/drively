@@ -26,6 +26,7 @@ import { StudentClosedCourseCard } from './StudentClosedCourseCard';
 import { StudentCompletionCertificateCard } from './StudentCompletionCertificateCard';
 import { StudentCompletionPackageCard } from './StudentCompletionPackageCard';
 import { StudentCourseClosureCard } from './StudentCourseClosureCard';
+import { StudentCourseCompletionSection } from './StudentCourseCompletionSection';
 import { StudentCourseExamsCard } from './StudentCourseExamsCard';
 import { StudentCourseOverviewTiles } from './StudentCourseOverviewTiles';
 import { StudentCoursePaymentsCard } from './StudentCoursePaymentsCard';
@@ -248,27 +249,34 @@ export const StudentCourseDetails = ({
                         canManage={canManageReadiness}
                     />
                     <StudentCourseExamsCard exams={student.exams} />
-                    <StudentCompletionCertificateCard
-                        state={completionCertificate}
-                        schoolSlug={schoolSlug}
-                        courseUuid={courseUuid}
-                    />
                     <StudentTheoryPracticeCard signal={theoryPractice} />
-                    <StudentCompletionPackageCard
-                        packageState={completionPackage}
-                        schoolSlug={schoolSlug}
-                        courseUuid={courseUuid}
-                    />
-                    <StudentCourseClosureCard
-                        state={courseClosure}
-                        schoolSlug={schoolSlug}
-                        courseUuid={courseUuid}
-                        canClose={canCloseCourse}
-                        completionRequirements={
-                            completionCertificate?.requirements ?? []
-                        }
-                        closureWarnings={getClosureWarnings(completionPackage)}
-                    />
+                    <StudentCourseCompletionSection
+                        certificateState={completionCertificate}
+                        closedAt={courseClosure?.closedAt ?? null}
+                    >
+                        <StudentCompletionCertificateCard
+                            state={completionCertificate}
+                            schoolSlug={schoolSlug}
+                            courseUuid={courseUuid}
+                        />
+                        <StudentCompletionPackageCard
+                            packageState={completionPackage}
+                            schoolSlug={schoolSlug}
+                            courseUuid={courseUuid}
+                        />
+                        <StudentCourseClosureCard
+                            state={courseClosure}
+                            schoolSlug={schoolSlug}
+                            courseUuid={courseUuid}
+                            canClose={canCloseCourse}
+                            completionRequirements={
+                                completionCertificate?.requirements ?? []
+                            }
+                            closureWarnings={getClosureWarnings(
+                                completionPackage,
+                            )}
+                        />
+                    </StudentCourseCompletionSection>
                 </div>
             )}
 

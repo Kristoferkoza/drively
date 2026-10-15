@@ -31,7 +31,6 @@ import {
     getClosureReasonLabel,
     type CourseClosureState,
 } from '../lib/schemas/course-closure';
-import { UnmetRequirementsNote } from './UnmetRequirementsNote';
 
 // The confirm button is portalled outside the form, so without an explicit
 // form owner the click only closes the dialog.
@@ -177,10 +176,8 @@ export const StudentCourseClosureCard = ({
         );
     }
 
-    const completionBlockers = getUnmetRequirementLabels(
-        completionRequirements,
-    );
-    const completionBlocked = completionBlockers.length > 0;
+    const completionBlocked =
+        getUnmetRequirementLabels(completionRequirements).length > 0;
 
     return (
         <DetailSectionCard
@@ -243,11 +240,14 @@ export const StudentCourseClosureCard = ({
                         </div>
 
                         {completionBlocked && (
-                            <UnmetRequirementsNote
+                            <p
                                 id={COMPLETION_BLOCKERS_ID}
-                                title="Zakończenie szkolenia wymaga jeszcze:"
-                                labels={completionBlockers}
-                            />
+                                className="text-muted-foreground text-xs"
+                            >
+                                Zakończenie szkolenia czeka na przesłanki
+                                zaświadczenia o ukończeniu, wymienione w jego
+                                karcie wyżej.
+                            </p>
                         )}
                     </form>
                 </Form>

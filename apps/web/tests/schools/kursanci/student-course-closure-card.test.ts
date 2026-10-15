@@ -52,7 +52,7 @@ describe('student course closure card', () => {
         );
         assert.match(
             cardSource,
-            /const completionBlocked = completionBlockers\.length > 0;/,
+            /const completionBlocked =\s+getUnmetRequirementLabels\(completionRequirements\)\.length > 0;/,
         );
     });
 
@@ -73,9 +73,15 @@ describe('student course closure card', () => {
         assert.match(interrupt, /form\.setValue\('reason', 'INTERRUPTED'\)/);
 
         assert.match(
-            cardSource,
-            /\{completionBlocked && \([\s\S]*?<UnmetRequirementsNote[\s\S]*?labels=\{completionBlockers\}/,
+            complete,
+            /describedBy=\{\s*completionBlocked\s*\?\s*COMPLETION_BLOCKERS_ID/,
         );
+        // The certificate card lists the conditions; this one points there.
+        assert.match(
+            cardSource,
+            /\{completionBlocked && \(\s*<p\s+id=\{COMPLETION_BLOCKERS_ID\}[\s\S]*?przesłanki\s+zaświadczenia/,
+        );
+        assert.doesNotMatch(cardSource, /\.map\(\(label\)/);
     });
 
     it('warns in the completion dialog only, about what the package still lacks', () => {

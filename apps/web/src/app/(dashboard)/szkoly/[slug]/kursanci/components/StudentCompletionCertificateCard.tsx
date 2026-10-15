@@ -24,11 +24,7 @@ import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
 import { issueStudentCompletionCertificate } from '../lib/actions/course';
-import {
-    getUnmetRequirementLabels,
-    type CompletionCertificateState,
-} from '../lib/schemas/completion-certificate';
-import { UnmetRequirementsNote } from './UnmetRequirementsNote';
+import type { CompletionCertificateState } from '../lib/schemas/completion-certificate';
 
 const INITIAL_STATE: FormState = { success: false };
 
@@ -131,7 +127,9 @@ export const StudentCompletionCertificateCard = ({
                     </div>
                 </DetailList>
             ) : (
-                <ul className="space-y-2 text-sm">
+                // The one list of the conditions on the tab, which the disabled
+                // issue button points at instead of repeating it.
+                <ul id={blockersId} className="space-y-2 text-sm">
                     {requirements.map((requirement) => (
                         <li
                             key={requirement.key}
@@ -243,22 +241,15 @@ export const StudentCompletionCertificateCard = ({
                         />
                     </>
                 ) : (
-                    <div className="space-y-3">
-                        <Button
-                            type="button"
-                            size="sm"
-                            icon={BadgeCheck}
-                            disabled
-                            aria-describedby={blockersId}
-                        >
-                            Wydaj zaświadczenie
-                        </Button>
-                        <UnmetRequirementsNote
-                            id={blockersId}
-                            title="Wydanie zaświadczenia wymaga jeszcze:"
-                            labels={getUnmetRequirementLabels(requirements)}
-                        />
-                    </div>
+                    <Button
+                        type="button"
+                        size="sm"
+                        icon={BadgeCheck}
+                        disabled
+                        aria-describedby={blockersId}
+                    >
+                        Wydaj zaświadczenie
+                    </Button>
                 ))}
         </DetailSectionCard>
     );

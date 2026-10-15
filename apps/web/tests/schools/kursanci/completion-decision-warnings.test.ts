@@ -68,7 +68,7 @@ describe('closing a course names what the package still lacks', () => {
 });
 
 describe('issuing a certificate on unmet conditions', () => {
-    it('keeps the button disabled with the unmet conditions beside it', () => {
+    it('keeps the button disabled and described by the one list of conditions', () => {
         const refused = certificateCardSource.slice(
             certificateCardSource.indexOf(') : eligible ? ('),
         );
@@ -78,15 +78,16 @@ describe('issuing a certificate on unmet conditions', () => {
             /disabled\s+aria-describedby=\{blockersId\}[\s\S]*?Wydaj zaświadczenie/,
         );
         assert.match(
-            refused,
-            /<UnmetRequirementsNote\s+id=\{blockersId\}[\s\S]*?labels=\{getUnmetRequirementLabels\(requirements\)\}/,
+            certificateCardSource,
+            /<ul id=\{blockersId\}[\s\S]*?requirements\.map\(/,
         );
+        assert.doesNotMatch(certificateCardSource, /getUnmetRequirementLabels/);
     });
 
     it('opens the confirmation only when every condition is met', () => {
         const eligibleBranch = certificateCardSource.slice(
             certificateCardSource.indexOf(') : eligible ? ('),
-            certificateCardSource.indexOf('<UnmetRequirementsNote'),
+            certificateCardSource.indexOf('aria-describedby={blockersId}'),
         );
         assert.match(eligibleBranch, /<ConfirmDialog/);
     });

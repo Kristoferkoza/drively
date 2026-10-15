@@ -60,3 +60,17 @@ export const getUnmetRequirementLabels = (
     requirements
         .filter((requirement) => !requirement.met)
         .map((requirement) => requirement.label);
+
+// The certificate and closure blocks open once the backend reports practice done
+// (the exam stage on); an issued certificate or a closed course keeps them open.
+export const isCourseCompletionInView = (
+    state: CompletionCertificateState | null,
+    closedAt: Date | null,
+): boolean =>
+    state === null ||
+    closedAt !== null ||
+    state.certificate !== null ||
+    state.requirements.some(
+        (requirement) =>
+            requirement.key === 'practice_completed' && requirement.met,
+    );

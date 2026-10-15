@@ -368,16 +368,25 @@ importem. Część ceny, której nie rozpisano jeszcze na raty, też jest do zap
 
 ## Zakonczenie kursu
 
-Na zakładce **Formalności** kierownik szkoły zamyka kurs jednym z dwóch
-przycisków. Nie ma pola z powodem do wybrania, więc nie ma też powodu
-zaznaczonego z góry.
+Na zakładce **Formalności** zaświadczenie o ukończeniu, pakiet zakończenia i
+zamknięcie kursu stoją w jednej sekcji „Zaświadczenie i zamknięcie kursu”.
+Dopóki kursant nie odbył całej praktyki, sekcja jest zwinięta: jej nagłówek
+podaje, ile przesłanek zaświadczenia jest spełnionych, a całość otwiera się
+jednym kliknięciem. Rozwinięta jest od chwili, w której backend uzna praktykę za
+odbytą (etap „Gotowy do egzaminu” i dalej), a także przy wydanym zaświadczeniu i
+zamkniętym kursie. Granicę czyta panel z przesłanki zaświadczenia, której stan
+liczy backend; niczego nie przelicza sam.
+
+Kierownik szkoły zamyka kurs jednym z dwóch przycisków. Nie ma pola z powodem
+do wybrania, więc nie ma też powodu zaznaczonego z góry.
 
 - **Zakończ szkolenie** to akcja główna. Jest aktywna tylko wtedy, gdy kurs
   spełnia te same przesłanki, które sprawdza wydanie zaświadczenia (80% teorii,
   cała praktyka, zdany egzamin wewnętrzny). Dopóki czegoś brakuje, przycisk jest
-  nieaktywny, a pod nim widać listę braków, czytelną także z klawiatury i na
-  ekranie dotykowym. Backend sprawdza to samo i odrzuca zakończenie z listą
-  braków, nawet gdy żądanie ominie panel.
+  nieaktywny, a pod nim stoi jedno zdanie odsyłające do przesłanek w karcie
+  zaświadczenia, czytelne także z klawiatury i na ekranie dotykowym. Każda
+  przesłanka jest na zakładce wymieniona raz. Backend sprawdza to samo i
+  odrzuca zakończenie z listą braków, nawet gdy żądanie ominie panel.
 - **Przerwij szkolenie** to akcja destrukcyjna o mniejszej wadze wizualnej.
   Jest aktywna zawsze, bo przerwanie nie ma przesłanek.
 
@@ -425,8 +434,8 @@ liczby, z ktorych to wynika.
 
 Zaswiadczenie wydaje **kierownik szkoly** - biuro widzi stan, ale nie podpisuje.
 Dopóki któraś przesłanka nie jest spełniona, przycisk **Wydaj zaświadczenie**
-jest nieaktywny, a pod nim stoi lista braków („Wydanie zaświadczenia wymaga
-jeszcze:”), tak samo jak przy zakończeniu szkolenia. Backend sprawdza to samo:
+jest nieaktywny i odsyła czytnik ekranu do listy przesłanek nad nim, zamiast
+powtarzać ją pod spodem. Backend sprawdza to samo:
 próba wydania z pominięciem panelu kończy się odmową z listą braków i zostawia
 ślad w rejestrze, więc późniejsze pytanie „dlaczego kursant tego nie dostał” ma
 odpowiedź. Wydane zaswiadczenie ma numer kolejny w szkole i roku, date oraz

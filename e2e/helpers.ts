@@ -104,6 +104,18 @@ export async function entityLinks(page: Page, segment: string) {
     );
 }
 
+// The formalities tab folds the certificate, the package and the closure while
+// the course is still in practice; a spec about them opens the fold first.
+export async function expandCourseCompletion(page: Page) {
+  const fold = page.getByRole("button", {
+    name: /^Zaświadczenie i zamknięcie kursu/,
+  });
+  if ((await fold.getAttribute("aria-expanded")) === "false") {
+    await fold.click();
+  }
+  await expect(fold).toHaveAttribute("aria-expanded", "true");
+}
+
 // Both numbers are whole pixels already, so a difference of one is a scrollbar
 // the visitor can drag. The tolerance this carried hid a 0.73px overhang.
 export async function hasHorizontalOverflow(page: Page): Promise<boolean> {

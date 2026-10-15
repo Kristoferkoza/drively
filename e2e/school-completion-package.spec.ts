@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
+import {
+  expandCourseCompletion,
+  expectNoPageErrors,
+  trackPageTelemetry,
+} from "./helpers";
 
 // L26-DOC-06: one place to see what the school hands over when a course ends,
 // and why the rest is not ready yet.
@@ -21,6 +25,7 @@ test("the completion package lists documents and names what is missing", async (
     "",
   );
   await page.goto(`${coursePath}/formalnosci`);
+  await expandCourseCompletion(page);
 
   await expect(page.getByText("Pakiet zakończenia kursu")).toBeVisible();
   await expect(page.getByText(/Gotowe: \d+\/\d+/)).toBeVisible();

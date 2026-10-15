@@ -1,11 +1,17 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
+import {
+  expandCourseCompletion,
+  expectNoPageErrors,
+  trackPageTelemetry,
+} from "./helpers";
 
 // The seed's paperwork persona has not met the completion conditions, so
 // completing is disabled with the blockers in view while interrupting stays open.
-test("the closure card gates completion and names each outcome before closing", async ({ page }) => {
+test("the closure card gates completion and names each outcome before closing", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "owner");
@@ -19,17 +25,31 @@ test("the closure card gates completion and names each outcome before closing", 
     "",
   );
   await page.goto(`${coursePath}/formalnosci`);
+  await expandCourseCompletion(page);
 
-  await expect(page.getByText("Zakończenie kursu")).toBeVisible();
+  await expect(
+    page.getByText("Zakończenie kursu", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("radio")).toHaveCount(0);
   // The 14-day report to the starosta after closure is repealed law.
-  await expect(page.getByText(/^Zamknięcie kursu zapisuje/)).not.toContainText("staroście");
+  await expect(page.getByText(/^Zamknięcie kursu zapisuje/)).not.toContainText(
+    "staroście",
+  );
 
-  await expect(page.getByRole("button", { name: "Zakończ szkolenie", exact: true })).toBeDisabled();
-  await expect(page.getByText("Zakończenie szkolenia wymaga jeszcze:")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Zakończ szkolenie", exact: true }),
+  ).toBeDisabled();
+  // The conditions are listed once, in the certificate card; the closure points there.
+  await expect(
+    page.getByText(/^Zakończenie szkolenia czeka na przesłanki/),
+  ).toBeVisible();
 
-  await page.getByRole("button", { name: "Przerwij szkolenie", exact: true }).click();
-  const interruptDialog = page.getByRole("alertdialog", { name: "Przerwać szkolenie?" });
+  await page
+    .getByRole("button", { name: "Przerwij szkolenie", exact: true })
+    .click();
+  const interruptDialog = page.getByRole("alertdialog", {
+    name: "Przerwać szkolenie?",
+  });
   await expect(interruptDialog).toBeVisible();
   await expect(interruptDialog).toContainText("książce ewidencji");
   await expect(interruptDialog).not.toContainText("staroście");
