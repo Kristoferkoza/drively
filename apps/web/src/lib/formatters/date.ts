@@ -137,6 +137,20 @@ export const formatDateTime = (
         : dateTimeFormatter.format(date);
 };
 
+/** A range within one day names its date once: "14.08.2026, 08:00–09:30". */
+export const formatDateTimeRange = (
+    start: DateInput | null | undefined,
+    end: DateInput | null | undefined,
+): string => {
+    const from = toDate(start);
+    const to = toDate(end);
+    if (from && to && formatIsoDate(from) === formatIsoDate(to)) {
+        return `${formatDateTime(from)}–${formatTime(to)}`;
+    }
+
+    return `${formatDateTime(from)} – ${formatDateTime(to)}`;
+};
+
 export const formatMonthYear = (
     value: DateInput | null | undefined,
 ): string => {

@@ -291,7 +291,9 @@ zaczyna się od strony kontrolnej. Braki szkoły i kursu stoją na niej pierwsze
 a braki wpisów są zgrupowane pod jazdą, której dotyczą: „Jazda z 02.10.2026,
 13:00”, pod nią najpierw blokujące, potem ostrzeżenia. Ten sam opis z datą i
 godziną jazdy niesie każdy komunikat braku, także na karcie kursanta, więc nie
-trzeba dopasowywać go do wiersza tabeli.
+trzeba dopasowywać go do wiersza tabeli. Kolumna „Godziny” w tabeli wpisów
+podaje datę raz („14.08.2026, 08:00–09:30”). Datę końca dopisuje tylko jazda,
+która kończy się następnego dnia.
 
 Jednostki praktyczne wpisu, które nie zgadzają się z godzinami jazdy (np.
 „15” wpisane zamiast „1,5”), zapisują się, bo korekta bywa zamierzonym rozjazdem

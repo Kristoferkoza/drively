@@ -1,5 +1,6 @@
 import { EmptyState } from '@/components/EmptyState';
 
+import { formatMonthYear } from '@/lib/formatters/date';
 import { formatRating } from '@/lib/formatters/number';
 
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
@@ -50,7 +51,9 @@ export const ReviewQualitySection = ({
                                 {quality.trend.map((point) => (
                                     <li key={point.month} className="space-y-1">
                                         <div className="flex items-baseline justify-between gap-3 text-sm">
-                                            <span>{point.month}</span>
+                                            <span>
+                                                {formatMonthYear(point.month)}
+                                            </span>
                                             <span className="flex items-baseline gap-2">
                                                 <span className="font-bold tabular-nums">
                                                     {formatRating(

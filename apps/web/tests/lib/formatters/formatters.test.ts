@@ -5,7 +5,9 @@ import {
     EMPTY_DATE_LABEL,
     formatDate,
     formatDateTime,
+    formatDateTimeRange,
     formatIsoDate,
+    formatMonthYear,
     formatTime,
     toDate,
 } from '@/lib/formatters/date';
@@ -53,6 +55,31 @@ describe('date formatters', () => {
         assert.equal(formatDate(value), '06.01.2026');
         assert.equal(formatDate(value, { long: true }), '6 stycznia 2026');
         assert.equal(formatDateTime(value), '06.01.2026, 00:34');
+    });
+
+    it('names the date of a one-day range once', () => {
+        assert.equal(
+            formatDateTimeRange(
+                '2026-08-14T06:00:00.000Z',
+                '2026-08-14T07:30:00.000Z',
+            ),
+            '14.08.2026, 08:00–09:30',
+        );
+        assert.equal(
+            formatDateTimeRange(
+                '2026-08-14T21:30:00.000Z',
+                '2026-08-14T22:30:00.000Z',
+            ),
+            '14.08.2026, 23:30 – 15.08.2026, 00:30',
+        );
+        assert.equal(
+            formatDateTimeRange('2026-08-14T06:00:00.000Z', null),
+            `14.08.2026, 08:00 – ${EMPTY_DATE_LABEL}`,
+        );
+    });
+
+    it('writes an API month as the month name and year', () => {
+        assert.equal(formatMonthYear('2026-05'), 'Maj 2026');
     });
 });
 

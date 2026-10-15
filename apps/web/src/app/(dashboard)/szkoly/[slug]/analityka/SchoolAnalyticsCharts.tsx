@@ -10,6 +10,7 @@ import {
     type ChartConfig,
 } from '@/components/ui/chart';
 
+import { formatMonthYear } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 
 import { AnalyticsSection } from './AnalyticsSection';
@@ -26,6 +27,10 @@ const lessonConfig = {
 const progressConfig = {
     count: { label: 'Kursanci', color: 'var(--chart-3)' },
 } satisfies ChartConfig;
+
+// The API sends a month as "2026-05"; the axis, the tooltip and the table name it.
+const withMonthLabel = (points: SchoolAnalytics['lessonsByMonth']) =>
+    points.map((point) => ({ ...point, label: formatMonthYear(point.month) }));
 
 // Every chart here is single-series. Adding a second one means
 // telling them apart by pattern or shape, not by colour alone (WCAG 1.4.1).
@@ -148,9 +153,9 @@ export const SchoolAnalyticsCharts = ({
         <CategoryChart
             title="Nowe zapisy w miesiącach"
             description="Ilu kursantów rozpoczęło kurs, ostatnie 12 miesięcy."
-            data={analytics.enrollmentsByMonth}
-            categoryKey="month"
-            getCategory={(point) => point.month}
+            data={withMonthLabel(analytics.enrollmentsByMonth)}
+            categoryKey="label"
+            getCategory={(point) => point.label}
             categoryHeader="Miesiąc"
             valueHeader="Liczba"
             config={enrollmentConfig}
@@ -160,9 +165,9 @@ export const SchoolAnalyticsCharts = ({
         <CategoryChart
             title="Zrealizowane jazdy w miesiącach"
             description="Ile jazd faktycznie się odbyło, obłożenie instruktorów i aut."
-            data={analytics.lessonsByMonth}
-            categoryKey="month"
-            getCategory={(point) => point.month}
+            data={withMonthLabel(analytics.lessonsByMonth)}
+            categoryKey="label"
+            getCategory={(point) => point.label}
             categoryHeader="Miesiąc"
             valueHeader="Liczba"
             config={lessonConfig}

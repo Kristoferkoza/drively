@@ -18,6 +18,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
+import { formatDate } from '@/lib/formatters/date';
 import { dashboardRoutes } from '@/lib/routes';
 import { onlyItem } from '@/utils/only-item';
 
@@ -107,7 +108,8 @@ export const LegalReconsentCard = ({ documents }: LegalReconsentCardProps) => {
                             className="text-muted-foreground text-xs"
                             id={`${document.key}-wersja`}
                         >
-                            Aktualizacja z dnia {document.updatedAt}.
+                            Aktualizacja z dnia {formatDate(document.updatedAt)}
+                            .
                         </p>
 
                         <Button asChild icon={ExternalLink} variant="link">

@@ -26,6 +26,14 @@ test("the analytics page shows real numbers, not a placeholder", async ({
   ).toBeVisible();
   await expect(page.getByText("Aktywni kursanci")).toBeVisible();
 
+  // The API sends "2026-05"; the page names the month.
+  await expect(
+    page
+      .getByRole("table", { name: "Nowe zapisy w miesiącach" })
+      .getByRole("cell", { name: /^\p{Lu}\p{Ll}+ \d{4}$/u }),
+  ).toHaveCount(12);
+  await expect(page.getByText(/^\d{4}-\d{2}$/)).toHaveCount(0);
+
   expectNoPageErrors(telemetry);
 });
 

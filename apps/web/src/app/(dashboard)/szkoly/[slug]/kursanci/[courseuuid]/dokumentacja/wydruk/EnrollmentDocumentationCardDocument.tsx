@@ -4,7 +4,11 @@ import {
     type PrintRow,
 } from '@/components/print/PrintSection';
 
-import { formatDate, formatDateTime } from '@/lib/formatters/date';
+import {
+    formatDate,
+    formatDateTime,
+    formatDateTimeRange,
+} from '@/lib/formatters/date';
 import { formatPracticeHours } from '@/lib/formatters/number';
 import type { EnrollmentDocumentationCardResponse } from '@/lib/lesson/schemas/documentation-export';
 import { printTemplateLine } from '@/lib/print/template-version';
@@ -190,8 +194,10 @@ export const EnrollmentDocumentationCardDocument = ({
                                 <tr key={item.uuid}>
                                     <td>{formatDate(item.lessonDate)}</td>
                                     <td>
-                                        {formatDateTime(item.startedAt)} –{' '}
-                                        {formatDateTime(item.endedAt)}
+                                        {formatDateTimeRange(
+                                            item.startedAt,
+                                            item.endedAt,
+                                        )}
                                     </td>
                                     <td>
                                         {formatOptionalText(item.officialTopic)}
