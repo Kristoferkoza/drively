@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { Send } from 'lucide-react';
 
-import { ErrorBox } from '@/components/ErrorBox';
+import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -32,22 +32,45 @@ export const ChatComposer = ({
     children,
 }: ChatComposerProps) => {
     const [body, setBody] = useState(initialBody);
+    const bodyRef = useRef<HTMLTextAreaElement>(null);
+    const errorId = useId();
+    // Typing answers the refusal, so it stops being announced until the next send.
+    const [editedSinceSend, setEditedSinceSend] = useState(false);
+    const shownError = editedSinceSend ? undefined : errorMessage;
+
+    // Keyed on `pending` too, so a second refusal with the same text still returns focus to the field.
+    useEffect(() => {
+        if (!pending && errorMessage) bodyRef.current?.focus();
+    }, [pending, errorMessage]);
 
     return (
-        <form action={formAction} className="space-y-3">
+        <form
+            action={(formData) => {
+                setEditedSinceSend(false);
+                formAction(formData);
+            }}
+            className="space-y-3"
+        >
             {children}
 
-            {errorMessage && <ErrorBox>{errorMessage}</ErrorBox>}
-
-            <Textarea
-                name="body"
-                value={body}
-                onChange={(event) => setBody(event.target.value)}
-                maxLength={2000}
-                placeholder="Napisz wiadomość..."
-                disabled={disabled || pending}
-                aria-label="Treść wiadomości"
-            />
+            <div className="space-y-1">
+                <Textarea
+                    ref={bodyRef}
+                    name="body"
+                    value={body}
+                    onChange={(event) => {
+                        setBody(event.target.value);
+                        setEditedSinceSend(true);
+                    }}
+                    maxLength={2000}
+                    placeholder="Napisz wiadomość..."
+                    disabled={disabled || pending}
+                    aria-label="Treść wiadomości"
+                    aria-invalid={shownError ? true : undefined}
+                    aria-describedby={shownError ? errorId : undefined}
+                />
+                <FieldErrorMessage id={errorId} message={shownError} />
+            </div>
 
             <div className="flex items-center gap-3">
                 <Button

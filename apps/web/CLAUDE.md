@@ -65,8 +65,8 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   more. A button that also renders inside another form (`StudentInvitationButton`,
   in the lesson dialog) dispatches from `onConfirm` in a transition instead,
   because forms do not nest. `ChatComposer` is the one named exception with a field: a single
-  controlled textarea that has to survive a failed send, an inline `ErrorBox`
-  instead of a toast, and no validation beyond the non-empty check the
+  controlled textarea that has to survive a failed send, its refusal under the
+  field instead of a toast, and no validation beyond the non-empty check the
   action answers, so the form helper would add a schema and a resolver for
   nothing. The second allowed shape is an editor that previews before it
   commits: `VacationLeaveEditor` and `ExtraAvailabilityEditor` call a preview
@@ -138,7 +138,11 @@ One rule, enforced by the local `file-name` ESLint rule in `eslint.config.mjs`
   section failed and offers a retry, `ErrorBox` when the message stands
   beside a form or an action. `NoticeBox` is `info` or `warning` only; both
   error components carry `role="alert"`, and a form that moves focus to its
-  error does so on the `ErrorBox` ref.
+  error does so on the `ErrorBox` ref. A refusal that belongs to one field
+  outside a form adapter renders under it through `FieldErrorMessage`
+  (`src/components/FieldErrorMessage.tsx`), which keeps the line's height while
+  empty, with focus moved to the field and the field's `aria-describedby`
+  pointing at it.
 - Design responsive behavior intentionally; do not hide core actions at narrow widths.
 
 ## Design and motion routing

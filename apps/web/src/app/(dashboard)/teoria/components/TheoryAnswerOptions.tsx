@@ -1,5 +1,7 @@
 'use client';
 
+import type { Ref } from 'react';
+
 import { cn } from '@/lib/cn';
 
 import { TheoryAnswerOptionCard } from './TheoryAnswerOptionCard';
@@ -15,6 +17,9 @@ interface TheoryAnswerOptionsProps<TAnswer extends string> {
     correctAnswer?: TAnswer | null;
     disabled?: boolean;
     className?: string;
+    /** The error line every option points to while the answer is missing. */
+    describedBy?: string;
+    ref?: Ref<HTMLDivElement>;
     onSelect: (answer: TAnswer) => void;
 }
 
@@ -27,9 +32,12 @@ export const TheoryAnswerOptions = <TAnswer extends string>({
     correctAnswer,
     disabled = false,
     className,
+    describedBy,
+    ref,
     onSelect,
 }: TheoryAnswerOptionsProps<TAnswer>) => (
     <div
+        ref={ref}
         className={cn(
             'grid gap-3',
             getAnswerGridClassName(options.length),
@@ -52,6 +60,7 @@ export const TheoryAnswerOptions = <TAnswer extends string>({
                     isCorrect={isCorrect}
                     isWrongSelection={isWrongSelection}
                     disabled={disabled}
+                    describedBy={describedBy}
                     onSelect={() => onSelect(option.key)}
                 />
             );

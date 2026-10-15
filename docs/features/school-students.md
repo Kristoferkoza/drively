@@ -561,6 +561,11 @@ nad pozostałymi. W wątku wiadomość pracownika szkoły ma odcień strony szko
 podpis „Szkoła”, tak samo u kursanta i u innego pracownika, więc wiadomość
 koleżanki nie wygląda jak wiadomość kursanta.
 
+Odmowa wysłania (pusta treść albo błąd serwera) stoi pod polem wiadomości, w
+miejscu zarezerwowanym na jedną linię, więc przycisk „Wyślij” się nie przesuwa;
+fokus wraca do pola, a pole wskazuje komunikat czytnikowi ekranu. Tak samo w
+wątku kursanta i szkoły, bo oba używają jednego pola wiadomości.
+
 ## Wiadomości szkoły w aplikacji mobilnej
 
 Rozmowy są ułożone według tego, **czyj jest ruch**: najpierw te, które czekają

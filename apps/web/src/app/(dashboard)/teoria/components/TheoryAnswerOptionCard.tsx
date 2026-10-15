@@ -16,6 +16,7 @@ interface TheoryAnswerOptionCardProps {
     isCorrect: boolean;
     isWrongSelection: boolean;
     disabled: boolean;
+    describedBy?: string;
     onSelect: () => void;
 }
 
@@ -26,6 +27,7 @@ export const TheoryAnswerOptionCard = ({
     isCorrect,
     isWrongSelection,
     disabled,
+    describedBy,
     onSelect,
 }: TheoryAnswerOptionCardProps) => {
     const hasFeedback = isCorrect || isWrongSelection;
@@ -49,6 +51,7 @@ export const TheoryAnswerOptionCard = ({
             )}
             disabled={disabled}
             aria-pressed={isSelected}
+            aria-describedby={describedBy}
             onClick={onSelect}
         >
             {/* Yes and No sit side by side, too narrow for a badge beside the label. */}

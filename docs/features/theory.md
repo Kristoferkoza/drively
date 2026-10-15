@@ -41,7 +41,10 @@ pracy nad błędami. Nad pytaniem są tylko plakietki (numer, zakres, punkty,
 temat), bo tytuł strony nazywa już tryb albo kategorię; zdjęcie albo nagranie ma
 proporcje 16:9, „Tak” i „Nie” stoją obok siebie, a opis trybu jest pod
 przyciskiem. Na telefonie 390x844 pytanie podstawowe z odpowiedziami i
-przyciskiem mieści się na pierwszym ekranie.
+przyciskiem mieści się na pierwszym ekranie. Sprawdzenie bez wybranej odpowiedzi
+pokazuje „Wybierz odpowiedź przed sprawdzeniem pytania.” pod odpowiedziami, w
+miejscu zarezerwowanym na ten komunikat, więc przycisk się nie przesuwa, a fokus
+przechodzi na pierwszą odpowiedź.
 
 ## Skąd bierze się pełny dostęp
 

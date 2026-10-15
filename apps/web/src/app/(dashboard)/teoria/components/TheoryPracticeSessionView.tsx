@@ -1,9 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 import { ArrowRight } from 'lucide-react';
 
+import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
@@ -16,7 +17,6 @@ import {
 } from './TheoryAnswerOptions';
 import { TheoryFeedbackPanel } from './TheoryFeedbackPanel';
 import { TheoryQuestionCard } from './TheoryQuestionCard';
-import { TheoryQuizError } from './TheoryQuizError';
 
 interface TheoryPracticeQuestion<TAnswer extends string> {
     text: string;
@@ -102,6 +102,14 @@ export const TheoryPracticeSessionView = <
         ? getTheoryQuestionAnswerLabel(question, result.correctAnswer)
         : null;
     const explanation = result?.explanation?.trim();
+    const answersRef = useRef<HTMLDivElement>(null);
+    const errorId = useId();
+
+    // With no answer chosen the only possible error is the missing answer, so focus goes to the first option.
+    useEffect(() => {
+        if (error && !selectedAnswer)
+            answersRef.current?.querySelector('button')?.focus();
+    }, [error, selectedAnswer]);
 
     return (
         <TheoryQuestionCard
@@ -115,10 +123,19 @@ export const TheoryPracticeSessionView = <
                 selectedAnswer={selectedAnswer}
                 correctAnswer={result?.correctAnswer}
                 disabled={!!result || isPending}
+                describedBy={error ? errorId : undefined}
+                ref={answersRef}
                 onSelect={onSelectAnswer}
             />
 
-            {error && <TheoryQuizError message={error} />}
+            {/* Pulled into the gap above the button, so the reserved line adds about its own height, not a second gap. */}
+            {!result && (
+                <FieldErrorMessage
+                    id={errorId}
+                    message={error}
+                    className="-mt-3 mb-2 sm:-mt-4"
+                />
+            )}
 
             {result && (
                 <TheoryFeedbackPanel

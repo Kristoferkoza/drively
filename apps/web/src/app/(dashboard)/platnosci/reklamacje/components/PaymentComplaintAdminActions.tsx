@@ -1,6 +1,12 @@
 'use client';
 
-import { useState, useTransition, type SubmitEvent } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    useTransition,
+    type SubmitEvent,
+} from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -25,6 +31,11 @@ import {
 } from './admin-actions/admin-complaint-action-helpers';
 import type { PaymentComplaintSupportStatus } from './admin-actions/types';
 
+interface RefundFieldError {
+    field: 'refundAmount' | 'refundType';
+    message: string;
+}
+
 interface PaymentComplaintAdminActionsProps {
     complaint: PaymentComplaint;
 }
@@ -47,8 +58,21 @@ export const PaymentComplaintAdminActions = ({
         PaymentRefund['refundType'] | ''
     >('');
     const [error, setError] = useState('');
+    const [fieldError, setFieldError] = useState<RefundFieldError | null>(null);
+    const refundAmountRef = useRef<HTMLInputElement>(null);
+    const refundTypeRef = useRef<HTMLButtonElement>(null);
     const [refundConfirmOpen, setRefundConfirmOpen] = useState(false);
-    const clearError = () => setError('');
+    const clearError = () => {
+        setError('');
+        setFieldError(null);
+    };
+
+    // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
+    useEffect(() => {
+        if (fieldError?.field === 'refundAmount')
+            refundAmountRef.current?.focus();
+        if (fieldError?.field === 'refundType') refundTypeRef.current?.focus();
+    }, [fieldError]);
     const canCreateRefund = canCreatePaymentComplaintRefund(complaint);
 
     const submitDecision = () => {
@@ -92,12 +116,23 @@ export const PaymentComplaintAdminActions = ({
                 complaint.refundableAmount,
             )
         ) {
-            setError('Podaj kwotę zwrotu w dostępnym limicie płatności.');
+            setFieldError({
+                field: 'refundAmount',
+                // Short enough for one line at 390 px, the height reserved under the field.
+                message: `Podaj kwotę od ${formatMoney(1, {
+                    currency: complaint.currency,
+                })} do ${formatMoney(complaint.refundableAmount, {
+                    currency: complaint.currency,
+                })}.`,
+            });
             return;
         }
 
         if (createRefund && !refundType) {
-            setError('Wybierz typ zwrotu.');
+            setFieldError({
+                field: 'refundType',
+                message: 'Wybierz typ zwrotu.',
+            });
             return;
         }
 
@@ -134,6 +169,12 @@ export const PaymentComplaintAdminActions = ({
                         refundableAmount={complaint.refundableAmount}
                         createRefund={createRefund}
                         canCreateRefund={canCreateRefund}
+                        error={
+                            fieldError?.field === 'refundAmount'
+                                ? fieldError.message
+                                : undefined
+                        }
+                        ref={refundAmountRef}
                         setRefundAmount={setRefundAmount}
                         clearError={clearError}
                     />
@@ -142,6 +183,12 @@ export const PaymentComplaintAdminActions = ({
                             complaintUuid={complaint.uuid}
                             refundType={refundType}
                             disabled={!createRefund}
+                            error={
+                                fieldError?.field === 'refundType'
+                                    ? fieldError.message
+                                    : undefined
+                            }
+                            ref={refundTypeRef}
                             setRefundType={setRefundType}
                             clearError={clearError}
                         />
