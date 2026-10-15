@@ -15,6 +15,9 @@ interface ColumnDefBase {
     width?: ColumnWidth;
     // Sticks the column to one edge during horizontal scroll.
     sticky?: StickyPosition;
+    // The `sortBy` key the backend orders this column by; the header becomes a
+    // control when the table is given `sort`.
+    sortKey?: string;
     // Where the column lands in the card layout below `md`. A column with no role
     // becomes a labelled row, and with no 'title' anywhere the first full-width
     // column heads the card.

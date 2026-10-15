@@ -13,6 +13,10 @@ import {
     setDateRangeFilter,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
+import {
+    StaticTableSortSelect,
+    getSortOptions,
+} from '@/components/static-table';
 
 import {
     getLicenseCategoryCodeOptions,
@@ -20,6 +24,9 @@ import {
 } from '@/lib/category';
 
 import { financeStatusOptions } from '../lib/constants';
+import { financePaymentColumns } from './columns';
+
+const sortOptions = getSortOptions(financePaymentColumns);
 
 interface FinanceFiltersProps {
     startTransition: TransitionStartFunction;
@@ -76,6 +83,12 @@ export const FinanceFilters = ({
             onClearSheetFilters={clearSheetFilters}
             sheetFilters={
                 <>
+                    <StaticTableSortSelect
+                        options={sortOptions}
+                        sort={{ defaultValue: '', startTransition }}
+                        className="md:hidden"
+                    />
+
                     <SingleSelect
                         label="Status płatności"
                         placeholder="Wybierz status"

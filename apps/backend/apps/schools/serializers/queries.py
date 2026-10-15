@@ -185,6 +185,7 @@ class StaffListQuerySerializer(PagedQuerySerializer):
 
 class StaffWorkloadQuerySerializer(serializers.Serializer):
     weekStart = LenientDateField()
+    sortBy = TextField()
 
 
 class ServiceOrderListQuerySerializer(PagedQuerySerializer):
@@ -194,6 +195,10 @@ class ServiceOrderListQuerySerializer(PagedQuerySerializer):
     serviceType = TextField()
     fulfillmentType = TextField()
     q = TextField()
+    sortBy = TextField()
+    # The purchase date, the payment's or the order's own when it was never paid.
+    dateFrom = OptionalDateField(error_messages={"invalid": "Data musi mieć format YYYY-MM-DD."})
+    dateTo = OptionalDateField(error_messages={"invalid": "Data musi mieć format YYYY-MM-DD."})
 
 
 class CourseDocumentListQuerySerializer(PagedQuerySerializer):
@@ -219,6 +224,7 @@ class FinanceListQuerySerializer(PagedQuerySerializer):
     status = TextField()
     dateFrom = OptionalDateField(error_messages={"invalid": "Data musi mieć format YYYY-MM-DD."})
     dateTo = OptionalDateField(error_messages={"invalid": "Data musi mieć format YYYY-MM-DD."})
+    sortBy = TextField()
 
 
 class CalendarInstructorPreferencesQuerySerializer(serializers.Serializer):

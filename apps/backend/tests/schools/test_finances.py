@@ -727,3 +727,37 @@ def test_reading_settlements_does_not_create_a_seller_account():
     assert overview.data["settlement"]["sellerAccountUuid"] is None
     assert managerial.data["settlements"]["paidAmount"] == 0
     assert not PaymentSellerAccount.objects.exists()
+
+
+def test_school_finances_sort_the_whole_list_before_cutting_a_page():
+    client, school = _school_wide_finance_client(
+        "finance-sort-manager@example.com", "OSK Sortowanie Finansów"
+    )
+    offer = SchoolCourseOffer.objects.create(
+        school=school, category=get_category("B"), name="Kurs B", base_price=3000
+    )
+    # Nothing is paid, so each arrears is the course price.
+    for index, total_price in enumerate((3000, 5000, 4000)):
+        create_enrollment(
+            user=create_user(f"finance-sort-student-{index}@example.com"),
+            school=school,
+            course_offer=offer,
+            category="B",
+            course_label="Kurs B",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10 + index),
+            total_price=total_price,
+        )
+    url = f"/api/v1/schools/memberships/{school.uuid}/finances/"
+
+    def outstanding(**params):
+        response = client.get(url, params)
+        assert response.status_code == 200
+        return [row["outstandingAmount"] for row in response.data["payments"]]
+
+    # The default stays the newest course first.
+    assert outstanding() == [4000, 5000, 3000]
+    assert outstanding(sortBy="outstanding-desc") == [5000, 4000, 3000]
+    assert outstanding(sortBy="outstanding-asc") == [3000, 4000, 5000]
+    assert outstanding(sortBy="outstanding-desc", limit=1, offset=1) == [4000]
+    assert outstanding(sortBy="unknown-desc") == [4000, 5000, 3000]

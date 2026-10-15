@@ -1,17 +1,23 @@
 'use client';
 
-import type { TransitionStartFunction } from 'react';
+import type { ReactNode, TransitionStartFunction } from 'react';
 
 import { debounce, parseAsIndex, useQueryStates } from 'nuqs';
 
+import { DatePicker } from '@/components/date-picker';
 import {
     EntitySearchFilters,
+    FilterSheetField,
     createClearFiltersHandler,
     createFilterValueSetter,
+    setDateRangeFilter,
 } from '@/components/entity/filters';
 import { SingleSelect } from '@/components/select';
 
-import { serviceOrderFilterParsers } from '@/lib/school-services/searchParams';
+import {
+    serviceOrderFilterParsers,
+    serviceOrderPeriodParsers,
+} from '@/lib/school-services/searchParams';
 import {
     serviceOrderFulfillmentStatusOptions,
     serviceOrderFulfillmentTypeOptions,
@@ -26,6 +32,10 @@ interface ServiceOrderFiltersProps {
     searchId: string;
     searchLabel: string;
     searchPlaceholder: string;
+    /** The purchase period, which only the school's list filters by. */
+    withPeriod?: boolean;
+    /** Leads the sheet, where a phone reaches the order its table headers set. */
+    sortSelect?: ReactNode;
 }
 
 export const ServiceOrderFilters = ({
@@ -33,10 +43,13 @@ export const ServiceOrderFilters = ({
     searchId,
     searchLabel,
     searchPlaceholder,
+    withPeriod = false,
+    sortSelect,
 }: ServiceOrderFiltersProps) => {
     const [filters, setFilters] = useQueryStates(
         {
             ...serviceOrderFilterParsers,
+            ...serviceOrderPeriodParsers,
             strona: parseAsIndex.withDefault(0),
         },
         {
@@ -55,13 +68,22 @@ export const ServiceOrderFilters = ({
     const setServiceType = createFilterValueSetter(setFilters, 'typ');
     const setFulfillmentType = createFilterValueSetter(setFilters, 'sposob');
 
-    const activeFiltersCount = [filters.status, filters.sposob].filter(
-        Boolean,
-    ).length;
+    const setPeriod = (value: { from?: string; to?: string }) => {
+        setDateRangeFilter(setFilters, 'od', 'do', value);
+    };
+
+    const activeFiltersCount = [
+        filters.status,
+        filters.sposob,
+        filters.od,
+        filters.do,
+    ].filter(Boolean).length;
 
     const clearSheetFilters = createClearFiltersHandler(setFilters, {
         status: '',
         sposob: '',
+        od: '',
+        do: '',
     });
 
     return (
@@ -76,6 +98,7 @@ export const ServiceOrderFilters = ({
             onClearSheetFilters={clearSheetFilters}
             sheetFilters={
                 <>
+                    {sortSelect}
                     <SingleSelect
                         label="Status płatności"
                         placeholder="Status płatności"
@@ -92,6 +115,20 @@ export const ServiceOrderFilters = ({
                         onValueChange={setFulfillmentType}
                         containerClassName="w-full"
                     />
+                    {withPeriod && (
+                        <FilterSheetField
+                            id="service-order-period"
+                            label="Okres zakupu"
+                        >
+                            <DatePicker
+                                id="service-order-period"
+                                mode="range"
+                                value={{ from: filters.od, to: filters.do }}
+                                onValueChange={setPeriod}
+                                placeholder="Wybierz okres"
+                            />
+                        </FilterSheetField>
+                    )}
                 </>
             }
         >

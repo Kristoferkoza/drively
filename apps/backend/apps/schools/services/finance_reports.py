@@ -1,7 +1,10 @@
+from operator import itemgetter
+
 from django.conf import settings
 from django.db.models import Sum
 from django.utils import timezone
 
+from apps.common.row_sorting import sort_rows
 from apps.payments.choices import PaymentRefundStatus, PaymentSellerAccountStatus
 from apps.payments.models import PaymentCheckoutSession, PaymentRefund
 from apps.payments.seller_accounts import find_school_seller_account, school_seller_account_or_blank
@@ -184,6 +187,15 @@ def build_finance_payment_rows(enrollments):
     ]
 
 
+# What a column header of the payments table sorts by, keyed by its `sortBy` value.
+FINANCE_PAYMENT_SORT_KEYS = {
+    "amount": itemgetter("amount"),
+    "seller": itemgetter("sellerAmount"),
+    "paid-at": itemgetter("paidAt"),
+    "outstanding": itemgetter("outstandingAmount"),
+}
+
+
 def build_school_finance_rows(membership, params):
     enrollments = list(
         apply_school_finance_filters(
@@ -191,7 +203,12 @@ def build_school_finance_rows(membership, params):
             params,
         )
     )
-    return build_finance_payment_rows(enrollments)
+    # The arrears and the paid date exist only once a row is built, so the order is applied here.
+    return sort_rows(
+        build_finance_payment_rows(enrollments),
+        params.get("sortBy"),
+        FINANCE_PAYMENT_SORT_KEYS,
+    )
 
 
 def _revenue_by_month(rows):

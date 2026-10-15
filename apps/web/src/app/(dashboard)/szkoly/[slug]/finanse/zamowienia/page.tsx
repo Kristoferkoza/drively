@@ -34,8 +34,18 @@ const SchoolServiceOrdersPage = async ({
     const { slug } = await params;
     const parsedSearchParams =
         await loadSchoolServiceOrdersSearchParams(searchParams);
-    const { szukaj, status, realizacja, typ, sposob, limit, offset } =
-        parsedSearchParams;
+    const {
+        szukaj,
+        status,
+        realizacja,
+        typ,
+        sposob,
+        od,
+        do: dateTo,
+        sortowanie,
+        limit,
+        offset,
+    } = parsedSearchParams;
 
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view'],
@@ -56,6 +66,9 @@ const SchoolServiceOrdersPage = async ({
         fulfillmentStatus: realizacja,
         serviceType: typ,
         fulfillmentType: sposob,
+        dateFrom: od,
+        dateTo,
+        sortBy: sortowanie,
         limit,
         offset,
     });

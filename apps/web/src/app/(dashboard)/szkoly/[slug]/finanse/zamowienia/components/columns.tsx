@@ -15,6 +15,9 @@ import {
     ServiceOrderPaymentStatusBadge,
 } from './ServiceOrderStatusBadge';
 
+// The backend's order when the address names none: the newest purchase first.
+export const SERVICE_ORDER_DEFAULT_SORT = 'purchased-desc';
+
 interface ServiceOrderColumnsParams {
     schoolSlug: string;
     canManageFinances: boolean;
@@ -63,6 +66,9 @@ export const getServiceOrderColumns = ({
     }),
     createColumn<SchoolServiceOrder>({
         header: 'Ilość i kwota',
+        sortKey: 'amount',
+        headerClassName: 'text-right',
+        cellClassName: 'text-right',
         cell: (order) => (
             <div className="space-y-1 text-sm">
                 <div>
@@ -77,6 +83,7 @@ export const getServiceOrderColumns = ({
     }),
     createColumn<SchoolServiceOrder>({
         header: 'Daty',
+        sortKey: 'purchased',
         cell: (order) => (
             <div className="space-y-1 text-sm">
                 <div>

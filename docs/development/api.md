@@ -134,6 +134,24 @@ takes an endpoint of its own (`exams/student-options/` is one) rather than a
 large `limit`. A list with its own page size overrides `limit` in its query
 serializer.
 
+A list that sorts reads `sortBy` as `<key>-desc` or `<key>-asc` and orders the
+whole filtered set before cutting the page, so a header click reorders every
+page, not the one on screen. An unknown value falls back to the list's default
+order instead of failing. A queryset orders in the database with `-pk` as the
+tie-break; rows built in Python (payments, workload) go through `sort_rows`
+(`apps/backend/apps/common/row_sorting.py`), which keeps empty values last in
+both directions. The keys per endpoint:
+
+| Endpoint | `sortBy` keys | Default |
+|---|---|---|
+| `memberships/<school>/finances/` and `finances/export/` | `amount`, `seller`, `paid-at`, `outstanding` | newest payment first |
+| `memberships/<school>/service-orders/` | `purchased`, `amount` | `purchased-desc` |
+| `memberships/<school>/staff/workload/` | `available`, `scheduled`, `free-hours`, `queue` | `free-hours-desc` |
+
+`service-orders/` also takes `dateFrom` and `dateTo` (`YYYY-MM-DD`, inclusive)
+over the purchase date, the payment date or the creation date of an unpaid order.
+The learner's `my-service-orders/` shares those filters but ignores `sortBy`.
+
 ### Throttling
 
 Throttled responses (for example media uploads capped per interval) return

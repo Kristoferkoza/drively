@@ -36,6 +36,7 @@ export const FinancePaymentsSection = ({
                 <FinancePaymentsTable
                     payments={payments}
                     hasActiveFilters={hasActiveFilters}
+                    startTransition={startTransition}
                 />
                 <Pagination
                     totalItems={paymentsTotalCount}

@@ -1,4 +1,7 @@
+from datetime import date, datetime, time
+
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
     SchoolService,
@@ -17,6 +20,10 @@ from tests.helpers.schools import (
 from tests.payments.helpers import school_service_checkout_payload
 
 pytestmark = pytest.mark.django_db
+
+
+def _at(year, month, day):
+    return timezone.make_aware(datetime.combine(date(year, month, day), time(12, 0)))
 
 
 def create_manual_service(school, name="Badania lekarskie"):
@@ -160,3 +167,52 @@ def test_school_service_order_list_filters_by_status_and_search_query():
     assert response.data["ordersTotalCount"] == 1
     assert response.data["orders"][0]["uuid"] == str(matching_order.uuid)
     assert response.data["orders"][0]["serviceUuid"] == str(matching_service.uuid)
+
+
+def test_school_service_order_list_sorts_and_filters_by_the_purchase_date():
+    manager = create_user("service-order-sort-manager@example.com")
+    school = create_selling_school("OSK Sortowanie Uslug")
+    create_membership(
+        manager,
+        school,
+        {"canViewFinances": True},
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
+    _service, early = create_paid_service_order(
+        create_user("early-order@example.com"), school, service_name="Wczesna"
+    )
+    _service, late = create_paid_service_order(
+        create_user("late-order@example.com"), school, service_name="Późna"
+    )
+    _service, unpaid = create_paid_service_order(
+        create_user("unpaid-order@example.com"), school, service_name="Nieopłacona"
+    )
+    _service, foreign = create_paid_service_order(
+        create_user("foreign-order@example.com"), create_selling_school("OSK Obca Szkola")
+    )
+    SchoolServiceOrder.objects.filter(pk=early.pk).update(paid_at=_at(2026, 3, 2), total_amount=900)
+    SchoolServiceOrder.objects.filter(pk=late.pk).update(paid_at=_at(2026, 3, 20), total_amount=100)
+    # Never paid, so its purchase is the moment it was placed.
+    SchoolServiceOrder.objects.filter(pk=unpaid.pk).update(
+        paid_at=None, created_at=_at(2026, 3, 10), total_amount=500
+    )
+    SchoolServiceOrder.objects.filter(pk=foreign.pk).update(paid_at=_at(2026, 3, 15))
+    client = authenticated_client(manager)
+    url = f"/api/v1/schools/memberships/{school.uuid}/service-orders/"
+
+    def listed(**params):
+        response = client.get(url, params)
+        assert response.status_code == 200
+        return [item["uuid"] for item in response.data["orders"]]
+
+    early_uuid, late_uuid, unpaid_uuid = str(early.uuid), str(late.uuid), str(unpaid.uuid)
+    assert listed() == [late_uuid, unpaid_uuid, early_uuid]
+    assert listed(sortBy="purchased-asc") == [early_uuid, unpaid_uuid, late_uuid]
+    assert listed(sortBy="amount-desc") == [early_uuid, unpaid_uuid, late_uuid]
+    assert listed(sortBy="amount-asc", limit=1, offset=1) == [unpaid_uuid]
+    assert listed(sortBy="unknown-desc") == [late_uuid, unpaid_uuid, early_uuid]
+    assert listed(dateFrom="2026-03-05", dateTo="2026-03-20") == [late_uuid, unpaid_uuid]
+
+    response = client.get(url, {"dateFrom": "15.03.2026"})
+    assert response.status_code == 400
+    assert "dateFrom" in response.data

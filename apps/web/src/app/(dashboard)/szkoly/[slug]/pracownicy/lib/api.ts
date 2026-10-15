@@ -31,12 +31,12 @@ export const getSchoolStaff = async (
 
 export const getStaffWorkload = async (
     schoolSlug: string,
-    params: { weekStart?: string },
+    params: { weekStart?: string; sortBy?: string },
 ): Promise<StaffWorkload> => {
     return queryRequired(
         schoolsApiPaths.membershipStaffWorkload.format({ schoolSlug }),
         staffWorkloadSchema,
-        { params: { weekStart: params.weekStart } },
+        { params },
     );
 };
 

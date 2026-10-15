@@ -43,6 +43,8 @@ export const financePaymentColumns = [
     createColumn<FinancePayment, number>({
         accessorKey: 'amount',
         header: 'Kwota brutto',
+        sortKey: 'amount',
+        headerClassName: 'text-right',
         cell: (payment, amount) => (
             <div className="space-y-0.5">
                 <div>{formatMoney(amount)}</div>
@@ -62,7 +64,7 @@ export const financePaymentColumns = [
                 )}
             </div>
         ),
-        cellClassName: 'font-bold tabular-nums',
+        cellClassName: 'text-right font-bold tabular-nums',
     }),
     // Both exist only for a course paid through the platform.
     ...(isModuleEnabled('marketplace')
@@ -70,40 +72,47 @@ export const financePaymentColumns = [
               createColumn<FinancePayment, number>({
                   accessorKey: 'platformFeeAmount',
                   header: 'Prowizja',
+                  headerClassName: 'text-right',
                   cell: (_payment, platformFeeAmount) =>
                       platformFeeAmount > 0
                           ? formatMoney(platformFeeAmount)
                           : '-',
-                  cellClassName: 'tabular-nums',
+                  cellClassName: 'text-right tabular-nums',
               }),
               createColumn<FinancePayment, number>({
                   accessorKey: 'providerFeeAmount',
                   header: 'Koszt płatności',
+                  headerClassName: 'text-right',
                   cell: (_payment, providerFeeAmount) =>
                       providerFeeAmount > 0
                           ? formatMoney(providerFeeAmount)
                           : '-',
-                  cellClassName: 'tabular-nums',
+                  cellClassName: 'text-right tabular-nums',
               }),
           ]
         : []),
     createColumn<FinancePayment, number>({
         accessorKey: 'sellerAmount',
         header: 'Należne szkole',
+        sortKey: 'seller',
+        headerClassName: 'text-right',
         cell: (_payment, sellerAmount) =>
             sellerAmount > 0 ? formatMoney(sellerAmount) : '-',
-        cellClassName: 'font-bold tabular-nums',
+        cellClassName: 'text-right font-bold tabular-nums',
     }),
     createColumn<FinancePayment, Date | null>({
         accessorKey: 'paidAt',
         header: 'Data',
+        sortKey: 'paid-at',
         cell: (_payment, paidAt) => formatDate(paidAt),
     }),
     createColumn<FinancePayment, number>({
         accessorKey: 'outstandingAmount',
         header: 'Zaległość',
+        sortKey: 'outstanding',
+        headerClassName: 'text-right',
         cell: (_payment, outstandingAmount) =>
             outstandingAmount > 0 ? formatMoney(outstandingAmount) : '-',
-        cellClassName: 'tabular-nums',
+        cellClassName: 'text-right tabular-nums',
     }),
 ];

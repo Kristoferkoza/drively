@@ -8,6 +8,7 @@ export const loadSchoolFinancesSearchParams = createPaginationLoader({
     status: parseAsString.withDefault(''),
     od: parseAsString.withDefault(''),
     do: parseAsString.withDefault(''),
+    sortowanie: parseAsString.withDefault(''),
 });
 
 // The payout period; no dates leaves the backend's default, the current month.

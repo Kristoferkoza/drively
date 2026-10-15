@@ -89,6 +89,16 @@ wyeksportowac do pliku CSV - eksport obejmuje wszystkie platnosci pasujace do
 ustawionych filtrow (z osobna kolumna "Zwrocono"), a nie tylko te widoczne na
 biezacej stronie.
 
+Kliknięcie nagłówka „Kwota brutto”, „Należne szkole”, „Data” albo „Zaległość”
+sortuje całą listę po stronie serwera, nie tylko bieżącą stronę: pierwsze
+kliknięcie stawia na górze największą kwotę albo najnowszą datę, drugie
+odwraca kolejność. Wybrana kolejność zostaje w adresie (`sortowanie`), więc
+link do posortowanej listy otwiera ją tak samo. Na telefonie, gdzie tabela jest
+listą kart bez nagłówków, tę samą kolejność wybiera się polem „Sortowanie” w
+filtrach. Bez wyboru lista zostaje w dotychczasowej kolejności. Kwoty stoją do
+prawej, żeby złotówki różnych długości wyrównały się pod sobą. Eksport CSV
+ma tę samą kolejność co lista na ekranie.
+
 Kod promocyjny Drively decyduje platforma, nie szkoła. Baza prowizji zostaje
 ceną oferty (PRODUCT.md §2): rabat obciąża najpierw prowizję Drively, dopiero
 gdy przekroczy jej pełną wysokość, reszta spływa na kwotę należną szkole -

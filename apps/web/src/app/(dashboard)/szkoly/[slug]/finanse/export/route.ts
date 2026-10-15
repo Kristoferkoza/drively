@@ -15,6 +15,7 @@ export async function GET(
         status: searchParams.get('status') || '',
         dateFrom: searchParams.get('od') || '',
         dateTo: searchParams.get('do') || '',
+        sortBy: searchParams.get('sortowanie') || '',
     });
 
     if (!response.ok) {

@@ -4,6 +4,7 @@ export type SchoolFinanceParams = {
     status?: string;
     dateFrom?: string;
     dateTo?: string;
+    sortBy?: string;
     limit?: number;
     offset?: number;
 };

@@ -13,6 +13,7 @@ from ..selectors.service_orders import (
     get_user_driving_hour_balances,
     get_user_service_order_details,
     get_user_service_orders,
+    order_school_service_orders,
 )
 from ..serializers.queries import ServiceOrderListQuerySerializer
 from ..serializers.service_orders import (
@@ -88,10 +89,11 @@ class SchoolServiceOrderListView(APIView):
 
     def get_queryset(self, membership):
         self.query = read_query(ServiceOrderListQuerySerializer, self.request)
-        queryset = (
-            get_school_service_orders(membership)
-            .select_related("user", "school", "service", "driving_hour_balance")
-            .order_by("-paid_at", "-created_at")
+        queryset = order_school_service_orders(
+            get_school_service_orders(membership).select_related(
+                "user", "school", "service", "driving_hour_balance"
+            ),
+            self.query.get("sortBy"),
         )
         return filter_service_orders(
             queryset,

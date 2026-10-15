@@ -264,6 +264,12 @@ godzinach, juz zaplanowane jazdy, wolne godziny (dostepnosc pomniejszona o
 zaplanowane jazdy) oraz liczbe kursantow w jego kolejce. Celem jest szybka
 decyzja, komu przypisac nowego kursanta w danym tygodniu.
 
+Dlatego lista zaczyna się od instruktora z największą liczbą wolnych godzin.
+Kliknięcie nagłówka kolumny z godzinami albo kolejki sortuje po niej (pierwsze
+kliknięcie od największej wartości, drugie od najmniejszej), a kolejność zostaje
+w adresie. Na telefonie te same kolejności wybiera się polem „Sortowanie” nad
+listą. Liczby stoją do prawej.
+
 Liczba aktywnych kursantów instruktora ma jedną definicję, tę z listy
 kursantów: przypisani do niego na stałe oraz ci, z którymi jeździ w
 zastępstwie, z aktywnym kursem. Tę samą liczbę pokazują kolejka w tej

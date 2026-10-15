@@ -6,6 +6,9 @@ export interface SchoolServiceOrderParams {
     fulfillmentStatus?: string;
     serviceType?: string;
     fulfillmentType?: string;
+    dateFrom?: string;
+    dateTo?: string;
+    sortBy?: string;
     limit?: number;
     offset?: number;
 }

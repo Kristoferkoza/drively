@@ -19,6 +19,7 @@ from ..selectors.staff import (
 from ..selectors.staff_workload import (
     WEEK_LENGTH_DAYS,
     build_instructor_workload_rows,
+    sort_workload_rows,
 )
 from ..serializers.queries import StaffWorkloadQuerySerializer
 from ..serializers.staff.audit import SchoolStaffMembershipAuditListSerializer
@@ -187,11 +188,12 @@ class SchoolStaffWorkloadView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_staff_list_membership(request.user, school_uuid)
-        week_start = week_start_for(
-            read_query(StaffWorkloadQuerySerializer, request).get("weekStart")
-            or timezone.localdate()
+        query = read_query(StaffWorkloadQuerySerializer, request)
+        week_start = week_start_for(query.get("weekStart") or timezone.localdate())
+        rows = sort_workload_rows(
+            build_instructor_workload_rows(membership=membership, week_start=week_start),
+            query.get("sortBy"),
         )
-        rows = build_instructor_workload_rows(membership=membership, week_start=week_start)
         serializer = SchoolStaffWorkloadResponseSerializer(
             {
                 "weekStart": week_start,

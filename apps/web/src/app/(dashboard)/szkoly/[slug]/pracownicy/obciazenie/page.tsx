@@ -2,7 +2,11 @@ import { CalendarOff, Users } from 'lucide-react';
 import type { SearchParams } from 'nuqs/server';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
-import { StaticTable } from '@/components/static-table';
+import {
+    StaticTable,
+    StaticTableSortSelect,
+    getSortOptions,
+} from '@/components/static-table';
 
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -16,7 +20,10 @@ import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden
 import { StaffAreaShell } from '../components/StaffAreaShell';
 import { getStaffWorkload } from '../lib/api';
 import { WorkloadWeekNav } from './components/WorkloadWeekNav';
-import { staffWorkloadColumns } from './components/columns';
+import {
+    STAFF_WORKLOAD_DEFAULT_SORT,
+    staffWorkloadColumns,
+} from './components/columns';
 import { formatWeekRangeLabel } from './lib/week';
 
 export const metadata = privatePageMetadata(
@@ -48,6 +55,7 @@ const StaffWorkloadPage = async ({
 
     const workload = await getStaffWorkload(slug, {
         weekStart: firstSearchParam(resolvedSearchParams.weekStart),
+        sortBy: firstSearchParam(resolvedSearchParams.sortowanie),
     });
     const weekRangeLabel = formatWeekRangeLabel(
         workload.weekStart,
@@ -76,6 +84,14 @@ const StaffWorkloadPage = async ({
                         weekStart={workload.weekStart}
                         weekRangeLabel={weekRangeLabel}
                     />
+
+                    {workload.items.length > 1 && (
+                        <StaticTableSortSelect
+                            options={getSortOptions(staffWorkloadColumns)}
+                            sort={{ defaultValue: STAFF_WORKLOAD_DEFAULT_SORT }}
+                            className="md:hidden"
+                        />
+                    )}
                 </div>
 
                 {workload.items.length === 0 ? (
@@ -119,6 +135,7 @@ const StaffWorkloadPage = async ({
                             data={workload.items}
                             columns={staffWorkloadColumns}
                             getRowKey={(row) => row.uuid}
+                            sort={{ defaultValue: STAFF_WORKLOAD_DEFAULT_SORT }}
                         />
                     </>
                 )}

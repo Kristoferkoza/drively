@@ -6,9 +6,12 @@
 from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
+from operator import itemgetter
 
 from django.db.models import Prefetch, Q
 from django.utils import timezone
+
+from apps.common.row_sorting import sort_rows
 
 from ..models import (
     DrivingLesson,
@@ -144,3 +147,20 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
         if has_school_permission(candidate, "canTeachLessons")
     ]
     return [_build_row(membership, week_start) for membership in memberships]
+
+
+# What a column header of the workload table sorts by, keyed by its `sortBy` value.
+WORKLOAD_SORT_KEYS = {
+    "available": itemgetter("availableHours"),
+    "scheduled": itemgetter("scheduledHours"),
+    "free-hours": itemgetter("freeHours"),
+    "queue": itemgetter("queueCount"),
+}
+
+
+def sort_workload_rows(rows: list[dict], sort_by: str | None) -> list[dict]:
+    """The most free hours first unless the reader picked a column; the surname order breaks ties.
+
+    The view exists to decide who takes the next learner this week, which an alphabetical list hides.
+    """
+    return sort_rows(rows, sort_by, WORKLOAD_SORT_KEYS, default="free-hours-desc")

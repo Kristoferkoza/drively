@@ -5,6 +5,9 @@ import { formatNumber } from '@/lib/formatters/number';
 
 import type { StaffWorkloadRow } from '../../lib/schemas';
 
+// The backend's order when the address names none: whoever can take a learner this week comes first.
+export const STAFF_WORKLOAD_DEFAULT_SORT = 'free-hours-desc';
+
 export const staffWorkloadColumns = [
     createColumn<StaffWorkloadRow, string>({
         accessorKey: 'fullName',
@@ -32,18 +35,30 @@ export const staffWorkloadColumns = [
     // Polish table (spells hours one way).
     createColumn<StaffWorkloadRow>({
         header: 'Dostępność (h)',
+        sortKey: 'available',
+        headerClassName: 'text-right',
+        cellClassName: 'text-right',
         cell: (row) => formatNumber(row.availableHours),
     }),
     createColumn<StaffWorkloadRow>({
         header: 'Zaplanowane (h)',
+        sortKey: 'scheduled',
+        headerClassName: 'text-right',
+        cellClassName: 'text-right',
         cell: (row) => formatNumber(row.scheduledHours),
     }),
     createColumn<StaffWorkloadRow>({
         header: 'Wolne godziny',
+        sortKey: 'free-hours',
+        headerClassName: 'text-right',
+        cellClassName: 'text-right',
         cell: (row) => formatNumber(row.freeHours),
     }),
     createColumn<StaffWorkloadRow, number>({
         accessorKey: 'queueCount',
         header: 'Kolejka kursantów',
+        sortKey: 'queue',
+        headerClassName: 'text-right',
+        cellClassName: 'text-right',
     }),
 ];

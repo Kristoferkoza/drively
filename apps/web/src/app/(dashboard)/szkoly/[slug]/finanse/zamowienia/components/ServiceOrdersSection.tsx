@@ -5,9 +5,14 @@ import { useTransition } from 'react';
 import { ServiceOrderFilters } from '@/components/ServiceOrderFilters';
 import { EntityListContent } from '@/components/entity';
 import { Pagination } from '@/components/pagination';
+import {
+    StaticTableSortSelect,
+    getSortOptions,
+} from '@/components/static-table';
 
 import type { SchoolServiceOrder } from '../lib/schemas';
 import { ServiceOrdersTable } from './ServiceOrdersTable';
+import { SERVICE_ORDER_DEFAULT_SORT, getServiceOrderColumns } from './columns';
 
 interface ServiceOrdersSectionProps {
     schoolSlug: string;
@@ -31,12 +36,29 @@ export const ServiceOrdersSection = ({
                 searchId="service-order-search"
                 searchLabel="Szukaj klienta lub usługi"
                 searchPlaceholder="Szukaj klienta, maila albo usługi..."
+                withPeriod
+                sortSelect={
+                    <StaticTableSortSelect
+                        options={getSortOptions(
+                            getServiceOrderColumns({
+                                schoolSlug,
+                                canManageFinances,
+                            }),
+                        )}
+                        sort={{
+                            defaultValue: SERVICE_ORDER_DEFAULT_SORT,
+                            startTransition,
+                        }}
+                        className="md:hidden"
+                    />
+                }
             />
             <EntityListContent pending={pending}>
                 <ServiceOrdersTable
                     schoolSlug={schoolSlug}
                     orders={orders}
                     canManageFinances={canManageFinances}
+                    startTransition={startTransition}
                 />
                 <Pagination
                     totalItems={ordersTotalCount}

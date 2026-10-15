@@ -20,6 +20,9 @@ const buildSchoolServiceOrderParams = ({
     fulfillmentStatus,
     serviceType,
     fulfillmentType,
+    dateFrom,
+    dateTo,
+    sortBy,
     limit,
     offset,
 }: SchoolServiceOrderParams): QueryParams => ({
@@ -28,6 +31,9 @@ const buildSchoolServiceOrderParams = ({
     fulfillmentStatus,
     serviceType,
     fulfillmentType,
+    dateFrom,
+    dateTo,
+    sortBy,
     limit,
     offset,
 });

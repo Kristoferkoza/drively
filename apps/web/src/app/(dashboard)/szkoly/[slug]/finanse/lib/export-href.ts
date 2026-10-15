@@ -6,6 +6,7 @@ export interface FinanceExportParams {
     status: string;
     od: string;
     do: string;
+    sortowanie: string;
 }
 
 export const buildFinanceExportHref = (
@@ -19,6 +20,7 @@ export const buildFinanceExportHref = (
     if (params.status) searchParams.set('status', params.status);
     if (params.od) searchParams.set('od', params.od);
     if (params.do) searchParams.set('do', params.do);
+    if (params.sortowanie) searchParams.set('sortowanie', params.sortowanie);
 
     return appendQueryString(
         schoolRoutes.financesExport.format({ schoolSlug }),

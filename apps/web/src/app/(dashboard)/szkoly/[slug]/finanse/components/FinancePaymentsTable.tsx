@@ -1,3 +1,5 @@
+import type { TransitionStartFunction } from 'react';
+
 import { ReceiptText, SearchX } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
@@ -9,11 +11,13 @@ import { financePaymentColumns } from './columns';
 interface FinancePaymentsTableProps {
     payments: FinancePayment[];
     hasActiveFilters: boolean;
+    startTransition: TransitionStartFunction;
 }
 
 export const FinancePaymentsTable = ({
     payments,
     hasActiveFilters,
+    startTransition,
 }: FinancePaymentsTableProps) => {
     if (payments.length === 0) {
         return (
@@ -39,6 +43,7 @@ export const FinancePaymentsTable = ({
             data={payments}
             columns={financePaymentColumns}
             getRowKey={(payment) => payment.uuid}
+            sort={{ defaultValue: '', startTransition }}
         />
     );
 };

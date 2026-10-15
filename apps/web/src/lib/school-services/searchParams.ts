@@ -9,3 +9,9 @@ export const serviceOrderFilterParsers = {
     typ: parseAsString.withDefault(''),
     sposob: parseAsString.withDefault(''),
 };
+
+// The purchase period, which only the school's list filters by.
+export const serviceOrderPeriodParsers = {
+    od: parseAsString.withDefault(''),
+    do: parseAsString.withDefault(''),
+};

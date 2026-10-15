@@ -33,6 +33,7 @@ const FinancePaymentsPage = async ({
         status,
         od,
         do: dateTo,
+        sortowanie,
         limit,
         offset,
     } = parsedSearchParams;
@@ -58,6 +59,7 @@ const FinancePaymentsPage = async ({
             status,
             dateFrom: od,
             dateTo,
+            sortBy: sortowanie,
             limit,
             offset,
         }),

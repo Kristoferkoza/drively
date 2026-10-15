@@ -94,6 +94,13 @@ zrealizowane, anulowane). Uslugi automatyczne, jak saldo godzin, sa oznaczane
 jako zrealizowane od razu po utworzeniu salda; uslugi wymagajace obslugi reka
 zostaja przy statusie "oczekuje", zeby szkola mogla sie nimi zajac.
 
+Lista zamówień w Finansach zaczyna się od najnowszego zakupu (data płatności,
+a przy nieopłaconym zamówieniu data jego złożenia). Kliknięcie nagłówka „Daty”
+albo „Ilość i kwota” sortuje całą listę po stronie serwera i zapisuje kolejność
+w adresie; na telefonie służy do tego pole „Sortowanie” w filtrach. Filtr
+„Okres zakupu” zawęża listę do zamówień kupionych w wybranych dniach (obie daty
+włącznie). Lista zamówień kursanta tego filtra nie ma.
+
 Opłacone, a niezrealizowane zamówienie wraca do szkoły: zakładka **Zamówienia** w Finansach ma licznik takich zamówień (status realizacji „Do realizacji” albo „W realizacji”), a każde z nich jest sprawą w skrzynce Operacji z liczbą dni od płatności. Licznik i skrzynka liczą tę samą regułę w tym samym zakresie oddziałów co lista.
 
 Zamówienie złożone przez kursanta nie ma oddziału, bo kursant kupuje usługę

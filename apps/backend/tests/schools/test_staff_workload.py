@@ -227,3 +227,64 @@ def test_workload_finds_an_instructor_with_no_position_value():
     assert response.status_code == 200
     uuids = {item["uuid"] for item in response.data["items"]}
     assert str(instructor.user.uuid) in uuids
+
+
+def _make_named_instructor(school, last_name):
+    user = create_user(f"workload-{last_name.lower()}@example.com", last_name=last_name)
+    return create_membership(user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+
+
+def _workload_order(client, school, **params):
+    response = client.get(
+        f"/api/v1/schools/memberships/{school.uuid}/staff/workload/",
+        {"weekStart": _next_week_start().isoformat(), **params},
+    )
+    assert response.status_code == 200
+    return [item["lastName"] for item in response.data["items"]]
+
+
+def test_workload_lists_the_most_free_hours_first_by_default():
+    school = create_school()
+    manager = _make_manager(school)
+    # Alphabetically first, and without a schedule: no free hours at all.
+    _make_named_instructor(school, "Adamska")
+    busy = _make_named_instructor(school, "Borowa")
+    free = _make_named_instructor(school, "Cieślak")
+    create_weekly_availability(school, busy)
+    create_weekly_availability(school, free)
+    lesson_start = timezone.make_aware(datetime.combine(_next_week_start(), time(10, 0)))
+    create_driving_lesson(
+        enrollment=create_enrollment(
+            user=create_user("workload-busy-student@example.com"),
+            school=school,
+            category="B",
+            course_label="Standardowy",
+            status="ACTIVE",
+            started_at=date(2026, 1, 10),
+            assigned_instructor=busy,
+        ),
+        school=school,
+        instructor=busy,
+        category=get_category("B"),
+        starts_at=lesson_start,
+        ends_at=lesson_start + timedelta(hours=2),
+    )
+    client = authenticated_client(manager)
+
+    assert _workload_order(client, school) == ["Cieślak", "Borowa", "Adamska"]
+    assert _workload_order(client, school, sortBy="free-hours-asc") == [
+        "Adamska",
+        "Borowa",
+        "Cieślak",
+    ]
+    # Equal queues keep the surname order.
+    assert _workload_order(client, school, sortBy="queue-desc") == [
+        "Borowa",
+        "Adamska",
+        "Cieślak",
+    ]
+    assert _workload_order(client, school, sortBy="unknown-desc") == [
+        "Cieślak",
+        "Borowa",
+        "Adamska",
+    ]

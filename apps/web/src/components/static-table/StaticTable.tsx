@@ -11,6 +11,7 @@ import {
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safe-get';
 
+import { SortableTableHead } from './SortableTableHead';
 import {
     isAccessorFnColumn,
     isAccessorKeyColumn,
@@ -20,6 +21,7 @@ import {
     type StaticTableColumnDef,
     type StickyPosition,
 } from './columns';
+import type { TableSort } from './use-table-sort';
 
 /** One message for both layouts, so the table and the cards cannot drift. */
 const EMPTY_MESSAGE = 'Brak wyników.';
@@ -38,6 +40,8 @@ export interface StaticTableProps<TData> {
     getRowKey?: (row: TData) => React.Key;
     /** Disables table interactions and applies visual disabled state */
     disabled?: boolean;
+    /** Turns the header of every column with a `sortKey` into a control that orders the list on the server. */
+    sort?: TableSort;
     /** Optional className overrides */
     classNames?: {
         table?: string;
@@ -259,8 +263,8 @@ const StaticTableCards = <TData,>({
     );
 };
 
-// Rendered entirely on the server: a read-only list has no state to hold, and
-// the columns arrive as data rather than as markup.
+// Rendered on the server: a read-only list has no state to hold. A sortable
+// header is the one client island, since it writes the order into the address.
 export const StaticTable = <TData,>({
     data,
     columns,
@@ -268,6 +272,7 @@ export const StaticTable = <TData,>({
     emptyMessage,
     getRowKey,
     disabled,
+    sort,
     classNames,
 }: StaticTableProps<TData>) => (
     <>
@@ -287,18 +292,27 @@ export const StaticTable = <TData,>({
                 {caption && <caption className="sr-only">{caption}</caption>}
                 <TableHeader>
                     <TableRow className={classNames?.row}>
-                        {columns.map((col, idx) => (
-                            <TableHead
-                                key={idx}
-                                className={cn(
-                                    classNames?.header,
-                                    getStickyClassName('head', col.sticky),
-                                    col.headerClassName,
-                                )}
-                            >
-                                {col.header}
-                            </TableHead>
-                        ))}
+                        {columns.map((col, idx) => {
+                            const className = cn(
+                                classNames?.header,
+                                getStickyClassName('head', col.sticky),
+                                col.headerClassName,
+                            );
+
+                            return sort && col.sortKey && col.header ? (
+                                <SortableTableHead
+                                    key={idx}
+                                    header={col.header}
+                                    sortKey={col.sortKey}
+                                    sort={sort}
+                                    className={className}
+                                />
+                            ) : (
+                                <TableHead key={idx} className={className}>
+                                    {col.header}
+                                </TableHead>
+                            );
+                        })}
                     </TableRow>
                 </TableHeader>
                 <TableBody>

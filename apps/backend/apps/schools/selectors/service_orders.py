@@ -1,4 +1,5 @@
-from django.db.models import Q
+from django.db.models import F, Q
+from django.db.models.functions import Coalesce
 
 from apps.common.search import filter_by_words
 
@@ -73,13 +74,45 @@ def get_user_service_orders(user):
     )
 
 
+def _purchased_at():
+    # The date a list shows as the purchase: the payment's, or the order's own when it was never paid.
+    return Coalesce("paid_at", "created_at")
+
+
+# What a column header of the school's order list sorts by, keyed by its `sortBy` value.
+_ORDER_SORT_EXPRESSIONS = {
+    "purchased": _purchased_at,
+    "amount": lambda: F("total_amount"),
+}
+
+
 def filter_service_orders(orders, query, search_fields):
     """Narrow orders already scoped to their reader by the list's filters and search words."""
 
     for param, field in _ORDER_FILTERS:
         if value := query.get(param):
             orders = orders.filter(**{field: value.upper()})
+    if query.get("dateFrom") or query.get("dateTo"):
+        orders = orders.alias(purchased_at=_purchased_at())
+        if date_from := query.get("dateFrom"):
+            orders = orders.filter(purchased_at__date__gte=date_from)
+        if date_to := query.get("dateTo"):
+            orders = orders.filter(purchased_at__date__lte=date_to)
     return filter_by_words(orders, query.get("q"), search_fields)
+
+
+def order_school_service_orders(orders, sort_by):
+    """The school's order list in a `<key>-asc` or `<key>-desc` order, the newest purchase first by default.
+
+    Every order ends on the primary key, so two orders bought at the same moment cannot swap between pages.
+    """
+    name, _, direction = (sort_by or "").rpartition("-")
+    if name not in _ORDER_SORT_EXPRESSIONS or direction not in ("asc", "desc"):
+        name, direction = "purchased", "desc"
+    expression = _ORDER_SORT_EXPRESSIONS[name]()
+    if direction == "desc":
+        return orders.order_by(expression.desc(), "-pk")
+    return orders.order_by(expression.asc(), "pk")
 
 
 def get_user_service_order_details(user):
