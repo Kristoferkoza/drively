@@ -62,6 +62,10 @@ def _item(response, event_type):
     return next(item for item in response.data["items"] if item["eventType"] == event_type)
 
 
+def _item_by_id(response, item_id):
+    return next(item for item in response.data["items"] if item["id"] == item_id)
+
+
 def test_lesson_documentation_missing_appears_and_vanishes_when_resolved():
     now = timezone.now()
     entry = LessonOfficialEntryFactory(
@@ -558,20 +562,20 @@ def test_vehicle_document_expiring_includes_autocasco():
 
     response = _inbox(client, school)
 
-    vehicle_items = [
-        row for row in response.data["items"] if row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING"
-    ]
-    assert len(vehicle_items) == 1
-    item = vehicle_items[0]
-    assert item["id"] == f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:autocasco"
+    items_by_id = {
+        row["id"]: row
+        for row in response.data["items"]
+        if row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING"
+    }
+    item = items_by_id[f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:autocasco"]
     assert item["title"] == "Kończy się ważność autocasco (AC)"
     assert item["bucket"] == "OVERDUE"
 
 
-def test_vehicle_document_expiring_emits_one_item_for_single_date():
+def test_a_vehicle_without_an_oc_date_gets_a_missing_date_case():
     school = create_school("OSK Pojazdy Jeden Dokument")
     manager, _ = _make_manager(school)
-    _create_vehicle(
+    vehicle = _create_vehicle(
         school,
         inspection_valid_until=timezone.localdate() + timedelta(days=5),
         insurance_valid_until=None,
@@ -580,32 +584,46 @@ def test_vehicle_document_expiring_emits_one_item_for_single_date():
 
     response = _inbox(client, school)
 
-    vehicle_items = [
-        row for row in response.data["items"] if row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING"
-    ]
-    assert len(vehicle_items) == 1
-    assert vehicle_items[0]["id"].endswith("inspection")
+    items_by_id = {
+        row["id"]: row
+        for row in response.data["items"]
+        if row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING"
+    }
+    assert set(items_by_id) == {
+        f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:inspection",
+        f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:insurance",
+    }
+    missing = items_by_id[f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:insurance"]
+    assert missing["title"] == "Brak daty OC"
+    assert missing["dueAt"] is None
+    assert missing["bucket"] == "LATER"
+    assert missing["urgent"] is False
 
 
-def test_vehicle_document_expiring_disappears_once_date_cleared():
+def test_clearing_an_inspection_date_turns_it_into_a_missing_date_case():
     # A far-future renewal date still qualifies (shown in the "later" bucket
-    # per the bucket engine's no-actionability-window rule); only clearing the
-    # date entirely removes the item.
+    # per the bucket engine's no-actionability-window rule); a cleared one asks for the date.
     school = create_school("OSK Pojazdy Odnowione")
     manager, _ = _make_manager(school)
     vehicle = _create_vehicle(
-        school, inspection_valid_until=timezone.localdate() - timedelta(days=1)
+        school,
+        inspection_valid_until=timezone.localdate() - timedelta(days=1),
+        insurance_valid_until=timezone.localdate() + timedelta(days=200),
     )
     client = authenticated_client(manager)
+    inspection_id = f"VEHICLE_DOCUMENT_EXPIRING:{vehicle.uuid}:inspection"
 
     response = _inbox(client, school)
-    assert any(row["eventType"] == "VEHICLE_DOCUMENT_EXPIRING" for row in response.data["items"])
+    assert _item_by_id(response, inspection_id)["bucket"] == "OVERDUE"
 
     vehicle.inspection_valid_until = None
     vehicle.save(update_fields=["inspection_valid_until"])
 
-    response = _inbox(client, school)
-    assert all(row["eventType"] != "VEHICLE_DOCUMENT_EXPIRING" for row in response.data["items"])
+    item = _item_by_id(_inbox(client, school), inspection_id)
+    assert item["title"] == "Brak daty przeglądu"
+    assert item["dueAt"] is None
+    # Autocasco is optional, so its missing date never becomes a case.
+    assert not any(row["id"].endswith(":autocasco") for row in _inbox(client, school).data["items"])
 
 
 def test_vehicle_document_expiring_identifies_which_vehicle():

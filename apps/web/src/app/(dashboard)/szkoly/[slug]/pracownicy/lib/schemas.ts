@@ -31,6 +31,10 @@ const staffMemberBaseSchema = z.object({
     membershipStatus: membershipStatusSchema,
     permissions: workPermissionsSchema,
     joinDate: dateSchema,
+    // The dates an instructor stops being allowed to teach on.
+    medicalExamValidUntil: dateSchema.nullable(),
+    psychologicalExamValidUntil: dateSchema.nullable(),
+    instructorLicenceValidUntil: dateSchema.nullable(),
 });
 
 const appendFullName = <
@@ -58,10 +62,6 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
         phoneNumber: z.string(),
         categories: z.array(z.string()),
         instructorRecordNumber: z.string(),
-        // The dates an instructor stops being allowed to teach on.
-        medicalExamValidUntil: dateSchema.nullable(),
-        psychologicalExamValidUntil: dateSchema.nullable(),
-        instructorLicenceValidUntil: dateSchema.nullable(),
         branchUuids: z.array(z.uuid()),
         // Whole counts; the two lists beside them are a preview of eight.
         activeStudentsCount: z.int().nonnegative(),

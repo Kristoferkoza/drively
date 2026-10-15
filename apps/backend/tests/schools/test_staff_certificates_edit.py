@@ -65,6 +65,18 @@ def test_an_admin_records_all_three_deadlines():
     assert response.json()["medicalExamValidUntil"] == "2027-01-15"
 
 
+def test_the_roster_carries_the_deadlines_and_leaves_untracked_ones_empty():
+    client, school, admin_membership, target = _setup()
+    client.patch(_url(school, target), _payload(licence="2028-03-01"), format="json")
+
+    rows = client.get(f"/api/v1/schools/memberships/{school.uuid}/staff/").json()["items"]
+
+    by_uuid = {row["uuid"]: row for row in rows}
+    assert by_uuid[str(target.user.uuid)]["instructorLicenceValidUntil"] == "2028-03-01"
+    assert by_uuid[str(target.user.uuid)]["medicalExamValidUntil"] is None
+    assert by_uuid[str(admin_membership.user.uuid)]["psychologicalExamValidUntil"] is None
+
+
 def test_a_missing_key_is_rejected_rather_than_silently_clearing():
     """This is public REST surface under PATCH with no audit trail on this
     field: a client that leaves a key out gets a 400 instead of silently

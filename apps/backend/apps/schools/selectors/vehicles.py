@@ -41,6 +41,12 @@ VEHICLE_DOCUMENTS = (
     ("autocasco", "AC", "autocasco_valid_until", "Kończy się ważność autocasco (AC)"),
 )
 
+# The papers whose missing date is itself a case, by code; autocasco is optional.
+MISSING_VEHICLE_DOCUMENT_TITLES = {
+    "inspection": "Brak daty przeglądu",
+    "insurance": "Brak daty OC",
+}
+
 
 def _reachable_vehicles(membership):
     return apply_branch_scope(SchoolVehicle.objects.filter(school=membership.school), membership)

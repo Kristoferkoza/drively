@@ -36,7 +36,8 @@ const startOfDay = (value: Date) => {
 const getDaysUntil = (dateValue: string | null, today: Date) => {
     if (!dateValue) return null;
 
-    return Math.ceil(
+    // Both ends are local midnights, so a clock change leaves an hour to round away.
+    return Math.round(
         (startOfDay(new Date(dateValue)).getTime() -
             startOfDay(today).getTime()) /
             (1000 * 60 * 60 * 24),
@@ -65,6 +66,47 @@ export const getDateStatus = (
     }
 
     return { label: 'Aktualne', variant: 'success' };
+};
+
+// Inspection and OC are required, so a missing one is a badge of its own; AC is optional.
+const DEADLINES = [
+    { key: 'inspectionValidUntil', name: 'Przegląd', missingName: 'przeglądu' },
+    { key: 'insuranceValidUntil', name: 'OC', missingName: 'OC' },
+    { key: 'autocascoValidUntil', name: 'AC', missingName: null },
+] as const;
+
+// The one badge a fleet row has room for: a lapsed paper, then a missing
+// required date, then the nearest of the rest.
+export const getNearestDeadlineStatus = (
+    vehicle: SchoolVehicle,
+    today = new Date(),
+): DateStatus | null => {
+    if (!safeGet(WATCHES_DEADLINES, vehicle.status)) return null;
+
+    const nearest = DEADLINES.flatMap(({ key, name }) => {
+        const value = safeGet(vehicle, key);
+        const days = getDaysUntil(value, today);
+        return days === null ? [] : [{ name, value, days }];
+    }).sort((first, second) => first.days - second.days)[0];
+    const status = nearest
+        ? getDateStatus(nearest.value, vehicle.status, today)
+        : null;
+
+    const missing = DEADLINES.flatMap(({ key, missingName }) =>
+        missingName && safeGet(vehicle, key) === null ? [missingName] : [],
+    );
+    if (missing.length > 0 && status?.variant !== 'destructive') {
+        return {
+            label: `Brak daty ${missing.join(' i ')}`,
+            variant: 'warning',
+        };
+    }
+    if (!nearest || !status || status.variant === 'success') return status;
+
+    return {
+        label: `${nearest.name} ${status.label.toLowerCase()}`,
+        variant: status.variant,
+    };
 };
 
 const getServicePriority = (vehicle: SchoolVehicle, today: Date) => {

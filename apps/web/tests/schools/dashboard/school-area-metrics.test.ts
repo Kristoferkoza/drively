@@ -55,7 +55,12 @@ const buildDashboard = (): SchoolDashboardData =>
             unassignedActiveStudents: 50,
         },
         staff: { presentCount: 0, absentCount: 0, pendingCount: 0 },
-        vehicles: { availableCount: 0, inServiceCount: 0, allCount: 0 },
+        vehicles: {
+            availableCount: 0,
+            inServiceCount: 0,
+            allCount: 0,
+            documentsDueCount: 0,
+        },
         finances: monthlyFinances,
         reviews: { averageRating: 0, publicCount: 0, pendingCount: 0 },
         pricing: { activeOffersCount: 7, acceptingEnrollmentsCount: 99 },
@@ -170,6 +175,27 @@ describe('getAreaMetrics: overdue work asks for attention', () => {
         );
 
         assert.equal(needsAttention(lessons), false);
+    });
+
+    it('cars whose papers need a look put the vehicles tile in the attention band', () => {
+        const base = buildDashboard();
+        const vehicles = getAreaMetrics(
+            'vehicles',
+            {
+                ...base,
+                vehicles: { ...base.vehicles, documentsDueCount: 2 },
+            },
+            withFinancesAccess,
+        );
+
+        assert.equal(valueOf(vehicles, 'Terminy do sprawdzenia'), 2);
+        assert.equal(needsAttention(vehicles), true);
+        assert.equal(
+            needsAttention(
+                getAreaMetrics('vehicles', base, withFinancesAccess),
+            ),
+            false,
+        );
     });
 });
 

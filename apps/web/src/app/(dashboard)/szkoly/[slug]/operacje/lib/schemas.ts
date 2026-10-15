@@ -86,7 +86,8 @@ const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     INSTRUCTOR_PROPOSAL_PENDING: 'Zobacz propozycję',
     LESSON_REQUIRES_SETTLEMENT: 'Potwierdź jazdę',
     EXAM_UPCOMING: 'Zobacz egzamin',
-    VEHICLE_DOCUMENT_EXPIRING: 'Odnów dokument pojazdu',
+    // Also a missing inspection or OC date, so it names the dates, not a renewal.
+    VEHICLE_DOCUMENT_EXPIRING: 'Uzupełnij terminy pojazdu',
     STUDENT_WAITING_FOR_INSTRUCTOR: 'Przypisz instruktora',
     STUDENT_WITHOUT_FIRST_LESSON: 'Zaplanuj pierwszą jazdę',
     STAFF_CERTIFICATE_EXPIRING: 'Odnów uprawnienia',

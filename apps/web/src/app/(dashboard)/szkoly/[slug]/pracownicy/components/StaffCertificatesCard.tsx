@@ -18,11 +18,8 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 
-import { formatDaysPl } from '@/utils/pluralize-pl';
-
 import { updateStaffCertificatesAction } from '../lib/actions/certificate';
-
-const EXPIRY_WARNING_DAYS = 30;
+import { getCertificateStatus } from '../lib/certificate-status';
 
 type CertificateKey =
     | 'medicalExamValidUntil'
@@ -33,26 +30,6 @@ type CertificateRow = {
     key: CertificateKey;
     label: string;
     validUntil: Date | null;
-};
-
-const daysUntil = (date: Date) =>
-    Math.ceil((date.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-
-const statusFor = (validUntil: Date | null) => {
-    if (!validUntil) {
-        return { label: 'Nieprowadzone', variant: 'default' as const };
-    }
-    const days = daysUntil(validUntil);
-    if (days < 0)
-        return { label: 'Po terminie', variant: 'destructive' as const };
-    if (days === 0) return { label: 'Dziś', variant: 'warning' as const };
-    if (days <= EXPIRY_WARNING_DAYS) {
-        return {
-            label: `Za ${formatDaysPl(days)}`,
-            variant: 'warning' as const,
-        };
-    }
-    return { label: 'Ważne', variant: 'success' as const };
 };
 
 // `dateSchema` parses the backend's ISO date as UTC midnight, so the round trip
@@ -148,7 +125,7 @@ export const StaffCertificatesCard = ({
                 </CardHeader>
                 <CardContent className="space-y-3">
                     {rows.map((row) => {
-                        const status = statusFor(row.validUntil);
+                        const status = getCertificateStatus(row.validUntil);
                         return (
                             <div
                                 key={row.key}
@@ -202,7 +179,7 @@ export const StaffCertificatesCard = ({
             </CardHeader>
             <CardContent className="space-y-4">
                 {rows.map((row) => {
-                    const status = statusFor(
+                    const status = getCertificateStatus(
                         parseDateInputValue(draft[row.key]),
                     );
                     return (

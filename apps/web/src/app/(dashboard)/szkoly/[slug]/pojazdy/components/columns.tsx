@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { SchoolVehicle, VehicleTransmission } from '../lib/schemas';
 import { getVehicleName } from '../lib/vehicle-name';
+import { getNearestDeadlineStatus } from '../lib/vehicle-service-status';
 import { DeactivateVehicleButton } from './DeactivateVehicleButton';
 import { VehicleDialog } from './VehicleDialog';
 import { VehicleStatusBadge } from './VehicleStatusBadge';
@@ -60,21 +61,31 @@ export const getVehicleColumns = ({
     }),
     createColumn<SchoolVehicle>({
         header: 'Badania i OC',
-        cell: (vehicle) => (
-            <div className="space-y-1 text-sm">
-                <div>Przegląd: {formatDate(vehicle.inspectionValidUntil)}</div>
-                <div>OC: {formatDate(vehicle.insuranceValidUntil)}</div>
-                {vehicle.autocascoValidUntil && (
-                    <div>AC: {formatDate(vehicle.autocascoValidUntil)}</div>
-                )}
-                {vehicle.serviceNotes && (
-                    <div className="text-muted-foreground flex items-start gap-1 text-xs">
-                        <Wrench className="mt-0.5 size-3 shrink-0" />
-                        <span>{vehicle.serviceNotes}</span>
+        cell: (vehicle) => {
+            const deadline = getNearestDeadlineStatus(vehicle);
+            return (
+                <div className="space-y-1 text-sm">
+                    {deadline && (
+                        <Badge variant={deadline.variant}>
+                            {deadline.label}
+                        </Badge>
+                    )}
+                    <div>
+                        Przegląd: {formatDate(vehicle.inspectionValidUntil)}
                     </div>
-                )}
-            </div>
-        ),
+                    <div>OC: {formatDate(vehicle.insuranceValidUntil)}</div>
+                    {vehicle.autocascoValidUntil && (
+                        <div>AC: {formatDate(vehicle.autocascoValidUntil)}</div>
+                    )}
+                    {vehicle.serviceNotes && (
+                        <div className="text-muted-foreground flex items-start gap-1 text-xs">
+                            <Wrench className="mt-0.5 size-3 shrink-0" />
+                            <span>{vehicle.serviceNotes}</span>
+                        </div>
+                    )}
+                </div>
+            );
+        },
     }),
     createColumn<SchoolVehicle>({
         header: 'Jazdy',

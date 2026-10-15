@@ -6,6 +6,7 @@ from ..models import (
     CourseExam,
     CourseExamStatus,
     CourseRequirementStatus,
+    OperationsInboxBucket,
     OperationsInboxEventType,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
@@ -19,7 +20,7 @@ from .operations_inbox_items import (
     bucket_for_due_at,
 )
 from .staff import apply_staff_scope
-from .vehicles import VEHICLE_DOCUMENTS, get_scoped_fleet
+from .vehicles import MISSING_VEHICLE_DOCUMENT_TITLES, VEHICLE_DOCUMENTS, get_scoped_fleet
 
 
 def _has_exam_permission(membership):
@@ -66,8 +67,12 @@ def _has_vehicle_permission(membership):
 
 
 def _vehicle_document_item(vehicle, *, qualifier, valid_until, title, now):
-    due_at = _date_to_due_at(valid_until)
-    bucket, urgent = bucket_for_due_at(due_at, now=now)
+    # A missing date has nothing to be late against, so it waits with the other undated work.
+    due_at = _date_to_due_at(valid_until) if valid_until else None
+    if due_at is None:
+        bucket, urgent = OperationsInboxBucket.LATER, False
+    else:
+        bucket, urgent = bucket_for_due_at(due_at, now=now)
     return {
         **_build_item(
             event_type=OperationsInboxEventType.VEHICLE_DOCUMENT_EXPIRING,
@@ -90,12 +95,16 @@ def _vehicle_document_item(vehicle, *, qualifier, valid_until, title, now):
 
 
 def _vehicle_document_expiring_items(membership, *, now):
-    """Every tracked paper of the fleet the fleet list shows, a car in service included."""
+    """Every paper of the fleet the fleet list shows, a car in service included.
+
+    A missing inspection or OC date is a case of its own, titled as missing; a missing autocasco is not, since it is optional.
+    """
     items = []
     for vehicle in get_scoped_fleet(membership):
-        for code, _label, field, title in VEHICLE_DOCUMENTS:
+        for code, _label, field, expiring_title in VEHICLE_DOCUMENTS:
             valid_until = getattr(vehicle, field)
-            if valid_until is None:
+            title = expiring_title if valid_until else MISSING_VEHICLE_DOCUMENT_TITLES.get(code)
+            if title is None:
                 continue
             items.append(
                 _vehicle_document_item(

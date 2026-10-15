@@ -41,6 +41,16 @@ class SchoolStaffMemberSerializer(
     # What the roster shows about a person's access: the stored scope, because
     # a derived role moved whenever an unrelated key was granted.
     dataScope = serializers.CharField(source="data_scope", read_only=True)
+    # The dates an instructor stops being allowed to teach on; the roster badges the nearest.
+    medicalExamValidUntil = serializers.DateField(
+        source="medical_exam_valid_until", allow_null=True
+    )
+    psychologicalExamValidUntil = serializers.DateField(
+        source="psychological_exam_valid_until", allow_null=True
+    )
+    instructorLicenceValidUntil = serializers.DateField(
+        source="instructor_licence_valid_until", allow_null=True
+    )
 
     class Meta:
         model = SchoolStaffMembership
@@ -56,6 +66,9 @@ class SchoolStaffMemberSerializer(
             "joinDate",
             "permissions",
             "schoolUuid",
+            "medicalExamValidUntil",
+            "psychologicalExamValidUntil",
+            "instructorLicenceValidUntil",
         )
 
     def get_isActive(self, membership) -> bool:
@@ -78,16 +91,6 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     phoneNumber = serializers.CharField(source="user.phone", allow_blank=True)
     categories = serializers.JSONField()
     instructorRecordNumber = serializers.CharField(source="instructor_record_number")
-    # the dates an instructor stops being allowed to teach on.
-    medicalExamValidUntil = serializers.DateField(
-        source="medical_exam_valid_until", allow_null=True
-    )
-    psychologicalExamValidUntil = serializers.DateField(
-        source="psychological_exam_valid_until", allow_null=True
-    )
-    instructorLicenceValidUntil = serializers.DateField(
-        source="instructor_licence_valid_until", allow_null=True
-    )
     branchUuids = serializers.SerializerMethodField()
     # The whole count beside a preview of eight, so a tile never counts the preview.
     activeStudentsCount = serializers.SerializerMethodField()
@@ -104,9 +107,6 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             "phoneNumber",
             "categories",
             "instructorRecordNumber",
-            "medicalExamValidUntil",
-            "psychologicalExamValidUntil",
-            "instructorLicenceValidUntil",
             "branchUuids",
             "activeStudentsCount",
             "activeStudents",

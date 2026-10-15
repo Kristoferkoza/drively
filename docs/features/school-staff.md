@@ -98,6 +98,12 @@ Kazdy termin ma status: wazny, konczacy sie w ciagu 30 dni albo po terminie.
 Termin, ktorego szkola nie prowadzi, jest opisany jako nieprowadzony - to inna
 informacja niz „po terminie".
 
+Lista pracowników ma kolumnę „Najbliższy termin” z jedną plakietką: najbliższy
+z prowadzonych terminów wraz z nazwą („Legitymacja za 7 dni”, „Badania lekarskie
+po terminie”), a gdy wszystkie są dalej niż 30 dni, „Ważne”. Pracownik bez
+żadnego prowadzonego terminu nie ma plakietki, bo puste pole znaczy, że szkoła
+go nie prowadzi. Lista widzi te daty w tym samym zakresie co karta pracownika.
+
 Osoba z prawem do zarzadzania uprawnieniami kadry **wpisuje i zmienia** te
 terminy z tej samej karty; puste pole zapisuje sie jako „nieprowadzony". W
 odroznieniu od edycji uprawnien i oddzialow nizej, wlasnych terminow tutaj

@@ -157,6 +157,14 @@ export const getAreaMetrics = (
                 { label: 'Serwis', value: dashboard.vehicles.inServiceCount },
                 // Retired cars are out of this count, as in the analytics fleet section.
                 { label: 'We flocie', value: dashboard.vehicles.allCount },
+                {
+                    label: 'Terminy do sprawdzenia',
+                    value: dashboard.vehicles.documentsDueCount,
+                    variant:
+                        dashboard.vehicles.documentsDueCount > 0
+                            ? 'warning'
+                            : undefined,
+                },
             ];
         case 'finances':
             return [

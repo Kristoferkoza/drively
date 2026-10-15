@@ -17,6 +17,7 @@ from apps.schools.models import (
     SchoolReviewStatus,
     SchoolStaffDataScope,
     SchoolStaffJoinRequest,
+    SchoolVehicleStatus,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -39,6 +40,7 @@ from tests.helpers.schools import (
     create_membership,
     create_school,
     create_user,
+    create_vehicle,
     create_weekly_availability,
     get_category,
 )
@@ -212,6 +214,7 @@ def test_school_dashboard_returns_card_data_for_manager():
         "availableCount": 0,
         "inServiceCount": 0,
         "retiredCount": 0,
+        "documentsDueCount": 0,
     }
     assert response.data["reviews"]["averageRating"] == 5.0
     assert response.data["reviews"]["allCount"] == 3
@@ -1298,3 +1301,33 @@ def test_the_operations_tile_counts_what_the_inbox_holds_and_nothing_for_a_reade
     tile = instructor_client.get(f"{base}/dashboard/").data
     assert tile["operationsInboxCount"] is None
     assert tile["operationsInboxOverdueCount"] is None
+
+
+def test_the_vehicles_tile_counts_cars_whose_papers_need_a_look():
+    manager = create_user("tile-fleet-papers@example.com")
+    school = create_school("OSK Kafel Terminy")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    category = get_category("B")
+    today = timezone.localdate()
+    far = today + timedelta(days=200)
+    papers = {"inspection_valid_until": far, "insurance_valid_until": far}
+    create_vehicle(school, category, **papers)
+    create_vehicle(
+        school, category, **{**papers, "autocasco_valid_until": today + timedelta(days=30)}
+    )
+    create_vehicle(school, category, **{**papers, "insurance_valid_until": None})
+    create_vehicle(
+        school,
+        category,
+        status=SchoolVehicleStatus.SERVICE,
+        **{**papers, "inspection_valid_until": today - timedelta(days=1)},
+    )
+    # Autocasco is optional, and a retired car is off the road.
+    create_vehicle(school, category, **{**papers, "autocasco_valid_until": None})
+    create_vehicle(school, category, status=SchoolVehicleStatus.RETIRED)
+
+    response = authenticated_client(manager).get(
+        f"/api/v1/schools/memberships/{school.uuid}/dashboard/"
+    )
+
+    assert response.data["vehicles"]["documentsDueCount"] == 3

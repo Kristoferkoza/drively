@@ -48,7 +48,11 @@ Zakładka **Flota** pokazuje pełną listę pojazdów szkoły: dane pojazdu, kat
 status, daty przeglądu i ubezpieczenia oraz liczniki jazd. Najpierw stoją auta
 aktywne, potem te w serwisie, na końcu wycofane; w obrębie statusu kolejność
 wyznacza kategoria, marka i model. Tę kolejność ustala backend, więc web i
-aplikacja pokazują ją tak samo. Okno „Dodaj pojazd” dzieli pola na grupę
+aplikacja pokazują ją tak samo. Kolumna „Badania i OC” ma jedną plakietkę
+najbliższego terminu: najpierw dokument po terminie („Przegląd po terminie”),
+potem brak daty przeglądu albo OC („Brak daty OC”), potem najbliższa z dat
+(„OC za 13 dni”), a gdy wszystkie są dalej niż 30 dni, „Aktualne”. Pojazd
+wycofany plakietki nie ma. Okno „Dodaj pojazd” dzieli pola na grupę
 „Pojazd” i grupę „Terminy techniczne i serwis”, opisaną jako opcjonalna. Stąd osoby
 zarządzające flotą dodają nowe pojazdy, edytują ich dane i wycofują te, które nie
 są już używane. Przycisk „Dodaj pojazd” stoi tylko na tej zakładce, bo to tu
@@ -70,7 +74,13 @@ minione, jeszcze nierozliczone jazdy na tym pojeździe są w „Rozliczeniach”
 Nagłówek obszaru **Pojazdy**, nad zakładkami „Flota” i „Serwis”, pokazuje, ile
 pojazdów jest aktywnych, w serwisie i wycofanych. Liczy je ta sama funkcja
 backendu co kafel w centrum szkoły i sekcja „Flota” w analityce
-(`vehicles/summary/`), w zakresie oddziałów osoby. Osobnej zakładki dostępności
+(`vehicles/summary/`), w zakresie oddziałów osoby.
+
+Kafel „Pojazdy” w centrum szkoły pokazuje też „Terminy do sprawdzenia”: liczbę
+pojazdów (bez wycofanych), w których przegląd, OC albo AC jest po terminie lub
+kończy się w ciągu 30 dni, albo brakuje daty przeglądu lub OC. Liczbę podaje
+backend, tym samym horyzontem co raport floty; gdy jest większa od zera, kafel
+trafia do pasa „Wymaga uwagi”. Osobnej zakładki dostępności
 nie ma do czasu kalendarza rezerwacji pojazdów; jej stary adres odpowiada 404.
 
 ## Serwis
@@ -90,7 +100,8 @@ Lista pojazdów z parametrem `pojazd` (identyfikator pojazdu) otwiera od razu
 okno edycji tego pojazdu, jeśli osoba może zarządzać flotą. Tak prowadzi do
 niego sprawa wygasającego dokumentu w skrzynce operacji. Taka sprawa powstaje
 także dla auta w serwisie (wycofane nie), w zakresie oddziałów takim jak lista
-pojazdów.
+pojazdów, oraz dla pojazdu bez daty przeglądu albo OC. Daty zostają
+opcjonalne: pojazd bez nich da się zapisać.
 
 ## Pojazd na jazdach
 

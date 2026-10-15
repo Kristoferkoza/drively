@@ -36,6 +36,7 @@ const newSchool = (overrides: Partial<SchoolDashboardData> = {}) =>
             availableCount: 0,
             inServiceCount: 0,
             retiredCount: 0,
+            documentsDueCount: 0,
         },
         pricing: {
             totalOffersCount: 0,
@@ -88,6 +89,7 @@ describe('the first screen of a new school', () => {
                     availableCount: 1,
                     inServiceCount: 0,
                     retiredCount: 0,
+                    documentsDueCount: 0,
                 },
                 schoolAvailability: {
                     ...closedWeek,
