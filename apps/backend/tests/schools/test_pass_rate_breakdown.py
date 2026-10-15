@@ -2,9 +2,10 @@
 exams as the school-wide figure: one definition, two views.
 """
 
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
     CourseExam,
@@ -48,13 +49,14 @@ def _enrollment(school, slug, *, instructor=None, category="B"):
     )
 
 
-def _state_exam(enrollment, *, status):
+def _state_exam(enrollment, *, status, scheduled_at=None):
     return CourseExam.objects.create(
         enrollment=enrollment,
         school=enrollment.school,
         kind=CourseExamKind.STATE,
         type=CourseExamType.PRACTICAL,
         status=status,
+        scheduled_at=scheduled_at,
     )
 
 
@@ -68,35 +70,35 @@ def test_the_breakdown_reports_pass_rate_per_instructor():
     school = create_school("OSK Zdawalnosc Instruktorzy")
     strong = _instructor(school, "Mocny")
     weak = _instructor(school, "Slabszy")
-    for index in range(3):
+    for index in range(5):
         _state_exam(
             _enrollment(school, f"s{index}", instructor=strong),
             status=CourseExamStatus.PASSED,
         )
-    _state_exam(_enrollment(school, "w0", instructor=weak), status=CourseExamStatus.PASSED)
-    _state_exam(_enrollment(school, "w1", instructor=weak), status=CourseExamStatus.FAILED)
+    for index, status in enumerate([CourseExamStatus.PASSED] * 3 + [CourseExamStatus.FAILED] * 3):
+        _state_exam(_enrollment(school, f"w{index}", instructor=weak), status=status)
 
     response = _manager_client(school).get(ATTEMPTS_URL.format(uuid=school.uuid))
 
     assert response.status_code == 200
     rows = {row["name"]: row for row in response.data["breakdown"]["instructors"]}
-    assert rows["Imie Mocny"]["passRate"] == 100 if "Imie Mocny" in rows else True
     by_last_name = {name.split()[-1]: row for name, row in rows.items()}
     assert by_last_name["Mocny"]["passRate"] == 100
-    assert by_last_name["Mocny"]["totalCount"] == 3
+    assert by_last_name["Mocny"]["totalCount"] == 5
     assert by_last_name["Slabszy"]["passRate"] == 50
 
 
 def test_the_breakdown_reports_pass_rate_per_category():
     school = create_school("OSK Zdawalnosc Kategorie")
-    _state_exam(_enrollment(school, "b0"), status=CourseExamStatus.PASSED)
-    _state_exam(_enrollment(school, "b1"), status=CourseExamStatus.FAILED)
-    _state_exam(_enrollment(school, "a0", category="A"), status=CourseExamStatus.PASSED)
+    for index, status in enumerate([CourseExamStatus.PASSED] * 3 + [CourseExamStatus.FAILED] * 2):
+        _state_exam(_enrollment(school, f"b{index}"), status=status)
+    for index in range(5):
+        _state_exam(_enrollment(school, f"a{index}", category="A"), status=CourseExamStatus.PASSED)
 
     response = _manager_client(school).get(ATTEMPTS_URL.format(uuid=school.uuid))
 
     rows = {row["category"]: row for row in response.data["breakdown"]["categories"]}
-    assert rows["B"]["passRate"] == 50
+    assert rows["B"]["passRate"] == 60
     assert rows["A"]["passRate"] == 100
 
 
@@ -116,7 +118,68 @@ def test_an_instructor_without_results_reports_no_attempts_not_zero_percent():
     )
     assert row["totalCount"] == 0
     assert row["passedCount"] == 0
-    assert row["passRate"] == 0
+    assert row["passRate"] is None
+
+
+def test_under_five_attempts_the_counts_stay_and_the_percentage_does_not():
+    """One attempt at 0% or 100% reads as a verdict on a person, so the rate starts at five."""
+    school = create_school("OSK Zdawalnosc Mala Proba")
+    single = _instructor(school, "Pojedynczy")
+    _state_exam(_enrollment(school, "single", instructor=single), status=CourseExamStatus.FAILED)
+    for index in range(3):
+        _state_exam(_enrollment(school, f"more{index}"), status=CourseExamStatus.PASSED)
+    client = _manager_client(school)
+
+    response = client.get(ATTEMPTS_URL.format(uuid=school.uuid))
+
+    assert response.data["summary"]["countedAttempts"] == 4
+    assert response.data["summary"]["passRate"] is None
+    row = next(
+        entry
+        for entry in response.data["breakdown"]["instructors"]
+        if entry["name"].endswith("Pojedynczy")
+    )
+    assert (row["totalCount"], row["passedCount"], row["passRate"]) == (1, 0, None)
+
+    _state_exam(_enrollment(school, "fifth"), status=CourseExamStatus.PASSED)
+    response = client.get(ATTEMPTS_URL.format(uuid=school.uuid))
+
+    assert response.data["summary"]["passRate"] == 80
+
+
+def test_the_page_counts_the_attempts_of_the_last_year():
+    """The summary, the breakdown and the list cover the window they name; an undated attempt counts from its entry."""
+    school = create_school("OSK Zdawalnosc Okres")
+    instructor = _instructor(school, "Roczny")
+    now = timezone.now()
+    _state_exam(
+        _enrollment(school, "old", instructor=instructor),
+        status=CourseExamStatus.FAILED,
+        scheduled_at=now - timedelta(days=400),
+    )
+    _state_exam(
+        _enrollment(school, "recent", instructor=instructor),
+        status=CourseExamStatus.PASSED,
+        scheduled_at=now - timedelta(days=300),
+    )
+    _state_exam(
+        _enrollment(school, "undated", instructor=instructor), status=CourseExamStatus.PASSED
+    )
+    _state_exam(
+        _enrollment(school, "upcoming", instructor=instructor),
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=now + timedelta(days=10),
+    )
+
+    response = _manager_client(school).get(ATTEMPTS_URL.format(uuid=school.uuid))
+
+    assert response.data["windowDays"] == 365
+    assert response.data["totalCount"] == 3
+    assert response.data["summary"]["totalAttempts"] == 3
+    assert response.data["summary"]["countedAttempts"] == 2
+    assert response.data["summary"]["failedAttempts"] == 0
+    row = response.data["breakdown"]["instructors"][0]
+    assert (row["totalCount"], row["passedCount"]) == (2, 2)
 
 
 def test_only_state_practical_exams_count():
@@ -145,7 +208,7 @@ def test_only_state_practical_exams_count():
 
     row = response.data["breakdown"]["instructors"][0]
     assert row["totalCount"] == 1
-    assert row["passRate"] == 100
+    assert row["passedCount"] == 1
 
 
 def test_each_figure_names_the_scope_it_was_counted_over():

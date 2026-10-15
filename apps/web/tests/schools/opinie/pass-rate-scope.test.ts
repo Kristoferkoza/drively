@@ -2,15 +2,17 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    getPassRatePeriodNote,
     getPassRateScopeNote,
     practicalExamAttemptListResponseSchema,
 } from '@/app/(dashboard)/szkoly/[slug]/opinie/zdawalnosc/lib/schemas';
+import { formatPassRate } from '@/lib/formatters/number';
 
 const payload = (summaryScope: string, breakdownScope: string) => ({
     items: [],
     totalCount: 0,
     summary: {
-        passRate: 0,
+        passRate: null,
         totalAttempts: 0,
         countedAttempts: 0,
         passedAttempts: 0,
@@ -20,6 +22,7 @@ const payload = (summaryScope: string, breakdownScope: string) => ({
         scope: summaryScope,
     },
     breakdown: { scope: breakdownScope, instructors: [], categories: [] },
+    windowDays: 365,
 });
 
 // The notes come from the scope each figure was counted over, not from the page.
@@ -47,6 +50,21 @@ describe('pass rate scope notes', () => {
         assert.equal(
             getPassRateScopeNote(response.breakdown.scope),
             'Liczone dla kursantów Twoich oddziałów.',
+        );
+    });
+
+    it('says "za mało wyników" for a withheld rate and names the period', () => {
+        const response = practicalExamAttemptListResponseSchema.parse(
+            payload('school', 'school'),
+        );
+
+        assert.equal(
+            formatPassRate(response.summary.passRate),
+            'za mało wyników',
+        );
+        assert.equal(
+            getPassRatePeriodNote(response.windowDays),
+            'Podejścia z ostatnich 365 dni.',
         );
     });
 

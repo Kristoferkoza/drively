@@ -20,6 +20,7 @@ interface PracticalExamAttemptsSectionProps {
     studentCardSchoolSlug?: string;
     summary: PracticalExamAttemptSummary;
     totalCount: number;
+    windowDays: number;
 }
 
 export const PracticalExamAttemptsSection = ({
@@ -27,6 +28,7 @@ export const PracticalExamAttemptsSection = ({
     studentCardSchoolSlug,
     summary,
     totalCount,
+    windowDays,
 }: PracticalExamAttemptsSectionProps) => {
     const [pending, startTransition] = useTransition();
 
@@ -37,9 +39,10 @@ export const PracticalExamAttemptsSection = ({
             </CardHeader>
             <CardContent className="space-y-4">
                 <p className="text-muted-foreground text-sm">
-                    Lista pokazuje terminy egzaminu praktycznego WORD zapisane
-                    przy kursantach. Do zdawalności liczymy tylko statusy zdany
-                    i niezdany; terminy zaplanowane oraz odwołane są widoczne
+                    Lista pokazuje terminy egzaminu praktycznego WORD z
+                    ostatnich {windowDays} dni i nadchodzące, zapisane przy
+                    kursantach. Do zdawalności liczymy tylko statusy zdany i
+                    niezdany; terminy zaplanowane oraz odwołane są widoczne
                     informacyjnie.
                 </p>
                 <p className="text-muted-foreground text-sm">
@@ -73,8 +76,8 @@ export const PracticalExamAttemptsSection = ({
                 )}
 
                 <p className="text-muted-foreground text-xs">
-                    Łącznie zapisano {summary.totalAttempts} podejść, w tym{' '}
-                    {summary.scheduledAttempts} zaplanowanych i{' '}
+                    W tym okresie zapisano {summary.totalAttempts} podejść, w
+                    tym {summary.scheduledAttempts} zaplanowanych i{' '}
                     {summary.cancelledAttempts} odwołanych.
                 </p>
             </CardContent>

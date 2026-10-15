@@ -77,8 +77,8 @@ zmienia. Sekcja zawiera:
 - pełną listę opinii z filtrami (fraza, ocena, kategoria, status) i sortowaniem,
 - licznik „Oczekujące” nad listą, który otwiera listę przefiltrowaną do opinii
   oczekujących (kliknięty ponownie zdejmuje filtr),
-- zdawalność - rzeczywisty procent zdanych egzaminów praktycznych WORD wraz
-  z historią podejść.
+- zdawalność - rzeczywisty procent zdanych egzaminów praktycznych WORD
+  z ostatnich 365 dni wraz z listą podejść.
 
 W panelu widoczne są wszystkie opinie - publiczne, oczekujące i ukryte - jako
 zapis do wglądu. Wykres rozkładu ocen obejmuje wszystkie te opinie, ale średnia
@@ -121,6 +121,25 @@ więc link nie prowadzi do karty, której ten ktoś nie zobaczy.
 Instruktor, którego kursanci nie podchodzili jeszcze do egzaminu, ma wpisane
 „brak podejść", a nie 0%. Zero procent byłoby werdyktem, którego dane nie
 potwierdzają.
+
+Procent, zbiorczy i w każdym wierszu podziału, pojawia się od 5 podejść
+z wynikiem, czyli od tego samego progu, od którego profil szkoły publikuje
+zdawalność. Poniżej ekran pisze „za mało wyników", a wiersz podziału zostawia
+liczby („1 z 1 podejść…") bez paska: procent z jednego czy dwóch egzaminów
+opisuje osobę, a nie instruktora ani szkołę. Próg ustala backend, który odsyła
+wtedy `passRate: null`.
+
+Cała strona (podsumowanie, podział i lista podejść) obejmuje podejścia
+z ostatnich 365 dni, czyli z tego samego roku, z którego liczy lejek „Od
+zapytania do egzaminu" w analityce. Podejście liczy się według daty egzaminu,
+a bez daty według dnia wpisania; nadchodzące terminy zostają na liście. Okres
+stoi obok zakresu, na przykład „Liczone dla całej szkoły. Podejścia z ostatnich
+365 dni.", a jego długość przychodzi z backendu w polu `windowDays`. Lejek
+liczy osoby zapisane w tym roku, a strona zdawalności podejścia, więc liczby
+mogą się różnić: jedna osoba podchodzi czasem kilka razy, a egzamin z tego roku
+może należeć do kursanta zapisanego wcześniej. Profil publiczny szkoły i
+kafelek na pulpicie liczą wszystkie podejścia bez okresu, więc ich procent może
+się różnić od tej strony.
 
 Podział pozwala porównać własne liczby z analizą zdawalności, którą starosta
 publikuje dla ośrodków i kategorii (art. 43 ust. 1 pkt 6 ustawy).

@@ -3,14 +3,20 @@ import { ChartColumn } from 'lucide-react';
 import { EmptyState } from '@/components/EmptyState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-import { getPassRateScopeNote, type PassRateBreakdown } from '../lib/schemas';
+import { formatPassRate } from '@/lib/formatters/number';
+
+import {
+    getPassRatePeriodNote,
+    getPassRateScopeNote,
+    type PassRateBreakdown,
+} from '../lib/schemas';
 
 type Row = {
     key: string;
     label: string;
     totalCount: number;
     passedCount: number;
-    passRate: number;
+    passRate: number | null;
 };
 
 const RowList = ({ rows, emptyText }: { rows: Row[]; emptyText: string }) => {
@@ -34,23 +40,21 @@ const RowList = ({ rows, emptyText }: { rows: Row[]; emptyText: string }) => {
                         <span className="font-bold">
                             {row.totalCount === 0
                                 ? 'brak podejść'
-                                : `${row.passRate}%`}
+                                : formatPassRate(row.passRate)}
                         </span>
                     </div>
-                    <div
-                        className="bg-muted h-2 w-full overflow-hidden rounded-full"
-                        role="img"
-                        aria-label={
-                            row.totalCount === 0
-                                ? `${row.label}: brak podejść do egzaminu`
-                                : `${row.label}: ${row.passRate}% zdanych, ${row.passedCount} z ${row.totalCount} podejść`
-                        }
-                    >
+                    {row.passRate !== null && (
                         <div
-                            className="bg-primary h-full"
-                            style={{ width: `${row.passRate}%` }}
-                        />
-                    </div>
+                            className="bg-muted h-2 w-full overflow-hidden rounded-full"
+                            role="img"
+                            aria-label={`${row.label}: ${row.passRate}% zdanych, ${row.passedCount} z ${row.totalCount} podejść`}
+                        >
+                            <div
+                                className="bg-primary h-full"
+                                style={{ width: `${row.passRate}%` }}
+                            />
+                        </div>
+                    )}
                     <p className="text-muted-foreground text-xs">
                         {row.totalCount === 0
                             ? 'Kursanci nie podchodzili jeszcze do egzaminu państwowego.'
@@ -62,15 +66,18 @@ const RowList = ({ rows, emptyText }: { rows: Row[]; emptyText: string }) => {
     );
 };
 
-/** A row with no attempts says so: a bar at zero reads as a verdict the data does not support. */
+/** A row under the minimum sample keeps its counts and has no bar: a bar reads as a verdict the data does not support. */
 export const PassRateBreakdownSection = ({
     breakdown,
+    windowDays,
 }: {
     breakdown: PassRateBreakdown;
+    windowDays: number;
 }) => (
     <div className="space-y-2">
         <p className="text-muted-foreground text-sm">
-            {getPassRateScopeNote(breakdown.scope)}
+            {getPassRateScopeNote(breakdown.scope)}{' '}
+            {getPassRatePeriodNote(windowDays)}
         </p>
         <div className="grid gap-4 lg:grid-cols-2">
             <Card>

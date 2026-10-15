@@ -113,7 +113,8 @@ class CourseExamListResponseSerializer(serializers.Serializer):
 
 
 class PracticalExamAttemptSummarySerializer(serializers.Serializer):
-    passRate = serializers.IntegerField(min_value=0, max_value=100)
+    # Null under the minimum sample: a percentage of a handful of attempts describes people.
+    passRate = serializers.IntegerField(min_value=0, max_value=100, allow_null=True)
     totalAttempts = serializers.IntegerField(min_value=0)
     countedAttempts = serializers.IntegerField(min_value=0)
     passedAttempts = serializers.IntegerField(min_value=0)
@@ -128,14 +129,14 @@ class PassRateInstructorRowSerializer(serializers.Serializer):
     name = serializers.CharField()
     totalCount = serializers.IntegerField(min_value=0)
     passedCount = serializers.IntegerField(min_value=0)
-    passRate = serializers.IntegerField(min_value=0, max_value=100)
+    passRate = serializers.IntegerField(min_value=0, max_value=100, allow_null=True)
 
 
 class PassRateCategoryRowSerializer(serializers.Serializer):
     category = serializers.CharField()
     totalCount = serializers.IntegerField(min_value=0)
     passedCount = serializers.IntegerField(min_value=0)
-    passRate = serializers.IntegerField(min_value=0, max_value=100)
+    passRate = serializers.IntegerField(min_value=0, max_value=100, allow_null=True)
 
 
 class PassRateBreakdownSerializer(serializers.Serializer):
@@ -152,3 +153,5 @@ class PracticalExamAttemptListResponseSerializer(serializers.Serializer):
     # category, so a school can compare itself with the starosta's published
     # analysis (art. 43 ust. 1 pkt 6) instead of guessing.
     breakdown = PassRateBreakdownSerializer()
+    # The whole page, list included, covers attempts dated in this many last days.
+    windowDays = serializers.IntegerField(min_value=1)

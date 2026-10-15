@@ -541,7 +541,7 @@ def test_practical_exam_attempts_summary_uses_state_practical_results_only():
 
     assert response.status_code == 200
     assert response.data["summary"] == {
-        "passRate": 50,
+        "passRate": None,
         "totalAttempts": 3,
         "countedAttempts": 2,
         "passedAttempts": 1,
@@ -723,7 +723,7 @@ def test_the_pass_rate_stays_school_wide_while_the_attempts_follow_the_scope():
     assert response.status_code == 200
     assert response.data["totalCount"] == 1
     assert response.data["summary"]["totalAttempts"] == 2
-    assert response.data["summary"]["passRate"] == 100
+    assert response.data["summary"]["passedAttempts"] == 2
 
 
 def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():

@@ -12,8 +12,14 @@ type PassRateScope = z.infer<typeof passRateScopeSchema>;
 export const getPassRateScopeNote = (scope: PassRateScope) =>
     safeGet(DATA_SCOPE_COUNT_NOTES, scope);
 
+export const getPassRatePeriodNote = (windowDays: number) =>
+    `Podejścia z ostatnich ${windowDays} dni.`;
+
+// Null under the backend's minimum sample, where a percentage would describe a person.
+const sampledPassRateSchema = z.int().min(0).max(100).nullable();
+
 const practicalExamAttemptSummarySchema = z.object({
-    passRate: z.int().min(0).max(100),
+    passRate: sampledPassRateSchema,
     totalAttempts: z.int().nonnegative(),
     countedAttempts: z.int().nonnegative(),
     passedAttempts: z.int().nonnegative(),
@@ -34,7 +40,7 @@ const passRateBreakdownSchema = z.object({
             name: z.string(),
             totalCount: z.int().nonnegative(),
             passedCount: z.int().nonnegative(),
-            passRate: z.int().min(0).max(100),
+            passRate: sampledPassRateSchema,
         }),
     ),
     categories: z.array(
@@ -42,7 +48,7 @@ const passRateBreakdownSchema = z.object({
             category: z.string(),
             totalCount: z.int().nonnegative(),
             passedCount: z.int().nonnegative(),
-            passRate: z.int().min(0).max(100),
+            passRate: sampledPassRateSchema,
         }),
     ),
 });
@@ -52,6 +58,7 @@ export const practicalExamAttemptListResponseSchema = paginatedSchema(
 ).extend({
     summary: practicalExamAttemptSummarySchema,
     breakdown: passRateBreakdownSchema,
+    windowDays: z.int().positive(),
 });
 
 export type PracticalExamAttemptSummary = z.infer<

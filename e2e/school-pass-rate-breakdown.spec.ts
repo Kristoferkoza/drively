@@ -19,6 +19,30 @@ test("the pass-rate page shows the instructor and category breakdown", async ({
   expectNoPageErrors(telemetry);
 });
 
+// The demo school has two results, one of them an instructor's only attempt.
+test("a rate from fewer than five results shows no percentage and the page names its period", async ({
+  page,
+}) => {
+  await signInAs(page, "owner");
+  await page.goto("/szkoly/warszawa-autowera/opinie/zdawalnosc");
+
+  const main = page.getByRole("main");
+  await expect(
+    main
+      .getByText("Liczone dla całej szkoły. Podejścia z ostatnich 365 dni.")
+      .first(),
+  ).toBeVisible();
+
+  const smallRows = main
+    .locator("li")
+    .filter({ hasText: /\d+ z [1-4] podejść/ });
+  await expect(smallRows.first()).toBeVisible();
+  for (const row of await smallRows.all()) {
+    await expect(row).toContainText("za mało wyników");
+    await expect(row).not.toContainText("%");
+  }
+});
+
 // AUDPO-07. The learner named in an attempt was plain text, so checking on them
 // meant searching the roster by hand.
 test("a learner named in the exam attempts opens their student card", async ({

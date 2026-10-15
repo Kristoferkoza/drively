@@ -2,29 +2,33 @@ import { CalendarClock, CircleCheck, CircleX, Percent } from 'lucide-react';
 
 import { EntitySummaryCards } from '@/components/entity/EntitySummaryCards';
 
-import { formatPercent } from '@/lib/formatters/number';
+import { formatPassRate } from '@/lib/formatters/number';
 
 import {
+    getPassRatePeriodNote,
     getPassRateScopeNote,
     type PracticalExamAttemptSummary,
 } from '../lib/schemas';
 
 interface PassRateSummaryCardsProps {
     summary: PracticalExamAttemptSummary;
+    windowDays: number;
 }
 
 export const PassRateSummaryCards = ({
     summary,
+    windowDays,
 }: PassRateSummaryCardsProps) => (
     <div className="space-y-2">
         <p className="text-muted-foreground text-sm">
-            {getPassRateScopeNote(summary.scope)}
+            {getPassRateScopeNote(summary.scope)}{' '}
+            {getPassRatePeriodNote(windowDays)}
         </p>
         <EntitySummaryCards
             items={[
                 {
                     label: 'Zdawalność praktyczna WORD',
-                    value: formatPercent(summary.passRate),
+                    value: formatPassRate(summary.passRate),
                     helper: 'Tylko podejścia zdane i niezdane',
                     icon: Percent,
                 },

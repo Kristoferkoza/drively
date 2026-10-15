@@ -7,7 +7,7 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import DrivingSchool, SchoolCourseOffer
-from apps.schools.selectors.pass_rate import PUBLIC_PASS_RATE_MIN_SAMPLE
+from apps.schools.selectors.pass_rate import PASS_RATE_MIN_SAMPLE
 from tests.helpers.school_search import create_practical_exam_results
 
 pytestmark = pytest.mark.django_db
@@ -57,7 +57,7 @@ def test_a_single_result_publishes_neither_the_rate_nor_the_sample(school):
 
 
 def test_one_attempt_below_the_threshold_is_still_withheld(school):
-    create_practical_exam_results(school, passed=PUBLIC_PASS_RATE_MIN_SAMPLE - 1, failed=0)
+    create_practical_exam_results(school, passed=PASS_RATE_MIN_SAMPLE - 1, failed=0)
 
     item = search_item(school)
 
@@ -70,7 +70,7 @@ def test_at_the_threshold_the_school_is_comparable_again(school):
 
     item = search_item(school)
 
-    assert item["passRateSampleSize"] == PUBLIC_PASS_RATE_MIN_SAMPLE
+    assert item["passRateSampleSize"] == PASS_RATE_MIN_SAMPLE
     assert item["passRate"] == 80
     assert detail(school)["passRate"] == 80
 

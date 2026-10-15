@@ -21,6 +21,7 @@ from ..selectors.exams import (
     order_course_exams,
 )
 from ..selectors.pass_rate import (
+    PASS_RATE_WINDOW_DAYS,
     build_pass_rate_breakdown,
     build_practical_exam_attempt_summary,
     get_practical_exam_attempt_queryset,
@@ -90,6 +91,7 @@ class SchoolPracticalExamAttemptListView(APIView):
                     "scope": SchoolStaffDataScope.SCHOOL,
                 },
                 "breakdown": build_pass_rate_breakdown(membership),
+                "windowDays": PASS_RATE_WINDOW_DAYS,
             }
         )
         return Response(serializer.data)

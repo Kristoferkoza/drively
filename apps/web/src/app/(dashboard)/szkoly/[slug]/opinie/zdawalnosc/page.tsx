@@ -48,9 +48,13 @@ const PassRatePage = async ({
 
     return (
         <>
-            <PassRateSummaryCards summary={practicalExamAttempts.summary} />
+            <PassRateSummaryCards
+                summary={practicalExamAttempts.summary}
+                windowDays={practicalExamAttempts.windowDays}
+            />
             <PassRateBreakdownSection
                 breakdown={practicalExamAttempts.breakdown}
+                windowDays={practicalExamAttempts.windowDays}
             />
             <PracticalExamAttemptsSection
                 attempts={practicalExamAttempts.items}
@@ -61,6 +65,7 @@ const PassRatePage = async ({
                 }
                 summary={practicalExamAttempts.summary}
                 totalCount={practicalExamAttempts.totalCount}
+                windowDays={practicalExamAttempts.windowDays}
             />
         </>
     );
