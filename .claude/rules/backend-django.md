@@ -48,10 +48,12 @@ paths:
 - Data shared by a backend test and a mobile test (parity vectors) lives under
   `apps/backend/tests/`, because the backend container sees only `apps/backend`;
   the Jest side reads it through `__dirname`.
-- A text field declared by hand on a serializer that parses a request takes its
-  column's `max_length`, which ModelSerializer copies only for fields it builds;
-  without it a long value is a PostgreSQL error and a 500.
-  `tests/test_serializer_text_limits.py` enforces it.
+- A text or number field declared by hand on a serializer that parses a request
+  takes its column's limit, which ModelSerializer copies only for fields it
+  builds: `max_length`, or a `max_value` from `apps/common/column_ceilings.py`.
+  Without it a long value or a large number is a PostgreSQL error and a 500.
+  `tests/test_serializer_text_limits.py` and `tests/test_serializer_number_limits.py`
+  enforce it; the second lists the numbers that never reach a column, with why.
 - A ruff exception is `# noqa: CODE` on the flagged line with the reason in a
   comment above it: black moves a trailing reason onto the closing line of a
   call it wraps, and the `noqa` stops applying. An `S` finding is reviewed, not

@@ -5,6 +5,7 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
 from apps.common.date_fields import BoundedDateField
 from apps.users.serializers.birth_date import validate_birth_date
 
@@ -183,7 +184,7 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     # Whole zloty, like every other price in the panel. Zero is allowed: a
     # school settling outside the system still records the enrolment, and a
     # price it has not agreed yet is nearer to nothing than to a guess.
-    totalPrice = serializers.IntegerField(min_value=0)
+    totalPrice = serializers.IntegerField(min_value=0, max_value=INTEGER_CEILING)
     startedAt = serializers.DateField(required=False, allow_null=True)
     # required exactly when the office is assigned to more than one
     # branch; the service decides, see `resolve_creation_branch`.

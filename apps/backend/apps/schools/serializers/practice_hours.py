@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
+
 
 class CoursePracticeHoursAdditionCreateSerializer(serializers.Serializer):
     """Hours the office adds to a course, in half hours, with an optional instalment."""
@@ -13,9 +15,8 @@ class CoursePracticeHoursAdditionCreateSerializer(serializers.Serializer):
         max_value=Decimal(20),
     )
     reason = serializers.CharField(max_length=255)
-    # The column's ceiling, so an oversized amount is a 400 rather than a database error.
     amount = serializers.IntegerField(
-        min_value=1, max_value=2_147_483_647, required=False, allow_null=True
+        min_value=1, max_value=INTEGER_CEILING, required=False, allow_null=True
     )
     dueOn = serializers.DateField(required=False, allow_null=True)
 

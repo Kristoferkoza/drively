@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
+
 
 class InstructorSettlementRowSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
@@ -24,4 +26,4 @@ class InstructorSettlementsSerializer(serializers.Serializer):
 
 class InstructorHourlyRateSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField()
-    hourlyRate = serializers.IntegerField(min_value=0, allow_null=True)
+    hourlyRate = serializers.IntegerField(min_value=0, max_value=INTEGER_CEILING, allow_null=True)

@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
+
 
 class CourseInstallmentSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
@@ -24,9 +26,7 @@ class CourseInstallmentSummarySerializer(serializers.Serializer):
 
 
 class CourseInstallmentCreateSerializer(serializers.Serializer):
-    # Reused for agreeing a new instalment and for correcting one, and the
-    # ceiling matches the column so an oversized amount is a 400 rather than an
-    # unhandled overflow.
-    amount = serializers.IntegerField(min_value=1, max_value=2_147_483_647)
+    # Reused for agreeing a new instalment and for correcting one.
+    amount = serializers.IntegerField(min_value=1, max_value=INTEGER_CEILING)
     dueOn = serializers.DateField()
     note = serializers.CharField(max_length=255, required=False, allow_blank=True)

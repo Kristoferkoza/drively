@@ -6,7 +6,6 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core.exceptions import FieldDoesNotExist
 from django.db import models
-from drf_spectacular.generators import SchemaGenerator
 from rest_framework import serializers
 
 from apps.common.api.support import SupportReportCreateSerializer
@@ -31,6 +30,7 @@ from apps.schools.serializers.students import SchoolStudentEnrollmentCreateSeria
 from apps.theory.models import ExamSession
 from apps.theory.serializers import CreateExamSessionSerializer
 from apps.users.serializers.social_auth import SocialAuthOnboardingCompleteSerializer
+from tests.helpers.request_serializers import request_body_serializers
 
 User = get_user_model()
 
@@ -64,33 +64,7 @@ NOT_STORED_AS_SENT = {
 
 @pytest.fixture(scope="module")
 def input_serializers():
-    """Every serializer a request body is parsed with, per the published schema."""
-    generator = SchemaGenerator()
-    schema = generator.get_schema(request=None, public=True)
-    components = schema["components"]["schemas"]
-    pending = [
-        operation["requestBody"]
-        for methods in schema["paths"].values()
-        for operation in methods.values()
-        if isinstance(operation, dict) and "requestBody" in operation
-    ]
-    names = set()
-    while pending:
-        node = pending.pop()
-        if isinstance(node, list):
-            pending.extend(node)
-        elif isinstance(node, dict):
-            name = node.get("$ref", "").rsplit("/", 1)[-1]
-            if name and name not in names:
-                names.add(name)
-                pending.append(components.get(name, {}))
-            pending.extend(node.values())
-    # The registry is the only map from a component back to its serializer.
-    return {
-        component.object if isinstance(component.object, type) else type(component.object)
-        for component in generator.registry._components.values()
-        if component.name in names
-    }
+    return request_body_serializers()
 
 
 def _written_models(input_serializers):

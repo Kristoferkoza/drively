@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
 from apps.licensing.models import LicenseCategory
 from apps.schools.service_pricing import normalize_school_service_discount_rules
 
@@ -75,8 +76,12 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         required=False,
         default=list,
     )
-    courseAddonPrice = serializers.IntegerField(required=False, min_value=0, default=0)
-    standalonePrice = serializers.IntegerField(required=False, min_value=0, default=0)
+    courseAddonPrice = serializers.IntegerField(
+        required=False, min_value=0, max_value=INTEGER_CEILING, default=0
+    )
+    standalonePrice = serializers.IntegerField(
+        required=False, min_value=0, max_value=INTEGER_CEILING, default=0
+    )
     unitLabel = serializers.CharField(
         required=False, max_length=32, allow_blank=False, default="szt."
     )

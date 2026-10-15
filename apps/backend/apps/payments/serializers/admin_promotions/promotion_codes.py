@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING, SMALL_INTEGER_CEILING
 from apps.payments.choices import PaymentPromotionDiscountType
 from apps.payments.models import PaymentPromotionCode
 from apps.payments.selectors.catalog import get_price_by_code, get_product_by_code
@@ -144,11 +145,13 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
         source="discount_amount",
         required=False,
         min_value=0,
+        max_value=INTEGER_CEILING,
     )
     minimumAmount = serializers.IntegerField(
         source="minimum_amount",
         required=False,
         min_value=0,
+        max_value=INTEGER_CEILING,
     )
     requiresPurchase = serializers.BooleanField(source="requires_purchase", required=False)
     appliesToProductType = serializers.CharField(
@@ -190,18 +193,21 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
         source="bonus_duration_days",
         required=False,
         min_value=1,
+        max_value=SMALL_INTEGER_CEILING,
         allow_null=True,
     )
     maxRedemptions = serializers.IntegerField(
         source="max_redemptions",
         required=False,
         min_value=1,
+        max_value=INTEGER_CEILING,
         allow_null=True,
     )
     maxRedemptionsPerUser = serializers.IntegerField(
         source="max_redemptions_per_user",
         required=False,
         min_value=1,
+        max_value=SMALL_INTEGER_CEILING,
     )
     startsAt = serializers.DateTimeField(source="starts_at", required=False)
     endsAt = serializers.DateTimeField(source="ends_at", required=False, allow_null=True)

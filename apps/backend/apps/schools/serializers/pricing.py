@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
 from apps.licensing.models import LicenseCategory
 from apps.licensing.services import get_minimum_course_hours
 
@@ -220,7 +221,9 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=255)
     # An offer at 0 zł reads as free and enrolled people for nothing; a PATCH may leave it out.
     basePrice = serializers.IntegerField(
-        min_value=1, error_messages={"min_value": PRICE_REQUIRED, "required": PRICE_REQUIRED}
+        min_value=1,
+        max_value=INTEGER_CEILING,
+        error_messages={"min_value": PRICE_REQUIRED, "required": PRICE_REQUIRED},
     )
     # Left out, they take the category's regulation minimum on create.
     theoryHours = serializers.IntegerField(required=False, min_value=0, max_value=255)

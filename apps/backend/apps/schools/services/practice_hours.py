@@ -8,14 +8,14 @@ from decimal import Decimal
 from django.db import transaction
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
+from apps.common.column_ceilings import INTEGER_CEILING
+
 from ..models import CourseEnrollment, CoursePracticeHoursAddition
 from .course_closure import assert_enrollment_open
 from .installments import add_installment
 
 # The ceiling the course model's own validator holds the limit to.
 PRACTICE_REQUIRED_CEILING = Decimal(100)
-# The price column's ceiling.
-TOTAL_PRICE_CEILING = 2_147_483_647
 
 
 @transaction.atomic
@@ -34,7 +34,7 @@ def add_practice_hours(enrollment, *, hours, reason, amount=None, due_on=None, c
     update_fields = ["practice_required", "updated_at"]
     # A price of zero is not agreed yet; raising it would make this amount the whole price.
     if amount and course.total_price > 0:
-        if course.total_price + amount > TOTAL_PRICE_CEILING:
+        if course.total_price + amount > INTEGER_CEILING:
             raise DRFValidationError(
                 {"amount": "Cena kursu po dodaniu tej kwoty byłaby za duża."},
                 code="price_over_ceiling",

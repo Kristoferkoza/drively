@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
+
 from ..choices import (
     CheckoutSessionStatus,
     PaymentComplaintStatus,
@@ -97,6 +99,7 @@ class PaymentComplaintCreateSerializer(serializers.Serializer):
     )
     requestedAmount = serializers.IntegerField(
         min_value=0,
+        max_value=INTEGER_CEILING,
         required=False,
         allow_null=True,
     )
@@ -152,6 +155,7 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
     createRefund = serializers.BooleanField(required=False, default=False)
     refundAmount = serializers.IntegerField(
         min_value=1,
+        max_value=INTEGER_CEILING,
         required=False,
         allow_null=True,
     )

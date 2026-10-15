@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
+
 from ..checkout_lifecycle import manually_resolve_checkout_session
 from ..choices import CheckoutSessionStatus, PaymentRefundStatus, PaymentRefundType
 from ..models import PaymentOrder, PaymentTransaction
@@ -113,6 +115,7 @@ class PaymentAdminRefundCreateSerializer(serializers.Serializer):
     refundType = serializers.ChoiceField(choices=PaymentRefundType.choices)
     amount = serializers.IntegerField(
         min_value=1,
+        max_value=INTEGER_CEILING,
         required=False,
         allow_null=True,
     )

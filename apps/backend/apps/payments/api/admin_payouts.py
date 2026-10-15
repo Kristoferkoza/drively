@@ -1,6 +1,7 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
 from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
 from apps.payments.choices import PaymentPayoutStatus, PaymentProviderEventType
 from apps.payments.models import PaymentPayout
@@ -82,19 +83,27 @@ class PaymentAdminPayoutWriteSerializer(OperatorAuditMixin, serializers.ModelSer
     status = serializers.ChoiceField(choices=PaymentPayoutStatus.choices, required=False)
     periodStart = serializers.DateField(source="period_start")
     periodEnd = serializers.DateField(source="period_end")
-    grossAmount = serializers.IntegerField(source="gross_amount", min_value=0, required=False)
+    grossAmount = serializers.IntegerField(
+        source="gross_amount", min_value=0, max_value=INTEGER_CEILING, required=False
+    )
     platformFeeAmount = serializers.IntegerField(
         source="platform_fee_amount",
         min_value=0,
+        max_value=INTEGER_CEILING,
         required=False,
     )
     providerFeeAmount = serializers.IntegerField(
         source="provider_fee_amount",
         min_value=0,
+        max_value=INTEGER_CEILING,
         required=False,
     )
-    sellerAmount = serializers.IntegerField(source="seller_amount", min_value=0, required=False)
-    payoutAmount = serializers.IntegerField(source="payout_amount", min_value=0, required=False)
+    sellerAmount = serializers.IntegerField(
+        source="seller_amount", min_value=0, max_value=INTEGER_CEILING, required=False
+    )
+    payoutAmount = serializers.IntegerField(
+        source="payout_amount", min_value=0, max_value=INTEGER_CEILING, required=False
+    )
     payoutReference = serializers.CharField(
         source="payout_reference",
         max_length=120,

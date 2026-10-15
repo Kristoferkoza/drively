@@ -1,6 +1,7 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
+from apps.common.column_ceilings import SMALL_INTEGER_CEILING
 from apps.payments.admin_api import (
     filter_queryset_by_active,
     filter_queryset_by_param,
@@ -70,6 +71,7 @@ class PaymentAdminPriceWriteSerializer(
     durationDays = serializers.IntegerField(
         source="duration_days",
         min_value=1,
+        max_value=SMALL_INTEGER_CEILING,
         allow_null=True,
         required=False,
     )
@@ -80,7 +82,9 @@ class PaymentAdminPriceWriteSerializer(
         coerce_to_string=False,
     )
     isActive = serializers.BooleanField(source="is_active", required=False)
-    sortOrder = serializers.IntegerField(source="sort_order", min_value=0, required=False)
+    sortOrder = serializers.IntegerField(
+        source="sort_order", min_value=0, max_value=SMALL_INTEGER_CEILING, required=False
+    )
 
     class Meta:
         model = PaymentPrice

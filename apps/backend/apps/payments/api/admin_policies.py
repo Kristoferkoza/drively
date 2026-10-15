@@ -1,6 +1,7 @@
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import serializers
 
+from apps.common.column_ceilings import INTEGER_CEILING
 from apps.payments.admin_api import (
     filter_queryset_by_active,
     filter_queryset_by_param,
@@ -84,16 +85,19 @@ class _PolicyWriteSerializer(
     fixedFeeAmount = serializers.IntegerField(
         source="fixed_fee_amount",
         min_value=0,
+        max_value=INTEGER_CEILING,
         required=False,
     )
     minFeeAmount = serializers.IntegerField(
         source="min_fee_amount",
         min_value=0,
+        max_value=INTEGER_CEILING,
         required=False,
     )
     maxFeeAmount = serializers.IntegerField(
         source="max_fee_amount",
         min_value=0,
+        max_value=INTEGER_CEILING,
         allow_null=True,
         required=False,
     )
