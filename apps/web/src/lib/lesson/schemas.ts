@@ -82,6 +82,8 @@ export const drivingLessonSchema = z.object({
     noShowMarkedAt: dateTimeSchema.nullable().optional(),
     // Past and still scheduled: the lesson belongs on the "Do potwierdzenia" list.
     awaitingSettlement: z.boolean().default(false),
+    // Completed with its card still unsigned: the lesson is on the "Do uzupełnienia" list.
+    awaitingSignature: z.boolean().default(false),
     canComplete: z.boolean().default(false),
     canMarkNoShow: z.boolean().default(false),
     canReschedule: z.boolean().default(false),

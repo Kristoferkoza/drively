@@ -9,9 +9,17 @@ import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
-import { getSchoolLessonSchedulingOptions } from '../lib/api/school';
+import {
+    getSchoolLessonSchedulingOptions,
+    getSchoolLessons,
+} from '../lib/api/school';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
 import { SchoolLessonsTabs } from '../shared/components/SchoolAreaTabs';
+import {
+    canAccessLessonSettlements,
+    canAccessOutstandingDocs,
+} from '../shared/lib/school-area-navigation';
+import { fetchOutstandingDocumentation } from './lib/api';
 import { LessonBackdatedScheduleDialog } from './nadchodzace/components/LessonBackdatedScheduleDialog';
 import { LessonScheduleDialog } from './nadchodzace/components/LessonScheduleDialog';
 import { hasInstructorForAnyStudent } from './nadchodzace/components/lesson-schedule-options';
@@ -39,9 +47,24 @@ const LessonsLayout = async ({
             />
         );
     }
-    const { schoolDetails } = access;
+    const policy = toSchoolPolicy(access.schoolDetails);
 
-    const schedulingOptions = await getSchoolLessonSchedulingOptions(slug);
+    // Each backlog tab carries the count of the list it opens, asked the same way.
+    const [schedulingOptions, settlements, outstandingDocs] = await Promise.all(
+        [
+            getSchoolLessonSchedulingOptions(slug),
+            canAccessLessonSettlements(policy)
+                ? getSchoolLessons(slug, {
+                      scope: 'settlement',
+                      limit: 1,
+                      offset: 0,
+                  })
+                : null,
+            canAccessOutstandingDocs(policy)
+                ? fetchOutstandingDocumentation(slug, { limit: 1 })
+                : null,
+        ],
+    );
     const hasTeacher = schedulingOptions
         ? hasInstructorForAnyStudent(schedulingOptions)
         : false;
@@ -94,7 +117,11 @@ const LessonsLayout = async ({
 
             <SchoolLessonsTabs
                 schoolSlug={slug}
-                policy={toSchoolPolicy(schoolDetails)}
+                policy={policy}
+                badges={{
+                    rozliczenia: settlements?.totalCount,
+                    'do-uzupelnienia': outstandingDocs?.count,
+                }}
             >
                 {children}
             </SchoolLessonsTabs>

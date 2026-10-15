@@ -39,6 +39,16 @@ def outstanding_official_entries(*, now=None):
     )
 
 
+def lesson_awaits_signature(lesson) -> bool:
+    # The rule of outstanding_official_entries for one lesson, so a history row and the list agree.
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        return False
+    if not lesson.school.documentation_workflow_enabled:
+        return False
+    entry = getattr(lesson, "official_entry", None)
+    return entry is not None and entry.status in OUTSTANDING_STATUSES
+
+
 def _official_entries(**filters):
     """Qualifying ``LessonOfficialEntry`` rows for the card.
 

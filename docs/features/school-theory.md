@@ -7,9 +7,12 @@ godzin na karcie kursanta.
 
 ## Lista zajęć
 
-Każde zajęcia pokazują temat, miejsce, datę z godzinami oraz frekwencję
-(„Obecnych: 3 z 4") albo informację, że obecność nie została jeszcze
-odnotowana. Wiersz prowadzi do listy obecności.
+Każde zajęcia pokazują temat, miejsce, datę z godzinami oraz plakietkę
+obecności: frekwencję („Obecnych: 3 z 4") po odnotowaniu obecności,
+„Zaplanowane" dla zajęć, które jeszcze się nie zaczęły, i ostrzeżenie
+„Obecność do uzupełnienia" dla zajęć już rozpoczętych bez listy. Granicę
+wyznacza backend polem `attendanceOpen`, tą samą regułą, która od początku
+zajęć pozwala zapisać obecność. Wiersz prowadzi do listy obecności.
 
 Zajęcia planuje biuro przyciskiem **Zaplanuj zajęcia**. Formularz pyta o temat,
 miejsce, dzień oraz godziny rozpoczęcia i zakończenia - dokładnie o to, czego

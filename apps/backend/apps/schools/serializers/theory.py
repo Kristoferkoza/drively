@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from ..models import TheoryAttendanceStatus
 from ..presenters.users import get_user_display_name
+from ..selectors.theory import theory_attendance_open
 
 
 class TheorySessionInstructorSerializer(serializers.Serializer):
@@ -24,9 +25,14 @@ class TheorySessionSerializer(serializers.Serializer):
     branchName = serializers.SerializerMethodField()
     presentCount = serializers.IntegerField(source="attendance_present_count", default=0)
     markedCount = serializers.IntegerField(source="attendance_marked_count", default=0)
+    # The attendance service's own gate, so a row tells a class still to come from one awaiting its sheet.
+    attendanceOpen = serializers.SerializerMethodField()
 
     def get_branchName(self, obj) -> str:
         return obj.branch.name if obj.branch_id else ""
+
+    def get_attendanceOpen(self, obj) -> bool:
+        return theory_attendance_open(obj)
 
 
 class TheorySessionListResponseSerializer(serializers.Serializer):

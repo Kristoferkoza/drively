@@ -48,6 +48,12 @@ zostawia samo okno, a zamknięcie okna bez zapisu oddaje fokus przyciskowi
 „Akcje”. Miniona jazda, która wciąż jest zaplanowana, ma przy nazwisku plakietkę
 **Do potwierdzenia**. Backend wystawia ją jako `awaitingSettlement`, liczone tą samą
 regułą co zakładka Jazdy do potwierdzenia, więc wiersz i lista się nie rozjadą.
+Zakończona jazda, której karta czeka jeszcze na podpis, ma plakietkę **Czeka na
+podpis** (`awaitingSignature`), liczoną regułą zakładki Do uzupełnienia: szkoła
+prowadzi dokumentację w aplikacji, a karta jazdy jest szkicem albo czeka na
+podpisy. Zakładki Jazdy do potwierdzenia i Do uzupełnienia mają na pasku
+zakładek liczbę pozycji z tej samej listy, którą otwierają; osoba bez dostępu
+do zakładki nie widzi ani jej, ani liczby.
 
 ## Umawianie lekcji przez szkole
 

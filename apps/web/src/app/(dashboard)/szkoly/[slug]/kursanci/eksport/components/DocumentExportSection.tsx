@@ -64,7 +64,11 @@ export const DocumentExportSection = ({
                 description="Zbierz dokumenty końcowe wielu kursów naraz. Najpierw zobacz, ile ich będzie i czego brakuje, dopiero potem pobierz komplet."
             />
 
-            <DocumentExportFilters />
+            <DocumentExportFilters
+                canShowFullList={
+                    !isFullExport && (exportData?.documentCount ?? 0) > 0
+                }
+            />
 
             {!exportData ? (
                 <EmptyState

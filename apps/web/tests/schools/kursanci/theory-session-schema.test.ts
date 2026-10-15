@@ -24,6 +24,7 @@ const buildRawSession = (overrides: Record<string, unknown> = {}) => ({
     branch_name: 'Centrum',
     present_count: 3,
     marked_count: 4,
+    attendance_open: true,
     ...overrides,
 });
 

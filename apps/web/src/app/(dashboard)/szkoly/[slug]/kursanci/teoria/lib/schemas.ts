@@ -17,6 +17,8 @@ const theorySessionSchema = z.object({
     branchName: z.string(),
     presentCount: z.number(),
     markedCount: z.number(),
+    // The backend's gate for the sheet: attendance is taken from the class's start.
+    attendanceOpen: z.boolean(),
 });
 
 const theorySessionListResponseSchema = paginatedSchema(

@@ -47,6 +47,9 @@ export const UpcomingLessonItem = ({
                     {lesson.awaitingSettlement && (
                         <Badge variant="warning">Do potwierdzenia</Badge>
                     )}
+                    {lesson.awaitingSignature && (
+                        <Badge variant="warning">Czeka na podpis</Badge>
+                    )}
                     {lesson.sourceType === 'driving_hour_balance' && (
                         <Badge variant="default">Saldo godzin</Badge>
                     )}

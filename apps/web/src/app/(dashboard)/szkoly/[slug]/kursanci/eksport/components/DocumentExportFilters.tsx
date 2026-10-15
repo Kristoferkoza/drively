@@ -19,7 +19,12 @@ const scopeOptions: SelectOption[] = [
     { label: 'Tylko z wydanym zaświadczeniem', value: 'zaswiadczenie' },
 ];
 
-export const DocumentExportFilters = () => {
+export const DocumentExportFilters = ({
+    canShowFullList,
+}: {
+    /** False once the list is full or has no documents to list: the button would change nothing. */
+    canShowFullList: boolean;
+}) => {
     const [pending, startTransition] = useTransition();
     const [filters, setFilters] = useQueryStates(documentExportParsers, {
         shallow: false,
@@ -71,17 +76,19 @@ export const DocumentExportFilters = () => {
                 containerClassName="md:w-80"
             />
 
-            <Button
-                type="button"
-                variant="outline"
-                className="whitespace-nowrap"
-                disabled={pending || filters.pelny === '1'}
-                onClick={() => {
-                    void setFilters({ pelny: '1' });
-                }}
-            >
-                Pokaż pełną listę
-            </Button>
+            {canShowFullList && (
+                <Button
+                    type="button"
+                    variant="outline"
+                    className="whitespace-nowrap"
+                    disabled={pending}
+                    onClick={() => {
+                        void setFilters({ pelny: '1' });
+                    }}
+                >
+                    Pokaż pełną listę
+                </Button>
+            )}
         </div>
     );
 };

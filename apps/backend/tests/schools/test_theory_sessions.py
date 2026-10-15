@@ -433,6 +433,18 @@ def test_the_office_sees_every_class_and_its_turnout():
     assert response.data["scopedToOwnSessions"] is False
 
 
+def test_the_list_tells_a_class_to_come_from_one_open_for_its_attendance():
+    school = create_school("OSK Teoria Termin")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    _session(school, topic="Odbyte")
+    _session(school, topic="Przyszłe", starts_in=timedelta(days=2))
+
+    response = _client(manager).get(SESSIONS_URL.format(uuid=school.uuid))
+
+    open_by_topic = {item["topic"]: item["attendanceOpen"] for item in response.data["items"]}
+    assert open_by_topic == {"Odbyte": True, "Przyszłe": False}
+
+
 def test_the_list_stays_ordered_newest_class_first_once_attendance_is_annotated():
     """The two `Count(..., distinct=True)` annotations make Django drop `Meta.ordering`, so the
     selector orders explicitly; classes are inserted scrambled, as PostgreSQL keeps no insert order.

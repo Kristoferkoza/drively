@@ -27,7 +27,8 @@ test("the bulk export shows the count first and the documents on request", async
   await expect(fullList).toBeEnabled();
   await fullList.click();
   await page.waitForURL(/pelny=1/);
-  await expect(fullList).toBeDisabled();
+  // The full list is shown, so the button that asks for it has nothing left to do.
+  await expect(fullList).toBeHidden();
 
   expectNoPageErrors(telemetry);
 });

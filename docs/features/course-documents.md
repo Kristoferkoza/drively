@@ -291,6 +291,8 @@ niej żadnego nazwiska.
 
 Pod liczbą dokumentów jest przycisk **Pobierz komplet (ZIP)**, główna akcja
 ekranu; **Pokaż pełną listę** w pasku filtrów jest akcją drugorzędną, z obrysem.
+Przycisk znika, gdy nie ma czego rozwinąć: lista jest już pełna albo zakres nie
+ma żadnego dokumentu.
 Archiwum powstaje
 z tych samych filtrów, które widać na ekranie, więc zawiera dokładnie kursy z
 listy. Każdy dokument jest drukowany do PDF z tej samej strony wydruku co

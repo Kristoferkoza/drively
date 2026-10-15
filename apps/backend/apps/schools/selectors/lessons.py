@@ -69,6 +69,7 @@ def get_driving_lesson_queryset():
         "completed_by",
         "scheduled_backdated_by",
         "no_show_marked_by",
+        "official_entry",
         "instructor",
         "instructor__user",
         "school",

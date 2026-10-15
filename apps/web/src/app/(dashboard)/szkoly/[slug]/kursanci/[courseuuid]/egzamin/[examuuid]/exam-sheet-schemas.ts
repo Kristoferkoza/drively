@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { CourseExamStatus } from '@/lib/course-exams/schemas';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 
 // The internal exam sheet, what was examined, how it went, and who
@@ -32,4 +33,12 @@ export type InternalExamSheet = z.output<typeof internalExamSheetSchema>;
 export const EXAM_SHEET_TYPE_LABELS: Record<string, string> = {
     THEORY: 'teoretyczny',
     PRACTICAL: 'praktyczny',
+};
+
+// The sheet's "Wynik" line: a status that is not an outcome says the result is missing.
+export const EXAM_SHEET_RESULT_LABELS: Record<CourseExamStatus, string> = {
+    SCHEDULED: 'jeszcze brak',
+    PASSED: 'Zdany',
+    FAILED: 'Niezdany',
+    CANCELLED: 'brak, egzamin odwołany',
 };

@@ -3,6 +3,7 @@
 from decimal import Decimal
 
 from django.db.models import Count, Q
+from django.utils import timezone
 
 from ..models import (
     CourseEnrollment,
@@ -87,6 +88,11 @@ def with_attendance_counts(queryset):
         ),
         attendance_marked_count=Count("attendances", distinct=True),
     ).order_by("-starts_at", "-id")
+
+
+def theory_attendance_open(session, now=None) -> bool:
+    # From the start, not the end, so a class in progress can be marked.
+    return session.starts_at <= (now or timezone.now())
 
 
 def get_session_attendance(session):

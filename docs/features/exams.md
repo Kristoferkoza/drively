@@ -159,7 +159,9 @@ egzaminu, przebieg i uwagi, wynik oraz egzaminatora, a na koncu miejsca na
 podpis egzaminatora i osoby szkolonej wraz z data zlozenia podpisu. Nad każdą
 linią podpisu zostają 3 cm wolnego papieru, a nazwisko stoi pod linią. Podpis
 elektroniczny drukuje się z datą, a jego brak („Brak podpisu elektronicznego”)
-widać tylko na ekranie.
+widać tylko na ekranie. Wiersz „Wynik” przed wpisaniem wyniku mówi „jeszcze
+brak”, a nie status egzaminu, a przy odwołanym egzaminie „brak, egzamin
+odwołany”.
 
 Kolejnosc podpisow nie jest przypadkowa:
 
