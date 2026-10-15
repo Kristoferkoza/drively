@@ -6,7 +6,6 @@ import {
     getPhaseRemainingMs,
     getQuestionPhase,
     getQuestionRemainingMs,
-    getQuestionTimingLabel,
 } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
 import type { ExamQuestionState } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 
@@ -35,26 +34,6 @@ const serverQuestion = (
 const basic = serverQuestion(20, 15);
 const accelerated = serverQuestion(0, 35);
 const specialist = { ...serverQuestion(0, 50), scope: 'specialist' as const };
-
-describe('getQuestionTimingLabel', () => {
-    it('describes the timing the server gave the question', () => {
-        assert.equal(
-            getQuestionTimingLabel(basic),
-            '20 s na zapoznanie + 15 s na odpowiedź',
-        );
-        assert.equal(
-            getQuestionTimingLabel(specialist),
-            '50 s na przeczytanie i odpowiedź',
-        );
-    });
-
-    it('drops the reading phase from the label in the accelerated mode', () => {
-        assert.equal(
-            getQuestionTimingLabel(accelerated),
-            '35 s na przeczytanie i odpowiedź',
-        );
-    });
-});
 
 describe('getGlobalRemainingMs', () => {
     const globalDeadlineAtMs = START_MS + 1500 * SECOND_IN_MS;

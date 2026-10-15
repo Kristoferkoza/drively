@@ -34,5 +34,4 @@ export interface TheoryModule {
     totalQuestions: number;
 
     tags: string[];
-    topics: string[];
 }

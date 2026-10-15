@@ -53,7 +53,7 @@ export const TheoryQuestionMedia = ({
     const frameClassName =
         type === 'video'
             ? 'aspect-video'
-            : 'aspect-[4/3] sm:aspect-video lg:aspect-[4/3] xl:aspect-video';
+            : 'aspect-video lg:aspect-[4/3] xl:aspect-video';
 
     return (
         <figure

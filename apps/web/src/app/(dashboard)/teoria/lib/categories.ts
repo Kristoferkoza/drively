@@ -50,7 +50,6 @@ const theoryCategorySchema = z.object({
     completedQuestions: z.number().int().nonnegative(),
     totalQuestions: z.number().int().nonnegative(),
     tags: z.array(z.string()),
-    topics: z.array(z.string()),
 });
 
 const theoryCategoryListSchema = z.array(theoryCategorySchema);

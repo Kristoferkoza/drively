@@ -35,7 +35,6 @@ const ExamSessionPage = async ({ searchParams }: ExamSessionPageProps) => {
         <div className="space-y-6">
             <DashboardHeader
                 title="Egzamin próbny"
-                description="32 pytania · 25 minut · warunki zbliżone do egzaminu"
                 backLinkHref={getTheoryDashboardPath(
                     selectedLicenseCategoryCode,
                 )}

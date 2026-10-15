@@ -46,7 +46,6 @@ export const useExamSession = ({
         questionNumber,
         phaseRemainingSeconds,
         globalRemainingSeconds,
-        progress,
     } = useExamClock({ session, nowMs });
 
     const {
@@ -81,7 +80,6 @@ export const useExamSession = ({
         questionNumber,
         phaseRemainingSeconds,
         globalRemainingSeconds,
-        progress,
         setSelectedAnswer,
         clearSelectedAnswer,
         startNewSession,

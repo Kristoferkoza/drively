@@ -1,13 +1,10 @@
-import { AlertTriangle, Clock3 } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Heading } from '@/components/Heading';
-import { IconText } from '@/components/IconText';
-import { NoticeBox } from '@/components/NoticeBox';
 import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup } from '@/components/ui/radio';
 
-import { getQuestionTimingLabel } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
 import type {
     ExamAnswerKey,
     ExamQuestionPhase,
@@ -15,12 +12,12 @@ import type {
 } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { cn } from '@/lib/cn';
 
-import { getAnswerGridClassName } from '../lib/utils';
 import { ExamAnswerOption } from './ExamAnswerOption';
 import { ExamQuestionActions } from './ExamQuestionActions';
 import { ExamQuestionMedia } from './ExamQuestionMedia';
 
 interface ExamQuestionCardProps {
+    header: ReactNode;
     question: ExamQuestionState;
     phase: ExamQuestionPhase;
     selectedAnswer: ExamAnswerKey | null;
@@ -33,6 +30,7 @@ interface ExamQuestionCardProps {
 }
 
 export const ExamQuestionCard = ({
+    header,
     question,
     phase,
     selectedAnswer,
@@ -65,12 +63,14 @@ export const ExamQuestionCard = ({
             <Card className="overflow-hidden">
                 <CardContent
                     className={cn(
-                        'grid gap-5 p-4 sm:p-5',
+                        'grid gap-3 p-4 sm:gap-5 sm:p-5',
                         hasMedia
                             ? 'xl:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] xl:gap-6'
                             : 'w-full',
                     )}
                 >
+                    <div className="xl:col-span-2">{header}</div>
+
                     {question.media && (
                         <ExamQuestionMedia
                             media={question.media}
@@ -81,32 +81,13 @@ export const ExamQuestionCard = ({
 
                     <div
                         className={cn(
-                            'space-y-5',
+                            'space-y-3 sm:space-y-5',
                             hasMedia && 'xl:self-center',
                         )}
                     >
-                        {phase === 'read' && (
-                            <NoticeBox
-                                variant="warning"
-                                title="Zapoznaj się z pytaniem"
-                                description="Odpowiedzi odblokują się po zakończeniu fazy czytania."
-                                Icon={AlertTriangle}
-                            />
-                        )}
-
-                        <div className="space-y-2">
-                            <IconText
-                                icon={Clock3}
-                                iconClassName="size-4 text-muted-foreground"
-                                className="text-muted-foreground text-sm"
-                            >
-                                <span>{getQuestionTimingLabel(question)}</span>
-                            </IconText>
-
-                            <Heading level={2} className="leading-tight">
-                                {question.text}
-                            </Heading>
-                        </div>
+                        <Heading level={2} className="leading-tight">
+                            {question.text}
+                        </Heading>
 
                         <fieldset disabled={!canAnswer}>
                             <legend className="sr-only">
@@ -114,10 +95,10 @@ export const ExamQuestionCard = ({
                             </legend>
 
                             <RadioGroup
+                                // Yes and No side by side keep both on a phone's first screen.
                                 className={cn(
-                                    getAnswerGridClassName(
-                                        question.options.length,
-                                    ),
+                                    question.options.length <= 2 &&
+                                        'grid-cols-2',
                                 )}
                                 // '' keeps Radix controlled; undefined would keep the previous question's pick.
                                 value={selectedAnswer ?? ''}

@@ -19,7 +19,7 @@ interface TheoryAnswerOptionsProps<TAnswer extends string> {
 }
 
 const getAnswerGridClassName = (answersCount: number) =>
-    answersCount <= 2 && 'sm:grid-cols-2';
+    answersCount <= 2 && 'grid-cols-2';
 
 export const TheoryAnswerOptions = <TAnswer extends string>({
     options,

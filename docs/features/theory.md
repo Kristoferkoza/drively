@@ -36,6 +36,13 @@ pojazdu) - bardziej szczegółowe niż jeden wspólny zestaw. Wybierasz kategori
 Kolejka pytań zmienia się w miarę odpowiadania, więc skupiasz się na tym, czego
 jeszcze nie umiesz.
 
+Ekran nauki zaczyna się od pytania, tak samo w kategorii, w szybkiej powtórce i w
+pracy nad błędami. Nad pytaniem są tylko plakietki (numer, zakres, punkty,
+temat), bo tytuł strony nazywa już tryb albo kategorię; zdjęcie albo nagranie ma
+proporcje 16:9, „Tak” i „Nie” stoją obok siebie, a opis trybu jest pod
+przyciskiem. Na telefonie 390x844 pytanie podstawowe z odpowiedziami i
+przyciskiem mieści się na pierwszym ekranie.
+
 ## Skąd bierze się pełny dostęp
 
 Pełny dostęp do teorii można mieć na dwa sposoby, a do 2027 realny jest tylko
@@ -101,6 +108,11 @@ Pytanie podstawowe ma, jak na egzaminie państwowym, **20 s na zapoznanie się z
 treścią i 15 s na odpowiedź**; odpowiedzi odblokowują się dopiero po fazie
 czytania. Pytanie specjalistyczne ma 50 s w jednym ciągu, a cały egzamin 25 minut.
 
+Nad pytaniem stoją numer pytania, punkty i zakres, dwa zegary (cały egzamin i
+bieżąca faza: zapoznanie, odpowiedź albo „czas minął”) i jedno zdanie o tym, co
+można teraz zrobić. Na telefonie pytanie z odpowiedziami mieści się nad paskiem z
+przyciskami „Wyczyść wybór” i „Dalej”, które stoją obok siebie.
+
 Czas liczy serwer, więc biegnie także wtedy, gdy strona albo aplikacja jest
 zamknięta, a po powrocie egzamin wraca w tym samym miejscu. Odpowiedź, która przez
 brak połączenia nie dotarła do serwera, nie przepada po cichu: ekran mówi, że się
@@ -153,6 +165,9 @@ i nie trafiły jeszcze na listę błędów.
 W pracy nad błędami ćwiczysz pytania, na które wcześniej odpowiedziałeś błędnie.
 Przechodzisz je po kolei, z informacją zwrotną, aż je poprawisz. Poprawne
 rozwiązanie takiego pytania sprawia, że znów liczy się ono do postępu.
+Pod przyciskiem odpowiedzi nie ma linku do egzaminu próbnego: wejście na egzamin
+od razu uruchamia czas, więc start jest na pulpicie teorii i w pustym stanie
+quizu.
 
 Nagłówek „Quiz z błędów (N)" liczy pytania, które zostały w quizie: po poprawnej
 odpowiedzi maleje razem z licznikiem pytania, bez odświeżania strony. Quiz bierze

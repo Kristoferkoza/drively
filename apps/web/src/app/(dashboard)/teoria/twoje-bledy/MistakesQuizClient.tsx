@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { ArrowRight, RotateCcw } from 'lucide-react';
 
 import { SectionHeader } from '@/components/SectionHeader';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { formatDateTime } from '@/lib/formatters/date';
@@ -14,12 +13,12 @@ import { theoryRoutes } from '@/lib/routes';
 import { ExamStartButton } from '../components/ExamStartButton';
 import { TheoryPracticeEmptyState } from '../components/TheoryPracticeEmptyState';
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
+import { TheoryQuestionBadges } from '../components/TheoryQuestionBadges';
 import { getMistakesQuizHeading } from '../hooks/theory-practice-flow-state';
 import { useTheoryPracticeFlow } from '../hooks/use-theory-practice-flow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
 import type { PracticeAnswerResult } from '../lib/practice-answer-types';
-import { theoryQuestionScopeLabels } from '../lib/question-format';
 import { submitMistakeAnswerAction } from './actions';
 
 interface MistakesQuizClientProps {
@@ -115,16 +114,11 @@ export const MistakesQuizClient = ({
             <TheoryPracticeSessionView
                 question={currentQuestion}
                 badges={
-                    <>
-                        <Badge variant="destructive">Twoje błędy</Badge>
-                        <Badge showIcon={false}>{quiz.progressLabel}</Badge>
-                        <Badge showIcon={false}>
-                            {theoryQuestionScopeLabels[currentQuestion.scope]}
-                        </Badge>
-                        <Badge showIcon={false}>
-                            {currentQuestion.points} pkt
-                        </Badge>
-                    </>
+                    <TheoryQuestionBadges
+                        progressLabel={quiz.progressLabel}
+                        scope={currentQuestion.scope}
+                        points={currentQuestion.points}
+                    />
                 }
                 description={
                     <>
@@ -141,12 +135,6 @@ export const MistakesQuizClient = ({
                 correctFeedbackTitle="Dobra odpowiedź - pytanie znika z Twoich błędów."
                 wrongFeedbackTitle="Jeszcze nie. To pytanie zostaje w Twoich błędach."
                 nextButtonLabel={getNextButtonLabel}
-                secondaryAction={
-                    <Button asChild variant="outline">
-                        <Link href={trialExamHref}>Pełny egzamin próbny</Link>
-                    </Button>
-                }
-                actionsClassName="gap-3"
                 onSelectAnswer={quiz.handleSelectAnswer}
                 onSubmitAnswer={quiz.handleSubmit}
                 onNextQuestion={quiz.handleNext}

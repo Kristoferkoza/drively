@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { DashboardHeader } from '@/components/DashboardHeader';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { getTheoryDashboardPath } from '@/lib/routes';
 
@@ -64,23 +62,9 @@ const TheoryCategoryPage = async ({
                 backLinkText="Wróć do teorii"
             />
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Tematy w kategorii</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                        {category.topics.map((topic) => (
-                            <Badge key={topic}>{topic}</Badge>
-                        ))}
-                    </div>
-                </CardContent>
-            </Card>
-
             <CategoryQuizClient
                 key={selectedLicenseCategoryCode}
                 categoryId={category.id}
-                categoryName={category.name}
                 initialQuestions={questions}
                 loadErrorMessage={questionsResult.errorMessage}
                 licenseCategoryCode={selectedLicenseCategoryCode}

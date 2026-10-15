@@ -186,6 +186,13 @@ export const demoPaperwork = {
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
 
+/** A learner with a manual theory grant no spec revokes, unlike the student's. */
+export const demoTheoryHeavy = {
+  email:
+    process.env.DRIVELY_E2E_THEORY_HEAVY_EMAIL ?? "theory-heavy@drively.com",
+  password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
+};
+
 /**
  * How long a panel mutation may take to come back before a test calls it broken.
  *

@@ -2,8 +2,6 @@
 
 import Link from 'next/link';
 
-import { Zap } from 'lucide-react';
-
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -12,10 +10,10 @@ import { theoryRoutes } from '@/lib/routes';
 import { TheoryPracticeEmptyState } from '../components/TheoryPracticeEmptyState';
 import { TheoryPracticeResultSummary } from '../components/TheoryPracticeResultSummary';
 import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionView';
+import { TheoryQuestionBadges } from '../components/TheoryQuestionBadges';
 import { useTheoryPracticeFlow } from '../hooks/use-theory-practice-flow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { PracticeAnswerResult } from '../lib/practice-answer-types';
-import { theoryQuestionScopeLabels } from '../lib/question-format';
 import type {
     QuickReviewAnswerKey,
     QuickReviewQuestion,
@@ -97,20 +95,16 @@ export const QuickReviewQuizClient = ({
         <TheoryPracticeSessionView
             question={currentQuestion}
             badges={
-                <>
-                    <Badge variant="default" icon={Zap}>
-                        Szybka powtórka
-                    </Badge>
-                    <Badge showIcon={false}>{quiz.progressLabel}</Badge>
-                    <Badge showIcon={false}>
-                        {theoryQuestionScopeLabels[currentQuestion.scope]}
-                    </Badge>
-                    <Badge showIcon={false}>{currentQuestion.points} pkt</Badge>
+                <TheoryQuestionBadges
+                    progressLabel={quiz.progressLabel}
+                    scope={currentQuestion.scope}
+                    points={currentQuestion.points}
+                >
                     <Badge variant="pending">{categoryLabel}</Badge>
                     {currentQuestion.topic && (
                         <Badge variant="pending">{currentQuestion.topic}</Badge>
                     )}
-                </>
+                </TheoryQuestionBadges>
             }
             description="Odpowiedz na 5 pytań jak w krótkim egzaminie. Wynik i podsumowanie zobaczysz po ostatnim pytaniu."
             selectedAnswer={quiz.selectedAnswer}

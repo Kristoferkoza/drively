@@ -25,7 +25,6 @@ interface ExamClockState {
     questionNumber: number;
     phaseRemainingSeconds: number;
     globalRemainingSeconds: number;
-    progress: number;
 }
 
 export const useExamClock = ({ session, nowMs }: UseExamClockParams) => {
@@ -50,8 +49,5 @@ export const useExamClock = ({ session, nowMs }: UseExamClockParams) => {
         questionNumber: session ? session.currentIndex + 1 : 0,
         phaseRemainingSeconds: Math.ceil(phaseRemainingMs / 1000),
         globalRemainingSeconds: Math.ceil(globalRemainingMs / 1000),
-        progress: session
-            ? (session.currentIndex / session.totalQuestions) * 100
-            : 0,
     } satisfies ExamClockState;
 };

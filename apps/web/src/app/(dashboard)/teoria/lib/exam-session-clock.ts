@@ -13,13 +13,6 @@ const getReadDeadlineAtMs = (
     question: Pick<ExamQuestionState, 'startedAtMs' | 'readSeconds'>,
 ): number => question.startedAtMs + question.readSeconds * SECOND_IN_MS;
 
-export const getQuestionTimingLabel = (
-    question: Pick<ExamQuestionState, 'readSeconds' | 'answerSeconds'>,
-) =>
-    question.readSeconds > 0
-        ? `${question.readSeconds} s na zapoznanie + ${question.answerSeconds} s na odpowiedź`
-        : `${question.answerSeconds} s na przeczytanie i odpowiedź`;
-
 export function getGlobalRemainingMs(
     session: GlobalDeadlineSource,
     nowMs: number,

@@ -15,29 +15,27 @@ export const ExamQuestionStep = ({ exam }: ExamQuestionStepProps) => {
     }
 
     return (
-        <>
-            <ExamSessionHeader
-                questionNumber={exam.questionNumber}
-                totalQuestions={session.totalQuestions}
-                scope={currentQuestion.scope}
-                points={currentQuestion.points}
-                phase={exam.phase}
-                globalRemainingSeconds={exam.globalRemainingSeconds}
-                phaseRemainingSeconds={exam.phaseRemainingSeconds}
-                progress={exam.progress}
-            />
-
-            <ExamQuestionCard
-                question={currentQuestion}
-                phase={exam.phase}
-                selectedAnswer={exam.selectedAnswer}
-                canAnswer={exam.canAnswer}
-                submitting={exam.submitting}
-                error={exam.error}
-                onSelectAnswer={exam.setSelectedAnswer}
-                onClearAnswer={exam.clearSelectedAnswer}
-                onSubmit={exam.submitAnswer}
-            />
-        </>
+        <ExamQuestionCard
+            header={
+                <ExamSessionHeader
+                    questionNumber={exam.questionNumber}
+                    totalQuestions={session.totalQuestions}
+                    scope={currentQuestion.scope}
+                    points={currentQuestion.points}
+                    phase={exam.phase}
+                    globalRemainingSeconds={exam.globalRemainingSeconds}
+                    phaseRemainingSeconds={exam.phaseRemainingSeconds}
+                />
+            }
+            question={currentQuestion}
+            phase={exam.phase}
+            selectedAnswer={exam.selectedAnswer}
+            canAnswer={exam.canAnswer}
+            submitting={exam.submitting}
+            error={exam.error}
+            onSelectAnswer={exam.setSelectedAnswer}
+            onClearAnswer={exam.clearSelectedAnswer}
+            onSubmit={exam.submitAnswer}
+        />
     );
 };

@@ -11,6 +11,7 @@ import { theoryRoutes } from '@/lib/routes';
 
 import { TheoryPracticeEmptyState } from '../../components/TheoryPracticeEmptyState';
 import { TheoryPracticeSessionView } from '../../components/TheoryPracticeSessionView';
+import { TheoryQuestionBadges } from '../../components/TheoryQuestionBadges';
 import { useTheoryPracticeFlow } from '../../hooks/use-theory-practice-flow';
 import type {
     AnswerKey,
@@ -18,12 +19,10 @@ import type {
 } from '../../lib/category-questions';
 import { getTheoryHrefWithLicenseCategory } from '../../lib/license-category-url';
 import type { PracticeAnswerResult } from '../../lib/practice-answer-types';
-import { theoryQuestionScopeLabels } from '../../lib/question-format';
 import { submitCategoryPracticeAnswerAction } from './actions';
 
 interface CategoryQuizClientProps {
     categoryId: string;
-    categoryName: string;
     initialQuestions: TheoryCategoryQuestion[];
     loadErrorMessage?: string;
     licenseCategoryCode: string;
@@ -44,7 +43,6 @@ const getNextButtonLabel = (result: PracticeAnswerResult) =>
 
 export const CategoryQuizClient = ({
     categoryId,
-    categoryName,
     initialQuestions,
     loadErrorMessage,
     licenseCategoryCode,
@@ -118,17 +116,15 @@ export const CategoryQuizClient = ({
         <TheoryPracticeSessionView
             question={currentQuestion}
             badges={
-                <>
-                    <Badge>{categoryName}</Badge>
-                    <Badge showIcon={false}>{quiz.progressLabel}</Badge>
-                    <Badge showIcon={false}>
-                        {theoryQuestionScopeLabels[currentQuestion.scope]}
-                    </Badge>
-                    <Badge showIcon={false}>{currentQuestion.points} pkt</Badge>
+                <TheoryQuestionBadges
+                    progressLabel={quiz.progressLabel}
+                    scope={currentQuestion.scope}
+                    points={currentQuestion.points}
+                >
                     {currentQuestion.topic && (
                         <Badge variant="pending">{currentQuestion.topic}</Badge>
                     )}
-                </>
+                </TheoryQuestionBadges>
             }
             description={
                 <>

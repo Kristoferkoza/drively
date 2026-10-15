@@ -51,7 +51,14 @@ export const TheoryAnswerOptionCard = ({
             aria-pressed={isSelected}
             onClick={onSelect}
         >
-            <span className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            {/* Yes and No sit side by side, too narrow for a badge beside the label. */}
+            <span
+                className={cn(
+                    'flex flex-col gap-3 p-4',
+                    !binaryAnswer &&
+                        'sm:flex-row sm:items-center sm:justify-between',
+                )}
+            >
                 <span className="flex min-w-0 items-start gap-3 sm:items-center">
                     <AnswerOptionKey
                         answerKey={optionKey}
@@ -71,7 +78,12 @@ export const TheoryAnswerOptionCard = ({
                     )}
                 </span>
 
-                <span className="flex shrink-0 flex-wrap gap-2 pl-12 sm:justify-end sm:pl-0">
+                <span
+                    className={cn(
+                        'flex shrink-0 flex-wrap gap-2 empty:hidden',
+                        !binaryAnswer && 'pl-12 sm:justify-end sm:pl-0',
+                    )}
+                >
                     {isWrongSelection && (
                         <Badge variant="destructive" icon={XCircle}>
                             Twoja odpowiedź

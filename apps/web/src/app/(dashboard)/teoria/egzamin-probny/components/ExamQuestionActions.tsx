@@ -24,7 +24,12 @@ export const ExamQuestionActions = ({
     onSubmit,
     size = 'default',
 }: ExamQuestionActionsProps) => (
-    <div className={cn('grid gap-3 sm:flex sm:justify-end', className)}>
+    <div
+        className={cn(
+            'grid grid-cols-2 gap-3 sm:flex sm:justify-end',
+            className,
+        )}
+    >
         <Button
             type="button"
             size={size}

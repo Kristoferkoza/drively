@@ -34,22 +34,19 @@ export const TheoryQuestionCard = ({
 
     return (
         <Card className="overflow-hidden">
-            <CardHeader className="gap-4 p-4 sm:p-5">
+            <CardHeader className="gap-3 p-4 sm:gap-4 sm:p-5">
                 <div className="flex flex-wrap items-center gap-2">
                     {badges}
                 </div>
 
-                <div className="space-y-2">
-                    <CardTitle className="text-xl leading-tight font-bold">
-                        {title}
-                    </CardTitle>
-                    <CardDescription>{description}</CardDescription>
-                </div>
+                <CardTitle className="text-lg leading-tight font-bold sm:text-xl">
+                    {title}
+                </CardTitle>
             </CardHeader>
 
             <CardContent
                 className={cn(
-                    'grid gap-5 p-4 pt-0 sm:p-5 sm:pt-0',
+                    'grid gap-4 p-4 pt-0 sm:gap-5 sm:p-5 sm:pt-0',
                     hasMedia
                         ? 'xl:grid-cols-[minmax(0,1.08fr)_minmax(360px,0.92fr)] xl:gap-6'
                         : 'w-full',
@@ -65,8 +62,15 @@ export const TheoryQuestionCard = ({
                     />
                 )}
 
-                <div className={cn('space-y-5', hasMedia && 'xl:self-center')}>
+                <div
+                    className={cn(
+                        'space-y-4 sm:space-y-5',
+                        hasMedia && 'xl:self-center',
+                    )}
+                >
                     {children}
+                    {/* Below the answers, so on a phone the question and its answers fill the first screen. */}
+                    <CardDescription>{description}</CardDescription>
                 </div>
             </CardContent>
         </Card>
