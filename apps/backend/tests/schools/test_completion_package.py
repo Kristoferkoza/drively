@@ -2,7 +2,8 @@
 whether it may be included and whether the reader may see it.
 """
 
-from datetime import date
+from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
 from django.utils import timezone
@@ -10,6 +11,10 @@ from django.utils import timezone
 from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
+    CourseExam,
+    CourseExamKind,
+    CourseExamStatus,
+    CourseExamType,
     CourseInstallment,
     CourseRequirementStatus,
 )
@@ -24,6 +29,11 @@ from tests.helpers.schools import (
     create_membership,
     create_school,
     create_user,
+)
+from tests.schools.lessons.test_documentation_card import (
+    _complete,
+    _make_ready,
+    _two_hour_lesson_fixture,
 )
 
 pytestmark = pytest.mark.django_db
@@ -56,6 +66,10 @@ def _enrollment(school, slug="a", **extra):
 
 def _keys(response):
     return [item["key"] for item in response.data["documents"]]
+
+
+def _entry(response, key):
+    return next(item for item in response.data["documents"] if item["key"] == key)
 
 
 def test_the_package_lists_what_is_ready_and_why_the_rest_is_not():
@@ -179,3 +193,55 @@ def test_a_course_of_another_school_has_no_package():
 
     assert through_own_school.status_code in (403, 404)
     assert through_its_school.status_code in (403, 404)
+
+
+def test_the_training_record_counts_only_once_its_documentation_is_complete():
+    _student, _user, school, enrollment, instructor, lesson = _two_hour_lesson_fixture()
+    lesson.start_location = "Plac manewrowy przy szkole"
+    lesson.save(update_fields=["start_location"])
+    _make_ready(school, instructor, lesson.vehicle)
+    client, membership = _client(school, "records", MANAGER_WORK_PERMISSIONS)
+    url = PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+
+    draft = client.get(url)
+    _complete(lesson, membership.user, kilometers=Decimal("12.5"), sign=True)
+    ready = client.get(url)
+
+    assert _entry(draft, "trainingRecord")["available"] is False
+    assert "zakładce Jazdy" in _entry(draft, "trainingRecord")["reason"]
+    assert _entry(ready, "trainingRecord")["available"] is True
+    assert ready.data["readyCount"] == draft.data["readyCount"] + 1
+
+
+def test_an_internal_exam_sheet_counts_only_once_the_exam_has_a_result():
+    school = create_school("OSK Pakiet Egzamin")
+    client, _ = _client(school, "exam", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "exam")
+    url = PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
+    scheduled_at = timezone.now()
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=scheduled_at,
+    )
+
+    pending = client.get(url)
+    CourseExam.objects.filter(pk=exam.pk).update(status=CourseExamStatus.PASSED)
+    # A later attempt that never happened does not hide the result already on record.
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.CANCELLED,
+        scheduled_at=scheduled_at + timedelta(days=7),
+    )
+    resolved = client.get(url)
+
+    assert _entry(pending, "internalExam")["available"] is False
+    assert _entry(pending, "internalExam")["reason"] == "Egzamin wewnętrzny nie ma jeszcze wyniku."
+    assert _entry(resolved, "internalExam")["route"] == f"egzamin/{exam.uuid}"
+    assert resolved.data["readyCount"] == pending.data["readyCount"] + 1

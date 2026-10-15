@@ -274,7 +274,8 @@ może czytać historię zmian wpisu (uprawnienie edycji dokumentacji albo
 zarządzania lekcjami); instruktor bez niego nie dostaje linku, który kończy się
 odmową.
 
-Karta przeprowadzonych zajęć kursanta (wydruk z „Formalności”), dopóki ma braki,
+Karta przeprowadzonych zajęć kursanta (wydruk z karty „Dokumentacja szkolenia” w
+zakładce „Jazdy”), dopóki ma braki,
 zaczyna się od strony kontrolnej. Braki szkoły i kursu stoją na niej pierwsze,
 a braki wpisów są zgrupowane pod jazdą, której dotyczą: „Jazda z 02.10.2026,
 13:00”, pod nią najpierw blokujące, potem ostrzeżenia. Ten sam opis z datą i

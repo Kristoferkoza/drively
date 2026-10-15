@@ -237,6 +237,13 @@ Karta pakietu zakończenia kursu (zakładka **Formalności** kursanta) ma przyci
 otwierać każdy dokument osobno i drukować go z przeglądarki, biuro dostaje jedno
 archiwum z plikami PDF.
 
+Licznik **Gotowe: n/m** na tej karcie liczy tylko dokumenty, które da się wydać.
+Karta przeprowadzonych zajęć jest gotowa dopiero wtedy, gdy dokumentacja szkolenia
+nie ma braków. Do tego czasu drukuje się jako szkic, a listę braków pokazuje karta
+**Dokumentacja szkolenia** w zakładce **Jazdy**. Arkusz egzaminu wewnętrznego jest
+gotowy, gdy egzamin ma wynik, zdany albo niezdany. Pakiet wskazuje wtedy ostatni
+egzamin z wynikiem, a późniejszy termin zaplanowany albo odwołany go nie zasłania.
+
 Każdy PDF powstaje z tej samej strony wydruku, którą otwiera przycisk
 **Otwórz** przy dokumencie. Nie ma drugiego szablonu do utrzymywania: dokument w
 archiwum i dokument na ekranie to jedna strona, wyrenderowana z uprawnieniami

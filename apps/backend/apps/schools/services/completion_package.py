@@ -7,12 +7,15 @@ from ..capabilities import has_capability
 from ..models import (
     CourseExam,
     CourseExamKind,
+    CourseExamStatus,
     CourseInstallment,
     TheoryAttendance,
     TrainingCompletionCertificate,
 )
 from ..selectors.theory import THEORY_COUNTER_SOURCE_SENTENCE
 from .candidate_profile import course_pkk
+from .lesson_documentation.card import evaluate_enrollment_documentation
+from .lesson_documentation.completeness import CompletenessStatus
 
 
 def _pkk_returned_at(enrollment):
@@ -88,11 +91,20 @@ def build_completion_package(enrollment, membership) -> dict:
         )
 
     if has_capability(membership, "documents:view"):
+        # Until it is complete the card prints as a draft, which is nothing to hand over.
+        documented = (
+            evaluate_enrollment_documentation(enrollment).status == CompletenessStatus.READY
+        )
         documents.append(
             _document(
                 "trainingRecord",
                 "Karta przeprowadzonych zajęć",
-                available=True,
+                available=documented,
+                reason=(
+                    ""
+                    if documented
+                    else "Dokumentacja szkolenia ma jeszcze braki, ich lista jest w zakładce Jazdy."
+                ),
                 route="dokumentacja/wydruk",
             )
         )
@@ -101,21 +113,28 @@ def build_completion_package(enrollment, membership) -> dict:
         # The sheet belongs to one exam, so the route needs its uuid. Emitting
         # the bare "egzamin" segment sent the office to a page that does not
         # exist: a 404 from a button the product itself had just offered.
+        internal_exams = CourseExam.objects.filter(
+            enrollment=enrollment, kind=CourseExamKind.INTERNAL
+        )
+        # Only a sheet with a result is issued, and a later attempt still scheduled or
+        # cancelled does not take back a result already recorded.
         internal_exam = (
-            CourseExam.objects.filter(enrollment=enrollment, kind=CourseExamKind.INTERNAL)
+            internal_exams.filter(status__in=(CourseExamStatus.PASSED, CourseExamStatus.FAILED))
             .order_by("-scheduled_at", "-id")
             .first()
         )
+        if internal_exam:
+            exam_reason = ""
+        elif internal_exams.exists():
+            exam_reason = "Egzamin wewnętrzny nie ma jeszcze wyniku."
+        else:
+            exam_reason = "Kursant nie ma jeszcze zaplanowanego egzaminu wewnętrznego."
         documents.append(
             _document(
                 "internalExam",
                 "Arkusz egzaminu wewnętrznego",
                 available=internal_exam is not None,
-                reason=(
-                    ""
-                    if internal_exam
-                    else "Kursant nie ma jeszcze zaplanowanego egzaminu wewnętrznego."
-                ),
+                reason=exam_reason,
                 route=(f"egzamin/{internal_exam.uuid}" if internal_exam else ""),
             )
         )
