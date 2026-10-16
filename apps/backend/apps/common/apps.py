@@ -17,7 +17,10 @@ class CommonConfig(AppConfig):
         # line at startup, the mode not changing while the process lives.
         from django.conf import settings
 
+        from .drf_messages import use_polish_messages
         from .observability import log_event
+
+        use_polish_messages()
 
         log_event(
             logger,

@@ -217,6 +217,14 @@ the literal key anywhere but the setting, and refuses any refusal raised
 without a code: its ratchet, `REFUSALS_WITHOUT_CODE`, is empty, so a new one
 fails the test outright.
 
+The sentence is Polish even when DRF or Django words it. DRF's Polish catalogue
+leaves some messages in English (a malformed UUID, a boolean, a lone surrogate,
+a date past year 9999), so `apps/common/drf_messages.py` sets them at startup,
+and `tests/common/test_polish_api_messages.py` fails when a DRF upgrade adds
+another. A `Http404` from `get_object_or_404` names the model in English, so the
+handler answers it as `NotFound`: `{"detail": "Nie znaleziono.", "codes":
+"not_found"}`.
+
 ### Provider webhooks
 
 A payment webhook is the only trustworthy word that money moved, a redirect

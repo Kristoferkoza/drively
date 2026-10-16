@@ -415,7 +415,10 @@ Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 
 - wpis trafia do ksiazki ewidencji osob szkolonych (wymog § 17),
 - kurs przestaje przyjmowac nowe jazdy - proba zaplanowania konczy sie jasnym
-  komunikatem, a nie „nie znaleziono kursanta",
+  komunikatem, a nie „nie znaleziono kursanta". Ten sam komunikat, „Kurs jest
+  zamknięty, więc nie można już w nim niczego zmieniać.”, odpowiada na każdą
+  zmianę zamkniętego kursu (raty, egzaminu, instruktora, godzin), więc nie
+  wspomina o jazdach,
 - kurs nie przyjmuje nowego egzaminu, z tym samym komunikatem,
 - jazdy umowionej przed zamknieciem nie da sie juz zakonczyc ani oznaczyc
   nieobecnosci: przyciski znikaja w webie i w aplikacji, a serwer odrzuca taka

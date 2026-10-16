@@ -143,6 +143,10 @@ kursant ustawi hasło albo potwierdzi adres, konto jest jego, a szkoła traci
 możliwość wywołania linku do niego: od tej chwili służy do tego zwykły reset
 hasła, który należy do kursanta, nie do szkoły.
 
+Gdy poczta jest chwilowo niedostępna, komunikat po kliknięciu mówi całe zdanie
+backendu: „Nie udało się wysłać zaproszenia. Spróbuj ponownie za chwilę.”, czyli
+także to, co biuro ma zrobić dalej.
+
 Link z zaproszenia prowadzi do formularza ustawienia hasła i robi obie rzeczy
 naraz: zapisuje hasło i potwierdza adres. Wolno mu, bo kursant czyta ten link
 pod adresem, który właśnie jest potwierdzany, czyli ma ten sam dowód, o który

@@ -188,6 +188,6 @@ def assert_enrollment_open(enrollment):
     """
     if is_enrollment_closed(enrollment):
         raise DRFValidationError(
-            {"detail": "Kurs jest zamknięty, nie można planować jazd ani zmieniać przebiegu."},
+            {"detail": "Kurs jest zamknięty, więc nie można już w nim niczego zmieniać."},
             code="course_closed",
         )

@@ -1,7 +1,8 @@
 """Refusals that any app can answer with, carried by the default handler."""
 
+from django.http import Http404
 from rest_framework import status
-from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.settings import api_settings
 from rest_framework.views import exception_handler
 
@@ -40,6 +41,9 @@ def api_exception_handler(exc, context):
     a service on a view's behalf answered as a bare list, so every client read two shapes for one thing.
     """
 
+    # `get_object_or_404` words its 404 as "No <Model> matches the given query.", in English.
+    if isinstance(exc, Http404):
+        exc = NotFound()
     response = exception_handler(exc, context)
     if response is None:
         return None

@@ -11,6 +11,7 @@ import { api, query, queryRequired } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { readMutation, type MutationResult } from '@/server/read-mutation';
 
+import { STUDENT_INVITATION_MUTATION } from '../constants';
 import {
     rawSchoolPreferredInstructorQueueResponseSchema,
     rawSchoolStudentDetailSchema,
@@ -317,9 +318,7 @@ export const sendSchoolStudentInvitation = async (
     );
 
     return readMutation(response, {
-        key: 'sent',
+        ...STUDENT_INVITATION_MUTATION,
         parse: (raw) => linkSentSchema.parse(raw),
-        fallbackMessage: 'Nie udało się wysłać zaproszenia.',
-        failureCode: 'SCHOOL_STUDENT_INVITATION_FAILED',
     });
 };

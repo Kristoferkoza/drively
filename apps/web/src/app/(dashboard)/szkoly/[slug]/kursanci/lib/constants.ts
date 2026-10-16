@@ -148,3 +148,11 @@ export const isStudentDetailTabValue = (
 // a 'use client' module gets a client reference, not the string.
 /** Where an overdue-instalment risk on the risks card lands. */
 export const STUDENT_INSTALLMENTS_ANCHOR = 'harmonogram-rat';
+
+// A 503 is the mail channel being down, and the backend says when to try again.
+export const STUDENT_INVITATION_MUTATION = {
+    key: 'sent',
+    fallbackMessage: 'Nie udało się wysłać zaproszenia.',
+    failureCode: 'SCHOOL_STUDENT_INVITATION_FAILED',
+    refusalStatuses: [400, 403, 404, 503],
+} as const;

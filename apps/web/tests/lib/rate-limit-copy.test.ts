@@ -75,11 +75,11 @@ describe('resolveReturnPath', () => {
 
 describe('a throttled write', () => {
     it('is described in Polish with a wait, not in the backend own words', async () => {
-        // The backend answers "Żądanie zostało zdławione. Expected available in
-        // 120 seconds." - half English, and counted in seconds.
+        // The backend answers "Żądanie zostało zdławione. Spróbuj ponownie za
+        // 120 s.", counted in seconds.
         const response = new Response(
             JSON.stringify({
-                detail: 'Żądanie zostało zdławione. Expected available in 120 seconds.',
+                detail: 'Żądanie zostało zdławione. Spróbuj ponownie za 120 s.',
             }),
             { status: 429, headers: { 'retry-after': '120' } },
         );
@@ -90,7 +90,7 @@ describe('a throttled write', () => {
             parsed.message,
             'Za dużo zapytań w krótkim czasie. Spróbuj ponownie za 2 minuty.',
         );
-        assert.ok(!parsed.message.includes('Expected available'));
+        assert.ok(!parsed.message.includes('zdławione'));
     });
 
     it('still names the limit when the server sent no wait', async () => {

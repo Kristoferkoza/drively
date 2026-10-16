@@ -449,6 +449,26 @@ def test_a_closed_course_refuses_new_lessons():
     assert "course_closed" in str(response.data["codes"])
 
 
+def test_an_installment_on_a_closed_course_is_refused_without_naming_lessons():
+    school = create_school("OSK Zamkniecie Raty")
+    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    close_course_enrollment(
+        enrollment, reason=CourseClosureReason.COMPLETED, closed_by=manager.user
+    )
+
+    response = _client(manager).post(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/installments/",
+        {"amount": 1200, "dueOn": "2030-09-01"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["detail"] == (
+        "Kurs jest zamknięty, więc nie można już w nim niczego zmieniać."
+    )
+
+
 @pytest.mark.parametrize(
     ("action", "body"),
     [("complete", {"completionNote": "Jazda po zamknięciu."}), ("no-show", {"note": ""})],
