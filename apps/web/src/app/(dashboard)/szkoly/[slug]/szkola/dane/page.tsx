@@ -17,6 +17,7 @@ export default renderSchoolSettingsPage({
             schoolSlug={schoolSlug}
             settings={settings.data}
             canEdit={canEdit}
+            updatedAt={settings.updatedAt}
         />
     ),
 });

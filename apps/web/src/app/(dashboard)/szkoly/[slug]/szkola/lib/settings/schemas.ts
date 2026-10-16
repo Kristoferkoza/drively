@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { mediaUploadLimitSchema } from '@/lib/media-upload-limits';
-import { schoolSlugSchema } from '@/lib/schemas/transforms';
+import { dateTimeSchema, schoolSlugSchema } from '@/lib/schemas/transforms';
 
 const requiredTrimmedString = (error: string) =>
     z.string().trim().min(1, { error });
@@ -71,6 +71,7 @@ export const rawSchoolSettingsSchema = z.object({
         isActive: z.boolean(),
         cancellationPolicyHours: z.number().int().min(0),
     }),
+    updatedAt: dateTimeSchema,
 });
 
 export type SchoolSettings = z.infer<typeof rawSchoolSettingsSchema>;

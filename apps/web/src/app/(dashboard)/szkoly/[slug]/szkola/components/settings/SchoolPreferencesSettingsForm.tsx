@@ -17,12 +17,14 @@ interface SchoolPreferencesSettingsFormProps {
     schoolSlug: string;
     preferences: SchoolSettingsPreferences;
     canEdit: boolean;
+    updatedAt: Date;
 }
 
 export const SchoolPreferencesSettingsForm = ({
     schoolSlug,
     preferences,
     canEdit,
+    updatedAt,
 }: SchoolPreferencesSettingsFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
@@ -45,6 +47,7 @@ export const SchoolPreferencesSettingsForm = ({
     return (
         <SchoolSettingsFormCard
             canEdit={canEdit}
+            updatedAt={updatedAt}
             pending={pending}
             submitLabel="Zapisz preferencje"
             form={form}

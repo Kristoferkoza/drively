@@ -23,6 +23,7 @@ interface SchoolOrganizationSettingsFormProps {
     organization: SchoolSettingsOrganization;
     canEdit: boolean;
     capabilities: SchoolPolicy['capabilities'];
+    updatedAt: Date;
 }
 
 export const SchoolOrganizationSettingsForm = ({
@@ -30,6 +31,7 @@ export const SchoolOrganizationSettingsForm = ({
     organization,
     canEdit,
     capabilities,
+    updatedAt,
 }: SchoolOrganizationSettingsFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
@@ -51,6 +53,7 @@ export const SchoolOrganizationSettingsForm = ({
         <div className="space-y-4">
             <SchoolSettingsFormCard
                 canEdit={canEdit}
+                updatedAt={updatedAt}
                 pending={pending}
                 submitLabel="Zapisz organizację"
                 form={form}

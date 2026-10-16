@@ -5,6 +5,7 @@ from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.image_uploads import (
     SCHOOL_COVER_UPLOAD,
     SCHOOL_LOGO_UPLOAD,
@@ -73,6 +74,8 @@ class SchoolSettingsView(APIView):
             partial=True,
         )
         serializer.is_valid(raise_exception=True)
+        if is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), school.updated_at):
+            raise StaleWrite
         school = serializer.save()
         return Response(
             SchoolSettingsSerializer(

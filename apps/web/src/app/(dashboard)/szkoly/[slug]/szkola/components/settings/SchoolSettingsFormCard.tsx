@@ -32,6 +32,8 @@ interface SchoolSettingsFormCardProps<
     form: UseFormReturn<TFieldValues>;
     formRef: RefObject<HTMLFormElement | null>;
     handleSubmit: SubmitEventHandler<HTMLFormElement>;
+    // Rendered from the page, not kept in form state: any settings write refreshes it.
+    updatedAt: Date;
     children: ReactNode;
 }
 
@@ -44,6 +46,7 @@ export const SchoolSettingsFormCard = <
     form,
     formRef,
     handleSubmit,
+    updatedAt,
     children,
 }: SchoolSettingsFormCardProps<TFieldValues>) => {
     const { discardDialog } = useUnsavedChangesGuard(form.formState.isDirty);
@@ -60,6 +63,11 @@ export const SchoolSettingsFormCard = <
                         className="space-y-6"
                         noValidate
                     >
+                        <input
+                            type="hidden"
+                            name="expectedUpdatedAt"
+                            value={updatedAt.toISOString()}
+                        />
                         <ReadOnlyNotice
                             notice={getSettingsReadOnlyNotice(canEdit)}
                         />

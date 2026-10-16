@@ -50,7 +50,13 @@ export const updateSchoolSettingsAction = async (
         mutate: () =>
             api.patch(
                 schoolsApiPaths.membershipSettings.format({ schoolSlug }),
-                payload,
+                {
+                    ...payload,
+                    expectedUpdatedAt: getStringValue(
+                        formData,
+                        'expectedUpdatedAt',
+                    ),
+                },
             ),
         isSuccess: responseSucceeded,
         failure: async (response) => ({

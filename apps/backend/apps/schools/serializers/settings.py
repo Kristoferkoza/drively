@@ -1,6 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateTimeField
 from apps.common.postal_code import postal_code_validator
 from apps.common.throttling import get_throttle_status
 
@@ -116,6 +117,7 @@ class SchoolSettingsSerializer(serializers.Serializer):
     data = serializers.SerializerMethodField()  # type: ignore[assignment]
     organization = serializers.SerializerMethodField()
     preferences = serializers.SerializerMethodField()
+    updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
 
     @extend_schema_field(SchoolSettingsDataSerializer)
     def get_data(self, school):
@@ -206,9 +208,11 @@ class SchoolSettingsUpdateSerializer(serializers.Serializer):
     data = SchoolSettingsDataWriteSerializer(required=False)  # type: ignore[assignment]
     organization = SchoolSettingsOrganizationWriteSerializer(required=False)
     preferences = SchoolSettingsPreferencesWriteSerializer(required=False)
+    # One token for the school row: a save from a page read before any other write is refused.
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
 
     def validate(self, attrs):
-        if not attrs:
+        if not attrs.keys() & {"data", "organization", "preferences"}:
             raise serializers.ValidationError(
                 "Brakuje danych ustawień szkoły do zapisu.", code="settings_missing"
             )
