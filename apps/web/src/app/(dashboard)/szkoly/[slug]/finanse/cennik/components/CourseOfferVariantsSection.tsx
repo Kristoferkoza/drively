@@ -97,6 +97,7 @@ export const CourseOfferVariantsSection = ({
                                             variant,
                                         )}
                                         canEdit={canEdit}
+                                        updatedAt={variant.updatedAt}
                                     />
                                 </AccordionContent>
                             </AccordionItem>

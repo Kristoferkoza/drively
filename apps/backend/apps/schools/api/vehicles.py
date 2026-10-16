@@ -6,6 +6,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.query_serializers import read_query
 
 from ..selectors.branch_scope import apply_branch_scope
@@ -133,6 +134,8 @@ class SchoolVehicleDetailView(APIView):
             context={"school": membership.school, "instance": vehicle},
         )
         serializer.is_valid(raise_exception=True)
+        if is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), vehicle.updated_at):
+            raise StaleWrite
         serializer.save(school=membership.school, instance=vehicle)
         response_serializer = SchoolVehicleSerializer(
             get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)

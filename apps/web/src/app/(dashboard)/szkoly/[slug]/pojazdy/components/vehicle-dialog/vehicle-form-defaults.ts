@@ -20,4 +20,5 @@ export const getVehicleFormDefaultValues = (
     autocascoValidUntil: vehicle?.autocascoValidUntil ?? '',
     serviceNotes: vehicle?.serviceNotes ?? '',
     branchUuid: '',
+    expectedUpdatedAt: vehicle?.updatedAt,
 });

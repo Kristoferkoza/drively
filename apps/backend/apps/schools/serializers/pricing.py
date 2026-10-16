@@ -1,7 +1,9 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING
-from apps.common.date_fields import BoundedDateField
+from apps.common.date_fields import BoundedDateField, BoundedDateTimeField
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.licensing.models import LicenseCategory
 from apps.licensing.services import get_minimum_course_hours
 
@@ -74,10 +76,11 @@ class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
     isDefault = serializers.BooleanField(source="is_default", default=False)
     isActive = serializers.BooleanField(source="is_active", default=True)
     acceptsEnrollments = serializers.BooleanField(source="accepts_enrollments", default=True)
+    updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
 
     class Meta:
         model = SchoolCourseVariant
-        fields = (
+        fields: tuple[str, ...] = (
             "uuid",
             "variantType",
             "name",
@@ -89,6 +92,7 @@ class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
             "isDefault",
             "isActive",
             "acceptsEnrollments",
+            "updatedAt",
         )
         extra_kwargs = {
             "name": {"required": True, "allow_blank": False},
@@ -106,6 +110,10 @@ class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
 # One variant at a time: the list-wide rules hold against the variants already stored, and a
 # variant made the default takes the mark from the previous one instead of refusing.
 class SchoolCourseVariantWriteSerializer(SchoolCourseVariantManagementSerializer):
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
+
+    class Meta(SchoolCourseVariantManagementSerializer.Meta):
+        fields = (*SchoolCourseVariantManagementSerializer.Meta.fields, "expectedUpdatedAt")
 
     def validate_name(self, value):
         siblings = self.context["offer"].variants.filter(name__iexact=value.strip())
@@ -118,6 +126,10 @@ class SchoolCourseVariantWriteSerializer(SchoolCourseVariantManagementSerializer
         return value
 
     def validate(self, attrs):
+        if self.instance is not None and is_stale_write(
+            attrs.get("expectedUpdatedAt"), self.instance.updated_at
+        ):
+            raise StaleWrite
         attrs.pop("uuid", None)
         if self.instance is None and "price" not in attrs:
             raise serializers.ValidationError({"price": PRICE_REQUIRED}, code="price_required")
@@ -129,15 +141,18 @@ class SchoolCourseVariantWriteSerializer(SchoolCourseVariantManagementSerializer
         others = self.context["offer"].variants.filter(is_default=True)
         if self.instance is not None:
             others = others.exclude(pk=self.instance.pk)
-        others.update(is_default=False)
+        # A queryset update skips auto_now, and the variant that lost the mark has changed.
+        others.update(is_default=False, updated_at=timezone.now())
 
     def create(self, validated_data):
+        validated_data.pop("expectedUpdatedAt", None)
         self._take_default(validated_data)
         return SchoolCourseVariant.objects.create(
             course_offer=self.context["offer"], **validated_data
         )
 
     def update(self, instance, validated_data):
+        validated_data.pop("expectedUpdatedAt", None)
         self._take_default(validated_data)
         return super().update(instance, validated_data)
 
@@ -246,6 +261,7 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         max_value=500,
     )
     scopeItems = SchoolCourseOfferScopeWriteSerializer(many=True, required=False)
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
 
     def validate_category(self, value):
         category_code = value.strip().upper()
@@ -271,6 +287,10 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         return value
 
     def validate(self, attrs):
+        if self.instance is not None and is_stale_write(
+            attrs.get("expectedUpdatedAt"), self.instance.updated_at
+        ):
+            raise StaleWrite
         school = self.context["school"]
         category = attrs.get("category")
         if category is not None:

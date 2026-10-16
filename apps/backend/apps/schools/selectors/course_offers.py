@@ -102,7 +102,7 @@ def get_school_course_offer(school):
 
 
 def lock_school_course_offer(school):
-    """The rows a deactivation may claim, locked so two clicks settle in order."""
+    """The rows a write may claim, locked so two saves settle in order."""
 
     return SchoolCourseOffer.objects.select_for_update().filter(school=school)
 

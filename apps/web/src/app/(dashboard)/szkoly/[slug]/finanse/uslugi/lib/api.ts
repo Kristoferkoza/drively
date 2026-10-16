@@ -39,6 +39,7 @@ const toServiceMutationResult = (
         parse: (raw) => schoolServiceSchema.parse(raw),
         fallbackMessage: 'Nie udało się zapisać usługi.',
         failureCode: 'SCHOOL_SERVICE_SAVE_FAILED',
+        refusalStatuses: [400, 403, 404, 409],
     });
 
 export const getSchoolServices = async (
@@ -74,7 +75,7 @@ export const updateSchoolServiceService = async (
             schoolSlug: input.schoolSlug,
             serviceUuid: input.serviceUuid,
         }),
-        toPayload(input),
+        { ...toPayload(input), expectedUpdatedAt: input.expectedUpdatedAt },
     );
     return toServiceMutationResult(response);
 };

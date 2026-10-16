@@ -36,6 +36,7 @@ const toVerificationPayload = (input: CourseOfferVerificationFormData) => ({
     scopeItems: input.scopeItems
         .filter((scope) => scope.answered)
         .map(({ item, isIncluded, note }) => ({ item, isIncluded, note })),
+    expectedUpdatedAt: input.expectedUpdatedAt,
 });
 
 const toMutationResult = (
@@ -46,6 +47,7 @@ const toMutationResult = (
         parse: (raw) => courseOfferSchema.parse(raw),
         fallbackMessage: 'Nie udało się zapisać oferty kursu.',
         failureCode: 'COURSE_OFFER_SAVE_FAILED',
+        refusalStatuses: [400, 403, 404, 409],
     });
 
 // PATCH is partial on the backend: a part this call leaves out stays as it was.
@@ -122,7 +124,11 @@ export const createCourseOfferService = async (
 
 export const updateCourseOfferService = async (
     input: CourseOfferFormData & { offerUuid: string },
-) => patchCourseOffer(input.schoolSlug, input.offerUuid, toPayload(input));
+) =>
+    patchCourseOffer(input.schoolSlug, input.offerUuid, {
+        ...toPayload(input),
+        expectedUpdatedAt: input.expectedUpdatedAt,
+    });
 
 export const updateCourseOfferFlagsService = async (
     input: CourseOfferFlagsFormData,

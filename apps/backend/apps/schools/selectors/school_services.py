@@ -18,7 +18,7 @@ def get_school_service(school):
 
 
 def lock_school_service(school):
-    """The rows a deactivation may claim, locked so two clicks settle in order."""
+    """The rows a write may claim, locked so two saves settle in order."""
 
     return SchoolService.objects.select_for_update().filter(school=school)
 

@@ -99,6 +99,7 @@ export const schoolServiceFormSchema = z
         availableStandalone: booleanFormValueSchema.default(true),
         isActive: booleanFormValueSchema.default(true),
         sortOrder: nonnegativeIntegerFormValueSchema.default(0),
+        expectedUpdatedAt: z.string().optional(),
     })
     .superRefine((service, ctx) => {
         if (service.maxQuantity < service.minQuantity) {

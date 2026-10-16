@@ -21,6 +21,7 @@ const courseOfferVariantSchema = courseVariantIdentitySchema.extend({
     isDefault: z.boolean(),
     isActive: z.boolean(),
     acceptsEnrollments: z.boolean(),
+    updatedAt: z.string(),
 });
 
 export const COURSE_OFFER_SCOPE_ITEMS = [
@@ -113,6 +114,7 @@ export const courseOfferFormSchema = z.object({
     practiceHours: nonnegativeIntegerFormValueSchema,
     // Empty means "no limit", which is the state every existing offer is in.
     seatCapacity: z.string().trim().default(''),
+    expectedUpdatedAt: z.string().optional(),
 });
 
 const offerPageFormFields = {
@@ -128,8 +130,12 @@ export const courseOfferFlagsFormSchema = z.object({
 });
 
 // One variant, saved on its own; the backend keeps the offer-wide rules against the rest.
-export const courseOfferVariantFormSchema =
-    courseOfferFormVariantSchema.extend(offerPageFormFields);
+export const courseOfferVariantFormSchema = courseOfferFormVariantSchema.extend(
+    {
+        ...offerPageFormFields,
+        expectedUpdatedAt: z.string().optional(),
+    },
+);
 
 export const courseOfferVerificationFormSchema = z.object({
     ...offerPageFormFields,
@@ -147,6 +153,7 @@ export const courseOfferVerificationFormSchema = z.object({
         .default(''),
     nextCourseStart: z.string().trim().default(''),
     scopeItems: z.array(courseOfferScopeFormSchema).default([]),
+    expectedUpdatedAt: z.string().optional(),
 });
 
 export type CourseOffer = z.infer<typeof courseOfferSchema>;

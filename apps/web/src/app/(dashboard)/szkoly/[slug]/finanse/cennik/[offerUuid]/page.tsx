@@ -98,6 +98,7 @@ const CourseOfferPage = async ({
                     offer,
                 )}
                 canEdit={canManagePricing}
+                updatedAt={offer.updatedAt}
             />
         </div>
     );

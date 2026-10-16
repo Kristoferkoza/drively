@@ -71,7 +71,7 @@ class SchoolCourseOfferDetailView(APIView):
     @transaction.atomic
     def patch(self, request, school_uuid, offer_uuid):
         membership = get_school_pricing_management_membership(request.user, school_uuid)
-        offer = self.get_object(membership.school, offer_uuid)
+        offer = get_object_or_404(lock_school_course_offer(membership.school), uuid=offer_uuid)
         serializer = SchoolCourseOfferWriteSerializer(
             offer,
             data=request.data,

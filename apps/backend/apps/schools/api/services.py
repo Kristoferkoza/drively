@@ -72,7 +72,7 @@ class SchoolServiceDetailView(APIView):
     @transaction.atomic
     def patch(self, request, school_uuid, service_uuid):
         membership = get_school_pricing_management_membership(request.user, school_uuid)
-        service = self.get_object(membership.school, service_uuid)
+        service = get_object_or_404(lock_school_service(membership.school), uuid=service_uuid)
         serializer = SchoolServiceWriteSerializer(
             service,
             data=request.data,

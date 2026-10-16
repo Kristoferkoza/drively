@@ -40,6 +40,8 @@ const SCOPE_FIELDS = [
 interface CourseOfferVerificationFormProps {
     defaultFormValues: CourseOfferVerificationFormInput;
     canEdit: boolean;
+    // Rendered from the page, not held in form state: every offer write refreshes it.
+    updatedAt: string;
 }
 
 // Two switches per scope item on purpose: whether the school answered at all, and
@@ -48,6 +50,7 @@ interface CourseOfferVerificationFormProps {
 export const CourseOfferVerificationForm = ({
     defaultFormValues,
     canEdit,
+    updatedAt,
 }: CourseOfferVerificationFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
@@ -70,6 +73,11 @@ export const CourseOfferVerificationForm = ({
             handleSubmit={handleSubmit}
         >
             <div className="space-y-4">
+                <input
+                    type="hidden"
+                    name="expectedUpdatedAt"
+                    value={updatedAt}
+                />
                 <div className="grid gap-3 sm:grid-cols-2">
                     <SingleSelectFormField
                         control={form.control}

@@ -36,4 +36,5 @@ export const getSchoolServiceDefaultFormValues = (
     availableStandalone: service?.availableStandalone ?? true,
     isActive: service?.isActive ?? true,
     sortOrder: service?.sortOrder ?? 0,
+    expectedUpdatedAt: service?.updatedAt,
 });

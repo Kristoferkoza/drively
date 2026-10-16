@@ -62,6 +62,10 @@ const getCourseOfferFormInput = (
             theoryHours: getStringValue(formData, 'theoryHours'),
             practiceHours: getStringValue(formData, 'practiceHours'),
             seatCapacity: getStringValue(formData, 'seatCapacity'),
+            expectedUpdatedAt: getOptionalStringValue(
+                formData,
+                'expectedUpdatedAt',
+            ),
         }),
     );
 
@@ -205,6 +209,10 @@ export const saveCourseOfferVariant = createMutationAction<
                     formData,
                     'acceptsEnrollments',
                 ),
+                expectedUpdatedAt: getOptionalStringValue(
+                    formData,
+                    'expectedUpdatedAt',
+                ),
             }),
         ),
     mutate: saveCourseOfferVariantService,
@@ -244,6 +252,10 @@ export const updateCourseOfferVerification = createMutationAction<
                 priceSource: getStringValue(formData, 'priceSource'),
                 nextCourseStart: getStringValue(formData, 'nextCourseStart'),
                 scopeItems: getCourseOfferScopeInput(formData),
+                expectedUpdatedAt: getOptionalStringValue(
+                    formData,
+                    'expectedUpdatedAt',
+                ),
             }),
         ),
     mutate: updateCourseOfferVerificationService,

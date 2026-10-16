@@ -65,6 +65,7 @@ export const getCourseOfferDefaultFormValues = (
             offer?.practiceHours ?? minimums?.minimumPracticeHours ?? '',
         seatCapacity:
             offer?.seatCapacity == null ? '' : String(offer.seatCapacity),
+        expectedUpdatedAt: offer?.updatedAt,
     };
 };
 

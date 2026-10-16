@@ -48,6 +48,7 @@ class SchoolVehicle(UuidModel):
     autocasco_valid_until = models.DateField(null=True, blank=True)
     service_notes = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ("license_category__display_order", "brand", "model")

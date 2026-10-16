@@ -23,6 +23,7 @@ const toVehicleMutationResult = (
         parse: (raw) => schoolVehicleSchema.parse(raw),
         fallbackMessage: 'Nie udało się zapisać pojazdu.',
         failureCode: 'SCHOOL_VEHICLE_SAVE_FAILED',
+        refusalStatuses: [400, 403, 404, 409],
     });
 
 export const getSchoolVehicleSummary = async (
@@ -71,7 +72,10 @@ export const updateSchoolVehicleService = async (
             schoolSlug: input.schoolSlug,
             vehicleUuid: input.vehicleUuid,
         }),
-        buildVehiclePayload(input),
+        {
+            ...buildVehiclePayload(input),
+            expectedUpdatedAt: input.expectedUpdatedAt,
+        },
     );
 
     return toVehicleMutationResult(response);

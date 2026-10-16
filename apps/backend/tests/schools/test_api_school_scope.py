@@ -65,12 +65,14 @@ SCHOOL_WIDE_BY_DESIGN = {
     "api/pricing.py": {
         "SchoolCourseOfferDeactivateView.post": "one price list per school, with no branch",
         "SchoolCourseOfferDetailView.delete": "one price list per school, with no branch",
+        "SchoolCourseOfferDetailView.patch": "one price list per school, with no branch",
         "SchoolCourseOfferListCreateView.get": "one price list per school, with no branch",
         "_locked_offer": "one price list per school, with no branch",
     },
     "api/services.py": {
         "SchoolServiceDeactivateView.post": "one service catalogue per school, with no branch",
         "SchoolServiceDetailView.delete": "one service catalogue per school, with no branch",
+        "SchoolServiceDetailView.patch": "one service catalogue per school, with no branch",
         "SchoolServiceListCreateView.get": "one service catalogue per school, with no branch",
         "SchoolServiceListCreateView.post": "one service catalogue per school, with no branch",
     },

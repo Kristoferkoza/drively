@@ -21,6 +21,7 @@ export const schoolVehicleSchema = z.object({
     autocascoValidUntil: z.string().nullable(),
     serviceNotes: z.string().default(''),
     isActive: z.boolean(),
+    updatedAt: z.string(),
     scheduledLessonsCount: z.number().int().nonnegative(),
     completedLessonsCount: z.number().int().nonnegative(),
 });
@@ -57,6 +58,7 @@ export const schoolVehicleFormSchema = z.object({
     // more than one branch to choose between, the same rule the learner
     // enrolment, the theory class and the office task follow.
     branchUuid: z.string().optional(),
+    expectedUpdatedAt: z.string().optional(),
 });
 
 export type SchoolVehicle = z.infer<typeof schoolVehicleSchema>;

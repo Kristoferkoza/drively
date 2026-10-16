@@ -31,6 +31,8 @@ import {
 interface CourseOfferVariantFormProps {
     defaultFormValues: CourseOfferVariantFormInput;
     canEdit: boolean;
+    // The variant's own, rendered from the page: the form keeps its values after a save.
+    updatedAt?: string;
     /** A new variant's form closes once the variant exists as a row of its own. */
     onSaved?: () => void;
     onCancel?: () => void;
@@ -39,6 +41,7 @@ interface CourseOfferVariantFormProps {
 export const CourseOfferVariantForm = ({
     defaultFormValues,
     canEdit,
+    updatedAt,
     onSaved,
     onCancel,
 }: CourseOfferVariantFormProps) => {
@@ -83,6 +86,13 @@ export const CourseOfferVariantForm = ({
                 className="space-y-3"
                 noValidate
             >
+                {updatedAt ? (
+                    <input
+                        type="hidden"
+                        name="expectedUpdatedAt"
+                        value={updatedAt}
+                    />
+                ) : null}
                 <fieldset
                     disabled={!canEdit || pending || deleting}
                     className="space-y-3"

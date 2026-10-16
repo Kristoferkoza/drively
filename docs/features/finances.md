@@ -213,6 +213,14 @@ domyślnego zdejmuje to oznaczenie z poprzedniego. Usunięcie wariantu wymaga
 potwierdzenia; kursanci już na niego zapisani zostają na kursie bez
 przypisanego wariantu.
 
+Okno edycji oferty, weryfikacja ceny, każdy wariant i okno usługi zapamiętują,
+w jakim stanie je wczytano. Zapis odmawia z komunikatem „Ten wpis zmienił się, zanim zapisałeś swoje zmiany.”,
+jeśli w międzyczasie ktoś inny zmienił tę ofertę, ten wariant albo tę usługę.
+Każdy z tych formularzy wysyła wszystkie swoje pola, więc bez tej odmowy druga
+osoba cofnęłaby po cichu cenę albo nazwę, którą pierwsza właśnie poprawiła. Po
+odmowie wystarczy odświeżyć stronę i zapisać jeszcze raz. Zapis bez znacznika,
+na przykład z innego klienta API, działa jak dotąd.
+
 ## Kto ma dostep
 
 Przychody, platnosci, rozliczenia i zamowienia uslug widza pracownicy z

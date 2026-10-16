@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING
+from apps.common.date_fields import BoundedDateTimeField
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.licensing.models import LicenseCategory
 from apps.schools.service_pricing import normalize_school_service_discount_rules
 
@@ -94,6 +96,7 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
     availableStandalone = serializers.BooleanField(required=False, default=True)
     isActive = serializers.BooleanField(required=False, default=True)
     sortOrder = serializers.IntegerField(required=False, min_value=0, max_value=255, default=0)
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
 
     def validate_categories(self, value):
         normalized_codes = []
@@ -121,6 +124,10 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         return categories
 
     def validate(self, attrs):
+        if self.instance is not None and is_stale_write(
+            attrs.get("expectedUpdatedAt"), self.instance.updated_at
+        ):
+            raise StaleWrite
         instance = self.instance
         min_quantity = attrs.get(
             "minQuantity",

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.common.date_fields import BoundedDateField
+from apps.common.date_fields import BoundedDateField, BoundedDateTimeField
 from apps.licensing.models import LicenseCategory
 
 from ..models import SchoolVehicle, SchoolVehicleStatus, VehicleTransmission
@@ -28,6 +28,7 @@ class SchoolVehicleSerializer(serializers.ModelSerializer):
     )
     serviceNotes = serializers.CharField(source="service_notes", allow_blank=True)
     isActive = serializers.BooleanField(source="is_active")
+    updatedAt = serializers.DateTimeField(source="updated_at")
     scheduledLessonsCount = serializers.SerializerMethodField()
     completedLessonsCount = serializers.SerializerMethodField()
 
@@ -48,6 +49,7 @@ class SchoolVehicleSerializer(serializers.ModelSerializer):
             "autocascoValidUntil",
             "serviceNotes",
             "isActive",
+            "updatedAt",
             "scheduledLessonsCount",
             "completedLessonsCount",
         )
@@ -101,6 +103,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         max_length=2000,
         trim_whitespace=True,
     )
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
 
     default_error_messages = {
         "invalid_category": "Wybrana kategoria prawa jazdy nie istnieje.",
@@ -172,6 +175,7 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         # Read by the view before this call, never written on the model: the
         # branch arrives as the `branch` argument once resolved.
         data.pop("branchUuid", None)
+        data.pop("expectedUpdatedAt", None)
         status = data.get("status", SchoolVehicleStatus.ACTIVE)
 
         payload = {

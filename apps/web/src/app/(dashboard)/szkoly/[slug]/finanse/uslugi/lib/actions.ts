@@ -72,6 +72,10 @@ const getServiceFormInput = (
         availableStandalone: getStringValue(formData, 'availableStandalone'),
         isActive: getStringValue(formData, 'isActive'),
         sortOrder: getStringValue(formData, 'sortOrder'),
+        expectedUpdatedAt: getOptionalStringValue(
+            formData,
+            'expectedUpdatedAt',
+        ),
     });
 
     if (!validatedFields.success) {

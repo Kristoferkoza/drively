@@ -57,6 +57,8 @@ const getVehicleFormInput = (formData: FormData) =>
             formData.get('autocascoValidUntil'),
         ),
         serviceNotes: getStringValue(formData, 'serviceNotes'),
+        expectedUpdatedAt:
+            getStringValue(formData, 'expectedUpdatedAt') || undefined,
     });
 
 const getVehicleUpdateInput = (
