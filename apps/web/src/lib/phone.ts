@@ -350,11 +350,16 @@ export const reconcileTypedPhoneInput = (
     return { dialCode: country?.dial ?? pickedDialCode, nationalDigits };
 };
 
-// The backend's rule for a stored number: the RegexValidator and max_length of
-// the phone field in apps/backend/apps/users/models/users.py.
+// The backend's rule for a stored number: phone_validator and PHONE_MAX_LENGTH
+// in apps/backend/apps/users/phone.py.
 export const phoneNumberSchema = z
     .string()
     .trim()
     .min(1, { error: 'Podaj numer telefonu' })
     .max(32, { error: 'Numer telefonu jest zbyt długi' })
     .regex(/^\+?[0-9\s-]{7,}$/, { error: 'Podaj poprawny numer telefonu' });
+
+export const optionalPhoneNumberSchema = z
+    .string()
+    .trim()
+    .pipe(z.literal('').or(phoneNumberSchema));

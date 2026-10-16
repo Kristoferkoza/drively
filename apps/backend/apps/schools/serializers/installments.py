@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING
+from apps.common.date_fields import BoundedDateField
 
 
 class CourseInstallmentSerializer(serializers.Serializer):
@@ -28,5 +29,5 @@ class CourseInstallmentSummarySerializer(serializers.Serializer):
 class CourseInstallmentCreateSerializer(serializers.Serializer):
     # Reused for agreeing a new instalment and for correcting one.
     amount = serializers.IntegerField(min_value=1, max_value=INTEGER_CEILING)
-    dueOn = serializers.DateField()
+    dueOn = BoundedDateField()
     note = serializers.CharField(max_length=255, required=False, allow_blank=True)

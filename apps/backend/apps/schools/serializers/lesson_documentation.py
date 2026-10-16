@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField, BoundedDateTimeField
+
 from ..models import (
     LessonOfficialEntry,
     LessonSignatureMethod,
@@ -242,9 +244,9 @@ class MyCourseLessonCardSerializer(_OfficialEntryFieldsSerializer):
 
 
 class LessonOfficialEntryUpdateSerializer(serializers.Serializer):
-    lessonDate = serializers.DateField(required=False)
-    startedAt = serializers.DateTimeField(required=False)
-    endedAt = serializers.DateTimeField(required=False)
+    lessonDate = BoundedDateField(required=False)
+    startedAt = BoundedDateTimeField(required=False)
+    endedAt = BoundedDateTimeField(required=False)
     durationMinutes = serializers.IntegerField(required=False, min_value=1, max_value=600)
     practiceUnits = serializers.DecimalField(
         required=False,

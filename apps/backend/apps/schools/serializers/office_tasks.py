@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
+
 
 class OfficeTaskSerializer(serializers.Serializer):
     uuid = serializers.UUIDField()
@@ -23,7 +25,7 @@ class OfficeTaskListSerializer(serializers.Serializer):
 class OfficeTaskCreateSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=160)
     note = serializers.CharField(max_length=500, required=False, allow_blank=True)
-    dueOn = serializers.DateField(required=False, allow_null=True)
+    dueOn = BoundedDateField(required=False, allow_null=True)
     assigneeUuid = serializers.UUIDField(required=False, allow_null=True)
     courseUuid = serializers.UUIDField(required=False, allow_null=True)
     # which branch the task is filed in, on the branch rule. Optional

@@ -12,6 +12,7 @@ from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.date_fields import BoundedDateTimeField
 from apps.payments.constants import THEORY_ACCESS_ENTITLEMENT
 from apps.payments.entitlements import (
     grant_school_entitlement,
@@ -23,7 +24,7 @@ from .memberships import get_school_student_management_membership
 
 
 class SchoolStudentTheoryAccessSerializer(serializers.Serializer):
-    expiresAt = serializers.DateTimeField()
+    expiresAt = BoundedDateTimeField()
     reason = serializers.CharField(max_length=255)
 
     def validate_expiresAt(self, value):

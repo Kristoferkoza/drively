@@ -51,6 +51,16 @@ Znajdziesz go na liście kursantów.”; zakończony kurs nie blokuje ponownego 
 Dwa jednoczesne zapisy tej samej nowej osoby dają jeden kurs; drugi dostaje to
 samo zdanie, a nie błąd serwera.
 
+Każda data wpisana w panelu szkoły mieści się w latach 1900–2100: start kursu,
+termin raty i zadania biura, ważność przeglądu, ubezpieczenia, orzeczenia i
+badań, termin egzaminu, data ogłoszenia, zajęcia teoretyczne, wolny termin w
+kalendarzu i wpis dokumentacji jazdy. Spoza zakresu dostaje zdanie „Podaj datę z
+lat 1900–2100.”, a data zapisana poprawnie, której nie ma w kalendarzu (29.02.2027,
+31.04.2026), dostaje „Taka data nie istnieje.” zamiast komunikatu o złym formacie
+(decyzja właściciela z 2026-10-08). Telefon kursanta wpisany przy zapisie z panelu
+przechodzi tę samą kontrolę co w profilu i przy rejestracji, z tym samym zdaniem
+„Podaj poprawny numer telefonu.”; formularz zapisu sprawdza go przed wysłaniem.
+
 Trzy widoki działają w drugą stronę: **książka ewidencji osób szkolonych i oba
 zgłoszenia do starosty wymagają zasięgu całej szkoły**. Pracownik z zakresem
 oddziałów albo własnych kursantów dostaje odmowę, która nazywa powód, choćby

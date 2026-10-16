@@ -2,6 +2,8 @@ from datetime import datetime
 
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField, BoundedDateTimeField
+
 from ..models import CourseRequirementStatus
 from ..services.candidate_profile import course_pkk, is_held_by_another_school
 from ..services.readiness import update_manual_readiness
@@ -94,7 +96,7 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
     # the starostwo cares about. Same shape as document verification above.
     pkkDownloaded = serializers.BooleanField(required=False)
     pkkReturned = serializers.BooleanField(required=False)
-    medicalCertificateValidUntil = serializers.DateField(required=False, allow_null=True)
+    medicalCertificateValidUntil = BoundedDateField(required=False, allow_null=True)
     theoryCompleted = serializers.BooleanField(required=False)
     theoryPassedInWord = serializers.BooleanField(required=False)
     firstAidCompleted = serializers.BooleanField(required=False)
@@ -103,7 +105,7 @@ class CourseReadinessUpdateSerializer(serializers.Serializer):
     internalPracticalExamPassed = serializers.BooleanField(required=False)
     notes = serializers.CharField(required=False, allow_blank=True, max_length=1000)
     # The read's `updatedAt` the form was composed from; null is a checklist read before its row existed.
-    expectedUpdatedAt = serializers.DateTimeField(required=False, allow_null=True)
+    expectedUpdatedAt = BoundedDateTimeField(required=False, allow_null=True)
 
     def save(self, *, enrollment, updated_by):
         return update_manual_readiness(

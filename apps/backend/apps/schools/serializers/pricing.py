@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING
+from apps.common.date_fields import BoundedDateField
 from apps.licensing.models import LicenseCategory
 from apps.licensing.services import get_minimum_course_hours
 
@@ -237,7 +238,7 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         required=False,
         allow_blank=True,
     )
-    nextCourseStart = serializers.DateField(required=False, allow_null=True)
+    nextCourseStart = BoundedDateField(required=False, allow_null=True)
     seatCapacity = serializers.IntegerField(
         required=False,
         allow_null=True,

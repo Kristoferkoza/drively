@@ -2,6 +2,7 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
 from apps.licensing.models import LicenseCategory
 
 from ...models import (
@@ -274,9 +275,9 @@ class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
     The whole set is replaced rather than merged and all three keys are required, ``null`` clearing a date, because there is no audit trail to recover a date a partial payload wiped.
     """
 
-    medicalExamValidUntil = serializers.DateField(allow_null=True)
-    psychologicalExamValidUntil = serializers.DateField(allow_null=True)
-    instructorLicenceValidUntil = serializers.DateField(allow_null=True)
+    medicalExamValidUntil = BoundedDateField(allow_null=True)
+    psychologicalExamValidUntil = BoundedDateField(allow_null=True)
+    instructorLicenceValidUntil = BoundedDateField(allow_null=True)
 
 
 class SchoolStaffTeachingUpdateSerializer(serializers.Serializer):

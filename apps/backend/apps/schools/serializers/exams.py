@@ -1,6 +1,7 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateTimeField
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 
 from ..exam_rules import exam_result_can_be_recorded
@@ -29,7 +30,7 @@ class CourseExamWriteSerializer(serializers.Serializer):
     status = serializers.ChoiceField(
         choices=CourseExamStatus.choices, default=CourseExamStatus.SCHEDULED
     )
-    scheduledAt = serializers.DateTimeField(
+    scheduledAt = BoundedDateTimeField(
         error_messages={"required": EXAM_TERM_REQUIRED, "null": EXAM_TERM_REQUIRED}
     )
     theoryPoints = serializers.IntegerField(
@@ -299,13 +300,11 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
     examKind = serializers.ChoiceField(choices=CourseExamKind.values, required=False)
     examType = serializers.ChoiceField(choices=CourseExamType.values, required=False)
     status = serializers.ChoiceField(choices=CourseExamStatus.choices, required=False)
-    scheduledAt = serializers.DateTimeField(
-        required=False, error_messages={"null": EXAM_TERM_REQUIRED}
-    )
+    scheduledAt = BoundedDateTimeField(required=False, error_messages={"null": EXAM_TERM_REQUIRED})
     # The client's own copy of `updatedAt`, echoed back so the view can tell a
     # stale read from the current row. Optional, so a caller that does not send
     # it keeps writing unconditionally.
-    expectedUpdatedAt = serializers.DateTimeField(required=False)
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
 
     # What the internal exam sheet puts under the examiner's signature.
     # Changing any of these after that signature would leave the

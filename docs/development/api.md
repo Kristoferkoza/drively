@@ -285,7 +285,13 @@ has it. `pnpm nx check backend` runs it.
 - Import the concrete classes a module uses; avoid broad API barrel imports.
 - A date the client sends is a `BoundedDateField` (`apps/common/date_fields.py`),
   not a bare `DateField`: any year up to 9999 parses, and the arithmetic after it
-  (plus eighteen years, plus a day) then answers 500 instead of 400.
+  (plus eighteen years, plus a day) then answers 500 instead of 400. A date with
+  a time is a `BoundedDateTimeField`. Both name a well-formed day that does not
+  exist (2027-02-29) as such instead of reporting a wrong format, and
+  `tests/schools/test_panel_date_and_phone_rules.py` fails on a school panel
+  request field that is neither.
+- A phone number a person or the school panel types is checked by
+  `phone_validator` (`apps/users/phone.py`), the rule of the stored column.
 
 ## Frontend integration
 

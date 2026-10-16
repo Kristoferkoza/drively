@@ -3,6 +3,7 @@ from decimal import Decimal
 from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING
+from apps.common.date_fields import BoundedDateField
 
 
 class CoursePracticeHoursAdditionCreateSerializer(serializers.Serializer):
@@ -18,7 +19,7 @@ class CoursePracticeHoursAdditionCreateSerializer(serializers.Serializer):
     amount = serializers.IntegerField(
         min_value=1, max_value=INTEGER_CEILING, required=False, allow_null=True
     )
-    dueOn = serializers.DateField(required=False, allow_null=True)
+    dueOn = BoundedDateField(required=False, allow_null=True)
 
     def validate_hours(self, value):
         if value % Decimal("0.5"):

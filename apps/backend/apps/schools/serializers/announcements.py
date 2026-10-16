@@ -1,6 +1,8 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateTimeField
+
 from ..models import SchoolAnnouncement, SchoolAnnouncementVisibility
 from ..presenters.users import get_user_display_name
 
@@ -35,7 +37,7 @@ class SchoolAnnouncementSerializer(serializers.ModelSerializer):
 
 
 class SchoolAnnouncementWriteSerializer(serializers.ModelSerializer):
-    publishedAt = serializers.DateTimeField(
+    publishedAt = BoundedDateTimeField(
         source="published_at",
         required=False,
         allow_null=True,

@@ -6,9 +6,37 @@ import {
     PHONE_COUNTRIES,
     clipNationalDigits,
     formatPhoneValue,
+    optionalPhoneNumberSchema,
     parsePhoneValue,
     reconcileTypedPhoneInput,
 } from '@/lib/phone';
+
+describe('optionalPhoneNumberSchema', () => {
+    it('lets an untouched field through empty', () => {
+        assert.equal(optionalPhoneNumberSchema.parse(''), '');
+    });
+
+    it('treats a field of only spaces as untouched, not as a missing number', () => {
+        assert.equal(optionalPhoneNumberSchema.parse('   '), '');
+    });
+
+    it('refuses a typed value with the message the profile gives', () => {
+        const result = optionalPhoneNumberSchema.safeParse('CHAOS abc');
+
+        assert.equal(result.success, false);
+        assert.equal(
+            result.error?.issues[0]?.message,
+            'Podaj poprawny numer telefonu',
+        );
+    });
+
+    it('keeps a dialable number', () => {
+        assert.equal(
+            optionalPhoneNumberSchema.parse('+48 601 234 567'),
+            '+48 601 234 567',
+        );
+    });
+});
 
 describe('parsePhoneValue', () => {
     it('splits a stored number into country and national digits', () => {

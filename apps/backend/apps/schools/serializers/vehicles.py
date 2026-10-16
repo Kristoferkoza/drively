@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateField
 from apps.licensing.models import LicenseCategory
 
 from ..models import SchoolVehicle, SchoolVehicleStatus, VehicleTransmission
@@ -91,9 +92,9 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         default=SchoolVehicleStatus.ACTIVE,
         required=False,
     )
-    inspectionValidUntil = serializers.DateField(required=False, allow_null=True)
-    insuranceValidUntil = serializers.DateField(required=False, allow_null=True)
-    autocascoValidUntil = serializers.DateField(required=False, allow_null=True)
+    inspectionValidUntil = BoundedDateField(required=False, allow_null=True)
+    insuranceValidUntil = BoundedDateField(required=False, allow_null=True)
+    autocascoValidUntil = BoundedDateField(required=False, allow_null=True)
     serviceNotes = serializers.CharField(
         required=False,
         allow_blank=True,

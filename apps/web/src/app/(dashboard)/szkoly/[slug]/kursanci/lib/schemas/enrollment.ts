@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { optionalBirthDateSchema } from '@/lib/birth-date';
 import { formatIsoDate } from '@/lib/formatters/date';
+import { optionalPhoneNumberSchema } from '@/lib/phone';
 import { WHOLE_ZLOTY_MESSAGE, parseAmountInput } from '@/lib/whole-zloty';
 
 // What the dialog holds, every field still the string the input gave it. Kept out
@@ -16,7 +17,7 @@ export const studentEnrollmentCreateFormSchema = z.object({
         .pipe(z.email('Podaj poprawny adres e-mail kursanta.')),
     firstName: z.string().min(1, 'Podaj imię kursanta.').max(150),
     lastName: z.string().min(1, 'Podaj nazwisko kursanta.').max(150),
-    phone: z.string().max(32),
+    phone: optionalPhoneNumberSchema,
     birthDate: optionalBirthDateSchema,
     offerUuid: z.string().min(1, 'Wybierz kurs z cennika szkoły.'),
     totalPrice: z

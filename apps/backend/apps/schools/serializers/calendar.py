@@ -94,7 +94,7 @@ class SchoolCalendarRangeResponseSerializer(serializers.Serializer):
 
 class SchoolCalendarBookableSlotCreateSerializer(serializers.Serializer):
     instructorUuid = serializers.UUIDField(required=False)
-    date = serializers.DateField()
+    date = BoundedDateField()
     startTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
     endTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
     durationMinutes = serializers.IntegerField(min_value=1)
@@ -223,7 +223,7 @@ class SchoolCalendarBookableSlotSerializer(serializers.Serializer):
 
 
 class SchoolCalendarGeneratedBookableSlotCommitItemSerializer(serializers.Serializer):
-    date = serializers.DateField()
+    date = BoundedDateField()
     startTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
     endTime = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"])
     durationMinutes = serializers.IntegerField()

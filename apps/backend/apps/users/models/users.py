@@ -2,12 +2,12 @@ from typing import ClassVar
 
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
-from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models.functions import Upper
 from django.utils.translation import gettext_lazy as _
 
 from apps.common.models import TimeStampedModel, UuidModel
+from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 
 
 class UserManager(BaseUserManager["User"]):
@@ -57,16 +57,7 @@ class User(AbstractUser, UuidModel):
     username = None  # type: ignore[assignment]
     email = models.EmailField(_("email address"), unique=True)
     birth_date = models.DateField(null=True, blank=True)
-    phone = models.CharField(
-        max_length=32,
-        blank=True,
-        validators=[
-            RegexValidator(
-                regex=r"^\+?[0-9\s-]{7,}$",
-                message="Podaj poprawny numer telefonu.",
-            )
-        ],
-    )
+    phone = models.CharField(max_length=PHONE_MAX_LENGTH, blank=True, validators=[phone_validator])
     data_confirmed_at = models.DateTimeField(null=True, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     privacy_accepted_at = models.DateTimeField(null=True, blank=True)

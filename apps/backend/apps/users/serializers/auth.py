@@ -12,6 +12,7 @@ from rest_framework_simplejwt.serializers import (
 from rest_framework_simplejwt.settings import api_settings
 
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
+from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 from apps.users.services.sessions import revoke_user_refresh_tokens
 
 from .common import User, record_login_event
@@ -27,11 +28,7 @@ class RegisterSerializer(AccountConsentValidationMixin, serializers.ModelSeriali
     firstName = serializers.CharField(source="first_name", max_length=150)
     lastName = serializers.CharField(source="last_name", max_length=150)
     birthDate = serializers.DateField(source="birth_date")
-    phone = serializers.RegexField(
-        regex=r"^\+?[0-9\s-]{7,}$",
-        max_length=32,
-        error_messages={"invalid": "Podaj poprawny numer telefonu."},
-    )
+    phone = serializers.CharField(max_length=PHONE_MAX_LENGTH, validators=[phone_validator])
     password = serializers.CharField(write_only=True, trim_whitespace=False)
     confirmData = serializers.BooleanField(write_only=True)
     acceptTerms = serializers.BooleanField(write_only=True)

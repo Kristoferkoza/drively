@@ -1,6 +1,8 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateTimeField
+
 from ..models import (
     CourseDocumentStatus,
     InstructorAssignmentProposalReason,
@@ -226,7 +228,7 @@ class SchoolStudentInstructorProposalSerializer(serializers.Serializer):
         default=InstructorAssignmentProposalReason.LONG_WAIT,
     )
     message = serializers.CharField(required=False, allow_blank=True, max_length=1200)
-    expiresAt = serializers.DateTimeField(required=False, allow_null=True)
+    expiresAt = BoundedDateTimeField(required=False, allow_null=True)
 
 
 class SchoolStudentInstructorProposalCancelSerializer(serializers.Serializer):

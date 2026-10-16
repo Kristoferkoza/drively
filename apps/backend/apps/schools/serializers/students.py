@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING
 from apps.common.date_fields import BoundedDateField
+from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 from apps.users.serializers.birth_date import validate_birth_date
 
 from ..models import (
@@ -175,7 +176,12 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     email = serializers.EmailField(max_length=254)
     firstName = serializers.CharField(max_length=150)
     lastName = serializers.CharField(max_length=150)
-    phone = serializers.CharField(required=False, allow_blank=True, max_length=32)
+    phone = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=PHONE_MAX_LENGTH,
+        validators=[phone_validator],
+    )
     # Optional, the office may not know it; it decides the guardian consent.
     birthDate = BoundedDateField(required=False, allow_null=True)
 
@@ -185,7 +191,7 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     # school settling outside the system still records the enrolment, and a
     # price it has not agreed yet is nearer to nothing than to a guess.
     totalPrice = serializers.IntegerField(min_value=0, max_value=INTEGER_CEILING)
-    startedAt = serializers.DateField(required=False, allow_null=True)
+    startedAt = BoundedDateField(required=False, allow_null=True)
     # required exactly when the office is assigned to more than one
     # branch; the service decides, see `resolve_creation_branch`.
     branchUuid = serializers.UUIDField(required=False, allow_null=True)

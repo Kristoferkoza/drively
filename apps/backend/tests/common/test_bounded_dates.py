@@ -3,9 +3,15 @@
 import uuid
 
 import pytest
+from rest_framework import serializers
 from rest_framework.test import APIClient
 
-from apps.common.date_fields import OUT_OF_RANGE_MESSAGE
+from apps.common.date_fields import (
+    NONEXISTENT_DATE_MESSAGE,
+    OUT_OF_RANGE_MESSAGE,
+    BoundedDateField,
+    BoundedDateTimeField,
+)
 from apps.schools.models import SchoolStaffDataScope
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
@@ -15,6 +21,29 @@ from tests.helpers.users import create_user
 pytestmark = pytest.mark.django_db
 
 COURSE = uuid.uuid4()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        (BoundedDateField(), "2027-02-29"),
+        (BoundedDateField(), "2026-04-31"),
+        (BoundedDateTimeField(), "2027-02-29T10:00:00+01:00"),
+    ],
+    ids=["leap-day", "april-31", "date-time"],
+)
+def test_a_well_formed_day_that_does_not_exist_is_named_as_such(field, value):
+    with pytest.raises(serializers.ValidationError) as refusal:
+        field.run_validation(value)
+
+    assert refusal.value.detail == [NONEXISTENT_DATE_MESSAGE]
+
+
+def test_a_date_in_another_shape_keeps_the_format_message():
+    with pytest.raises(serializers.ValidationError) as refusal:
+        BoundedDateField().run_validation("29.02.2027")
+
+    assert refusal.value.detail[0].code == "invalid"
 
 
 @pytest.mark.parametrize(

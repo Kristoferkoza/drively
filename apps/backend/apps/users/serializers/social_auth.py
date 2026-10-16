@@ -8,6 +8,7 @@ from apps.common.brand import BRAND_NAME
 from apps.common.models import fit_to_column
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthTokenKind
+from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 from apps.users.services.social_auth import (
     SocialOAuthError,
     consume_social_auth_token,
@@ -125,11 +126,7 @@ class SocialAuthOnboardingCompleteSerializer(
         source="last_name", max_length=150, required=False, allow_blank=True
     )
     birthDate = serializers.DateField(source="birth_date")
-    phone = serializers.RegexField(
-        regex=r"^\+?[0-9\s-]{7,}$",
-        max_length=32,
-        error_messages={"invalid": "Podaj poprawny numer telefonu."},
-    )
+    phone = serializers.CharField(max_length=PHONE_MAX_LENGTH, validators=[phone_validator])
     confirmData = serializers.BooleanField(write_only=True)
     acceptTerms = serializers.BooleanField(write_only=True)
     acceptPrivacy = serializers.BooleanField(write_only=True)

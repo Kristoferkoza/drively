@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateTimeField
+
 from ..models import TheoryAttendanceStatus
 from ..presenters.users import get_user_display_name
 from ..selectors.theory import theory_attendance_open
@@ -46,8 +48,8 @@ class TheorySessionListResponseSerializer(serializers.Serializer):
 class TheorySessionWriteSerializer(serializers.Serializer):
     topic = serializers.CharField(max_length=200)
     location = serializers.CharField(max_length=200)
-    startsAt = serializers.DateTimeField()
-    endsAt = serializers.DateTimeField()
+    startsAt = BoundedDateTimeField()
+    endsAt = BoundedDateTimeField()
     notes = serializers.CharField(max_length=2000, allow_blank=True, required=False)
     instructorUuid = serializers.UUIDField(required=False, allow_null=True)
     # required exactly when the planner is assigned to more than one
