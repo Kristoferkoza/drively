@@ -73,3 +73,12 @@ zastępuje. Instruktor z każdej zamkniętej zakładki Operacji trafia do „Moj
 jazdy do potwierdzenia”, z kalendarza szkoły do kalendarza w Lekcjach, a biuro z
 płatności do cennika i z edycji kadry do zakładki „Zespół”. Dopiero gdy takiej
 zakładki nie ma, przycisk wraca do centrum szkoły.
+
+Odmowa zostaje dla adresu wpisanego ręcznie. Zakładka, kafel ani link w panelu
+nie prowadzą instruktora ani biura na stronę odmowy: zamknięta zakładka znika z
+paska, a licznik, którego lista jest dla osoby zamknięta, zostaje liczbą bez
+odnośnika. Jedynym zostawionym wyjątkiem jest sekcja należności w Analityce
+(opisana w „Operacjach szkoły”): strona otwiera się obu rolom, a sekcja mówi,
+że raport istnieje i o jakie uprawnienie poprosić. Pilnuje tego
+`e2e/panel-links-never-end-in-a-refusal.spec.ts`, który przechodzi każdy link
+panelu jako instruktor i jako biuro.

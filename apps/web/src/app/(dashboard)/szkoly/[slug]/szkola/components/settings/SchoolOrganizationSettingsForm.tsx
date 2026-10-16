@@ -2,6 +2,7 @@
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import { updateSchoolSettingsAction } from '../../lib/settings/actions';
 import {
@@ -21,12 +22,14 @@ interface SchoolOrganizationSettingsFormProps {
     schoolSlug: string;
     organization: SchoolSettingsOrganization;
     canEdit: boolean;
+    capabilities: SchoolPolicy['capabilities'];
 }
 
 export const SchoolOrganizationSettingsForm = ({
     schoolSlug,
     organization,
     canEdit,
+    capabilities,
 }: SchoolOrganizationSettingsFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
@@ -72,6 +75,7 @@ export const SchoolOrganizationSettingsForm = ({
             <SchoolOrganizationStats
                 schoolSlug={schoolSlug}
                 organization={organization}
+                capabilities={capabilities}
             />
         </div>
     );

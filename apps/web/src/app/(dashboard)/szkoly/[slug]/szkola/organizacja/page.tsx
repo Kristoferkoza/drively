@@ -12,11 +12,12 @@ export default renderSchoolSettingsPage({
     title: 'Organizacja',
     description:
         'Uzupełnij dane rejestrowe szkoły i sprawdź liczniki: ilu macie pracowników i pojazdów.',
-    render: (settings, { schoolSlug, canEdit }) => (
+    render: (settings, { schoolSlug, canEdit, capabilities }) => (
         <SchoolOrganizationSettingsForm
             schoolSlug={schoolSlug}
             organization={settings.organization}
             canEdit={canEdit}
+            capabilities={capabilities}
         />
     ),
 });

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { Heading } from '@/components/Heading';
 
-import { toSchoolPolicy } from '@/lib/work-permissions';
+import { toSchoolPolicy, type SchoolPolicy } from '@/lib/work-permissions';
 
 import {
     getSchoolAccessOrForbidden,
@@ -20,7 +20,11 @@ interface SchoolSettingsPageOptions {
     description: string;
     render: (
         settings: SchoolSettings,
-        context: { schoolSlug: string; canEdit: boolean },
+        context: {
+            schoolSlug: string;
+            canEdit: boolean;
+            capabilities: SchoolPolicy['capabilities'];
+        },
     ) => ReactNode;
 }
 
@@ -60,6 +64,7 @@ export const renderSchoolSettingsPage =
                     {render(settings, {
                         schoolSlug: slug,
                         canEdit: access.canEditSchoolSettings,
+                        capabilities: access.capabilities,
                     })}
                 </div>
             </SchoolProfileAreaShell>
