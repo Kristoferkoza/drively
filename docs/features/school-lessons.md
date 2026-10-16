@@ -263,6 +263,8 @@ zmieniono (X, Escape, kliknięcie obok, przejście linkiem), najpierw pyta
 edycję. Szkicu nikt nie zapisuje: ponowne otwarcie czyta dokumentację od nowa,
 więc to, co widać, jest zawsze stanem serwera.
 
+Wpis oficjalny i notatka instruktorska zapamiętują, w jakim stanie otwarto okno. „Zapisz dokumentację” odmawia z komunikatem „Ten wpis zmienił się, zanim zapisałeś swoje zmiany.”, jeśli w międzyczasie ktoś inny zmienił którąkolwiek z zapisywanych części, i wtedy nie zapisuje żadnej z nich. Bez tej odmowy instruktor i biuro edytujący tę samą jazdę cofaliby nawzajem swoje poprawki. Po odmowie wystarczy zamknąć okno i otworzyć je ponownie.
+
 **Strona `/szkoly/<szkoła>/lekcje/<jazda>/dokumentacja`** trzyma to, co robi się
 rzadko i co potrzebuje własnego adresu: zakres uprawnień w tym widoku, historię
 zmian, korekty wpisu oficjalnego wraz z ich zatwierdzaniem i odrzucaniem oraz

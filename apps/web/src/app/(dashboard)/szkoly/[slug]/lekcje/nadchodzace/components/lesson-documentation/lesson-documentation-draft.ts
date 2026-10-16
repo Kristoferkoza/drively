@@ -117,6 +117,9 @@ export const buildUpdatePayload = (
                 draft.officialEntry.vehicleRegistrationSnapshot,
             instructorRecordNumberSnapshot:
                 draft.officialEntry.instructorRecordNumberSnapshot,
+            // The read the draft came from, so the backend refuses a save made after a colleague's.
+            expectedUpdatedAt:
+                documentation.officialEntry?.updatedAt.toISOString(),
         };
     }
 
@@ -131,6 +134,8 @@ export const buildUpdatePayload = (
             progressRating: draft.teachingNote.progressRating,
             nextLessonPlan: draft.teachingNote.nextLessonPlan,
             privateNote: draft.teachingNote.privateNote,
+            expectedUpdatedAt:
+                documentation.teachingNote?.updatedAt.toISOString(),
         };
     }
 

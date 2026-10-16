@@ -177,6 +177,27 @@ describe('buildUpdatePayload', () => {
         assert.ok(payload.teachingNote);
     });
 
+    it('carries the read each section was drafted from', () => {
+        const documentation = withPermissions(true, true);
+        const payload = buildUpdatePayload(
+            documentation,
+            createDraft(documentation),
+        );
+
+        assert.equal(
+            payload.officialEntry?.expectedUpdatedAt,
+            '2026-06-29T08:30:00.000Z',
+        );
+        assert.equal(
+            payload.teachingNote?.expectedUpdatedAt,
+            '2026-06-29T08:35:00.000Z',
+        );
+        assert.equal(
+            lessonDocumentationUpdatePayloadSchema.safeParse(payload).success,
+            true,
+        );
+    });
+
     it('returns an empty payload when nothing is editable', () => {
         const documentation = withPermissions(false, false);
         const payload = buildUpdatePayload(

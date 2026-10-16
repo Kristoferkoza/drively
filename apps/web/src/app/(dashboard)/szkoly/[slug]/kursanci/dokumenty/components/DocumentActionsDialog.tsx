@@ -43,6 +43,7 @@ export const DocumentActionsDialog = ({
             status: document.status,
             documentNumber: document.documentNumber,
             note: document.note,
+            expectedUpdatedAt: document.updatedAt.toISOString(),
         }),
         [document, schoolSlug],
     );

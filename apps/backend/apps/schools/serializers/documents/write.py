@@ -3,6 +3,8 @@ import re
 from django.utils import timezone
 from rest_framework import serializers
 
+from apps.common.date_fields import BoundedDateTimeField
+
 from ...models import CourseDocumentStatus, CourseDocumentType
 from ...services.readiness import sync_readiness_from_document
 
@@ -13,6 +15,8 @@ class CourseDocumentUpdateSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=CourseDocumentStatus.values)
     documentNumber = serializers.CharField(required=False, allow_blank=True, max_length=64)
     note = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    # The form's read of the document; a save from an older read is refused, not merged.
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
 
     def validate_documentNumber(self, value):
         if self.instance.type != CourseDocumentType.PKK or not value:

@@ -32,6 +32,7 @@ export const schoolCourseDocumentUpdateSchema = z.object({
     status: courseDocumentStatusSchema,
     documentNumber: z.string().max(64),
     note: z.string().max(255),
+    expectedUpdatedAt: z.iso.datetime({ offset: true }),
 });
 
 export const rawSchoolCourseDocumentListResponseSchema = createRawSchema(

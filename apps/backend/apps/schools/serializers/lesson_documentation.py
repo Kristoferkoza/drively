@@ -244,6 +244,8 @@ class MyCourseLessonCardSerializer(_OfficialEntryFieldsSerializer):
 
 
 class LessonOfficialEntryUpdateSerializer(serializers.Serializer):
+    # The form's read of this entry; a save from an older read is refused, not merged.
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
     lessonDate = BoundedDateField(required=False)
     startedAt = BoundedDateTimeField(required=False)
     endedAt = BoundedDateTimeField(required=False)
@@ -288,6 +290,8 @@ class LessonOfficialEntryUpdateSerializer(serializers.Serializer):
 
 
 class LessonTeachingNoteUpdateSerializer(serializers.Serializer):
+    # The form's read of this note; a save from an older read is refused, not merged.
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
     visibility = serializers.CharField(required=False)
     programTopic = serializers.CharField(required=False, allow_blank=True, max_length=255)
     routeSummary = serializers.CharField(required=False, allow_blank=True, max_length=500)

@@ -30,6 +30,7 @@ export const updateSchoolCourseDocumentService = async ({
     status,
     documentNumber,
     note,
+    expectedUpdatedAt,
 }: SchoolCourseDocumentUpdateInput): Promise<
     MutationResult<'document', SchoolCourseDocument>
 > => {
@@ -38,7 +39,7 @@ export const updateSchoolCourseDocumentService = async ({
             schoolSlug,
             documentUuid,
         }),
-        { status, documentNumber, note },
+        { status, documentNumber, note, expectedUpdatedAt },
     );
 
     return readMutation(response, {
@@ -46,5 +47,6 @@ export const updateSchoolCourseDocumentService = async ({
         parse: (raw) => rawSchoolCourseDocumentSchema.parse(raw),
         fallbackMessage: 'Nie udało się zaktualizować dokumentu.',
         failureCode: 'SCHOOL_COURSE_DOCUMENT_UPDATE_FAILED',
+        refusalStatuses: [400, 403, 404, 409],
     });
 };

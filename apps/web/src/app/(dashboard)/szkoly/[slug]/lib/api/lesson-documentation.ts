@@ -200,6 +200,7 @@ export const updateSchoolLessonDocumentation = async (
         parse: (raw) => rawLessonDocumentationSchema.parse(raw),
         fallbackMessage: 'Nie udało się zapisać dokumentacji lekcji.',
         failureCode: 'LESSON_DOCUMENTATION_UPDATE_FAILED',
+        refusalStatuses: [400, 403, 404, 409],
     });
 };
 

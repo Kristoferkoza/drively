@@ -1,4 +1,4 @@
-"""Two office members accept and reject the same document at once. The endpoint takes no
+"""Two office members accept and reject the same document at once. Neither request sends
 `expectedUpdatedAt`, so the last commit wins; the lock guarantees one coherent row, status and
 reviewer together. PostgreSQL only: SQLite has no row locking.
 """

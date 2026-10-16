@@ -21,6 +21,7 @@ const getDocumentUpdateInput = (formData: FormData) =>
         status: formData.get('status'),
         documentNumber: getStringValue(formData, 'documentNumber'),
         note: getStringValue(formData, 'note'),
+        expectedUpdatedAt: getStringValue(formData, 'expectedUpdatedAt'),
     });
 
 const getDocumentPaths = (

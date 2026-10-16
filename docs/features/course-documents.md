@@ -127,6 +127,10 @@ dla szkoły:
 - **Do poprawy** - Do poprawy albo Odrzucony,
 - **Przyjęty** - Zaakceptowany.
 
+### Zapis z nieaktualnego okna
+
+Okno zmiany statusu zapamiętuje, w jakim stanie otwarto dokument. Zapis statusu, numeru i notatki odmawia z komunikatem „Ten wpis zmienił się, zanim zapisałeś swoje zmiany.”, jeśli w międzyczasie ktoś inny zmienił ten dokument. Bez tej odmowy druga osoba odrzuciłaby po cichu dokument, który pierwsza właśnie zaakceptowała. Po odmowie wystarczy odświeżyć stronę i zapisać jeszcze raz. Zapis bez znacznika, na przykład z innego klienta API, działa jak dotąd.
+
 ## Checklista formalności a dokumenty
 
 Formularz „Zapisz checklistę" na karcie kursanta nie ma pól dokumentów ani

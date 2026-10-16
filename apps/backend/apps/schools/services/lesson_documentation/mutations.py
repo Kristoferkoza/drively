@@ -2,6 +2,8 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
+from apps.common.exceptions import StaleWrite, is_stale_write
+
 from ...models import (
     DrivingLessonStatus,
     LessonDocumentationAuditAction,
@@ -48,6 +50,12 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
     )
     official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
     teaching_note = LessonTeachingNote.objects.select_for_update().get(pk=teaching_note.pk)
+    # Both are judged before either is written, so a refused half leaves the other untouched.
+    for key, record in (("officialEntry", official_entry), ("teachingNote", teaching_note)):
+        if key in data and is_stale_write(
+            data[key].pop("expectedUpdatedAt", None), record.updated_at
+        ):
+            raise StaleWrite
 
     if "officialEntry" in data:
         if not can_edit_lesson_official_entry(membership, lesson):

@@ -4,6 +4,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.query_serializers import read_query
 
 from ..selectors.documents import (
@@ -72,6 +73,8 @@ class SchoolCourseDocumentDetailView(APIView):
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
+        if is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), document.updated_at):
+            raise StaleWrite
         document = serializer.save()
         response_serializer = SchoolCourseDocumentSerializer(
             document,

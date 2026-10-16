@@ -198,6 +198,7 @@ export const lessonOfficialEntryUpdatePayloadSchema = z.object({
     officialTopic: optionalTrimmedStringSchema(255),
     vehicleRegistrationSnapshot: optionalTrimmedStringSchema(32),
     instructorRecordNumberSnapshot: optionalTrimmedStringSchema(64),
+    expectedUpdatedAt: z.iso.datetime({ offset: true }).optional(),
 });
 
 export const lessonTeachingNoteUpdatePayloadSchema = z.object({
@@ -212,6 +213,7 @@ export const lessonTeachingNoteUpdatePayloadSchema = z.object({
         .optional(),
     nextLessonPlan: optionalLongTextSchema,
     privateNote: optionalLongTextSchema,
+    expectedUpdatedAt: z.iso.datetime({ offset: true }).optional(),
 });
 
 export const lessonOfficialEntrySignaturePayloadSchema = z.object({
