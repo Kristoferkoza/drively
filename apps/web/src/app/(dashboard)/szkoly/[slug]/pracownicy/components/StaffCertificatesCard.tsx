@@ -48,6 +48,8 @@ interface StaffCertificatesCardProps {
     psychologicalExamValidUntil: Date | null;
     instructorLicenceValidUntil: Date | null;
     canEdit: boolean;
+    // Read at save time, not kept in state: a save on another card refreshes it.
+    updatedAt: Date;
 }
 
 // Recording your own medical exam date cannot escalate your own access, so
@@ -60,6 +62,7 @@ export const StaffCertificatesCard = ({
     psychologicalExamValidUntil,
     instructorLicenceValidUntil,
     canEdit,
+    updatedAt,
 }: StaffCertificatesCardProps) => {
     const rows: CertificateRow[] = [
         {
@@ -107,6 +110,7 @@ export const StaffCertificatesCard = ({
                     instructorLicenceValidUntil:
                         draft.instructorLicenceValidUntil || null,
                 },
+                updatedAt.toISOString(),
             );
             if (result.success) toast.success(result.message);
             else

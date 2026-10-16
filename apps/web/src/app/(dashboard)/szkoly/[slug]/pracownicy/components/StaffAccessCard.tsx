@@ -51,6 +51,8 @@ interface StaffAccessCardProps {
     catalog: PermissionCatalog;
     canEdit: boolean;
     isSelf: boolean;
+    // Read at save time, not kept in state: a save on another card refreshes it.
+    updatedAt: Date;
 }
 
 export const StaffAccessCard = ({
@@ -62,6 +64,7 @@ export const StaffAccessCard = ({
     branchUuids,
     canEdit,
     isSelf,
+    updatedAt,
 }: StaffAccessCardProps) => {
     const [draft, setDraft] = useState<WorkPermissions>(permissions);
     const [scope, setScope] = useState<DataScope>(dataScope);
@@ -92,6 +95,7 @@ export const StaffAccessCard = ({
                     dataScope: scope,
                     branchUuids: draftBranches,
                 },
+                updatedAt.toISOString(),
             );
             if (result.success) toast.success(result.message);
             else

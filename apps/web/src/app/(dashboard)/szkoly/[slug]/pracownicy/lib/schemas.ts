@@ -63,6 +63,7 @@ export const staffMemberDetailsSchema = staffMemberBaseSchema
         categories: z.array(z.string()),
         instructorRecordNumber: z.string(),
         branchUuids: z.array(z.uuid()),
+        updatedAt: dateTimeSchema,
         // Whole counts; the two lists beside them are a preview of eight.
         activeStudentsCount: z.int().nonnegative(),
         activeStudents: z.array(staffStudentSummarySchema),
@@ -84,6 +85,7 @@ export const staffTeachingFormSchema = z.object({
         .string()
         .trim()
         .max(64, 'Numer ewidencyjny może mieć najwyżej 64 znaki.'),
+    expectedUpdatedAt: z.iso.datetime({ offset: true }),
 });
 
 export type StaffTeachingInput = z.infer<typeof staffTeachingFormSchema>;

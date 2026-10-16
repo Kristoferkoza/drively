@@ -17,6 +17,7 @@ export const updateStaffCertificatesAction = async (
         psychologicalExamValidUntil: string | null;
         instructorLicenceValidUntil: string | null;
     },
+    expectedUpdatedAt: string,
 ): Promise<FormState> =>
     runMutationAction({
         mutate: () =>
@@ -26,7 +27,7 @@ export const updateStaffCertificatesAction = async (
                     staffUuid,
                     section: 'certificates',
                 }),
-                dates,
+                { ...dates, expectedUpdatedAt },
             ),
         isSuccess: responseSucceeded,
         failure: async (response) => ({

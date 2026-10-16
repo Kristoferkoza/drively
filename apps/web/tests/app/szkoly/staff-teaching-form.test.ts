@@ -10,6 +10,7 @@ const parse = (instructorRecordNumber: string) =>
         staffUuid: 'staff',
         categories: ['B', 'C'],
         instructorRecordNumber,
+        expectedUpdatedAt: '2026-10-16T08:00:00.123456Z',
     });
 
 describe('staff teaching form', () => {
@@ -23,6 +24,18 @@ describe('staff teaching form', () => {
 
     it('accepts a blank number, which clears it', () => {
         assert.equal(parse('').success, true);
+    });
+
+    it('refuses a save without the card read it was made from', () => {
+        const result = staffTeachingFormSchema.safeParse({
+            schoolSlug: 'osk',
+            staffUuid: 'staff',
+            categories: ['B'],
+            instructorRecordNumber: '',
+            expectedUpdatedAt: '',
+        });
+
+        assert.equal(result.success, false);
     });
 
     it('refuses a number longer than its column', () => {

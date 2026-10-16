@@ -2,7 +2,7 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.common.date_fields import BoundedDateField
+from apps.common.date_fields import BoundedDateField, BoundedDateTimeField
 from apps.licensing.models import LicenseCategory
 
 from ...models import (
@@ -93,6 +93,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
     categories = serializers.JSONField()
     instructorRecordNumber = serializers.CharField(source="instructor_record_number")
     branchUuids = serializers.SerializerMethodField()
+    updatedAt = serializers.DateTimeField(source="updated_at", read_only=True)
     # The whole count beside a preview of eight, so a tile never counts the preview.
     activeStudentsCount = serializers.SerializerMethodField()
     activeStudents = serializers.SerializerMethodField()
@@ -109,6 +110,7 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
             "categories",
             "instructorRecordNumber",
             "branchUuids",
+            "updatedAt",
             "activeStudentsCount",
             "activeStudents",
             "upcomingLessonsCount",
@@ -223,6 +225,8 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
     """
 
     permissions = serializers.DictField(child=serializers.BooleanField(), required=False)
+    # The card's read of the membership; a save from an older read is refused instead of undoing a colleague's edit.
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
     # A named preset instead of the map, resolved here because a client copy of
     # the policy grants the wrong thing silently when it drifts. The phone sends
     # this, the panel still sends the full map.
@@ -278,6 +282,8 @@ class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):
     medicalExamValidUntil = BoundedDateField(allow_null=True)
     psychologicalExamValidUntil = BoundedDateField(allow_null=True)
     instructorLicenceValidUntil = BoundedDateField(allow_null=True)
+    # The card's read of the membership; a save from an older read is refused instead of undoing a colleague's edit.
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
 
 
 class SchoolStaffTeachingUpdateSerializer(serializers.Serializer):
@@ -288,6 +294,8 @@ class SchoolStaffTeachingUpdateSerializer(serializers.Serializer):
 
     # The catalogue holds about fifteen codes; the cap keeps a padded body from tying up a worker.
     categories = serializers.ListField(child=serializers.CharField(max_length=16), max_length=32)
+    # The card's read of the membership; a save from an older read is refused instead of undoing a colleague's edit.
+    expectedUpdatedAt = BoundedDateTimeField(required=False)
     instructorRecordNumber = serializers.CharField(max_length=64, allow_blank=True)
 
     def validate_categories(self, value):

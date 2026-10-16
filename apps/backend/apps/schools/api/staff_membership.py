@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.day_bounds import week_start_for
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.query_serializers import PagedQuerySerializer, read_query
 
 from ..models import (
@@ -66,6 +67,8 @@ class SchoolStaffCertificatesView(APIView):
         payload.is_valid(raise_exception=True)
 
         target = _get_staff_target(membership, staff_uuid, for_update=True)
+        if is_stale_write(payload.validated_data.get("expectedUpdatedAt"), target.updated_at):
+            raise StaleWrite
 
         update_fields = []
         for api_field, model_field in _CERTIFICATE_FIELD_MAP.items():
@@ -98,6 +101,8 @@ class SchoolStaffTeachingView(APIView):
         payload.is_valid(raise_exception=True)
 
         target = _get_staff_target(membership, staff_uuid, for_update=True)
+        if is_stale_write(payload.validated_data.get("expectedUpdatedAt"), target.updated_at):
+            raise StaleWrite
         set_membership_teaching(
             target,
             categories=payload.validated_data["categories"],

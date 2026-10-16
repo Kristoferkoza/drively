@@ -93,6 +93,7 @@ export const StaffMemberDetails = ({
                 staffUuid={staff.uuid}
                 categories={staff.categories}
                 instructorRecordNumber={staff.instructorRecordNumber}
+                updatedAt={staff.updatedAt}
                 categoryOptions={categoryOptions}
                 canEdit={canManageStaff}
             />
@@ -102,6 +103,7 @@ export const StaffMemberDetails = ({
                 medicalExamValidUntil={staff.medicalExamValidUntil}
                 psychologicalExamValidUntil={staff.psychologicalExamValidUntil}
                 instructorLicenceValidUntil={staff.instructorLicenceValidUntil}
+                updatedAt={staff.updatedAt}
                 canEdit={canManagePermissions}
             />
             {catalog && (
@@ -112,6 +114,7 @@ export const StaffMemberDetails = ({
                     dataScope={staff.dataScope}
                     catalog={catalog}
                     branchUuids={staff.branchUuids}
+                    updatedAt={staff.updatedAt}
                     canEdit={canManagePermissions}
                     isSelf={isSelf}
                 />

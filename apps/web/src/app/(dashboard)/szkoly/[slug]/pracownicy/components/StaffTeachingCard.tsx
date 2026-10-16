@@ -23,6 +23,7 @@ interface StaffTeachingCardProps {
     instructorRecordNumber: string;
     categoryOptions: LicenseCategory[];
     canEdit: boolean;
+    updatedAt: Date;
 }
 
 // Scheduling offers an instructor only for categories listed here, and a lesson
@@ -34,11 +35,18 @@ export const StaffTeachingCard = ({
     instructorRecordNumber,
     categoryOptions,
     canEdit,
+    updatedAt,
 }: StaffTeachingCardProps) => {
     const [open, setOpen] = useState(false);
     const defaultFormValues = useMemo(
-        () => ({ schoolSlug, staffUuid, categories, instructorRecordNumber }),
-        [schoolSlug, staffUuid, categories, instructorRecordNumber],
+        () => ({
+            schoolSlug,
+            staffUuid,
+            categories,
+            instructorRecordNumber,
+            expectedUpdatedAt: updatedAt.toISOString(),
+        }),
+        [schoolSlug, staffUuid, categories, instructorRecordNumber, updatedAt],
     );
     const formState = useDialogForm({
         action: updateStaffTeaching,

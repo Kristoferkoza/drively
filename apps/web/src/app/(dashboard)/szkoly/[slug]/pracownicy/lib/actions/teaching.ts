@@ -24,6 +24,10 @@ export const updateStaffTeaching = async (
                         data,
                         'instructorRecordNumber',
                     ),
+                    expectedUpdatedAt: getStringValue(
+                        data,
+                        'expectedUpdatedAt',
+                    ),
                 }),
             ),
         mutate: (input) => updateSchoolStaffTeaching(input),

@@ -87,6 +87,7 @@ export const updateSchoolStaffTeaching = async ({
     staffUuid,
     categories,
     instructorRecordNumber,
+    expectedUpdatedAt,
 }: StaffTeachingInput): Promise<MutationResult<'saved'>> => {
     const response = await api.patch(
         schoolsApiPaths.membershipStaffSection.format({
@@ -94,7 +95,7 @@ export const updateSchoolStaffTeaching = async ({
             staffUuid,
             section: 'teaching',
         }),
-        { categories, instructorRecordNumber },
+        { categories, instructorRecordNumber, expectedUpdatedAt },
     );
 
     return readMutation(response, {
@@ -102,5 +103,6 @@ export const updateSchoolStaffTeaching = async ({
         fallbackMessage:
             'Nie udało się zapisać kategorii i numeru ewidencyjnego.',
         failureCode: 'SCHOOL_STAFF_TEACHING_UPDATE_FAILED',
+        refusalStatuses: [400, 403, 404, 409],
     });
 };

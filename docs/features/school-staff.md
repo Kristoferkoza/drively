@@ -115,6 +115,12 @@ Konczace sie terminy trafiaja do **skrzynki spraw operacyjnych** tak samo jak
 terminy pojazdow, wiec biuro widzi je razem z reszta zaleglosci zamiast szukac
 po kartach pracownikow.
 
+## Zapis z nieaktualnej karty
+
+Karta pracownika zapamiętuje, w jakim stanie ją otwarto. Zapis dostępu (uprawnienia, zakres danych i oddziały), terminów ważności oraz kategorii i numeru ewidencyjnego odmawia z komunikatem „Ten wpis zmienił się, zanim zapisałeś swoje zmiany.”, jeśli w międzyczasie ktoś inny zmienił tego pracownika. Bez tej odmowy druga osoba przywróciłaby po cichu uprawnienie, które pierwsza właśnie odebrała. Po odmowie wystarczy odświeżyć stronę i zapisać jeszcze raz.
+
+Trzy sekcje karty dzielą jeden znacznik, a każdy zapis odświeża stronę, więc kolejne zapisy z tej samej otwartej karty przechodzą. Odmowę wywoła też zmiana dokonana gdzie indziej, na przykład zmiana statusu członkostwa albo zmiana domyślnej długości jazdy instruktora w kalendarzu. Aplikacja mobilna nie wysyła jeszcze znacznika, więc jej zapis dostępu działa jak dotąd.
+
 ## Zgloszenia i dolaczanie do szkoly
 
 Nowi pracownicy dolaczaja do szkoly **kodem dolaczenia** - szkola przekazuje im

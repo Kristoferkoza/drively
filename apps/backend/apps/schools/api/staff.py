@@ -6,6 +6,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.query_serializers import read_query
 from apps.common.search import filter_by_words
 
@@ -202,6 +203,8 @@ class SchoolStaffPermissionsView(APIView):
             raise PermissionDenied(
                 "Nie możesz zmienić własnych uprawnień.", code="own_permissions_locked"
             )
+        if is_stale_write(payload.validated_data.get("expectedUpdatedAt"), target.updated_at):
+            raise StaleWrite
 
         # Both halves are one decision, so the pair is judged before either is
         # written, whichever of the two this request happens to carry.
@@ -231,7 +234,15 @@ class SchoolStaffPermissionsView(APIView):
                 scope,
                 list(branches.values_list("id", flat=True)),
             )
-            if scope != target.data_scope:
+            branch_ids = (
+                set(branches.values_list("id", flat=True))
+                if scope == SchoolStaffDataScope.BRANCHES
+                else set()
+            )
+            # The branch list lives off the row, so a change to it moves `updated_at` itself.
+            if scope != target.data_scope or branch_ids != set(
+                target.branches.values_list("id", flat=True)
+            ):
                 target.data_scope = scope
                 target.save(update_fields=["data_scope", "updated_at"])
 

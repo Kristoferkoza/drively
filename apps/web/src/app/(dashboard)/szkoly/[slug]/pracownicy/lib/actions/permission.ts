@@ -19,6 +19,7 @@ export const updateStaffAccessAction = async (
         dataScope: DataScope;
         branchUuids: string[];
     },
+    expectedUpdatedAt: string,
 ): Promise<FormState> =>
     runMutationAction({
         mutate: () =>
@@ -37,6 +38,7 @@ export const updateStaffAccessAction = async (
                         access.dataScope === 'branches'
                             ? access.branchUuids
                             : [],
+                    expectedUpdatedAt,
                 },
             ),
         isSuccess: responseSucceeded,
