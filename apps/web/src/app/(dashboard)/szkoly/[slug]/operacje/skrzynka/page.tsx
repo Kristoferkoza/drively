@@ -8,7 +8,7 @@ import { isForbidden } from '@/server';
 
 import { getSchoolAccessOrNotFound } from '../../lib/access';
 import { getSchoolOperationsInbox } from '../../lib/api/school';
-import { AreaDenialState } from '../../shared/components/AreaDenialState';
+import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { OperationsInboxList } from '../components/OperationsInboxList';
 import {
     OPERATIONS_INBOX_PAGE_SIZE,
@@ -56,7 +56,13 @@ const SchoolOperationsInboxPage = async ({
     });
 
     if (isForbidden(inbox)) {
-        return <AreaDenialState denied="section:operations-inbox" />;
+        return (
+            <SchoolAreaForbidden
+                schoolSlug={slug}
+                denied="section:operations-inbox"
+                titleAs="h2"
+            />
+        );
     }
     if (!inbox) notFound();
 

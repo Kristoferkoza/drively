@@ -1,5 +1,8 @@
 import { schoolRoutes } from '@/lib/routes';
-import { getPermissionLabel, type PermissionKey } from '@/lib/work-permissions';
+import {
+    describePermissionGrant,
+    type PermissionKey,
+} from '@/lib/work-permissions';
 
 // What an empty panel list says depends on who reads it: the one who can fill
 // it gets the first step, everybody else learns who fills it.
@@ -73,7 +76,7 @@ export const hasRecordedRevenue = (
 
 // Names the switch the owner grants, read from the catalogue like a denial.
 const whoCan = (key: PermissionKey) =>
-    `osoba z uprawnieniem „${getPermissionLabel(key)}”`;
+    `osoba z uprawnieniem ${describePermissionGrant(key)}`;
 
 export const getCourseOffersEmptyDescription = (canManagePricing: boolean) =>
     canManagePricing

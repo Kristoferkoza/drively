@@ -1,9 +1,9 @@
 import { BRAND_NAME } from '@/lib/brand';
 import { type PermissionKey } from '@/lib/work-permissions';
 
-// What a person is told when a section is outside their role. The permission name comes
-// from `PERMISSION_META`, and titles are written out because Polish will not template one
-// verb. A reason never names the office: the reader may be the office.
+// What a person is told when a section is outside their role. The permission is named as
+// the owner's access card draws it, and titles are written out because Polish will not
+// template one verb. A reason never names the office: the reader may be the office.
 
 export interface AreaDenial {
     title: string;
@@ -317,7 +317,7 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
         'tab:operations:first-lesson',
         {
             title: 'Planowanie pierwszej jazdy jest poza Twoim zakresem',
-            reason: 'Pierwszą jazdę ustala osoba prowadząca kursantów albo plan zajęć.',
+            reason: 'Pierwszą jazdę planuje osoba, która przydziela kursantów instruktorom albo układa zajęcia całej szkoły.',
             ask: ['canManageStudents', 'canManageLessons'],
         },
     ],

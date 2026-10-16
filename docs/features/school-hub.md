@@ -57,3 +57,19 @@ licznik rośnie: zera nie udają już stanu „wszystko w porządku”. Krok, kt
 czytająca osoba nie może zrobić, nie pojawia się wcale: instruktor w nowej
 szkole widzi zwykłe karty z licznikami swojego zakresu. Liczniki wracają razem z
 pierwszym aktywnym kursantem, a karta wtedy znika.
+
+## Sekcja poza zakresem osoby
+
+Adres sekcji, której rola nie obejmuje, nie kończy się stroną „Nie znaleziono”,
+tylko odmową: tytuł mówi, co jest poza zakresem, powód mówi dlaczego, a ostatnie
+zdanie nazywa uprawnienie tak, jak właściciel widzi je na karcie „Dostęp”
+pracownika. Obszar z podglądem i zarządzaniem to jedna kontrolka, więc odmowa
+podaje jej nazwę i poziom („Kadra” na poziomie „Zarządzanie”), a pojedynczy
+przełącznik swoją nazwę („Dostępność kadry”).
+
+Przycisk odmowy prowadzi tam, gdzie osoba może pracować dalej: do pierwszej
+otwartej dla niej zakładki tego samego obszaru albo obszaru, który jej to
+zastępuje. Instruktor z każdej zamkniętej zakładki Operacji trafia do „Moje
+jazdy do potwierdzenia”, z kalendarza szkoły do kalendarza w Lekcjach, a biuro z
+płatności do cennika i z edycji kadry do zakładki „Zespół”. Dopiero gdy takiej
+zakładki nie ma, przycisk wraca do centrum szkoły.

@@ -167,17 +167,17 @@ describe('an empty list names the first step its reader can take', () => {
             [
                 getCourseOffersEmptyDescription,
                 /^Dodaj pierwszą ofertę/,
-                'Edycja cennika',
+                '„Cennik i katalog kursów” na poziomie „Zarządzanie”',
             ],
             [
                 getServicesEmptyDescription,
                 /^Dodaj jazdy doszkalające/,
-                'Edycja cennika',
+                '„Cennik i katalog kursów” na poziomie „Zarządzanie”',
             ],
             [
                 getVehiclesEmptyDescription,
                 /^Dodaj pojazdy szkoły/,
-                'Zarządzanie pojazdami',
+                '„Pojazdy” na poziomie „Zarządzanie”',
             ],
             [getDocumentsEmptyDescription, /gdy wystawisz/, null],
             [getInstallmentsEmptyDescription, /^Dodaj raty/, null],
@@ -216,7 +216,7 @@ describe('an empty list names the first step its reader can take', () => {
                 canManageLessons: false,
                 canScheduleLesson: false,
             }),
-            /„Zarządzanie zajęciami”/,
+            /„Zajęcia” na poziomie „Zarządzanie”/,
         );
     });
 });

@@ -377,10 +377,17 @@ when one capability opens a whole area: a finance tab (`tab:finances:*`) or the
 school calendar says what the reader opened, not „Finanse".
 
 The requirement travels to the screen; the page never writes the wording. One
-map, `szkoly/[slug]/shared/lib/area-denial.ts`, holds every denial and reads its permission
-labels from `PERMISSION_META`. `apps/web/tests/schools/area-denial.test.ts` scans
+map, `szkoly/[slug]/shared/lib/area-denial.ts`, holds every denial and names each
+permission through `describePermissionGrant` (`@/lib/work-permissions`), as the
+owner's access card draws it: a view or manage key under its pair's label and
+level („Kadra” na poziomie „Zarządzanie”), a flag under its `PERMISSION_META`
+label. `PERMISSION_PAIRS` copies the backend's `WORK_PERMISSION_PAIRS` and
+`WORK_PERMISSION_PAIR_LABELS`, and the same test compares the two.
+`apps/web/tests/schools/area-denial.test.ts` scans
 the panel for gates and fails when a requirement has no copy, or when copy has no
-gate. Before that map, the three hand-written denials all asked for a permission
+gate. `SchoolAreaForbidden` reads the reader's policy and leads its button to the
+area tab `area-denial-back.ts` names for the requirement, when the reader opens
+one, and to the school centre otherwise. Before that map, the three hand-written denials all asked for a permission
 called „Kursanci: zarządzanie", which the staff screen does not have.
 
 A refusal inside a page or a card (a fetch that answered 403, a data scope too

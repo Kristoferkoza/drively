@@ -8,6 +8,15 @@ import {
     describedRequirements,
     formatAskSentence,
 } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/area-denial';
+import { resolveDenialBack } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/area-denial-back';
+import { schoolRoutes } from '@/lib/routes';
+import {
+    INSTRUCTOR_WORK_PERMISSIONS,
+    PERMISSION_PAIRS,
+    describePermissionGrant,
+} from '@/lib/work-permissions';
+
+import { buildSchoolPolicy } from '../helpers/school-policy';
 
 const PANEL = join(
     process.cwd(),
@@ -124,26 +133,48 @@ describe('every gate in the school panel has something to say', () => {
 });
 
 describe('the denial names the permission and the way back', () => {
-    it('reads the label the owner sees on the staff screen', () => {
+    it("names a pair and its level as the owner's access card draws them", () => {
         const { title, description } = describeAreaDenial('finances:view');
 
         assert.equal(title, 'Finanse są poza Twoim zakresem');
-        assert.match(description, /Poproś właściciela o uprawnienie „[^”]+”\./);
+        assert.ok(
+            description.endsWith(
+                'Poproś właściciela o uprawnienie „Finanse” na poziomie „Podgląd”.',
+            ),
+            description,
+        );
+        assert.ok(
+            describeAreaDenial('staff:manage').description.endsWith(
+                'Poproś właściciela o uprawnienie „Kadra” na poziomie „Zarządzanie”.',
+            ),
+        );
+    });
+
+    it('names a switch outside the pairs by its own label', () => {
+        assert.equal(
+            describePermissionGrant('canTeachLessons'),
+            '„Prowadzenie zajęć”',
+        );
     });
 
     it('lists alternatives when any one of several opens the section', () => {
         const { description } = describeAreaDenial('chat:view');
 
-        assert.match(description, /jedno z uprawnień: „[^”]+” lub „[^”]+”\./);
+        assert.ok(
+            description.endsWith(
+                'jedno z uprawnień: „Kursanci” na poziomie „Zarządzanie” lub „Prowadzenie zajęć”.',
+            ),
+            description,
+        );
     });
 
     it('joins three with commas, not with two "lub"', () => {
         // No live denial entry has three keys any more, but the join grammar is production code,
         // so it is tested directly.
         const sentence = formatAskSentence([
-            'canViewStudents',
-            'canViewFinances',
-            'canViewReviews',
+            'canTeachLessons',
+            'canManageAvailability',
+            'canSignLessonDocumentation',
         ]);
 
         assert.match(sentence, /„[^”]+”, „[^”]+” lub „[^”]+”\./);
@@ -263,5 +294,121 @@ describe('the school calendar refusal', () => {
 
         assert.match(reason, /zamknięcia i dodatkowe terminy/);
         assert.doesNotMatch(reason, /jazd|kadry|grafik/);
+    });
+});
+
+describe('the pairs the denial names', () => {
+    it('are the pairs and labels the backend serves to the access card', () => {
+        // Literal path relative to the runner's cwd (`apps/web`).
+        const source = readFileSync(
+            '../backend/apps/schools/permissions.py',
+            'utf8',
+        );
+        const pairs =
+            /^WORK_PERMISSION_PAIRS = \{([\s\S]*?)^\}/m.exec(source)?.[1] ?? '';
+        const pairLabels =
+            /^WORK_PERMISSION_PAIR_LABELS = \{([\s\S]*?)^\}/m.exec(
+                source,
+            )?.[1] ?? '';
+        const labels = new Map(
+            [...pairLabels.matchAll(/"(\w+)": "([^"]+)"/g)].map(
+                ([, pair, label]) => [pair, label],
+            ),
+        );
+        const backend = [
+            ...pairs.matchAll(/"(\w+)": \(\s*"(\w+)",\s*"(\w+)",?\s*\)/g),
+        ].map(([, pair, view, manage]) => [
+            labels.get(pair ?? ''),
+            view,
+            manage,
+        ]);
+
+        assert.equal(backend.length, 12, 'the backend pairs were not found');
+        assert.deepEqual(
+            PERMISSION_PAIRS.map((pair) => [...pair]),
+            backend,
+        );
+    });
+});
+
+describe('the way on from a refusal', () => {
+    const schoolSlug = 'osk';
+    const instructor = buildSchoolPolicy(
+        ['lessons:view', 'students:view', 'documents:view', 'exams:view'],
+        INSTRUCTOR_WORK_PERMISSIONS,
+        ['operations', 'lessons', 'students', 'school'],
+        false,
+    );
+
+    it('sends an instructor from an operations refusal to their own lessons to confirm', () => {
+        for (const requirement of [
+            'section:operations-inbox',
+            'tab:operations:first-lesson',
+            'tab:operations:queue',
+        ] as const) {
+            const back = resolveDenialBack(requirement, schoolSlug, instructor);
+
+            assert.equal(
+                back?.label,
+                'Moje jazdy do potwierdzenia',
+                requirement,
+            );
+            assert.equal(
+                back?.href,
+                schoolRoutes.operationsTab.format({
+                    schoolSlug,
+                    tab: 'rozliczenia',
+                }),
+            );
+        }
+    });
+
+    it('sends the school calendar refusal to the lesson calendar', () => {
+        const back = resolveDenialBack(
+            'section:school-calendar',
+            schoolSlug,
+            instructor,
+        );
+
+        assert.equal(back?.label, 'Kalendarz');
+        assert.match(back?.href ?? '', /\/lekcje\/kalendarz$/);
+    });
+
+    it('sends the office from a finance tab to the price list and from staff editing to the team', () => {
+        const office = buildSchoolPolicy(['pricing:view', 'staff:view'], {}, [
+            'finances',
+            'staff',
+        ]);
+
+        assert.equal(
+            resolveDenialBack('tab:finances:payments', schoolSlug, office)
+                ?.label,
+            'Cennik kursów',
+        );
+        assert.equal(
+            resolveDenialBack('staff:manage', schoolSlug, office)?.label,
+            'Zespół',
+        );
+    });
+
+    it("keeps the school centre when the area is off the reader's menu or there is no target", () => {
+        const withoutOperations = buildSchoolPolicy(
+            ['lessons:view'],
+            INSTRUCTOR_WORK_PERMISSIONS,
+            ['lessons'],
+        );
+
+        assert.equal(
+            resolveDenialBack(
+                'tab:operations:first-lesson',
+                schoolSlug,
+                withoutOperations,
+            ),
+            null,
+        );
+        assert.equal(
+            resolveDenialBack('chat:view', schoolSlug, instructor),
+            null,
+        );
     });
 });

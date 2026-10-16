@@ -1,5 +1,6 @@
 import {
     DATA_SCOPE_LABELS,
+    PAIR_LEVEL_LABELS,
     type DataScope,
     type PermissionKey,
     type WorkPermissions,
@@ -15,9 +16,9 @@ export const held = (permissions: WorkPermissions, key: string) =>
 type PairLevel = 'none' | 'view' | 'manage';
 
 export const PAIR_LEVELS: { value: PairLevel; label: string }[] = [
-    { value: 'none', label: 'Brak' },
-    { value: 'view', label: 'Podgląd' },
-    { value: 'manage', label: 'Zarządzanie' },
+    { value: 'none', label: PAIR_LEVEL_LABELS.none },
+    { value: 'view', label: PAIR_LEVEL_LABELS.view },
+    { value: 'manage', label: PAIR_LEVEL_LABELS.manage },
 ];
 
 /** Triples, not two lookup maps: a variable index into a map is what the linter rightly flags. */

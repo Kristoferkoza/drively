@@ -64,6 +64,50 @@ export const getPermissionLabel = (permission: PermissionKey): string => {
     return label;
 };
 
+export const PAIR_LEVEL_LABELS = {
+    none: 'Brak',
+    view: 'Podgląd',
+    manage: 'Zarządzanie',
+} as const;
+
+// The owner's access card draws each view and manage key as one control under the
+// pair's label: the backend's WORK_PERMISSION_PAIRS and WORK_PERMISSION_PAIR_LABELS.
+export const PERMISSION_PAIRS: readonly [
+    string,
+    PermissionKey,
+    PermissionKey,
+][] = [
+    ['Zajęcia', 'canViewLessons', 'canManageLessons'],
+    [
+        'Dokumentacja',
+        'canViewLessonDocumentation',
+        'canEditLessonDocumentation',
+    ],
+    ['Notatki instruktorskie', 'canViewTeachingNotes', 'canEditTeachingNotes'],
+    ['Kursanci', 'canViewStudents', 'canManageStudents'],
+    ['Egzaminy kursantów', 'canViewExams', 'canManageExams'],
+    ['Dokumenty kursantów', 'canViewDocuments', 'canManageDocuments'],
+    ['Kadra', 'canViewStaff', 'canManageStaff'],
+    ['Pojazdy', 'canViewVehicles', 'canManageVehicles'],
+    ['Cennik i katalog kursów', 'canViewPricing', 'canManagePricing'],
+    ['Opinie i zdawalność', 'canViewReviews', 'canManageReviews'],
+    ['Finanse', 'canViewFinances', 'canManageFinances'],
+    ['Ustawienia szkoły', 'canViewSchoolSettings', 'canEditSchoolSettings'],
+];
+
+/** The switch as the owner finds it on the access card, quoted: a pair at its level, or a flag. */
+export const describePermissionGrant = (permission: PermissionKey): string => {
+    const pair = PERMISSION_PAIRS.find(([, view, manage]) =>
+        [view, manage].includes(permission),
+    );
+    if (!pair) return `„${getPermissionLabel(permission)}”`;
+    const level =
+        permission === pair[1]
+            ? PAIR_LEVEL_LABELS.view
+            : PAIR_LEVEL_LABELS.manage;
+    return `„${pair[0]}” na poziomie „${level}”`;
+};
+
 export const hasPermission = (
     permissions: WorkPermissions,
     permission: PermissionKey,

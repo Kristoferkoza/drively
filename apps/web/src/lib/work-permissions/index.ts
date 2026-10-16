@@ -20,4 +20,11 @@ export {
     hasCapability,
     toSchoolPolicy,
 } from './access';
-export { type PermissionKey, getPermissionLabel, hasPermission } from './utils';
+export {
+    PAIR_LEVEL_LABELS,
+    PERMISSION_PAIRS,
+    type PermissionKey,
+    describePermissionGrant,
+    getPermissionLabel,
+    hasPermission,
+} from './utils';

@@ -5,13 +5,12 @@ import {
     VACATION_CONFLICT_OWNER_NOTE,
     getConflictLessonHref,
 } from '@/app/(dashboard)/szkoly/[slug]/szkola/urlopy/components/vacation-leave-editor-helpers';
-import { getPermissionLabel } from '@/lib/work-permissions';
 
 describe('vacation conflict with no action for the reader', () => {
     it('names the permission that moves or cancels the lesson', () => {
         assert.ok(
             VACATION_CONFLICT_OWNER_NOTE.endsWith(
-                `„${getPermissionLabel('canManageLessons')}”.`,
+                '„Zajęcia” na poziomie „Zarządzanie”.',
             ),
         );
     });

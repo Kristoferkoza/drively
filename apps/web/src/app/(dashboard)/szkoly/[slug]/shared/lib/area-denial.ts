@@ -1,5 +1,5 @@
 import {
-    getPermissionLabel,
+    describePermissionGrant,
     type CapabilityName,
     type PermissionKey,
 } from '@/lib/work-permissions';
@@ -8,7 +8,7 @@ import { AREA_DENIAL_ENTRIES, type AreaDenial } from './area-denial-entries';
 
 /** Exported for the test that pins the "several keys" join grammar (no live entry has 3+ keys any more). */
 export const formatAskSentence = (keys: PermissionKey[]) => {
-    const labels = keys.map((key) => `„${getPermissionLabel(key)}”`);
+    const labels = keys.map(describePermissionGrant);
     if (labels.length === 1)
         return `Poproś właściciela o uprawnienie ${labels[0]}.`;
     const last = labels[labels.length - 1];
