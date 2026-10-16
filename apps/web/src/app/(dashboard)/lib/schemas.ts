@@ -20,6 +20,8 @@ const dashboardNavStateSchema = z.object({
     hasEnrollments: z.boolean(),
     /** The home screen omits the theory block entirely rather than showing a card reading zero. */
     hasTheoryActivity: z.boolean(),
+    /** Whether this account runs payment operations (backend: IsPaymentAdmin). */
+    isPaymentAdmin: z.boolean(),
 });
 
 export const rawDashboardNavStateSchema = createRawSchema(

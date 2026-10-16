@@ -1,3 +1,6 @@
+from django.db.models import Case, F, When
+
+from apps.payments.complaints import PAYMENT_COMPLAINT_OPEN_STATUSES
 from apps.payments.models import PaymentComplaint
 
 
@@ -8,11 +11,19 @@ def get_user_complaints(user, checkout_session):
 
 
 def get_all_complaints():
-    """Every complaint, newest first, with who filed it and what it settled."""
+    """Every complaint with who filed it and what it settled, the longest waiting open one first."""
 
-    return PaymentComplaint.objects.select_related(
-        "user",
-        "checkout_session",
-        "refund",
-        "handled_by",
-    ).order_by("-created_at")
+    return (
+        PaymentComplaint.objects.select_related(
+            "user",
+            "checkout_session",
+            "refund",
+            "handled_by",
+        ).annotate(
+            open_since=Case(
+                When(status__in=PAYMENT_COMPLAINT_OPEN_STATUSES, then=F("created_at")),
+            )
+        )
+        # Closed complaints follow the open ones, newest first.
+        .order_by(F("open_since").asc(nulls_last=True), "-created_at")
+    )

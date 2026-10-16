@@ -117,7 +117,9 @@ terminie. Przy racie po terminie karta mówi, co zrobić: „Masz ratę po termi
 Płatności ustalasz ze szkołą, napisz, jak ją uregulować.”, z przyciskiem do
 wiadomości ze szkołą. Dopóki płatności online są wyłączone, historia płatności w
 profilu nie pokazuje plakietki „Wymaga działania”, bo takiego kroku kursant nie
-ma gdzie wykonać. Wcześniej ten ekran
+ma gdzie wykonać. Gdy są włączone, taka płatność ma w historii przycisk
+„Dokończ płatność”, który prowadzi tam, gdzie backend wskazuje dalszy krok
+(strona operatora albo podsumowanie płatności). Wcześniej ten ekran
 pokazywał wyłącznie transakcję z checkoutu, więc kursantowi zapisanemu przez
 szkołę mówił „Brak płatności", podczas gdy panel w tej samej chwili pokazywał
 kurs opłacony w części.
@@ -232,7 +234,7 @@ za koszyk uslug tworzy osobne zamowienie dla kazdej pozycji.
 
 Zespol obslugi i administracji Drively ma osobne, wewnetrzne widoki platnosci:
 
-- **Kolejka reklamacji** - lista zgloszen z filtrem po statusie; obsluga podejmuje decyzje (przyjecie, odrzucenie, zamkniecie) z notatka, a przy zaakceptowanej prosbie o zwrot moze od razu utworzyc zwrot w dostepnym limicie. Brak typu zwrotu albo kwota spoza limitu („Podaj kwotę od 1 zł do N zł.”) są zgłaszane pod tym polem, z fokusem na nim, bez przesuwania przycisku zapisu. Karta zamkniętej sprawy pokazuje decyzję bez formularza, a przycisk „Otwórz ponownie” (z potwierdzeniem) ma tylko sprawa bez zwrotu.
+- **Kolejka reklamacji** - lista zgloszen z filtrem po statusie; obsluga podejmuje decyzje (przyjecie, odrzucenie, zamkniecie) z notatka, a przy zaakceptowanej prosbie o zwrot moze od razu utworzyc zwrot w dostepnym limicie. Brak typu zwrotu albo kwota spoza limitu („Podaj kwotę od 1 zł do N zł.”) są zgłaszane pod tym polem, z fokusem na nim, bez przesuwania przycisku zapisu. Karta zamkniętej sprawy pokazuje decyzję bez formularza, a przycisk „Otwórz ponownie” (z potwierdzeniem) ma tylko sprawa bez zwrotu. Filtr „Otwarte” obejmuje sprawy nowe i w weryfikacji, czyli dokładnie to, co liczy karta otwartych reklamacji w monitoringu, i do niego prowadzi jej link. Lista zaczyna się od otwartych spraw, najdłużej czekająca na górze, a każda otwarta mówi, ile czeka („czeka od dziś”, „czeka 3 dni”); zamknięte idą po nich, od najnowszej.
 - **Monitoring operacyjny** - liczniki przeterminowanych i za dlugo oczekujacych platnosci, otwartych reklamacji, zwrotow wymagajacych uwagi i zaleglych subskrypcji. Sekcja zwrotow prowadzi do ich recznego rozstrzygniecia, nie tylko do podgladu.
 - **Reczne rozstrzygniecia** - obsluga moze recznie oznaczyc utknieta platnosc jako oplacona, odrzucona, anulowana albo wygasla (powod wpisany przez obsluge zostaje w zapisie rozstrzygniecia i w zdarzeniu, a placacy widzi staly komunikat dla statusu, nie te notatke), utworzyc reczny zwrot (pelny albo czesciowy) oraz recznie potwierdzic albo odrzucic zwrot oczekujacy na operatora, gdy automatyczne sprawdzenie nie jest dostepne; kazda akcja wymaga podania powodu. Odrzucenie zwrotu najpierw pyta operatora o jego stan i odmawia, gdy operator podaje zwrot jako w toku albo wykonany, bo odrzucony zwrot zwalnia kwote do kolejnego i pieniadze moglyby wyjsc dwa razy; gdy operatora nie da sie zapytac, odrzucenie przechodzi z adnotacja. Werdykt operatora sprzeczny z juz rozstrzygnietym zwrotem (np. spozniony „wykonany” po recznym odrzuceniu) trafia do monitoringu jako zdarzenie operatora wymagajace uwagi, a nie tylko do logu.
 - **Zarzadzanie kampaniami i katalogiem** - administracja tworzy i edytuje kody promocyjne (limity, zakres, dezaktywacja), sprawdza ich wykorzystanie oraz zarzadza produktami, cenami, politykami prowizji i oplat operatora, kontami sprzedajacych i rozliczeniami. Zasady kont sprzedajacych i wyplat (akceptacja tylko po zlozeniu danych firmy, niezmienny wlasciciel konta, zamrozona wyplata po wyplaceniu, slad autora kazdego zapisu) opisuje `finances.md`, sekcja „Konto rozliczeniowe szkoly”.
@@ -242,6 +244,10 @@ jest z nich przekierowywany do wlasnej historii platnosci.
 
 Monitoring operacyjny jest strona startowa tej roli, wiec nie ma linku powrotu
 do konsumenckiego ekranu platnosci, a kolejka reklamacji wraca do monitoringu.
+Konto, które ma tylko obsługę płatności (bez pracy w szkole, kursu i czekającej
+prośby o dołączenie), po zalogowaniu trafia ze strony głównej prosto do
+monitoringu. Pozycja „Operacje płatności” jest w menu każdego konta z tym
+uprawnieniem, także takiego, które ma stronę główną z innych powodów.
 Sekcje, ktorych obsluga odbywa sie w panelu administracyjnym Django (zdarzenia
 operatora, zwroty, subskrypcje, sesje platnosci), otwieraja go pod adresem
 backendu w nowej karcie, zamiast prowadzic do nieistniejacej strony weba.

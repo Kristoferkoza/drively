@@ -128,7 +128,7 @@ def test_staff_can_read_payment_operations_summary(user):
     assert sections["OVERDUE_CHECKOUTS"]["severity"] == "critical"
     assert sections["STALE_CHECKOUTS"]["severity"] == "warning"
     assert sections["PROVIDER_EVENTS"]["count"] == 2
-    assert sections["OPEN_COMPLAINTS"]["actionUrl"] == "/platnosci/reklamacje?status=NEW"
+    assert sections["OPEN_COMPLAINTS"]["actionUrl"] == "/platnosci/reklamacje?status=OPEN"
 
 
 def test_refund_attention_count_reflects_real_pending_and_failed_refunds(user):

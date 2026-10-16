@@ -6,7 +6,12 @@ from rest_framework.views import APIView
 
 from apps.common.query_serializers import read_query
 
-from ..complaints import cancel_payment_complaint_for_user, reopen_payment_complaint
+from ..complaints import (
+    PAYMENT_COMPLAINT_OPEN_FILTER,
+    PAYMENT_COMPLAINT_OPEN_STATUSES,
+    cancel_payment_complaint_for_user,
+    reopen_payment_complaint,
+)
 from ..permissions import IsPaymentAdmin
 from ..selectors.complaints import get_all_complaints, get_user_complaints
 from ..selectors.orders import get_user_checkout_sessions
@@ -82,6 +87,8 @@ class PaymentComplaintAdminListView(generics.ListAPIView):
     def get_queryset(self):
         queryset = get_all_complaints()
         status_filter = read_query(ComplaintAdminListQuerySerializer, self.request).get("status")
+        if status_filter == PAYMENT_COMPLAINT_OPEN_FILTER:
+            return queryset.filter(status__in=PAYMENT_COMPLAINT_OPEN_STATUSES)
         if status_filter:
             queryset = queryset.filter(status=status_filter)
         return queryset

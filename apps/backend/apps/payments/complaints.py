@@ -21,6 +21,8 @@ PAYMENT_COMPLAINT_OPEN_STATUSES = {
     PaymentComplaintStatus.NEW,
     PaymentComplaintStatus.IN_REVIEW,
 }
+# The queue's status filter value that lists every open complaint, as the operations count does.
+PAYMENT_COMPLAINT_OPEN_FILTER = "OPEN"
 
 
 PAYMENT_COMPLAINT_FINAL_STATUSES = {
@@ -36,6 +38,13 @@ def can_cancel_payment_complaint(complaint: PaymentComplaint) -> bool:
 
 def can_decide_payment_complaint(complaint: PaymentComplaint) -> bool:
     return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
+
+
+def get_payment_complaint_waiting_days(complaint: PaymentComplaint) -> int | None:
+    if complaint.status not in PAYMENT_COMPLAINT_OPEN_STATUSES:
+        return None
+    filed_on = timezone.localtime(complaint.created_at).date()
+    return max((timezone.localdate() - filed_on).days, 0)
 
 
 def can_reopen_payment_complaint(complaint: PaymentComplaint) -> bool:

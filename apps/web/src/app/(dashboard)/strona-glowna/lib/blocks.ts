@@ -51,6 +51,12 @@ export const resolveHomeBlocks = (state: HomeBlockState): HomeBlockKey[] => {
         : [...keys, 'start'];
 };
 
+/** Payment operations are the start page of whoever runs them and has nothing else waiting here. */
+export const startsOnPaymentOperations = (
+    keys: readonly HomeBlockKey[],
+    isPaymentAdmin: boolean,
+): boolean => isPaymentAdmin && keys.every((key) => key === 'start');
+
 /** Everything but an overdue thing keeps the fixed order, so the screen does not reshuffle daily. */
 export const orderHomeBlocks = (
     keys: readonly HomeBlockKey[],

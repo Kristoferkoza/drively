@@ -23,6 +23,7 @@ const baseNavState = (
     schools: [],
     hasEnrollments: true,
     hasTheoryActivity: true,
+    isPaymentAdmin: false,
     ...overrides,
 });
 
@@ -146,6 +147,39 @@ describe('dashboard navigation in the pilot, with nothing enabled', () => {
     });
 });
 
+describe('payment operations in the navigation', () => {
+    it('gives the payment desk its operations in the sidebar and the bottom nav', () => {
+        const nav = baseNavState({
+            hasEnrollments: false,
+            hasTheoryActivity: false,
+            isPaymentAdmin: true,
+        });
+
+        assert.ok(
+            getSidebarNavItems(nav).some(
+                (item) => item.key === 'paymentOperations',
+            ),
+        );
+        assert.ok(
+            getPrimaryMobileNavItems(nav).some(
+                (item) => item.key === 'paymentOperations',
+            ),
+        );
+    });
+
+    it('keeps it out of a menu without that permission', () => {
+        const nav = baseNavState();
+
+        assert.ok(
+            ![
+                ...getSidebarNavItems(nav),
+                ...getPrimaryMobileNavItems(nav),
+                ...getOverflowMobileNavItems(nav),
+            ].some((item) => item.key === 'paymentOperations'),
+        );
+    });
+});
+
 describe('bottom nav labels', () => {
     it('calls notifications the same word everywhere', () => {
         const notifications = getPrimaryMobileNavItems({
@@ -154,6 +188,7 @@ describe('bottom nav labels', () => {
             schools: [],
             hasEnrollments: true,
             hasTheoryActivity: true,
+            isPaymentAdmin: false,
         }).find((item) => item.key === 'notifications');
 
         assert.equal(notifications?.label, 'Powiadomienia');

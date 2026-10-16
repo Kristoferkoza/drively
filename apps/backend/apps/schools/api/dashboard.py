@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.db_scope import set_current_user
+from apps.payments.permissions import IsPaymentAdmin
 from apps.users.selectors.notifications import count_unread_notifications
 
 from ..selectors.common import (
@@ -45,6 +46,7 @@ class DashboardNavStateView(APIView):
                 "schools": schools,
                 "hasEnrollments": has_enrollments,
                 "hasTheoryActivity": theory_activity,
+                "isPaymentAdmin": IsPaymentAdmin.granted_to(request.user),
             }
         )
         return Response(serializer.data)

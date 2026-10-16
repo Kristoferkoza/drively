@@ -1,5 +1,8 @@
+import { redirect } from 'next/navigation';
+
 import { DashboardHeader } from '@/components/DashboardHeader';
 
+import { paymentRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 import { getCurrentUser } from '@/server';
@@ -19,6 +22,7 @@ import { WorkBlock } from './components/WorkBlock';
 import {
     orderHomeBlocks,
     resolveHomeBlocks,
+    startsOnPaymentOperations,
     type HomeBlockKey,
 } from './lib/blocks';
 import { hasOverdueWork } from './lib/work-day';
@@ -54,6 +58,9 @@ const DashboardPage = async () => {
         hasTheoryActivity: navState.hasTheoryActivity,
         hideLearningSection: navState.hideLearningSection,
     });
+    if (startsOnPaymentOperations(qualifying, navState.isPaymentAdmin)) {
+        redirect(paymentRoutes.operationsAdmin.format());
+    }
 
     // Only what a qualifying block needs, in parallel. The panel data is cached
     // per request, so the course block asks for it again for free.

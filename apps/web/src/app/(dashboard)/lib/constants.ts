@@ -8,6 +8,7 @@ import {
     Home,
     Search,
     User,
+    Wallet,
 } from 'lucide-react';
 
 import { isRouteDisabled } from '@/lib/feature-flags';
@@ -16,6 +17,7 @@ import {
     dashboardRoutes,
     driverZoneRoutes,
     myCourseRoutes,
+    paymentRoutes,
     schoolRoutes,
     searchRoutes,
     theoryRoutes,
@@ -71,6 +73,16 @@ const navItems: NavItem[] = [
         show: (nav) => hasSchools(nav),
         mobile: 'tab',
         tabPriority: 10,
+    },
+    {
+        key: 'paymentOperations',
+        icon: Wallet,
+        label: 'Operacje płatności',
+        shortLabel: 'Płatności',
+        href: paymentRoutes.operationsAdmin.format(),
+        show: (nav) => nav.isPaymentAdmin,
+        mobile: 'tab',
+        tabPriority: 12,
     },
 
     // Learner
@@ -152,6 +164,7 @@ const navItems: NavItem[] = [
 
 const desktopKeys = [
     'home',
+    'paymentOperations',
     'theory',
     'myCourses',
     'myCalendar',
@@ -161,6 +174,7 @@ const desktopKeys = [
 const mobileKeys = [
     'home',
     'work',
+    'paymentOperations',
     'myCourses',
     'myCalendar',
     'theory',

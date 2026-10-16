@@ -13,6 +13,7 @@ from ..complaints import (
     can_decide_payment_complaint,
     can_reopen_payment_complaint,
     create_payment_complaint,
+    get_payment_complaint_waiting_days,
     update_payment_complaint_status,
 )
 from ..models import PaymentComplaint
@@ -81,6 +82,7 @@ class PaymentComplaintAdminSerializer(PaymentComplaintSerializer):
     handledByEmail = serializers.SerializerMethodField()
     canBeDecided = serializers.SerializerMethodField()
     canBeReopened = serializers.SerializerMethodField()
+    waitingDays = serializers.SerializerMethodField()
 
     class Meta(PaymentComplaintSerializer.Meta):
         fields = (
@@ -88,6 +90,7 @@ class PaymentComplaintAdminSerializer(PaymentComplaintSerializer):
             "handledByEmail",
             "canBeDecided",
             "canBeReopened",
+            "waitingDays",
         )
 
     def get_handledByEmail(self, complaint) -> str | None:
@@ -100,6 +103,9 @@ class PaymentComplaintAdminSerializer(PaymentComplaintSerializer):
 
     def get_canBeReopened(self, complaint) -> bool:
         return can_reopen_payment_complaint(complaint)
+
+    def get_waitingDays(self, complaint) -> int | None:
+        return get_payment_complaint_waiting_days(complaint)
 
 
 class PaymentComplaintCreateSerializer(serializers.Serializer):

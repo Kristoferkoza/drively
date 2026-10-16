@@ -2,6 +2,7 @@ import { Receipt } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Card,
     CardContent,
@@ -122,6 +123,15 @@ export const ProfilePaymentHistoryCard = ({
                                     currency: session.currency,
                                 })}
                             </p>
+                            {/* The backend's checkoutUrl says where the payer's pending step continues. */}
+                            {session.status === 'REQUIRES_ACTION' &&
+                                isModuleEnabled('marketplace') && (
+                                    <Button asChild size="sm">
+                                        <a href={session.checkoutUrl}>
+                                            Dokończ płatność
+                                        </a>
+                                    </Button>
+                                )}
                         </div>
                     </article>
                 ))

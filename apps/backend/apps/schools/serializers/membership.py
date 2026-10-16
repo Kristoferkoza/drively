@@ -76,6 +76,7 @@ class DashboardNavStateSerializer(serializers.Serializer):
     schools = DashboardNavSchoolSerializer(many=True)
     hasEnrollments = serializers.BooleanField()
     hasTheoryActivity = serializers.BooleanField()
+    isPaymentAdmin = serializers.BooleanField()
 
 
 class SchoolMembershipSerializer(

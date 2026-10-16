@@ -20,6 +20,7 @@ import { PaymentComplaintInfoGrid } from './PaymentComplaintInfoGrid';
 import { PaymentComplaintRefundNotice } from './PaymentComplaintRefundNotice';
 import { PaymentComplaintReopenButton } from './PaymentComplaintReopenButton';
 import { PaymentComplaintResolutionNotice } from './PaymentComplaintResolutionNotice';
+import { formatComplaintWaiting } from './complaint-admin-helpers';
 
 interface PaymentComplaintAdminCardProps {
     complaint: PaymentComplaint;
@@ -36,6 +37,8 @@ export const PaymentComplaintAdminCard = ({
                     <CardDescription>
                         {paymentComplaintTypeLabels[complaint.complaintType]} ·{' '}
                         {formatDateTime(complaint.createdAt)}
+                        {complaint.waitingDays != null &&
+                            ` · ${formatComplaintWaiting(complaint.waitingDays)}`}
                     </CardDescription>
                 </div>
                 <Badge

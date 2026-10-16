@@ -8,7 +8,7 @@ from .choices import (
     PaymentRefundStatus,
     PaymentSubscriptionStatus,
 )
-from .complaints import PAYMENT_COMPLAINT_OPEN_STATUSES
+from .complaints import PAYMENT_COMPLAINT_OPEN_FILTER, PAYMENT_COMPLAINT_OPEN_STATUSES
 from .models import (
     PaymentCheckoutSession,
     PaymentComplaint,
@@ -136,7 +136,7 @@ def get_payment_operations_summary(*, now=None) -> dict:
             "severity": "warning" if open_complaint_count else "success",
             "count": open_complaint_count,
             "actionLabel": "Otwórz reklamację",
-            "actionUrl": "/platnosci/reklamacje?status=NEW",
+            "actionUrl": f"/platnosci/reklamacje?status={PAYMENT_COMPLAINT_OPEN_FILTER}",
         },
         {
             "code": "REFUNDS",

@@ -2,15 +2,14 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 
-import type { PaymentComplaint } from '@/lib/payments/schemas';
-
 import {
     buildComplaintStatusFilterHref,
     complaintStatusFilters,
+    type ComplaintStatusFilter,
 } from './complaint-admin-helpers';
 
 interface PaymentComplaintStatusFiltersProps {
-    status?: PaymentComplaint['status'];
+    status?: ComplaintStatusFilter;
 }
 
 export const PaymentComplaintStatusFilters = ({

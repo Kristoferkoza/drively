@@ -9,6 +9,7 @@ const rawNavState = (overrides: Record<string, unknown> = {}) => ({
     schools: [],
     has_enrollments: false,
     has_theory_activity: false,
+    is_payment_admin: false,
     ...overrides,
 });
 
@@ -28,6 +29,14 @@ describe('dashboard nav state', () => {
         delete (raw as Record<string, unknown>).has_theory_activity;
 
         assert.throws(() => rawDashboardNavStateSchema.parse(raw));
+    });
+
+    it('carries whether the account runs payment operations', () => {
+        const parsed = rawDashboardNavStateSchema.parse(
+            rawNavState({ is_payment_admin: true }),
+        );
+
+        assert.equal(parsed.isPaymentAdmin, true);
     });
 
     it('carries the reach each membership has at its school', () => {

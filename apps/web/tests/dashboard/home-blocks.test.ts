@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     orderHomeBlocks,
     resolveHomeBlocks,
+    startsOnPaymentOperations,
     type HomeBlockKey,
     type HomeBlockState,
 } from '@/app/(dashboard)/strona-glowna/lib/blocks';
@@ -130,5 +131,32 @@ describe('a request to join a school still waiting', () => {
             'joinRequest',
             'start',
         ]);
+    });
+});
+
+describe('where the payment desk starts', () => {
+    it('starts on payment operations when home has nothing else for them', () => {
+        assert.equal(
+            startsOnPaymentOperations(resolveHomeBlocks(state()), true),
+            true,
+        );
+    });
+
+    it('keeps home for anybody with work, a course or a request waiting', () => {
+        for (const overrides of [
+            { schoolCount: 1 },
+            { hasEnrollments: true },
+            { pendingJoinRequestCount: 1 },
+        ]) {
+            const keys = resolveHomeBlocks(state(overrides));
+            assert.equal(startsOnPaymentOperations(keys, true), false);
+        }
+    });
+
+    it('never sends an account without that permission there', () => {
+        assert.equal(
+            startsOnPaymentOperations(resolveHomeBlocks(state()), false),
+            false,
+        );
     });
 });

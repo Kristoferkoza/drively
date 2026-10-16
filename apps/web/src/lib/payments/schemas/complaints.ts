@@ -24,6 +24,8 @@ export const paymentComplaintSchema = z.object({
     handledByEmail: z.string().nullable().optional(),
     canBeDecided: z.boolean().optional(),
     canBeReopened: z.boolean().optional(),
+    // Whole days an open complaint has waited, counted by the backend in local time; null once closed.
+    waitingDays: z.number().int().nonnegative().nullable().optional(),
     handledAt: z.string().nullable(),
     resolvedAt: z.string().nullable(),
     resolutionNote: z.string(),
