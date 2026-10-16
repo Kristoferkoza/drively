@@ -6,6 +6,8 @@ import {
     INVALID_FORM_DATA_MESSAGE,
     UNEXPECTED_SERVER_ERROR,
 } from '@/lib/errors';
+import { SessionExpiredError } from '@/server/read-mutation';
+import { redirectToLogin } from '@/server/session-expired';
 import type { FormState } from '@/types/form-state';
 
 export type ValidationResult<TInput> =
@@ -127,6 +129,7 @@ export const createMutationAction = <
 
             return await success(context);
         } catch (error) {
+            if (error instanceof SessionExpiredError) return redirectToLogin();
             console.error(`[${logLabel}] API error:`, error);
             if (catchError)
                 return await catchError({ input: validation.data, error });
@@ -196,6 +199,7 @@ export const runMutationAction = async <
 
         return await success(result);
     } catch (error) {
+        if (error instanceof SessionExpiredError) return redirectToLogin();
         console.error(`[${logLabel}] API error:`, error);
         if (catchError) return await catchError(error);
         return { success: false, message: errorMessage } as TState;

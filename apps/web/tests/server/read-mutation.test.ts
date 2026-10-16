@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { readMutation } from '@/server/read-mutation';
+import { SessionExpiredError, readMutation } from '@/server/read-mutation';
 
 const jsonResponse = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -17,6 +17,13 @@ const options = {
 };
 
 describe('readMutation', () => {
+    it('throws a session expiry on 401 so the action can send the person to sign in', async () => {
+        await assert.rejects(
+            readMutation(jsonResponse(401, { detail: 'Brak sesji.' }), options),
+            SessionExpiredError,
+        );
+    });
+
     it('returns the parsed record on success', async () => {
         const result = await readMutation(
             jsonResponse(201, { uuid: 'lesson-1' }),
@@ -86,13 +93,6 @@ describe('readMutation', () => {
     it('throws the failure code for a fault the caller cannot fix', async () => {
         await assert.rejects(
             () => readMutation(jsonResponse(500, {}), options),
-            /LESSON_FAILED/,
-        );
-    });
-
-    it('does not swallow an unauthenticated response', async () => {
-        await assert.rejects(
-            () => readMutation(jsonResponse(401, {}), options),
             /LESSON_FAILED/,
         );
     });

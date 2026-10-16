@@ -3,6 +3,13 @@ import { parseApiErrorResponse } from '@/lib/api-errors';
 /** A refusal the person can act on: the backend words all three, so they come back as a message. */
 const DEFAULT_REFUSAL_STATUSES: readonly number[] = [400, 403, 404];
 
+/** The session ended mid-write (signed out in another tab); the action sends the person to sign in again. */
+export class SessionExpiredError extends Error {
+    constructor() {
+        super('SESSION_EXPIRED');
+    }
+}
+
 interface ReadMutationOptions<TKey extends string, TValue> {
     /** The name the feature gives the record it just wrote. */
     key: TKey;
@@ -37,6 +44,8 @@ export const readMutation = async <TKey extends string, TValue = true>(
     }: ReadMutationOptions<TKey, TValue>,
 ): Promise<MutationResult<TKey, TValue>> => {
     const { status } = response;
+
+    if (status === 401) throw new SessionExpiredError();
 
     // The key is a parameter, so the object has to be built dynamically and
     // named on the way out; the return type is what the call sites see.

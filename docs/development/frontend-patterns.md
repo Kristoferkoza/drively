@@ -147,9 +147,11 @@ export const reserveMyCourseLesson = async (
 - 400, 403 and 404 are refusals the person can act on, so they come back as
   `errorMessage` next to a null record, worded by the backend where it said
   something and by `fallbackMessage` where it did not.
-- Anything else throws `failureCode`: the caller cannot fix it, and an expired
-  session (401) has to reach the error boundary rather than be rendered as a
-  polite "nie udało się".
+- 401 throws `SessionExpiredError`: the session ended mid-write (signed out in
+  another tab), and `createMutationAction` turns it into `redirectToLogin()`,
+  so the person signs in and returns to the same address instead of reading a
+  polite "nie udało się". An action outside that helper catches it the same way.
+- Anything else throws `failureCode`: the caller cannot fix it.
 - A write that also refuses with another status passes `refusalStatuses`
   (course exams and the readiness checklist list 409, so the update action can
   revalidate after a stale edit); the result carries `status` for exactly that
