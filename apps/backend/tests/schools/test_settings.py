@@ -97,6 +97,21 @@ def test_school_settings_can_be_updated_by_settings_manager():
     assert school.is_active is False
 
 
+def test_school_postal_code_has_the_same_shape_as_a_branch_one():
+    manager = create_user("settings-postal@example.com")
+    school = create_school("OSK Kod pocztowy")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/settings/",
+        {"data": {"postalCode": "ABCDE-FGHIJ"}},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["data"]["postalCode"] == ["Podaj kod pocztowy w formacie 00-000."]
+
+
 def test_school_settings_expose_and_update_cancellation_policy_hours():
     manager = create_user("settings-policy@example.com")
     school = create_school("OSK Polityka")

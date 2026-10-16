@@ -85,6 +85,9 @@ SCHOOL_WIDE_BY_DESIGN = {
     "api/training_register.py": {
         "SchoolTrainingRegisterView.get": "a statutory report about the whole centre, behind a school-wide gate",
     },
+    "serializers/branches.py": {
+        "SchoolBranchWriteSerializer.validate_name": "a uniqueness check that saw one branch would accept a duplicate",
+    },
     "serializers/enrollments/selection.py": {
         "CourseEnrollmentSelectionMixin._build_selected_service_addons": "the buyer has no membership, so the offer's own school is the only scope there is",
     },

@@ -12,6 +12,7 @@ from rest_framework_simplejwt.serializers import (
 from rest_framework_simplejwt.settings import api_settings
 
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
+from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 from apps.users.services.sessions import revoke_user_refresh_tokens
 
@@ -25,8 +26,12 @@ class RegisterSerializer(AccountConsentValidationMixin, serializers.ModelSeriali
     # for a taken address being an enumeration vector: the database constraint
     # is still the floor.
     email = serializers.EmailField(max_length=254)
-    firstName = serializers.CharField(source="first_name", max_length=150)
-    lastName = serializers.CharField(source="last_name", max_length=150)
+    firstName = serializers.CharField(
+        source="first_name", max_length=150, validators=[name_validator]
+    )
+    lastName = serializers.CharField(
+        source="last_name", max_length=150, validators=[name_validator]
+    )
     birthDate = serializers.DateField(source="birth_date")
     phone = serializers.CharField(max_length=PHONE_MAX_LENGTH, validators=[phone_validator])
     password = serializers.CharField(write_only=True, trim_whitespace=False)

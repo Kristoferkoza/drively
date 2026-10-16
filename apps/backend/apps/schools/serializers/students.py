@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING
 from apps.common.date_fields import BoundedDateField
+from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 from apps.users.serializers.birth_date import validate_birth_date
 
@@ -174,8 +175,8 @@ class SchoolStudentEnrollmentCreateSerializer(serializers.Serializer):
     """
 
     email = serializers.EmailField(max_length=254)
-    firstName = serializers.CharField(max_length=150)
-    lastName = serializers.CharField(max_length=150)
+    firstName = serializers.CharField(max_length=150, validators=[name_validator])
+    lastName = serializers.CharField(max_length=150, validators=[name_validator])
     phone = serializers.CharField(
         required=False,
         allow_blank=True,

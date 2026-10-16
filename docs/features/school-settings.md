@@ -64,6 +64,11 @@ oddzial, do ktorego trafiaja nowo tworzone zasoby.
 Kolejne oddzialy dodaje sie, gdy szkola pracuje z wiecej niz jednej lokalizacji.
 Pole „Miasto” w formularzu „Dodaj oddział” zaczyna od miasta szkoły i można je
 zmienić.
+Dwa aktywne oddziały nie mogą mieć tej samej nazwy (bez względu na wielkość
+liter), bo każda lista wyboru pokazuje oddział tylko z nazwy: drugi dostaje „Szkoła
+ma już oddział o tej nazwie.”. Nazwa wyłączonego oddziału jest wolna. Kod pocztowy
+oddziału i szkoły ma postać 00-000 albo zostaje pusty; inny dostaje „Podaj kod
+pocztowy w formacie 00-000.”.
 Kazdy ma nazwe i adres, a przy nim widac, ile osob jest przypisanych **wylacznie**
 do niego (osoby z dostepem do calej szkoly nie sa liczone - siegaja wszedzie, wiec
 liczenie ich sugerowaloby obsade, ktorej nikt nie przydzielil).

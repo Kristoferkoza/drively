@@ -300,6 +300,12 @@ has it. `pnpm nx check backend` runs it.
   request field that is neither.
 - A phone number a person or the school panel types is checked by
   `phone_validator` (`apps/users/phone.py`), the rule of the stored column.
+- A person's name (first, last, or the one a learner inquiry carries) is checked
+  by `name_validator` (`apps/users/names.py`),
+  which refuses a control or format character (U+202E reverses the list the
+  name is shown in) with the code `control_character`. A postal code, of a
+  school or a branch, is checked by `postal_code_validator`
+  (`apps/common/postal_code.py`): `00-000` or blank.
 
 ## Frontend integration
 

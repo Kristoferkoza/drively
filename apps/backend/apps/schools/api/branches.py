@@ -53,7 +53,9 @@ class SchoolBranchListCreateView(APIView):
             request.user,
             school_uuid,
         )
-        payload = SchoolBranchWriteSerializer(data=request.data)
+        payload = SchoolBranchWriteSerializer(
+            data=request.data, context={"school": membership.school}
+        )
         payload.is_valid(raise_exception=True)
 
         branch = create_school_branch(membership.school, payload.validated_data)
@@ -97,7 +99,9 @@ class SchoolBranchDetailView(APIView):
             school=membership.school,
             uuid=branch_uuid,
         )
-        payload = SchoolBranchWriteSerializer(branch, data=request.data, partial=True)
+        payload = SchoolBranchWriteSerializer(
+            branch, data=request.data, partial=True, context={"school": membership.school}
+        )
         payload.is_valid(raise_exception=True)
         payload.save()
 

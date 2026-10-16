@@ -1,6 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from apps.common.postal_code import postal_code_validator
 from apps.common.throttling import get_throttle_status
 
 from ..models import DrivingSchool, SchoolStaffMembershipStatus
@@ -137,7 +138,9 @@ class SchoolSettingsDataWriteSerializer(serializers.Serializer):
     description = serializers.CharField(required=False, allow_blank=True)
     city = serializers.CharField(required=False, max_length=120, allow_blank=False)
     street = serializers.CharField(required=False, max_length=255, allow_blank=True)
-    postalCode = serializers.CharField(required=False, max_length=16, allow_blank=True)
+    postalCode = serializers.CharField(
+        required=False, max_length=16, allow_blank=True, validators=[postal_code_validator]
+    )
     phone = serializers.CharField(required=False, max_length=32, allow_blank=True)
     email = serializers.EmailField(max_length=254, required=False, allow_blank=True)
     website = serializers.URLField(max_length=200, required=False, allow_blank=True)

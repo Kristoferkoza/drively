@@ -8,6 +8,7 @@ from apps.common.brand import BRAND_NAME
 from apps.common.models import fit_to_column
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 from apps.users.models import SocialAccount, SocialAuthTokenKind
+from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 from apps.users.services.social_auth import (
     SocialOAuthError,
@@ -120,10 +121,18 @@ class SocialAuthOnboardingCompleteSerializer(
     AccountConsentValidationMixin, SocialAuthTokenInputSerializer
 ):
     firstName = serializers.CharField(
-        source="first_name", max_length=150, required=False, allow_blank=True
+        source="first_name",
+        max_length=150,
+        required=False,
+        allow_blank=True,
+        validators=[name_validator],
     )
     lastName = serializers.CharField(
-        source="last_name", max_length=150, required=False, allow_blank=True
+        source="last_name",
+        max_length=150,
+        required=False,
+        allow_blank=True,
+        validators=[name_validator],
     )
     birthDate = serializers.DateField(source="birth_date")
     phone = serializers.CharField(max_length=PHONE_MAX_LENGTH, validators=[phone_validator])

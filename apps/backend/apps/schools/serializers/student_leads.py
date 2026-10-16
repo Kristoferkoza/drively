@@ -7,6 +7,8 @@ import re
 
 from rest_framework import serializers
 
+from apps.users.names import name_validator
+
 _DIGITS = re.compile(r"\d")
 
 # Same loose rule as the B2B form: nine digits is the Polish national number,
@@ -15,7 +17,7 @@ _MINIMUM_PHONE_DIGITS = 9
 
 
 class StudentLeadCreateSerializer(serializers.Serializer):
-    name = serializers.CharField(max_length=100, trim_whitespace=True)
+    name = serializers.CharField(max_length=100, trim_whitespace=True, validators=[name_validator])
     # Not required when the learner is queueing for a named offer: the category
     # is that offer's, and asking twice would let the two disagree.
     category = serializers.CharField(

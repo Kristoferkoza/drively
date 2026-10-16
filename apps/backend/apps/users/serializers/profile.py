@@ -5,6 +5,7 @@ from apps.common.throttling import get_throttle_status
 from apps.driver_zone.permissions import IsDriverZoneModerator
 from apps.users.legal import CURRENT_VERSIONS, get_pending_legal_documents
 from apps.users.models import UserLoginEvent
+from apps.users.names import name_validator
 
 from .birth_date import validate_birth_date
 from .common import User
@@ -17,12 +18,14 @@ class UserSerializer(serializers.ModelSerializer):
         source="first_name",
         max_length=150,
         required=False,
+        validators=[name_validator],
         error_messages={"blank": "Imię jest wymagane."},
     )
     lastName = serializers.CharField(
         source="last_name",
         max_length=150,
         required=False,
+        validators=[name_validator],
         error_messages={"blank": "Nazwisko jest wymagane."},
     )
     birthDate = serializers.DateField(source="birth_date", required=False, allow_null=True)

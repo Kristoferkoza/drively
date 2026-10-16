@@ -77,6 +77,55 @@ def test_deactivating_a_branch_keeps_it_rather_than_deleting_it():
     assert Branch.objects.filter(pk=branch.pk).exists()
 
 
+def test_a_second_active_branch_cannot_take_the_same_name():
+    client, school = _setup()
+    Branch.objects.create(school=school, name="Praga")
+
+    created = client.post(_url(school), {"name": "oddział GŁÓWNY"}, format="json")
+    renamed = client.patch(
+        f"{_url(school)}{Branch.objects.get(name='Praga').uuid}/",
+        {"name": "Oddział główny"},
+        format="json",
+    )
+
+    for response in (created, renamed):
+        assert response.status_code == 400
+        assert response.data["name"] == ["Szkoła ma już oddział o tej nazwie."]
+        assert response.data["codes"] == {"name": ["branch_name_taken"]}
+
+
+def test_a_switched_off_branch_frees_its_name_and_a_branch_keeps_its_own():
+    client, school = _setup()
+    Branch.objects.create(school=school, name="Praga", is_active=False)
+
+    created = client.post(_url(school), {"name": "Praga"}, format="json")
+    kept = client.patch(f"{_url(school)}{created.data['uuid']}/", {"name": "praga"}, format="json")
+
+    assert created.status_code == 201
+    assert kept.status_code == 200
+
+
+@pytest.mark.parametrize("postal_code", ["ABCDE-FGHIJ", "00000", "00-0000", " 00-000x"])
+def test_a_branch_postal_code_has_the_polish_shape(postal_code):
+    client, school = _setup()
+
+    response = client.post(_url(school), {"name": "Wola", "postalCode": postal_code}, format="json")
+
+    assert response.status_code == 400
+    assert response.data["postalCode"] == ["Podaj kod pocztowy w formacie 00-000."]
+
+
+def test_a_branch_takes_a_postal_code_in_the_polish_shape_or_none():
+    client, school = _setup()
+
+    with_code = client.post(_url(school), {"name": "Wola", "postalCode": " 01-234 "}, format="json")
+    without = client.post(_url(school), {"name": "Bemowo", "postalCode": ""}, format="json")
+
+    assert with_code.status_code == 201
+    assert with_code.data["postalCode"] == "01-234"
+    assert without.status_code == 201
+
+
 def test_branch_management_requires_settings_management():
     viewer = {**EMPTY_WORK_PERMISSIONS, "canViewSchoolSettings": True}
     client, school = _setup(permissions=viewer)

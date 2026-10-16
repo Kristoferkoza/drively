@@ -50,6 +50,14 @@ export const createSchoolBranchAction = createMutationAction({
             },
         ),
     isSuccess: responseSucceeded,
+    // A taken name or a postal code in the wrong shape is the backend's sentence about that field.
+    failure: async ({ result }) => ({
+        success: false,
+        message: await parseApiErrorMessage(
+            result,
+            'Nie udało się dodać oddziału.',
+        ),
+    }),
     revalidate: ({ input }) => branchPaths(input.schoolSlug),
     success: () => ({ success: true, message: 'Oddział został dodany.' }),
     errorMessage: 'Nie udało się dodać oddziału.',
