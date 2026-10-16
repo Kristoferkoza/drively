@@ -169,6 +169,8 @@ stronie statusu platnosci oraz dostaje powiadomienie o kazdej zmianie statusu.
 
 Do kazdej platnosci uzytkownik moze zlozyc zgloszenie: prosbe o zwrot, prosbe o
 fakture albo inna sprawe do obslugi. Podaje temat, opis i ewentualnie kwote.
+Kwota większa niż wartość płatności jest zgłaszana pod polem kwoty („Podaj kwotę
+do N zł.”), z fokusem na nim, bez przesuwania przycisku „Wyślij zgłoszenie”.
 
 - Samo zlozenie zgloszenia nie wykonuje zwrotu i nie zmienia statusu platnosci - decyzje podejmuje zespol obslugi.
 - Uzytkownik moze anulowac swoje zgloszenie, dopoki obsluga go nie zamknie.

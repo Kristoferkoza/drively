@@ -526,8 +526,12 @@ do odczytu, a statusu lekcji ani wpisu nie da się tam zmienić. Formularz pyta
 o pole, nową wartość i **powód**,
 i to powód jest tą połową, na której recenzent naprawdę podejmuje decyzję.
 Pole do korekty zaczyna puste („Wybierz pole do korekty”), bo pierwsze pole z
-listy nie jest niczyim wyborem; zapis bez niego pokazuje „Uzupełnij pole
-korekty, nową wartość i powód.”.
+listy nie jest niczyim wyborem; zapis bez niego pokazuje „Wybierz pole do
+korekty.” pod tym polem. Brak nowej wartości albo powodu jest zgłaszany tak samo,
+pod polem, którego dotyczy („Podaj nową wartość korekty.”, „Podaj powód
+korekty.”), z fokusem na nim i bez przesuwania przycisku „Zgłoś korektę”.
+Za długa notatka rozstrzygnięcia („Najwyżej 2000 znaków.”) stoi pod swoim polem
+w oknie zatwierdzenia albo odrzucenia.
 
 Aplikacja wymaga na powód pełnego zdania, choć backendowi wystarczy
 cokolwiek niepustego. Korektę zamkniętego dokumentu prawnego czyta później

@@ -66,14 +66,14 @@ export const lessonEntryAmendmentCreatePayloadSchema = z.object({
     fieldName: lessonEntryAmendmentFieldNameSchema,
     newValue: z
         .string()
-        .max(2000)
+        .max(2000, 'Najwyżej 2000 znaków.')
         .transform((value) => value.trim())
         .refine((value) => value.length > 0, {
             message: 'Podaj nową wartość korekty.',
         }),
     reason: z
         .string()
-        .max(2000)
+        .max(2000, 'Najwyżej 2000 znaków.')
         .transform((value) => value.trim())
         .refine((value) => value.length > 0, {
             message: 'Podaj powód korekty.',

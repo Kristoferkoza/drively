@@ -1,5 +1,6 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, Ref, SetStateAction } from 'react';
 
+import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { SingleSelect } from '@/components/select';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,6 +15,8 @@ interface PaymentComplaintTypeFieldsProps {
     requestedAmount: string;
     currency: string;
     maxRequestedAmount: number;
+    amountError?: string;
+    amountRef?: Ref<HTMLInputElement>;
     setComplaintType: Dispatch<SetStateAction<PaymentComplaintType>>;
     setRequestedAmount: Dispatch<SetStateAction<string>>;
     clearError: () => void;
@@ -24,6 +27,8 @@ export const PaymentComplaintTypeFields = ({
     requestedAmount,
     currency,
     maxRequestedAmount,
+    amountError,
+    amountRef,
     setComplaintType,
     setRequestedAmount,
     clearError,
@@ -47,7 +52,12 @@ export const PaymentComplaintTypeFields = ({
             </Label>
             <Input
                 id="payment-complaint-amount"
+                ref={amountRef}
                 inputMode="decimal"
+                aria-invalid={amountError ? true : undefined}
+                aria-describedby={
+                    amountError ? 'payment-complaint-amount-error' : undefined
+                }
                 placeholder={`Maks. ${formatMoney(maxRequestedAmount, {
                     currency,
                 })}`}
@@ -56,6 +66,10 @@ export const PaymentComplaintTypeFields = ({
                     setRequestedAmount(event.target.value);
                     clearError();
                 }}
+            />
+            <FieldErrorMessage
+                id="payment-complaint-amount-error"
+                message={amountError}
             />
         </div>
     </div>

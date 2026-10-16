@@ -1,6 +1,12 @@
 'use client';
 
-import { useState, useTransition, type SubmitEvent } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    useTransition,
+    type SubmitEvent,
+} from 'react';
 import { useRouter } from 'next/navigation';
 
 import { toast } from 'sonner';
@@ -8,6 +14,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 
 import { postToApiRoute } from '@/lib/api-route-request';
+import { formatMoney } from '@/lib/formatters/money';
 import { webApiRoutes } from '@/lib/routes';
 
 import { PaymentComplaintContactField } from './complaint-form/PaymentComplaintContactField';
@@ -39,7 +46,19 @@ export const PaymentComplaintForm = ({
     const [contactEmail, setContactEmail] = useState('');
     const [requestedAmount, setRequestedAmount] = useState('');
     const [error, setError] = useState('');
-    const clearError = () => setError('');
+    const [amountError, setAmountError] = useState<{ message: string } | null>(
+        null,
+    );
+    const amountRef = useRef<HTMLInputElement>(null);
+    const clearError = () => {
+        setError('');
+        setAmountError(null);
+    };
+
+    // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
+    useEffect(() => {
+        if (amountError) amountRef.current?.focus();
+    }, [amountError]);
 
     const resetForm = () => {
         setSubject('');
@@ -56,9 +75,12 @@ export const PaymentComplaintForm = ({
         const amount = parseRequestedAmount(requestedAmount);
 
         if (isInvalidRequestedAmount(amount, maxRequestedAmount)) {
-            setError(
-                'Podaj prawidłową kwotę nie większą niż wartość płatności.',
-            );
+            // Short enough for one line at 390 px, the height reserved under the field.
+            setAmountError({
+                message: `Podaj kwotę do ${formatMoney(maxRequestedAmount, {
+                    currency,
+                })}.`,
+            });
             return;
         }
 
@@ -98,6 +120,8 @@ export const PaymentComplaintForm = ({
                 requestedAmount={requestedAmount}
                 currency={currency}
                 maxRequestedAmount={maxRequestedAmount}
+                amountError={amountError?.message}
+                amountRef={amountRef}
                 setComplaintType={setComplaintType}
                 setRequestedAmount={setRequestedAmount}
                 clearError={clearError}

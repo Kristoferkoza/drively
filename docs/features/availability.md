@@ -72,12 +72,17 @@ z uprawnieniami czytajacego, wiec dziala to tak samo w „Moim grafiku” i na k
 pracownika. Jazda spoza zasiegu czytajacego zostaje bez nazwiska i bez akcji.
 Gdy nowy urlop naklada sie z istniejacym wpisem tego samego dnia, komunikat
 podaje date tego dnia.
+Brak dat („Wybierz pierwszy i ostatni dzień urlopu.”) albo zakres dłuższy niż
+rok („Urlop może trwać najwyżej 366 dni.”) aplikacja zgłasza pod polem zakresu,
+z fokusem na nim, bez przesuwania przycisku „Dodaj urlop”.
 
 Dodatkowy termin ostrzega, gdy pokrywa sie ze standardowym grafikiem, i
 proponuje zapisanie tylko tej czesci, ktora naprawde wykracza poza grafik. Jesli
 w danym dniu jest juz urlop, aplikacja poprosi najpierw o usuniecie tej
 niedostepnosci; jesli taki sam zakres juz istnieje, pokaze przyjazne ostrzezenie
-zamiast bledu.
+zamiast bledu. Brak dnia („Wybierz dzień dodatkowego terminu.”) i koniec nie
+później niż początek („Musi być po 08:00.” pod polem „Do”) są zgłaszane pod
+polem, którego dotyczą, z fokusem na nim, bez przesuwania przycisku zapisu.
 
 Wszystkie zapisane urlopy i dodatkowe terminy widac na liscie pod formularzem,
 kazdy z opcja usuniecia. Data wyjątku na telefonie zawija się do kolejnej linii,

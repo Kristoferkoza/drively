@@ -1,9 +1,10 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import { CheckCircle2, XCircle } from 'lucide-react';
 
+import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import {
     AlertDialog,
     AlertDialogCancel,
@@ -90,9 +91,17 @@ const ResolutionDialog = ({
 }) => {
     const [open, setOpen] = useState(false);
     const [resolutionNote, setResolutionNote] = useState('');
-    const [errorMessage, setErrorMessage] = useState('');
+    const [noteError, setNoteError] = useState<{ message: string } | null>(
+        null,
+    );
+    const noteRef = useRef<HTMLTextAreaElement>(null);
     const noteId = useId();
-    const errorId = useId();
+    const errorId = `${noteId}-error`;
+
+    // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
+    useEffect(() => {
+        if (noteError) noteRef.current?.focus();
+    }, [noteError]);
     const copy = getResolutionCopy(kind);
     const Icon = kind === 'approve' ? CheckCircle2 : XCircle;
 
@@ -102,13 +111,12 @@ const ResolutionDialog = ({
         });
 
         if (!parsed.success) {
-            setErrorMessage(
-                'Notatka rozstrzygnięcia może mieć maksymalnie 2000 znaków.',
-            );
+            // Short enough for one line at 390 px, the height reserved under the field.
+            setNoteError({ message: 'Najwyżej 2000 znaków.' });
             return;
         }
 
-        setErrorMessage('');
+        setNoteError(null);
         setOpen(false);
         setResolutionNote('');
         onSubmit(parsed.data);
@@ -140,28 +148,25 @@ const ResolutionDialog = ({
                     </Label>
                     <Textarea
                         id={noteId}
+                        ref={noteRef}
                         value={resolutionNote}
                         rows={4}
                         placeholder={copy.notePlaceholder}
-                        onChange={(event) =>
-                            setResolutionNote(event.target.value)
-                        }
-                        aria-describedby={errorMessage ? errorId : undefined}
-                        aria-invalid={Boolean(errorMessage)}
+                        onChange={(event) => {
+                            setResolutionNote(event.target.value);
+                            setNoteError(null);
+                        }}
+                        aria-describedby={noteError ? errorId : undefined}
+                        aria-invalid={noteError ? true : undefined}
+                    />
+                    <FieldErrorMessage
+                        id={errorId}
+                        message={noteError?.message}
                     />
                     <p className="text-muted-foreground text-xs">
                         Opcjonalna notatka jest widoczna przy korekcie i nie
                         powinna zawierać zbędnych danych wrażliwych.
                     </p>
-                    {errorMessage && (
-                        <p
-                            id={errorId}
-                            className="text-danger-text text-xs"
-                            role="alert"
-                        >
-                            {errorMessage}
-                        </p>
-                    )}
                 </div>
                 <AlertDialogFooter>
                     <AlertDialogCancel disabled={pending}>

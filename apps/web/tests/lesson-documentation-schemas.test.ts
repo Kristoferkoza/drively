@@ -339,6 +339,18 @@ describe('lessonEntryAmendmentCreatePayloadSchema', () => {
 
         assert.equal(parsed.success, true);
     });
+
+    // The form shows this message under the field without the Polish Zod locale loaded.
+    it('refuses an over-long reason in Polish', () => {
+        const parsed = lessonEntryAmendmentCreatePayloadSchema.safeParse({
+            fieldName: 'officialTopic',
+            newValue: 'Wartość do korekty.',
+            reason: 'a'.repeat(2001),
+        });
+
+        assert.equal(parsed.success, false);
+        assert.equal(parsed.error?.issues[0]?.message, 'Najwyżej 2000 znaków.');
+    });
 });
 
 describe('lessonEntryAmendmentResolutionPayloadSchema', () => {

@@ -3,6 +3,7 @@
 import {
     startTransition,
     useActionState,
+    useEffect,
     useMemo,
     useRef,
     useState,
@@ -12,6 +13,7 @@ import { useRouter } from 'next/navigation';
 
 import { CalendarOff } from 'lucide-react';
 
+import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { DatePicker, type DateRangeValue } from '@/components/date-picker';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,6 +64,9 @@ interface VacationLeaveEditorProps {
     canManageLessons: boolean;
 }
 
+const RANGE_ID = 'vacation-date-range';
+const RANGE_ERROR_ID = 'vacation-date-range-error';
+
 const initialState: FormState = {
     success: false,
 };
@@ -86,6 +91,9 @@ export const VacationLeaveEditor = ({
     const [endDate, setEndDate] = useState('');
     const [note, setNote] = useState('');
     const [error, setError] = useState<string | null>(null);
+    const [rangeError, setRangeError] = useState<{ message: string } | null>(
+        null,
+    );
     const [confirmation, setConfirmation] =
         useState<VacationConfirmation | null>(null);
     const [previewPending, setPreviewPending] = useState(false);
@@ -111,7 +119,13 @@ export const VacationLeaveEditor = ({
     const handleVacationRangeChange = (range: DateRangeValue) => {
         setStartDate(range.from ?? '');
         setEndDate(range.to ?? '');
+        setRangeError(null);
     };
+
+    // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
+    useEffect(() => {
+        if (rangeError) document.getElementById(RANGE_ID)?.focus();
+    }, [rangeError]);
 
     useFormStateToast(state, {
         onSuccess: () => {
@@ -128,17 +142,19 @@ export const VacationLeaveEditor = ({
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);
+        setRangeError(null);
 
+        // Both messages fit one line at 390 px, the height reserved under the field.
         if (!startDate || !endDate) {
-            setError('Wybierz datę rozpoczęcia i zakończenia urlopu.');
+            setRangeError({
+                message: 'Wybierz pierwszy i ostatni dzień urlopu.',
+            });
             return;
         }
 
         const vacationDates = getDateRange(startDate, endDate);
         if (vacationDates.length === 0) {
-            setError(
-                'Zakres urlopu jest nieprawidłowy albo dłuższy niż 366 dni.',
-            );
+            setRangeError({ message: 'Urlop może trwać najwyżej 366 dni.' });
             return;
         }
 
@@ -217,16 +233,22 @@ export const VacationLeaveEditor = ({
                         />
 
                         <div className="space-y-2">
-                            <Label htmlFor="vacation-date-range">
-                                Zakres urlopu
-                            </Label>
+                            <Label htmlFor={RANGE_ID}>Zakres urlopu</Label>
                             <DatePicker
-                                id="vacation-date-range"
+                                id={RANGE_ID}
                                 mode="range"
                                 value={{ from: startDate, to: endDate }}
                                 onValueChange={handleVacationRangeChange}
                                 placeholder="Wybierz zakres dat"
                                 required
+                                aria-invalid={rangeError ? true : undefined}
+                                aria-describedby={
+                                    rangeError ? RANGE_ERROR_ID : undefined
+                                }
+                            />
+                            <FieldErrorMessage
+                                id={RANGE_ERROR_ID}
+                                message={rangeError?.message}
                             />
                         </div>
 

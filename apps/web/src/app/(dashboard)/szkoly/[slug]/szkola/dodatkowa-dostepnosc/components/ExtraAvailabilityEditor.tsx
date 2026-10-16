@@ -2,6 +2,7 @@
 
 import { CalendarPlus } from 'lucide-react';
 
+import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { DatePicker } from '@/components/date-picker';
 import { TimeInput } from '@/components/inputs/TimeInput';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ import { getExtraAvailabilitySummaryLabel } from './extra-availability-editor-he
 import {
     useExtraAvailabilityEditor,
     type ExtraAvailabilityEditorProps,
+    type ExtraAvailabilityField,
 } from './use-extra-availability-editor';
 
 export const ExtraAvailabilityEditor = ({
@@ -49,6 +51,7 @@ export const ExtraAvailabilityEditor = ({
         note,
         setNote,
         error,
+        fieldError,
         confirmation,
         previewPending,
         vacationConflict,
@@ -62,7 +65,7 @@ export const ExtraAvailabilityEditor = ({
         handleConfirm,
         closeConfirmation,
         applySuggestedRange,
-        clearConflictDialogs,
+        clearFieldFeedback,
     } = useExtraAvailabilityEditor({
         schoolSlug,
         exceptions,
@@ -70,6 +73,22 @@ export const ExtraAvailabilityEditor = ({
         createAction,
         previewAction,
     });
+    const errorProps = (field: ExtraAvailabilityField) =>
+        fieldError?.field === field
+            ? {
+                  'aria-invalid': true,
+                  'aria-describedby': `${field}-error`,
+              }
+            : {};
+    const errorLine = (field: ExtraAvailabilityField) => (
+        <FieldErrorMessage
+            id={`${field}-error`}
+            message={
+                fieldError?.field === field ? fieldError.message : undefined
+            }
+        />
+    );
+
     return (
         <div className="space-y-4">
             <Card>
@@ -109,11 +128,13 @@ export const ExtraAvailabilityEditor = ({
                                     value={date}
                                     onValueChange={(nextDate) => {
                                         setDate(nextDate);
-                                        clearConflictDialogs();
+                                        clearFieldFeedback();
                                     }}
                                     placeholder="Wybierz dzień"
                                     required
+                                    {...errorProps('extra-availability-date')}
                                 />
+                                {errorLine('extra-availability-date')}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="extra-availability-from">
@@ -124,10 +145,12 @@ export const ExtraAvailabilityEditor = ({
                                     value={from}
                                     onChange={(event) => {
                                         setFrom(event.target.value);
-                                        clearConflictDialogs();
+                                        clearFieldFeedback();
                                     }}
                                     required
+                                    {...errorProps('extra-availability-from')}
                                 />
+                                {errorLine('extra-availability-from')}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="extra-availability-to">
@@ -138,10 +161,12 @@ export const ExtraAvailabilityEditor = ({
                                     value={to}
                                     onChange={(event) => {
                                         setTo(event.target.value);
-                                        clearConflictDialogs();
+                                        clearFieldFeedback();
                                     }}
                                     required
+                                    {...errorProps('extra-availability-to')}
                                 />
+                                {errorLine('extra-availability-to')}
                             </div>
                         </div>
 

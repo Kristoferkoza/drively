@@ -1,7 +1,8 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 
+import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -57,11 +58,30 @@ const LessonDocumentationAmendmentFormFields = ({
     const isStatusField = fieldName === 'status';
     const [newValue, setNewValue] = useState('');
     const [reason, setReason] = useState('');
-    const [formError, setFormError] = useState('');
+    const [fieldError, setFieldError] = useState<{
+        id: string;
+        message: string;
+    } | null>(null);
+    const fieldNameId = useId();
     const valueId = useId();
     const reasonId = useId();
-    const formErrorId = useId();
     const selectedField = getAmendmentFieldDescription(fieldName);
+
+    // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
+    useEffect(() => {
+        if (fieldError) document.getElementById(fieldError.id)?.focus();
+    }, [fieldError]);
+
+    const errorProps = (id: string) =>
+        fieldError?.id === id
+            ? { 'aria-invalid': true, 'aria-describedby': `${id}-error` }
+            : {};
+    const errorLine = (id: string) => (
+        <FieldErrorMessage
+            id={`${id}-error`}
+            message={fieldError?.id === id ? fieldError.message : undefined}
+        />
+    );
 
     // A value typed for a free-text field must not survive a switch to a
     // constrained one like `status`: the select would either
@@ -69,9 +89,18 @@ const LessonDocumentationAmendmentFormFields = ({
     const selectFieldName = (value: LessonEntryAmendmentFieldName) => {
         setFieldName(value);
         setNewValue('');
+        setFieldError(null);
     };
 
     const submit = () => {
+        if (!fieldName) {
+            setFieldError({
+                id: fieldNameId,
+                message: 'Wybierz pole do korekty.',
+            });
+            return;
+        }
+
         const parsed = lessonEntryAmendmentCreatePayloadSchema.safeParse({
             fieldName,
             newValue,
@@ -79,33 +108,42 @@ const LessonDocumentationAmendmentFormFields = ({
         });
 
         if (!parsed.success) {
-            setFormError('Uzupełnij pole korekty, nową wartość i powód.');
+            const issue = parsed.error.issues[0];
+            setFieldError({
+                id: issue?.path[0] === 'reason' ? reasonId : valueId,
+                message: issue?.message ?? 'Podaj nową wartość korekty.',
+            });
             return;
         }
 
-        setFormError('');
+        setFieldError(null);
         onSubmit(parsed.data);
     };
 
     return (
         <div className="bg-muted/20 space-y-3 rounded-md border p-3">
             {/* Starts empty even with the list loaded: the placeholder asks for a choice. */}
-            <SingleSelect
-                label="Pole do korekty"
-                labelClassName="text-sm"
-                placeholder={
-                    pending
-                        ? 'Wczytuję pola do korekty…'
-                        : fieldEntries.length === 0
-                          ? 'Brak pól do korekty'
-                          : 'Wybierz pole do korekty'
-                }
-                options={fieldOptions}
-                showClearOption={false}
-                value={fieldName}
-                onValueChange={selectFieldName}
-                disabled={fieldEntries.length === 0}
-            />
+            <div className="space-y-2">
+                <SingleSelect
+                    id={fieldNameId}
+                    label="Pole do korekty"
+                    labelClassName="text-sm"
+                    placeholder={
+                        pending
+                            ? 'Wczytuję pola do korekty…'
+                            : fieldEntries.length === 0
+                              ? 'Brak pól do korekty'
+                              : 'Wybierz pole do korekty'
+                    }
+                    options={fieldOptions}
+                    showClearOption={false}
+                    value={fieldName}
+                    onValueChange={selectFieldName}
+                    disabled={fieldEntries.length === 0}
+                    {...errorProps(fieldNameId)}
+                />
+                {errorLine(fieldNameId)}
+            </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
@@ -121,8 +159,12 @@ const LessonDocumentationAmendmentFormFields = ({
                             }))}
                             showClearOption={false}
                             value={newValue}
-                            onValueChange={setNewValue}
+                            onValueChange={(value) => {
+                                setNewValue(value);
+                                setFieldError(null);
+                            }}
                             disabled={statusOptions.length === 0}
+                            {...errorProps(valueId)}
                         />
                     ) : (
                         <>
@@ -134,16 +176,15 @@ const LessonDocumentationAmendmentFormFields = ({
                                 value={newValue}
                                 rows={3}
                                 placeholder={selectedField.placeholder}
-                                onChange={(event) =>
-                                    setNewValue(event.target.value)
-                                }
-                                aria-describedby={
-                                    formError ? formErrorId : undefined
-                                }
-                                aria-invalid={Boolean(formError)}
+                                onChange={(event) => {
+                                    setNewValue(event.target.value);
+                                    setFieldError(null);
+                                }}
+                                {...errorProps(valueId)}
                             />
                         </>
                     )}
+                    {errorLine(valueId)}
                     <p className="text-muted-foreground text-xs">
                         {selectedField.helper}
                     </p>
@@ -157,26 +198,19 @@ const LessonDocumentationAmendmentFormFields = ({
                         value={reason}
                         rows={3}
                         placeholder="Opisz, dlaczego korekta jest potrzebna."
-                        onChange={(event) => setReason(event.target.value)}
-                        aria-describedby={formError ? formErrorId : undefined}
-                        aria-invalid={Boolean(formError)}
+                        onChange={(event) => {
+                            setReason(event.target.value);
+                            setFieldError(null);
+                        }}
+                        {...errorProps(reasonId)}
                     />
+                    {errorLine(reasonId)}
                     <p className="text-muted-foreground text-xs">
                         Powód jest częścią historii korekty i powinien być
                         konkretny.
                     </p>
                 </div>
             </div>
-
-            {formError && (
-                <p
-                    id={formErrorId}
-                    className="text-danger-text text-xs"
-                    role="alert"
-                >
-                    {formError}
-                </p>
-            )}
 
             <div className="flex justify-end">
                 <Button

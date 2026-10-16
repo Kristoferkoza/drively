@@ -1,6 +1,7 @@
 import {
     startTransition,
     useActionState,
+    useEffect,
     useMemo,
     useRef,
     useState,
@@ -38,6 +39,12 @@ import {
     resolveExtraAvailabilityExceptions,
 } from './extra-availability-editor-helpers';
 
+/** The field's element id, which its error line and focus are keyed by. */
+export type ExtraAvailabilityField =
+    | 'extra-availability-date'
+    | 'extra-availability-from'
+    | 'extra-availability-to';
+
 export const useExtraAvailabilityEditor = ({
     schoolSlug,
     exceptions,
@@ -63,6 +70,10 @@ export const useExtraAvailabilityEditor = ({
     const [to, setTo] = useState('16:00');
     const [note, setNote] = useState('');
     const [error, setError] = useState<string | null>(null);
+    const [fieldError, setFieldError] = useState<{
+        field: ExtraAvailabilityField;
+        message: string;
+    } | null>(null);
     const [confirmation, setConfirmation] =
         useState<ExtraAvailabilityConfirmation | null>(null);
     const [previewPending, setPreviewPending] = useState(false);
@@ -89,6 +100,16 @@ export const useExtraAvailabilityEditor = ({
     );
     const hiddenExceptions = pendingCreateExceptions ?? [];
 
+    // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
+    // The day field's id names a group; its first date segment is what takes focus.
+    useEffect(() => {
+        if (!fieldError) return;
+        const field = document.getElementById(fieldError.field);
+        (
+            field?.querySelector<HTMLElement>('[role="spinbutton"]') ?? field
+        )?.focus();
+    }, [fieldError]);
+
     useFormStateToast(state, {
         onSuccess: () => {
             setDate('');
@@ -107,19 +128,32 @@ export const useExtraAvailabilityEditor = ({
     const prepareSubmission = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         setError(null);
+        setFieldError(null);
 
+        // The hour columns are 10rem wide from md up, so their messages stay that short.
         if (!date) {
-            setError('Wybierz dzień dodatkowego terminu.');
+            setFieldError({
+                field: 'extra-availability-date',
+                message: 'Wybierz dzień dodatkowego terminu.',
+            });
             return;
         }
 
         if (!isTimeHHmm(from) || !isTimeHHmm(to)) {
-            setError('Podaj godziny w formacie HH:mm.');
+            setFieldError({
+                field: isTimeHHmm(from)
+                    ? 'extra-availability-to'
+                    : 'extra-availability-from',
+                message: 'Wpisz np. 08:00.',
+            });
             return;
         }
 
         if (timeToMinutes(from) >= timeToMinutes(to)) {
-            setError('Godzina końca musi być późniejsza niż godzina początku.');
+            setFieldError({
+                field: 'extra-availability-to',
+                message: `Musi być po ${from}.`,
+            });
             return;
         }
 
@@ -238,9 +272,10 @@ export const useExtraAvailabilityEditor = ({
         closeConfirmation();
     };
 
-    const clearConflictDialogs = () => {
+    const clearFieldFeedback = () => {
         setVacationConflict(null);
         setExistingTermConflict(null);
+        setFieldError(null);
     };
 
     return {
@@ -255,6 +290,7 @@ export const useExtraAvailabilityEditor = ({
         note,
         setNote,
         error,
+        fieldError,
         confirmation,
         previewPending,
         vacationConflict,
@@ -268,7 +304,7 @@ export const useExtraAvailabilityEditor = ({
         handleConfirm,
         closeConfirmation,
         applySuggestedRange,
-        clearConflictDialogs,
+        clearFieldFeedback,
     };
 };
 

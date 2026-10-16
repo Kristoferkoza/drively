@@ -113,3 +113,30 @@ test("a refund without a type is refused under the type field without moving the
   expect(await topWithin(save, "form")).toBe(before);
   expectNoPageErrors(telemetry);
 });
+
+for (const [segment, button, fieldId, text] of [
+  ["urlopy", "Dodaj urlop", "vacation-date-range", "Wybierz pierwszy i ostatni dzień urlopu."],
+  ["dodatkowa-dostepnosc", "Dodaj dodatkowy termin", "extra-availability-date", "Wybierz dzień dodatkowego terminu."],
+] as const) {
+  test(`${segment}: a missing date is refused under the date field without moving the add button`, async ({
+    page,
+  }) => {
+    const telemetry = trackPageTelemetry(page);
+    await signInAs(page, "owner");
+    await page.goto(`/szkoly/warszawa-autowera/szkola/${segment}`);
+
+    const add = page.getByRole("button", { name: button, exact: true });
+    const field = page.locator(`#${fieldId}`);
+    await expect(add).toBeVisible({ timeout: PANEL_MUTATION_TIMEOUT });
+    const before = await topWithin(add, "form");
+
+    await add.click();
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+    // The day field is a group of date segments, so focus lands inside it, not on it.
+    await expect.poll(() => field.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+    await expect(field).toHaveAccessibleDescription(text);
+    expect(await topWithin(add, "form")).toBe(before);
+    await expectBelow(page.getByText(text, { exact: true }), field);
+    expectNoPageErrors(telemetry);
+  });
+}
