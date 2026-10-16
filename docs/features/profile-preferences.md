@@ -14,9 +14,14 @@ włącza, jest obietnicą bez pokrycia. Web zdjął te dwa przełączniki
 (`L26-KOM-02`), mobile zrobił to samo (`L26-KOM-04`), a test pilnuje, żeby nie
 wróciły.
 
+Opis przełącznika mówi, co znaczy jego wyłączenie: na pocztę idą tylko
+przypomnienia o lekcjach i prośba o ocenę kursu, a po wyłączeniu e-maila zostają
+one w Powiadomieniach w aplikacji. Wiadomości o koncie (potwierdzenie adresu,
+reset hasła) przychodzą niezależnie od tego przełącznika.
+
 Rodzaje - o czym informujemy:
 
-- **przypomnienia o jazdach** - o zbliżających się lekcjach praktycznych,
+- **przypomnienia o lekcjach** - o zbliżających się jazdach,
 - **przypomnienia o egzaminach** - o zbliżających się egzaminach,
 - **wiadomości marketingowe** - zgoda na oferty i nowości; niezależna od
   pozostałych powiadomień.

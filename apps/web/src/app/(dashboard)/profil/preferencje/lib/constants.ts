@@ -23,7 +23,9 @@ export const CHANNEL_ROWS: ToggleRowConfig[] = [
         id: 'email-notif',
         key: 'email',
         title: 'E-mail',
-        description: 'Otrzymuj powiadomienia na e-mail',
+        // Only lesson reminders and the course review request ever go by e-mail, both gated here.
+        description:
+            'Przypomnienia o lekcjach i prośba o ocenę kursu przychodzą też na pocztę. Po wyłączeniu zostają tylko w Powiadomieniach.',
         icon: Mail,
         iconColor: 'blue',
     },

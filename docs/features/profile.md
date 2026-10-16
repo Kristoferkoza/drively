@@ -20,6 +20,11 @@ poprawne. Imienia i nazwiska nie da się wyczyścić: odmawia tego formularz w
 panelu i w aplikacji, a także sam backend, więc pustego imienia nie zapisze
 też żaden inny klient API.
 
+Pod danymi stoi karta **Profil kandydata na kierowcę** z numerem PKK i jego
+stanem, ale tylko dla konta, które jest albo było kursantem (o tym rozstrzyga
+backend, tak jak przy ekranie startowym), albo które ma już profil PKK.
+Właściciel szkoły, instruktor czy biuro bez własnego kursu tej karty nie widzą.
+
 ## Zdjęcie profilowe
 
 Użytkownik wgrywa własne zdjęcie profilowe i kadruje je do kwadratu: może
