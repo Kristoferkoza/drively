@@ -26,6 +26,11 @@ export const formatPercent = (value: number): string =>
 export const formatPracticeHours = (units: number): string =>
     `${formatNumber(units)} godz.`;
 
+// The count is this person's learners, not the school's: "2 aktywni kursanci"
+// beside a school panel showing 91 read as a contradiction.
+export const formatOwnStudents = (count: number): string =>
+    `Twoi kursanci: ${formatNumber(count)}`;
+
 // A withheld pass rate is not zero and not a secret: below the k-anonymity
 // threshold the number would describe one learner's exam rather than a school,
 // so the backend sends nothing and every surface says the same thing about it.

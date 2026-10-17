@@ -23,6 +23,7 @@ import {
     formatDuration,
     formatMinutesDuration,
     formatNumber,
+    formatOwnStudents,
     formatPercent,
     formatPracticeHours,
     formatRating,
@@ -151,6 +152,11 @@ describe('number formatters', () => {
         assert.equal(formatPracticeHours(1.5), '1,5 godz.');
         assert.equal(formatPracticeHours(0.25), '0,25 godz.');
         assert.equal(formatNumber(1.5), '1,5');
+    });
+
+    it('labels a staff learner count as the person own learners', () => {
+        assert.equal(formatOwnStudents(2), 'Twoi kursanci: 2');
+        assert.equal(formatOwnStudents(1), 'Twoi kursanci: 1');
     });
 });
 

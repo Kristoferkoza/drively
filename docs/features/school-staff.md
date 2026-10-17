@@ -292,7 +292,9 @@ Liczba aktywnych kursantów instruktora ma jedną definicję, tę z listy
 kursantów: przypisani do niego na stałe oraz ci, z którymi jeździ w
 zastępstwie, z aktywnym kursem. Tę samą liczbę pokazują kolejka w tej
 zakładce, blok „Twoja praca” na stronie głównej i karta szkoły w
-„Powiązaniach”; przy dwóch ostatnich ikona „i” mówi, kogo liczą.
+„Powiązaniach”. Dwie ostatnie mówią „Twoi kursanci: N”, bo czyta je sama ta
+osoba, także właściciel czy kierownik, którego panel szkoły pokazuje wszystkich
+kursantów; ikona „i” obok mówi, kogo liczą.
 
 Widok dziala tydzien po tygodniu - nawigacja pozwala przejsc do poprzedniego
 lub nastepnego tygodnia albo wrocic do biezacego; wybrany zakres dat jest

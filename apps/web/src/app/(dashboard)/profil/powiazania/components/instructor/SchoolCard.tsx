@@ -7,7 +7,7 @@ import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { formatDateTime } from '@/lib/formatters/date';
-import { formatCountPl } from '@/utils/pluralize-pl';
+import { formatOwnStudents } from '@/lib/formatters/number';
 
 import type { InstructorAffiliation } from '../../lib/schemas';
 import { CategoriesBadges } from './CategoriesBadges';
@@ -43,11 +43,7 @@ export const SchoolCard = ({ school }: { school: InstructorAffiliation }) => {
                             className="gap-1"
                             iconClassName="size-4"
                         >
-                            {formatCountPl(school.activeStudents ?? 0, {
-                                one: 'aktywny kursant',
-                                few: 'aktywni kursanci',
-                                many: 'aktywnych kursantów',
-                            })}
+                            {formatOwnStudents(school.activeStudents ?? 0)}
                             <ActiveStudentsHint />
                         </IconText>
                     )}

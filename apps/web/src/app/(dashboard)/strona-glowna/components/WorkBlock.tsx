@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { DashboardNavState } from '@/app/(dashboard)/lib/schemas';
 import { formatTime } from '@/lib/formatters/date';
+import { formatOwnStudents } from '@/lib/formatters/number';
 import { schoolRoutes } from '@/lib/routes';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
@@ -110,11 +111,9 @@ export const WorkBlock = ({
                                             variant="default"
                                             showIcon={false}
                                         >
-                                            {formatCountPl(day.activeStudents, {
-                                                one: 'aktywny kursant',
-                                                few: 'aktywni kursanci',
-                                                many: 'aktywnych kursantów',
-                                            })}
+                                            {formatOwnStudents(
+                                                day.activeStudents,
+                                            )}
                                         </Badge>
                                         <ActiveStudentsHint />
                                     </span>
