@@ -69,6 +69,15 @@ def create_enrollment(
     if first_aid_required is None:
         first_aid_required = get_first_aid_required_hours(category)
 
+    practice_required = (
+        variant.practice_hours
+        if variant is not None and variant.practice_hours is not None
+        else offer.practice_hours or 30
+    )
+    # A persona's hours assume the longest variant; a school without one stops them at its course.
+    if "practice_done" in defaults:
+        defaults["practice_done"] = min(defaults["practice_done"], practice_required)
+
     # The variant is part of the key, not only of the payload: a school selling
     # one category puts the running and the closed course on the same offer, and
     # a key of (user, school, category) let the second overwrite the first.
@@ -84,11 +93,7 @@ def create_enrollment(
             "total_price": total_price,
             "theory_required": max(total_theory_hours - first_aid_required, 0),
             "first_aid_required": first_aid_required,
-            "practice_required": (
-                variant.practice_hours
-                if variant is not None and variant.practice_hours is not None
-                else offer.practice_hours or 30
-            ),
+            "practice_required": practice_required,
             **defaults,
         },
     )
@@ -192,7 +197,8 @@ def create_demo_enrollments(
         status="ACTIVE",
         instructor_name="",
         instructor_phone="",
-        started_at=now.date(),
+        # Before its lessons, the first of which (a no-show) was yesterday.
+        started_at=(now - timedelta(days=7)).date(),
         last_lesson_at=None,
         next_lesson_at=None,
         theory_done=0,
@@ -365,22 +371,24 @@ def _add_demo_installments(enrollment, now):
     if enrollment is None or enrollment.installments.exists():
         return
 
+    # Thirds rounded to hundreds, the last one taking the rest, so the plan is the whole price.
+    share = int(round(enrollment.total_price / 3, -2))
     CourseInstallment.objects.create(
         enrollment=enrollment,
-        amount=1200,
+        amount=share,
         due_on=(now - timedelta(days=40)).date(),
         paid_at=demo_datetime_at(now, days_offset=-38, hour=11),
         note="Zaliczka przy zapisie",
     )
     CourseInstallment.objects.create(
         enrollment=enrollment,
-        amount=1000,
+        amount=share,
         due_on=(now - timedelta(days=5)).date(),
         note="Druga rata",
     )
     CourseInstallment.objects.create(
         enrollment=enrollment,
-        amount=1100,
+        amount=enrollment.total_price - 2 * share,
         due_on=(now + timedelta(days=25)).date(),
         note="Trzecia rata",
     )

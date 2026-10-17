@@ -153,7 +153,6 @@ LATARNIA_PRESENTATION: dict = {
         "management_categories": ["B"],
         "instructor_categories": ["B"],
         "record_numbers": {
-            "student": "EWI-AK-0001",
             "owner": "EWI-AK-0002",
             "manager": "EWI-AK-0003",
             "instructor": "EWI-AK-0101",

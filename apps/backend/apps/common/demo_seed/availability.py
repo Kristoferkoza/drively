@@ -272,7 +272,10 @@ def create_demo_availability(
     )
 
     for membership_key, weekly_slots in INSTRUCTOR_WEEKLY_SLOTS.items():
-        membership = memberships[membership_key]
+        # A presentation's learner has no school role, so no hours to keep.
+        membership = memberships.get(membership_key)
+        if membership is None:
+            continue
         create_weekly_slots(
             school=membership.school,
             instructor=membership,

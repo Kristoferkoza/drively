@@ -170,6 +170,25 @@ def lesson(
     }
 
 
+def _within_course_hours(specs):
+    hours_left = {}
+    kept = []
+    for spec in specs:
+        enrollment = spec["enrollment"]
+        if spec["status"] in (DrivingLessonStatus.SCHEDULED, DrivingLessonStatus.PROPOSED):
+            units = calculate_practice_units_from_time_range(
+                spec["starts_at"], spec["starts_at"] + timedelta(minutes=90)
+            )
+            left = hours_left.get(
+                enrollment.pk, enrollment.practice_required - enrollment.practice_done
+            )
+            if left < units:
+                continue
+            hours_left[enrollment.pk] = left - units
+        kept.append(spec)
+    return kept
+
+
 def create_demo_lessons(
     *,
     enrollments,
@@ -453,6 +472,9 @@ def create_demo_lessons(
             cancellation_reason="Kursant zdał egzamin wcześniej niż planowano.",
         ),
     ]
+    # A lesson booked past a course's hours reads to a school as a broken counter.
+    if presentation:
+        demo_lessons = _within_course_hours(demo_lessons)
 
     for item in demo_lessons:
         starts_at = item["starts_at"].replace(second=0, microsecond=0)

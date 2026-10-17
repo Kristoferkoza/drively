@@ -1,14 +1,19 @@
+from datetime import timedelta
+
 from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
+    CourseClosureReason,
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
+    CourseEnrollmentStatus,
     CourseRequirementStatus,
 )
 
 from .background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
+from .enrollments import close_demo_enrollment
 
 # Each persona in one place: the training ticks, the office note and the
 # documents, whose rows are the only record of what was delivered.
@@ -260,6 +265,10 @@ def create_demo_readiness(*, enrollments, manager, now, presentation=False):
             enrollment=enrollment,
             defaults={**values, "candidate_profile": profile, "updated_by": manager},
         )
+        # The course closed before its profile existed, so the register's frozen copy is written here.
+        if presentation and profile is not None and enrollment.closed_at is not None:
+            enrollment.closed_pkk_number = profile.pkk_number
+            enrollment.save(update_fields=["closed_pkk_number"])
         CourseDocument.objects.filter(enrollment=enrollment).exclude(
             type__in=[document["type"] for document in documents],
         ).delete()
@@ -305,3 +314,17 @@ def accept_background_formalities(*, school, verified_by, now):
             enrollment=enrollment,
             defaults={"candidate_profile": profile, "updated_by": verified_by},
         )
+        # "Zakończony" with no closure is a course the register cannot print, so an
+        # ended plan closes the way the panel closes one, PKK frozen with it.
+        if enrollment.status == CourseEnrollmentStatus.INACTIVE and enrollment.closed_at is None:
+            completed = enrollment.practice_done >= enrollment.practice_required
+            close_demo_enrollment(
+                enrollment,
+                reason=(
+                    CourseClosureReason.COMPLETED if completed else CourseClosureReason.INTERRUPTED
+                ),
+                closed_at=min(now, (enrollment.last_lesson_at or now) + timedelta(days=1)),
+                note="Szkolenie ukończone." if completed else "Kursant przerwał szkolenie.",
+            )
+            enrollment.closed_pkk_number = profile.pkk_number
+            enrollment.save(update_fields=["closed_pkk_number"])

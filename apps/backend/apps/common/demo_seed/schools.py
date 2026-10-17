@@ -186,6 +186,7 @@ def create_demo_school_data(
         secondary_school=secondary_school,
         now=now,
         staff=profile["staff"],
+        presentation=presentation,
     )
     for membership in memberships.values():
         register(scenario_key, membership)
@@ -235,6 +236,7 @@ def create_demo_school_data(
         enrollments=list(enrollments.values()),
         now=now,
         scenario_key=scenario_key,
+        presentation=presentation,
     )
     create_demo_readiness(
         enrollments=enrollments,
@@ -270,7 +272,8 @@ def create_demo_school_data(
 
     create_demo_lessons(
         enrollments=enrollments,
-        student_membership=memberships["student"],
+        # A presentation's learner holds no school role, so the owner teaches those lessons.
+        student_membership=memberships.get("student", memberships["owner"]),
         owner_membership=memberships["owner"],
         manager_membership=memberships["manager"],
         instructor_membership=memberships["instructor"],
@@ -453,25 +456,29 @@ def create_demo_staff_memberships(
     secondary_school,
     now,
     staff,
+    presentation=False,
 ):
     record_numbers = staff["record_numbers"]
     management_categories = staff["management_categories"]
     instructor_categories = staff["instructor_categories"]
 
     memberships = {}
-    memberships["student"], _ = SchoolStaffMembership.objects.update_or_create(
-        user=student,
-        school=school,
-        defaults={
-            "instructor_record_number": record_numbers["student"],
-            "categories": management_categories,
-            "permissions": MANAGER_WORK_PERMISSIONS,
-            "data_scope": SchoolStaffDataScope.SCHOOL,
-            "preferred_lesson_duration_minutes": 90,
-            "next_lesson_at": demo_datetime_at(now, days_offset=0, hour=17),
-            "status": SchoolStaffMembershipStatus.ACTIVE,
-        },
-    )
+    # The default seed's learner also runs the school, a case the tests read; a school
+    # watching a demo reads a learner who manages it as a mistake.
+    if not presentation:
+        memberships["student"], _ = SchoolStaffMembership.objects.update_or_create(
+            user=student,
+            school=school,
+            defaults={
+                "instructor_record_number": record_numbers["student"],
+                "categories": management_categories,
+                "permissions": MANAGER_WORK_PERMISSIONS,
+                "data_scope": SchoolStaffDataScope.SCHOOL,
+                "preferred_lesson_duration_minutes": 90,
+                "next_lesson_at": demo_datetime_at(now, days_offset=0, hour=17),
+                "status": SchoolStaffMembershipStatus.ACTIVE,
+            },
+        )
     memberships["owner"], _ = SchoolStaffMembership.objects.update_or_create(
         user=owner,
         school=school,

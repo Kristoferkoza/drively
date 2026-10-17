@@ -806,7 +806,11 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key=""):
             register(scenario_key, pending_payout)
 
 
-def create_demo_payments(*, enrollments, now, scenario_key=""):
+def create_demo_payments(*, enrollments, now, scenario_key="", presentation=False):
+    # A presentation's instalment course is paid at the office; a checkout
+    # beside its plan counted the price twice.
+    if presentation:
+        enrollments = [item for item in enrollments if not item.installments.exists()]
     sessions_by_email = {}
     payments_by_email = {}
     enrollments_by_email = {}
@@ -854,8 +858,10 @@ def create_demo_payments(*, enrollments, now, scenario_key=""):
         now=now,
         scenario_key=scenario_key,
     )
-    create_demo_course_refund_and_complaint_states(
-        sessions_by_email=sessions_by_email,
-        now=now,
-    )
+    # A pilot takes no payment online, so a course refund there only raises questions.
+    if not presentation:
+        create_demo_course_refund_and_complaint_states(
+            sessions_by_email=sessions_by_email,
+            now=now,
+        )
     create_demo_provider_payouts(enrollments=enrollments, now=now, scenario_key=scenario_key)

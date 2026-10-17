@@ -112,7 +112,9 @@ def _background_weekly_pattern(index: int) -> dict:
     return BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS[index % len(BACKGROUND_INSTRUCTOR_WEEKLY_PATTERNS)]
 
 
-def _create_student_enrollment(*, school, offer, user, instructor, week_plan, now, student_index):
+def _create_student_enrollment(
+    *, school, offer, user, instructor, week_plan, now, student_index, presentation=False
+):
     window_start = background_window_start_date(now)
     started_at = window_start + timedelta(weeks=week_plan.active_start_week)
     current_week = background_week_index(now, timezone.localdate(now))
@@ -121,6 +123,12 @@ def _create_student_enrollment(*, school, offer, user, instructor, week_plan, no
         status = CourseEnrollmentStatus.SUSPENDED
     unassigned = student_index in BACKGROUND_UNASSIGNED_INSTRUCTOR_STUDENT_INDICES
     theory_done, practice_done = background_progress(student_index)
+    if presentation and unassigned:
+        # Hours driven and weeks of waiting with nobody to teach read as neglect; in a
+        # presentation this learner signed up for the group starting next Monday.
+        today = timezone.localdate(now)
+        started_at = today + timedelta(days=7 - today.weekday())
+        theory_done, practice_done = 0, 0
     enrollment, _created = CourseEnrollment.objects.update_or_create(
         user=user,
         school=school,
@@ -213,6 +221,7 @@ def create_background_people(
             week_plan=week_plan,
             now=now,
             student_index=student_index,
+            presentation=varied,
         )
         if scenario_key:
             register(scenario_key, user)

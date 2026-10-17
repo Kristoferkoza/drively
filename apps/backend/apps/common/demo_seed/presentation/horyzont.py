@@ -140,7 +140,6 @@ HORYZONT_PRESENTATION: dict = {
         "management_categories": ["A", "B"],
         "instructor_categories": ["B"],
         "record_numbers": {
-            "student": "EWI-HZ-0001",
             "owner": "EWI-HZ-0002",
             "manager": "EWI-HZ-0003",
             "instructor": "EWI-HZ-0101",

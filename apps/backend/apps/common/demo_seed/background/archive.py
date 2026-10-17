@@ -37,7 +37,7 @@ def create_background_archived_courses(
     instructors: list[BackgroundInstructor],
     now,
     scenario_key: str = "",
-    varied: bool = False,
+    presentation: bool = False,
 ) -> None:
     # Past the running roster, so no archived learner shares a name with one.
     first_person_index = background_instructor_count() + background_student_count()
@@ -48,7 +48,7 @@ def create_background_archived_courses(
         user = create_background_user(
             email=background_archived_email(index),
             index=first_person_index + index,
-            varied=varied,
+            varied=presentation,
         )
         enrollment, _ = CourseEnrollment.objects.update_or_create(
             user=user,
@@ -74,6 +74,8 @@ def create_background_archived_courses(
                 "first_aid_required": 4,
                 "practice_done": 30,
                 "practice_required": 30,
+                # The register prints this copy; a live profile no longer exists for a closed course.
+                "closed_pkk_number": f"9361251231{index + 1:010d}" if presentation else "",
             },
         )
         payment, _ = CoursePayment.objects.update_or_create(

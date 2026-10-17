@@ -7,6 +7,7 @@ from apps.common.db_scope import global_scope
 from apps.payments.catalog_sync import sync_payment_catalog
 from apps.theory.constants import TOTAL_QUESTIONS
 from apps.theory.models import Question
+from apps.users.models import UserNotification, UserNotificationType
 
 from .driver_zone import create_demo_driver_zone_posts
 from .driver_zone_exam_mistakes import create_demo_driver_zone_exam_mistakes
@@ -150,6 +151,17 @@ def seed_demo_data(
         now=now,
     )
     create_demo_payment_showcase(users=users, now=now)
+    if profile is not DEFAULT_PRESENTATION_PROFILE:
+        # A pilot takes no payment online; the showcase's checkouts would read as the school's.
+        UserNotification.objects.filter(
+            user__in=users.values(),
+            type__in=(
+                UserNotificationType.PAYMENT_STATUS,
+                UserNotificationType.PAYMENT_REFUND,
+                UserNotificationType.PAYMENT_SUBSCRIPTION,
+                UserNotificationType.PAYMENT_COMPLAINT,
+            ),
+        ).delete()
     # Attempts are whole days ago plus minutes; counted from yesterday 13:00 in a
     # presentation, they sit in office hours whatever hour the seed ran.
     theory_now = now

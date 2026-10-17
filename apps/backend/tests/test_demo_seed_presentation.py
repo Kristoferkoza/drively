@@ -16,6 +16,7 @@ from apps.common.demo_seed.constants import (
     DEMO_USER_EMAIL,
     FAILED_EXAM_USER_EMAIL,
     INSTRUCTOR_USER_EMAIL,
+    PAPERWORK_USER_EMAIL,
     PASSED_USER_EMAIL,
 )
 from apps.common.demo_seed.presentation.latarnia import LATARNIA_PRESENTATION
@@ -28,9 +29,11 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
+    CourseEnrollmentStatus,
     CourseExam,
     CoursePayment,
     DrivingLesson,
+    DrivingLessonStatus,
     DrivingSchool,
     InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
@@ -41,9 +44,15 @@ from apps.schools.models import (
     SchoolVehicle,
     TheorySession,
 )
+from apps.schools.selectors.course_settlement import get_course_settlement
+from apps.schools.selectors.enrollment_state import (
+    awaiting_first_lesson_q,
+    waiting_for_instructor_q,
+)
 from apps.schools.selectors.lesson_documentation import outstanding_official_entries
+from apps.schools.services.candidate_profile import course_pkk
 from apps.theory.models import ExamSession
-from apps.users.models import UserNotification
+from apps.users.models import UserNotification, UserNotificationType
 
 pytestmark = pytest.mark.django_db
 
@@ -65,6 +74,10 @@ def assert_scenario_stands_on(school, profile):
     )
     assert instructor.instructor_record_number == (profile["staff"]["record_numbers"]["instructor"])
     assert instructor.categories == profile["staff"]["instructor_categories"]
+    # The learner a school is shown runs no part of it.
+    assert not SchoolStaffMembership.objects.filter(
+        school=school, user__email=DEMO_USER_EMAIL
+    ).exists()
 
     # The default branch plus whatever extra addresses the profile lists.
     assert Branch.objects.filter(school=school).count() == 1 + len(profile["branches"])
@@ -233,6 +246,19 @@ def test_a_presentation_background_reads_like_a_school_that_works_day_to_day(see
         assert {CourseDocumentType.PKK, CourseDocumentType.MEDICAL_CERTIFICATE} <= set(accepted)
         assert enrollment.requirement_status.candidate_profile.pkk_number
 
+    # The inbox lists a learner for work the school has to do: nobody waits weeks
+    # for an instructor, nobody with an instructor goes without a lesson.
+    background = CourseEnrollment.objects.filter(
+        school=school, user__email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX
+    )
+    waiting = background.filter(waiting_for_instructor_q())
+    assert waiting.exists()
+    assert not waiting.filter(started_at__lte=timezone.localdate(now)).exists()
+    assert not background.filter(awaiting_first_lesson_q()).exists()
+    assert not CourseEnrollment.objects.filter(
+        school=school, status=CourseEnrollmentStatus.INACTIVE, closed_at__isnull=True
+    ).exists()
+
 
 def test_a_presentation_leaves_no_card_of_a_closed_course_to_finish(seeded_questions):
     call_command("seed_demo_data", "--presentation", "latarnia")
@@ -261,3 +287,39 @@ def test_a_presentation_leaves_no_card_of_a_closed_course_to_finish(seeded_quest
 
     # The failed internal exam stays open on purpose: the presentation shows it.
     assert outstanding.filter(enrollment__user__email=FAILED_EXAM_USER_EMAIL).exists()
+
+
+def test_a_presentation_course_adds_up_for_a_school_that_checks(seeded_questions):
+    call_command("seed_demo_data", "--presentation", "latarnia")
+    school = get_seeded_school(LATARNIA_PRESENTATION)
+    scenario = CourseEnrollment.objects.filter(school=school).exclude(
+        user__email__startswith=BACKGROUND_STUDENT_EMAIL_PREFIX
+    )
+
+    # The 30-hour course has no extended variant, so no learner passes it, booked lessons included.
+    for course in scenario.filter(closed_at__isnull=True):
+        booked = sum(
+            course.driving_lessons.filter(
+                status__in=(DrivingLessonStatus.SCHEDULED, DrivingLessonStatus.PROPOSED)
+            ).values_list("practice_units", flat=True)
+        )
+        assert course.practice_done + booked <= course.practice_required, course.user.email
+
+    # Instalments are the whole price and the only money in, refunds none.
+    paperwork = scenario.get(user__email=PAPERWORK_USER_EMAIL)
+    assert sum(paperwork.installments.values_list("amount", flat=True)) == paperwork.total_price
+    assert not CoursePayment.objects.filter(enrollment=paperwork).exists()
+    assert get_course_settlement(paperwork)["received"] < paperwork.total_price
+    assert not CoursePayment.objects.filter(
+        enrollment__school=school, refunded_amount__gt=0
+    ).exists()
+
+    # Every closed entry of the register prints a PKK number.
+    for course in CourseEnrollment.objects.filter(school=school, closed_at__isnull=False):
+        assert course_pkk(course).number, course.user.email
+
+    # A pilot takes no payment online, so no learner's bell reports one.
+    assert not UserNotification.objects.filter(
+        user__email=DEMO_USER_EMAIL,
+        type__in=(UserNotificationType.PAYMENT_STATUS, UserNotificationType.PAYMENT_REFUND),
+    ).exists()

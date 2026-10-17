@@ -1,4 +1,5 @@
 import random
+from collections import Counter
 from datetime import timedelta
 
 from apps.licensing.models import LicenseCategory
@@ -44,7 +45,7 @@ _LOCKED_FRACTION = 0.2
 
 
 def create_background_lessons(
-    *, school, background_instructors, vehicles, now, scenario_key: str = ""
+    *, school, background_instructors, vehicles, now, scenario_key: str = "", presentation=False
 ) -> list[DrivingLesson]:
     category_b = LicenseCategory.objects.get(code="B")
     # Seeded demo data, not a secret.
@@ -56,6 +57,7 @@ def create_background_lessons(
     created: list[DrivingLesson] = []
 
     leave_dates = background_leave_dates(now)
+    placed_count: Counter[int] = Counter()
 
     for instr_index, instructor in enumerate(background_instructors):
         # The absence is a full-day exception, so the weekly pattern alone does
@@ -77,7 +79,14 @@ def create_background_lessons(
                 slot for block in blocks for slot in slots_in_block(*block, LESSON_DURATION_MINUTES)
             ]
             slot_index = 0
-            for student in instructor.roster:
+            # A fixed roster order fills a busy week with the same learners and leaves the
+            # last ones with hours on the card and no lesson behind them.
+            roster = (
+                sorted(instructor.roster, key=lambda s: placed_count[s.enrollment.id])
+                if presentation
+                else instructor.roster
+            )
+            for student in roster:
                 if week not in student.week_plan.active_weeks:
                     continue
                 if (student.enrollment.id, week) in placed_week:
@@ -101,6 +110,7 @@ def create_background_lessons(
                 created.append(lesson[0])
                 slot_index = lesson[1] + 1
                 placed_week.add((student.enrollment.id, week))
+                placed_count[student.enrollment.id] += 1
 
         _refresh_enrollment_markers(instructor, now)
 

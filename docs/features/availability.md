@@ -154,11 +154,13 @@ dostępnością daje godziny z etykietą „Lekcja: Kursant poza Twoim zasięgie
 
 ## Wolne terminy widziane przez kursanta
 
-W zakladce **Jazdy** swojego kursu kursant widzi kalendarz z wlasnymi lekcjami
-oraz wszystkimi aktywnymi slotami przypisanego instruktora, kazdy w swojej
-realnej dlugosci. Rezerwacja slotu to jedna akcja - dokladna godzina, koniec i
-pojazd sa ustalane automatycznie, wiec nie da sie utworzyc dowolnego terminu
-wewnatrz szerokiego okna dostepnosci.
+W zakładce **Jazdy** swojego kursu kursant widzi kalendarz z własnymi lekcjami
+oraz wszystkimi aktywnymi slotami przypisanego instruktora, każdy w swojej
+realnej długości. Rezerwacja slotu to wybór terminu i jedno potwierdzenie:
+„Zarezerwuj ten termin” otwiera okno „Zarezerwować ten termin?” z zasadą
+odwołania, bo jazda zajmuje godziny z kursu. Dokładna godzina, koniec i pojazd
+są ustalane automatycznie, więc nie da się utworzyć dowolnego terminu wewnątrz
+szerokiego okna dostępności.
 
 Dotkniecie terminu otwiera arkusz od dolu ekranu: godzina, dzien w formacie
 dd.mm.rrrr i instruktor stoja w nim po jednym razie, ponizej pojazd i dlugosc

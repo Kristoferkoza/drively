@@ -35,7 +35,7 @@ def create_demo_background_operations(
         instructors=instructors,
         now=now,
         scenario_key=scenario_key,
-        varied=presentation,
+        presentation=presentation,
     )
     create_background_payments(school=school, now=now, scenario_key=scenario_key)
     create_background_availability(
@@ -50,6 +50,7 @@ def create_demo_background_operations(
         vehicles=vehicles,
         now=now,
         scenario_key=scenario_key,
+        presentation=presentation,
     )
     if presentation:
         settle_background_documentation(school=school, now=now)

@@ -38,6 +38,13 @@ Learned from real regressions in this repository:
   `--reset-demo-school-data` branch of the command, passes its test and raises
   `TenantScopeMissing` on the development database. Finish a seed change with a
   real run, with and without `--reset-demo-school-data`.
+- `--reset-demo-school-data` resets the school of `--presentation`, the default
+  one when the flag is absent: a presentation reseed passes both, or it only
+  upserts over the last run and keeps that run's closures.
+- A shell query under `global_scope()` also sees rows a school's row-level
+  policy hides: a PKK profile behind a paused or suspended course counted as
+  printed and the register showed a dash. Confirm what a screen shows in the
+  browser.
 - Changing what the seed generates is a code change: say which users, schools,
   courses and offers it creates, updates or resets, and cover the new shape
   with a deterministic test before it lands.
