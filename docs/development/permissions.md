@@ -468,7 +468,10 @@ The `schools` app has 47 tables (106 across all apps).
   `schools_coursechatmessage`, `schools_courseinstallment`,
   `schools_coursepracticehoursaddition`,
   `schools_generateddocumentsnapshot` and `schools_theoryattendance`. For these a request outside the proved scope
-  reads nothing, whatever the view forgets.
+  reads nothing, whatever the view forgets. `schools_candidateprofile` has no
+  school column: its floor is the owner, plus a school running a course of that
+  person in that category, active or suspended (`0107`, widened in `0140`), and
+  a closed course reads the copy it froze at closing.
 - **22 tables carry a direct key to a school and no floor.** They are named in
   `TABLES_WITHOUT_A_TENANT_FLOOR` and include the driving lessons, the official
   lesson entries and teaching notes, the exams, the driving-hour balances, the

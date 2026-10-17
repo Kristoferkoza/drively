@@ -7,6 +7,8 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     CourseDocumentType,
+    CourseEnrollment,
+    CourseEnrollmentStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
@@ -78,6 +80,22 @@ def test_a_pkk_number_pasted_with_spaces_is_saved_as_its_twenty_digits():
     assert response.status_code == 200, response.content
     document.refresh_from_db()
     assert document.document_number == "93612512320007600001"
+    profile = CandidateProfile.objects.get(user=document.enrollment.user)
+    assert profile.pkk_number == "93612512320007600001"
+
+
+def test_a_suspended_course_saves_its_pkk_number_to_the_profile():
+    """Row level security used to hide the profile from a suspended course, and the save was a 500."""
+    client, url, document = _document("suspended")
+    CourseEnrollment.objects.filter(pk=document.enrollment_id).update(
+        status=CourseEnrollmentStatus.SUSPENDED
+    )
+
+    response = client.patch(
+        url, {"status": "ACCEPTED", "documentNumber": "93612512320007600001"}, format="json"
+    )
+
+    assert response.status_code == 200, response.content
     profile = CandidateProfile.objects.get(user=document.enrollment.user)
     assert profile.pkk_number == "93612512320007600001"
 

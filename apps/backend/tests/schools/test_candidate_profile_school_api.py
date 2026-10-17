@@ -1,5 +1,6 @@
 """A school borrows the profile and gives it back (§ 8). The lookup is the authorisation:
-without an active course of that person, school and category it is a 404, not a 403.
+without a running (active or suspended) course of that person, school and category it
+is a 404, not a 403.
 """
 
 from datetime import date
@@ -10,6 +11,7 @@ from rest_framework import status
 from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
+    CourseEnrollmentStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
@@ -29,14 +31,14 @@ def _manager(school):
     return authenticated_client(user)
 
 
-def _learner_with_course(school, category="B"):
+def _learner_with_course(school, category="B", status=CourseEnrollmentStatus.ACTIVE):
     student = create_user(f"pkk-student-{school.uuid}@example.com")
     create_enrollment(
         user=student,
         school=school,
         category=category,
         course_label="Standardowy",
-        status="ACTIVE",
+        status=status,
         started_at=date(2026, 1, 10),
     )
     return student
@@ -114,6 +116,54 @@ def test_a_school_without_the_learner_sees_nothing():
     )
 
     assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_a_suspended_course_still_lets_the_school_take_the_profile():
+    school = create_school("OSK Zawieszony kurs")
+    student = _learner_with_course(school, status=CourseEnrollmentStatus.SUSPENDED)
+    profile = _profile(student)
+
+    response = _manager(school).post(
+        ACTION_URL.format(school=school.uuid, profile=profile.uuid, action="block")
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    profile.refresh_from_db()
+    assert profile.blocked_by_school == school
+
+
+@pytest.mark.django_db
+def test_a_closed_course_no_longer_reaches_the_profile():
+    school = create_school("OSK Zamkniety kurs")
+    student = _learner_with_course(school, status=CourseEnrollmentStatus.INACTIVE)
+    profile = _profile(student)
+
+    response = _manager(school).post(
+        ACTION_URL.format(school=school.uuid, profile=profile.uuid, action="block")
+    )
+
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+
+
+@pytest.mark.django_db
+def test_two_running_courses_of_one_category_reach_the_profile_once():
+    """Suspended on one course and active on another: the join must not find the profile twice."""
+    school = create_school("OSK Dwa kursy")
+    student = _learner_with_course(school, status=CourseEnrollmentStatus.SUSPENDED)
+    create_enrollment(
+        user=student,
+        school=school,
+        course_label="Doszkalanie",
+        started_at=date(2026, 3, 2),
+    )
+    profile = _profile(student)
+
+    response = _manager(school).post(
+        ACTION_URL.format(school=school.uuid, profile=profile.uuid, action="block")
+    )
+
+    assert response.status_code == status.HTTP_200_OK
 
 
 @pytest.mark.django_db

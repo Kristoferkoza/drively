@@ -18,6 +18,7 @@ from apps.schools.models import (
     CandidateProfile,
     CandidateProfileStatus,
     CourseEnrollment,
+    CourseEnrollmentStatus,
 )
 from tests.helpers.schools import create_enrollment, create_school, create_user
 
@@ -115,6 +116,20 @@ def test_a_closed_course_stops_giving_the_school_access(world, restricted):
     # policied, so an update with nothing set matches no rows and the course
     # would stay open without saying so.
     set_current_school(world.school_b.id)
-    CourseEnrollment.objects.filter(pk=world.enrollment_b.pk).update(status="COMPLETED")
+    CourseEnrollment.objects.filter(pk=world.enrollment_b.pk).update(
+        status=CourseEnrollmentStatus.INACTIVE
+    )
 
     assert CandidateProfile.objects.count() == 0
+
+
+def test_a_suspended_course_still_gives_the_school_access(world, restricted):
+    """A suspension pauses the training without ending it, so the paperwork stays reachable."""
+    set_current_school(world.school_b.id)
+    CourseEnrollment.objects.filter(pk=world.enrollment_b.pk).update(
+        status=CourseEnrollmentStatus.SUSPENDED
+    )
+
+    assert set(CandidateProfile.objects.values_list("category", flat=True)) == {"B"}
+    updated = CandidateProfile.objects.filter(pk=world.profile_b.pk).update(pkk_number="3333333333")
+    assert updated == 1

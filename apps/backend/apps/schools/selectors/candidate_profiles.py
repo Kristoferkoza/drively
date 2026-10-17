@@ -2,7 +2,8 @@ from django.db.models import F
 
 from apps.common.db_scope import set_current_user
 
-from ..models import CandidateProfile, CourseEnrollmentStatus
+from ..models import CandidateProfile
+from .course_offers import OCCUPIED_ENROLLMENT_STATUSES
 
 
 def get_user_candidate_profiles(user):
@@ -25,8 +26,10 @@ def get_school_candidate_profile(school):
     The category has to match the course as well, because a school teaching B has no business learning that a C profile exists.
     """
 
+    # Distinct, because a learner can run two courses of one category here,
+    # suspended on one and active on the other.
     return CandidateProfile.objects.filter(
         user__course_enrollments__school=school,
-        user__course_enrollments__status=CourseEnrollmentStatus.ACTIVE,
+        user__course_enrollments__status__in=OCCUPIED_ENROLLMENT_STATUSES,
         category=F("user__course_enrollments__category"),
-    )
+    ).distinct()

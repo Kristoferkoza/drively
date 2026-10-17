@@ -98,12 +98,12 @@ CASES = {
 
 
 def test_the_handling_times_are_the_owner_decision():
-    assert HANDLING_TIME == {
+    assert {
         OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON: timedelta(days=3),
         OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR: timedelta(days=2),
         OperationsInboxEventType.STAFF_JOIN_REQUEST_PENDING: timedelta(days=2),
         OperationsInboxEventType.LESSON_AMENDMENT_PENDING: timedelta(days=2),
-    }
+    } == HANDLING_TIME
 
 
 def test_every_kind_with_a_handling_time_has_a_boundary_case():

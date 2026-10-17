@@ -84,8 +84,9 @@ ciąg backend odrzuca komunikatem przy polu numeru: „Numer PKK ma 20 cyfr,
 wpisano 12.” albo „Numer PKK składa się wyłącznie z cyfr.”. Numery innych
 dokumentów nie mają sprawdzanego formatu.
 
-Szkoła widzi profil tylko w czasie szkolenia, więc **zamknięcie kursu zamraża w
-nim stan profilu**: numer PKK oraz daty pobrania i zwrotu. Książka ewidencji,
+Szkoła widzi profil tylko w czasie szkolenia (kurs aktywny albo zawieszony, bo
+zawieszenie nie kończy szkolenia), więc **zamknięcie kursu zamraża w nim stan
+profilu**: numer PKK oraz daty pobrania i zwrotu. Książka ewidencji,
 pakiet ukończenia i formalności zamkniętego kursu pokazują ten zamrożony stan,
 nawet gdy profil zmieni się później. Zapis dokumentu zamkniętego kursu przechodzi,
 ale numer z dokumentu PKK nie trafia już do profilu. Formalności zamkniętego

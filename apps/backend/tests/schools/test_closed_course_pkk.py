@@ -19,6 +19,7 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
     CourseEnrollment,
+    CourseEnrollmentStatus,
     CourseRequirementStatus,
 )
 from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
@@ -39,6 +40,7 @@ EDITOR = SimpleNamespace(connection=SimpleNamespace(alias="default"))
 STUDENT_URL = "/api/v1/schools/memberships/{school}/students/{course}/"
 REGISTER_URL = "/api/v1/schools/memberships/{school}/training-register/"
 DOCUMENT_URL = "/api/v1/schools/memberships/{school}/documents/{document}/"
+CLOSURE_URL = "/api/v1/schools/memberships/{school}/students/{course}/closure/"
 
 
 def _course(slug, *, closed=True):
@@ -95,6 +97,24 @@ def test_an_open_course_still_reads_the_profile_live():
     register = client.get(REGISTER_URL.format(school=school.uuid))
 
     assert register.data["entries"][0]["pkkNumber"] == "9999999999"
+
+
+def test_closing_straight_from_a_suspension_freezes_the_number():
+    """Closed through the API, so row level security decides what the suspended course reads."""
+    school, client, enrollment, _profile = _course("zawieszony", closed=False)
+    CourseEnrollment.objects.filter(pk=enrollment.pk).update(
+        status=CourseEnrollmentStatus.SUSPENDED
+    )
+
+    response = client.post(
+        CLOSURE_URL.format(school=school.uuid, course=enrollment.uuid),
+        {"reason": CourseClosureReason.INTERRUPTED},
+        format="json",
+    )
+
+    assert response.status_code == 201, response.content
+    enrollment.refresh_from_db()
+    assert enrollment.closed_pkk_number == "1234567890"
 
 
 def test_a_closed_course_saves_its_documents_without_reaching_the_profile():
