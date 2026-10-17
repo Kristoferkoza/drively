@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     OPERATIONS_INBOX_PAGE_SIZE,
     getDaysPastDue,
+    isPastDue,
     showsUrgentBadge,
 } from '@/app/(dashboard)/szkoly/[slug]/operacje/lib/operations-inbox-params';
 
@@ -17,6 +18,12 @@ describe('a dated case in the inbox', () => {
     it('is not late before its deadline or without one', () => {
         assert.equal(getDaysPastDue(new Date('2026-10-10T15:30:00Z'), now), 0);
         assert.equal(getDaysPastDue(null, now), 0);
+    });
+
+    it('is late from the first minute past the deadline the backend sent', () => {
+        assert.equal(isPastDue(new Date('2026-10-08T11:59:00Z'), now), true);
+        assert.equal(isPastDue(new Date('2026-10-08T12:01:00Z'), now), false);
+        assert.equal(isPastDue(null, now), false);
     });
 
     it('the inbox reads fifty cases a page', () => {

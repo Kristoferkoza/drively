@@ -1,9 +1,12 @@
+from datetime import datetime
+
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from ..models import CourseEnrollment, InstructorAssignmentProposal
+from ..models import CourseEnrollment, InstructorAssignmentProposal, OperationsInboxEventType
 from ..presenters.users import get_user_display_name
+from ..selectors.operations_inbox_items import handling_due_at
 from .lessons import DrivingLessonSerializer
 from .student_instructors import SchoolStudentWaitingInstructorItemSerializer
 
@@ -56,6 +59,7 @@ class FirstLessonPlanningStudentSerializer(serializers.ModelSerializer):
         allow_null=True,
     )
     daysSinceInstructorAssigned = serializers.SerializerMethodField()
+    dueAt = serializers.SerializerMethodField()
     startedAt = serializers.DateField(source="started_at")
 
     class Meta:
@@ -72,6 +76,7 @@ class FirstLessonPlanningStudentSerializer(serializers.ModelSerializer):
             "assignedInstructorName",
             "assignedInstructorAt",
             "daysSinceInstructorAssigned",
+            "dueAt",
         )
 
     def get_fullName(self, enrollment) -> str:
@@ -86,6 +91,12 @@ class FirstLessonPlanningStudentSerializer(serializers.ModelSerializer):
 
         assigned_at = timezone.localtime(enrollment.assigned_instructor_at).date()
         return max((timezone.localdate() - assigned_at).days, 0)
+
+    # The inbox's deadline for the same case, so the card and the inbox agree on late.
+    def get_dueAt(self, enrollment) -> datetime | None:
+        return handling_due_at(
+            OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON, enrollment.assigned_instructor_at
+        )
 
 
 class PendingInstructorProposalDashboardSerializer(serializers.ModelSerializer):

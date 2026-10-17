@@ -51,6 +51,10 @@ export const getDaysPastDue = (dueAt: Date | null, now: Date): number =>
         ? Math.floor((now.getTime() - dueAt.getTime()) / DAY_MS)
         : 0;
 
+// The deadline is the backend's handling time; the client keeps no threshold of its own.
+export const isPastDue = (dueAt: Date | null, now: Date): boolean =>
+    dueAt !== null && dueAt < now;
+
 /** "Po terminie" and "Dzisiaj" already say it, and the row counts the days late. */
 export const showsUrgentBadge = (
     item: Pick<OperationsInboxItem, 'urgent' | 'bucket'>,

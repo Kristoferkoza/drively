@@ -42,6 +42,7 @@ export const firstLessonPlanningStudentSchema = z.object({
     assignedInstructorName: z.string(),
     assignedInstructorAt: dateTimeSchema.nullable(),
     daysSinceInstructorAssigned: z.int().nonnegative(),
+    dueAt: dateTimeSchema.nullable(),
 });
 
 export type FirstLessonPlanningStudent = z.infer<

@@ -817,8 +817,9 @@ def test_a_student_waiting_for_an_instructor_reaches_the_inbox_with_their_choice
     assert item["subjectUuid"] == str(enrollment.uuid)
     assert item["student"]["name"].endswith("Czekajacy")
     assert item["instructor"]["uuid"] == str(instructor_user.uuid)
-    # Waiting starts the day the course did, so that is the due date.
-    assert item["dueAt"].startswith("2026-01-10")
+    # Waiting starts the day the course did, and two days later it is late.
+    assert item["stateSince"].startswith("2026-01-10")
+    assert item["dueAt"].startswith("2026-01-12")
 
 
 def test_the_waiting_row_vanishes_once_someone_teaches_the_student():
@@ -922,9 +923,11 @@ def test_an_assigned_student_without_a_first_lesson_reaches_the_inbox():
 
     assert item["subjectUuid"] == str(enrollment.uuid)
     assert item["instructor"]["name"] == "Adam Prowadzacy"
-    # The clock runs from the assignment. Both sides in Europe/Warsaw,
-    # since the response renders the local zone.
-    assert item["dueAt"].startswith(timezone.localdate(assigned_at).isoformat())
+    # The clock runs from the assignment, three days to plan the first lesson.
+    # Both sides in Europe/Warsaw, since the response renders the local zone.
+    assert item["stateSince"].startswith(timezone.localdate(assigned_at).isoformat())
+    due_date = timezone.localdate(assigned_at + timedelta(days=3))
+    assert item["dueAt"].startswith(due_date.isoformat())
 
 
 def test_a_student_still_waiting_for_an_instructor_is_only_one_case():

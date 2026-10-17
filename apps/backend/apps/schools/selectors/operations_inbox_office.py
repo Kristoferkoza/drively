@@ -12,7 +12,13 @@ from ..services.service_orders import get_school_service_orders
 from .analytics_scope import enrollment_reach
 from .course_settlement import get_course_settlement
 from .installments import installment_is_overdue, overdue_installment_q
-from .operations_inbox_items import _build_item, _date_to_due_at, _person, bucket_for_due_at
+from .operations_inbox_items import (
+    _build_item,
+    _date_to_due_at,
+    _person,
+    bucket_for_due_at,
+    handling_due_at,
+)
 from .service_orders import awaiting_fulfillment_q
 from .staff import get_pending_school_join_requests
 
@@ -100,13 +106,16 @@ def _staff_join_request_pending_items(membership, *, now):
     """Somebody waits to join the staff; the wait runs from the request."""
     items = []
     for join_request in get_pending_school_join_requests(membership.school):
-        bucket, urgent = bucket_for_due_at(join_request.requested_at, now=now)
+        due_at = handling_due_at(
+            OperationsInboxEventType.STAFF_JOIN_REQUEST_PENDING, join_request.requested_at
+        )
+        bucket, urgent = bucket_for_due_at(due_at, now=now)
         items.append(
             _build_item(
                 event_type=OperationsInboxEventType.STAFF_JOIN_REQUEST_PENDING,
                 bucket=bucket,
                 urgent=urgent,
-                due_at=join_request.requested_at,
+                due_at=due_at,
                 state_since=join_request.requested_at,
                 title=f"Prośba o dołączenie do kadry: {get_user_display_name(join_request.user)}",
                 subject_type="school_staff_join_request",

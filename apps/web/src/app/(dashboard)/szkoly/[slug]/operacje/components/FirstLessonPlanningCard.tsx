@@ -9,6 +9,7 @@ import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import type { FirstLessonPlanningStudent } from '../../(students)/lib/schemas';
+import { isPastDue } from '../lib/operations-inbox-params';
 import { OperationsQueueCard } from './OperationsQueueCard';
 import { QueueStudentRow } from './QueueStudentRow';
 
@@ -76,7 +77,7 @@ export const FirstLessonPlanningCard = ({
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                         <Badge
                             variant={
-                                student.daysSinceInstructorAssigned > 3
+                                isPastDue(student.dueAt, new Date())
                                     ? 'destructive'
                                     : 'default'
                             }

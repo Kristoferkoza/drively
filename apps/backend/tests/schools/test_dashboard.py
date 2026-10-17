@@ -669,6 +669,8 @@ def test_school_dashboard_returns_students_without_first_lesson():
     assert item["courseLabel"] == "Kurs standardowy"
     assert item["assignedInstructorName"] == "Adam Instruktor"
     assert item["daysSinceInstructorAssigned"] == 4
+    # The card is late on the inbox's deadline for the same case, not on a count of its own.
+    assert item["dueAt"] == assigned_at + timedelta(days=3)
 
     # The card's full list is the roster filtered to the same learners.
     roster = client.get(

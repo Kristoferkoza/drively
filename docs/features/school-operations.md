@@ -45,6 +45,21 @@ i ile dni minelo od terminu („2 dni po terminie”): grupa sprawy wynika z ter
 przypomnienia, wiec bez daty jazdy sprawa z grupy „Dzisiaj” czytala sie jak
 dzisiejsza jazda.
 
+Sprawa bez własnego terminu dostaje **czas na obsługę**, liczony od chwili, w
+której powstała, i dopiero po nim trafia do „Po terminie”. Czasy stoją w jednej
+tabeli backendu (`HANDLING_TIME` w `selectors/operations_inbox_items.py`):
+
+| Sprawa | Czas na obsługę | Liczony od |
+|---|---|---|
+| Kurs bez pierwszej jazdy | 3 dni | przypisania instruktora |
+| Kursant czeka na instruktora | 2 dni | dnia rozpoczęcia kursu |
+| Prośba o dołączenie do kadry | 2 dni | wysłania prośby |
+| Korekta wpisu do rozpatrzenia | 2 dni | zgłoszenia korekty |
+
+Termin sprawy (`dueAt`) to koniec czasu na obsługę, a chwila powstania zostaje w
+`stateSince`. Karta **Pierwsza jazda** czyta ten sam termin z API, więc karta i
+skrzynka w tej samej chwili uznają sprawę za zaległą.
+
 Skrzynka zbiera sprawy z calego panelu - brak dokumentacji jazdy, brak podpisu
 wpisu, propozycje instruktora do decyzji, jazdy do rozliczenia, zblizajace sie
 egzaminy, konczace sie dokumenty pojazdow i konczace sie orzeczenia lekarskie
@@ -61,8 +76,8 @@ Do skrzynki wracają też sprawy, które czekają na szkołę po cudzym ruchu:
 albo odrzucic: te sama regula pyta skrzynka i przyciski decyzji (pelny dostep do
 dokumentacji w szkole, a pracownik z zakresem oddzialu albo wlasnych jazd tylko w
 swoim zakresie). Pozycja nazywa poprawiane pole, a klikniecie otwiera
-dokumentacje tej jazdy, gdzie lezy decyzja. Korekta czekajaca od wczoraj jest
-przeterminowana, bo wstrzymuje wpis w ksiedze.
+dokumentacje tej jazdy, gdzie lezy decyzja. Korekta ma dwa dni na decyzję, potem
+jest po terminie, bo wstrzymuje wpis w księdze.
 
 Zakladka i karta nazywaja sie **Do potwierdzenia** („rozliczenie” znaczy w
 panelu tylko pieniadze); u osoby, ktora prowadzi jazdy bez zarzadzania nimi,
@@ -147,8 +162,8 @@ otwierania karty kursanta.
 
 **Kursant czeka na instruktora** - wpis pokazuje, kogo kursant sobie zyczyl, i
 pozwala przypisac te osobe jednym klikniecem. Wpis liczy czas oczekiwania od
-**daty rozpoczecia kursu**: kurs, ktory trwa bez instruktora, jest sprawa
-zalegla od pierwszego dnia, a nie po wymyslonym okresie karencji.
+**daty rozpoczęcia kursu**; dwa dni bez instruktora od tej daty i sprawa jest po
+terminie.
 
 „Bez instruktora” znaczy wszędzie to samo: kurs nie ma przypisanego konta
 instruktora ani wpisanego ręcznie nazwiska. Tak liczą skrzynka, kolejka, filtr
@@ -166,7 +181,9 @@ wlasna liste zadan.
 **Kurs bez pierwszej jazdy** - kursant ma juz instruktora, ale praktyka sie nie
 zaczela. Wpis liczy czas od **przypisania instruktora**, nie od zapisu na kurs:
 zanim kursant ma kogos, kto go uczy, sprawa jest tym drugim wpisem, a dwa wiersze
-o jednym problemie liczylyby te sama prace dwa razy.
+o jednym problemie liczylyby te sama prace dwa razy. Po trzech dniach od
+przypisania sprawa jest po terminie, a plakietka na karcie **Pierwsza jazda**
+robi się czerwona w tej samej chwili.
 
 Ta akcja **nie jest jednym klikniecem i nie udaje, ze jest**: zaplanowanie jazdy
 to termin, pojazd i instruktor. Przycisk otwiera od razu okno planowania na

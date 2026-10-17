@@ -4,8 +4,21 @@ from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
-from ..models import OperationsInboxBucket
+from ..models import OperationsInboxBucket, OperationsInboxEventType
 from ..presenters.users import get_user_display_name
+
+# A case whose only date is when it began gets this long before it is late;
+# dated from that moment alone, it was overdue the instant it appeared.
+HANDLING_TIME = {
+    OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON: timedelta(days=3),
+    OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR: timedelta(days=2),
+    OperationsInboxEventType.STAFF_JOIN_REQUEST_PENDING: timedelta(days=2),
+    OperationsInboxEventType.LESSON_AMENDMENT_PENDING: timedelta(days=2),
+}
+
+
+def handling_due_at(event_type, started_at):
+    return started_at + HANDLING_TIME[event_type] if started_at else None
 
 
 def _current_week_end(now):

@@ -29,6 +29,7 @@ from .operations_inbox_items import (
     _owner,
     _person,
     bucket_for_due_at,
+    handling_due_at,
 )
 from .student_instructor_queue import active_instructor_proposal_q
 
@@ -112,14 +113,15 @@ def _lesson_signature_missing_items(membership, *, now):
 
 def _lesson_amendment_pending_item(amendment, *, now):
     lesson = amendment.lesson
-    # Waiting since it was asked for: a correction nobody decided since
-    # yesterday already holds the official record back.
-    bucket, urgent = bucket_for_due_at(amendment.created_at, now=now)
+    due_at = handling_due_at(
+        OperationsInboxEventType.LESSON_AMENDMENT_PENDING, amendment.created_at
+    )
+    bucket, urgent = bucket_for_due_at(due_at, now=now)
     return _build_item(
         event_type=OperationsInboxEventType.LESSON_AMENDMENT_PENDING,
         bucket=bucket,
         urgent=urgent,
-        due_at=amendment.created_at,
+        due_at=due_at,
         state_since=amendment.created_at,
         title=f"Korekta wpisu do rozpatrzenia: {amendment.field_label}",
         enrollment_uuid=lesson.enrollment.uuid if lesson.enrollment_id else None,
@@ -187,12 +189,10 @@ def _instructor_proposal_pending_items(membership, *, now):
 
 
 def _student_waiting_for_instructor_item(enrollment, *, now):
-    """A student who started training and still has nobody teaching them.
-
-    The start date is the due date: a course running without an instructor is already late.
-    """
+    """A student who started training and still has nobody teaching them; the clock runs from the start."""
     started_at = enrollment.started_at
-    due_at = datetime.combine(started_at, time.min, tzinfo=UTC) if started_at else None
+    state_since = datetime.combine(started_at, time.min, tzinfo=UTC) if started_at else None
+    due_at = handling_due_at(OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR, state_since)
     if due_at is None:
         bucket, urgent = OperationsInboxBucket.LATER, False
     else:
@@ -204,7 +204,7 @@ def _student_waiting_for_instructor_item(enrollment, *, now):
         bucket=bucket,
         urgent=urgent,
         due_at=due_at,
-        state_since=due_at,
+        state_since=state_since,
         title="Kursant czeka na instruktora",
         subject_type="course_enrollment",
         subject_uuid=enrollment.uuid,
@@ -231,17 +231,16 @@ def _student_without_first_lesson_item(enrollment, *, now):
     The clock runs from the assignment, because before that the other row covers it.
     """
     assigned_at = enrollment.assigned_instructor_at
+    due_at = handling_due_at(OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON, assigned_at)
     bucket, urgent = (
-        bucket_for_due_at(assigned_at, now=now)
-        if assigned_at
-        else (OperationsInboxBucket.LATER, False)
+        bucket_for_due_at(due_at, now=now) if due_at else (OperationsInboxBucket.LATER, False)
     )
     instructor = enrollment.assigned_instructor
     return _build_item(
         event_type=OperationsInboxEventType.STUDENT_WITHOUT_FIRST_LESSON,
         bucket=bucket,
         urgent=urgent,
-        due_at=assigned_at,
+        due_at=due_at,
         state_since=assigned_at,
         title="Kurs bez pierwszej jazdy",
         subject_type="course_enrollment",
