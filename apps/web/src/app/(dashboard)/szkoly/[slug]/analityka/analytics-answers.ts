@@ -59,7 +59,7 @@ export const buildAnalyticsAnswers = ({
         answers.push({
             label: 'Wpisy po terminie',
             value: String(documentation.openOverdueCount),
-            helper: `Jazdy z ostatnich ${sla.windowDays} dni, wciąż bez wpisu`,
+            helper: `Wpisy z ostatnich ${sla.windowDays} dni, wciąż niezamknięte po terminie`,
             icon: FilePen,
             href: `#${ANALYTICS_SECTION_ID.sla}`,
         });

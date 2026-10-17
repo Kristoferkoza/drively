@@ -82,7 +82,7 @@ describe('analytics answer tiles', () => {
                 {
                     label: 'Wpisy po terminie',
                     value: '7',
-                    helper: 'Jazdy z ostatnich 90 dni, wciąż bez wpisu',
+                    helper: 'Wpisy z ostatnich 90 dni, wciąż niezamknięte po terminie',
                     href: '#czas-obslugi',
                 },
                 {

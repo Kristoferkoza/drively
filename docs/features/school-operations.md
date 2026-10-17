@@ -345,8 +345,8 @@ szkoly zadaje naprawde:
 - **gdzie stoja kursanci** - aktywne kursy wedlug postepu praktyki.
 
 Strona zaczyna się od **kafli z odpowiedziami**: niedobór godzin na najbliższe
-tygodnie, wpisy po terminie (jazdy z okna raportu czasu obsługi, które dłużej
-niż cel czekają na wpis) i należności po terminie. Kafel przepisuje liczbę z
+tygodnie, wpisy po terminie (wpisy z okna raportu czasu obsługi, które dłużej
+niż cel czekają na zamknięcie) i należności po terminie. Kafel przepisuje liczbę z
 raportu niżej i otwiera go kliknięciem, a raport, którego czytający nie widzi,
 nie ma też kafla. Za kaflami stoją najważniejsze liczby i wykresy, a dopiero za
 nimi lejki i raporty szczegółowe, które te liczby objaśniają.
