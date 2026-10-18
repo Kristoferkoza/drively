@@ -11,10 +11,10 @@ from ..selectors.course_offers import (
     get_written_course_offer,
     lock_school_course_offer,
 )
+from ..serializers.course_variants import SchoolCourseVariantWriteSerializer
 from ..serializers.pricing import (
     SchoolCourseOfferManagementSerializer,
     SchoolCourseOfferWriteSerializer,
-    SchoolCourseVariantWriteSerializer,
 )
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
