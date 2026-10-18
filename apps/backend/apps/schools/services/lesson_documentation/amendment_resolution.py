@@ -20,10 +20,8 @@ from ...models import (
 )
 from ..course_closure import assert_enrollment_open
 from ..lesson_conflicts import build_lesson_time_label
-from ..lesson_daily_limit import (
-    DAILY_LIMIT_SENSITIVE_FIELDS,
-    describe_documented_daily_practice_excess,
-)
+from ..lesson_daily_limit import describe_documented_daily_practice_excess
+from ..lesson_practice_units import calculate_practice_units_from_time_range
 from ..lessons import create_lesson_notification
 from .access import can_correct_lesson_official_entry
 from .amendments import (
@@ -32,10 +30,15 @@ from .amendments import (
     _hash_old_value,
     _parse_amendment_value,
     get_lesson_status_amendment_options,
+    refuse_while_another_amendment_pends,
 )
 from .audit import record_lesson_documentation_audit_event
 from .extractors import _get_duration_minutes_from_times
 from .lookup import get_lesson_for_documentation_write
+
+# An approved correction of these moves the entry's units, and with them the course counter
+# and the § 11 day; a corrected length recomputes the units, as the card requires.
+UNIT_MOVING_FIELDS = frozenset({"practiceUnits", "startedAt", "endedAt"})
 
 
 def _get_lesson_entry_amendment_for_resolution(*, membership, lesson_uuid, amendment_uuid):
@@ -76,8 +79,8 @@ def _mark_amendment_resolved(amendment, *, status, resolved_by, resolution_note)
             "resolved_by",
             "resolved_at",
             "resolution_note",
-            # Always included: only the approved `practiceUnits` branch sets
-            # it, so every other path saves back the `None` it already was.
+            # Always included: only an approved correction of the units or the
+            # hours sets it, so every other path saves back the `None` it was.
             "practice_done_synced_at",
             "updated_at",
         ]
@@ -86,7 +89,7 @@ def _mark_amendment_resolved(amendment, *, status, resolved_by, resolution_note)
 
 
 def _apply_practice_units_correction(official_entry, *, delta):
-    """Move `practice_done` by exactly what a `practiceUnits` amendment changed.
+    """Move `practice_done` by exactly what an approved correction changed in the entry's units.
 
     Signed rather than recomputed, and never clamped, because hours above the course's plan should stay visible.
     """
@@ -127,7 +130,7 @@ def _reconcile_entry_day(official_entry, field_name, update_fields):
 def _follow_entry_with_the_lesson(lesson, official_entry):
     """Move the lesson record onto the hours the entry now records.
 
-    `practice_units` is left alone: the counter and the register may differ there, and that difference has a row of its own.
+    The lesson keeps its `practice_units`: a package lesson consumed them from the balance, and a status correction releases that amount back.
     """
     if lesson.starts_at == official_entry.started_at and lesson.ends_at == official_entry.ended_at:
         return
@@ -150,6 +153,12 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
             membership=membership,
             data=data,
             resolved_by=resolved_by,
+        )
+    # Requested while the drive was completed, but a status correction approved since then
+    # released its hours; moving them now would credit a drive that did not happen.
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        raise ValidationError(
+            "Korektę można zatwierdzić tylko dla zakończonej lekcji.", code="lesson_not_completed"
         )
 
     official_entry = (
@@ -175,6 +184,7 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
         )
 
     parsed_value = _parse_amendment_value(amendment.field_name, amendment.new_value)
+    units_before = official_entry.practice_units
     setattr(official_entry, model_field, parsed_value)
     update_fields = {model_field, "updated_by", "updated_at"}
     _reconcile_entry_day(official_entry, amendment.field_name, update_fields)
@@ -183,21 +193,26 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
             official_entry.started_at,
             official_entry.ended_at,
         )
+        official_entry.practice_units = calculate_practice_units_from_time_range(
+            official_entry.started_at,
+            official_entry.ended_at,
+        )
+        update_fields |= {"duration_minutes", "practice_units"}
     official_entry.updated_by = resolved_by
     try:
         official_entry.full_clean()
     except DjangoValidationError as exc:
         raise ValidationError(exc.message_dict or exc.messages, code="model_validation") from exc
 
-    if amendment.field_name in {"startedAt", "endedAt"}:
-        update_fields.add("duration_minutes")
     official_entry.save(update_fields=[*update_fields])
 
     if amendment.field_name in {"startedAt", "endedAt", "lessonDate"}:
         _follow_entry_with_the_lesson(lesson, official_entry)
 
-    if amendment.field_name == "practiceUnits":
-        _apply_practice_units_correction(official_entry, delta=parsed_value - current_value)
+    if amendment.field_name in UNIT_MOVING_FIELDS:
+        _apply_practice_units_correction(
+            official_entry, delta=official_entry.practice_units - units_before
+        )
         amendment.practice_done_synced_at = timezone.now()
 
     _mark_amendment_resolved(
@@ -214,7 +229,7 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     # A correction documents a drive that happened, so the daily cap planning
     # enforces cannot refuse it. Owner's ruling: it goes through and leaves a
     # trace, so raising hours here cannot become the way around that limit.
-    if amendment.field_name in DAILY_LIMIT_SENSITIVE_FIELDS:
+    if amendment.field_name in UNIT_MOVING_FIELDS:
         excess = describe_documented_daily_practice_excess(official_entry)
         if excess is not None:
             metadata.update(excess)
@@ -229,9 +244,10 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     return amendment
 
 
-def _release_lesson_completion_credit(lesson):
+def _release_lesson_completion_credit(lesson, *, entry_units):
     """Hand back whatever `complete()` credited, locked.
 
+    The course gets back `entry_units`, what the entry holds now, because approved corrections moved the counter by their deltas since `complete()` credited the lesson's units.
     ponytail: a balance-sourced lesson may also have credited a matched enrolment, and only the balance half is released here.
     """
     if lesson.driving_hour_balance_id:
@@ -247,7 +263,7 @@ def _release_lesson_completion_credit(lesson):
         lesson.enrollment = CourseEnrollment.objects.select_for_update(of=("self",)).get(
             pk=lesson.enrollment_id,
         )
-        lesson.release_enrollment_progress()
+        lesson.release_enrollment_progress(entry_units)
 
 
 def _approve_lesson_status_amendment(*, lesson, amendment, membership, data, resolved_by):
@@ -264,6 +280,7 @@ def _approve_lesson_status_amendment(*, lesson, amendment, membership, data, res
             code="status_no_longer_amendable",
         )
     assert_enrollment_open(lesson.enrollment)
+    refuse_while_another_amendment_pends(lesson, amendment=amendment)
 
     if lesson.status != DrivingLessonStatus.COMPLETED:
         # PR2 adds the reverse direction (cancelled/no-show -> completed),
@@ -276,7 +293,9 @@ def _approve_lesson_status_amendment(*, lesson, amendment, membership, data, res
 
     now = timezone.now()
     try:
-        _release_lesson_completion_credit(lesson)
+        _release_lesson_completion_credit(
+            lesson, entry_units=amendment.official_entry.practice_units
+        )
     except DjangoValidationError as exc:
         raise ValidationError(exc.messages, code="model_validation") from exc
     lesson.completed_by = None

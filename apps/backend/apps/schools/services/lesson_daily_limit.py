@@ -29,9 +29,9 @@ INTRODUCTORY_DAILY_LIMIT = Decimal("2.00")
 STANDARD_DAILY_LIMIT = Decimal("3.00")
 HEAVY_DAILY_LIMIT = Decimal("4.00")
 
-# Writes that can change how many practical hours a day holds, by correction
-# or by plain edit. `endedAt` and `durationMinutes` are not among them: the cap
-# counts units on the day the drive began. Here because neither writer owns it.
+# Plain edits that can change how many practical hours a day holds. `endedAt` and
+# `durationMinutes` are not among them: a plain edit keeps the units, and the cap
+# counts them on the day the drive began.
 DAILY_LIMIT_SENSITIVE_FIELDS = frozenset({"practiceUnits", "startedAt"})
 
 REGULATION_REFERENCE = (

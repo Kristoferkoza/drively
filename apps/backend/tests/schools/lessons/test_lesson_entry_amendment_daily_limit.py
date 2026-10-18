@@ -153,7 +153,7 @@ def test_raising_practice_units_over_the_cap_is_approved_and_recorded():
 
 def test_moving_the_start_onto_another_day_is_approved_and_recorded():
     """A night drive corrected backwards over midnight lands on the previous
-    day, which already holds its own two hours."""
+    day, which already holds its own two hours, and now runs 23:00 to 02:00."""
     _student, instructor_user, school, enrollment, instructor, night_lesson = create_lesson_fixture(
         starts_at=_local_datetime(1, 0, 30)
     )
@@ -181,7 +181,7 @@ def test_moving_the_start_onto_another_day_is_approved_and_recorded():
 
     metadata = _approval_metadata(night_lesson)
     assert metadata["dailyLimitExceeded"] is True
-    assert metadata["dailyDocumentedHours"] == "4 godziny"
+    assert metadata["dailyDocumentedHours"] == "5 godzin"
     assert metadata["dailyLimitDate"] == str(timezone.localdate() - timedelta(days=2))
 
 

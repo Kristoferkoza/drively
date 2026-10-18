@@ -1,6 +1,5 @@
 """A correction that moves a drive to another day moves all of it: the date follows the
-start in both directions, and the lesson record agrees with the entry. `practice_units`
-stays out of it, since the counter and the register may differ.
+start in both directions, and the lesson record agrees with the entry.
 """
 
 from datetime import timedelta

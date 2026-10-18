@@ -308,14 +308,14 @@ class DrivingLesson(UuidModel, TimeStampedModel):
             ]
         )
 
-    def release_enrollment_progress(self):
-        """The reverse: a lesson that credited this enrollment is corrected away.
+    def release_enrollment_progress(self, units):
+        """The reverse: a lesson that credited this enrollment is corrected away, taking `units` back.
 
-        Crediting is uncapped, so subtracting the full `practice_units` is exact, and the floor at zero guards a correction arriving after another write.
+        Crediting is uncapped, so subtracting what the lesson holds now is exact, and the floor at zero guards a correction arriving after another write.
         """
         enrollment = self.enrollment
         enrollment.practice_done = max(
             Decimal("0.00"),
-            enrollment.practice_done - self.practice_units,
+            enrollment.practice_done - units,
         )
         enrollment.save(update_fields=["practice_done", "updated_at"])

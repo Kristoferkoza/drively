@@ -556,24 +556,37 @@ zawodzi dopiero po wypełnieniu.
 Do jednego pola może być otwarta **tylko jedna korekta naraz**. Dwie
 oczekujące zostawiałyby szkole wybór, którą zatwierdzić, a przegrana i tak
 zostawałaby w rejestrze jako odrzucona zmiana, której nikt nie chciał.
+Korekta statusu czeka na pozostałe: nie da się jej zgłosić ani zatwierdzić,
+póki na tej jeździe czeka korekta innego pola („Najpierw rozpatrz pozostałe
+oczekujące korekty tej jazdy.”), bo zatwierdzenie statusu oddaje godziny, które
+tamta korekta jeszcze przesuwa.
 
 Zgłoszenie i zatwierdzenie korekty każdego pola poza statusem wymaga, żeby
 kurs, do którego jazda należy, był wciąż otwarty: zamknięcie zamraża wpis w
 książce ewidencji (§ 17), więc korekta zatwierdzona po zamknięciu nie miałaby
-już dokąd trafić.
+już dokąd trafić. Wymaga też, żeby jazda wciąż była odbyta: godziny jazdy
+odwołanej albo nieobecności zostały już oddane, więc korekta zatwierdzona po
+zmianie statusu doliczyłaby je jeździe, która się nie odbyła.
 
 **Status lekcji** jest jednym z korygowalnych pól, ale jedynym bez wymogu
 zablokowanego wpisu: zamknięcie nie ma żadnej innej drogi cofnięcia, więc
 korektę statusu można zgłosić nawet dla świeżego, niepodpisanego wpisu.
 Zatwierdzenie cofa też godziny zaliczone kursantowi przy zamknięciu, z salda
-albo z limitu kursu, w zależności skąd lekcja je wzięła. Dziś działa tylko
+albo z limitu kursu, w zależności skąd lekcja je wzięła. Licznik kursu traci
+tyle, ile zalicza wpis po wcześniejszych korektach, a nie tyle, ile jazda miała
+przy zamknięciu, więc nic z tych korekt nie zostaje na liczniku. Dziś działa tylko
 kierunek zakończona → odwołana/nieobecność; odwrotny kierunek (przywrócenie
 błędnie zamkniętej jazdy do zakończonej) nie jest jeszcze obsługiwany.
 
 Zatwierdzona korekta pola **Jednostki praktyczne** przesuwa też godziny
 zaliczone kursantowi, dokładnie o różnicę starej i nowej wartości, więc
 książka ewidencji, rejestr § 17 i zaświadczenie art. 27 pokazują poprawioną
-liczbę bez żadnego dodatkowego kroku. Nadwyżkę ponad plan kursu, którą taka
+liczbę bez żadnego dodatkowego kroku. Tak samo działa zatwierdzona korekta
+**godziny rozpoczęcia albo zakończenia**: przelicza czas trwania i jednostki
+praktyczne wpisu z nowej długości jazdy (godzina zegarowa to jedna jednostka) i
+przesuwa licznik kursu o różnicę jednostek, więc karta nie zostaje z
+jednostkami niezgodnymi z godzinami. Jednostki poprawione wcześniej osobną
+korektą zastępuje wtedy wartość wyliczona z godzin. Nadwyżkę ponad plan kursu, którą taka
 korekta może odsłonić, produkt zostawia widoczną, tak samo jak przy jeździe z
 pakietu godzin dokupionego w trakcie kursu. Korekta nie cofa sama z siebie
 już wydanego zaświadczenia ani nie zgłasza z automatu, że kurs stał się
@@ -586,8 +599,9 @@ a poprawienie samej daty przenosi obie godziny na ten dzień, z zachowaniem pory
 i długości jazdy. Rekord lekcji idzie za kartą, bo to karta jest dokumentem
 oficjalnym i lekcja nie może twierdzić czegoś innego o tym, kiedy jazda się
 odbyła. Bez tego korekta przenosząca jazdę przez północ zostawiała wpis mówiący
-dwie rzeczy naraz: jeden dzień w dacie, drugi w godzinie rozpoczęcia. Godziny
-zaliczone kursantowi taka korekta zostawia bez zmian, tak samo jak dotąd.
+dwie rzeczy naraz: jeden dzień w dacie, drugi w godzinie rozpoczęcia. Korekta
+samej daty nie zmienia długości jazdy, więc godzin zaliczonych kursantowi nie
+rusza; korekta godziny rozpoczęcia zmienia długość i przelicza je jak wyżej.
 
 Ten sam ślad zostawia **zwykła edycja przed podpisem**, i to droga łatwiejsza
 z tych dwóch: do zamknięcia karty podniesienie jazdy z trzech godzin do czterech
@@ -608,10 +622,10 @@ decyduje faza szkolenia czytana tak samo jak przy planowaniu, czyli z licznika
 kursu, a nie z kart. Szkoła, która przejęła kurs w trakcie i wpisała godziny z
 papieru, nie ma na nie kart, więc liczenie fazy z kart cofnęłoby takiego
 kursanta pod limit dwóch godzin i oznaczyłoby jako przekroczony dzień, który
-mieścił się w limicie trzech. Sprawdzane są dwa pola korekty: jednostki
-praktyczne i godzina rozpoczęcia. Godzina zakończenia i czas trwania nie
-zmieniają ani liczby jednostek, ani dnia, więc ich korekta nie może
-przekroczenia wywołać i nie jest nim znaczona.
+mieścił się w limicie trzech. Sprawdzane są trzy pola korekty: jednostki
+praktyczne oraz godziny rozpoczęcia i zakończenia, bo każde z nich zmienia
+liczbę jednostek. Czas trwania nie zmienia ani liczby jednostek, ani dnia, więc
+jego korekta nie może przekroczenia wywołać i nie jest nim znaczona.
 
 Data lekcji w dokumentacji wynika z godziny rozpoczęcia: zmiana daty albo
 godziny rozpoczęcia, po której data nie odpowiada dniowi startu, jest odrzucana

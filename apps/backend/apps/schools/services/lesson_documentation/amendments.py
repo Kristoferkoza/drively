@@ -237,6 +237,20 @@ def _create_pending_amendment(
     return amendment
 
 
+def refuse_while_another_amendment_pends(lesson, *, amendment=None):
+    """A status correction releases the hours the entry holds, so no other correction may still be moving them."""
+    pending = LessonEntryAmendment.objects.filter(
+        lesson=lesson, status=LessonEntryAmendmentStatus.PENDING
+    )
+    if amendment is not None:
+        pending = pending.exclude(pk=amendment.pk)
+    if pending.exists():
+        raise ValidationError(
+            "Najpierw rozpatrz pozostałe oczekujące korekty tej jazdy.",
+            code="other_amendment_pending",
+        )
+
+
 def _request_lesson_status_amendment(*, lesson, data, requested_by, membership):
     options = get_lesson_status_amendment_options(lesson.status)
     if not options:
@@ -259,6 +273,7 @@ def _request_lesson_status_amendment(*, lesson, data, requested_by, membership):
             {"fieldName": "Istnieje już oczekująca korekta tego pola."},
             code="amendment_already_pending",
         )
+    refuse_while_another_amendment_pends(lesson)
 
     # The entry always exists for a COMPLETED lesson (`complete_school_driving_lesson`
     # creates it immediately), but calling this rather than assuming keeps the

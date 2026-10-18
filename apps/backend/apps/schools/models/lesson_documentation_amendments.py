@@ -63,7 +63,7 @@ class LessonEntryAmendment(UuidModel, TimeStampedModel):
     reason = models.TextField()
     resolution_note = models.TextField(blank=True)
     resolved_at = models.DateTimeField(null=True, blank=True)
-    # Set only for an approved `practiceUnits` correction, in the transaction
+    # Set only for an approved correction of the units or the hours, in the transaction
     # that propagated it, so the history can answer whether and when an
     # amendment moved the course counter without recomputing anything.
     practice_done_synced_at = models.DateTimeField(null=True, blank=True)
