@@ -23,6 +23,7 @@ class SchoolOperationsInboxView(APIView):
         inbox = build_school_operations_inbox(
             membership,
             bucket=query.get("bucket"),
+            event_type=query.get("eventType"),
             urgent_only=query.get("urgent", False),
         )
 

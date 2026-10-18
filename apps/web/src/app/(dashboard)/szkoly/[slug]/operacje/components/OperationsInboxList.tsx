@@ -36,7 +36,7 @@ interface OperationsInboxListProps {
     items: OperationsInboxItem[];
     /** Size of the filtered list, for paging. */
     totalCount: number;
-    /** Unfiltered counts; they label the time and priority filters. */
+    /** Unfiltered counts; they label the time, kind and priority filters. */
     counts: OperationsInboxResponse['counts'];
     totalByBucket: OperationsInboxResponse['totalByBucket'];
 }
@@ -50,9 +50,10 @@ export const OperationsInboxList = ({
 }: OperationsInboxListProps) => {
     const [pending, startTransition] = useTransition();
 
-    const [{ termin, priorytet }, setFilters] = useQueryStates(
+    const [{ termin, rodzaj, priorytet }, setFilters] = useQueryStates(
         {
             termin: parseAsString,
+            rodzaj: parseAsString,
             priorytet: parseAsString,
             strona: parseAsIndex.withDefault(0),
         },
@@ -60,6 +61,7 @@ export const OperationsInboxList = ({
     );
 
     const setBucket = createNullableFilterSetter(setFilters, 'termin');
+    const setEventType = createNullableFilterSetter(setFilters, 'rodzaj');
     const setPriority = createNullableFilterSetter(setFilters, 'priorytet');
 
     const bucketOptions = OPERATIONS_INBOX_BUCKET_ORDER.map((bucket) => {
@@ -72,6 +74,12 @@ export const OperationsInboxList = ({
         };
     });
 
+    // Only the kinds the inbox holds right now, named by the backend.
+    const eventTypeOptions = counts.byType.map((entry) => ({
+        value: entry.eventType.toLowerCase(),
+        label: `${entry.label} (${entry.count})`,
+    }));
+
     const priorityOptions = [
         {
             value: OPERATIONS_INBOX_URGENT_FILTER_VALUE,
@@ -80,7 +88,7 @@ export const OperationsInboxList = ({
     ];
 
     const groups = groupOperationsInboxItemsByBucket(items, totalByBucket);
-    const filtered = Boolean(termin || priorytet);
+    const filtered = Boolean(termin || rodzaj || priorytet);
 
     return (
         <div className="space-y-4" aria-busy={pending}>
@@ -92,6 +100,15 @@ export const OperationsInboxList = ({
                     options={bucketOptions}
                     value={termin ?? ''}
                     onValueChange={setBucket}
+                    containerClassName="w-full sm:w-64"
+                />
+                <SingleSelect
+                    label="Rodzaj sprawy"
+                    showLabel={false}
+                    placeholder="Każdy rodzaj"
+                    options={eventTypeOptions}
+                    value={rodzaj ?? ''}
+                    onValueChange={setEventType}
                     containerClassName="w-full sm:w-64"
                 />
                 <SingleSelect
@@ -116,7 +133,7 @@ export const OperationsInboxList = ({
                         }
                         description={
                             filtered
-                                ? 'Zmień termin lub priorytet, aby zobaczyć pozostałe sprawy.'
+                                ? 'Zmień termin, rodzaj lub priorytet, aby zobaczyć pozostałe sprawy.'
                                 : 'Nic nie wymaga teraz reakcji biura.'
                         }
                     />

@@ -86,6 +86,7 @@ def _build_item(
     enrollment_uuid=None,
     vehicle=None,
     lesson_uuid=None,
+    due_date_only=False,
 ):
     return {
         "id": f"{event_type}:{subject_uuid}",
@@ -93,6 +94,8 @@ def _build_item(
         "bucket": bucket,
         "urgent": urgent,
         "dueAt": due_at,
+        # The due moment was built from a calendar date, so its hour is midnight, not a time to show.
+        "dueDateOnly": due_date_only,
         "stateSince": state_since,
         "title": title,
         "subjectType": subject_type,

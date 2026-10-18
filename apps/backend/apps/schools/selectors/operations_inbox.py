@@ -139,14 +139,19 @@ def _build_counts(items):
             {"bucket": bucket, "count": count} for bucket, count in bucket_counter.items()
         ],
         "byType": [
-            {"eventType": event_type, "count": count} for event_type, count in type_counter.items()
+            {
+                "eventType": event_type,
+                "label": OperationsInboxEventType(event_type).label,
+                "count": count,
+            }
+            for event_type, count in type_counter.items()
         ],
         "urgent": sum(1 for item in items if item["urgent"]),
         "total": len(items),
     }
 
 
-def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False):
+def build_school_operations_inbox(membership, *, bucket=None, event_type=None, urgent_only=False):
     """Build the operations inbox read model for one staff membership.
 
     The filters narrow ``items`` while ``counts`` stay unfiltered, because they label the filter controls and a count shrinking with its own filter would say there is nothing left to look at.
@@ -164,6 +169,8 @@ def build_school_operations_inbox(membership, *, bucket=None, urgent_only=False)
 
     if bucket is not None:
         items = [item for item in items if item["bucket"] == bucket]
+    if event_type is not None:
+        items = [item for item in items if item["eventType"] == event_type]
     if urgent_only:
         items = [item for item in items if item["urgent"]]
 

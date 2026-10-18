@@ -3,6 +3,7 @@
 from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
+from django.utils import timezone
 
 from apps.schools.models import (
     LessonEntryAmendment,
@@ -61,7 +62,7 @@ def _student_waiting_for_instructor():
         status="ACTIVE",
         started_at=COURSE_START,
     )
-    return _manager(school), datetime.combine(COURSE_START, time.min, tzinfo=UTC)
+    return _manager(school), timezone.make_aware(datetime.combine(COURSE_START, time.min))
 
 
 def _staff_join_request():

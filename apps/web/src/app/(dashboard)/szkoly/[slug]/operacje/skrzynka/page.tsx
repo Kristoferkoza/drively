@@ -13,12 +13,13 @@ import { OperationsInboxList } from '../components/OperationsInboxList';
 import {
     OPERATIONS_INBOX_PAGE_SIZE,
     parseOperationsInboxBucketFilter,
+    parseOperationsInboxEventTypeFilter,
     parseOperationsInboxUrgentFilter,
 } from '../lib/operations-inbox-params';
 
 export const metadata = privatePageMetadata(
     'Skrzynka spraw',
-    'Przeglądaj wszystkie sprawy operacyjne szkoły i filtruj je po terminie i priorytecie.',
+    'Przeglądaj wszystkie sprawy operacyjne szkoły i filtruj je po terminie, rodzaju i priorytecie.',
 );
 
 const SchoolOperationsInboxPage = async ({
@@ -44,12 +45,16 @@ const SchoolOperationsInboxPage = async ({
     const bucket = parseOperationsInboxBucketFilter(
         typeof query.termin === 'string' ? query.termin : undefined,
     );
+    const eventType = parseOperationsInboxEventTypeFilter(
+        typeof query.rodzaj === 'string' ? query.rodzaj : undefined,
+    );
     const urgent = parseOperationsInboxUrgentFilter(
         typeof query.priorytet === 'string' ? query.priorytet : undefined,
     );
 
     const inbox = await getSchoolOperationsInbox(slug, {
         bucket,
+        eventType,
         urgent,
         limit: pageSize,
         offset: pageIndex * pageSize,

@@ -35,6 +35,8 @@ export const operationsInboxItemSchema = z.object({
     bucket: z.string(),
     urgent: z.boolean(),
     dueAt: dateTimeSchema.nullable(),
+    // Set where the deadline is a calendar date, whose midnight is no hour to show.
+    dueDateOnly: z.boolean().default(false),
     // The backend intentionally returns state_since=None for
     // VEHICLE_DOCUMENT_EXPIRING (a vehicle document has no "state exists
     // since" date) - apps/backend/apps/schools/selectors/operations_inbox.py.
@@ -58,7 +60,13 @@ const operationsInboxResponseSchema = paginatedSchema(
     // arrive as `overdue` and every lookup by enum value would read zero.
     counts: z.object({
         byBucket: z.array(z.object({ bucket: z.string(), count: z.number() })),
-        byType: z.array(z.object({ eventType: z.string(), count: z.number() })),
+        byType: z.array(
+            z.object({
+                eventType: z.string(),
+                label: z.string(),
+                count: z.number(),
+            }),
+        ),
         urgent: z.number(),
         total: z.number(),
     }),
@@ -96,6 +104,11 @@ const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
     STAFF_JOIN_REQUEST_PENDING: 'Rozpatrz prośbę',
     PAYMENT_OVERDUE: 'Odnotuj wpłatę',
 };
+
+// Every kind the inbox produces, so a hand-edited filter never reaches the backend's 400.
+export const OPERATIONS_INBOX_EVENT_TYPES = Object.keys(
+    OPERATIONS_INBOX_ACTION_LABELS,
+);
 
 const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
 

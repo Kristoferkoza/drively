@@ -85,6 +85,7 @@ def _payment_overdue_items(membership, *, now):
                 bucket=bucket,
                 urgent=urgent,
                 due_at=due_at,
+                due_date_only=True,
                 state_since=due_at,
                 title=f"Zaległa płatność: {settlement['overdue']} zł",
                 subject_type="course_enrollment",

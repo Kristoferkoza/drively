@@ -15,7 +15,7 @@ from apps.common.query_serializers import (
     TextField,
 )
 
-from ..models import OperationsInboxBucket
+from ..models import OperationsInboxBucket, OperationsInboxEventType
 
 BRANCH_UUID_ERRORS = {"invalid": "Podaj poprawny identyfikator oddziału."}
 
@@ -68,6 +68,7 @@ class OperationsInboxQuerySerializer(PagedQuerySerializer):
     """A rejected filter value is a 400 rather than a silently ignored parameter."""
 
     bucket = TextField()
+    eventType = TextField()
     urgent = TextField()
 
     def validate_bucket(self, value):
@@ -77,6 +78,16 @@ class OperationsInboxQuerySerializer(PagedQuerySerializer):
         if bucket not in OperationsInboxBucket.values:
             raise serializers.ValidationError("Nieprawidłowy kubełek czasu.", code="invalid_bucket")
         return bucket
+
+    def validate_eventType(self, value):
+        if not value:
+            return None
+        event_type = value.upper()
+        if event_type not in OperationsInboxEventType.values:
+            raise serializers.ValidationError(
+                "Nieprawidłowy rodzaj sprawy.", code="invalid_event_type"
+            )
+        return event_type
 
     def validate_urgent(self, value):
         if value is None:

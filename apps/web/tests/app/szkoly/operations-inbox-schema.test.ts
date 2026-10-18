@@ -80,8 +80,16 @@ describe('rawOperationsInboxResponseSchema', () => {
                     { bucket: 'LATER', count: 1 },
                 ],
                 by_type: [
-                    { event_type: 'LESSON_SIGNATURE_MISSING', count: 1 },
-                    { event_type: 'VEHICLE_DOCUMENT_EXPIRING', count: 1 },
+                    {
+                        event_type: 'LESSON_SIGNATURE_MISSING',
+                        label: 'Brak podpisu dokumentacji',
+                        count: 1,
+                    },
+                    {
+                        event_type: 'VEHICLE_DOCUMENT_EXPIRING',
+                        label: 'Wygasający dokument pojazdu',
+                        count: 1,
+                    },
                 ],
                 urgent: 1,
                 total: 2,

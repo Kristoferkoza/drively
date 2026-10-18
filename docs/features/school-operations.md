@@ -104,13 +104,19 @@ ekranie pracy w aplikacji mobilnej zostaje jego własna.
 
 Wiersz skrzynki w panelu nazywa typ sprawy ikoną i tytułem, bez osobnej plakietki typu, która powtarzała tytuł. Plakietka „Pilne” zostaje tylko w kubełkach „W tym tygodniu” i „Później”, przy sprawie z terminem w ciągu doby; w „Po terminie” i „Dzisiaj” mówi to już nagłówek kubełka, a wiersz podaje, ile dni minęło od terminu. **Brak podpisu dokumentacji** prowadzi przyciskiem „Uzupełnij podpis” do dokumentacji tej jazdy (pozycja niesie `lessonUuid`); wpis bez jazdy prowadzi na listę zaległej dokumentacji, tak jak **Brak dokumentacji jazdy**.
 
+Data w wierszu ma podpis. Sprawa z terminem mówi „Termin: <data>”, z godziną tylko wtedy, gdy termin ją ma; termin wzięty z daty w kalendarzu (ważność dokumentu pojazdu, uprawnień instruktora, orzeczenia lekarskiego, zaległa rata) pokazuje samą datę, bo backend oznacza go polem `dueDateOnly`, a jego północ nie jest godziną. **Kursant czeka na instruktora** zamiast terminu mówi, jak długo czeka: „Czeka od 5 dni”, liczone od dnia rozpoczęcia kursu. Gdy instruktor sprawy jest zarazem osobą odpowiedzialną, wiersz wymienia go raz, jako instruktora.
+
 ### Filtry i powrot do stanu
 
-Nad lista sa dwa filtry:
+Nad lista sa trzy filtry:
 
 - **Termin** - jeden z czterech kubelkow; przy kazdym widac, ile spraw w nim
   czeka. Liczniki dotycza calej skrzynki, nie biezacego filtra, wiec po
   zawezeniu widoku dalej wiadomo, ile spraw zostalo poza nim.
+- **Rodzaj sprawy** - rodzaje, ktore sa teraz w skrzynce, z liczba spraw kazdego
+  (np. „Zaległa płatność (3)”). Nazwy rodzajow podaje backend (`counts.byType`
+  niesie `label`), a w adresie filtr to `rodzaj`. Nieznany rodzaj backend
+  odrzuca kodem 400 (`invalid_event_type`), a panel go do backendu nie wysyla.
 - **Priorytet** - **Tylko pilne**, czyli sprawy przeterminowane albo z terminem
   w ciagu najblizszej doby. Pilnosc przecina sie z terminami, dlatego jest
   osobnym filtrem, a nie kolejnym kubelkiem.

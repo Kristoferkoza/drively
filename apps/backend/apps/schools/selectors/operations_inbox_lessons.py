@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime, time
-
 from django.utils import timezone
 
 from ..capabilities import can_manage_student_assignments, has_capability
@@ -26,6 +24,7 @@ from .lesson_documentation import (
 from .operations_inbox_items import (
     _build_item,
     _current_week_end,
+    _date_to_due_at,
     _owner,
     _person,
     bucket_for_due_at,
@@ -191,7 +190,8 @@ def _instructor_proposal_pending_items(membership, *, now):
 def _student_waiting_for_instructor_item(enrollment, *, now):
     """A student who started training and still has nobody teaching them; the clock runs from the start."""
     started_at = enrollment.started_at
-    state_since = datetime.combine(started_at, time.min, tzinfo=UTC) if started_at else None
+    # Local midnight, like the other date-built moments, so the start day never lies ahead of a local clock.
+    state_since = _date_to_due_at(started_at) if started_at else None
     due_at = handling_due_at(OperationsInboxEventType.STUDENT_WAITING_FOR_INSTRUCTOR, state_since)
     if due_at is None:
         bucket, urgent = OperationsInboxBucket.LATER, False
@@ -204,6 +204,7 @@ def _student_waiting_for_instructor_item(enrollment, *, now):
         bucket=bucket,
         urgent=urgent,
         due_at=due_at,
+        due_date_only=True,
         state_since=state_since,
         title="Kursant czeka na instruktora",
         subject_type="course_enrollment",

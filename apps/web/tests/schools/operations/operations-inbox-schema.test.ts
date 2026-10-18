@@ -34,7 +34,11 @@ describe('operations inbox schema', () => {
             counts: {
                 by_bucket: [{ bucket: 'urgent', count: 1 }],
                 by_type: [
-                    { event_type: 'LESSON_DOCUMENTATION_MISSING', count: 1 },
+                    {
+                        event_type: 'LESSON_DOCUMENTATION_MISSING',
+                        label: 'Brak dokumentacji jazdy',
+                        count: 1,
+                    },
                 ],
                 urgent: 1,
                 total: 1,
@@ -58,7 +62,13 @@ describe('operations inbox schema', () => {
             items: [],
             counts: {
                 by_bucket: [{ bucket: 'OVERDUE', count: 7 }],
-                by_type: [{ event_type: 'LESSON_SIGNATURE_MISSING', count: 7 }],
+                by_type: [
+                    {
+                        event_type: 'LESSON_SIGNATURE_MISSING',
+                        label: 'Brak podpisu dokumentacji',
+                        count: 7,
+                    },
+                ],
                 urgent: 5,
                 total: 7,
             },
@@ -126,6 +136,7 @@ describe('groupOperationsInboxItemsByBucket', () => {
         bucket,
         urgent: false,
         dueAt: null,
+        dueDateOnly: false,
         stateSince: new Date('2026-07-10T08:00:00+02:00'),
         title: `Sprawa ${id}`,
         subjectType: 'lesson_official_entry',

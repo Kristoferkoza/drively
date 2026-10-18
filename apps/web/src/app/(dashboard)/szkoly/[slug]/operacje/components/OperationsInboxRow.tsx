@@ -28,6 +28,8 @@ import { safeGet } from '@/utils/safe-get';
 
 import {
     getDaysPastDue,
+    getOperationsInboxPeopleLabels,
+    getOperationsInboxWaitingLabel,
     showsUrgentBadge,
 } from '../lib/operations-inbox-params';
 import type { OperationsInboxItem } from '../lib/schemas';
@@ -86,33 +88,15 @@ export const OperationsInboxRow = ({
         item.eventType === 'LESSON_SIGNATURE_MISSING'
             ? item.stateSince
             : null;
-    const daysLate = getDaysPastDue(item.dueAt, new Date());
+    const now = new Date();
+    const waitingLabel = getOperationsInboxWaitingLabel(item, now);
+    const daysLate = getDaysPastDue(item.dueAt, now);
     const lateSuffix =
         daysLate > 0
             ? ` · ${formatCountPl(daysLate, { one: 'dzień', few: 'dni', many: 'dni' })} po terminie`
             : '';
 
-    // A vehicle-document item has no student, instructor or owner (it is not
-    // a person's row), so without this a school with several vehicles due on
-    // the same date sees identical, indistinguishable rows.
-    const vehicleLabel = item.vehicle
-        ? [item.vehicle.brand, item.vehicle.model].filter(Boolean).join(' ') +
-          (item.vehicle.registrationNumber
-              ? ` (${item.vehicle.registrationNumber})`
-              : '')
-        : null;
-
-    const people = [
-        item.student && `Kursant: ${item.student.name}`,
-        item.instructor &&
-            `${
-                item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR'
-                    ? 'Preferowany'
-                    : 'Instruktor'
-            }: ${item.instructor.name}`,
-        item.owner && `Odpowiedzialny: ${item.owner.name}`,
-        vehicleLabel && `Pojazd: ${vehicleLabel}`,
-    ].filter(Boolean) as string[];
+    const people = getOperationsInboxPeopleLabels(item);
 
     return (
         <div className="bg-muted/50 space-y-3 rounded-md px-4 py-3">
@@ -140,11 +124,18 @@ export const OperationsInboxRow = ({
                                         />
                                         {lateSuffix}
                                     </>
+                                ) : waitingLabel ? (
+                                    waitingLabel
                                 ) : item.dueAt ? (
                                     <>
+                                        Termin:{' '}
                                         <DateTime
                                             date={item.dueAt}
-                                            format="datetime"
+                                            format={
+                                                item.dueDateOnly
+                                                    ? 'date'
+                                                    : 'datetime'
+                                            }
                                         />
                                         {lateSuffix}
                                     </>

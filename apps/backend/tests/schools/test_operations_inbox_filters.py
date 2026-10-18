@@ -1,5 +1,6 @@
-"""The query layer around the operations inbox: what the filters select, what the counts mean
-under a filter, and what a bad value does; the read model is in ``test_operations_inbox.py``.
+"""The query layer around the operations inbox: what the filters select, what the counts and
+dates tell the filter and the row, and what a bad value does; the read model is in
+``test_operations_inbox.py``.
 """
 
 from datetime import timedelta
@@ -115,9 +116,11 @@ def test_unknown_filter_value_is_rejected_not_ignored():
 
     bucket = client.get(INBOX_URL.format(uuid=school.uuid), {"bucket": "wczoraj"})
     urgent = client.get(INBOX_URL.format(uuid=school.uuid), {"urgent": "moze"})
+    event_type = client.get(INBOX_URL.format(uuid=school.uuid), {"eventType": "platnosc"})
 
     assert bucket.status_code == 400
     assert urgent.status_code == 400
+    assert event_type.status_code == 400
 
 
 def test_empty_bucket_filter_behaves_like_no_filter():
@@ -161,3 +164,40 @@ def test_bucket_totals_follow_the_filters_and_ignore_the_page():
     )
     # The vehicle due in a month is not urgent: the filter drops its bucket.
     assert urgent_buckets < all_buckets
+
+
+def test_event_type_filter_returns_only_that_kind_and_keeps_the_counts():
+    school = _school_with_mixed_inbox()
+    client = _manager_client(school)
+
+    unfiltered = client.get(INBOX_URL.format(uuid=school.uuid))
+    response = client.get(
+        INBOX_URL.format(uuid=school.uuid), {"eventType": "vehicle_document_expiring"}
+    )
+
+    assert response.status_code == 200
+    assert response.data["items"]
+    assert {item["eventType"] for item in response.data["items"]} == {"VEHICLE_DOCUMENT_EXPIRING"}
+    assert response.data["counts"] == unfiltered.data["counts"]
+
+
+def test_counts_by_type_carry_the_label_the_filter_shows():
+    school = _school_with_mixed_inbox()
+    client = _manager_client(school)
+
+    response = client.get(INBOX_URL.format(uuid=school.uuid))
+
+    labels = {entry["eventType"]: entry["label"] for entry in response.data["counts"]["byType"]}
+    assert labels["VEHICLE_DOCUMENT_EXPIRING"] == "Wygasający dokument pojazdu"
+    assert labels["LESSON_DOCUMENTATION_MISSING"] == "Brak dokumentacji jazdy"
+
+
+def test_a_deadline_set_by_a_calendar_date_says_it_has_no_hour():
+    school = _school_with_mixed_inbox()
+    client = _manager_client(school)
+
+    response = client.get(INBOX_URL.format(uuid=school.uuid))
+
+    date_only = {item["eventType"]: item["dueDateOnly"] for item in response.data["items"]}
+    assert date_only["VEHICLE_DOCUMENT_EXPIRING"] is True
+    assert date_only["LESSON_DOCUMENTATION_MISSING"] is False
