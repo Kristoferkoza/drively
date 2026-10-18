@@ -11,6 +11,7 @@ from ..serializers.lesson_documentation import (
 from ..serializers.lessons import DrivingLessonSerializer
 from ..serializers.my_course_lessons import (
     LessonSlotQuerySerializer,
+    MyCourseBookableDaysResponseSerializer,
     MyCourseCalendarRangeQuerySerializer,
     MyCourseCalendarRangeResponseSerializer,
     MyCourseLessonCancelSerializer,
@@ -26,7 +27,10 @@ from ..services.lesson_documentation import (
     get_student_lesson_cards_awaiting_signature,
     sign_lesson_official_entry_as_student,
 )
-from ..services.student_calendar import build_student_course_calendar_range
+from ..services.student_calendar import (
+    build_student_course_bookable_days,
+    build_student_course_calendar_range,
+)
 from ..services.student_lesson_booking import reserve_student_course_lesson
 from ..services.student_lesson_changes import (
     cancel_student_course_lesson,
@@ -80,6 +84,18 @@ class MyCourseCalendarRangeView(APIView):
             )
         )
         return Response(response_serializer.data)
+
+
+@extend_schema(responses=MyCourseBookableDaysResponseSerializer)
+class MyCourseBookableDaysView(APIView):
+
+    def get(self, request, course_uuid):
+        days = build_student_course_bookable_days(
+            student_user=request.user,
+            course_uuid=course_uuid,
+            query=read_query(MyCourseCalendarRangeQuerySerializer, request),
+        )
+        return Response(MyCourseBookableDaysResponseSerializer(days).data)
 
 
 @extend_schema(

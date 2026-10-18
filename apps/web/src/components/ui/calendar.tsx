@@ -198,6 +198,13 @@ const CalendarDayButton = ({
             className={cn(
                 'group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:focus-ring data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground data-[range-middle=true]:bg-accent dark:data-[range-middle=true]:bg-primary/25 data-[range-middle=true]:text-accent-foreground dark:data-[range-middle=true]:text-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground dark:hover:text-accent-foreground flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-end=true]:font-bold data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md data-[range-start=true]:font-bold data-[selected-single=true]:font-bold [&>span]:text-xs [&>span]:opacity-70',
                 defaultClassNames.day,
+                // A pseudo-element: the `[&>span]` rule above would dim a span to 70%.
+                modifiers.marked && [
+                    'relative after:absolute after:bottom-1 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full',
+                    modifiers.selected
+                        ? 'after:bg-primary-foreground'
+                        : 'after:bg-primary',
+                ],
                 className,
             )}
             {...props}

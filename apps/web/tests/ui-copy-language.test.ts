@@ -3,7 +3,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
-import { polishCalendarLabels } from '@/components/ui/calendar-labels';
+import {
+    labelDayButtonWithMark,
+    polishCalendarLabels,
+} from '@/components/ui/calendar-labels';
 
 /**
  * Copy a user perceives is Polish, accessible names included: this catches a string that is
@@ -101,5 +104,19 @@ describe('user-facing copy', () => {
         );
 
         assert.equal(label, 'Dzisiaj, piątek, 4 września 2026, wybrany');
+    });
+
+    it('reads out what the dot on a marked day means, and nothing on the rest', () => {
+        const label = labelDayButtonWithMark('są wolne terminy');
+        const day = new Date(2026, 8, 4);
+
+        assert.equal(
+            label(day, { marked: true }, undefined, undefined),
+            'piątek, 4 września 2026, są wolne terminy',
+        );
+        assert.equal(
+            label(day, { marked: false }, undefined, undefined),
+            'piątek, 4 września 2026',
+        );
     });
 });

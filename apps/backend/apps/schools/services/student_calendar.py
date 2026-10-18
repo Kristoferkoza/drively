@@ -5,6 +5,7 @@ from django.utils import timezone
 from apps.common.aware_datetimes import to_real_utc
 from apps.common.db_scope import set_current_user
 
+from ..date_windows import iter_dates
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
@@ -36,6 +37,13 @@ STUDENT_CALENDAR_LESSON_STATUSES = (
 
 def _vehicle_label(vehicle):
     return get_vehicle_display_name(vehicle)
+
+
+def _can_reserve_slot(bookable_slot, bookable_practice_units):
+    starts_at = _local_datetime(bookable_slot.date, bookable_slot.starts_at)
+    ends_at = _local_datetime(bookable_slot.date, bookable_slot.ends_at)
+    duration_minutes = int((to_real_utc(ends_at) - to_real_utc(starts_at)).total_seconds() // 60)
+    return duration_minutes / MINUTES_PER_PRACTICE_UNIT <= float(bookable_practice_units)
 
 
 def _build_student_lesson_event(lesson):
@@ -79,9 +87,7 @@ def _build_student_bookable_slot_event(
 ):
     starts_at = _local_datetime(bookable_slot.date, bookable_slot.starts_at)
     ends_at = _local_datetime(bookable_slot.date, bookable_slot.ends_at)
-    duration_minutes = int((to_real_utc(ends_at) - to_real_utc(starts_at)).total_seconds() // 60)
-    required_units = duration_minutes / MINUTES_PER_PRACTICE_UNIT
-    can_reserve = required_units <= float(bookable_practice_units)
+    can_reserve = _can_reserve_slot(bookable_slot, bookable_practice_units)
     vehicle_name = _vehicle_label(vehicle)
     return {
         **_build_base_event(
@@ -208,4 +214,48 @@ def build_student_course_calendar_range(*, student_user, course_uuid, query):
             {"type": "lesson", "label": "Twoje jazdy"},
             {"type": "bookable_slot", "label": "Wolne terminy do rezerwacji"},
         ],
+    }
+
+
+def build_student_course_bookable_days(*, student_user, course_uuid, query):
+    """The days of the range holding a slot the learner can reserve, for the date picker.
+
+    The calendar's own slots and hours rule, so a marked day never opens onto slots that all read as over capacity.
+    """
+    set_current_user(student_user.pk)
+    expire_unconfirmed_lesson_proposals()
+
+    enrollment = get_user_active_course_or_404(student_user, course_uuid)
+    instructor = get_course_assigned_instructor_or_none(enrollment)
+    date_from = query["dateFrom"]
+    date_to = query["dateTo"]
+
+    days = []
+    if instructor is not None:
+        bookable_practice_units = get_bookable_course_practice_units(enrollment)
+        context = resolve_student_bookable_slot_context(
+            school=enrollment.school,
+            instructor=instructor,
+            category=get_course_category(enrollment),
+            student_user=student_user,
+            date_from=date_from,
+            date_to=date_to,
+        )
+        now = timezone.now()
+        days = [
+            date_value
+            for date_value in iter_dates(date_from, date_to)
+            if any(
+                _can_reserve_slot(slot, bookable_practice_units)
+                for slot, _start, _end, _vehicle in iter_student_bookable_slots_for_date(
+                    context, date_value, now=now
+                )
+            )
+        ]
+
+    return {
+        "courseUuid": enrollment.uuid,
+        "dateFrom": date_from,
+        "dateTo": date_to,
+        "bookableDays": days,
     }

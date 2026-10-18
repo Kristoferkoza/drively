@@ -41,6 +41,7 @@ import type {
     NextFreeSlotLookup,
     StudentCalendarRange,
 } from './student-calendar-schemas';
+import { useBookableDayMarks } from './use-bookable-day-marks';
 
 const MINUTES_PER_PRACTICE_UNIT = 60;
 
@@ -49,6 +50,7 @@ const initialLessonActionState: FormState = { success: false };
 interface StudentCourseCalendarProps {
     courseUuid: string;
     calendar: StudentCalendarRange;
+    bookableDays: readonly string[] | null;
     nextFreeSlot: NextFreeSlotLookup | null;
     selectedDay: Date;
     weekDays: readonly Date[];
@@ -61,6 +63,7 @@ interface StudentCourseCalendarProps {
 export const StudentCourseCalendar = ({
     courseUuid,
     calendar,
+    bookableDays,
     nextFreeSlot,
     selectedDay,
     weekDays,
@@ -68,6 +71,7 @@ export const StudentCourseCalendar = ({
 }: StudentCourseCalendarProps) => {
     const router = useRouter();
     const events = toStudentScheduleCalendarEvents(calendar.events);
+    const dayMarks = useBookableDayMarks(courseUuid, bookableDays);
     // Component state, not the URL: revalidation after a server action restored
     // Next's internal URL from submit time and overwrote the nuqs param. A
     // snapshot, not just the uuid: a reschedule usually crosses into another week.
@@ -254,6 +258,7 @@ export const StudentCourseCalendar = ({
                     selectedDate={selectedDate}
                     events={events}
                     legend={legend}
+                    dayMarks={dayMarks}
                     emptyTitle={
                         bookableSlotCount === 0
                             ? 'Brak wolnych terminów tego dnia'

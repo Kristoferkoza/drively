@@ -44,6 +44,10 @@ export const rawStudentCalendarRangeSchema = z.object({
     legend: z.array(rawStudentCalendarLegendItemSchema),
 });
 
+export const rawStudentBookableDaysSchema = z.object({
+    bookableDays: z.array(z.iso.date()),
+});
+
 export type StudentCalendarEvent = z.infer<
     typeof rawStudentCalendarEventSchema
 >;

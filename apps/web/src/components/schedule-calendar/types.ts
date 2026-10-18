@@ -102,6 +102,14 @@ export interface ScheduleCalendarRenderOptions<
     onEventDraftChange?: (draft: ScheduleCalendarEventDraft) => void;
 }
 
+// Days the date picker marks with a dot (`yyyy-MM-dd`), and what the mark means
+// read aloud; the picker reports each month it turns to so the page can load it.
+export interface ScheduleCalendarDayMarks {
+    days: readonly string[];
+    label: string;
+    onMonthChange: (month: Date) => void;
+}
+
 // Times are `HH:mm` on the event's own date.
 export interface ScheduleCalendarEventDraft {
     event: ScheduleCalendarEvent;

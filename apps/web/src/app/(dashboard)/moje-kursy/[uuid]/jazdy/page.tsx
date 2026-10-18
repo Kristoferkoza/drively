@@ -19,6 +19,7 @@ import {
 } from '../../lib/actions/lessons';
 import {
     getMyCourse,
+    getMyCourseBookableDays,
     getMyCourseCalendarRange,
     getMyCourseNextFreeSlot,
 } from '../../lib/api/courses';
@@ -46,9 +47,10 @@ const MyCourseBookingPage = async ({
     const { selectedDay, selectedDate, weekDays, range } =
         getScheduleCalendarWeek(firstSearchParam(resolvedSearchParams.dzien));
 
-    const [course, calendar, lessonCards] = await Promise.all([
+    const [course, calendar, bookableDays, lessonCards] = await Promise.all([
         getMyCourse(uuid),
         getMyCourseCalendarRange(uuid, range),
+        getMyCourseBookableDays(uuid, selectedDay),
         getMyCourseLessonCards(uuid),
     ]);
     if (!course) notFound();
@@ -114,6 +116,7 @@ const MyCourseBookingPage = async ({
                 <StudentCourseCalendar
                     courseUuid={uuid}
                     calendar={calendar}
+                    bookableDays={bookableDays}
                     nextFreeSlot={nextFreeSlot}
                     selectedDay={selectedDay}
                     weekDays={weekDays}

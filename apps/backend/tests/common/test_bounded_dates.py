@@ -70,8 +70,9 @@ def test_the_anonymous_eligibility_preview_refuses_a_far_future_date(url, field)
         "/api/v1/schools/calendar/range/?dateFrom=9999-12-25",
         f"/api/v1/schools/my-courses/{COURSE}/calendar/range/?dateFrom=9999-12-25",
         f"/api/v1/schools/my-courses/{COURSE}/lessons/available-slots/?dateFrom=9999-12-25",
+        f"/api/v1/schools/my-courses/{COURSE}/calendar/bookable-days/?dateFrom=9999-12-25",
     ],
-    ids=["user-calendar", "course-calendar", "available-slots"],
+    ids=["user-calendar", "course-calendar", "available-slots", "bookable-days"],
 )
 def test_a_date_range_starting_near_the_end_of_time_is_refused(url):
     client = authenticated_client(create_user(email="kalendarz@example.com"))

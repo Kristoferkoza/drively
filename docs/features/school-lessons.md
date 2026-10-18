@@ -208,6 +208,15 @@ już minął). Gdy w tym czasie nie ma żadnego, informacja podaje, do kiedy szu
 i odsyła do szkoły. Kurs bez przypisanego instruktora tej informacji nie ma, bo
 nowe wolne terminy nie mogą się w nim pojawić.
 
+Wybór dnia z kalendarza (ikona obok strzałek) oznacza kropką dni, w których
+kursant ma co najmniej jeden termin do zarezerwowania: od przypisanego
+instruktora, z godziną startu w przyszłości, z wolnym pojazdem i nie dłuższy niż
+godziny, które zostały w kursie. Dni liczy backend dla oglądanego miesiąca
+(`calendar/bookable-days`) tą samą regułą, którą siatka oznacza termin jako
+„Możesz zarezerwować”, a po przejściu do innego miesiąca kalendarz dociąga jego
+dni. Czytnik ekranu dopisuje do daty „są wolne terminy”. Kropka, tak jak siatka,
+nie sprawdza dobowego limitu z § 11; ten sprawdza dopiero zapis.
+
 Kursant nie zarezerwuje wiecej godzin, niz zostalo mu w kursie - juz zaplanowane i
 zaproponowane jazdy pomniejszaja dostepna pule. Obowiązuje go też dobowy limit
 godzin z § 11, ten sam co w panelu szkoły. Jesli kurs nie ma aktywnego

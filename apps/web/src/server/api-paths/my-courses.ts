@@ -10,6 +10,9 @@ export const myCoursesApiPaths = {
     calendarRange: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/calendar/range/',
     ),
+    calendarBookableDays: apiPath(
+        '/api/v1/schools/my-courses/{courseUuid}/calendar/bookable-days/',
+    ),
     lessonReservations: apiPath(
         '/api/v1/schools/my-courses/{courseUuid}/lessons/',
     ),

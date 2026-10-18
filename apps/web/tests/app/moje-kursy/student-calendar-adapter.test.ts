@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    getBookableDaysMonthRange,
     getNextFreeSlotSearchRange,
     getStudentScheduleCalendarEventDetails,
     toStudentScheduleCalendarEvents,
@@ -168,5 +169,14 @@ describe('getNextFreeSlotSearchRange', () => {
             ),
             { dateFrom: '2026-10-15', dateTo: '2026-11-14' },
         );
+    });
+});
+
+describe('getBookableDaysMonthRange', () => {
+    it('asks for the whole month the picker shows, leap day included', () => {
+        assert.deepEqual(getBookableDaysMonthRange(new Date(2028, 1, 14)), {
+            dateFrom: '2028-02-01',
+            dateTo: '2028-02-29',
+        });
     });
 });

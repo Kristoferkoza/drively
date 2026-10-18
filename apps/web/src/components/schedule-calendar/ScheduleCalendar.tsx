@@ -23,6 +23,7 @@ import {
     formatScheduleCalendarWeekRange,
 } from './date';
 import type {
+    ScheduleCalendarDayMarks,
     ScheduleCalendarEvent,
     ScheduleCalendarLegendItem,
     ScheduleCalendarRenderOptions,
@@ -53,6 +54,7 @@ interface ScheduleCalendarProps<
     emptyDescription?: string;
     dateParamName?: string;
     defaultHiddenTypes?: readonly string[];
+    dayMarks?: ScheduleCalendarDayMarks;
 }
 
 // A client component so legend filtering stays visual: toggling updates the URL
@@ -71,6 +73,7 @@ export const ScheduleCalendar = <
     emptyDescription,
     dateParamName,
     defaultHiddenTypes,
+    dayMarks,
     renderEventActions,
     renderEmptySlotAction,
     getEventDetails,
@@ -203,6 +206,7 @@ export const ScheduleCalendar = <
                 dateParamName={dateParamName}
                 view={view}
                 onSelectView={(nextView) => void setView(nextView)}
+                dayMarks={dayMarks}
             />
             {/* The key sits above the grid, where the reader meets the colours
                 it decodes (mockup `docs/design/02-kalendarz.html`). */}

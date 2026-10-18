@@ -137,3 +137,10 @@ class MyCourseCalendarRangeResponseSerializer(serializers.Serializer):
     cancellationPolicyHours = serializers.IntegerField()
     events = MyCourseCalendarEventSerializer(many=True)
     legend = MyCourseCalendarLegendItemSerializer(many=True)
+
+
+class MyCourseBookableDaysResponseSerializer(serializers.Serializer):
+    courseUuid = serializers.UUIDField()
+    dateFrom = serializers.DateField()
+    dateTo = serializers.DateField()
+    bookableDays = serializers.ListField(child=serializers.DateField())

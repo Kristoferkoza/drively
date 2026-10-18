@@ -217,13 +217,14 @@ def test_the_panel_student_list_answers_the_shape_it_declares(document):
     )
 
 
-def test_the_learner_calendar_answers_the_shape_it_declares(document):
-    """The learner's calendar carries the lesson flags the clients branch on."""
+@pytest.mark.parametrize("endpoint", ["range", "bookable-days"])
+def test_the_learner_calendar_answers_the_shape_it_declares(document, endpoint):
+    """The learner's calendar carries the lesson flags the clients branch on, and the picker its days."""
 
     student, _school, enrollment, _manager, slot_date = _panel_and_learner()
 
     response = authenticated_client(student).get(
-        f"/api/v1/schools/my-courses/{enrollment.uuid}/calendar/range/",
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/calendar/{endpoint}/",
         {"dateFrom": timezone.localdate().isoformat(), "dateTo": slot_date.isoformat()},
     )
 
@@ -231,6 +232,6 @@ def test_the_learner_calendar_answers_the_shape_it_declares(document):
         document,
         response,
         method="get",
-        path="/api/v1/schools/my-courses/{course_uuid}/calendar/range/",
+        path=f"/api/v1/schools/my-courses/{{course_uuid}}/calendar/{endpoint}/",
         status_code=200,
     )

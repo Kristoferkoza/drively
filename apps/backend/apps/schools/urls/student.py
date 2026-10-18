@@ -22,6 +22,7 @@ from ..api.moderation import (
     ReviewReportCreateView,
 )
 from ..api.my_course_lessons import (
+    MyCourseBookableDaysView,
     MyCourseCalendarRangeView,
     MyCourseLessonAvailableSlotListView,
     MyCourseLessonCancelView,
@@ -84,6 +85,11 @@ urlpatterns = [
         "my-courses/<uuid:course_uuid>/calendar/range/",
         MyCourseCalendarRangeView.as_view(),
         name="my-course-calendar-range",
+    ),
+    path(
+        "my-courses/<uuid:course_uuid>/calendar/bookable-days/",
+        MyCourseBookableDaysView.as_view(),
+        name="my-course-calendar-bookable-days",
     ),
     path(
         "my-courses/<uuid:course_uuid>/lessons/available-slots/",

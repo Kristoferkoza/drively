@@ -1,10 +1,14 @@
 'use server';
 
+import { parseISO } from 'date-fns';
+import { z } from 'zod';
+
 import { createMutationAction, type ValidationResult } from '@/lib/actions';
 import { getStringValue } from '@/lib/forms/form-data';
 import { toValidationResult } from '@/lib/forms/to-validation-result';
 import type { FormState } from '@/types/form-state';
 
+import { getMyCourseBookableDays } from '../api/courses';
 import {
     cancelMyCourseLesson,
     rescheduleMyCourseLesson,
@@ -264,4 +268,23 @@ export const respondToMyCourseInstructorProposalAction = async (
     });
 
     return mutation(_prev, formData);
+};
+
+const bookableDaysInputSchema = z.object({
+    courseUuid: z.uuid(),
+    month: z.iso.date(),
+});
+
+// A read: the date picker asks for the marked days of each month it turns to.
+export const getMyCourseBookableDaysAction = async (
+    courseUuid: string,
+    month: string,
+): Promise<readonly string[] | null> => {
+    const parsed = bookableDaysInputSchema.safeParse({ courseUuid, month });
+    if (!parsed.success) return null;
+
+    return getMyCourseBookableDays(
+        parsed.data.courseUuid,
+        parseISO(parsed.data.month),
+    );
 };

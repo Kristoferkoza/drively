@@ -1,4 +1,4 @@
-import { addDays, formatISO, max } from 'date-fns';
+import { addDays, endOfMonth, formatISO, max, startOfMonth } from 'date-fns';
 
 import type {
     ScheduleCalendarEvent,
@@ -49,6 +49,12 @@ export const getNextFreeSlotSearchRange = (weekEnd: Date, today: Date) => {
         dateTo: toDateParam(addDays(dateFrom, FREE_SLOT_SEARCH_DAYS)),
     };
 };
+
+/** The month the date picker shows, as the range the bookable days are asked for. */
+export const getBookableDaysMonthRange = (month: Date) => ({
+    dateFrom: toDateParam(startOfMonth(month)),
+    dateTo: toDateParam(endOfMonth(month)),
+});
 
 const formatLessonDuration = (minutes: number): string => {
     if (minutes < 60) return `${minutes} min`;

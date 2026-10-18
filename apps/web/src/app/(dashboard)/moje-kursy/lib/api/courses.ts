@@ -13,8 +13,12 @@ import {
 import { query, type QueryParams } from '@/server';
 import { myCoursesApiPaths } from '@/server/api-paths/my-courses';
 
-import { getNextFreeSlotSearchRange } from '../../calendar/student-calendar-adapter';
 import {
+    getBookableDaysMonthRange,
+    getNextFreeSlotSearchRange,
+} from '../../calendar/student-calendar-adapter';
+import {
+    rawStudentBookableDaysSchema,
     rawStudentCalendarRangeSchema,
     type NextFreeSlotLookup,
     type StudentCalendarRange,
@@ -108,6 +112,27 @@ export const getMyCourseCalendarRange = async (
             nullableStatuses: [400, 403, 404],
         },
     );
+};
+
+// Null when the read fails: the marks are a hint, so the page still renders without them.
+export const getMyCourseBookableDays = async (
+    uuid: string,
+    month: Date,
+): Promise<readonly string[] | null> => {
+    try {
+        const days = await query(
+            myCoursesApiPaths.calendarBookableDays.format({ courseUuid: uuid }),
+            rawStudentBookableDaysSchema,
+            {
+                params: getBookableDaysMonthRange(month),
+                nullableStatuses: [400, 403, 404],
+            },
+        );
+        return days?.bookableDays ?? null;
+    } catch (error) {
+        console.error('[getMyCourseBookableDays] Failed to load days:', error);
+        return null;
+    }
 };
 
 // Null when the range read fails, so a failed lookup never reads as "no free slots".

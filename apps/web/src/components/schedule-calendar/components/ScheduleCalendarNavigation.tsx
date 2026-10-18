@@ -13,6 +13,7 @@ import { parseAsString, useQueryState } from 'nuqs';
 
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
+import { labelDayButtonWithMark } from '@/components/ui/calendar-labels';
 import {
     Popover,
     PopoverContent,
@@ -24,7 +25,10 @@ import {
     formatScheduleCalendarDateParam,
     parseScheduleCalendarDate,
 } from '../date';
-import type { ScheduleCalendarViewParam } from '../types';
+import type {
+    ScheduleCalendarDayMarks,
+    ScheduleCalendarViewParam,
+} from '../types';
 import { ScheduleCalendarViewSwitch } from './ScheduleCalendarViewSwitch';
 
 interface ScheduleCalendarNavigationProps {
@@ -34,6 +38,7 @@ interface ScheduleCalendarNavigationProps {
     dateParamName?: string;
     view: ScheduleCalendarViewParam;
     onSelectView: (view: ScheduleCalendarViewParam) => void;
+    dayMarks?: ScheduleCalendarDayMarks;
 }
 
 const getNavigationUnitLabel = (stepDays: number) =>
@@ -51,6 +56,7 @@ export const ScheduleCalendarNavigation = ({
     dateParamName = 'dzien',
     view,
     onSelectView,
+    dayMarks,
 }: ScheduleCalendarNavigationProps) => {
     const [, setDateParam] = useQueryState(
         dateParamName,
@@ -59,6 +65,7 @@ export const ScheduleCalendarNavigation = ({
     const [open, setOpen] = useState(false);
     const [isMobileTimeline, setIsMobileTimeline] = useState(false);
     const selectedDay = parseScheduleCalendarDate(selectedDate);
+    const markedDays = new Set(dayMarks?.days);
     // The chevrons step by what the user is looking at. A single day is on
     // screen either because the viewport is narrow or because the user asked
     // for it, and in both cases jumping a whole week skips six unread days.
@@ -169,6 +176,20 @@ export const ScheduleCalendarNavigation = ({
                                 if (date) updateSelectedDate(date);
                             }}
                             locale={pl}
+                            modifiers={{
+                                marked: (date) =>
+                                    markedDays.has(
+                                        formatScheduleCalendarDateParam(date),
+                                    ),
+                            }}
+                            labels={
+                                dayMarks && {
+                                    labelDayButton: labelDayButtonWithMark(
+                                        dayMarks.label,
+                                    ),
+                                }
+                            }
+                            onMonthChange={dayMarks?.onMonthChange}
                         />
                     </PopoverContent>
                 </Popover>

@@ -11,6 +11,7 @@ export {
 export { parseScheduleTimeToMinutes } from './time';
 export { isScheduleCalendarEventEditable } from './drag';
 export type {
+    ScheduleCalendarDayMarks,
     ScheduleCalendarEmptySlot,
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
