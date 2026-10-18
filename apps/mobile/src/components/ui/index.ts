@@ -8,6 +8,7 @@ export { Field } from './Field';
 export { FormError } from './FormError';
 export { FormField } from './FormField';
 export { Group, listHairlines, Row } from './Group';
+export { HScroll } from './HScroll';
 export { HoursColumn } from './HoursColumn';
 export { IconButton } from './IconButton';
 export { Input } from './Input';

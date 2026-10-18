@@ -261,6 +261,13 @@ instruktor, na **najbliższe 30 dni**. Nie ma tu siatki miesiąca: rezerwację
 zadaje się pytaniem „kiedy najbliżej", a nie „co w lipcu", a widok miesiąca
 otwierałby się na dniach, które już minęły.
 
+Nad listą biegnie przewijany pasek wszystkich dni okna. Kropka znaczy, że lista
+poniżej ma na ten dzień termin, a dotknięcie przewija ją do tego dnia; dzień bez
+kropki nic nie robi. Pasek czyta tę samą odpowiedź co lista, bez osobnego
+zapytania, więc kropka nigdy nie obiecuje dnia, którego lista nie pokazuje. Web
+liczy swoje kropki z innego zapytania (wolne terminy dowolnej długości), a
+komórka pokazuje tylko jazdy 90-minutowe, więc tu źródłem jest sama lista.
+
 Dzień to nagłówek, a termin to sam przycisk z godziną. Pojazd siedzi w opisie
 dla czytnika ekranu, bo liczy się przy potwierdzaniu, a nie przy przeglądaniu
 ośmiu okienek w poszukiwaniu tego, które pasuje.

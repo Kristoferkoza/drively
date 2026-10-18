@@ -121,6 +121,15 @@ export function formatDayHeader(iso: string): string {
     return `${WEEKDAYS_PL[warsawParts(date).weekday]}, ${formatDate(iso)}`;
 }
 
+const WEEKDAYS_SHORT_PL = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'];
+
+/** "śr" for a day strip, read in Warsaw for the same reason as `formatDayHeader`. */
+export function formatShortWeekday(iso: string): string {
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return WEEKDAYS_SHORT_PL[warsawParts(date).weekday] ?? '';
+}
+
 // Today and tomorrow get their own word, so the reader does not have to work
 // out whether "poniedziałek, 01.09.2026" is today.
 export function dayHeading(

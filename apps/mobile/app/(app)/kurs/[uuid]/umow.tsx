@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
     Alert,
     Pressable,
@@ -24,6 +24,7 @@ import {
     ScreenHeader,
     Text,
 } from '@/components/ui';
+import { DayStrip } from '@/features/booking/DayStrip';
 import {
     fetchBookableSlots,
     reserveLesson,
@@ -74,6 +75,7 @@ export default function CourseBookingScreen() {
     const [error, setError] = useState<string | null>(null);
     const [offset, setOffset] = useState(0);
     const [meetingPoint, setMeetingPoint] = useState('');
+    const listRef = useRef<SectionList<BookableSlotDay, SlotSection>>(null);
     const window = bookingWindow(new Date(), offset);
 
     const slots = useQuery({
@@ -156,6 +158,17 @@ export default function CourseBookingScreen() {
     // empty reasons share the scroller below it, in that precedence.
     const showList = !slots.isLoading && !slots.error && sections.length > 0;
 
+    const jumpTo = (date: string) => {
+        const sectionIndex = sections.findIndex(
+            (section) => section.data[0]?.date === date,
+        );
+        if (sectionIndex >= 0) {
+            // SectionList counts the header as item 0, and a sticky header measures at
+            // offset 0 on Android, so the jump aims at the day's row below it.
+            listRef.current?.scrollToLocation({ sectionIndex, itemIndex: 1 });
+        }
+    };
+
     // Nothing is claimed before the answer arrives: an empty plate over a skeleton
     // is honest, a stated absence mid-flight is not. Both numbers are read off the
     // payload, so the header cannot state a time the reader will not find.
@@ -232,14 +245,24 @@ export default function CourseBookingScreen() {
                 </View>
             )}
 
+            {showList && slots.data && (
+                <DayStrip days={slots.data.days} onPick={jumpTo} />
+            )}
+
             {/* The reservation's own failure, in the server's sentence, inline like every other screen
                 here rather than a floating bar over the state below. */}
             {error && <FormError className="px-5 pb-2">{error}</FormError>}
 
             {showList ? (
                 <SectionList
+                    ref={listRef}
                     className="flex-1"
                     sections={sections}
+                    // ponytail: the whole window renders (a header, a row and a footer per day) so a
+                    // strip jump lands on a measured row; getItemLayout once a day's row gets heavy.
+                    initialNumToRender={sections.length * 3}
+                    // Without it a jump before the first layout throws; the reader just taps again.
+                    onScrollToIndexFailed={() => undefined}
                     keyExtractor={(day) => day.date}
                     // A slot is a time, so the control is the time: a card per
                     // opening turns a day with eight of them into eight screens.
