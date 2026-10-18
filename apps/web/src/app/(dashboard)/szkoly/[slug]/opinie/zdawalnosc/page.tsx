@@ -63,7 +63,6 @@ const PassRatePage = async ({
                         ? slug
                         : undefined
                 }
-                summary={practicalExamAttempts.summary}
                 totalCount={practicalExamAttempts.totalCount}
                 windowDays={practicalExamAttempts.windowDays}
             />

@@ -11,14 +11,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
-import type { PracticalExamAttemptSummary } from '../lib/schemas';
 import { getPracticalExamAttemptColumns } from './columns';
 
 interface PracticalExamAttemptsSectionProps {
     attempts: CourseExam[];
     /** Set when the reader may open student cards. */
     studentCardSchoolSlug?: string;
-    summary: PracticalExamAttemptSummary;
     totalCount: number;
     windowDays: number;
 }
@@ -26,7 +24,6 @@ interface PracticalExamAttemptsSectionProps {
 export const PracticalExamAttemptsSection = ({
     attempts,
     studentCardSchoolSlug,
-    summary,
     totalCount,
     windowDays,
 }: PracticalExamAttemptsSectionProps) => {
@@ -74,12 +71,6 @@ export const PracticalExamAttemptsSection = ({
                         description="Po dodaniu terminu egzaminu praktycznego WORD pojawi się tutaj."
                     />
                 )}
-
-                <p className="text-muted-foreground text-xs">
-                    W tym okresie zapisano {summary.totalAttempts} podejść, w
-                    tym {summary.scheduledAttempts} zaplanowanych i{' '}
-                    {summary.cancelledAttempts} odwołanych.
-                </p>
             </CardContent>
         </Card>
     );

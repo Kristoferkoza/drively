@@ -425,7 +425,10 @@ własne, wąskie pytanie:
 - **etap kursu** - na jakim etapie stoi dziś każdy otwarty kurs, jak długo tam
   stoi i które z nich stoją zbyt długo,
 - **czas obsługi i SLA** - jak długo szkoła każe czekać w każdym miejscu,
-  gdzie ktoś na nią czeka, i jak często to trwa za długo,
+  gdzie ktoś na nią czeka, i jak często to trwa za długo; liczy tylko sprawy
+  rozpoczęte w oknie raportu i mówi to w opisie, bo „Wciąż czeka” różni się
+  przez to od etapów kursu, które obejmują każdy otwarty kurs; „Wciąż czeka”
+  przy dokumentacji prowadzi do listy „Do uzupełnienia”,
 - **planowanie pojemności** - czy w najbliższych tygodniach szkoła ma dość
   godzin instruktorskich na to, co już obiecała kursantom, a jeśli nie, o ile
   brakuje,
@@ -437,7 +440,12 @@ własne, wąskie pytanie:
   pracownik z zasięgiem oddziałów widzi auta i jazdy swoich oddziałów, tak jak
   na liście pojazdów, a z zasięgiem własnym swoje jazdy,
 - **raport dokumentacji** - które odbyte jazdy nie mają wpisu, które wpisy są
-  bez podpisu, które kursy są gotowe do eksportu i gdzie są luki,
+  bez podpisu, które kursy są gotowe do eksportu i gdzie są luki; „Wpisy bez
+  podpisu” prowadzą do listy „Do uzupełnienia”, a nazwisko w „Braki według
+  instruktora” do tej listy zawężonej do instruktora (link widzi tylko ten,
+  kto może otworzyć listę); sekcja tłumaczy, czemu jej liczba różni się od
+  „Wciąż czeka” w czasie obsługi (tam liczą się wpisy niezamknięte, także z
+  kompletem podpisów) i od listy (ta obejmuje wpisy z każdej daty),
 - **należności według wieku** (tylko dla dostępu do finansów) - ile szkoła
   jest winna, jak stara jest każda część zaległości i ilu kursantów dotyczy.
 

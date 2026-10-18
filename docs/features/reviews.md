@@ -116,7 +116,10 @@ z dwóch liczb, więc zmiana zakresu po stronie serwera zmienia i podpis.
 Pod podziałem lista podejść nazywa kursanta. Kto może otwierać karty kursantów,
 dostaje jego imię i nazwisko jako link do karty; bez tego prawa nazwisko zostaje
 zwykłym tekstem. Lista podejść obejmuje tylko kursantów z zakresu patrzącego,
-więc link nie prowadzi do karty, której ten ktoś nie zobaczy.
+więc link nie prowadzi do karty, której ten ktoś nie zobaczy. Zdanie „W tym
+okresie zapisano N podejść, w tym zaplanowane i odwołane” liczy całą szkołę,
+więc stoi przy kaflach podsumowania, a nie pod listą, która przy zawężonym
+zakresie pokazuje tylko własnych kursantów i z tą liczbą by się nie zgadzała.
 
 Instruktor, którego kursanci nie podchodzili jeszcze do egzaminu, ma wpisane
 „brak podejść", a nie 0%. Zero procent byłoby werdyktem, którego dane nie

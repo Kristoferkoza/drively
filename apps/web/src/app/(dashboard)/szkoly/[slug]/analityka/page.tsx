@@ -6,7 +6,7 @@ import { EntitySummaryCards } from '@/components/entity';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
-import { DATA_SCOPE_COUNT_NOTES } from '@/lib/work-permissions';
+import { DATA_SCOPE_COUNT_NOTES, hasCapability } from '@/lib/work-permissions';
 import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 
@@ -173,6 +173,16 @@ const SchoolAnalyticsPage = async ({
         sla: sla && !isForbidden(sla) ? sla : null,
         aging: aging && !isForbidden(aging) ? aging : null,
     });
+    // The report's gate is `documents:view`, the list's another, so a count links only for who may open it.
+    const outstandingDocsHref = hasCapability(
+        access.capabilities,
+        'action:view_lesson_documentation',
+    )
+        ? schoolRoutes.lessonTab.format({
+              schoolSlug: slug,
+              tab: 'do-uzupelnienia',
+          })
+        : null;
 
     return (
         <div className="space-y-6">
@@ -213,7 +223,10 @@ const SchoolAnalyticsPage = async ({
                         />
                     )}
                     {sla && !isForbidden(sla) && (
-                        <ServiceSlaSection sla={sla} />
+                        <ServiceSlaSection
+                            sla={sla}
+                            outstandingDocsHref={outstandingDocsHref}
+                        />
                     )}
                     {capacity && !isForbidden(capacity) && (
                         <CapacityPlanSection plan={capacity} />
@@ -221,6 +234,7 @@ const SchoolAnalyticsPage = async ({
                     {documentation && !isForbidden(documentation) && (
                         <DocumentationReportSection
                             documentation={documentation}
+                            outstandingDocsHref={outstandingDocsHref}
                         />
                     )}
                     {fleet && !isForbidden(fleet) && (

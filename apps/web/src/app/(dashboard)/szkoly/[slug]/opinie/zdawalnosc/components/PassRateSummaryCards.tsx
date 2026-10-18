@@ -24,6 +24,12 @@ export const PassRateSummaryCards = ({
             {getPassRateScopeNote(summary.scope)}{' '}
             {getPassRatePeriodNote(windowDays)}
         </p>
+        {/* School-wide like the cards, so it stays here and not under the list of the reader's own students. */}
+        <p className="text-muted-foreground text-xs">
+            W tym okresie zapisano {summary.totalAttempts} podejść, w tym{' '}
+            {summary.scheduledAttempts} zaplanowanych i{' '}
+            {summary.cancelledAttempts} odwołanych.
+        </p>
         <EntitySummaryCards
             items={[
                 {

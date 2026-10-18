@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { EmptyState } from '@/components/EmptyState';
 
 import { formatPracticeHours } from '@/lib/formatters/number';
@@ -15,7 +17,20 @@ const formatHours = (hours: number) => {
     return formatDaysPl(Math.round(hours / 24));
 };
 
-export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
+const formatOpenCount = ({
+    openCount,
+    openOverdueCount,
+}: Pick<SchoolSla['metrics'][number], 'openCount' | 'openOverdueCount'>) =>
+    `Wciąż ${pluralizePl(openCount, { one: 'czeka', few: 'czekają', many: 'czeka' })} ${openCount}${openOverdueCount > 0 ? `, w tym ${openOverdueCount} po terminie` : ''}`;
+
+export const ServiceSlaSection = ({
+    sla,
+    outstandingDocsHref,
+}: {
+    sla: SchoolSla;
+    /** Null for a reader who may not open the list of entries to complete. */
+    outstandingDocsHref: string | null;
+}) => {
     return (
         <AnalyticsSection
             id={ANALYTICS_SECTION_ID.sla}
@@ -25,7 +40,10 @@ export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
                     Sprawy z ostatnich {sla.windowDays} dni. Mediana i percentyl
                     90 liczą się po sprawach domkniętych, a obok stoi liczba
                     tych, które wciąż czekają, bo najwolniejszy przypadek to
-                    zwykle ten jeszcze otwarty.
+                    zwykle ten jeszcze otwarty. Liczą się tylko sprawy, które
+                    zaczęły się w tym oknie, więc „Wciąż czeka” różni się od
+                    etapów w „Na czym stoją kursy”, gdzie stoi każdy otwarty
+                    kurs.
                 </>
             }
         >
@@ -99,15 +117,18 @@ export const ServiceSlaSection = ({ sla }: { sla: SchoolSla }) => {
                                                     : 'text-muted-foreground text-xs'
                                             }
                                         >
-                                            Wciąż{' '}
-                                            {pluralizePl(metric.openCount, {
-                                                one: 'czeka',
-                                                few: 'czekają',
-                                                many: 'czeka',
-                                            })}{' '}
-                                            {metric.openCount}
-                                            {metric.openOverdueCount > 0 &&
-                                                `, w tym ${metric.openOverdueCount} po terminie`}
+                                            {metric.metric ===
+                                                'LESSON_DOCUMENTATION' &&
+                                            outstandingDocsHref ? (
+                                                <Link
+                                                    href={outstandingDocsHref}
+                                                    className="hover:text-primary underline underline-offset-4 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
+                                                >
+                                                    {formatOpenCount(metric)}
+                                                </Link>
+                                            ) : (
+                                                formatOpenCount(metric)
+                                            )}
                                             .
                                         </p>
                                     )}
