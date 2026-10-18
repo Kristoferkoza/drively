@@ -21,6 +21,7 @@ from ..models import (
 )
 from .analytics_scope import enrollment_reach, visible_enrollments
 from .object_scope import visible_to
+from .work_day import documentation_backlog
 
 # Ninety days, because an SLA answers "how are we doing lately". A lifetime
 # average hides a school that got worse last month, which is the only thing this
@@ -285,7 +286,7 @@ def _lesson_documentation(membership, since) -> list[tuple]:
 
 
 def dashboard_overdue_counts(membership, *, window_days=DEFAULT_WINDOW_DAYS, now=None) -> dict:
-    """Open messages and documentation past their target, counted as the service report counts them.
+    """Open messages past their target as the service report counts them, documentation as the list the tile opens.
 
     Each count is zero for a member who may not read what it counts.
     """
@@ -297,9 +298,7 @@ def dashboard_overdue_counts(membership, *, window_days=DEFAULT_WINDOW_DAYS, now
         replies, _ = _chat_intervals(membership, since)
         messages = _summarize(metrics["CHAT_REPLY"], replies, now)["openOverdueCount"]
     if has_capability(membership, "action:view_lesson_documentation"):
-        documentation = _summarize(
-            metrics["LESSON_DOCUMENTATION"], _lesson_documentation(membership, since), now
-        )["openOverdueCount"]
+        documentation = documentation_backlog(membership, now=now)["overdue"]
     return {"overdueMessagesCount": messages, "overdueDocumentationCount": documentation}
 
 

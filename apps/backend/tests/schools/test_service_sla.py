@@ -12,11 +12,12 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseChatMessage,
     CourseEnrollment,
+    DrivingLesson,
     DrivingLessonStatus,
     LessonOfficialEntry,
     SchoolStaffDataScope,
 )
-from apps.schools.permissions import OWNER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.service_sla import (
     DEFAULT_WINDOW_DAYS,
     METRIC_CODES,
@@ -397,20 +398,29 @@ def test_the_endpoint_is_closed_to_somebody_from_another_school(school):
     assert response.status_code in (403, 404)
 
 
-def test_the_dashboard_counts_the_open_waits_past_their_target_as_the_report_does(school):
+def test_the_dashboard_counts_open_messages_past_their_target_as_the_report_does(school):
     owner = _school_wide(school)
     enrollment = _enroll(school, created_at=NOW - timedelta(days=40))
     _say(enrollment, by_student=True, at=NOW - timedelta(hours=30))
-    ended = NOW - timedelta(days=3)
+    report = {item["metric"]: item for item in build_school_sla(owner, now=NOW)["metrics"]}
+
+    counts = dashboard_overdue_counts(owner, now=NOW)
+
+    assert counts["overdueMessagesCount"] == report["CHAT_REPLY"]["openOverdueCount"] == 1
+
+
+def _documentation_entry(school, *, ended, instructor=None, **fields):
+    enrollment = _enroll(school, created_at=NOW - timedelta(days=40))
     lesson = create_driving_lesson(
         enrollment=enrollment,
         school=school,
+        instructor=instructor,
         category=get_category("B"),
         status=DrivingLessonStatus.COMPLETED,
         starts_at=ended - timedelta(hours=2),
         ends_at=ended,
     )
-    LessonOfficialEntry.objects.create(
+    return LessonOfficialEntry.objects.create(
         lesson=lesson,
         school=school,
         enrollment=enrollment,
@@ -421,16 +431,44 @@ def test_the_dashboard_counts_the_open_waits_past_their_target_as_the_report_doe
         duration_minutes=120,
         practice_units=Decimal("2.00"),
         kilometers=Decimal("30.00"),
+        **fields,
     )
-    report = {item["metric"]: item for item in build_school_sla(owner, now=NOW)["metrics"]}
 
-    counts = dashboard_overdue_counts(owner, now=NOW)
 
-    assert counts == {
-        "overdueMessagesCount": report["CHAT_REPLY"]["openOverdueCount"],
-        "overdueDocumentationCount": report["LESSON_DOCUMENTATION"]["openOverdueCount"],
-    }
-    assert counts == {"overdueMessagesCount": 1, "overdueDocumentationCount": 1}
+def test_the_dashboard_counts_overdue_documentation_as_the_list_it_opens(school):
+    """The report's 24 hours would count all five open entries; the list counts two for the
+    school and one for the instructor, and the tile has to say the same.
+    """
+    school.documentation_reminder_hours = 100
+    school.save(update_fields=["documentation_reminder_hours"])
+    owner = _school_wide(school)
+    instructor = create_membership(
+        create_user("sla-documentation-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+        categories=["B"],
+    )
+    late = NOW - timedelta(hours=120)
+    _documentation_entry(school, ended=late)
+    _documentation_entry(school, ended=late, instructor=instructor)
+    _documentation_entry(school, ended=NOW - timedelta(hours=50), instructor=instructor)
+    _documentation_entry(
+        school, ended=late, instructor=instructor, instructor_signed_at=late + timedelta(hours=1)
+    )
+    corrected = _documentation_entry(school, ended=late, instructor=instructor)
+    DrivingLesson.objects.filter(pk=corrected.lesson_id).update(
+        status=DrivingLessonStatus.CANCELLED
+    )
+
+    for reader, expected in ((owner, 2), (instructor, 1)):
+        client = authenticated_client(reader.user)
+        tile = client.get(f"/api/v1/schools/memberships/{school.uuid}/dashboard/")
+        listed = client.get(
+            f"/api/v1/schools/memberships/{school.uuid}/lessons/documentation/outstanding/",
+            {"dueLevel": "overdue"},
+        )
+
+        assert tile.data["overdueDocumentationCount"] == listed.data["count"] == expected
 
 
 def test_a_member_who_cannot_read_messages_gets_no_message_count(school):

@@ -13,10 +13,11 @@ moderacji), więc kafel opinii zostaje wśród pozostałych obszarów.
 
 Do pasma trafiają też sprawy, które czekają za długo. Kafel **Wiadomości**
 pokazuje „Po terminie”: wiadomości kursantów bez odpowiedzi dłużej niż cel
-czasu obsługi. Kafel **Lekcje** pokazuje „Dokumentacja po terminie”: wpisy
-niezamknięte po celu dla dokumentacji. Obie liczby pochodzą z tego samego
-wyliczenia co raport czasu obsługi w analityce (otwarte sprawy po terminie, w
-zakresie danych osoby). Dostaje je tylko ten, kto może czytać wiadomości albo
+czasu obsługi, liczone tak samo jak w raporcie czasu obsługi w analityce. Kafel
+**Lekcje** pokazuje „Dokumentacja po terminie”: tyle samo wpisów, ile lista
+dokumentacji do uzupełnienia z filtrem **wszystkie po terminie** (minął próg
+przypomnienia ustawiony przez szkołę, a karta nie czeka tylko na kursanta). Obie
+liczby są w zakresie danych osoby. Dostaje je tylko ten, kto może czytać wiadomości albo
 dokumentację; komuś bez takiego uprawnienia backend zwraca zero.
 
 Kafel **Operacje** pokazuje „W skrzynce” i „Po terminie”: te same liczby, co
