@@ -1,3 +1,5 @@
+import { Heading } from '@/components/Heading';
+
 import { formatDateTime } from '@/lib/formatters/date';
 
 import type { DriverZoneSubmissionStatusHistory as DriverZoneSubmissionStatusHistoryItem } from '../lib/schemas';
@@ -20,7 +22,7 @@ export const DriverZoneSubmissionStatusHistory = ({
     return (
         <section className="rounded-md border p-4">
             <div className="space-y-1">
-                <h3 className="text-sm font-bold">Historia statusu</h3>
+                <Heading level={3}>Historia statusu</Heading>
                 <p className="text-muted-foreground text-sm">
                     Najważniejsze decyzje i zmiany widoczne dla autora oraz
                     moderacji.

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SignTile } from '@/components/brand';
 
 import { cn } from '@/lib/cn';
@@ -41,9 +42,9 @@ export const StepSequence = ({ steps, className }: StepSequenceProps) => (
                     size="lg"
                     className="mb-5"
                 />
-                <h3 className="font-heading text-foreground mb-2 text-lg font-bold">
+                <Heading level={3} size="md" className="mb-2">
                     {title}
-                </h3>
+                </Heading>
                 <p className="text-muted-foreground text-sm">{description}</p>
             </li>
         ))}

@@ -7,6 +7,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
@@ -104,9 +105,9 @@ export const SelectCard = forwardRef<HTMLButtonElement, SelectCardProps>(
 
                             <div className="flex-1 space-y-1">
                                 <div className="flex items-center gap-2">
-                                    <h3 className="text-lg font-bold">
+                                    <Heading level={3} size="md">
                                         {title}
-                                    </h3>
+                                    </Heading>
                                     {titleSuffix}
                                 </div>
 

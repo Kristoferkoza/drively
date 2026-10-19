@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Briefcase } from 'lucide-react';
 
 import { ActiveStudentsHint } from '@/components/ActiveStudentsHint';
+import { Heading } from '@/components/Heading';
 import { SignTile } from '@/components/brand';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,9 +50,12 @@ export const WorkBlock = ({
                                     variant="soft"
                                     size="sm"
                                 />
-                                <h3 className="min-w-0 font-bold wrap-break-word">
+                                <Heading
+                                    level={3}
+                                    className="min-w-0 wrap-break-word"
+                                >
                                     {school.name}
-                                </h3>
+                                </Heading>
                             </div>
 
                             <Link

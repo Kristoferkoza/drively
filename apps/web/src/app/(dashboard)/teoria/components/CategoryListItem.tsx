@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Progress } from '@/components/ui/progress';
 
 import { calculatePercent, formatPercent } from '@/lib/formatters/number';
@@ -45,9 +46,7 @@ export const CategoryListItem = ({ module, href }: CategoryListItemProps) => {
 
             <div className="min-w-0 flex-1 space-y-2">
                 <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-heading font-bold tracking-tight">
-                        {name}
-                    </h3>
+                    <Heading level={3}>{name}</Heading>
 
                     <span className="text-muted-foreground shrink-0 text-xs font-bold">
                         {safeCompleted}/{safeTotal}

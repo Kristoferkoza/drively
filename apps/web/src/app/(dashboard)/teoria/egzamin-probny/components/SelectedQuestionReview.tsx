@@ -1,4 +1,5 @@
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 
 import { cn } from '@/lib/cn';
@@ -34,9 +35,13 @@ export const SelectedQuestionReview = ({
                         </Badge>
 
                         <div className="space-y-1">
-                            <h3 className="text-lg leading-tight font-bold">
+                            <Heading
+                                level={3}
+                                size="md"
+                                className="leading-tight"
+                            >
                                 Pytanie {item.questionNumber}
-                            </h3>
+                            </Heading>
                             <p className="text-muted-foreground text-sm">
                                 Zdobyte punkty:{' '}
                                 <strong className="text-foreground tabular-nums">

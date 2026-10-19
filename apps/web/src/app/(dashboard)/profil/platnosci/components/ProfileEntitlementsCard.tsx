@@ -1,6 +1,7 @@
 import { KeyRound } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -48,9 +49,9 @@ export const ProfileEntitlementsCard = ({
                         className="flex flex-col gap-3 rounded-md border p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div className="min-w-0 space-y-1">
-                            <h3 className="font-bold wrap-break-word">
+                            <Heading level={3} className="wrap-break-word">
                                 {entitlement.label}
-                            </h3>
+                            </Heading>
                             <p className="text-muted-foreground text-sm">
                                 Źródło:{' '}
                                 {

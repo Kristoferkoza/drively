@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { ListChecks } from 'lucide-react';
 
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Card, CardContent } from '@/components/ui/card';
 
 import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session-types';
@@ -42,7 +43,9 @@ export const ExamQuestionReview = ({ session }: ExamQuestionReviewProps) => {
                 <div className="flex items-start gap-3">
                     <BgIcon icon={ListChecks} color="blue" />
                     <div className="space-y-1">
-                        <h3 className="font-bold">Podgląd pytań</h3>
+                        <Heading level={3} size="md">
+                            Podgląd pytań
+                        </Heading>
                         <p className="text-muted-foreground text-sm">
                             Przejdź po pytaniach i sprawdź, gdzie pojawiły się
                             błędy.

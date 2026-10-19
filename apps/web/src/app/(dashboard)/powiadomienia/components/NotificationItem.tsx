@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { pl } from 'date-fns/locale';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
@@ -80,9 +81,9 @@ export const NotificationItem = ({
 
                 <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                        <h4 className="font-bold text-balance">
+                        <Heading level={4} className="text-balance">
                             {notification.title}
-                        </h4>
+                        </Heading>
                         {/* Unread dot */}
                         {!notification.read && (
                             <div className="bg-primary mt-1.5 size-2 shrink-0 rounded-full" />

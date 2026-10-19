@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 
 import { getLearnerDocumentHint } from '@/lib/course-readiness/progress';
@@ -38,7 +39,7 @@ export const CourseReadinessDocuments = ({
             id={COURSE_READINESS_DOCUMENTS_ANCHOR}
             className="scroll-mt-6 space-y-3 rounded-md border p-4"
         >
-            <h3 className="text-sm font-bold">Dokumenty do dostarczenia</h3>
+            <Heading level={3}>Dokumenty do dostarczenia</Heading>
             <div className="divide-border divide-y">
                 {documents.map((document) => (
                     <div

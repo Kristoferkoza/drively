@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Building2 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 
@@ -43,14 +44,14 @@ export const CourseCardHeader = ({
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 {/* The link covers the card through its pseudo element: the whole card is clickable and
                     assistive technology gets one link named by the course. Same recipe as the search card. */}
-                <h3 className="font-bold">
+                <Heading level={3}>
                     <Link
                         href={href}
                         className="focus-visible:focus-ring rounded-md after:absolute after:inset-0"
                     >
                         {title}
                     </Link>
-                </h3>
+                </Heading>
 
                 <Badge variant={badgeVariant}>{label}</Badge>
             </div>

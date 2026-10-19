@@ -23,7 +23,7 @@ const FormalityGlossaryCard = ({ item }: FormalityGlossaryCardProps) => (
         <CardHeader className="space-y-2">
             <div className="flex items-start justify-between gap-3">
                 <IconText icon={BadgeCheck} iconTone="primary" size="sm">
-                    <h3 className="font-bold">{item.term}</h3>
+                    <Heading level={3}>{item.term}</Heading>
                 </IconText>
                 {item.category && (
                     <Badge variant="default" className="shrink-0">

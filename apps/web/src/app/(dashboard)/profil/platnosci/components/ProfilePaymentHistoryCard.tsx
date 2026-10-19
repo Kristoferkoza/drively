@@ -1,6 +1,7 @@
 import { Receipt } from 'lucide-react';
 
 import { EmptyState } from '@/components/EmptyState';
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -55,9 +56,9 @@ export const ProfilePaymentHistoryCard = ({
                     >
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="font-bold wrap-break-word">
+                                <Heading level={3} className="wrap-break-word">
                                     {session.productName}
-                                </h3>
+                                </Heading>
                                 {showsCheckoutStatus(session.status, {
                                     onlinePaymentsEnabled:
                                         isModuleEnabled('marketplace'),

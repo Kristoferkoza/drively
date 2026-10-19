@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { BookOpen, FileText, Search, type LucideIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SignTile } from '@/components/brand';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -69,7 +70,7 @@ export const StartBlock = ({ marker = false }: { marker?: boolean }) => (
                     <div className="flex min-w-0 items-start gap-3">
                         <SignTile icon={entry.icon} variant="soft" size="sm" />
                         <div className="min-w-0 space-y-1">
-                            <h3 className="font-bold">{entry.title}</h3>
+                            <Heading level={3}>{entry.title}</Heading>
                             <p className="text-muted-foreground text-sm">
                                 {entry.description}
                             </p>

@@ -19,7 +19,7 @@ const FreshDriverTermCard = ({ item }: FreshDriverTermCardProps) => (
     <Card className="h-full">
         <CardHeader className="pb-3">
             <IconText icon={BookOpenCheck} iconTone="primary" size="sm">
-                <h3 className="font-bold">{item.term}</h3>
+                <Heading level={3}>{item.term}</Heading>
             </IconText>
         </CardHeader>
         <CardContent className="pt-0">

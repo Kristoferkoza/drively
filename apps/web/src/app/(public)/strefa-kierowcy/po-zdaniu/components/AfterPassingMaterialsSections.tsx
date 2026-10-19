@@ -37,9 +37,13 @@ export const AfterPassingMaterialsSections = () => (
                     <div className="flex items-start gap-4">
                         <BgIcon icon={BookOpenCheck} color="green" />
                         <div className="space-y-2">
-                            <h3 className="text-lg font-bold text-balance">
+                            <Heading
+                                level={3}
+                                size="md"
+                                className="text-balance"
+                            >
                                 Przejdź do poradników po zdaniu egzaminu
-                            </h3>
+                            </Heading>
                             <p className="text-muted-foreground max-w-2xl text-sm">
                                 Lista otworzy się z filtrem „Po zdaniu”, więc od
                                 razu zobaczysz materiały o pierwszym aucie,

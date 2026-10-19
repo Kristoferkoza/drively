@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SignTile } from '@/components/brand';
 
 import { cn } from '@/lib/cn';
@@ -46,16 +47,14 @@ export const FeatureCard = ({
                     'transition-colors group-hover:bg-blue-600 group-hover:text-white',
             )}
         />
-        <h3
+        <Heading
+            level={3}
+            size={large ? 'lg' : 'md'}
             id={`feature-${title}`}
-            className={cn(
-                'font-heading mb-2 font-bold',
-                onInk ? 'text-white' : 'text-foreground',
-                large ? 'text-xl' : 'text-base',
-            )}
+            className={cn('mb-2', onInk && 'text-white')}
         >
             {title}
-        </h3>
+        </Heading>
         <p
             className={cn(
                 onInk ? 'text-white/60' : 'text-muted-foreground',

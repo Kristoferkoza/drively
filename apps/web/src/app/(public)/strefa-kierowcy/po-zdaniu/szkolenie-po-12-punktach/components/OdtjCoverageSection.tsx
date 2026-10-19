@@ -26,7 +26,7 @@ const VoivodeshipCard = ({ group }: { group: OdtjVoivodeshipGroup }) => {
     return (
         <Card variant="compact" className="h-full">
             <CardHeader className="flex flex-row items-start justify-between gap-2">
-                <h3 className="text-base font-bold">{group.name}</h3>
+                <Heading level={3}>{group.name}</Heading>
                 <Badge variant={notPublished ? 'warning' : 'default'}>
                     {notPublished
                         ? 'brak rejestru'

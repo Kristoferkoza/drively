@@ -1,5 +1,6 @@
 import { FileQuestion } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { SectionBand, SectionIntro } from '@/components/marketing';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -27,9 +28,9 @@ export const TheoryExamFaqSection = () => (
                             className="text-info-text size-6"
                             aria-hidden="true"
                         />
-                        <h3 className="font-heading font-bold tracking-tight text-pretty">
+                        <Heading level={3} className="text-pretty">
                             {question}
-                        </h3>
+                        </Heading>
                         <p className="text-muted-foreground text-sm text-pretty">
                             {answer}
                         </p>

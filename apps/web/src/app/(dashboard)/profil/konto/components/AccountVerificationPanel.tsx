@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from 'react';
 
 import { ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -86,9 +87,9 @@ export const AccountVerificationPanel = ({
     return (
         <div className="space-y-3">
             <header className="space-y-1">
-                <h3 id={titleId} className="text-base leading-tight font-bold">
+                <Heading level={3} id={titleId} className="leading-tight">
                     Weryfikacja
-                </h3>
+                </Heading>
                 <p className="text-muted-foreground text-sm">
                     Status weryfikacji Twojego konta
                 </p>

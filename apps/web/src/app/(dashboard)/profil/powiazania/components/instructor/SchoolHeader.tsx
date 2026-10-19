@@ -1,5 +1,6 @@
 import { Building2, MapPin } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 
 export const SchoolHeader = ({
@@ -18,9 +19,9 @@ export const SchoolHeader = ({
         </div>
 
         <div className="min-w-0">
-            <h3 className="text-foreground truncate text-sm font-bold">
+            <Heading level={3} className="truncate">
                 {name}
-            </h3>
+            </Heading>
 
             <IconText
                 as="span"

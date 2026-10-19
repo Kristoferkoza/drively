@@ -5,7 +5,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import type { LucideIcon } from 'lucide-react';
 import { AlertCircle, ChevronRight, Info } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
+
 import { cn } from '@/lib/cn';
+import { safeGet } from '@/utils/safe-get';
 
 const noticeBoxVariants = cva('rounded-lg border', {
     variants: {
@@ -43,21 +46,15 @@ const noticeBoxIconVariants = cva('shrink-0', {
     },
 });
 
-const noticeBoxTitleVariants = cva('font-bold', {
+const noticeBoxTitleVariants = cva('', {
     variants: {
         variant: {
             info: 'text-info-text',
             warning: 'text-warning-text',
         },
-        size: {
-            sm: 'text-sm',
-            default: 'text-base',
-            lg: 'text-lg',
-        },
     },
     defaultVariants: {
         variant: 'info',
-        size: 'default',
     },
 });
 
@@ -107,6 +104,12 @@ const noticeBoxActionVariants = cva(
 type NoticeBoxVariantProps = VariantProps<typeof noticeBoxVariants>;
 type NoticeVariant = NonNullable<NoticeBoxVariantProps['variant']>;
 type NoticeSize = NonNullable<NoticeBoxVariantProps['size']>;
+
+const NOTICE_TITLE_SIZE: Record<NoticeSize, 'sm' | 'md'> = {
+    sm: 'sm',
+    default: 'sm',
+    lg: 'md',
+};
 
 interface NoticeBoxProps extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
@@ -182,14 +185,13 @@ export const NoticeBox = ({
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 space-y-1">
-                            <h3
-                                className={noticeBoxTitleVariants({
-                                    variant,
-                                    size,
-                                })}
+                            <Heading
+                                level={3}
+                                size={safeGet(NOTICE_TITLE_SIZE, size)}
+                                className={noticeBoxTitleVariants({ variant })}
                             >
                                 {title}
-                            </h3>
+                            </Heading>
 
                             {description && (
                                 <p

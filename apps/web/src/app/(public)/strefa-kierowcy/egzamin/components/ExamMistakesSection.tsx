@@ -42,7 +42,7 @@ const ExamMistakeCard = ({ mistake }: ExamMistakeCardProps) => (
                             className="text-warning-text size-4 shrink-0"
                             aria-hidden="true"
                         />
-                        <h3 className="font-bold">{mistake.title}</h3>
+                        <Heading level={3}>{mistake.title}</Heading>
                     </div>
                     <Badge variant="default">
                         {severityLabels[mistake.severity]}

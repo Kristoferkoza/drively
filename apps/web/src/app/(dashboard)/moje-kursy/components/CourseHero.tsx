@@ -1,3 +1,4 @@
+import { Heading } from '@/components/Heading';
 import { CourseStatusBadge } from '@/components/status';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -48,9 +49,9 @@ export const CourseHero = ({ course }: CourseHeroProps) => (
             </div>
 
             <div className="border-t pt-5">
-                <h3 className="font-heading text-label text-muted-foreground mb-4 uppercase">
+                <Heading level={3} size="label" className="mb-4">
                     Postęp kursu
-                </h3>
+                </Heading>
                 <CourseProgressCard progress={course.progress} />
             </div>
         </CardContent>

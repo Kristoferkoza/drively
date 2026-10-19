@@ -2,6 +2,7 @@
 
 import { Clock3, MapPin } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -27,9 +28,9 @@ export const PendingJoinRequestCard = ({
             </div>
 
             <div className="min-w-0">
-                <h3 className="text-foreground truncate text-sm font-bold">
+                <Heading level={3} className="truncate">
                     {request.schoolName}
-                </h3>
+                </Heading>
                 <IconText
                     as="span"
                     icon={MapPin}

@@ -1,4 +1,5 @@
 import { BgIcon } from '@/components/BgIcon';
+import { Heading } from '@/components/Heading';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import type { DriverZonePost } from '../lib/schemas';
@@ -27,9 +28,9 @@ export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
                 </div>
 
                 <div className="space-y-2">
-                    <h3 className="text-lg font-bold text-balance">
+                    <Heading level={3} size="md" className="text-balance">
                         {post.title}
-                    </h3>
+                    </Heading>
                     <p className="text-muted-foreground line-clamp-3 text-sm">
                         {post.excerpt}
                     </p>

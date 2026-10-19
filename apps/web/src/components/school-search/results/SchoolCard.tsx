@@ -10,6 +10,7 @@ import {
     Star,
 } from 'lucide-react';
 
+import { Heading } from '@/components/Heading';
 import { IconText } from '@/components/IconText';
 import { SchoolLogo } from '@/components/SchoolLogo';
 import { SchoolCoverFallback } from '@/components/brand/SchoolCoverFallback';
@@ -116,14 +117,14 @@ export const SchoolCard = ({
                             schoolName={school.name}
                             className="mt-0.5 size-12"
                         />
-                        <h3 className="text-foreground min-w-0 text-lg font-bold">
+                        <Heading level={3} size="md" className="min-w-0">
                             <Link
                                 href={href}
                                 className="after:absolute after:inset-0 focus:outline-none"
                             >
                                 {school.name}
                             </Link>
-                        </h3>
+                        </Heading>
                     </div>
 
                     <IconText

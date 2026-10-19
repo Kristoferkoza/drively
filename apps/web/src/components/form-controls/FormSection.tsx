@@ -2,6 +2,8 @@
 
 import type { ComponentProps, ReactNode } from 'react';
 
+import { Heading } from '@/components/Heading';
+
 import { cn } from '@/lib/cn';
 
 interface FormSectionProps extends Omit<ComponentProps<'section'>, 'title'> {
@@ -23,7 +25,7 @@ export const FormSection = ({
         {(title || description || headerAction) && (
             <div className="flex items-center justify-between gap-3">
                 <div>
-                    {title && <h3 className="font-bold">{title}</h3>}
+                    {title && <Heading level={3}>{title}</Heading>}
                     {description && (
                         <p className="text-muted-foreground text-sm">
                             {description}
