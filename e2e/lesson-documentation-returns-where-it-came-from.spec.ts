@@ -85,7 +85,7 @@ test("the document dialog closes once its save succeeds", async ({ page }) => {
     .getByRole("row")
     .filter({ hasText: "PKK" })
     .first()
-    .getByRole("button", { name: "Obsłuż" })
+    .getByRole("button", { name: "Zmień status" })
     .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();

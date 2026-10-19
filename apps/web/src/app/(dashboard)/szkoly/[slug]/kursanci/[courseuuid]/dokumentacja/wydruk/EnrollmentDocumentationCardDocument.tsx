@@ -83,14 +83,14 @@ export const EnrollmentDocumentationCardDocument = ({
             value: formatPracticeHours(card.totals.totalPracticeUnits),
         },
         {
-            label: 'Postęp kursu (licznik)',
+            label: 'Godziny praktyki wg postępu kursu',
             value:
                 card.course.practiceDone == null
                     ? formatOptionalText(null)
                     : formatPracticeHours(card.course.practiceDone),
         },
         {
-            label: 'Zgodność liczników',
+            label: 'Zgodność z książką jazd',
             value: describePracticeHoursReconciliation(
                 card.totals.practiceHoursReconciled,
                 card.completeness.issues,

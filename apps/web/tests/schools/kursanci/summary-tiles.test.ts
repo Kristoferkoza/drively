@@ -23,7 +23,7 @@ describe('getStudentSummaryTiles', () => {
             'Kursanci w szkole',
             'Aktywni',
             'Bez instruktora',
-            'Do sprawdzenia płatność',
+            'Płatności do sprawdzenia',
         ]);
     });
 
@@ -68,7 +68,11 @@ describe('getWaitingQueueTiles', () => {
 
         assert.deepEqual(
             tiles.map((tile) => tile.label),
-            ['Oczekujący', 'Propozycje instruktora', 'Długo u wybranego'],
+            [
+                'Oczekujący',
+                'Propozycje instruktora',
+                'Długo czekają na wybranego',
+            ],
         );
         assert.equal(tiles[0]?.helper, 'Czekają na instruktora: Adam Nowak');
         assert.match(tiles[2]?.helper ?? '', /Adam Nowak/);

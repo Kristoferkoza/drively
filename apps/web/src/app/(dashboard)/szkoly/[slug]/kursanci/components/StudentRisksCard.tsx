@@ -159,8 +159,8 @@ export const StudentRisksCard = ({
         ) : (
             <EmptyState
                 icon={CheckCircle2}
-                title="Brak wykrytych ryzyk"
-                description="Kursant nie ma aktualnie najważniejszych blokad operacyjnych."
+                title="Brak ryzyk"
+                description="Instruktor, dokumenty, płatności, lekcje i egzaminy kursanta nie wymagają teraz uwagi."
                 variant="inline"
             />
         )}

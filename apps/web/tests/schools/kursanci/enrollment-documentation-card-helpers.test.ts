@@ -196,7 +196,7 @@ describe('describePracticeHoursReconciliation', () => {
             describePracticeHoursReconciliation(false, [
                 unitsGap('Jazda z 02.10.2026, 10:00'),
             ]),
-            'Rozbieżne: Jazda z 02.10.2026, 10:00 ma jednostki niezgodne z godzinami jazdy',
+            'Niezgodne: Jazda z 02.10.2026, 10:00 ma jednostki niezgodne z godzinami jazdy',
         );
     });
 
@@ -206,14 +206,14 @@ describe('describePracticeHoursReconciliation', () => {
                 unitsGap('A'),
                 unitsGap('B'),
             ]),
-            'Rozbieżne: 2 wpisy mają jednostki niezgodne z godzinami jazdy, zobacz stronę kontrolną',
+            'Niezgodne: 2 wpisy mają jednostki niezgodne z godzinami jazdy, zobacz stronę kontrolną',
         );
     });
 
     it('keeps sending the reader after missing entries when no units are off', () => {
         assert.equal(
             describePracticeHoursReconciliation(false, []),
-            'Rozbieżne, sprawdź brakujące wpisy oficjalne',
+            'Niezgodne, sprawdź brakujące wpisy w oficjalnej dokumentacji',
         );
     });
 });
@@ -236,7 +236,7 @@ describe('getDocumentationCardBadges', () => {
         // complete, so the record is ready, and the card still shows the gap.
         assert.deepEqual(getDocumentationCardBadges('ready', false), [
             { label: 'Gotowa', variant: 'success' },
-            { label: 'Rozbieżne', variant: 'warning' },
+            { label: 'Niezgodne', variant: 'warning' },
         ]);
     });
 
@@ -245,7 +245,7 @@ describe('getDocumentationCardBadges', () => {
             getDocumentationCardBadges(status, false).map(
                 (badge) => badge.label,
             );
-        assert.deepEqual(labels('warning'), ['Z ostrzeżeniami', 'Rozbieżne']);
-        assert.deepEqual(labels('blocked'), ['Niekompletna', 'Rozbieżne']);
+        assert.deepEqual(labels('warning'), ['Z ostrzeżeniami', 'Niezgodne']);
+        assert.deepEqual(labels('blocked'), ['Niekompletna', 'Niezgodne']);
     });
 });

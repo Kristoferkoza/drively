@@ -111,7 +111,7 @@ export const StudentEnrollmentDialog = ({
             isEditing={false}
             createTriggerLabel="Zapisz kursanta"
             title="Zapisz kursanta na kurs"
-            description="Godziny teorii i praktyki biorą się z wybranego kursu w cenniku. Cena jest tą, którą uzgodniliście."
+            description="Godziny teorii i praktyki biorą się z wybranego kursu w cenniku. Cenę wpisz taką, jaką uzgodniliście z kursantem."
             submitLabel="Zapisz kursanta"
             formState={formState}
         >
@@ -174,7 +174,7 @@ export const StudentEnrollmentDialog = ({
                 control={form.control}
                 name="totalPrice"
                 label="Uzgodniona cena (zł)"
-                description="Podstawia się z cennika; wpisz inną, jeśli tak się umówiliście."
+                description="Cena z cennika. Zmień ją, jeśli umówiliście się inaczej."
                 inputMode="decimal"
             />
             <DateFieldFormField

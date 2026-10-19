@@ -201,7 +201,7 @@ export const WaitingInstructorQueue = ({
                     <EmptyState
                         icon={UserRound}
                         title="Brak kursantów w kolejce"
-                        description="Wszyscy aktywni kursanci mają już przypisanego instruktora albo historyczne przypisanie tekstowe."
+                        description="Wszyscy aktywni kursanci mają już instruktora."
                         variant="inline"
                     />
                 </CardContent>

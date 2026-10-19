@@ -153,7 +153,7 @@ describe('the print pages separate no access from no enrolment (s2)', () => {
     it('both pages render through it with their own 404 message', () => {
         for (const source of [enrollmentPrintSource, lessonPrintSource]) {
             assert.match(source, /<DocumentationPrintPage\b/);
-            assert.match(source, /missingMessage="[^"]*nie istnieje\."/);
+            assert.match(source, /missingMessage="Nie znaleziono [^"]+\."/);
             assert.doesNotMatch(source, /Nie masz dostępu[\s\S]{0,40}albo/);
         }
     });

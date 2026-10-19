@@ -37,7 +37,7 @@ export const getStudentSummaryTiles = (
             shown: access.canAssignInstructors,
         },
         {
-            label: 'Do sprawdzenia płatność',
+            label: 'Płatności do sprawdzenia',
             value: counts.unpaidCount,
             shown: access.canCheckPayments,
         },

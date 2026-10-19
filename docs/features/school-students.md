@@ -83,7 +83,7 @@ daty ostatniej i najblizszej jazdy.
 
 Nad listą widać liczniki: ilu kursantów w zakresie patrzącego, ilu aktywnych, ilu bez
 instruktora i przy ilu płatność wymaga sprawdzenia. „Bez instruktora” widzi tylko
-osoba, która może przypisać instruktora, a „Do sprawdzenia płatność” tylko osoba
+osoba, która może przypisać instruktora, a „Płatności do sprawdzenia” tylko osoba
 z dostępem do finansów; instruktor widzi same dwa pierwsze. Na telefonie liczniki
 stoją po dwa w rzędzie, a filtry listy w jednym rzędzie, więc pierwszy wiersz
 listy jest na pierwszym ekranie. **Liczą całą szkołę, a u instruktora jego
@@ -123,7 +123,7 @@ Filtry sa zapamietane w adresie strony, a dluga lista jest stronicowana.
 ### Stan płatności kursu
 
 Plakietka w kolumnie „Płatność”, nagłówek karty kursanta, filtr płatności,
-licznik „Do sprawdzenia płatność”, ryzyka kursanta i etapy lejka czytają jeden
+licznik „Płatności do sprawdzenia”, ryzyka kursanta i etapy lejka czytają jeden
 stan, który liczy backend. Wpłacone pieniądze to suma zapłaconych rat, płatności
 z checkoutu po odjęciu zwrotów i wpłaty sprzed importu. Stany sprawdzane są w tej
 kolejności:
@@ -136,7 +136,7 @@ kolejności:
 Odnotowanie wpłaty raty zmienia więc stan od razu, także przy kursancie
 zapisanym z panelu, który nigdy nie przeszedł przez checkout. Zwrot z checkoutu
 tylko obniża sumę wpłat, a raty odnotowane przez szkołę liczą się dalej. Licznik
-„Do sprawdzenia płatność” liczy kursy, które nie są opłacone. Rata po terminie
+„Płatności do sprawdzenia” liczy kursy, które nie są opłacone. Rata po terminie
 daje ryzyko „Rata po terminie”, a kurs bez wpłat ryzyko „Brak wpłat za kurs”. W
 lejku „Nowy zapis” to kurs bez wpłat, a „Płatność” to kurs z ratą po terminie.
 Rejestr płatności na karcie dalej pokazuje każdą transakcję z jej własnym statusem
@@ -181,7 +181,7 @@ wprost, zamiast udawać, że da się je zrobić w ruchu.
 
 ## Kolejka do instruktora
 
-Kolejka pokazuje aktywne kursy, ktore nie maja jeszcze faktycznie przypisanego
+Kolejka pokazuje aktywne kursy, ktore nie maja jeszcze przypisanego
 instruktora. Dla kazdego kursanta widac kategorie, liczbe dni oczekiwania i
 szacowany czas oczekiwania, pozycje w kolejce, preferowanego instruktora,
 podsumowanie formalnosci, status platnosci oraz ewentualna aktywna propozycje
@@ -216,7 +216,7 @@ platnosci, e-mail, telefon, instruktor i najblizsza jazda. Ponizej otwieraja sie
 zakladki:
 
 - **Podsumowanie** - wartość kursu, postęp, ryzyka i notatki szkoły. Start kursu i najbliższą lekcję podaje karta u góry, więc podsumowanie ich nie powtarza. Zamknięty kurs zaczyna się od bloku „Kurs zamknięty”: powód zamknięcia, data, stan zaświadczenia o ukończeniu (numer i data wydania albo „niewydane”) i zwrotu profilu PKK do starostwa, z przejściem do formalności.
-- **Instruktor** - obecne przypisanie, propozycje przypisania, szacowany czas oczekiwania (tylko dla kursanta, który nie ma jeszcze instruktora), historia zmian oraz jedna z dwoch drog dalej, zalezna od tego, co wybral kursant. Kursant, ktory oddal wybor szkole, dostaje instruktora przypisaniem. Kursant, ktory wskazal instruktora, dostaje wlasnie jego; posadzenie kogos innego wymaga jego zgody, czyli propozycji, a gdy szkola musi zdecydowac mimo wszystko (na przyklad wybrany instruktor odszedl), podaje powod, ktory zostaje w historii kursu jako osobne zdarzenie "Przypisano wbrew wyborowi kursanta". Zgoda kursanta na propozycje sadza instruktora sama i o zaden powod juz nie pyta. Zapis bez zmiany instruktora (sama notatka) nie pyta o powod i nie wysyla kursantowi powiadomienia, a potwierdzenie mowi o tym wprost. Czekająca propozycja stoi zaraz pod przypisaniem, a ryzyko „Propozycja instruktora czeka na decyzję” prowadzi wprost do niej. Przycisk „Zadzwoń do instruktora” nie pokazuje się instruktorowi, który jest przypisany do tego kursanta: backend oznacza to polem `instructor.isViewer`.
+- **Instruktor** - obecne przypisanie, propozycje przypisania, szacowany czas oczekiwania (tylko dla kursanta, który nie ma jeszcze instruktora), historia zmian oraz jedna z dwoch drog dalej, zalezna od tego, co wybral kursant. Kursant, ktory oddal wybor szkole, dostaje instruktora przypisaniem. Kursant, ktory wskazal instruktora, dostaje wlasnie jego; przypisanie kogos innego wymaga jego zgody, czyli propozycji, a gdy szkola musi zdecydowac mimo wszystko (na przyklad wybrany instruktor odszedl), podaje powod, ktory zostaje w historii kursu jako osobne zdarzenie "Przypisano wbrew wyborowi kursanta". Zgoda kursanta na propozycje przypisuje instruktora sama i o zaden powod juz nie pyta. Zapis bez zmiany instruktora (sama notatka) nie pyta o powod i nie wysyla kursantowi powiadomienia, a potwierdzenie mowi o tym wprost. Czekająca propozycja stoi zaraz pod przypisaniem, a ryzyko „Propozycja instruktora czeka na decyzję” prowadzi wprost do niej. Przycisk „Zadzwoń do instruktora” nie pokazuje się instruktorowi, który jest przypisany do tego kursanta: backend oznacza to polem `instructor.isViewer`.
 - **Lekcje** - podsumowanie jazd, saldo godzin praktyki i jazdy kursu: najpierw te, które jeszcze się nie skończyły, od najbliższej, niżej minione, od najnowszej. Kolejność ustala backend. Jazdę prowadzoną przez osobę oglądającą kartę oznacza plakietka „Twoja jazda” (pole `isOwnLesson`).
 - **Formalnosci** - checklista gotowosci, dokumenty, platnosci i egzaminy kursanta.
 - **Historia** - os czasu kursu zbudowana ze zdarzen kursu, platnosci, instruktora, dokumentow, jazd i egzaminow.
@@ -487,7 +487,7 @@ twierdzi, ze dokument jest zgodny z urzedowym wzorem.
 Wszystkie wydruki kursu otwiera się z „Formalności” (zaświadczenie, umowa,
 harmonogram teorii, karta dokumentacji, arkusz egzaminu wewnętrznego), więc
 „Wróć do kursanta” na każdym z nich prowadzi na tę zakładkę, a nie na
-„Podsumowanie”. Okno „Obsłuż” dokumentu kursanta zamyka się po udanym zapisie,
+„Podsumowanie”. Okno „Zmień status” dokumentu kursanta zamyka się po udanym zapisie,
 a lista pokazuje nowy status.
 
 ## Saldo godzin praktyki

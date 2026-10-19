@@ -232,7 +232,7 @@ export const StudentInstallmentsCard = ({
                                                 icon={Undo2}
                                                 label="Cofnij wpłatę"
                                                 dialogTitle="Cofnąć odnotowaną wpłatę?"
-                                                dialogDescription="Rata wróci do zaległości do rozliczenia. Poprawiaj to tylko wtedy, gdy wpłata została odnotowana przez pomyłkę."
+                                                dialogDescription="Rata znów będzie nieopłacona. Poprawiaj to tylko wtedy, gdy wpłata została odnotowana przez pomyłkę."
                                                 confirmLabel="Cofnij wpłatę"
                                                 variant="destructive"
                                             />

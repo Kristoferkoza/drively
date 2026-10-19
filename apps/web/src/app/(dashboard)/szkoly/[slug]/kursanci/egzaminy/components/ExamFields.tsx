@@ -61,7 +61,7 @@ export const ExamFields = ({
             <NoticeBox
                 size="sm"
                 title="Tylko egzamin wewnętrzny"
-                description="Panel szkoły służy do planowania i rozliczania egzaminów wewnętrznych. Terminy WORD pozostają danymi odczytywanymi z kont kursantów, a docelowo z integracji z systemem państwowym."
+                description="Tutaj planujesz i rozliczasz egzaminy wewnętrzne. Terminy egzaminów w WORD widzisz z kont kursantów, szkoła ich nie zmienia."
             />
 
             <div className="grid gap-4 sm:grid-cols-2">

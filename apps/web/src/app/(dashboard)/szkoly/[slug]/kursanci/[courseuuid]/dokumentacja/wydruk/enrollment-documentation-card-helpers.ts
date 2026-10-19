@@ -86,11 +86,12 @@ export const describePracticeHoursReconciliation = (
         (issue) => issue.code === 'INCONSISTENT_PRACTICE_UNITS',
     );
     const [first] = mismatches;
-    if (!first) return 'Rozbieżne, sprawdź brakujące wpisy oficjalne';
+    if (!first)
+        return 'Niezgodne, sprawdź brakujące wpisy w oficjalnej dokumentacji';
     if (mismatches.length === 1) {
-        return `Rozbieżne: ${first.subject} ma jednostki niezgodne z godzinami jazdy`;
+        return `Niezgodne: ${first.subject} ma jednostki niezgodne z godzinami jazdy`;
     }
-    return `Rozbieżne: ${formatCountPl(mismatches.length, {
+    return `Niezgodne: ${formatCountPl(mismatches.length, {
         one: 'wpis ma',
         few: 'wpisy mają',
         many: 'wpisów ma',
@@ -112,7 +113,7 @@ const COMPLETENESS_BADGES: Record<
 };
 
 const MISMATCH_BADGE: DocumentationCardBadge = {
-    label: 'Rozbieżne',
+    label: 'Niezgodne',
     variant: 'warning',
 };
 

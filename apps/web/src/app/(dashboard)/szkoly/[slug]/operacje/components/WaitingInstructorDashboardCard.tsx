@@ -34,7 +34,7 @@ export const WaitingInstructorDashboardCard = ({
     <OperationsQueueCard
         title="Kolejka do instruktora"
         marker={marker}
-        description="Aktywni kursanci bez faktycznie przypisanego instruktora"
+        description="Aktywni kursanci, którym nie przypisano jeszcze instruktora"
         icon={UserRoundPlus}
         iconColor="navy"
         fullList={{

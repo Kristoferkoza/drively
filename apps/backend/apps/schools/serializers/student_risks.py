@@ -116,7 +116,7 @@ def _append_instructor_risks(risks, enrollment):
                 category="INSTRUCTOR",
                 title="Kursant czeka na wybranego instruktora",
                 description=(
-                    "Preferencja z zapisu nie jest faktycznym przypisaniem. "
+                    "Kursant wskazał instruktora przy zapisie, ale nikt go jeszcze nie przypisał. "
                     "Szkoła powinna przypisać instruktora albo zaproponować alternatywę."
                 ),
                 action_label="Przypisz lub zaproponuj instruktora",
@@ -130,8 +130,8 @@ def _append_instructor_risks(risks, enrollment):
             category="INSTRUCTOR",
             title="Brak przypisanego instruktora",
             description=(
-                "Kursant nie ma faktycznie przypisanego instruktora, więc nie powinien "
-                "jeszcze planować jazd w zwykłym trybie."
+                "Kursant nie ma jeszcze instruktora, więc nie powinien "
+                "planować jazd w zwykłym trybie."
             ),
             action_label="Przypisz instruktora",
         )

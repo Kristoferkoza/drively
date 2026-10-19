@@ -136,7 +136,7 @@ Okno zmiany statusu zapamiętuje, w jakim stanie otwarto dokument. Zapis statusu
 
 Formularz „Zapisz checklistę" na karcie kursanta nie ma pól dokumentów ani
 numeru PKK. Dokument obsługuje się przy nim samym: na liście dokumentów na karcie
-kursanta osoba z uprawnieniem do dokumentów ma przycisk **Obsłuż**, który
+kursanta osoba z uprawnieniem do dokumentów ma przycisk **Zmień status**, który
 otwiera to samo okno co zakładka Dokumenty (status, numer dokumentu, notatka dla
 kursanta). Dzięki temu stan dokumentu ma jedno źródło i jedno miejsce zapisu.
 
@@ -151,7 +151,7 @@ dla badań instruktora i przeglądu/OC/AC pojazdu - pole jest opcjonalne, a pust
 oznacza „termin nieprowadzony", nigdy „wygasło".
 
 Datę wpisuje i zmienia biuro (uprawnienie do zarządzania kursantami), z tego
-samego okna „Obsłuż" formalności. Kursant widzi datę wyłącznie do odczytu - na
+samego okna „Zmień status" formalności. Kursant widzi datę wyłącznie do odczytu - na
 karcie kursu i na liście dokumentów formalności - bez możliwości edycji.
 
 Kończąca się data trafia do **skrzynki spraw operacyjnych** tak samo jak

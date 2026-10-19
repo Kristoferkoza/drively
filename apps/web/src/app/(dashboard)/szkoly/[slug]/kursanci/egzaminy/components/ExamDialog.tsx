@@ -69,7 +69,7 @@ export const ExamDialog = ({
             description={
                 exam
                     ? 'Zaktualizuj kursanta, termin, status, wynik, egzaminatora i zakres arkusza egzaminu wewnętrznego.'
-                    : 'Dodaj egzamin wewnętrzny dla wybranego kursanta. Terminy WORD pozostają poza edycją pracowników szkoły.'
+                    : 'Dodaj egzamin wewnętrzny dla wybranego kursanta. Terminy egzaminów w WORD wpisuje kursant, szkoła ich nie zmienia.'
             }
             formState={formState}
         >

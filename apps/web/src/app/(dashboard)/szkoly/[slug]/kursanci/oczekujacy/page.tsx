@@ -51,8 +51,7 @@ const WaitingInstructorStudentsPage = async ({
             <div className="space-y-1">
                 <Heading level={2}>Kolejka do instruktora</Heading>
                 <p className="text-muted-foreground text-sm">
-                    Kursanci, którzy są aktywni, ale nadal nie mają faktycznie
-                    przypisanego instruktora.
+                    Aktywni kursanci, którym nie przypisano jeszcze instruktora.
                 </p>
             </div>
 

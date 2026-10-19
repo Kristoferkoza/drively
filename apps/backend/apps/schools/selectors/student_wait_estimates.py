@@ -88,7 +88,7 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
         return SchoolStudentWaitEstimate(
             level="ASSIGNED",
             label="Instruktor przypisany",
-            description="Kursant ma już faktycznie przypisanego instruktora.",
+            description="Kursant ma już instruktora.",
             queuePosition=None,
             waitingStudentsCount=0,
             instructorActiveStudentsCount=None,

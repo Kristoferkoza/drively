@@ -62,7 +62,7 @@ export const DocumentActionsDialog = ({
             isEditing
             trigger={
                 <Button variant="outline" size="sm" icon={FilePen}>
-                    Obsłuż
+                    Zmień status
                 </Button>
             }
             title={document.typeLabel}

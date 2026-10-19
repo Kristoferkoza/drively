@@ -34,7 +34,7 @@ const EnrollmentDocumentationCardPrintPage = async ({
             })}
             backLabel="Wróć do kursanta"
             missingTitle="Zbiorcza dokumentacja jazd kursanta"
-            missingMessage="Nie udało się przygotować podglądu dokumentacji, zapis dokumentacji dla tego kursu nie istnieje."
+            missingMessage="Nie znaleziono tego kursu w szkole, więc nie można pokazać dokumentacji. Wróć do listy kursantów i otwórz kurs jeszcze raz."
             routeStyles={ENROLLMENT_DOCUMENTATION_CARD_PRINT_ROUTE_STYLES}
             printTitle="Widok wydruku dokumentacji jazd kursanta"
             printDescription="Ten ekran pokazuje zbiorczy dokument oficjalnej dokumentacji jazd, gotowy do wydruku lub zapisu jako PDF."

@@ -202,9 +202,9 @@ export const StudentInstructorCard = ({
                                 Kursant wybrał: {instructor.preferred.name}
                             </p>
                             <p className="text-muted-foreground text-sm">
-                                Żeby posadzić kogoś innego, wyślij propozycję.
-                                Kursant ją akceptuje i wtedy przypisanie dzieje
-                                się samo.
+                                Aby przypisać innego instruktora, wyślij
+                                propozycję. Po akceptacji kursanta przypisanie
+                                zapisze się automatycznie.
                             </p>
                         </div>
                         <StudentInstructorProposalForm
@@ -221,10 +221,10 @@ export const StudentInstructorCard = ({
                                     Przypisanie ręczne
                                 </p>
                                 <p className="text-muted-foreground text-sm">
-                                    Posadzenie wybranego instruktora albo
-                                    wyczyszczenie przypisania. Ktokolwiek inny
-                                    wymaga powodu, który zostaje w historii
-                                    kursu.
+                                    Przypisz instruktora wybranego przez
+                                    kursanta albo usuń przypisanie. Przypisanie
+                                    kogoś innego wymaga podania powodu, który
+                                    zostanie w historii kursu.
                                 </p>
                             </div>
                             <StudentInstructorAssignmentForm

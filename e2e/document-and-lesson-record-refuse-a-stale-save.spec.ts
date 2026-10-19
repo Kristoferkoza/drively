@@ -63,7 +63,7 @@ test("a document opened before a colleague's review refuses to overwrite it", as
 
   const openFirstDocument = async (tab: Page) => {
     await tab
-      .getByRole("button", { name: "Obsłuż" })
+      .getByRole("button", { name: "Zmień status" })
       .filter({ visible: true })
       .first()
       .click();

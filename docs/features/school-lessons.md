@@ -309,7 +309,7 @@ która kończy się następnego dnia.
 Jednostki praktyczne wpisu, które nie zgadzają się z godzinami jazdy (np.
 „15” wpisane zamiast „1,5”), zapisują się, bo korekta bywa zamierzonym rozjazdem
 licznika i książki, ale strona kontrolna pokazuje je jako „Blokujące” przy tej
-jeździe. Wiersz „Zgodność liczników” wskazuje wtedy ten wpis („Rozbieżne: Jazda z
+jeździe. Wiersz „Zgodność z książką jazd” wskazuje wtedy ten wpis („Niezgodne: Jazda z
 02.10.2026, 10:00 ma jednostki niezgodne z godzinami jazdy”) zamiast kazać
 szukać brakujących wpisów.
 
@@ -317,7 +317,7 @@ Karta „Dokumentacja szkolenia” na zakładce Lekcje kursanta czyta tę samą
 zgodność liczników: gdy suma wpisów oficjalnych nie zgadza się z licznikiem
 kursu (np. licznik 12 godz. i jeden wpis), karta zostaje przy swoim stanie
 („Gotowa”, „Z ostrzeżeniami” albo „Niekompletna”) i ma obok odznakę
-„Rozbieżne”, a pod liczbą wpisów stoją obie wartości z odsyłaczem „Sprawdź
+„Niezgodne”, a pod liczbą wpisów stoją obie wartości z odsyłaczem „Sprawdź
 braki na podglądzie karty”. Rozbieżność nie blokuje stanu „Gotowa”, ale nie da
 się jej przeoczyć.
 

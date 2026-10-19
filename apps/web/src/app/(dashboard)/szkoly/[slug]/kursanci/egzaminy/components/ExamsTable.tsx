@@ -42,7 +42,7 @@ export const ExamsTable = ({
                 description={
                     filtered
                         ? 'Zmień wyszukiwanie, zakres dat albo pozostałe zawężenia, aby zobaczyć inne egzaminy.'
-                        : 'Po dodaniu egzaminu wewnętrznego pojawi się tutaj. Terminy WORD będą widoczne, gdy zostaną zapisane poza panelem szkoły.'
+                        : 'Egzamin wewnętrzny pojawi się tu po dodaniu. Terminy WORD zobaczysz, gdy kursant wpisze je w aplikacji.'
                 }
             />
         );

@@ -26,7 +26,7 @@ export const getWaitingQueueTiles = (
                   helper: 'Wysłane do decyzji kursanta',
               },
               {
-                  label: 'Długo u wybranego',
+                  label: 'Długo czekają na wybranego',
                   value: counts.longWaitCount,
                   helper: `Najdłużej czekają na: ${instructorName}, warto zaproponować innego instruktora`,
               },
@@ -49,7 +49,7 @@ export const getWaitingQueueTiles = (
               },
               // Only learners waiting for a named instructor: the estimate needs a queue position.
               {
-                  label: 'Długo u wybranego',
+                  label: 'Długo czekają na wybranego',
                   value: counts.longWaitCount,
                   helper: 'Z preferencją, czekają najdłużej: warto zaproponować innego instruktora',
               },

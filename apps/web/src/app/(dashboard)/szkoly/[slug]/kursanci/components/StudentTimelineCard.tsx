@@ -73,7 +73,7 @@ export const StudentTimelineCard = ({ timeline }: StudentTimelineCardProps) => (
                 icon={History}
                 title="Brak zdarzeń"
                 description={
-                    'Gdy pojawią się zdarzenia operacyjne, zobaczysz je w tym miejscu.'
+                    'Gdy w kursie coś się wydarzy, na przykład wpłata, lekcja albo zmiana instruktora, zobaczysz to na osi czasu.'
                 }
                 variant="inline"
             />
