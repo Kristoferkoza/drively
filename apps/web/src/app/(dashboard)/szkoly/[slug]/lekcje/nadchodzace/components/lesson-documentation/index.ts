@@ -5,5 +5,4 @@ export {
     OfficialEntryEditPanel,
     OfficialEntryPanel,
 } from './OfficialEntryPanels';
-export { PermissionSummary } from './PermissionSummary';
 export { TeachingNoteEditPanel, TeachingNotePanel } from './TeachingNotePanels';

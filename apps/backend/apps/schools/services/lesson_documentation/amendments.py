@@ -301,15 +301,13 @@ def _parse_amendment_value(api_field, raw_value):
     if api_field == "lessonDate":
         parsed = parse_date(value)
         if parsed is None:
-            raise ValidationError(
-                {"newValue": "Podaj poprawną datę w formacie ISO."}, code="invalid_date"
-            )
+            raise ValidationError({"newValue": "Podaj datę, np. 2026-10-05."}, code="invalid_date")
         return parsed
     if api_field in {"startedAt", "endedAt"}:
         parsed = parse_datetime(value)
         if parsed is None:
             raise ValidationError(
-                {"newValue": "Podaj poprawną datę i godzinę w formacie ISO."},
+                {"newValue": "Podaj datę i godzinę, np. 2026-10-05 14:30."},
                 code="invalid_datetime",
             )
         if timezone.is_naive(parsed):
@@ -337,12 +335,12 @@ def _parse_amendment_value(api_field, raw_value):
             ) from exc
         if api_field == "practiceUnits" and (parsed < Decimal("0.25") or parsed > Decimal("10.00")):
             raise ValidationError(
-                {"newValue": ("Jednostki praktyczne muszą mieścić się w zakresie 0.25-10.00.")},
+                {"newValue": "Jednostki praktyczne muszą mieścić się między 0,25 a 10."},
                 code="practice_units_out_of_range",
             )
         if api_field == "kilometers" and (parsed < Decimal("0.0") or parsed > Decimal("1000.0")):
             raise ValidationError(
-                {"newValue": "Kilometry muszą mieścić się w zakresie 0.0-1000.0."},
+                {"newValue": "Kilometry muszą mieścić się między 0 a 1000."},
                 code="kilometers_out_of_range",
             )
         return parsed

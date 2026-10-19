@@ -37,14 +37,19 @@ const AUDIT_ACTION_VARIANTS = new Map<string, BadgeVariant>([
 const getAuditActionVariant = (action: string): BadgeVariant =>
     AUDIT_ACTION_VARIANTS.get(action) ?? 'default';
 
-const formatAuditMetadataKey = (key: string): string => {
+// A key without a label is a backend detail with no meaning for the reader, so it is hidden.
+const formatAuditMetadataKey = (key: string): string | null => {
     switch (key) {
         case 'fields':
             return 'Pola';
         case 'signatureMethod':
             return 'Metoda podpisu';
         case 'alreadySigned':
-            return 'Podpis istniał wcześniej';
+            return 'Wpis był już podpisany';
+        case 'alreadyLocked':
+            return 'Wpis był już zablokowany';
+        case 'retentionMonths':
+            return 'Okres przechowywania (mies.)';
         case 'teachingNoteVisible':
             return 'Notatka widoczna w odczycie';
         case 'officialEntryVisible':
@@ -75,7 +80,7 @@ const formatAuditMetadataKey = (key: string): string => {
         case 'dailyDocumentedHours':
             return 'Udokumentowane tego dnia';
         default:
-            return key;
+            return null;
     }
 };
 
@@ -107,15 +112,18 @@ const formatAuditMetadataValue = (key: string, value: unknown): string => {
 };
 
 const AuditMetadata = ({ metadata }: { metadata: Record<string, unknown> }) => {
-    const entries = Object.entries(metadata);
+    const entries = Object.entries(metadata).flatMap(([key, value]) => {
+        const label = formatAuditMetadataKey(key);
+        return label ? [{ key, label, value }] : [];
+    });
     if (entries.length === 0) return null;
 
     return (
         <DetailList columns={2}>
-            {entries.map(([key, value]) => (
+            {entries.map(({ key, label, value }) => (
                 <DetailItem
                     key={key}
-                    label={formatAuditMetadataKey(key)}
+                    label={label}
                     className="bg-muted/30 rounded-md border px-3 py-2"
                     labelClassName="font-normal"
                     valueClassName="mt-1 text-sm font-bold break-words"
@@ -142,8 +150,8 @@ export const LessonDocumentationAuditLogPanel = ({
         <Section
             title="Historia zmian"
             description={[
-                'Audyt pokazuje operacje na dokumentacji lekcji.',
-                'Metadane nie zawierają treści prywatnych notatek ani danych wrażliwych.',
+                'Historia zmian pokazuje, kto i kiedy zmieniał dokumentację lekcji.',
+                'Nie zawiera treści prywatnych notatek ani danych wrażliwych.',
             ].join(' ')}
         >
             <div className="bg-card rounded-md border p-3">
@@ -178,7 +186,7 @@ export const LessonDocumentationAuditLogPanel = ({
 
                 {!pending && !errorMessage && items.length === 0 && (
                     <p className="text-muted-foreground mt-3 text-sm">
-                        Brak wpisów audytu dla tej dokumentacji.
+                        Historia zmian tej dokumentacji jest pusta.
                     </p>
                 )}
 

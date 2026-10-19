@@ -15,7 +15,7 @@ type TextInputType = 'text' | 'number';
 const visibilityOptions = [
     { value: 'staff_only', label: 'Tylko zespół szkoły' },
     { value: 'visible_to_student', label: 'Widoczna dla kursanta' },
-    { value: 'manager_only', label: 'Tylko managerowie' },
+    { value: 'manager_only', label: 'Tylko kierownictwo' },
 ] as const;
 
 const progressRatingOptions = [1, 2, 3, 4, 5].map((rating) => ({

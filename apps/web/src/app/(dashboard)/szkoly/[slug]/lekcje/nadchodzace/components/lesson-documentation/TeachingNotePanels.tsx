@@ -31,11 +31,11 @@ export const TeachingNotePanel = ({
         return (
             <Section
                 title="Notatka instruktorska"
-                description="Brak dostępu do notatki albo notatka nie została jeszcze utworzona."
+                description="Notatki jeszcze nie ma albo nie masz do niej dostępu."
             >
                 <div className="bg-muted/40 rounded-md border border-dashed p-4 text-sm">
-                    W tym widoku pokazujemy tylko dane, do których masz
-                    uprawnienia.
+                    Notatkę instruktorską widzą tylko osoby, którym szkoła dała
+                    do niej dostęp.
                 </div>
             </Section>
         );
@@ -106,7 +106,7 @@ export const TeachingNoteEditPanel = ({
         title="Notatka instruktorska"
         description={[
             'Dane dydaktyczne są oddzielone od oficjalnego wpisu.',
-            'Uważaj, aby nie wpisywać tu zbędnych danych wrażliwych.',
+            'Nie wpisuj tu danych wrażliwych, które nie są potrzebne do prowadzenia szkolenia.',
         ].join(' ')}
     >
         <div className="grid gap-4 md:grid-cols-2">
@@ -178,7 +178,7 @@ export const TeachingNoteEditPanel = ({
                         'teachingNote.privateNote',
                     )}
                     description={[
-                        'Widoczność tej sekcji jest ograniczona uprawnieniami.',
+                        'Kursant nie widzi tej notatki.',
                         'Nie wpisuj danych, które nie są potrzebne do prowadzenia szkolenia.',
                     ].join(' ')}
                     rows={4}

@@ -25,7 +25,6 @@ import {
 import {
     LessonDocumentationAmendmentsSection,
     LessonDocumentationAuditLogPanel,
-    PermissionSummary,
 } from '../../nadchodzace/components/lesson-documentation';
 
 export const metadata = privatePageMetadata(
@@ -108,10 +107,6 @@ const LessonDocumentationPage = async ({
                     </Button>
                 )}
             </div>
-
-            {!isForbidden(auditLog) && (
-                <PermissionSummary documentation={documentation} />
-            )}
 
             {isForbidden(auditLog) ? (
                 <AreaDenialState denied="section:lesson-documentation-history" />

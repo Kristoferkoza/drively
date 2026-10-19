@@ -45,7 +45,7 @@ export const formatSignatureMethod = (value?: string | null): string => {
             return 'podpis kwalifikowany';
         case 'SESSION_CONFIRMATION':
         case 'session_confirmation':
-            return 'potwierdzenie w sesji';
+            return 'potwierdzenie po zalogowaniu';
         case 'TRUSTED_PROFILE':
         case 'trusted_profile':
             return 'profil zaufany';

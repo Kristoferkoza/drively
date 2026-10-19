@@ -291,7 +291,7 @@ której ktoś przyszedł („Nadchodzące”, „Historia”, „Do uzupełnieni
 „Jazdy do potwierdzenia”), razem z jej filtrami i stroną. Adres listy jedzie w parametrze
 `powrot`; inna wartość niż lista lekcji tej szkoły (także wejście z
 operacji albo wpisany adres) prowadzi na „Nadchodzące”. Przycisk „Historia” w
-„Do uzupełnienia” i blok „Zakres dostępu w tym widoku” widzi tylko osoba, która
+„Do uzupełnienia” widzi tylko osoba, która
 może czytać historię zmian wpisu (uprawnienie edycji dokumentacji albo
 zarządzania lekcjami); instruktor bez niego nie dostaje linku, który kończy się
 odmową.
@@ -489,7 +489,7 @@ zalogowana osoba, która potwierdza.
 pracownika nie jest identyfikatorem i hasłem kursanta, więc podpis złożony w
 niej dokumentowałby podpis papierowy zamiast go zastąpić. Karty czekające na
 podpis kursant widzi na przeglądzie swojego kursu i podpisuje wskazaną; metoda
-podpisu zapisuje się wtedy jako potwierdzenie w sesji.
+podpisu zapisuje się wtedy jako potwierdzenie po zalogowaniu.
 
 **Ekran pokazuje zawsze tylko jeden przycisk**, następny krok w kolejności:
 podpis instruktora, potem podpis kursanta u niego, potem zamknięcie karty.
@@ -498,7 +498,7 @@ obok, a temu właśnie ma zapobiegać podpis dwustronny.
 
 **Szkoła odnotowuje wyłącznie podpis papierowy.** Akcja w panelu została przy
 tej jednej metodzie: kursant, który nie podpisze sam, podpisuje na papierze, a
-pracownik ten fakt zapisuje. Potwierdzenie w sesji odrzuca tę ścieżkę.
+pracownik ten fakt zapisuje. Potwierdzenie po zalogowaniu odrzuca tę ścieżkę.
 
 **Podpis instruktora składa wyłącznie instruktor tej jazdy.** To jego
 identyfikator i hasło, więc kierownik ani biuro nie podpisują karty za

@@ -56,8 +56,8 @@ export const LessonDocumentationAmendmentsPanel = ({
         <Section
             title="Korekty wpisu oficjalnego"
             description={[
-                'Korekty służą do zgłaszania zmian po podpisaniu albo zablokowaniu wpisu.',
-                'Nie nadpisują cicho danych oficjalnych.',
+                'Korekty zgłaszasz po podpisaniu albo zablokowaniu wpisu.',
+                'Zmiana trafia do wpisu dopiero po zatwierdzeniu.',
             ].join(' ')}
         >
             <div className="bg-card space-y-4 rounded-md border p-3">
@@ -91,10 +91,10 @@ export const LessonDocumentationAmendmentsPanel = ({
                     />
                 ) : (
                     <p className="text-muted-foreground bg-muted/20 rounded-md border p-3 text-sm">
-                        Korektę pola dokumentacji można zgłosić dopiero dla
-                        podpisanego albo zablokowanego wpisu; korektę statusu
-                        lekcji - gdy status ma dostępny cel poprawki. Zawsze
-                        wymaga to odpowiedniego uprawnienia.
+                        Korektę wpisu zgłosisz po jego podpisaniu albo
+                        zablokowaniu. Zakończoną jazdę możesz też oznaczyć jako
+                        odwołaną albo jako nieobecność kursanta. Potrzebne jest
+                        do tego uprawnienie do korekt.
                     </p>
                 )}
 

@@ -88,7 +88,7 @@ export const LessonScheduleResourceFields = ({
                         }
                         description={
                             lockedInstructorSupportsCategory
-                                ? 'Instruktor jest zgodny z aktualnym kontekstem kalendarza.'
+                                ? `Instruktor wybrany w kalendarzu obsługuje kat. ${selectedCategory}.`
                                 : `Nie obsługuje kat. ${selectedCategory}. Zmień kursanta albo filtr instruktora.`
                         }
                     />

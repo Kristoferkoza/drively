@@ -71,7 +71,7 @@ export const LessonDocumentationAmendmentList = ({
                             {item.newValue}
                         </DetailItem>
                         <DetailItem
-                            label="Hash starej wartości"
+                            label="Skrót poprzedniej wartości"
                             className="bg-card rounded-md border px-3 py-2"
                             labelClassName="font-normal"
                             valueClassName="mt-1 text-xs font-normal break-all"

@@ -164,8 +164,8 @@ export const OfficialEntryEditPanel = ({
     <Section
         title="Wpis oficjalny"
         description={[
-            'Edycja roboczych danych formalnych.',
-            'Daty, godziny i podpisy pozostają w tym kroku tylko do podglądu.',
+            'Uzupełnij dane wpisu oficjalnego.',
+            'Daty, godziny i podpisy są tu tylko do podglądu.',
         ].join(' ')}
     >
         {entry && (

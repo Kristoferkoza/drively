@@ -90,7 +90,9 @@ test("the documentation page carries what the window gave up", async ({
   await expect(
     page.getByRole("heading", { name: "Dokumentacja jazdy" }),
   ).toBeVisible();
-  await expect(page.getByText("Historia zmian")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Historia zmian" }),
+  ).toBeVisible();
   await expect(page.getByText("Korekty", { exact: false })).not.toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Otwórz widok wydruku" }),

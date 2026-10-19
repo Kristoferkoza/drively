@@ -214,10 +214,6 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                             );
                         })}
                     </div>
-                    <p className="text-muted-foreground text-sm">
-                        Filtr korzysta z kodów ostrzeżeń i typów blokad z
-                        backendu, więc nie zależy od treści komunikatów.
-                    </p>
                 </div>
             )}
 

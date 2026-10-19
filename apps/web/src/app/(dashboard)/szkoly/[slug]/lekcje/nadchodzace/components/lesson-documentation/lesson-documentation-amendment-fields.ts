@@ -25,18 +25,18 @@ export const getAmendmentFieldDescription = (
     switch (fieldName) {
         case 'lessonDate':
             return {
-                helper: 'Format: RRRR-MM-DD.',
+                helper: 'Podaj datę, np. 2026-10-05.',
                 placeholder: '2026-06-29',
             };
         case 'startedAt':
             return {
-                helper: 'Format ISO z datą i strefą czasową.',
-                placeholder: '2026-06-29T09:00:00+02:00',
+                helper: 'Podaj datę i godzinę, np. 2026-10-05 14:30.',
+                placeholder: '2026-06-29 09:00',
             };
         case 'endedAt':
             return {
-                helper: 'Format ISO z datą i strefą czasową.',
-                placeholder: '2026-06-29T10:30:00+02:00',
+                helper: 'Podaj datę i godzinę, np. 2026-10-05 14:30.',
+                placeholder: '2026-06-29 10:30',
             };
         case 'durationMinutes':
             return {
@@ -45,13 +45,13 @@ export const getAmendmentFieldDescription = (
             };
         case 'practiceUnits':
             return {
-                helper: 'Liczba od 0.25 do 10.00.',
-                placeholder: '2.00',
+                helper: 'Liczba od 0,25 do 10.',
+                placeholder: '1,5',
             };
         case 'kilometers':
             return {
-                helper: 'Liczba od 0.0 do 1000.0.',
-                placeholder: '18.5',
+                helper: 'Liczba od 0 do 1000.',
+                placeholder: '18,5',
             };
         case 'officialTopic':
             return {

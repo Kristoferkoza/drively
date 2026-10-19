@@ -123,7 +123,7 @@ export const OfficialEntryActions = ({
                         {canLock && (
                             <ConfirmActionButton
                                 title="Zablokować wpis oficjalny?"
-                                description="Po zablokowaniu wpisu dalsze zmiany będą wymagały osobnego procesu korekty. Upewnij się, że podpis instruktora i kursanta są poprawne."
+                                description="Po zablokowaniu wpisu dalsze zmiany będą wymagały osobnego procesu korekty. Sprawdź, czy podpisy instruktora i kursanta są poprawne."
                                 confirmLabel="Zablokuj wpis"
                                 variant="destructive"
                                 icon={LockKeyhole}

@@ -158,7 +158,7 @@ class LessonOfficialEntryStatus(models.TextChoices):
 
 
 class LessonSignatureMethod(models.TextChoices):
-    SESSION_CONFIRMATION = "SESSION_CONFIRMATION", "Potwierdzenie w sesji"
+    SESSION_CONFIRMATION = "SESSION_CONFIRMATION", "Potwierdzenie po zalogowaniu"
     PAPER = "PAPER", "Podpis papierowy"
     QUALIFIED_SIGNATURE = "QUALIFIED_SIGNATURE", "Podpis kwalifikowany"
     TRUSTED_PROFILE = "TRUSTED_PROFILE", "Profil zaufany"
