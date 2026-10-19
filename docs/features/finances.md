@@ -3,12 +3,12 @@
 > **Rozliczenia z platformą wyłączone do 2027.** Kurs kupuje się u szkoły poza
 > Drively, więc nie ma czego dzielić. Zakładka „Wypłaty z Drively”
 > (`/finanse/rozliczenia`), karta „Rozliczenia szkoły” na Przeglądzie i dwa
-> kafle rozliczeń w obrazie zarządczym należą do modułu `marketplace`: przy
+> kafle rozliczeń w karcie „Podsumowanie dla całej szkoły” należą do modułu `marketplace`: przy
 > wyłączonej fladze zakładki nie ma w nawigacji, jej adres odpowiada 404 jak
 > pozostałe trasy modułu, a karta i kafle znikają bez pustego miejsca. Backend
 > zamyka to samo: endpoint rozliczeń i endpoint konta rozliczeniowego szkoły
 > (dane firmy i rachunek) odpowiadają 404, a blok rozliczeń w przeglądzie i w
-> obrazie zarządczym ma wartość `null`. Żaden odczyt nie zakłada przy tym konta
+> podsumowaniu dla całej szkoły ma wartość `null`. Żaden odczyt nie zakłada przy tym konta
 > rozliczeniowego szkoły; powstaje ono dopiero przy pierwszym zapisie danych
 > firmy. Zostaje
 > podgląd przychodów i kwot odnotowanych przez szkołę. Kolumny „Prowizja” i
@@ -39,10 +39,10 @@ checkout po odjęciu zwrotów i wpłata sprzed importu (reguła
 `get_course_settlement`, opisana w `school-students.md`, sekcja „Stan płatności
 kursu”). Kwota zaległa przy kursie to to, co zostało z ceny, więc kurs zapisany
 z panelu i spłacany ratami nie zalega całej ceny. Tak liczy kafelek „Opłacone kursy”, zdanie pod średnią
-wartością zapisu w obrazie zarządczym i liczba „Opłacone” w aplikacji mobilnej,
+wartością zapisu w podsumowaniu dla całej szkoły i liczba „Opłacone” w aplikacji mobilnej,
 wszystkie z jednej funkcji w backendzie. Kurs, do którego dotarła część ceny
 (albo którego wpłata częściowo wróciła), jest spłacony częściowo: kafelek liczy
-go do „z zaległością”, a obraz zarządczy nazywa go osobno („z 3 opłaconych i 1
+go do „z zaległością”, a podsumowanie dla całej szkoły nazywa go osobno („z 3 opłaconych i 1
 spłaconego częściowo z 5”). Średnia wartość zapisu dzieli wszystko, co wpłynęło
 na kursy, także raty, przez liczbę kursów, do których dotarła jakakolwiek wpłata.
 
@@ -51,7 +51,7 @@ wchodzi do miesiąca, w którym ją zapłacono, a płatność przez operatora do
 miesiąca wpłaty, pomniejszona o zwroty. Wpłata sprzed importu nie ma daty, więc
 wchodzi do „Przychodu łącznie”, do kategorii i do oferty, ale do żadnego
 miesiąca. Tak liczą kafle przychodu, wykres miesięcy, podział na kategorie,
-„Przychód według oferty” w obrazie zarządczym i „Wpływy w tym miesiącu” na
+„Przychód według oferty” w podsumowaniu dla całej szkoły i „Wpływy w tym miesiącu” na
 pulpicie, z jednej funkcji w backendzie (`get_course_receipts`). „Należne
 szkołom”, prowizja i koszty płatności dotyczą tylko płatności przez operatora:
 ratę szkoła przyjmuje sama, więc platforma nie jest jej nic winna.
@@ -122,12 +122,12 @@ Każda kwota wypłat ma jedną nazwę na obu ekranach finansów:
 - **Zaplanowane** - wypłaty ze statusem „Zaplanowana”, czyli zlecone i czekające
   na przelew.
 - **Wypłacone** - wypłaty ze statusem „Wypłacona”.
-- **Rozliczenia w toku** (obraz zarządczy) - wypłaty w przygotowaniu i
+- **Rozliczenia w toku** (podsumowanie dla całej szkoły) - wypłaty w przygotowaniu i
   zaplanowane razem: pieniądze, których szkoła jeszcze nie ma.
 
 Kwoty i liczby wypłat w danym statusie liczy jedna funkcja backendu
-(`get_seller_payout_totals`), z której korzystają karta rozliczeń i obraz
-zarządczy.
+(`get_seller_payout_totals`), z której korzystają karta rozliczeń i podsumowanie
+dla całej szkoły.
 
 ## Konto rozliczeniowe szkoły
 
@@ -235,7 +235,7 @@ kwoty.
 
 Sam dostęp do finansów nie mówi jednak nic o **zasięgu danych**. Pracownik z
 zasięgiem oddziałów albo własnych kursantów widzi na liście płatności to, co
-mieści się w jego zasięgu, tak jak na innych listach. **Raport zarządczy jest
+mieści się w jego zasięgu, tak jak na innych listach. **Podsumowanie dla całej szkoły jest
 wyjątkiem: wymaga zasięgu całej szkoły**, a pracownik o węższym dostaje odmowę
 z nazwanym powodem, nie okrojony raport.
 
@@ -262,7 +262,7 @@ należności i wykresu przychodu na pulpicie. Wyjątkiem jest **lejek pozyskania
 bo liczy wejścia na publiczny profil szkoły, których nikt nie przypisuje do
 oddziału ani do instruktora: zawęziłaby się tylko sprzedaż na dole lejka, a
 konwersja liczona z dwóch różnych zakresów podawałaby nieprawdę. Ten jeden ekran
-odmawia węższemu zasięgowi z nazwanym powodem, tak samo jak raport zarządczy.
+odmawia węższemu zasięgowi z nazwanym powodem, tak samo jak podsumowanie dla całej szkoły.
 
 ## Trzy rozne "rozliczenia"
 

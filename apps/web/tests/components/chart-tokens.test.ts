@@ -35,7 +35,10 @@ describe('finance chart', () => {
 
     it('tells a measured zero from missing data (future months excluded)', () => {
         assert.match(financesChartSource, /getMonth\(\) \+ 1/);
-        assert.match(financesChartSource, /Zmierzone miesiące/);
+        assert.match(
+            financesChartSource,
+            /Od stycznia do dziś: \{measured\.length\} mies\./,
+        );
     });
 
     it('records the colourless-series rule for future charts', () => {

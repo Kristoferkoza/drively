@@ -18,7 +18,7 @@ export const FinanceCategoryTotals = ({
 }: FinanceCategoryTotalsProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Przychód per kategoria</CardTitle>
+            <CardTitle>Przychód według kategorii</CardTitle>
         </CardHeader>
         <CardContent>
             {totals.length === 0 ? (

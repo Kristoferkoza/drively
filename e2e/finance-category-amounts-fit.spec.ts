@@ -14,7 +14,7 @@ test("the category amounts fit their tiles at 1440 px", async ({ page }) => {
 
   const card = page
     .locator('[data-slot="card"]')
-    .filter({ hasText: "Przychód per kategoria" });
+    .filter({ hasText: "Przychód według kategorii" });
   const amounts = card.locator("p.text-lg");
   await expect(amounts.first()).toBeVisible();
 

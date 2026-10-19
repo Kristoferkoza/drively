@@ -273,8 +273,8 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
     [
         'scope:finances:managerial-report',
         {
-            title: 'Raport zarządczy wymaga zakresu całej szkoły',
-            reason: `Raport obejmuje finanse całej szkoły, w tym wypłaty i reklamacje, których nie da się przypisać do oddziału. ${SCOPE_OWNER} Lista płatności powyżej pokazuje Twój zakres.`,
+            title: 'Podsumowanie dla całej szkoły jest poza Twoim zakresem',
+            reason: `Podsumowanie obejmuje finanse całej szkoły, w tym wypłaty i reklamacje, których nie da się przypisać do oddziału. ${SCOPE_OWNER} Lista płatności powyżej pokazuje Twój zakres.`,
             ask: [],
         },
     ],

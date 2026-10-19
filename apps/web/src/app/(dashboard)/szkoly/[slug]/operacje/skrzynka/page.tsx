@@ -77,8 +77,7 @@ const SchoolOperationsInboxPage = async ({
             <div className="space-y-1">
                 <Heading level={2}>Skrzynka spraw</Heading>
                 <p className="text-muted-foreground text-sm">
-                    Wszystko, co produkt potrafi wyliczyć z danych szkoły,
-                    posortowane po tym, co pali się najbardziej.
+                    Sprawy wyliczone z danych szkoły, od najpilniejszych.
                 </p>
             </div>
 

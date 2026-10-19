@@ -38,8 +38,8 @@ export const OperationsOverview = ({
             <div className="space-y-1">
                 <Heading level={2}>Do zrobienia</Heading>
                 <p className="text-muted-foreground text-sm">
-                    Najważniejsze sprawy operacyjne zebrane w jednym miejscu.
-                    Szczegóły znajdziesz w zakładkach powyżej.
+                    Najpilniejsze sprawy szkoły. Szczegóły znajdziesz w
+                    zakładkach powyżej.
                 </p>
             </div>
 

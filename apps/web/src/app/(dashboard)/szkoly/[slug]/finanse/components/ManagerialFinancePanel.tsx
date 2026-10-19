@@ -43,10 +43,10 @@ export const ManagerialFinancePanel = ({
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Obraz zarządczy</CardTitle>
+                <CardTitle>Podsumowanie dla całej szkoły</CardTitle>
                 <CardDescription>
-                    Cała szkoła. Zwroty i reklamacje są osobno, bo reklamacja
-                    odrzucona nie kończy się zwrotem, a i tak jest sygnałem.
+                    Dane z całej szkoły. Zwroty i reklamacje są policzone
+                    osobno, bo odrzucona reklamacja nie kończy się zwrotem.
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

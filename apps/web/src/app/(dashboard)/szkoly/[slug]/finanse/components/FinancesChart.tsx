@@ -101,7 +101,7 @@ export const FinancesChart = ({ income }: { income: MonthlyIncome[] }) => {
 
             {/* Text equivalent of the chart (DESIGN.md §8). */}
             <p className="text-muted-foreground text-sm">
-                Zmierzone miesiące: {measured.length}. Łącznie:{' '}
+                Od stycznia do dziś: {measured.length} mies. Łącznie:{' '}
                 <span className="text-foreground font-bold tabular-nums">
                     {formatMoney(total)}
                 </span>

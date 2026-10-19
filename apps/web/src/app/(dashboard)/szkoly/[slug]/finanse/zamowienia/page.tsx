@@ -78,8 +78,7 @@ const SchoolServiceOrdersPage = async ({
             <div className="space-y-1">
                 <Heading level={2}>Zamówienia usług</Heading>
                 <p className="text-muted-foreground text-sm">
-                    Monitoruj opłacone usługi dodatkowe i zarządzaj ich
-                    realizacją operacyjną.
+                    Opłacone usługi dodatkowe i ich realizacja.
                 </p>
             </div>
 

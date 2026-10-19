@@ -15,6 +15,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { toUtcDate } from '@/lib/lesson/available-slots';
 import { privatePageMetadata } from '@/lib/seo/metadata';
@@ -112,8 +113,9 @@ const SchoolAuthorityReportsPage = async ({
                 <div className="space-y-1">
                     <Heading level={2}>Zgłoszenia do starosty</Heading>
                     <p className="text-muted-foreground text-sm">
-                        Dokumenty do samodzielnego złożenia. Produkt ich nie
-                        wysyła, przygotowuje treść wymaganą art. 27 ustawy.
+                        Dokumenty do samodzielnego złożenia. {BRAND_NAME} nie
+                        wysyła ich do starosty, tylko przygotowuje treść
+                        wymaganą art. 27 ustawy.
                     </p>
                 </div>
                 <AuthorityReportPrintButton />

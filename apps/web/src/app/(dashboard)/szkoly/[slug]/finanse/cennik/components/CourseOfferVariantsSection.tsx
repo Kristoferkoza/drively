@@ -75,9 +75,9 @@ export const CourseOfferVariantsSection = ({
             <CardContent className="space-y-4">
                 {offer.variants.length === 0 ? (
                     <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
-                        Brak wariantów. Powstanie jeden domyślny, wyliczony z
-                        ceny bazowej, ale warto dodać realne tryby kursu
-                        widoczne w cenniku szkoły.
+                        Brak wariantów. Kursanci zobaczą kurs po cenie bazowej.
+                        Dodaj warianty, żeby pokazać w cenniku różne tryby
+                        kursu.
                     </div>
                 ) : (
                     <Accordion type="multiple" className="space-y-2">
