@@ -25,18 +25,13 @@ export const getAmendmentFieldDescription = (
     switch (fieldName) {
         case 'lessonDate':
             return {
-                helper: 'Podaj datę, np. 2026-10-05.',
-                placeholder: '2026-06-29',
+                helper: 'Godziny jazdy przejdą na wybrany dzień.',
+                placeholder: '',
             };
         case 'startedAt':
             return {
-                helper: 'Podaj datę i godzinę, np. 2026-10-05 14:30.',
-                placeholder: '2026-06-29 09:00',
-            };
-        case 'endedAt':
-            return {
-                helper: 'Podaj datę i godzinę, np. 2026-10-05 14:30.',
-                placeholder: '2026-06-29 10:30',
+                helper: 'Start w innym dniu przeniesie też datę lekcji.',
+                placeholder: '',
             };
         case 'durationMinutes':
             return {
@@ -77,6 +72,28 @@ export const getAmendmentFieldDescription = (
             return FALLBACK_DESCRIPTION;
     }
 };
+
+export type AmendmentValueInput = 'date' | 'dateTime' | 'status' | 'text';
+
+export const getAmendmentValueInput = (
+    fieldName: LessonEntryAmendmentFieldName,
+): AmendmentValueInput => {
+    switch (fieldName) {
+        case 'lessonDate':
+            return 'date';
+        case 'startedAt':
+        case 'endedAt':
+            return 'dateTime';
+        case 'status':
+            return 'status';
+        default:
+            return 'text';
+    }
+};
+
+// The backend reads a date with a time and no offset as the school's local wall clock.
+export const joinAmendmentDateTime = (date: string, time: string): string =>
+    date && time ? `${date} ${time}` : '';
 
 export const getAmendmentStatusVariant = (
     status: LessonEntryAmendmentStatus,

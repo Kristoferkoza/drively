@@ -3,6 +3,8 @@
 import { useEffect, useId, useState } from 'react';
 
 import { FieldErrorMessage } from '@/components/FieldErrorMessage';
+import { DatePicker } from '@/components/date-picker';
+import { TimeInput } from '@/components/inputs/TimeInput';
 import { SingleSelect } from '@/components/select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -17,6 +19,8 @@ import {
 import {
     getAmendmentFieldDescription,
     getAmendmentFieldName,
+    getAmendmentValueInput,
+    joinAmendmentDateTime,
 } from './lesson-documentation-amendment-fields';
 
 interface LessonDocumentationAmendmentFormProps {
@@ -55,8 +59,10 @@ const LessonDocumentationAmendmentFormFields = ({
         useState<LessonEntryAmendmentFieldName>('');
     // Derived rather than synchronised: the list arrives after the first render.
     const fieldName = getAmendmentFieldName(fields, chosenField);
-    const isStatusField = fieldName === 'status';
+    const valueInput = getAmendmentValueInput(fieldName);
     const [newValue, setNewValue] = useState('');
+    const [datePart, setDatePart] = useState('');
+    const [timePart, setTimePart] = useState('');
     const [reason, setReason] = useState('');
     const [fieldError, setFieldError] = useState<{
         id: string;
@@ -68,8 +74,13 @@ const LessonDocumentationAmendmentFormFields = ({
     const selectedField = getAmendmentFieldDescription(fieldName);
 
     // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
+    // A date field's id names a group; its first date segment is what takes focus.
     useEffect(() => {
-        if (fieldError) document.getElementById(fieldError.id)?.focus();
+        if (!fieldError) return;
+        const field = document.getElementById(fieldError.id);
+        (
+            field?.querySelector<HTMLElement>('[role="spinbutton"]') ?? field
+        )?.focus();
     }, [fieldError]);
 
     const errorProps = (id: string) =>
@@ -89,7 +100,109 @@ const LessonDocumentationAmendmentFormFields = ({
     const selectFieldName = (value: LessonEntryAmendmentFieldName) => {
         setFieldName(value);
         setNewValue('');
+        setDatePart('');
+        setTimePart('');
         setFieldError(null);
+    };
+
+    const changeValue = (value: string) => {
+        setNewValue(value);
+        setFieldError(null);
+    };
+
+    const changeDateTime = (date: string, time: string) => {
+        setDatePart(date);
+        setTimePart(time);
+        changeValue(joinAmendmentDateTime(date, time));
+    };
+
+    const valueLabel = (
+        <Label htmlFor={valueId} className="text-sm">
+            Nowa wartość
+        </Label>
+    );
+
+    const renderValueInput = () => {
+        switch (valueInput) {
+            case 'status':
+                return (
+                    <SingleSelect
+                        id={valueId}
+                        label="Nowa wartość"
+                        labelClassName="text-sm"
+                        placeholder="Wybierz docelowy status"
+                        options={statusOptions.map(({ status, label }) => ({
+                            value: status,
+                            label,
+                        }))}
+                        showClearOption={false}
+                        value={newValue}
+                        onValueChange={changeValue}
+                        disabled={statusOptions.length === 0}
+                        {...errorProps(valueId)}
+                    />
+                );
+            case 'date':
+                return (
+                    <>
+                        {valueLabel}
+                        <DatePicker
+                            id={valueId}
+                            aria-label="Nowa data"
+                            value={newValue}
+                            onValueChange={changeValue}
+                            triggerClassName="w-full"
+                            {...errorProps(valueId)}
+                        />
+                    </>
+                );
+            case 'dateTime':
+                return (
+                    <>
+                        {valueLabel}
+                        <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2">
+                            <DatePicker
+                                id={valueId}
+                                aria-label="Nowa data"
+                                value={datePart}
+                                onValueChange={(date) =>
+                                    changeDateTime(date, timePart)
+                                }
+                                triggerClassName="w-full"
+                                {...errorProps(valueId)}
+                            />
+                            <TimeInput
+                                aria-label="Nowa godzina"
+                                value={timePart}
+                                onChange={(event) =>
+                                    changeDateTime(datePart, event.target.value)
+                                }
+                                {...errorProps(valueId)}
+                            />
+                        </div>
+                    </>
+                );
+            case 'text':
+                return (
+                    <>
+                        {valueLabel}
+                        <Textarea
+                            id={valueId}
+                            value={newValue}
+                            rows={3}
+                            placeholder={selectedField.placeholder}
+                            onChange={(event) =>
+                                changeValue(event.target.value)
+                            }
+                            {...errorProps(valueId)}
+                        />
+                    </>
+                );
+            default: {
+                const _exhaustive: never = valueInput;
+                return _exhaustive;
+            }
+        }
     };
 
     const submit = () => {
@@ -147,43 +260,7 @@ const LessonDocumentationAmendmentFormFields = ({
 
             <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
-                    {isStatusField ? (
-                        <SingleSelect
-                            id={valueId}
-                            label="Nowa wartość"
-                            labelClassName="text-sm"
-                            placeholder="Wybierz docelowy status"
-                            options={statusOptions.map(({ status, label }) => ({
-                                value: status,
-                                label,
-                            }))}
-                            showClearOption={false}
-                            value={newValue}
-                            onValueChange={(value) => {
-                                setNewValue(value);
-                                setFieldError(null);
-                            }}
-                            disabled={statusOptions.length === 0}
-                            {...errorProps(valueId)}
-                        />
-                    ) : (
-                        <>
-                            <Label htmlFor={valueId} className="text-sm">
-                                Nowa wartość
-                            </Label>
-                            <Textarea
-                                id={valueId}
-                                value={newValue}
-                                rows={3}
-                                placeholder={selectedField.placeholder}
-                                onChange={(event) => {
-                                    setNewValue(event.target.value);
-                                    setFieldError(null);
-                                }}
-                                {...errorProps(valueId)}
-                            />
-                        </>
-                    )}
+                    {renderValueInput()}
                     {errorLine(valueId)}
                     <p className="text-muted-foreground text-xs">
                         {selectedField.helper}

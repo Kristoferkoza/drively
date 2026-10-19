@@ -171,3 +171,25 @@ def test_the_entry_never_claims_two_days_at_once():
     )
     official_entry.refresh_from_db()
     assert official_entry.lesson_date == timezone.localtime(official_entry.started_at).date()
+
+
+def test_a_start_without_an_offset_is_the_local_wall_clock():
+    """The web form sends `2026-06-29 09:00` from its date and time pickers: Warsaw time."""
+    _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    official_entry = _complete_and_sign(lesson, instructor_user)
+    manager, membership = _manager_for(school, "amendment-day-local@example.com")
+
+    moved_start = timezone.localtime(official_entry.started_at).replace(
+        second=0, microsecond=0
+    ) - timedelta(minutes=15)
+
+    _correct(
+        membership=membership,
+        lesson=lesson,
+        field_name="startedAt",
+        new_value=moved_start.strftime("%Y-%m-%d %H:%M"),
+        resolved_by=manager,
+    )
+
+    official_entry.refresh_from_db()
+    assert official_entry.started_at == moved_start

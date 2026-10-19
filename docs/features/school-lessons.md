@@ -547,6 +547,12 @@ korekty.”), z fokusem na nim i bez przesuwania przycisku „Zgłoś korektę�
 Za długa notatka rozstrzygnięcia („Najwyżej 2000 znaków.”) stoi pod swoim polem
 w oknie zatwierdzenia albo odrzucenia.
 
+Nową datę lekcji wybiera się w polu daty, a nowy start albo koniec w polach daty
+i godziny, tych samych co w innych formularzach panelu, zamiast wpisywać tekst
+w formacie ISO. Do backendu idzie `RRRR-MM-DD` albo `RRRR-MM-DD GG:MM`, a
+godzinę bez strefy backend czyta jako czas polski. Data bez godziny
+albo godzina bez daty jest zgłaszana jak brak nowej wartości.
+
 Aplikacja wymaga na powód pełnego zdania, choć backendowi wystarczy
 cokolwiek niepustego. Korektę zamkniętego dokumentu prawnego czyta później
 ktoś, kto ocenia, czy zmiana była zasadna, a słowo „poprawka" nie mówi mu nic.
