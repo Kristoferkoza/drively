@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { getLessonErrorState } from '@/app/(dashboard)/szkoly/[slug]/lekcje/lib/lesson-action-errors';
@@ -38,5 +39,43 @@ describe('getLessonErrorState', () => {
             state.message,
             'Godzina zakończenia musi być późniejsza niż rozpoczęcia.',
         );
+    });
+});
+
+describe('lesson actions', () => {
+    it('pass the backend refusal of a completion through instead of the fallback', async () => {
+        const response = new Response(
+            JSON.stringify({
+                nonFieldErrors: [
+                    'Można zakończyć tylko lekcję, która się już zaczęła.',
+                ],
+                codes: { nonFieldErrors: ['lesson_not_started'] },
+            }),
+            { status: 400 },
+        );
+
+        const state = await getLessonErrorState(
+            response,
+            'Nie udało się oznaczyć lekcji jako zakończonej.',
+        );
+
+        assert.equal(
+            state.message,
+            'Można zakończyć tylko lekcję, która się już zaczęła.',
+        );
+    });
+
+    it('read every refusal through getLessonErrorState', () => {
+        const source = readFileSync(
+            'src/app/(dashboard)/szkoly/[slug]/lekcje/lib/actions/lesson.ts',
+            'utf8',
+        );
+        // `errorMessage` marks each mutation; one without the mapping shows only
+        // that fallback, never why the backend refused.
+        const mutations = source.match(/errorMessage:/g) ?? [];
+        const mapped = source.match(/getLessonErrorState\(/g) ?? [];
+
+        assert.ok(mutations.length > 0);
+        assert.equal(mapped.length, mutations.length);
     });
 });

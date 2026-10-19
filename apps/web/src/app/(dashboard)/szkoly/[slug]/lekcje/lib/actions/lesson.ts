@@ -186,6 +186,11 @@ export const completeLessonAction = async (
                 { completionNote: input.completionNote },
             ),
         isSuccess: responseSucceeded,
+        failure: (response) =>
+            getLessonErrorState(
+                response,
+                'Nie udało się oznaczyć lekcji jako zakończonej.',
+            ),
         revalidate: () => getLessonPaths(input.schoolSlug),
         success: () => ({
             success: true,
@@ -226,6 +231,11 @@ export const markLessonNoShowAction = async (
                 { note: input.note },
             ),
         isSuccess: responseSucceeded,
+        failure: (response) =>
+            getLessonErrorState(
+                response,
+                'Nie udało się oznaczyć nieobecności.',
+            ),
         revalidate: () => getLessonPaths(input.schoolSlug),
         success: () => ({
             success: true,

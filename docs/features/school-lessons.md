@@ -39,6 +39,9 @@ Pod tytułem oba okna nazywają jazdę, którą zamykają: kursant, dzień i god
 powstaje karta zajęć czekająca na podpis instruktora i kursanta, z linkiem do
 zakładki „Do uzupełnienia”, a komunikat po zakończeniu powtarza ten następny
 krok i ma przycisk „Do uzupełnienia”.
+Gdy backend odmawia zamknięcia (jazda jeszcze się nie zaczęła, kurs jest
+zamknięty, brak uprawnienia), komunikat podaje jego powód, a nie ogólne „Nie
+udało się…”.
 
 **Menu „Akcje” przy jeździe.** W zakładkach Jazdy do potwierdzenia, Nadchodzące i Przeszłe
 menu ma jedną akcję wypełnioną: **Zakończ**, na pierwszym miejscu. Pod nią stoi
