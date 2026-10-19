@@ -159,13 +159,13 @@ class EmailVerifiedTokenRefreshSerializer(TokenRefreshSerializer):
             )
         except User.DoesNotExist:
             raise AuthenticationFailed(
-                "Nie znaleziono aktywnego konta dla tego tokenu.",
+                "Nie znaleziono aktywnego konta dla tego logowania.",
                 code="user_not_found",
             ) from None
 
         if not user.email_verified_at:
             raise AuthenticationFailed(
-                "Potwierdź adres e-mail, aby odświeżyć sesję.",
+                "Potwierdź adres e-mail przed zalogowaniem.",
                 code="email_not_verified",
             )
 

@@ -396,6 +396,9 @@ def test_social_login_for_existing_linked_account_uses_one_time_session(settings
         format="json",
     )
     assert second_response.status_code == 401
+    assert second_response.data["detail"] == (
+        "To logowanie zostało już wykorzystane. Zacznij jeszcze raz."
+    )
 
 
 def test_social_callback_rejects_existing_email_without_social_link(settings, monkeypatch):

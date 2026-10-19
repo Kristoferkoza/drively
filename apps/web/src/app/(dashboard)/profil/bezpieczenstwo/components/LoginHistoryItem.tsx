@@ -22,7 +22,7 @@ export const LoginHistoryItem = ({ session }: { session: LoginSession }) => {
                     <p className="text-sm font-bold">{session.device}</p>
 
                     {session.current && (
-                        <Badge variant="success">Obecna sesja</Badge>
+                        <Badge variant="success">To logowanie</Badge>
                     )}
                 </div>
 

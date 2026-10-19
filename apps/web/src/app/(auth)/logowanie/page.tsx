@@ -26,8 +26,8 @@ const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
     ],
     ['inactive_account', 'To konto jest nieaktywne.'],
     ['invalid_provider', 'Wybrany dostawca logowania nie jest obsługiwany.'],
-    ['invalid_session', 'Sesja logowania wygasła. Spróbuj ponownie.'],
-    ['invalid_state', 'Sesja logowania wygasła. Spróbuj ponownie.'],
+    ['invalid_session', 'Logowanie wygasło. Spróbuj ponownie.'],
+    ['invalid_state', 'Logowanie wygasło. Spróbuj ponownie.'],
     ['missing_code', 'Dostawca nie zwrócił kodu autoryzacyjnego.'],
     [
         'missing_email',

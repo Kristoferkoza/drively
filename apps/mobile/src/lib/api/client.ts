@@ -27,7 +27,7 @@ export class ApiError extends Error {
 
 /** Raised when auth cannot be recovered; callers use it to sign out. */
 export class AuthError extends ApiError {
-    constructor(message = 'Sesja wygasła. Zaloguj się ponownie.') {
+    constructor(message = 'Logowanie wygasło. Zaloguj się ponownie.') {
         super(401, message);
         this.name = 'AuthError';
     }

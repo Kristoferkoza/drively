@@ -227,7 +227,7 @@ export default function SecurityScreen() {
                         {/* This session gets its own heading rather than a badge,
                             which would change one row's height and break the scan. */}
                         {currentEvent && (
-                            <Group title="Ta sesja">
+                            <Group title="To logowanie">
                                 <SignInRow event={currentEvent} last />
                             </Group>
                         )}
@@ -254,7 +254,7 @@ export default function SecurityScreen() {
                                 <View className="px-5 py-3">
                                     <Text className="text-dense text-muted-foreground">
                                         {currentEvent
-                                            ? 'Poza tą sesją nie mamy zapisanych logowań.'
+                                            ? 'Nie mamy zapisanych innych logowań.'
                                             : 'Nie mamy jeszcze zapisanych logowań.'}
                                     </Text>
                                 </View>

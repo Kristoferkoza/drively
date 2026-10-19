@@ -11,6 +11,7 @@ from apps.users.models import SocialAccount, SocialAuthTokenKind
 from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
 from apps.users.services.social_auth import (
+    SOCIAL_LOGIN_EXPIRED,
     SocialOAuthError,
     consume_social_auth_token,
     get_valid_social_auth_token,
@@ -23,7 +24,7 @@ from .profile import UserSerializer
 
 class SocialAuthSessionFailed(APIException):
     status_code = 401
-    default_detail = "Sesja logowania wygasła albo jest nieprawidłowa."
+    default_detail = SOCIAL_LOGIN_EXPIRED
     default_code = "social_auth_invalid"
 
 
@@ -54,7 +55,7 @@ class SocialAuthSessionSerializer(SocialAuthTokenInputSerializer):
 
         if not token.user or not token.user.is_active:
             raise SocialAuthSessionFailed(
-                "Nie znaleziono aktywnego konta dla tej sesji logowania.",
+                "Nie znaleziono aktywnego konta dla tego logowania.",
                 code="user_not_found",
             )
 

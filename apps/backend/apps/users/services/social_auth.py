@@ -33,6 +33,9 @@ GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 FACEBOOK_AUTHORIZATION_URL = "https://www.facebook.com/{version}/dialog/oauth"
 FACEBOOK_TOKEN_URL = "https://graph.facebook.com/{version}/oauth/access_token"  # noqa: S105
 FACEBOOK_PROFILE_URL = "https://graph.facebook.com/{version}/me"
+SOCIAL_LOGIN_EXPIRED = (
+    "Logowanie przez konto społecznościowe wygasło albo jest nieprawidłowe. Zacznij jeszcze raz."
+)
 
 
 class SocialOAuthError(Exception):
@@ -345,14 +348,14 @@ def get_valid_social_auth_token(
     try:
         token = queryset.get(token_hash=hash_social_auth_token(raw_token))
     except SocialAuthToken.DoesNotExist as exc:
-        raise SocialOAuthError("Sesja logowania wygasła albo jest nieprawidłowa.") from exc
+        raise SocialOAuthError(SOCIAL_LOGIN_EXPIRED) from exc
 
     if kind and token.kind != kind:
-        raise SocialOAuthError("Sesja logowania ma nieprawidłowy typ.")
+        raise SocialOAuthError(SOCIAL_LOGIN_EXPIRED)
     if token.used_at:
-        raise SocialOAuthError("Sesja logowania została już wykorzystana.")
+        raise SocialOAuthError("To logowanie zostało już wykorzystane. Zacznij jeszcze raz.")
     if token.is_expired():
-        raise SocialOAuthError("Sesja logowania wygasła.")
+        raise SocialOAuthError(SOCIAL_LOGIN_EXPIRED)
     return token
 
 

@@ -21,5 +21,5 @@ class InvalidRefreshToken(APIException):
     """The refresh token this request carried cannot be used any more."""
 
     status_code = status.HTTP_400_BAD_REQUEST
-    default_detail = "Nieprawidłowy albo wygasły refresh token."
+    default_detail = "Twoje logowanie wygasło. Zaloguj się ponownie i spróbuj jeszcze raz."
     default_code = "invalid_refresh_token"

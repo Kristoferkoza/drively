@@ -4,7 +4,7 @@ import { LogoutClientPage } from './LogoutClientPage';
 
 export const metadata = authPageMetadata(
     'Wylogowywanie',
-    'Bezpiecznie kończymy Twoją sesję i przekierowujemy Cię do logowania.',
+    'Wylogowujemy Cię i przekierowujemy do logowania.',
 );
 
 const LogoutPage = () => {

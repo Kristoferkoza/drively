@@ -200,7 +200,17 @@ powinien odkrywać innej liczby przy odzyskiwaniu.
 
 ## Wylogowanie
 
-Użytkownik może w każdej chwili się wylogować, co kończy jego sesję.
+Użytkownik może w każdej chwili się wylogować, co kończy jego logowanie na tym
+urządzeniu.
+
+Teksty dla użytkownika nie mówią o „sesji” ani o „tokenie”, tylko o
+logowaniu: karta w Profilu „Wyloguj się z tego urządzenia”, historia logowań
+oznacza bieżące „To logowanie”, a wygasłe logowanie to „Logowanie wygasło”
+(web, mobile) i „Twoje logowanie wygasło. Zaloguj się ponownie i spróbuj
+jeszcze raz.” (backend, gdy wylogowanie albo usunięcie konta dostanie
+nieużywalny token odświeżania). Logowanie przez Google lub Facebook, które
+wygasło albo zostało już użyte, kończy się prośbą „Zacznij jeszcze raz”.
+„Sesja nauki” w teorii zostaje, bo nie oznacza logowania.
 
 W panelu web wylogowanie jest dwa kliknięcia od każdej strony. Na komputerze
 dół paska bocznego pokazuje, kto jest zalogowany (awatar, imię i nazwisko,

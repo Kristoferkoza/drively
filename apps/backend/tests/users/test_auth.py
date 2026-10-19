@@ -90,4 +90,18 @@ def test_token_refresh_blocked_for_unverified_user_does_not_leak_email():
 
     assert response.status_code == 401
     assert response.data["codes"] == "email_not_verified"
+    assert response.data["detail"] == "Potwierdź adres e-mail przed zalogowaniem."
     assert "email" not in response.data
+
+
+def test_logout_with_an_unusable_refresh_token_asks_to_sign_in_again():
+    client = APIClient()
+    client.force_authenticate(user=create_user(email_verified_at=timezone.now()))
+
+    response = client.post("/api/v1/auth/logout/", {"refresh": "not-a-token"}, format="json")
+
+    assert response.status_code == 400
+    assert response.data["codes"] == "invalid_refresh_token"
+    assert response.data["detail"] == (
+        "Twoje logowanie wygasło. Zaloguj się ponownie i spróbuj jeszcze raz."
+    )
