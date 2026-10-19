@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CheckCircle2, Mail, Repeat2 } from 'lucide-react';
@@ -16,6 +16,7 @@ import { Form } from '@/components/ui/form';
 import { AuthResult } from '../components/AuthResult';
 import { AuthScreen } from '../components/AuthScreen';
 import { AuthTopBar } from '../components/AuthTopBar';
+import { takePasswordResetEmail } from '../lib/password-reset-email';
 import { requestPasswordReset } from './lib/actions';
 import {
     passwordResetRequestSchema,
@@ -37,6 +38,12 @@ export const ForgotPasswordClientPage = () => {
         resolver: zodResolver(passwordResetRequestSchema),
         defaultValues,
     });
+
+    // After mount, not through `defaultValues`: the server renders the empty form.
+    useEffect(() => {
+        const email = takePasswordResetEmail();
+        if (email) form.setValue('email', email);
+    }, [form]);
 
     const handleSubmit = form.handleSubmit(({ email }) => {
         setError(null);

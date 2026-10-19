@@ -16,6 +16,10 @@ import { useFormStateErrorToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { authRoutes } from '@/lib/routes';
 
+import {
+    rememberPasswordResetEmail,
+    takePasswordResetEmail,
+} from '../../lib/password-reset-email';
 import { login } from '../lib/actions';
 import { loginSchema } from '../lib/schemas';
 
@@ -37,6 +41,11 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
         });
 
     useFormStateErrorToast(state);
+
+    // A leftover from a reset page that never opened must not prefill it for the next person.
+    useEffect(() => {
+        takePasswordResetEmail();
+    }, []);
 
     useEffect(() => {
         if (pending || !state.message) return;
@@ -87,6 +96,9 @@ export const LoginForm = ({ nextPath }: LoginFormProps) => {
                 <div className="flex justify-end">
                     <Link
                         href={authRoutes.forgotPassword.format()}
+                        onClick={() =>
+                            rememberPasswordResetEmail(form.getValues('email'))
+                        }
                         className="text-primary-text hover:text-primary-text/80 inline-flex items-center text-sm whitespace-nowrap transition-colors max-sm:min-h-11"
                     >
                         Nie pamiętasz hasła?

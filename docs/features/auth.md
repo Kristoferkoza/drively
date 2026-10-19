@@ -161,7 +161,9 @@ Strona sprawdza link od razu przy wejściu: martwy link pokazuje to zdanie i
 
 ## Reset hasla
 
-Po wybraniu opcji przypomnienia hasla uzytkownik podaje adres e-mail. Ze wzgledow
+Po wybraniu opcji przypomnienia hasla uzytkownik podaje adres e-mail; adres wpisany
+wcześniej na logowaniu jest już w polu. Przechodzi przez pamięć karty przeglądarki
+(`sessionStorage`), nie przez adres strony, więc nie zostaje w historii ani w logach. Ze wzgledow
 bezpieczenstwa komunikat jest zawsze neutralny - nie zdradza, czy konto o tym
 adresie istnieje - i kieruje uzytkownika do skrzynki. Z otrzymanej wiadomosci
 uzytkownik przechodzi do formularza, w ktorym ustawia nowe haslo i potwierdza je.
