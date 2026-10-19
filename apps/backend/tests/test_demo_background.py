@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 
 import pytest
 from django.core.management import call_command
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.common.demo_seed.background.availability import create_background_availability
@@ -18,7 +19,10 @@ from apps.common.demo_seed.background.constants import (
     background_person_name,
 )
 from apps.common.demo_seed.background.fleet import create_background_fleet
-from apps.common.demo_seed.background.lessons import create_background_lessons
+from apps.common.demo_seed.background.lessons import (
+    create_background_lessons,
+    settle_background_documentation,
+)
 from apps.common.demo_seed.background.people import create_background_people
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
@@ -27,6 +31,7 @@ from apps.schools.models import (
     DrivingSchool,
     InstructorAvailabilitySlot,
     LessonOfficialEntry,
+    LessonOfficialEntryStatus,
     SchoolCourseOffer,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
@@ -301,3 +306,16 @@ def test_background_completed_lessons_have_documentation():
                 DrivingLessonStatus.SCHEDULED,
                 DrivingLessonStatus.CANCELLED,
             }
+
+
+def test_background_locks_only_entries_both_people_signed():
+    school, now, _instructors, _lessons = _seed_background_layer()
+    settle_background_documentation(school=school, now=now)
+
+    locked = LessonOfficialEntry.objects.filter(
+        school=school, status=LessonOfficialEntryStatus.LOCKED
+    )
+    assert locked.exists()
+    assert not locked.filter(
+        Q(instructor_signed_at__isnull=True) | Q(student_signed_at__isnull=True)
+    ).exists()

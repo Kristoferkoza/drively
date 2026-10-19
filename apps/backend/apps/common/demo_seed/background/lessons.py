@@ -238,8 +238,20 @@ def _sign(official_entry, lesson):
 def _lock(official_entry, lesson):
     if official_entry.status == LessonOfficialEntryStatus.LOCKED:
         return
+    # `lock_lesson_official_entry` refuses a lock without both signatures; the
+    # instructor's comes from `_sign`, the learner signs the paper card at the car.
+    if official_entry.student_signed_at is None:
+        official_entry.student_signed_at = lesson.ends_at + timedelta(minutes=7)
+        official_entry.student_signature_method = LessonSignatureMethod.PAPER
     official_entry.status = LessonOfficialEntryStatus.SIGNED
-    official_entry.save(update_fields=["status", "updated_at"])
+    official_entry.save(
+        update_fields=[
+            "student_signed_at",
+            "student_signature_method",
+            "status",
+            "updated_at",
+        ]
+    )
     official_entry.lock(locked_by=lesson.completed_by)
 
 
