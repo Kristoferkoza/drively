@@ -34,7 +34,7 @@ export const BookableSlotGenerationStatusMessages = ({
                     />
                     <div className="grid gap-1">
                         <p className="font-bold">
-                            Nie udało się zapisać slotów
+                            Nie udało się zapisać terminów
                         </p>
                         <p>{commitErrorNotice.message}</p>
                         {commitErrorNotice.description && (
@@ -92,12 +92,12 @@ export const BookableSlotGenerationStatusMessages = ({
                     />
                     <div className="grid gap-2">
                         <p className="font-bold">
-                            Sloty są poprawne, ale mają luki w dostępności
+                            Terminy są poprawne, ale mają luki w dostępności
                         </p>
                         <p>
                             Sprawdź, czy te luki w zadeklarowanej dostępności
                             instruktora są zamierzone. Jeśli nie, dopasuj
-                            godziny albo długości slotów przed zapisem.
+                            godziny albo długości jazd przed zapisem.
                         </p>
                         <ul className="grid list-disc gap-1 pl-4">
                             {draftGapWarnings.map((warning) => (
@@ -130,7 +130,7 @@ export const BookableSlotGenerationStatusMessages = ({
                             Propozycje są gotowe do zapisu
                         </p>
                         <p>
-                            Sloty są ułożone chronologicznie, nie nachodzą na
+                            Terminy są ułożone chronologicznie, nie nachodzą na
                             siebie i nie mają luk w widocznej dostępności
                             instruktora.
                         </p>

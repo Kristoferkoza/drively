@@ -213,7 +213,7 @@ describe('the add-entry dialog description', () => {
             canManageBookableSlots: true,
             canProposeLesson: true,
         });
-        assert.match(text, /slot/);
+        assert.match(text, /wolny termin/);
         assert.match(text, /propozycj/);
     });
 
@@ -222,7 +222,7 @@ describe('the add-entry dialog description', () => {
             canManageBookableSlots: true,
             canProposeLesson: false,
         });
-        assert.match(text, /slot/);
+        assert.match(text, /wolny termin/);
         assert.doesNotMatch(text, /propozycj/);
     });
 
@@ -232,6 +232,6 @@ describe('the add-entry dialog description', () => {
             canProposeLesson: true,
         });
         assert.match(text, /propozycj/);
-        assert.doesNotMatch(text, /slot/);
+        assert.doesNotMatch(text, /wolny termin/);
     });
 });

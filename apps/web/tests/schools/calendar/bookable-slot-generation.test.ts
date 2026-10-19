@@ -507,7 +507,7 @@ describe('bookable slot generation helpers', () => {
                         replacementRanges: [
                             {
                                 uuid: '22222222-2222-4222-8222-222222222222',
-                                label: 'Wolny slot: poranek',
+                                label: 'Wolny termin: poranek',
                                 description: 'Bezpieczny do zastąpienia.',
                                 startTime: '08:00',
                                 endTime: '09:00',
@@ -708,7 +708,7 @@ describe('bookable slot generation helpers', () => {
                         replacementRanges: [
                             {
                                 uuid: '22222222-2222-4222-8222-222222222222',
-                                label: 'Wolny slot: poranek',
+                                label: 'Wolny termin: poranek',
                                 description: 'Bezpieczny do zastąpienia.',
                                 startTime: '08:00',
                                 endTime: '09:30',
@@ -985,7 +985,7 @@ describe('bookable slot generation helpers', () => {
             {
                 slotId: 'two',
                 message:
-                    'Slot 2026-07-06, 09:00-10:00 nachodzi na slot 2026-07-06, 08:00-09:30.',
+                    'Termin 2026-07-06, 09:00-10:00 nachodzi na termin 2026-07-06, 08:00-09:30.',
             },
         ]);
     });
@@ -1006,7 +1006,7 @@ describe('bookable slot generation helpers', () => {
             {
                 slotId: 'one',
                 message:
-                    'Slot 2026-07-06, 08 : 00-09:30 trwa 90 min, ale wybrana długość to 60 min.',
+                    'Termin 2026-07-06, 08 : 00-09:30 trwa 90 min, ale wybrana długość to 60 min.',
             },
         ]);
     });
@@ -1033,12 +1033,12 @@ describe('bookable slot generation helpers', () => {
         assert.deepEqual(result.issues, [
             {
                 slotId: 'one',
-                message: 'Slot 2026-13-99, 10:00-09:00 ma niepoprawną datę.',
+                message: 'Termin 2026-13-99, 10:00-09:00 ma niepoprawną datę.',
             },
             {
                 slotId: 'two',
                 message:
-                    'Slot 2026-06-23, 10:00-09:00 musi kończyć się po godzinie rozpoczęcia.',
+                    'Termin 2026-06-23, 10:00-09:00 musi kończyć się po godzinie rozpoczęcia.',
             },
         ]);
     });

@@ -36,14 +36,14 @@ export interface BookableSlotGenerationCommitState extends FormState {
     result?: GeneratedBookableSlotCommitResponse;
 }
 
-const CREATE_SLOT_ERROR_MESSAGE = 'Nie udało się dodać slotów rezerwacyjnych.';
-const HIDE_SLOT_ERROR_MESSAGE = 'Nie udało się ukryć slotu rezerwacyjnego.';
+const CREATE_SLOT_ERROR_MESSAGE = 'Nie udało się dodać wolnych terminów.';
+const HIDE_SLOT_ERROR_MESSAGE = 'Nie udało się ukryć wolnego terminu.';
 const RESCHEDULE_SLOT_ERROR_MESSAGE =
-    'Nie udało się zmienić terminu slotu rezerwacyjnego.';
+    'Nie udało się zmienić godzin wolnego terminu.';
 const GENERATE_PREVIEW_ERROR_MESSAGE =
-    'Nie udało się wygenerować podglądu slotów.';
+    'Nie udało się wygenerować podglądu terminów.';
 const GENERATE_COMMIT_ERROR_MESSAGE =
-    'Nie udało się zapisać wygenerowanych slotów.';
+    'Nie udało się zapisać wygenerowanych terminów.';
 
 const getCalendarPaths = (schoolSlug: string) => [
     schoolRoutes.lessonCalendar.format({ schoolSlug }),
@@ -76,9 +76,9 @@ export const createBookableSlotsAction = createMutationAction<
         return {
             success: true,
             message: `Dodano ${formatCountPl(count, {
-                one: 'slot rezerwacyjny',
-                few: 'sloty rezerwacyjne',
-                many: 'slotów rezerwacyjnych',
+                one: 'wolny termin',
+                few: 'wolne terminy',
+                many: 'wolnych terminów',
             })}.`,
         };
     },
@@ -106,7 +106,7 @@ export const hideBookableSlotAction = createMutationAction<
     revalidate: ({ input }) => getCalendarPaths(input.schoolSlug),
     success: () => ({
         success: true,
-        message: 'Slot rezerwacyjny został ukryty przed kursantami.',
+        message: 'Wolny termin został ukryty przed kursantami.',
     }),
     errorMessage: HIDE_SLOT_ERROR_MESSAGE,
     logLabel: 'hideBookableSlotAction',
@@ -136,7 +136,7 @@ export const rescheduleBookableSlotAction = createMutationAction<
     revalidate: ({ input }) => getCalendarPaths(input.schoolSlug),
     success: () => ({
         success: true,
-        message: 'Zmieniono termin slotu rezerwacyjnego.',
+        message: 'Zmieniono godziny wolnego terminu.',
     }),
     errorMessage: RESCHEDULE_SLOT_ERROR_MESSAGE,
     logLabel: 'rescheduleBookableSlotAction',
@@ -176,10 +176,11 @@ export const generateBookableSlotsPreviewAction = createMutationAction<
         return {
             success: true,
             preview,
-            message:
-                slotCount === 1
-                    ? 'Wygenerowano 1 proponowany slot.'
-                    : `Wygenerowano ${slotCount} proponowanych slotów.`,
+            message: `Wygenerowano ${formatCountPl(slotCount, {
+                one: 'proponowany termin',
+                few: 'proponowane terminy',
+                many: 'proponowanych terminów',
+            })}.`,
         };
     },
     errorMessage: GENERATE_PREVIEW_ERROR_MESSAGE,
@@ -221,15 +222,15 @@ export const commitGeneratedBookableSlotsAction = createMutationAction<
         const raw: unknown = await result.json();
         const parsed = rawGeneratedBookableSlotCommitResponseSchema.parse(raw);
         const createdLabel = `Dodano ${formatCountPl(parsed.createdCount, {
-            one: 'slot',
-            few: 'sloty',
-            many: 'slotów',
+            one: 'termin',
+            few: 'terminy',
+            many: 'terminów',
         })}`;
         const deletedLabel = parsed.deletedCount
             ? ` Usunięto ${formatCountPl(parsed.deletedCount, {
-                  one: 'wolny slot',
-                  few: 'wolne sloty',
-                  many: 'wolnych slotów',
+                  one: 'wolny termin',
+                  few: 'wolne terminy',
+                  many: 'wolnych terminów',
               })}.`
             : '';
 

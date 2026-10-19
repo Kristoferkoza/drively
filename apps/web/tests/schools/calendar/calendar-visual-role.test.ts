@@ -35,7 +35,7 @@ describe('school calendar visual roles', () => {
                 type: 'bookable_slot',
                 isBlocking: false,
             }),
-            'Slot',
+            'Wolny termin',
         );
         assert.equal(
             getSchoolScheduleCalendarKindLabel({
@@ -64,7 +64,7 @@ describe('school calendar visual roles', () => {
                 startTime: '08:00',
                 endTime: '09:00',
                 durationMinutes: 60,
-                title: 'Slot do rezerwacji',
+                title: 'Wolny termin do rezerwacji',
                 subtitle: '',
                 status: 'available',
                 statusLabel: 'Dostępny',
@@ -78,7 +78,7 @@ describe('school calendar visual roles', () => {
         ]);
 
         assert.equal(event?.visualRole, 'event');
-        assert.equal(event?.kindLabel, 'Slot');
+        assert.equal(event?.kindLabel, 'Wolny termin');
     });
 });
 

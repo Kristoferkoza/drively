@@ -94,9 +94,7 @@ export const BookableSlotEmptyCellAction = ({
                 <Tabs defaultValue={defaultTab} className="gap-4">
                     <TabsList>
                         {canManageBookableSlots && (
-                            <TabsTrigger value="slot">
-                                Slot rezerwacyjny
-                            </TabsTrigger>
+                            <TabsTrigger value="slot">Wolny termin</TabsTrigger>
                         )}
                         {canProposeLesson && (
                             <TabsTrigger value="lesson">

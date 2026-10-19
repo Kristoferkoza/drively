@@ -78,7 +78,7 @@ export const getBookableSlotAvailabilityStatus = ({
             kind: 'destructive',
             title: 'Ten dzień już minął',
             description:
-                'Slot do rezerwacji wystawia się na dzisiaj albo na później. Wybierz inną datę.',
+                'Wolny termin wystawia się na dzisiaj albo na później. Wybierz inną datę.',
         };
     }
 
@@ -91,7 +91,7 @@ export const getBookableSlotAvailabilityStatus = ({
             kind: 'muted',
             title: 'Podgląd dotyczy aktualnego grafiku',
             description:
-                'Po zmianie instruktora system sprawdzi dostępność dopiero przy zapisie slotu.',
+                'Po zmianie instruktora system sprawdzi dostępność dopiero przy zapisie terminu.',
         };
     }
 

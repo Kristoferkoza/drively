@@ -146,7 +146,7 @@ def generate_instructor_bookable_slot_preview(
         raise ValidationError(
             {
                 "preferredDurationMinutes": (
-                    "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut."
+                    "Wybierz preferowaną długość jazdy: 60, 90 albo 120 minut."
                 )
             },
             code="invalid_slot_duration",

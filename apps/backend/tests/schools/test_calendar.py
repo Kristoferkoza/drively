@@ -139,7 +139,7 @@ def test_school_calendar_range_returns_calendar_layers():
     ]
     assert response.data["legend"] == [
         {"type": "lesson", "label": "Jazdy i propozycje terminów"},
-        {"type": "bookable_slot", "label": "Sloty dostępne do rezerwacji"},
+        {"type": "bookable_slot", "label": "Wolne terminy do rezerwacji"},
         {"type": "availability_segment", "label": "Dostępność i niedostępność"},
     ]
     event_types = {event["type"] for event in response.data["events"]}
@@ -1052,7 +1052,7 @@ def test_reschedule_bookable_slot_rejects_hidden_slot():
     )
 
     assert response.status_code == 400
-    assert "ukrytego slotu" in str(response.data)
+    assert "ukrytego wolnego terminu" in str(response.data)
 
 
 def test_instructor_cannot_reschedule_another_instructors_slot_but_manager_can():

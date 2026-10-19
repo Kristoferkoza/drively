@@ -84,9 +84,9 @@ export const BookableSlotGenerationDraftReview = ({
         <div className="rounded-lg border p-4">
             <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                 <div>
-                    <Heading level={3}>Proponowane sloty</Heading>
+                    <Heading level={3}>Proponowane terminy</Heading>
                     <p className="text-muted-foreground text-sm">
-                        Możesz dodać slot ręcznie, usunąć propozycję albo
+                        Możesz dodać termin ręcznie, usunąć propozycję albo
                         zmienić datę, godziny i długość przed zapisem.
                     </p>
                 </div>
@@ -104,7 +104,7 @@ export const BookableSlotGenerationDraftReview = ({
                         icon={Plus}
                         onClick={onAddDraftSlot}
                     >
-                        Dodaj slot
+                        Dodaj wolny termin
                     </Button>
                 </div>
             </div>
@@ -115,7 +115,7 @@ export const BookableSlotGenerationDraftReview = ({
                     size="sm"
                     className="mt-4"
                     title="Podgląd nie ma propozycji w tym zakresie"
-                    description="Dni poniżej mówią, dlaczego nie dostały terminów. Możesz dodać slot ręcznie albo wygenerować podgląd z innymi datami lub długością."
+                    description="Dni poniżej mówią, dlaczego nie dostały terminów. Możesz dodać termin ręcznie albo wygenerować podgląd z innymi datami lub długością."
                 />
             ) : (
                 <BookableSlotDraftAccordion
@@ -134,7 +134,7 @@ export const BookableSlotGenerationDraftReview = ({
 
         <div className="grid gap-2">
             <Label htmlFor="bookable-slot-generation-note">
-                Notatka dla slotów
+                Notatka dla terminów
             </Label>
             <Input
                 id="bookable-slot-generation-note"
@@ -161,7 +161,7 @@ export const BookableSlotGenerationDraftReview = ({
             }
             className="w-full sm:w-auto"
         >
-            {commitPending ? 'Zapisuję...' : 'Zapisz wygenerowane sloty'}
+            {commitPending ? 'Zapisuję...' : 'Zapisz wygenerowane terminy'}
         </Button>
     </form>
 );

@@ -68,20 +68,20 @@ const getBookableSlotSummary = (
     const total = end - start;
 
     if (total < duration) {
-        return 'Zakres jest krótszy niż wybrana długość slotu.';
+        return 'Zakres jest krótszy niż wybrana długość jazdy.';
     }
 
     if (total % duration !== 0) {
-        return 'Zakres zostawi pustą przerwę. Zmień koniec albo długość slotu.';
+        return 'Zakres zostawi pustą przerwę. Zmień koniec albo długość jazdy.';
     }
 
     const count = total / duration;
-    if (count === 1) return 'Zostanie dodany 1 slot rezerwacyjny.';
+    if (count === 1) return 'Zostanie dodany 1 wolny termin.';
 
     return `Zostaną dodane ${formatCountPl(count, {
-        one: 'slot rezerwacyjny',
-        few: 'sloty rezerwacyjne',
-        many: 'slotów rezerwacyjnych',
+        one: 'wolny termin',
+        few: 'wolne terminy',
+        many: 'wolnych terminów',
     })}.`;
 };
 
@@ -202,10 +202,10 @@ export const BookableSlotsForm = ({
                                     {selectedInstructorName}
                                 </p>
                                 <p className="text-muted-foreground">
-                                    Slot zostanie dodany do grafiku instruktora
-                                    aktualnie wybranego w kalendarzu. Zmień
-                                    filtr nad kalendarzem, żeby pracować na
-                                    innym instruktorze.
+                                    Wolny termin zostanie dodany do grafiku
+                                    instruktora aktualnie wybranego w
+                                    kalendarzu. Zmień filtr nad kalendarzem,
+                                    żeby pracować na innym instruktorze.
                                 </p>
                             </div>
                         </div>
@@ -266,7 +266,7 @@ export const BookableSlotsForm = ({
                         disabled={pending || !instructorUuid}
                         className="w-full sm:w-auto"
                     >
-                        Dodaj slot
+                        Dodaj wolny termin
                     </Button>
                 </div>
             </form>

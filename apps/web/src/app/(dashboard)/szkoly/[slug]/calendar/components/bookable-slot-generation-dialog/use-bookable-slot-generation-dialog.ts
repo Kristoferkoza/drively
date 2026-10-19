@@ -130,7 +130,7 @@ export const useBookableSlotGenerationDialog = ({
             setCommitErrorNotice({
                 message:
                     state.message ??
-                    'Nie udało się zapisać wygenerowanych slotów.',
+                    'Nie udało się zapisać wygenerowanych terminów.',
                 description: state.description,
             });
         },

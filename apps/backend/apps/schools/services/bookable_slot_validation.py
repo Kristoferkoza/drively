@@ -44,7 +44,7 @@ def _get_active_bookable_slot_ranges_for_date(school, instructor, date_value, *,
 def _slot_window_minutes(*, starts_at, ends_at, duration_minutes):
     if duration_minutes not in SLOT_DURATION_CHOICES:
         raise ValidationError(
-            {"durationMinutes": "Wybierz długość slotu: 60, 90 albo 120 minut."},
+            {"durationMinutes": "Wybierz długość jazdy: 60, 90 albo 120 minut."},
             code="invalid_slot_duration",
         )
 
@@ -61,7 +61,8 @@ def _slot_window_minutes(*, starts_at, ends_at, duration_minutes):
 def _reject_slot_in_past(date_value, starts_at):
     if timezone.make_aware(datetime.combine(date_value, starts_at)) <= timezone.now():
         raise ValidationError(
-            {"date": "Sloty można dodać tylko dla przyszłych terminów."}, code="slot_date_in_past"
+            {"date": "Wolny termin można wystawić tylko na dzisiaj albo później."},
+            code="slot_date_in_past",
         )
 
 
@@ -72,15 +73,15 @@ def _validate_slot_window(*, date_value, starts_at, ends_at, duration_minutes):
     total_minutes = end_minutes - start_minutes
     if total_minutes < duration_minutes:
         raise ValidationError(
-            {"endTime": "Zakres musi pomieścić co najmniej jeden slot wybranej długości."},
+            {"endTime": "Zakres musi pomieścić co najmniej jedną jazdę wybranej długości."},
             code="range_shorter_than_slot",
         )
     if total_minutes % duration_minutes != 0:
         raise ValidationError(
             {
                 "endTime": (
-                    "Zakres musi dzielić się równo na sloty. "
-                    "Zmień godzinę zakończenia albo długość slotu, "
+                    "Zakres musi dzielić się równo na jazdy wybranej długości. "
+                    "Zmień godzinę zakończenia albo długość jazdy, "
                     "aby nie zostawiać pustej przerwy."
                 )
             },
@@ -96,7 +97,7 @@ def _validate_single_slot_window(*, date_value, starts_at, ends_at, duration_min
     )
     if end_minutes - start_minutes != duration_minutes:
         raise ValidationError(
-            {"durationMinutes": "Długość slotu musi odpowiadać zakresowi godzin."},
+            {"durationMinutes": "Długość jazdy musi odpowiadać zakresowi godzin."},
             code="duration_mismatches_range",
         )
     _reject_slot_in_past(date_value, starts_at)
@@ -139,7 +140,7 @@ def _get_requested_slots_to_delete(*, existing_slots, slot_uuids_to_delete):
         raise ValidationError(
             {
                 "existingSlotUuidsToDelete": (
-                    "Nie znaleziono jednego z aktywnych slotów do usunięcia. "
+                    "Nie znaleziono jednego z wolnych terminów do usunięcia. "
                     "Odśwież podgląd generatora i spróbuj ponownie."
                 )
             },
@@ -153,7 +154,7 @@ def _validate_slots_to_delete_are_free(slots_to_delete, lesson_ranges_by_date):
         starts_at = timezone.make_aware(datetime.combine(slot.date, slot.starts_at))
         if starts_at <= timezone.now():
             raise ValidationError(
-                {"existingSlotUuidsToDelete": "Nie można usuwać slotów z przeszłości."},
+                {"existingSlotUuidsToDelete": "Nie można usuwać wolnych terminów z przeszłości."},
                 code="slot_in_past",
             )
         if range_overlaps(
@@ -164,7 +165,7 @@ def _validate_slots_to_delete_are_free(slots_to_delete, lesson_ranges_by_date):
             raise ValidationError(
                 {
                     "existingSlotUuidsToDelete": (
-                        "Nie można usunąć slotu, który został już zajęty przez lekcję."
+                        "Nie można usunąć terminu, który został już zajęty przez lekcję."
                     )
                 },
                 code="slot_already_booked",
@@ -188,6 +189,6 @@ def _validate_generated_slots_do_not_overlap(slot_payloads):
         date_ranges = ranges_by_date.setdefault(slot_payload["date"], [])
         if range_overlaps(start_minutes, end_minutes, date_ranges):
             raise ValidationError(
-                {"slots": "Proponowane sloty nie mogą na siebie nachodzić."}, code="slots_overlap"
+                {"slots": "Proponowane terminy nie mogą na siebie nachodzić."}, code="slots_overlap"
             )
         date_ranges.append((start_minutes, end_minutes))

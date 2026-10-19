@@ -28,9 +28,9 @@ const formatBlockedRangeCount = (count: number) =>
 
 export const formatScheduledLessonBlockCount = (count: number) =>
     formatCountPl(count, {
-        one: 'blokada lekcją',
-        few: 'blokady lekcjami',
-        many: 'blokad lekcjami',
+        one: 'zakres zajęty lekcją',
+        few: 'zakresy zajęte lekcjami',
+        many: 'zakresów zajętych lekcjami',
     });
 
 export const formatInstructorUnavailabilityBlockCount = (count: number) =>
@@ -42,9 +42,9 @@ export const formatInstructorUnavailabilityBlockCount = (count: number) =>
 
 export const formatExistingBookableSlotBlockCount = (count: number) =>
     formatCountPl(count, {
-        one: 'blokada istniejącym slotem',
-        few: 'blokady istniejącymi slotami',
-        many: 'blokad istniejącymi slotami',
+        one: 'zakres zajęty istniejącym terminem',
+        few: 'zakresy zajęte istniejącymi terminami',
+        many: 'zakresów zajętych istniejącymi terminami',
     });
 
 export const formatBlockedRangeGroupCount = (
@@ -74,7 +74,7 @@ export const getBlockedRangeGroupTitle = (
         case 'instructor_unavailability':
             return 'Niedostępności';
         case 'existing_bookable_slot':
-            return 'Istniejące sloty';
+            return 'Istniejące wolne terminy';
         default: {
             const _exhaustive: never = source;
             return _exhaustive;
@@ -105,9 +105,9 @@ export const formatReadyDayCount = (count: number) =>
 
 export const formatNoSlotDayCount = (count: number) =>
     formatCountPl(count, {
-        one: 'dzień bez slotów',
-        few: 'dni bez slotów',
-        many: 'dni bez slotów',
+        one: 'dzień bez terminów',
+        few: 'dni bez terminów',
+        many: 'dni bez terminów',
     });
 
 export const formatWarningDayCount = (count: number) =>
@@ -154,9 +154,9 @@ const formatTooShortRemainingRangeWarningCount = (count: number) =>
 
 const formatReplacementSlotCount = (count: number) =>
     formatCountPl(count, {
-        one: 'slot do zastąpienia',
-        few: 'sloty do zastąpienia',
-        many: 'slotów do zastąpienia',
+        one: 'termin do zastąpienia',
+        few: 'terminy do zastąpienia',
+        many: 'terminów do zastąpienia',
     });
 
 export const formatDiagnosticsBadgeLabel = (
@@ -164,7 +164,7 @@ export const formatDiagnosticsBadgeLabel = (
 ) => {
     switch (badge.type) {
         case 'no_slots':
-            return 'brak slotów';
+            return 'brak terminów';
         case 'no_availability':
             return formatNoAvailabilityWarningCount(badge.count);
         case 'fully_blocked':
@@ -193,7 +193,7 @@ export const attentionFilters: {
     value: GeneratedBookableSlotPreviewAttentionFilter;
 }[] = [
     { label: 'Wszystkie', value: 'all' },
-    { label: 'Brak slotów', value: 'no_slots' },
+    { label: 'Brak terminów', value: 'no_slots' },
     { label: 'Brak dostępności', value: 'no_availability' },
     { label: 'Całość zablokowana', value: 'fully_blocked' },
     { label: 'Przeszły dzień', value: 'past_day' },
@@ -203,7 +203,10 @@ export const attentionFilters: {
         label: 'Blokady: niedostępności',
         value: 'blocked_instructor_unavailability',
     },
-    { label: 'Blokady: sloty', value: 'blocked_existing_bookable_slot' },
+    {
+        label: 'Blokady: wolne terminy',
+        value: 'blocked_existing_bookable_slot',
+    },
 ];
 
 export const getDaySummary = (day: GeneratedBookableSlotDay) =>

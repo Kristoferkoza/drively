@@ -124,7 +124,7 @@ export default function SchoolSlotsScreen() {
             setError(
                 apiErrorMessage(cause, {
                     fallback:
-                        'Nie udało się opublikować terminów. Spróbuj ponownie.',
+                        'Nie udało się wystawić terminów. Spróbuj ponownie.',
                 }),
             ),
     });
@@ -135,14 +135,10 @@ export default function SchoolSlotsScreen() {
             setError(problem);
             return;
         }
-        Alert.alert(
-            'Opublikować terminy?',
-            describePublication(selected.size),
-            [
-                { text: 'Wróć', style: 'cancel' },
-                { text: 'Publikuję', onPress: () => commit.mutate() },
-            ],
-        );
+        Alert.alert('Wystawić terminy?', describePublication(selected.size), [
+            { text: 'Wróć', style: 'cancel' },
+            { text: 'Wystawiam', onPress: () => commit.mutate() },
+        ]);
     };
 
     const proposals = days ?? [];

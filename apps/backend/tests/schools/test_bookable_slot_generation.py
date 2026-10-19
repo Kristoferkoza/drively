@@ -362,11 +362,9 @@ def test_bookable_slot_generation_preview_includes_day_diagnostics():
             "endTime": "15:00",
             "durationMinutes": 60,
             "source": "existing_bookable_slot",
-            "sourceLabel": "Istniejący slot",
-            "label": "Istniejący wolny slot",
-            "description": (
-                "Blokuje generator, bo tryb zastępowania wolnych slotów jest " "wyłączony."
-            ),
+            "sourceLabel": "Istniejący wolny termin",
+            "label": "Istniejący wolny termin",
+            "description": "Blokuje generator, bo zastępowanie wolnych terminów jest wyłączone.",
         },
     ]
     assert diagnostics["message"] == "Generator znalazł propozycje dla tego dnia."
@@ -476,7 +474,7 @@ def test_bookable_slot_generation_replace_mode_marks_only_free_existing_slots_to
             "startTime": "08:00",
             "endTime": "09:30",
             "durationMinutes": 90,
-            "label": "Wolny slot: Poranny slot demo",
+            "label": "Wolny termin: Poranny slot demo",
             "description": (
                 "Zostanie usunięty przy zapisie, bo jest aktywny, zaczyna się "
                 "w przyszłości i nie koliduje z zaplanowaną lekcją."

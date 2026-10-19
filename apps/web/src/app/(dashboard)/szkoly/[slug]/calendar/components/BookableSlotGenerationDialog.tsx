@@ -64,14 +64,14 @@ export const BookableSlotGenerationDialog = ({
                 onClick={() => dialog.setOpen(true)}
                 disabled={!dialog.hasInstructorContext}
             >
-                Wygeneruj sloty
+                Wygeneruj wolne terminy
             </Button>
 
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-4xl">
                 <DialogHeader>
-                    <DialogTitle>Wygeneruj sloty rezerwacyjne</DialogTitle>
+                    <DialogTitle>Wygeneruj wolne terminy</DialogTitle>
                     <DialogDescription>
-                        Wygeneruj propozycję slotów dla wybranego zakresu dat,
+                        Wygeneruj propozycję terminów dla wybranego zakresu dat,
                         sprawdź ją i zapisz dopiero po ewentualnych zmianach.
                     </DialogDescription>
                 </DialogHeader>
@@ -175,7 +175,7 @@ export const BookableSlotGenerationDialog = ({
                 ) : (
                     <div className="text-warning-text rounded-lg border border-yellow-500/30 bg-yellow-500/12 px-4 py-3 text-sm">
                         Wybierz instruktora w filtrze kalendarza, żeby
-                        wygenerować sloty dla jego grafiku.
+                        wygenerować wolne terminy dla jego grafiku.
                     </div>
                 )}
             </DialogContent>

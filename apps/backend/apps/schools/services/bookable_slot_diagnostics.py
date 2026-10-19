@@ -108,19 +108,19 @@ def _build_unavailability_block_description(slot):
 def _build_existing_slot_block_label(slot):
     note = slot.note.strip()
     if note:
-        return f"Istniejący wolny slot: {note}"
-    return "Istniejący wolny slot"
+        return f"Istniejący wolny termin: {note}"
+    return "Istniejący wolny termin"
 
 
 def _build_existing_slot_block_description():
-    return "Blokuje generator, bo tryb zastępowania wolnych slotów jest wyłączony."
+    return "Blokuje generator, bo zastępowanie wolnych terminów jest wyłączone."
 
 
 def _build_replacement_slot_label(slot):
     note = slot.note.strip()
     if note:
-        return f"Wolny slot: {note}"
-    return "Wolny slot"
+        return f"Wolny termin: {note}"
+    return "Wolny termin"
 
 
 def _build_replacement_slot_description():
@@ -203,7 +203,7 @@ def _existing_slot_block_payloads_for_date(
             time_to_minutes(slot.starts_at),
             time_to_minutes(slot.ends_at),
             source=SLOT_GENERATION_BLOCK_SOURCE_EXISTING_BOOKABLE_SLOT,
-            source_label="Istniejący slot",
+            source_label="Istniejący wolny termin",
             label=_build_existing_slot_block_label(slot),
             description=_build_existing_slot_block_description(),
         )
@@ -238,7 +238,7 @@ def _build_preview_diagnostics(
         else:
             message = (
                 "Pozostałe zakresy są za krótkie albo nie dają się pociąć "
-                "na sloty 60, 90 lub 120 minut."
+                "na jazdy po 60, 90 lub 120 minut."
             )
             warnings.append(
                 _build_warning(

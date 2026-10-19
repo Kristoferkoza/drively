@@ -67,7 +67,7 @@ export const BookableSlotDraftAccordion = ({
                     key={group.date}
                     value={group.date}
                     title={group.date}
-                    description="Kliknij, żeby zwinąć albo rozwinąć sloty tego dnia."
+                    description="Kliknij, żeby zwinąć albo rozwinąć terminy tego dnia."
                     tone={
                         hasInvalidSlots
                             ? 'danger'
@@ -205,7 +205,7 @@ const BookableSlotDraftRow = ({
                 size="sm"
                 icon={Copy}
                 onClick={() => onDuplicateDraftSlot(slot)}
-                aria-label={`Duplikuj slot ${getBookableSlotGenerationSlotLabel(
+                aria-label={`Duplikuj termin ${getBookableSlotGenerationSlotLabel(
                     slot,
                 )}`}
             >
@@ -217,7 +217,7 @@ const BookableSlotDraftRow = ({
                 size="sm"
                 icon={CalendarPlus}
                 onClick={() => onCopyDraftSlotToNextDay(slot)}
-                aria-label={`Skopiuj slot ${getBookableSlotGenerationSlotLabel(
+                aria-label={`Skopiuj termin ${getBookableSlotGenerationSlotLabel(
                     slot,
                 )} na kolejny dzień`}
             >
@@ -229,7 +229,7 @@ const BookableSlotDraftRow = ({
                 size="sm"
                 icon={Trash2}
                 onClick={() => onRemoveDraftSlot(slot.id)}
-                aria-label={`Usuń slot ${getBookableSlotGenerationSlotLabel(slot)}`}
+                aria-label={`Usuń termin ${getBookableSlotGenerationSlotLabel(slot)}`}
             >
                 Usuń
             </Button>

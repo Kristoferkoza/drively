@@ -103,12 +103,11 @@ export const BookableSlotGenerationSettingsForm = ({
                 className="grid gap-1 font-normal max-sm:min-h-11"
             >
                 <span className="font-bold">
-                    Zastąp wolne istniejące sloty w tym zakresie
+                    Zastąp istniejące wolne terminy w tym zakresie
                 </span>
                 <span className="text-muted-foreground">
-                    Wolne sloty zostaną usunięte przy zapisie, żeby nie
-                    zostawiać szumu w kalendarzu. Zajęte sloty nie zostaną
-                    ruszone.
+                    Wolne terminy w tym zakresie zostaną usunięte przy zapisie i
+                    zastąpione nowymi. Zarezerwowane terminy zostają bez zmian.
                 </span>
             </Label>
         </div>

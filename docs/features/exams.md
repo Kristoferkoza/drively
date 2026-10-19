@@ -209,7 +209,7 @@ daty oznaczało telefon do biura.
 Na telefonie kursant **dodaje i zmienia własny termin WORD**: typ (teoria albo
 praktyka), datę, godzinę i opcjonalną notatkę, na przykład który to ośrodek.
 
-Godzina jest wymagana razem z datą, a nie domyślana na północ. Slot w WORD ma
+Godzina jest wymagana razem z datą, a nie domyślana na północ. Termin w WORD ma
 zawsze godzinę, a ciche 00:00 ustawiłoby przypomnienie w środku nocy przed
 egzaminem w południe.
 

@@ -116,13 +116,13 @@ export const parseCreateBookableSlotsInput = (
     if (!schoolSlug || !date || !startTime || !endTime) {
         return {
             success: false,
-            message: 'Uzupełnij datę oraz godziny zakresu slotów.',
+            message: 'Uzupełnij datę oraz godziny zakresu.',
         };
     }
 
     const durationError = validateDurationMinutes(
         durationMinutes,
-        'Wybierz długość slotu: 60, 90 albo 120 minut.',
+        'Wybierz długość jazdy: 60, 90 albo 120 minut.',
     );
     if (durationError) return durationError;
 
@@ -151,7 +151,7 @@ export const parseHideBookableSlotInput = (
     if (!schoolSlug || !slotUuid) {
         return {
             success: false,
-            message: 'Nie udało się rozpoznać slotu do ukrycia.',
+            message: 'Nie udało się rozpoznać terminu do ukrycia.',
         };
     }
 
@@ -171,7 +171,7 @@ export const parseRescheduleBookableSlotInput = (
     if (!schoolSlug || !slotUuid || !startTime || !endTime) {
         return {
             success: false,
-            message: 'Nie udało się rozpoznać nowego terminu slotu.',
+            message: 'Nie udało się rozpoznać nowych godzin terminu.',
         };
     }
 
@@ -197,7 +197,7 @@ export const parseGenerateBookableSlotsPreviewInput = (
         return {
             success: false,
             message:
-                'Wybierz zakres dat, dla którego chcesz wygenerować sloty.',
+                'Wybierz zakres dat, dla którego chcesz wygenerować wolne terminy.',
         };
     }
 
@@ -221,7 +221,7 @@ export const parseGenerateBookableSlotsPreviewInput = (
 
     const durationError = validateDurationMinutes(
         durationMinutes,
-        'Wybierz preferowaną długość slotu: 60, 90 albo 120 minut.',
+        'Wybierz preferowaną długość jazdy: 60, 90 albo 120 minut.',
     );
     if (durationError) return durationError;
 
@@ -251,7 +251,7 @@ export const parseGeneratedBookableSlotsCommitInput = (
     if (!schoolSlug || !payloadJson) {
         return {
             success: false,
-            message: 'Brakuje danych wygenerowanych slotów do zapisania.',
+            message: 'Brakuje danych wygenerowanych terminów do zapisania.',
         };
     }
 
@@ -261,7 +261,7 @@ export const parseGeneratedBookableSlotsCommitInput = (
     } catch {
         return {
             success: false,
-            message: 'Nie udało się odczytać wygenerowanych slotów.',
+            message: 'Nie udało się odczytać wygenerowanych terminów.',
         };
     }
 
@@ -271,7 +271,7 @@ export const parseGeneratedBookableSlotsCommitInput = (
     if (!parsedPayload.success) {
         return {
             success: false,
-            message: 'Sprawdź wygenerowane sloty przed zapisem.',
+            message: 'Sprawdź wygenerowane terminy przed zapisem.',
         };
     }
 
@@ -291,7 +291,7 @@ export const parseGeneratedBookableSlotsCommitInput = (
             success: false,
             message:
                 firstIssue?.message ??
-                'Popraw wygenerowane sloty przed zapisem.',
+                'Popraw wygenerowane terminy przed zapisem.',
         };
     }
 

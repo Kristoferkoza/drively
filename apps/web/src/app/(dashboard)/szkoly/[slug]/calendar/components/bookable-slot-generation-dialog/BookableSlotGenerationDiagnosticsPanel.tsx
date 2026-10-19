@@ -89,10 +89,10 @@ const DiagnosticsDayContent = ({ day }: { day: GeneratedBookableSlotDay }) => (
 
         {day.diagnostics.replacementRanges.length > 0 && (
             <div className="text-info-text grid gap-2 rounded-lg border border-blue-600/25 bg-blue-600/10 px-4 py-3 text-sm">
-                <p className="font-bold">Wolne sloty do zastąpienia</p>
+                <p className="font-bold">Wolne terminy do zastąpienia</p>
                 <p className="text-info-text/80">
-                    Te sloty zostaną usunięte przy zapisie, bo są bezpieczne do
-                    zastąpienia nowo wygenerowanym planem.
+                    Te terminy zostaną usunięte przy zapisie, bo są bezpieczne
+                    do zastąpienia nowo wygenerowanym planem.
                 </p>
                 <ReplacementRangeList
                     ranges={day.diagnostics.replacementRanges}
@@ -151,7 +151,7 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
                         aria-hidden="true"
                     />
                     <div className="grid gap-1">
-                        <Heading level={3}>Diagnostyka podglądu</Heading>
+                        <Heading level={3}>Szczegóły dni</Heading>
                         <p className="text-muted-foreground text-sm">
                             Sprawdź, z jakiej dostępności korzysta generator i
                             co zostało odjęte przed utworzeniem propozycji.
@@ -224,14 +224,14 @@ export const BookableSlotGenerationDiagnosticsPanel = ({
             {showOnlyAttentionDays && hiddenDayCount > 0 && (
                 <p className="bg-muted/30 text-muted-foreground mt-4 rounded-lg border px-4 py-3 text-sm">
                     Ukryto {formatHiddenDayCount(hiddenDayCount)}. Te dni nie
-                    pasują do aktualnego filtra diagnostyki.
+                    pasują do wybranego filtra.
                 </p>
             )}
 
             {visibleDays.length === 0 ? (
                 <p className="text-success-text mt-4 rounded-lg border border-green-600/25 bg-green-600/10 px-4 py-3 text-sm">
-                    Brak dni pasujących do aktualnego filtra diagnostyki. Zmień
-                    typ uwagi albo pokaż pełną listę dni.
+                    Brak dni pasujących do wybranego filtra. Zmień typ uwagi
+                    albo pokaż pełną listę dni.
                 </p>
             ) : (
                 <BookableSlotGenerationDayAccordion

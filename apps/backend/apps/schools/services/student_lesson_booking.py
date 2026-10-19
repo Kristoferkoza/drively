@@ -130,7 +130,7 @@ def _get_student_booking_slot(*, school, instructor, slot_uuid):
     if slot is None:
         raise ValidationError(
             {
-                "bookableSlotUuid": ("Ten termin nie jest już dostępny. Wybierz inny slot."),
+                "bookableSlotUuid": ("Ten termin nie jest już dostępny. Wybierz inny."),
             },
             code="slot_no_longer_available",
         )
@@ -140,7 +140,7 @@ def _get_student_booking_slot(*, school, instructor, slot_uuid):
     if starts_at <= timezone.now():
         raise ValidationError(
             {
-                "bookableSlotUuid": ("Ten termin już się rozpoczął. Wybierz inny slot."),
+                "bookableSlotUuid": ("Ten termin już się rozpoczął. Wybierz inny."),
             },
             code="slot_already_started",
         )

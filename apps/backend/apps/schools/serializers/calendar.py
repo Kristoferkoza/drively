@@ -118,7 +118,7 @@ class SchoolCalendarBookableSlotGenerationPreviewRequestSerializer(
     def validate_preferredDurationMinutes(self, value):
         return validate_slot_duration_choice(
             value,
-            "Wybierz preferowaną długość slotu: 60, 90 albo 120 minut.",
+            "Wybierz preferowaną długość jazdy: 60, 90 albo 120 minut.",
         )
 
     def validate(self, attrs):
@@ -231,7 +231,7 @@ class SchoolCalendarGeneratedBookableSlotCommitItemSerializer(serializers.Serial
     def validate_durationMinutes(self, value):
         return validate_slot_duration_choice(
             value,
-            "Wybierz długość slotu: 60, 90 albo 120 minut.",
+            "Wybierz długość jazdy: 60, 90 albo 120 minut.",
         )
 
 
@@ -250,11 +250,11 @@ class SchoolCalendarBookableSlotGenerationCommitRequestSerializer(
     def validate_slots(self, value):
         if not value:
             raise serializers.ValidationError(
-                "Wybierz co najmniej jeden slot do zapisania.", code="slots_required"
+                "Wybierz co najmniej jeden termin do zapisania.", code="slots_required"
             )
         if len(value) > 120:
             raise serializers.ValidationError(
-                "Jednorazowo możesz zapisać maksymalnie 120 slotów.", code="too_many_slots"
+                "Naraz możesz wystawić najwyżej 120 wolnych terminów.", code="too_many_slots"
             )
         return value
 

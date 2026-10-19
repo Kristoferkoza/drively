@@ -162,7 +162,7 @@ export const cancelMyCourseLessonAction = async (
         success: () => ({
             success: true,
             message: 'Jazda została odwołana.',
-            description: 'Zwolniony termin wrócił do puli wolnych slotów.',
+            description: 'Zwolniony termin znów jest wolny u instruktora.',
         }),
         invalidMessage: 'Nieprawidłowe dane odwołania jazdy.',
         errorMessage: 'Nie udało się odwołać jazdy.',

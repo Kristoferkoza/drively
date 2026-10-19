@@ -148,9 +148,8 @@ const LessonCalendarPage = async ({
                     </div>
                     <p className="text-muted-foreground max-w-3xl text-sm">
                         Ten widok pokazuje lekcje, propozycje, dostępność,
-                        niedostępności oraz sloty rezerwacyjne wybranego
-                        instruktora. Zakres dat zmienisz bezpośrednio w nagłówku
-                        kalendarza.
+                        niedostępności oraz wolne terminy wybranego instruktora.
+                        Zakres dat zmienisz bezpośrednio w nagłówku kalendarza.
                     </p>
                 </div>
                 <p className="text-muted-foreground text-sm md:text-right">
@@ -188,7 +187,7 @@ const LessonCalendarPage = async ({
                 instructors={calendar.instructors}
                 lessonSchedulingOptions={lessonSchedulingOptions}
                 emptyTitle="Brak wpisów tego dnia"
-                emptyDescription="Wybrany instruktor nie ma jeszcze lekcji, slotów ani wyjątków dostępności w tym dniu."
+                emptyDescription="Wybrany instruktor nie ma jeszcze lekcji, wolnych terminów ani wyjątków dostępności w tym dniu."
                 selfScoped={selfScoped}
                 weeklyAvailability={ownAvailability?.weeklyAvailability ?? null}
                 dateExceptions={ownAvailability?.dateExceptions ?? []}

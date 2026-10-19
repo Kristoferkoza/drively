@@ -116,7 +116,7 @@ export const StudentLessonActions = ({
                         <DialogHeader>
                             <DialogTitle>Odwołaj jazdę</DialogTitle>
                             <DialogDescription>
-                                Zwolniony termin wróci do puli wolnych slotów
+                                Zwolniony termin znów będzie wolny u
                                 instruktora. Możesz podać powód - szkoła zobaczy
                                 go w powiadomieniu.
                             </DialogDescription>

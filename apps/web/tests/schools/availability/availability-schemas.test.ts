@@ -52,7 +52,7 @@ describe('availabilityWeeklyFormSchema', () => {
         assert.equal(result.success, false);
         assert.ok(
             messagesOf(result).includes(
-                'Dodaj przynajmniej jeden slot dostępności.',
+                'Dodaj przynajmniej jeden zakres godzin.',
             ),
         );
     });
@@ -104,7 +104,7 @@ describe('availabilityWeeklyFormSchema', () => {
         assert.equal(result.success, false);
         assert.ok(
             messagesOf(result).includes(
-                'Sloty dostępności nie mogą na siebie nachodzić.',
+                'Zakresy godzin nie mogą na siebie nachodzić.',
             ),
         );
     });

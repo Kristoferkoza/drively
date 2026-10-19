@@ -39,7 +39,7 @@ const availabilityDayFormSchema = z
             ctx.addIssue({
                 code: 'custom',
                 path: ['ranges'],
-                message: 'Dodaj przynajmniej jeden slot dostępności.',
+                message: 'Dodaj przynajmniej jeden zakres godzin.',
             });
             return;
         }
@@ -90,7 +90,7 @@ const availabilityDayFormSchema = z
             ctx.addIssue({
                 code: 'custom',
                 path: ['ranges'],
-                message: 'Sloty dostępności nie mogą na siebie nachodzić.',
+                message: 'Zakresy godzin nie mogą na siebie nachodzić.',
             });
         }
     });

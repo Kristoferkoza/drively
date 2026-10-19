@@ -64,7 +64,7 @@ def resolve_calendar_teaching_instructor(
             membership, CALENDAR_VIEW_OTHERS_PERMISSION_KEYS
         ),
         out_of_reach=PermissionDenied(permission_message, code="calendar_out_of_reach"),
-        required_message="Wybierz instruktora do wygenerowania slotów.",
+        required_message="Wybierz instruktora, dla którego chcesz wygenerować wolne terminy.",
     )
 
 
@@ -92,7 +92,7 @@ def resolve_calendar_instructor_preferences_target(
         instructor_uuid,
         may_act_for_others=has_any_school_permission(membership, allowed_permission_keys),
         out_of_reach=PermissionDenied(
-            f"Możesz {action} tylko własne preferencje generatora slotów.",
+            f"Możesz {action} tylko własne preferencje generatora wolnych terminów.",
             code="not_own_preferences",
         ),
         required_message="Wybierz instruktora do ustawienia preferencji.",

@@ -30,7 +30,7 @@ USER_CALENDAR_LEGEND = (
     ("student_theory_session", "Twoje zajęcia teoretyczne", False),
     ("availability_segment", "Dostępność i niedostępność", False),
     ("student_bookable_slot", "Wolne terminy do rezerwacji", True),
-    ("instructor_bookable_slot", "Twoje sloty do rezerwacji", True),
+    ("instructor_bookable_slot", "Twoje wolne terminy", True),
 )
 _STUDENT_TYPE_REMAP = {
     "lesson": "student_lesson",

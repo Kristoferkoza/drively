@@ -16,7 +16,7 @@ const staticCalendarEventKindLabels: Record<
     string
 > = {
     lesson: 'Lekcja',
-    bookable_slot: 'Slot',
+    bookable_slot: 'Wolny termin',
 };
 
 // Keeping this in the school folder stops the shared calendar branching on

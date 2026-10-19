@@ -94,7 +94,7 @@ const validateSingleDraftSlot = (
     if (!dateSchema.safeParse(slot.date).success) {
         issues.push({
             slotId: slot.id,
-            message: `Slot ${label} ma niepoprawną datę.`,
+            message: `Termin ${label} ma niepoprawną datę.`,
         });
         hasError = true;
     }
@@ -102,7 +102,7 @@ const validateSingleDraftSlot = (
     if (!isTimeHHmm(startTime) || !isTimeHHmm(endTime)) {
         issues.push({
             slotId: slot.id,
-            message: `Slot ${label} ma niepoprawny format godzin.`,
+            message: `Termin ${label} ma niepoprawny format godzin.`,
         });
         hasError = true;
     }
@@ -112,7 +112,7 @@ const validateSingleDraftSlot = (
     ) {
         issues.push({
             slotId: slot.id,
-            message: `Slot ${label} musi mieć długość 60, 90 albo 120 minut.`,
+            message: `Termin ${label} musi mieć długość 60, 90 albo 120 minut.`,
         });
         hasError = true;
     }
@@ -125,7 +125,7 @@ const validateSingleDraftSlot = (
     if (startMinutes >= endMinutes) {
         issues.push({
             slotId: slot.id,
-            message: `Slot ${label} musi kończyć się po godzinie rozpoczęcia.`,
+            message: `Termin ${label} musi kończyć się po godzinie rozpoczęcia.`,
         });
         return null;
     }
@@ -134,7 +134,7 @@ const validateSingleDraftSlot = (
     if (rangeDuration !== parsedDuration) {
         issues.push({
             slotId: slot.id,
-            message: `Slot ${label} trwa ${rangeDuration} min, ale wybrana długość to ${parsedDuration} min.`,
+            message: `Termin ${label} trwa ${rangeDuration} min, ale wybrana długość to ${parsedDuration} min.`,
         });
         hasError = true;
     }
@@ -258,7 +258,7 @@ const validateDraftSlotOverlaps = (
             if (previous.endMinutes > current.startMinutes) {
                 issues.push({
                     slotId: current.id,
-                    message: `Slot ${current.label} nachodzi na slot ${previous.label}.`,
+                    message: `Termin ${current.label} nachodzi na termin ${previous.label}.`,
                 });
             }
             if (current.endMinutes > previous.endMinutes) {
@@ -277,7 +277,7 @@ export const validateBookableSlotDrafts = (
         return {
             isValid: false,
             issues: [
-                { message: 'Dodaj przynajmniej jeden slot do zapisania.' },
+                { message: 'Dodaj przynajmniej jeden termin do zapisania.' },
             ],
         };
     }

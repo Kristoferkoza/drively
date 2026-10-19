@@ -16,7 +16,7 @@ const bookableSlotEvent = (
     startsAt: new Date(`${DAY}T08:00:00`),
     startTime: '08:00',
     endTime: '09:00',
-    title: 'Slot do rezerwacji',
+    title: 'Wolny termin do rezerwacji',
     tone: 'success',
     status: 'active',
     ...overrides,

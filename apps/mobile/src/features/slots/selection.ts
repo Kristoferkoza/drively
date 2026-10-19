@@ -1,3 +1,5 @@
+import { plural } from '@/lib/plural';
+
 import { type ProposedDay, type SlotToCommit } from './api';
 
 /** A slot is identified by its day and start; nothing else can repeat. */
@@ -57,9 +59,8 @@ export const MAX_SLOTS_PER_COMMIT = 120;
 export function validateSelection(count: number): string | null {
     if (count === 0) return 'Zaznacz co najmniej jeden termin.';
     if (count > MAX_SLOTS_PER_COMMIT) {
-        return `Jednorazowo możesz zapisać ${MAX_SLOTS_PER_COMMIT} terminów. Odznacz ${
-            count - MAX_SLOTS_PER_COMMIT
-        } albo zapisz krótszy zakres.`;
+        const excess = count - MAX_SLOTS_PER_COMMIT;
+        return `Naraz możesz wystawić ${MAX_SLOTS_PER_COMMIT} terminów. Odznacz ${excess} ${plural(excess, 'termin', 'terminy', 'terminów')} albo wybierz krótszy zakres.`;
     }
     return null;
 }

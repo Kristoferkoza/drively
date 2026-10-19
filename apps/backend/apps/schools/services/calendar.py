@@ -151,7 +151,7 @@ def _build_bookable_slot_event(slot):
     return _build_base_event(
         event_type="bookable_slot",
         uuid=str(slot.uuid),
-        title="Slot do rezerwacji",
+        title="Wolny termin do rezerwacji",
         subtitle="Kursant może wybrać dokładnie ten przedział czasu.",
         starts_at=starts_at,
         ends_at=ends_at,
@@ -367,7 +367,7 @@ def build_school_calendar_range(
             },
             {
                 "type": "bookable_slot",
-                "label": "Sloty dostępne do rezerwacji",
+                "label": "Wolne terminy do rezerwacji",
             },
             {
                 "type": "availability_segment",

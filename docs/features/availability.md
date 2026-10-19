@@ -96,14 +96,14 @@ nie ma osobnej strony jednej lekcji.
 ## Kalendarz
 
 - **Lekcje > Kalendarz** to widok instruktora. Pokazuje jego lekcje, propozycje
-  terminow, sloty do rezerwacji oraz jego dostepnosc i niedostepnosci. Na
+  terminow, wolne terminy do rezerwacji oraz jego dostepnosc i niedostepnosci. Na
   telefonie widac jeden dzien, na wiekszych ekranach caly tydzien. Pracownik z
   odpowiednimi uprawnieniami moze przelaczyc sie na wybranego instruktora.
   Klikniecie pozycji otwiera panel ze szczegolami (status, notatka, instruktor,
-  akcje). Z pustej kratki godzinowej mozna dodac nowy slot do rezerwacji albo
+  akcje). Z pustej kratki godzinowej mozna dodac nowy wolny termin albo
   wyslac kursantowi propozycje lekcji - plus pojawia sie tylko tam, gdzie nic nie
   blokuje danej godziny. Opis tego okna nazywa tylko te możliwości, których
-  zakładki dana osoba widzi: sam slot, samą propozycję albo obie. Wpis dostępności szkoły (zamknięcie albo dodatkowy
+  zakładki dana osoba widzi: sam wolny termin, samą propozycję albo obie. Wpis dostępności szkoły (zamknięcie albo dodatkowy
   termin) ma w panelu link „Otwórz godziny pracy szkoły”, widoczny dla osoby,
   która może zmieniać dostępność kadry.
 - **Szkoła > Kalendarz** pokazuje wyłącznie zamknięcia szkoły i jej dodatkowe
@@ -125,29 +125,28 @@ nie ma osobnej strony jednej lekcji.
   Dotyczy to zarówno kalendarza instruktora, jak i pary dostępność/
   niedostępność szkoły.
 
-## Sloty do rezerwacji
+## Wolne terminy do rezerwacji
 
 Szeroka dostepnosc instruktora nie oznacza, ze kursant moze wybrac dowolna
-godzine startu. Instruktor (albo szkola) wystawia konkretne sloty do rezerwacji,
+godzine startu. Instruktor (albo szkola) wystawia konkretne wolne terminy,
 dzielac swoje okno pracy na rowne bloki o dlugosci 60, 90 albo 120 minut. Na
 przyklad prowadzacy pracuje 08:00-16:00, ale wystawia bloki 08:00-09:30,
 09:30-11:00 itd., zeby nie tracic pol godziny przez przypadkowa rezerwacje o
 nietypowej porze. Zakres musi dzielic sie rowno na wybrana dlugosc - jesli
 zostawialby niepelna koncowke, aplikacja odrzuci zapis z jasnym komunikatem.
 
-Zanim slot trafi do kursanta, system sprawdza, czy miesci sie w aktualnej
+Zanim wolny termin trafi do kursanta, system sprawdza, czy miesci sie w aktualnej
 dostepnosci instruktora, nie koliduje z lekcjami ani propozycjami i czy jest
-wolny pojazd dla kategorii kursu. Aktywny slot mozna ukryc wprost z jego karty w
-kalendarzu - od tej chwili nie jest juz dostepny dla kursantow ani widoczny jako
-wolny termin.
+wolny pojazd dla kategorii kursu. Aktywny wolny termin mozna ukryc wprost z jego
+karty w kalendarzu - od tej chwili kursanci nie moga go zobaczyc ani zarezerwowac.
 
 Przylegające zakresy grafiku i dodatkowych terminów (np. 08:00-12:00 i
-12:00-16:00) to jedna ciągła dostępność: slot 11:00-12:30 da się wystawić i
+12:00-16:00) to jedna ciągła dostępność: termin 11:00-12:30 da się wystawić i
 zarezerwować, a jazda przechodząca przez północ jest odrzucana. Wystawianie
-slotów, planowanie i rezerwacja liczą dostępność dnia tą samą regułą: grafik i
+wolnych terminów, planowanie i rezerwacja liczą dostępność dnia tą samą regułą: grafik i
 dodatkowe terminy tego dnia razem, bez zablokowanych godzin.
 
-Podgląd generatora slotów dla innego instruktora pokazuje jego zaplanowane jazdy
+Podgląd generatora wolnych terminów dla innego instruktora pokazuje jego zaplanowane jazdy
 jako zajęte godziny. Kursanta, temat i pojazd widzi tylko osoba, która może
 otworzyć kalendarz tego instruktora; samo uprawnienie do zarządzania
 dostępnością daje godziny z etykietą „Lekcja: Kursant poza Twoim zasięgiem”.
@@ -155,12 +154,13 @@ dostępnością daje godziny z etykietą „Lekcja: Kursant poza Twoim zasięgie
 ## Wolne terminy widziane przez kursanta
 
 W zakładce **Jazdy** swojego kursu kursant widzi kalendarz z własnymi lekcjami
-oraz wszystkimi aktywnymi slotami przypisanego instruktora, każdy w swojej
-realnej długości. Rezerwacja slotu to wybór terminu i jedno potwierdzenie:
+oraz wszystkimi wolnymi terminami przypisanego instruktora, każdy w swojej
+realnej długości. Rezerwacja to wybór wolnego terminu i jedno potwierdzenie:
 „Zarezerwuj ten termin” otwiera okno „Zarezerwować ten termin?” z zasadą
 odwołania, bo jazda zajmuje godziny z kursu. Dokładna godzina, koniec i pojazd
 są ustalane automatycznie, więc nie da się utworzyć dowolnego terminu wewnątrz
-szerokiego okna dostępności.
+szerokiego okna dostępności. Gdy ktoś zajął termin chwilę wcześniej, kursant
+czyta „Ten termin nie jest już dostępny. Wybierz inny.”
 
 Dotkniecie terminu otwiera arkusz od dolu ekranu: godzina, dzien w formacie
 dd.mm.rrrr i instruktor stoja w nim po jednym razie, ponizej pojazd i dlugosc
@@ -169,7 +169,7 @@ widac go bez przewijania. „Przełóż termin” przy wlasnej jezdzie zamyka ar
 pokazuje nad kalendarzem pasek przekladania, w ktorym wybiera sie nowy wolny
 termin.
 
-Sloty, ktore wymagaja wiecej godzin praktyki, niz zostalo w kursie, sa oznaczone
+Wolne terminy, ktore wymagaja wiecej godzin praktyki, niz zostalo w kursie, sa oznaczone
 (a nie ukrywane), a gdy nie zostaly juz zadne godziny praktyki, kursant widzi
 stosowny komunikat. Jesli kurs nie ma jeszcze przypisanego instruktora, zamiast
 kalendarza pojawia sie karta wyjasniajaca sytuacje wraz z lista dostepnych

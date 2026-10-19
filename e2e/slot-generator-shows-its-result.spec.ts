@@ -17,21 +17,21 @@ for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/szkoly/warszawa-autowera/lekcje/kalendarz");
 
-    await page.getByRole("button", { name: "Wygeneruj sloty" }).click();
+    await page.getByRole("button", { name: "Wygeneruj wolne terminy" }).click();
     const dialog = page.getByRole("dialog", {
-      name: "Wygeneruj sloty rezerwacyjne",
+      name: "Wygeneruj wolne terminy",
     });
     await dialog.getByRole("button", { name: "Wygeneruj podgląd" }).click();
 
-    const result = dialog.getByRole("heading", { name: "Proponowane sloty" });
+    const result = dialog.getByRole("heading", { name: "Proponowane terminy" });
     await expect(result).toBeInViewport();
     await expect(dialog.getByText("Popraw propozycje przed zapisem")).toHaveCount(0);
 
     // The result and its save button come before the diagnostics of the days,
     // which open only on request.
-    const save = dialog.getByRole("button", { name: "Zapisz wygenerowane sloty" });
+    const save = dialog.getByRole("button", { name: "Zapisz wygenerowane terminy" });
     const diagnostics = dialog.getByRole("heading", {
-      name: "Diagnostyka podglądu",
+      name: "Szczegóły dni",
     });
     const saveBox = await save.boundingBox();
     const diagnosticsBox = await diagnostics.boundingBox();

@@ -46,20 +46,21 @@ export const BookableSlotDragConfirmDialog = ({
         setPending(false);
 
         if (state.success) {
-            toast.success('Zmieniono termin slotu rezerwacyjnego.');
+            toast.success('Zmieniono godziny wolnego terminu.');
             onClose();
             router.refresh();
         } else {
             toast.error(
-                state.message ?? 'Nie udało się zmienić terminu slotu.',
+                state.message ??
+                    'Nie udało się zmienić godzin wolnego terminu.',
             );
         }
     };
 
     return (
         <DragConfirmDialog
-            title="Zmiana terminu slotu"
-            description="Zmieniasz godziny slotu rezerwacyjnego w tym samym dniu."
+            title="Zmiana godzin wolnego terminu"
+            description="Zmieniasz godziny wolnego terminu w tym samym dniu."
             draft={draft}
             pending={pending}
             onClose={onClose}

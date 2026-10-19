@@ -10,7 +10,7 @@ describe('bookable slot generation error helpers', () => {
     it('adds a refresh-preview hint for stale commit validation errors', () => {
         assert.equal(
             getBookableSlotGenerationCommitErrorDescription(
-                'Jeden ze slotów koliduje z już wystawionym slotem rezerwacyjnym.',
+                'Jeden z terminów koliduje z już wystawionym wolnym terminem.',
             ),
             BOOKABLE_SLOT_GENERATION_STALE_PREVIEW_DESCRIPTION,
         );
@@ -19,7 +19,7 @@ describe('bookable slot generation error helpers', () => {
     it('keeps generic permission errors without a refresh-preview hint', () => {
         assert.equal(
             getBookableSlotGenerationCommitErrorDescription(
-                'Możesz zarządzać tylko własnymi slotami rezerwacji.',
+                'Możesz zarządzać tylko własnymi wolnymi terminami.',
             ),
             undefined,
         );

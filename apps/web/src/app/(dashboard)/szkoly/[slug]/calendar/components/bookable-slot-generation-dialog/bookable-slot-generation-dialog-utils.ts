@@ -12,9 +12,9 @@ export interface BookableSlotCommitErrorNotice {
 
 export const formatBookableSlotCount = (count: number) =>
     formatCountPl(count, {
-        one: 'slot',
-        few: 'sloty',
-        many: 'slotów',
+        one: 'termin',
+        few: 'terminy',
+        many: 'terminów',
     });
 
 const formatProposalCount = (count: number) =>
@@ -26,9 +26,9 @@ const formatProposalCount = (count: number) =>
 
 export const formatDeletedFreeSlotCount = (count: number) =>
     formatCountPl(count, {
-        one: 'wolny slot',
-        few: 'wolne sloty',
-        many: 'wolnych slotów',
+        one: 'wolny termin',
+        few: 'wolne terminy',
+        many: 'wolnych terminów',
     });
 
 export const formatBookableSlotDraftSummary = (

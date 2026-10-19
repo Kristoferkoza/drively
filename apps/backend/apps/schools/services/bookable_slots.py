@@ -44,9 +44,9 @@ def resolve_bookable_slot_instructor(membership, instructor_uuid=None):
             membership, SLOT_MANAGE_OTHERS_PERMISSION_KEYS
         ),
         out_of_reach=PermissionDenied(
-            "Możesz zarządzać tylko własnymi slotami rezerwacji.", code="not_own_slots"
+            "Możesz zarządzać tylko własnymi wolnymi terminami.", code="not_own_slots"
         ),
-        required_message="Wybierz instruktora, dla którego chcesz dodać sloty.",
+        required_message="Wybierz instruktora, dla którego chcesz dodać wolne terminy.",
         missing=ValidationError(
             {"instructorUuid": "Nie znaleziono instruktora w tej szkole."},
             code="instructor_not_found",
@@ -62,7 +62,7 @@ def _get_managed_slot(*, school, membership, slot_uuid, denied_message):
         .first()
     )
     if slot is None:
-        raise ValidationError("Nie znaleziono slotu rezerwacyjnego.", code="slot_not_found")
+        raise ValidationError("Nie znaleziono wolnego terminu.", code="slot_not_found")
     if not can_manage_instructor_slots(membership, slot.instructor):
         raise PermissionDenied(denied_message, code="not_own_slot")
     return slot
@@ -113,7 +113,7 @@ def create_bookable_lesson_slots(*, school, membership, data):
         )
     if range_overlaps(start_minutes, end_minutes, existing_slot_ranges):
         raise ValidationError(
-            {"startTime": "Ten zakres koliduje z już wystawionym slotem rezerwacyjnym."},
+            {"startTime": "Ten zakres koliduje z już wystawionym wolnym terminem."},
             code="slot_conflicts_with_slot",
         )
 
@@ -193,7 +193,7 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
             raise ValidationError(
                 {
                     "slots": (
-                        "Każdy slot musi mieścić się w dostępności instruktora. "
+                        "Każdy wolny termin musi mieścić się w dostępności instruktora. "
                         "Odśwież podgląd generatora i spróbuj ponownie."
                     )
                 },
@@ -205,7 +205,7 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
             lesson_ranges_by_date.get(date_value, []),
         ):
             raise ValidationError(
-                {"slots": "Jeden ze slotów koliduje z zaplanowaną jazdą."},
+                {"slots": "Jeden z terminów koliduje z zaplanowaną jazdą."},
                 code="slot_conflicts_with_lesson",
             )
         if range_overlaps(
@@ -214,7 +214,7 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
             active_existing_ranges_by_date.get(date_value, []),
         ):
             raise ValidationError(
-                {"slots": ("Jeden ze slotów koliduje z już wystawionym " "slotem rezerwacyjnym.")},
+                {"slots": "Jeden z terminów koliduje z już wystawionym wolnym terminem."},
                 code="slot_conflicts_with_slot",
             )
         slots.append(
@@ -242,7 +242,7 @@ def hide_bookable_lesson_slot(*, school, membership, slot_uuid):
         school=school,
         membership=membership,
         slot_uuid=slot_uuid,
-        denied_message="Możesz ukrywać tylko własne sloty rezerwacyjne.",
+        denied_message="Możesz ukrywać tylko własne wolne terminy.",
     )
     if not slot.is_active:
         return slot
@@ -258,17 +258,16 @@ def reschedule_bookable_lesson_slot(*, school, membership, slot_uuid, starts_at,
         school=school,
         membership=membership,
         slot_uuid=slot_uuid,
-        denied_message="Możesz zmieniać tylko własne sloty rezerwacyjne.",
+        denied_message="Możesz zmieniać tylko własne wolne terminy.",
     )
     if not slot.is_active:
-        raise ValidationError(
-            "Nie można zmienić ukrytego slotu rezerwacyjnego.", code="slot_hidden"
-        )
+        raise ValidationError("Nie można zmienić ukrytego wolnego terminu.", code="slot_hidden")
 
     original_start = timezone.make_aware(datetime.combine(slot.date, slot.starts_at))
     if original_start <= timezone.now():
         raise ValidationError(
-            {"startTime": "Nie można przenosić slotów z przeszłości."}, code="slot_in_past"
+            {"startTime": "Nie można przenosić wolnych terminów z przeszłości."},
+            code="slot_in_past",
         )
 
     _lock_bookable_slot_instructor(slot.instructor)
@@ -306,7 +305,7 @@ def reschedule_bookable_lesson_slot(*, school, membership, slot_uuid, starts_at,
     )
     if range_overlaps(start_minutes, end_minutes, other_slot_ranges):
         raise ValidationError(
-            {"startTime": "Ten zakres koliduje z już wystawionym slotem rezerwacyjnym."},
+            {"startTime": "Ten zakres koliduje z już wystawionym wolnym terminem."},
             code="slot_conflicts_with_slot",
         )
 

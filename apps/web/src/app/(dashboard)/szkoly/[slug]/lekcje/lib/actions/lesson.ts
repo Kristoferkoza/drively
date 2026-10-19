@@ -27,7 +27,7 @@ import { completeLessonSchema, noShowLessonSchema } from '../schemas';
 import type { CancelLessonInput } from '../schemas';
 
 const LESSON_PROPOSAL_SUCCESS_DESCRIPTION = [
-    'Termin rezerwuje slot instruktora do czasu decyzji kursanta albo',
+    'Termin jest zarezerwowany u instruktora do decyzji kursanta albo',
     'wygaśnięcia propozycji.',
 ].join(' ');
 

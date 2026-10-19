@@ -87,10 +87,10 @@ export const getCalendarEntryDialogDescription = ({
     canProposeLesson: boolean;
 }): string => {
     if (canManageBookableSlots && canProposeLesson) {
-        return 'Wybierz, czy chcesz wystawić kursantom slot do rezerwacji, czy wysłać konkretnemu kursantowi propozycję lekcji w tym terminie.';
+        return 'Wybierz, czy chcesz wystawić kursantom wolny termin do rezerwacji, czy wysłać konkretnemu kursantowi propozycję lekcji w tych godzinach.';
     }
     return canManageBookableSlots
-        ? 'Wystaw kursantom slot do rezerwacji w tym terminie.'
+        ? 'Wystaw kursantom wolny termin do rezerwacji w tych godzinach.'
         : 'Wyślij konkretnemu kursantowi propozycję lekcji w tym terminie.';
 };
 

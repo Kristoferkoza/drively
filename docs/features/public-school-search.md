@@ -130,7 +130,7 @@ grafiku przez szkole.
 
 Trzy zasady wynikaja z danych, nie z UI:
 
-- **Zarezerwowana godzina nie jest wolna.** Rezerwacja nie wygasza slotu, tylko
+- **Zarezerwowana godzina nie jest wolna.** Rezerwacja nie wygasza wolnego terminu, tylko
   tworzy nachodzaca na niego lekcje, wiec sam `is_active` reklamowalby zajete
   godziny.
 - **Brak terminu to normalna odpowiedz, nie blad.** Szkola z importu rejestrowego

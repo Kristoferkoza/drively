@@ -150,9 +150,9 @@ akcji zakończenia, tak jak w podglądzie zmian dostępności. Instruktor (lub s
 **wolne terminy**, ktore kursant moze potem sam zarezerwowac:
 
 - **Reczne dodawanie** - z pustego miejsca w kalendarzu mozna utworzyc pojedynczy wolny termin; formularz podpowiada standardowy zakres i od razu pokazuje, czy termin miesci sie w dostepnosci, czy koliduje z inna pozycja.
-- **Generowanie slotow** - dla wybranego zakresu dat instruktor tworzy wolne terminy hurtowo. Najpierw widzi **podglad** propozycji pogrupowanych po dniach (sloty 60, 90 i 120 minut, z priorytetem preferowanej dlugosci jazdy), moze je edytowac, dodawac, kopiowac na kolejny dzien lub usuwac, a dopiero potem zapisuje. Nic nie zapisuje sie przed zatwierdzeniem.
-- **Diagnostyka dni** - podglad tlumaczy, dlaczego dany dzien nie dostal terminow albo ma luki: brak dostepnosci, dzien calkowicie zablokowany, dzien przeszly, za krotki zakres albo blokada przez lekcje, niedostepnosc lub istniejacy slot.
-- **Kolejnosc w oknie** - po kliknieciu „Wygeneruj podgląd” okno przewija sie do wyniku: najpierw lista propozycji, notatka i „Zapisz wygenerowane sloty”, a pod nimi diagnostyka, ktorej dni sa domyslnie zwiniete. Podglad bez propozycji to spokojna informacja, a nie czerwony blad. Zakres dat zaczyna sie od dzis, a gdy widoczny tydzien juz minal, od nastepnego tygodnia.
+- **Generowanie wolnych terminow** - dla wybranego zakresu dat instruktor tworzy wolne terminy hurtowo. Najpierw widzi **podglad** propozycji pogrupowanych po dniach (terminy 60, 90 i 120 minut, z priorytetem preferowanej dlugosci jazdy), moze je edytowac, dodawac, kopiowac na kolejny dzien lub usuwac, a dopiero potem zapisuje. Nic nie zapisuje sie przed zatwierdzeniem. Wynik podgladu mowi o liczbie z poprawna odmiana, np. „Wygenerowano 2 proponowane terminy.”
+- **Szczegóły dni** - podglad tlumaczy, dlaczego dany dzien nie dostal terminow albo ma luki: brak dostepnosci, dzien calkowicie zablokowany, dzien przeszly, za krotki zakres albo zakres zajety lekcja, niedostepnoscia lub istniejacym wolnym terminem.
+- **Kolejnosc w oknie** - po kliknieciu „Wygeneruj podgląd” okno przewija sie do wyniku: najpierw lista propozycji, notatka i „Zapisz wygenerowane terminy”, a pod nimi „Szczegóły dni”, ktorej dni sa domyslnie zwiniete. Podglad bez propozycji to spokojna informacja, a nie czerwony blad. Zakres dat zaczyna sie od dzis, a gdy widoczny tydzien juz minal, od nastepnego tygodnia.
 - **Zastepowanie wolnych terminow** - opcjonalnie mozna zastapic dotychczasowe wolne, przyszle terminy nowymi, zeby w kalendarzu nie zostawaly nieaktualne okienka. Termin zajety juz lekcja nigdy nie zostaje usuniety.
 
 Instruktor ustawia tez swoja **preferowana dlugosc jazdy** (60, 90 lub 120 minut),
@@ -181,8 +181,8 @@ się jazd albo jazdy w czasie własnej niedostępności (urlopu, blokady).
 **Alt+N** (dodaj wpis w najbliższym wolnym terminie) działa i jest podpowiadany
 tylko w kalendarzu, który ma akcję dodawania, czyli w grafiku instruktora; w
 kalendarzu szkoły, kursanta i w kalendarzu zbiorczym go nie ma. Także w grafiku
-instruktora znika, gdy nie ma czego dodać: bez uprawnienia do slotów
-rezerwacyjnych i bez możliwości zaproponowania jazdy (brak kursantów,
+instruktora znika, gdy nie ma czego dodać: bez uprawnienia do wolnych
+terminów i bez możliwości zaproponowania jazdy (brak kursantów,
 instruktora albo pojazdu) puste pola nic nie otwierają, więc skrót i
 podpowiedź też się nie pojawiają.
 
