@@ -83,7 +83,7 @@ const REACHABLE_ACTION_COPY: Partial<
         buttonLabel: 'Zawieś',
         dialogTitle: 'Zawiesić członkostwo?',
         dialogDescription:
-            'Osoba natychmiast straci dostęp do panelu szkoły. Członkostwo zostaje na liście zespołu ze statusem „Nieaktywny” i można je później przywrócić.',
+            'Osoba natychmiast straci dostęp do panelu szkoły. Zostanie na liście zespołu ze statusem „Zawieszony”, a dostęp możesz jej później przywrócić.',
         confirmLabel: 'Zawieś członkostwo',
         successMessage: 'Członkostwo zostało zawieszone.',
         errorMessage: 'Nie udało się zawiesić członkostwa.',

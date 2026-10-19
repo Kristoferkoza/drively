@@ -47,6 +47,10 @@ paths:
   segment and run what matches. `waitForURL("**/dokumentacja")` stopped matching
   once the link gained `?powrot=`, and a spec looking for a completed lesson in
   the first rows of `przeszle` broke when history began with today's lessons.
+- Rewording visible text: grep `e2e/` for the new wording as well as the old,
+  and run what matches. `getByText` matches a substring, so a description that
+  now opens with a section's title doubles the match and fails strict mode, as
+  `getByText("Historia zmian")` did; locate it by `getByRole("heading", { name })`.
 - Switching a route off in `src/lib/feature-flags/module-routes.ts` also adds it
   to `DISABLED_PREFIXES` in `e2e/route-audit/plan.ts`; otherwise the route audit
   reports its 404 as a failure, and it ran red for a day unnoticed.

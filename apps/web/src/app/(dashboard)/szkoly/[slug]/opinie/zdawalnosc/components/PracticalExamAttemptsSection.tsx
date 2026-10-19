@@ -9,6 +9,7 @@ import { Pagination } from '@/components/pagination';
 import { StaticTable } from '@/components/static-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { BRAND_NAME } from '@/lib/brand';
 import type { CourseExam } from '@/lib/course-exams/schemas';
 
 import { getPracticalExamAttemptColumns } from './columns';
@@ -43,9 +44,8 @@ export const PracticalExamAttemptsSection = ({
                     informacyjnie.
                 </p>
                 <p className="text-muted-foreground text-sm">
-                    Wynik egzaminu praktycznego WORD jest obecnie uzupełniany
-                    tylko w panelu administratora, bo aplikacja nie ma jeszcze
-                    panelu egzaminatora WORD.
+                    Wynik egzaminu praktycznego WORD wpisuje administrator{' '}
+                    {BRAND_NAME}, szkoła nie wprowadza go sama.
                 </p>
 
                 {attempts.length > 0 ? (

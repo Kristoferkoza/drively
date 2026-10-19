@@ -78,8 +78,8 @@ export const SchoolAreaGrid = ({
                             : 'Centrum zarządzania'}
                     </Heading>
                     <p className="text-muted-foreground text-sm">
-                        Wybierz obszar szkoły. Szczegółowe sprawy i zakładki są
-                        dostępne dopiero na podstronach.
+                        Wybierz obszar szkoły, a zobaczysz jego sprawy i
+                        zakładki.
                     </p>
                 </div>
 

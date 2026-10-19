@@ -1,6 +1,10 @@
 import { EmptyState } from '@/components/EmptyState';
 
-import { formatPercent, formatPracticeHours } from '@/lib/formatters/number';
+import {
+    formatNumber,
+    formatPercent,
+    formatPracticeHours,
+} from '@/lib/formatters/number';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection } from './AnalyticsSection';
@@ -29,8 +33,8 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
         >
             {plan.outstandingHours === 0 && plan.effectiveSupplyHours === 0 ? (
                 <EmptyState
-                    title="Nie ma czego planować"
-                    description="Szkoła nie ma ani zaległych godzin praktyki, ani zapisanej dostępności instruktorów w tym oknie."
+                    title="Brak danych do planu"
+                    description="Plan pojawi się, gdy instruktorzy zapiszą dostępność albo kursanci będą mieli godziny praktyki do przejechania."
                     variant="inline"
                 />
             ) : (
@@ -38,7 +42,7 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div className="space-y-0.5">
                             <p className="text-muted-foreground text-xs">
-                                Realna podaż
+                                Dostępne godziny
                             </p>
                             <p className="font-bold tabular-nums">
                                 {hours(plan.effectiveSupplyHours)}
@@ -82,8 +86,9 @@ export const CapacityPlanSection = ({ plan }: { plan: CapacityPlan }) => {
 
                     {plan.weeksToClearBacklog !== null && (
                         <p className="text-muted-foreground text-xs">
-                            Przy obecnym tempie zaległe godziny wyjdą w około{' '}
-                            {plan.weeksToClearBacklog} tyg.
+                            Przy obecnym tempie zaległe godziny zostaną
+                            przejechane w ciągu około{' '}
+                            {formatNumber(plan.weeksToClearBacklog)} tyg.
                         </p>
                     )}
 

@@ -32,9 +32,8 @@ export const DocumentationReportSection = ({
             title="Dokumentacja"
             description={
                 <>
-                    Jazdy z ostatnich {documentation.windowDays} dni. Karta
-                    jazdy jest dokumentem, więc przejechana jazda bez wpisu to
-                    nie bałagan, tylko rejestr, którego nie da się złożyć.
+                    Jazdy z ostatnich {documentation.windowDays} dni. Jazda bez
+                    wpisu w karcie jazdy to luka w dokumentacji szkoły.
                 </>
             }
         >
@@ -113,10 +112,9 @@ export const DocumentationReportSection = ({
                                 Braki według instruktora
                             </p>
                             <p className="text-muted-foreground text-xs">
-                                Widok wewnętrzny szkoły. Brak w dokumentacji
-                                bywa zaległością biura, nie niedbałością
-                                instruktora, więc to nie jest ranking i nie
-                                wychodzi poza panel.
+                                Brak wpisu bywa zaległością biura, a nie
+                                instruktora, więc lista nie jest rankingiem.
+                                Widać ją tylko w panelu szkoły.
                             </p>
                             <ul className="space-y-1">
                                 {documentation.instructorGaps.map((row) => (
@@ -149,10 +147,9 @@ export const DocumentationReportSection = ({
 
                     <div className="border-t pt-3">
                         <p className="text-muted-foreground text-xs">
-                            Średni czas uzupełnienia dokumentacji stoi w sekcji
-                            „Czas obsługi" powyżej, razem z medianą i
-                            percentylem 90. Unieważnionych eksportów nie da się
-                            policzyć: produkt zapisuje wydanie zaświadczenia i
+                            Czas uzupełniania dokumentacji jest w sekcji „Czas
+                            obsługi” powyżej. Wycofanych zaświadczeń nie da się
+                            policzyć: aplikacja zapisuje wydanie zaświadczenia i
                             odmowę, ale nie wycofanie po wydaniu.
                         </p>
                         <p className="text-muted-foreground mt-1 text-xs">

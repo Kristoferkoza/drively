@@ -26,7 +26,7 @@ export const TrainingFunnelSection = ({
             {!funnel.isMeasured ? (
                 <EmptyState
                     title="Brak kursantów w tym okresie"
-                    description="W wybranym oknie nikt się nie zapisał ani nie wysłał zapytania, więc nie ma czego liczyć."
+                    description="Raport wypełni się po pierwszym zapisie albo zapytaniu w tym okresie."
                     variant="inline"
                 />
             ) : (
@@ -70,8 +70,8 @@ export const TrainingFunnelSection = ({
                         <p className="font-bold">Przerwane kursy</p>
                         {funnel.churn.rate === null ? (
                             <p className="text-muted-foreground text-xs">
-                                Nikt się nie zapisał w tym okresie, więc nie ma
-                                od czego liczyć odsetka.
+                                Odsetek pojawi się po pierwszym zapisie w tym
+                                okresie.
                             </p>
                         ) : (
                             <p className="text-muted-foreground text-xs">

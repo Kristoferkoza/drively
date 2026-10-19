@@ -25,12 +25,12 @@ export const StudentPipelineSection = ({
     return (
         <AnalyticsSection
             title="Na czym stoją kursy"
-            description="Wszystkie otwarte kursy, niezależnie od tego, jak dawno się zaczęły, oraz zamknięte z ostatnich 12 miesięcy. Mediana liczy czas od wejścia na etap. Kliknij etap, żeby zobaczyć tych kursantów na liście."
+            description="Wszystkie otwarte kursy i kursy zamknięte w ostatnich 12 miesiącach. Mediana to typowy czas od wejścia na etap. Kliknij etap, żeby zobaczyć jego kursantów na liście."
         >
             {pipeline.totalCount === 0 ? (
                 <EmptyState
                     title="Brak kursów do pokazania"
-                    description="Szkoła nie ma otwartych kursów ani zamkniętych w ostatnim roku, więc nie ma czego rozstawić na etapy."
+                    description="Etapy pojawią się po zapisaniu pierwszego kursanta na kurs."
                     variant="inline"
                 />
             ) : (

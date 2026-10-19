@@ -132,7 +132,7 @@ export const ExtraAvailabilityExistingTermConflictDialog = ({
                     conflict={conflict}
                     entries={conflict.existingTerms}
                     heading="Wybrany zakres pokrywa się z innym dodatkowym terminem."
-                    explanation="Zmień godziny albo usuń wcześniejszy wpis z listy dodatkowych terminów. Dzięki temu w grafiku nie pojawią się zdublowane zakresy."
+                    explanation="Zmień godziny albo usuń wcześniejszy wpis z listy dodatkowych terminów, żeby te same godziny nie trafiły do grafiku dwa razy."
                 />
             )
         }
@@ -209,7 +209,7 @@ export const ExtraAvailabilityConfirmationDialog = ({
                                         )}
                                     </div>
                                     <p className="text-muted-foreground">
-                                        Realny dodatkowy czas:{' '}
+                                        Dodatkowy czas do zapisania:{' '}
                                         {formatPracticeHours(
                                             confirmation.savedHours,
                                         )}
@@ -249,16 +249,17 @@ export const ExtraAvailabilityConfirmationDialog = ({
                                             standardowy grafik.
                                         </p>
                                         <p>
-                                            Po pominięciu zwykłej dostępności
-                                            realnie zostaje{' '}
+                                            Po odjęciu zwykłej dostępności
+                                            zostaje{' '}
                                             {formatPracticeHours(
                                                 getSuggestedHours(
                                                     confirmation.overlapPreview
                                                         .suggestedRanges,
                                                 ),
                                             )}{' '}
-                                            dodatkowego czasu. Formularz zapisze
-                                            tylko skorygowane fragmenty.
+                                            dodatkowego czasu. Zapiszemy tylko
+                                            tę część, która wykracza poza
+                                            grafik.
                                         </p>
                                     </div>
                                 </div>

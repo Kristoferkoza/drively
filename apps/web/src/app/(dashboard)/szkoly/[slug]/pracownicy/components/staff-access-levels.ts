@@ -31,12 +31,12 @@ export const SCOPES: readonly [DataScope, string, string][] = [
     [
         'branches',
         DATA_SCOPE_LABELS.branches,
-        'Widzi rekordy przypisanych oddziałów oraz swoje własne.',
+        'Widzi dane przypisanych oddziałów oraz swoje własne.',
     ],
     [
         'school',
         DATA_SCOPE_LABELS.school,
-        'Widzi wszystkie rekordy szkoły, niezależnie od oddziału.',
+        'Widzi dane całej szkoły, niezależnie od oddziału.',
     ],
 ];
 

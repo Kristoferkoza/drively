@@ -37,13 +37,11 @@ export const ServiceSlaSection = ({
             title="Czas obsługi"
             description={
                 <>
-                    Sprawy z ostatnich {sla.windowDays} dni. Mediana i percentyl
-                    90 liczą się po sprawach domkniętych, a obok stoi liczba
-                    tych, które wciąż czekają, bo najwolniejszy przypadek to
-                    zwykle ten jeszcze otwarty. Liczą się tylko sprawy, które
-                    zaczęły się w tym oknie, więc „Wciąż czeka” różni się od
-                    etapów w „Na czym stoją kursy”, gdzie stoi każdy otwarty
-                    kurs.
+                    Sprawy, które zaczęły się w ostatnich {sla.windowDays}{' '}
+                    dniach. Typowy czas (mediana) liczymy ze spraw zamkniętych,
+                    a obok podajemy, ile spraw wciąż czeka. „Na czym stoją
+                    kursy” pokazuje każdy otwarty kurs, więc liczby tam są inne
+                    niż „Wciąż czeka”.
                 </>
             }
         >
@@ -69,7 +67,7 @@ export const ServiceSlaSection = ({
                                         </span>
                                         {metric.p90Hours !== null && (
                                             <span className="text-muted-foreground text-xs tabular-nums">
-                                                p90{' '}
+                                                9 na 10 spraw do{' '}
                                                 {formatHours(metric.p90Hours)}
                                             </span>
                                         )}
@@ -79,11 +77,9 @@ export const ServiceSlaSection = ({
 
                             {!metric.isMeasurable ? (
                                 <p className="text-muted-foreground text-xs">
-                                    Produkt nie zapisuje reakcji na opinię, więc
-                                    tego czasu nie da się jeszcze zmierzyć.
-                                    Zmierzenie go wymaga najpierw zapisywania
-                                    reakcji, a to zmiana produktowa, nie
-                                    analityczna.
+                                    Czasu reakcji na opinię nie da się jeszcze
+                                    zmierzyć, bo aplikacja nie zapisuje, kiedy
+                                    szkoła odpowiedziała.
                                 </p>
                             ) : (
                                 <>

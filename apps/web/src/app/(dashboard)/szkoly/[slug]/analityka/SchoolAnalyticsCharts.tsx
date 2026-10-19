@@ -176,7 +176,7 @@ export const SchoolAnalyticsCharts = ({
 
         <CategoryChart
             title="Gdzie stoją kursanci"
-            description="Aktywne kursy według postępu praktyki. Zamknięty kurs nie stoi w miejscu, więc go tu nie ma."
+            description="Aktywne kursy według postępu praktyki. Zamknięte kursy pomijamy."
             caption="Aktywne kursy według postępu praktyki"
             data={analytics.progressBands}
             categoryKey="label"

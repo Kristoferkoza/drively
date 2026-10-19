@@ -17,10 +17,8 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
             title="Flota"
             description={
                 <>
-                    Godziny liczone z zakończonych jazd z ostatnich{' '}
-                    {fleet.windowDays} dni. Jazda zaplanowana to zamiar, a
-                    odwołana to godzina, której auto nie przepracowało, więc
-                    żadna z nich tu nie wchodzi.
+                    Godziny z zakończonych jazd z ostatnich {fleet.windowDays}{' '}
+                    dni. Jazd zaplanowanych i odwołanych nie liczymy.
                 </>
             }
         >
@@ -173,11 +171,11 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                     <div className="border-t pt-3">
                         <p className="text-muted-foreground text-xs">
                             Czego ten raport nie mierzy: odwołań z powodu auta
-                            (powód odwołania jest polem tekstowym), kosztu
-                            serwisu ani kosztu na godzinę jazdy (nie ma danych
-                            kosztowych). Liczba aut w serwisie to stan na dziś,
-                            nie długość przestoju: produkt nie zapisuje, od
-                            kiedy auto stoi.
+                            (powód odwołania wpisuje się własnymi słowami),
+                            kosztu serwisu ani kosztu godziny jazdy (aplikacja
+                            nie zbiera kosztów). Liczba aut w serwisie to stan
+                            na dziś, nie długość przestoju, bo aplikacja nie
+                            zapisuje, od kiedy auto stoi.
                         </p>
                     </div>
                 </>

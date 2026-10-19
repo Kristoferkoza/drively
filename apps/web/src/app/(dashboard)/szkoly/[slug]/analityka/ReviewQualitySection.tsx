@@ -22,12 +22,12 @@ export const ReviewQualitySection = ({
     return (
         <AnalyticsSection
             title="Jakość i opinie"
-            description="Średnia liczona z opinii publicznych, tak samo jak na stronie opinii. Przy każdej średniej stoi liczba opinii, bo średnia z dwóch i z sześćdziesięciu to ta sama liczba o zupełnie innej wadze."
+            description="Średnia z opinii publicznych, liczona tak samo jak na stronie opinii. Przy każdej średniej podajemy, z ilu opinii powstała."
         >
             {quality.reviewCount === 0 ? (
                 <EmptyState
                     title="Brak opinii"
-                    description="Szkoła nie ma jeszcze żadnej opinii, więc nie ma czego zestawiać."
+                    description="Średnia pojawi się po pierwszej opinii."
                     variant="inline"
                 />
             ) : (
@@ -112,11 +112,10 @@ export const ReviewQualitySection = ({
 
                     <div className="space-y-1 border-t pt-3">
                         <p className="text-muted-foreground text-xs">
-                            Czego ten raport nie mierzy: czasu obsługi
-                            negatywnej opinii (produkt nie zapisuje reakcji) ani
-                            kategorii problemów (opinia nie ma ręcznie
-                            przypisywanej etykiety). Oba wymagają najpierw
-                            zmiany produktowej, nie analitycznej.
+                            Czego ten raport nie mierzy: czasu reakcji na
+                            negatywną opinię (aplikacja nie zapisuje, kiedy
+                            szkoła odpowiedziała) ani kategorii problemów
+                            (opinie nie mają etykiet).
                         </p>
                     </div>
                 </>

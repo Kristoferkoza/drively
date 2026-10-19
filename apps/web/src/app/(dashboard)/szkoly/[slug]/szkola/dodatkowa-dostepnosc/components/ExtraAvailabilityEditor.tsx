@@ -97,7 +97,7 @@ export const ExtraAvailabilityEditor = ({
                     <CardDescription>
                         Wybierz dzień i godziny pracy poza standardowym
                         grafikiem instruktora. Jeśli część zakresu jest już w
-                        grafiku, zapiszemy tylko realnie dodatkowy fragment.
+                        grafiku, zapiszemy tylko resztę.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

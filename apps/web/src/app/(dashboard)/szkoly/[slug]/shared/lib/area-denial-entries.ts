@@ -282,7 +282,7 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
         'section:operations',
         {
             title: 'Operacje są poza Twoim zakresem',
-            reason: 'Ten moduł zbiera sprawy wymagające reakcji z całej szkoły i Twoja rola go nie obejmuje. Jeśli go potrzebujesz, zwróć się do właściciela szkoły, który ustala zakres Twojej roli.',
+            reason: 'Ten obszar zbiera sprawy wymagające reakcji z całej szkoły i Twoja rola go nie obejmuje. Jeśli go potrzebujesz, zwróć się do właściciela szkoły, który ustala zakres Twojej roli.',
             // Module presence, not a permission switch: the backend registry
             // decides it, so there is nothing here for the owner to tick.
             ask: [],
@@ -366,7 +366,7 @@ export const AREA_DENIAL_ENTRIES: [string, AreaDenial][] = [
     [
         'tab:operations:school-wide',
         {
-            title: 'Książka ewidencji i zgłoszenia wymagają zasięgu całej szkoły',
+            title: 'Książka ewidencji i zgłoszenia wymagają zakresu danych całej szkoły',
             reason: `Książka ewidencji osób szkolonych jest z mocy ustawy jedna na ośrodek, a zgłoszenia idą do starosty za cały ośrodek, więc widzi je pracownik z zakresem danych całej szkoły. Twój zakres obejmuje tylko oddziały albo własnych kursantów. ${SCOPE_OWNER}`,
             ask: [],
         },
