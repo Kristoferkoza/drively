@@ -11,6 +11,8 @@ from apps.schools.models import (
     InstructorAvailabilitySlot,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.presenters.users import get_user_display_name
+from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.schools.services.lesson_practice_units import validate_course_practice_capacity
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -210,11 +212,16 @@ def test_my_course_lesson_reservation_creates_lesson_and_notifies_people():
         type=UserNotificationType.LESSON_CONFIRMED,
         action_url=f"/moje-kursy/{enrollment.uuid}",
     ).exists()
-    assert UserNotification.objects.filter(
+    staff_notification = UserNotification.objects.get(
         user=instructor.user,
         type=UserNotificationType.LESSON_CONFIRMED,
         action_url=f"/szkoly/{school.slug}/lekcje/nadchodzace",
-    ).exists()
+    )
+    # The name closes the sentence, so no verb has to agree with it.
+    assert staff_notification.message == (
+        f"Rezerwacja jazdy na {build_lesson_time_label(lesson)}: "
+        f"{get_user_display_name(student)}."
+    )
 
 
 def test_my_course_available_slots_do_not_split_broad_availability_without_bookable_slot():

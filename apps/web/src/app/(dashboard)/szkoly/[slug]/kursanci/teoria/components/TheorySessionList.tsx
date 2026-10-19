@@ -81,7 +81,7 @@ export const TheorySessionList = ({
             <EmptyState
                 icon={GraduationCap}
                 title="Nie prowadzisz żadnych zajęć teoretycznych"
-                description="Zajęcia teoretyczne planuje biuro szkoły. Gdy zostaniesz wskazany jako prowadzący, pojawią się na tej liście."
+                description="Zajęcia teoretyczne planuje biuro szkoły. Gdy biuro przypisze Ci prowadzenie zajęć, pojawią się na tej liście."
             />
         ) : (
             <EmptyState

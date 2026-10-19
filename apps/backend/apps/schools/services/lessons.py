@@ -206,8 +206,8 @@ def respond_to_lesson_proposal(lesson, *, accepted, responded_by):
             UserNotificationType.LESSON_CONFIRMED,
             "Kursant potwierdził jazdę",
             (
-                f"{get_user_display_name(responded_by)} potwierdził jazdę "
-                f"na {build_lesson_time_label(lesson)}."
+                f"Potwierdzenie jazdy na {build_lesson_time_label(lesson)}: "
+                f"{get_user_display_name(responded_by)}."
             ),
         )
         return lesson
@@ -240,8 +240,8 @@ def respond_to_lesson_proposal(lesson, *, accepted, responded_by):
         UserNotificationType.LESSON_CANCELLED,
         "Kursant odrzucił propozycję jazdy",
         (
-            f"{get_user_display_name(responded_by)} odrzucił propozycję jazdy "
-            f"na {build_lesson_time_label(lesson)}."
+            f"Odrzucenie propozycji jazdy na {build_lesson_time_label(lesson)}: "
+            f"{get_user_display_name(responded_by)}."
         ),
     )
     return lesson

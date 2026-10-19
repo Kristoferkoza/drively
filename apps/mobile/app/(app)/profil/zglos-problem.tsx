@@ -84,7 +84,7 @@ export default function SupportReportScreen() {
                                 onChangeText={setMessage}
                                 multiline
                                 maxLength={4000}
-                                placeholder="Co się stało, czego się spodziewałeś/aś..."
+                                placeholder="Co się stało i jak powinno działać…"
                                 className="min-h-[120px] py-3"
                                 accessibilityLabel="Opis"
                                 editable={!submit.isPending}

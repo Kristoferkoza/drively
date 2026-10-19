@@ -79,7 +79,7 @@ function ResetLinkSent({
 
             <View className="px-5 pt-6">
                 <Card weight="hero" marker className="gap-1.5">
-                    <Label>Adres, który podałeś</Label>
+                    <Label>Podany adres</Label>
                     {/* Selectable and never truncated, so the reader can check it
                         letter by letter, as the request sent it. */}
                     <Text weight="bold" className="text-section" selectable>

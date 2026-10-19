@@ -12,6 +12,8 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.presenters.users import get_user_display_name
+from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.schools.services.lessons import expire_unconfirmed_lesson_proposals
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -164,10 +166,13 @@ def test_student_can_accept_lesson_proposal():
     enrollment.refresh_from_db()
     assert lesson.status == DrivingLessonStatus.SCHEDULED
     assert enrollment.next_lesson_at == lesson.starts_at
-    assert UserNotification.objects.filter(
+    assert UserNotification.objects.get(
         user=instructor.user,
         type=UserNotificationType.LESSON_CONFIRMED,
-    ).exists()
+    ).message == (
+        f"Potwierdzenie jazdy na {build_lesson_time_label(lesson)}: "
+        f"{get_user_display_name(enrollment.user)}."
+    )
 
 
 def test_student_can_decline_lesson_proposal():
@@ -187,10 +192,13 @@ def test_student_can_decline_lesson_proposal():
     assert lesson.status == DrivingLessonStatus.CANCELLED
     assert lesson.cancellation_reason == "Kursant odrzucił zaproponowany termin."
     assert enrollment.next_lesson_at is None
-    assert UserNotification.objects.filter(
+    assert UserNotification.objects.get(
         user=instructor.user,
         type=UserNotificationType.LESSON_CANCELLED,
-    ).exists()
+    ).message == (
+        f"Odrzucenie propozycji jazdy na {build_lesson_time_label(lesson)}: "
+        f"{get_user_display_name(enrollment.user)}."
+    )
 
 
 def test_unconfirmed_lesson_proposal_expires_before_start():

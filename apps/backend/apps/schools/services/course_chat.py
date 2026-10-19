@@ -91,8 +91,8 @@ def send_course_chat_message(*, enrollment, sender, body):
                 enrollment=enrollment,
                 action_url=_staff_chat_url(enrollment),
                 message=(
-                    f"{get_user_display_name(sender)} napisał wiadomość "
-                    f"w kursie kat. {enrollment.category}."
+                    f"Nowa wiadomość w kursie kat. {enrollment.category}: "
+                    f"{get_user_display_name(sender)}."
                 ),
             )
     else:

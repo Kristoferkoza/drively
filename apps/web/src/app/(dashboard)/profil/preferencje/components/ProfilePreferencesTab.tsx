@@ -88,7 +88,7 @@ export const ProfilePreferencesTab = ({
         <div className="space-y-4">
             <PreferenceCard
                 title="Kanały powiadomień"
-                description="Wybierz jak chcesz otrzymywać powiadomienia"
+                description="Wybierz, jak chcesz otrzymywać powiadomienia"
                 rows={CHANNEL_ROWS}
                 prefs={prefs}
                 onToggle={toggle}
@@ -96,7 +96,7 @@ export const ProfilePreferencesTab = ({
             />
             <PreferenceCard
                 title="Rodzaje powiadomień"
-                description="Wybierz o czym chcesz być informowany"
+                description="Wybierz, o czym chcesz dostawać powiadomienia"
                 rows={TYPE_ROWS}
                 prefs={prefs}
                 onToggle={toggle}

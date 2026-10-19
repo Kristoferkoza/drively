@@ -7,6 +7,7 @@ from apps.schools.models import (
     CourseEnrollmentStatus,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.presenters.users import get_user_display_name
 from apps.schools.services.course_chat import (
     get_course_chat_payload,
     get_school_chat_threads,
@@ -32,6 +33,9 @@ def test_student_message_notifies_assigned_instructor_with_dedup():
         user=instructor.user, type=UserNotificationType.CHAT_MESSAGE
     )
     assert notifications.count() == 1  # dedup while one stays unread
+    assert notifications[0].message == (
+        f"Nowa wiadomość w kursie kat. {enrollment.category}: {get_user_display_name(student)}."
+    )
     # Addressed by slug: the panel answers to the slug alone, so
     # a link built from the uuid loaded the page without being able to name the
     # school. This used to assert the uuid spelling.

@@ -8,7 +8,7 @@ from apps.common.frontend_urls import build_frontend_url
 from apps.users.services.email_content import build_html_email, build_text_email
 from apps.users.services.email_delivery import send_account_email
 
-SUPPORT_NOTE = "Jeśli to nie Ty wysłałeś tę prośbę, zignoruj tę wiadomość."
+SUPPORT_NOTE = "Jeśli ta prośba nie pochodzi od Ciebie, zignoruj tę wiadomość."
 # The one thing registration says back, identical whether the address was new or
 # already had an account, so the endpoint never confirms who is registered here.
 REGISTRATION_PENDING_DETAIL = (
@@ -110,18 +110,18 @@ def send_school_invitation_message(user, *, school_name):
     uid, token = build_credentials(user)
     invitation_url = build_frontend_url(f"/zaproszenie/{uid}/{token}")
     send_transactional_email(
-        subject=f"{school_name} założyła Ci konto w {BRAND_NAME}",
+        subject=f"{school_name}: Twoje konto w {BRAND_NAME}",
         recipient_email=user.email,
         title=f"Twoje konto w {BRAND_NAME}",
         intro=(
-            f"{school_name} zapisała Cię na kurs i założyła Ci konto w {BRAND_NAME}. "
+            f"Zapisano Cię na kurs ({school_name}) i założono Ci konto w {BRAND_NAME}. "
             "Ustaw hasło, żeby zobaczyć swój harmonogram jazd, dokumenty i "
             "uzgodnione wpłaty. "
             f"{describe_link_lifetime()}"
         ),
         button_label="Ustaw hasło i wejdź",
         button_url=invitation_url,
-        footer_note=SUPPORT_NOTE,
+        footer_note="Jeśli ta wiadomość nie jest przeznaczona dla Ciebie, zignoruj ją.",
         app_url=build_mobile_app_url(f"zaproszenie/{uid}/{token}"),
     )
     return invitation_url
@@ -140,7 +140,7 @@ def send_existing_account_notice(user):
         intro=(
             f"Ktoś (być może Ty) próbował założyć konto {BRAND_NAME} na ten adres "
             "e-mail. Konto już istnieje, więc nie utworzyliśmy nowego. Jeśli to "
-            "byłeś Ty, po prostu zaloguj się. Nie pamiętasz hasła? Skorzystaj z "
+            "Ty, zaloguj się. Nie pamiętasz hasła? Skorzystaj z "
             "opcji przypomnienia hasła na stronie logowania."
         ),
         button_label="Przejdź do logowania",

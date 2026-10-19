@@ -62,7 +62,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="strefa-kierowcy-przypomnienia",
-        description="Przypomnienia o terminach, które ustawiłeś w Strefie Kierowcy.",
+        description="Przypomnienia o terminach ustawione w Strefie Kierowcy.",
         model="driver_zone.DriverZoneReminder",
     ),
     ExportSection(
@@ -82,7 +82,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="strefa-kierowcy-deklaracje",
-        description="Kroki poza aplikacją, które odnotowałeś (badanie, wniosek o PKK), z notatką.",
+        description="Kroki poza aplikacją odnotowane na tym koncie (badanie, wniosek o PKK), z notatką.",
         model="driver_zone.LearnerDeclaration",
     ),
     ExportSection(
@@ -108,7 +108,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="kursy",
-        description="Kursy, na które jesteś zapisany, razem z postępem i statusem.",
+        description="Twoje kursy, razem z postępem i statusem.",
         model="schools.CourseEnrollment",
     ),
     ExportSection(
@@ -124,7 +124,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="wiadomosci-w-kursie",
-        description="Wiadomości, które wysłałeś w czacie kursu.",
+        description="Twoje wiadomości w czacie kursu.",
         model="schools.CourseChatMessage",
         owner_field="sender",
     ),
@@ -158,7 +158,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="opinie",
-        description="Opinie o szkołach, które wystawiłeś.",
+        description="Twoje opinie o szkołach.",
         model="schools.SchoolReview",
         owner_field="author",
     ),
@@ -219,7 +219,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="zgloszenia-tresci",
-        description="Treści, które zgłosiłeś do sprawdzenia.",
+        description="Treści zgłoszone z tego konta do sprawdzenia.",
         model="schools.ContentReport",
         owner_field="reporter",
     ),

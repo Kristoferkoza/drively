@@ -14,7 +14,7 @@ export function SessionLoading() {
         >
             <ActivityIndicator />
             <Text className="text-dense text-muted-foreground">
-                Sprawdzamy, czy jesteś zalogowany…
+                Sprawdzamy logowanie…
             </Text>
         </View>
     );

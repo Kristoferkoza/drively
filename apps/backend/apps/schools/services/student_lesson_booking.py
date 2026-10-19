@@ -229,8 +229,8 @@ def reserve_student_course_lesson(*, student_user, course_uuid, data):
         UserNotificationType.LESSON_CONFIRMED,
         "Kursant zarezerwował jazdę",
         (
-            f"{get_user_display_name(student_user)} zarezerwował jazdę "
-            f"na {build_lesson_time_label(lesson)}."
+            f"Rezerwacja jazdy na {build_lesson_time_label(lesson)}: "
+            f"{get_user_display_name(student_user)}."
         ),
     )
     return lesson

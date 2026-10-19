@@ -5,6 +5,8 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicleStatus
+from apps.schools.presenters.users import get_user_display_name
+from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.schools.services.lesson_practice_units import get_used_course_practice_units
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -70,9 +72,12 @@ def test_student_can_cancel_scheduled_lesson_and_slot_returns_to_pool():
     assert UserNotification.objects.filter(
         user=student, type=UserNotificationType.LESSON_CANCELLED
     ).exists()
-    assert UserNotification.objects.filter(
+    assert UserNotification.objects.get(
         user=instructor.user, type=UserNotificationType.LESSON_CANCELLED
-    ).exists()
+    ).message == (
+        f"Odwołanie jazdy na {build_lesson_time_label(lesson)}: "
+        f"{get_user_display_name(student)}. Powód: Choroba"
+    )
 
 
 def test_student_cancel_uses_default_reason_when_blank():
@@ -272,9 +277,12 @@ def test_student_can_reschedule_lesson_to_another_slot():
     assert UserNotification.objects.filter(
         user=student, type=UserNotificationType.LESSON_RESCHEDULED
     ).exists()
-    assert UserNotification.objects.filter(
+    assert UserNotification.objects.get(
         user=instructor.user, type=UserNotificationType.LESSON_RESCHEDULED
-    ).exists()
+    ).message == (
+        f"Przełożenie jazdy z {build_lesson_time_label(lesson)} na "
+        f"{build_lesson_time_label(new_lesson)}: {get_user_display_name(student)}."
+    )
 
 
 def test_student_reschedule_blocked_inside_policy_window():

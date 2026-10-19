@@ -169,8 +169,8 @@ def cancel_student_course_lesson(*, student_user, course_uuid, lesson_uuid, reas
         UserNotificationType.LESSON_CANCELLED,
         "Kursant odwołał jazdę",
         (
-            f"{get_user_display_name(student_user)} odwołał jazdę zaplanowaną "
-            f"na {build_lesson_time_label(lesson)}. "
+            f"Odwołanie jazdy na {build_lesson_time_label(lesson)}: "
+            f"{get_user_display_name(student_user)}. "
             f"Powód: {lesson.cancellation_reason}"
             f"{staff_forfeit_note}"
         ),
@@ -236,8 +236,8 @@ def reschedule_student_course_lesson(*, student_user, course_uuid, lesson_uuid, 
         UserNotificationType.LESSON_RESCHEDULED,
         "Kursant przełożył jazdę",
         (
-            f"{get_user_display_name(student_user)} przełożył jazdę "
-            f"z {old_time_label} na {build_lesson_time_label(new_lesson)}."
+            f"Przełożenie jazdy z {old_time_label} na {build_lesson_time_label(new_lesson)}: "
+            f"{get_user_display_name(student_user)}."
         ),
     )
     return new_lesson

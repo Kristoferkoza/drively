@@ -49,7 +49,7 @@ export const buildStaffColumns = (schoolSlug: string) => [
         header: 'Uprawnienia',
         cell: (row) => <PermissionsSummary permissions={row.permissions} />,
     }),
-    createDateColumn<StaffMember>('joinDate', 'Dołączył', 'monthYear'),
+    createDateColumn<StaffMember>('joinDate', 'Data dołączenia', 'monthYear'),
     createDetailsColumn<StaffMember>((row) =>
         schoolRoutes.staffMember.format({
             schoolSlug,

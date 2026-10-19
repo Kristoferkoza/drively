@@ -44,7 +44,7 @@ const START_ENTRIES: StartEntry[] = [
         icon: BookOpen,
         title: 'Teoria',
         description:
-            'Ucz się z oficjalnej bazy pytań. Nie musisz być zapisany na kurs.',
+            'Ucz się z oficjalnej bazy pytań. Zapis na kurs nie jest potrzebny.',
         href: theoryRoutes.dashboard.format(),
         actionLabel: 'Zacznij naukę',
     },
