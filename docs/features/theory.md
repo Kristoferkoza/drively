@@ -331,7 +331,17 @@ Strony publiczne (strona główna i egzamin teoretyczny) obiecują o koncie jedn
 **„Konto zapisuje Twoje wyniki, pełną naukę teorii otwiera Twoja szkoła.”**
 Zdanie stoi w jednej stałej (`ACCOUNT_PROMISE` w `lib/theory-exam-facts.ts`) i
 nie mówi ani o „bezpłatnym dostępie do teorii”, ani o „pełnej bazie pytań” za
-samo założenie konta.
+samo założenie konta. Rejestracja ma to samo zdanie w podtytule, a ekran
+wyczerpanego limitu gościa obok przycisku „Załóż konto”.
+
+O pytaniach strony publiczne mówią dwa zdania z tego samego pliku: skąd
+pochodzą (`QUESTION_SOURCE`, urzędowy katalog Ministerstwa Infrastruktury) i
+jaki format ma test (`EXAM_FORMAT`: 32 pytania, 25 minut, punktacja jak na
+egzaminie). Nie piszą, że baza jest „aktualizowana” ani że test jest
+„identyczny” z egzaminem, bo bez daty wydania i bez kontroli egzaminatora to
+obietnica bez dowodu. Strony publiczne, logowanie i rejestracja nie obiecują
+też synchronizacji kalendarzy, egzaminu jako „formalności” ani statystyk o
+„większości kursantów”; pilnuje tego test `account-promise.test.ts`.
 
 Wejście na `/egzamin-teoretyczny/start` od razu zakłada sesję gościa i zużywa
 dzisiejsze podejście, więc oba przyciski „Rozpocznij darmowy egzamin” mają nad

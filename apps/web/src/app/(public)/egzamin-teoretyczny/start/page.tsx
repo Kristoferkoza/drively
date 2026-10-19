@@ -9,7 +9,7 @@ import { QuestionSourceNote } from '@/components/theory/QuestionSourceNote';
 import { Badge } from '@/components/ui/badge';
 
 import { publicRoutes } from '@/lib/routes';
-import { formatFreeExamAttempts } from '@/lib/theory-exam-facts';
+import { EXAM_FORMAT, formatFreeExamAttempts } from '@/lib/theory-exam-facts';
 
 import { GuestTheoryExamClient } from './components/GuestTheoryExamClient';
 
@@ -53,9 +53,7 @@ const GuestTheoryExamStartPage = () => {
                                 Darmowy egzamin teoretyczny
                             </Heading>
                             <p className="text-muted-foreground max-w-3xl text-pretty">
-                                Rozwiąż pełny test próbny w warunkach zbliżonych
-                                do egzaminu państwowego: 32 pytania, 25 minut i
-                                punktacja zgodna z trybem nauki teorii.
+                                Rozwiąż pełny test próbny. {EXAM_FORMAT}
                             </p>
                         </div>
                     </div>

@@ -13,8 +13,8 @@ interface Step {
 const steps: Step[] = [
     {
         icon: UserPlus,
-        title: 'Załóż darmowe konto',
-        description: 'Rejestracja zajmuje mniej niż minutę.',
+        title: 'Załóż konto',
+        description: 'Trzy krótkie kroki: dane, logowanie i zgody.',
     },
     {
         icon: BookOpen,

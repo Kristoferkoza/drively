@@ -18,7 +18,7 @@ const theoryUnlockPath = getTheoryUnlockPath();
 // the school opens the full theory, so the button promises the account only.
 const unlockLabel = isModuleEnabled('marketplace')
     ? 'Odblokuj pełną naukę teorii'
-    : 'Załóż konto i ucz się teorii';
+    : 'Załóż konto i zapisuj wyniki';
 
 export const TheoryExamTopicsSection = () => (
     <SectionBand

@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { createNextPathHref } from '@/lib/auth/next-path';
 import { authRoutes, getTheoryUnlockPath, publicRoutes } from '@/lib/routes';
 import {
+    ACCOUNT_PROMISE,
     MOCK_EXAM_FORMS,
     formatFreeExamAttempts,
 } from '@/lib/theory-exam-facts';
@@ -27,9 +28,8 @@ export const GuestExamLimitState = () => (
                     </Heading>
                     <p className="text-muted-foreground text-sm text-pretty sm:text-base">
                         Bez logowania możesz wykonać{' '}
-                        {formatFreeExamAttempts(MOCK_EXAM_FORMS)} dziennie.
-                        Załóż konto, aby wrócić do nauki, odblokować pełną
-                        teorię i przejść do planu z kolejnymi funkcjami.
+                        {formatFreeExamAttempts(MOCK_EXAM_FORMS)} dziennie.{' '}
+                        {ACCOUNT_PROMISE}
                     </p>
                     {/* The backend counts a guest's attempts per calendar day in Warsaw. */}
                     <p className="text-sm font-bold sm:text-base">
@@ -46,7 +46,7 @@ export const GuestExamLimitState = () => (
                             theoryUnlockPath,
                         )}
                     >
-                        Kontynuuj naukę
+                        Załóż konto
                     </Link>
                 </Button>
                 <Button variant="outline" asChild>

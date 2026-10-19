@@ -53,3 +53,11 @@ export const theoryExamPreviewFacts = [
 // results, and full theory study is opened by the learner's school, not by signing up.
 export const ACCOUNT_PROMISE =
     'Konto zapisuje Twoje wyniki, pełną naukę teorii otwiera Twoja szkoła.';
+
+// No freshness claim without a date and no "identical to the exam" (DESIGN.md §9):
+// where the questions come from and what the test copies, said the same everywhere.
+export const QUESTION_SOURCE =
+    'Pytania pochodzą z urzędowego katalogu Ministerstwa Infrastruktury, z którego korzysta egzamin państwowy.';
+
+export const EXAM_FORMAT =
+    'Test ma format egzaminu państwowego: 32 pytania, 25 minut, punktacja jak na egzaminie.';

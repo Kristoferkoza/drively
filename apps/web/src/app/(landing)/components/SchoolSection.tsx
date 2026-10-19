@@ -21,8 +21,7 @@ const benefits: Benefit[] = [
     {
         icon: Calendar,
         title: 'Harmonogram instruktorów',
-        description:
-            'Planuj jazdy, zarządzaj dostępnością instruktorów i synchronizuj kalendarze szkoły.',
+        description: 'Planuj jazdy i zarządzaj dostępnością instruktorów.',
     },
     {
         icon: BarChart3,

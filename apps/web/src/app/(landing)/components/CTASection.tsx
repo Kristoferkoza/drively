@@ -12,7 +12,7 @@ export const CTASection = () => (
     <CtaBand
         title="Zacznij swoją drogę do prawa jazdy"
         description={`Darmowy test próbny bez logowania. ${ACCOUNT_PROMISE}`}
-        footnote="Bez karty kredytowej. Bez zobowiązań."
+        footnote="Rejestracja jest bezpłatna."
         actions={
             <Button
                 asChild

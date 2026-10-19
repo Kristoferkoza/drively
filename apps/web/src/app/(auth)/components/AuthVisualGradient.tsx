@@ -4,8 +4,8 @@ import { Heading } from '@/components/Heading';
 import { BrandLogo } from '@/components/LogoLink';
 
 const benefits = [
-    'Wszystkie pytania egzaminacyjne WORD',
-    'Realne symulacje i śledzenie postępu',
+    'Pytania z katalogu egzaminu państwowego',
+    'Testy próbne: 32 pytania w 25 minut',
     'Harmonogram jazd i powiadomienia',
 ];
 
@@ -63,8 +63,7 @@ export const AuthVisualGradient = () => (
                     Twoja droga do prawa jazdy
                 </Heading>
                 <p className="text-base text-pretty text-blue-100/70">
-                    Teoria, kursy i postęp w jednym miejscu. Zacznij dziś -
-                    egzamin będzie formalnością.
+                    Rozwiązuj pytania egzaminacyjne i śledź postępy w kursie.
                 </p>
             </div>
 

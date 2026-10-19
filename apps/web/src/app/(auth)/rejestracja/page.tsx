@@ -7,12 +7,13 @@ import { createNextPathHref, sanitizeNextPath } from '@/lib/auth/next-path';
 import { BRAND_NAME } from '@/lib/brand';
 import { authRoutes } from '@/lib/routes';
 import { authPageMetadata } from '@/lib/seo/metadata';
+import { ACCOUNT_PROMISE } from '@/lib/theory-exam-facts';
 
 import { RegisterWizard } from './components/RegisterWizard';
 
 export const metadata = authPageMetadata(
     'Rejestracja',
-    `Załóż konto w ${BRAND_NAME} i rozpocznij naukę teorii oraz wygodne prowadzenie kursu prawa jazdy.`,
+    `Załóż konto w ${BRAND_NAME}. ${ACCOUNT_PROMISE}`,
 );
 interface RegistrationPageProps {
     searchParams: Promise<{ next?: string }>;
@@ -41,7 +42,7 @@ const RegistrationPage = async ({ searchParams }: RegistrationPageProps) => {
                 <div className="mb-4 space-y-1 sm:mb-6">
                     <Heading level={1}>Załóż konto</Heading>
                     <p className="text-muted-foreground text-sm">
-                        Bezpłatny dostęp do pełnej bazy pytań egzaminacyjnych.
+                        {ACCOUNT_PROMISE}
                     </p>
                 </div>
                 <RegisterWizard nextPath={nextPath} />

@@ -43,7 +43,7 @@ export const learningSteps: LearningStep[] = [
         icon: ClipboardCheck,
         title: 'Rozwiąż próbny egzamin',
         description:
-            'Przejdź przez pytania w formacie zbliżonym do egzaminu WORD. Bez logowania, bez opłat.',
+            'Przejdź przez pytania w formacie egzaminu państwowego. Bez logowania, bez opłat.',
     },
     {
         icon: LineChart,

@@ -40,7 +40,7 @@ test("both guest exam buttons state the rules before the attempt is spent", asyn
   ).toHaveCount(2);
 });
 
-test("the home page tells the journey once and promises no card once", async ({
+test("the home page tells the journey once and says sign-up is free once", async ({
   page,
 }) => {
   await page.goto("/");
@@ -48,5 +48,6 @@ test("the home page tells the journey once and promises no card once", async ({
     page.getByRole("heading", { name: "Trzy kroki do prawa jazdy" }),
   ).toBeVisible();
   await expect(page.getByText("Twoja droga do prawa jazdy")).toHaveCount(0);
-  await expect(page.getByText(/bez karty kredytowej/i)).toHaveCount(1);
+  await expect(page.getByText(/karty kredytowej/i)).toHaveCount(0);
+  await expect(page.getByText("Rejestracja jest bezpłatna.")).toHaveCount(1);
 });

@@ -15,7 +15,7 @@ export const PublicTheoryExamHeroSection = () => (
         bleedTop
         eyebrow="Darmowy test na prawo jazdy"
         title="Sprawdź, czy zdasz egzamin teoretyczny na prawo jazdy"
-        lede={`Rozwiąż próbny test w formacie zgodnym z egzaminem państwowym i od razu poznaj wynik. ${GUEST_EXAM_RULES} ${ACCOUNT_PROMISE}`}
+        lede={`Rozwiąż próbny test w formacie egzaminu państwowego i od razu poznaj wynik. ${GUEST_EXAM_RULES} ${ACCOUNT_PROMISE}`}
         actions={
             <>
                 <Button asChild icon={ArrowRight} iconPosition="end">
