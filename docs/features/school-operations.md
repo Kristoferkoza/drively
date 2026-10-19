@@ -436,7 +436,8 @@ własne, wąskie pytanie:
   przybywa, ile ma komentarz i jak wypadają poszczególne kategorie względem
   siebie,
 - **flota** - co faktycznie zrobił każdy pojazd, które stoją bezczynnie i
-  którym kończą się dokumenty; raport liczy w zasięgu czytającego, więc
+  którym kończą się dokumenty, z datą terminu i liczbą dni („do 16.10.2026
+  (zostało 13 dni)”, „do 14.10.2026 (2 dni po terminie)”); raport liczy w zasięgu czytającego, więc
   pracownik z zasięgiem oddziałów widzi auta i jazdy swoich oddziałów, tak jak
   na liście pojazdów, a z zasięgiem własnym swoje jazdy,
 - **raport dokumentacji** - które odbyte jazdy nie mają wpisu, które wpisy są

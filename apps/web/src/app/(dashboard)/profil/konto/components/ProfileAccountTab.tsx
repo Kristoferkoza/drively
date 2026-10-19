@@ -24,7 +24,7 @@ export const ProfileAccountTab = ({
     const id = useId();
     const titleId = `${id}-profile-account-title`;
 
-    const createdAtLabel = formatDate(initialAccount.createdAt, { long: true });
+    const createdAtLabel = formatDate(initialAccount.createdAt);
     const lastLoginLabel = initialAccount.lastLoginAt
         ? formatDateTime(initialAccount.lastLoginAt)
         : '-';

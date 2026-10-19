@@ -38,7 +38,8 @@ można wgrać nowe. Usunięcie zdjęcia wymaga potwierdzenia w oknie dialogowym.
 
 Zakladka pokazuje podstawowe informacje o koncie, tylko do odczytu:
 
-- data zalozenia konta i ostatniego logowania,
+- data założenia konta i ostatniego logowania, obie w formacie dd.mm.rrrr
+  (ostatnie logowanie z godziną), jak pozostałe daty na tej karcie,
 - status konta i status weryfikacji,
 - kiedy zweryfikowano adres e-mail,
 - czy wlaczone jest logowanie dwuskladnikowe,

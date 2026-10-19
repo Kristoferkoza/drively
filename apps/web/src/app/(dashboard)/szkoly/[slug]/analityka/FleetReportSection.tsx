@@ -1,10 +1,11 @@
 import { EmptyState } from '@/components/EmptyState';
 
 import { formatNumber, formatPracticeHours } from '@/lib/formatters/number';
-import { formatCountPl, formatDaysPl } from '@/utils/pluralize-pl';
+import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { AnalyticsSection, ProportionBar } from './AnalyticsSection';
 import type { FleetReport } from './analytics-schemas';
+import { formatDocumentDue } from './fleet-document-due';
 
 // The expiring-documents list leads: a lapsed inspection stops a car today.
 // Anything already expired sits at the top with a negative day count rather than
@@ -92,13 +93,11 @@ export const FleetReportSection = ({ fleet }: { fleet: FleetReport }) => {
                                         <span
                                             className={
                                                 doc.daysLeft < 0
-                                                    ? 'text-danger-text text-xs tabular-nums'
-                                                    : 'text-muted-foreground text-xs tabular-nums'
+                                                    ? 'text-danger-text text-xs whitespace-nowrap tabular-nums'
+                                                    : 'text-muted-foreground text-xs whitespace-nowrap tabular-nums'
                                             }
                                         >
-                                            {doc.daysLeft < 0
-                                                ? `${formatDaysPl(-doc.daysLeft)} po terminie`
-                                                : `zostało ${formatDaysPl(doc.daysLeft)}`}
+                                            {formatDocumentDue(doc)}
                                         </span>
                                     </li>
                                 ))}
