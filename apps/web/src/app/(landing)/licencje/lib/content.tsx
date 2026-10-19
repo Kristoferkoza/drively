@@ -322,13 +322,12 @@ export const licensesSections: LegalSectionData[] = [
         body: (
             <>
                 <p>
-                    Przetwarzanie obrazów po stronie serwera (
-                    <code>sharp@0.34.5</code> i skompilowane pod platformę
-                    pakiety <code>@img/sharp-*@0.34.5</code>) korzysta z
-                    biblioteki na licencji Apache License 2.0, a jej
-                    skompilowana część, wiążąca bibliotekę libvips, dodatkowo na
-                    licencji GNU Lesser General Public License 3.0 lub
-                    późniejszej.
+                    Optymalizacja obrazów w aplikacji (<code>sharp@0.34.5</code>{' '}
+                    i skompilowane pod platformę pakiety{' '}
+                    <code>@img/sharp-*@0.34.5</code>) korzysta z biblioteki na
+                    licencji Apache License 2.0, a jej skompilowana część,
+                    wiążąca bibliotekę libvips, dodatkowo na licencji GNU Lesser
+                    General Public License 3.0 lub późniejszej.
                 </p>
                 <p>
                     Pełne teksty licencji:{' '}

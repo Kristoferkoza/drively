@@ -46,7 +46,7 @@ export const registerService = async (
         response = await registerGateway(payload);
     } catch (error) {
         console.error('[registerService] API error:', error);
-        throw new RegisterUnexpectedError('Nie udało się połączyć z serwerem');
+        throw new RegisterUnexpectedError('Registration request failed');
     }
 
     if (response.status === 201) {
@@ -74,5 +74,7 @@ export const registerService = async (
         );
     }
 
-    throw new RegisterUnexpectedError(`Błąd serwera: ${response.status}`);
+    throw new RegisterUnexpectedError(
+        `Registration answered ${response.status}`,
+    );
 };

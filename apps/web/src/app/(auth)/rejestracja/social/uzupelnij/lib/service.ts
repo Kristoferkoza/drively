@@ -37,7 +37,7 @@ export const completeSocialOnboardingService = async (
     } catch (error) {
         console.error('[completeSocialOnboardingService] API error:', error);
         throw new SocialOnboardingUnexpectedError(
-            'Nie udało się połączyć z serwerem',
+            'Social onboarding request failed',
         );
     }
 
@@ -58,6 +58,6 @@ export const completeSocialOnboardingService = async (
     }
 
     throw new SocialOnboardingUnexpectedError(
-        `Błąd serwera: ${response.status}`,
+        `Social onboarding answered ${response.status}`,
     );
 };

@@ -25,6 +25,17 @@ bramka blokuje, musi mieć jak zgłosić właśnie tę blokadę.
 Po wysłaniu web i aplikacja mobilna obiecują to samo: „Odpowiemy w ciągu 2 dni
 roboczych.”.
 
+## Gdy coś pójdzie nie tak
+
+Komunikaty błędów w webie nie mówią o serwerze ani o administratorze. Zapasowy
+komunikat akcji brzmi „Coś poszło nie tak po naszej stronie. Spróbuj ponownie
+za chwilę.”, a dymek błędu dopisuje „Jeśli to się powtarza, napisz do nas.”
+(stałe w `apps/web/src/lib/errors.ts`). Strona błędu ma nagłówek „Coś poszło
+nie tak po naszej stronie” i przycisk „Napisz maila”. Sekcja panelu, której
+nie udało się załadować, podpowiada ponowienie, odświeżenie strony albo
+wiadomość do nas. Obie mówią „Numer błędu”, a strona błędu wkleja go do treści
+maila, żeby zespół mógł znaleźć przyczynę w logach.
+
 ## Gdzie trafiają zgłoszenia
 
 Wszystkie zgłoszenia trafiają do jednego miejsca widocznego dla zespołu

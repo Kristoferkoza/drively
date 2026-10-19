@@ -20,10 +20,10 @@ const ErrorPage = ({
 
     const supportEmail = BRAND_EMAIL;
 
-    const subject = encodeURIComponent(`${BRAND_NAME} - nieoczekiwany błąd`);
+    const subject = encodeURIComponent(`${BRAND_NAME}: nieoczekiwany błąd`);
     const body = encodeURIComponent(
         `Cześć,\n\nw aplikacji ${BRAND_NAME} wystąpił nieoczekiwany błąd.${
-            digest ? `\n\nDigest błędu: ${digest}` : ''
+            digest ? `\n\nNumer błędu: ${digest}` : ''
         }\n\nLink/strona, na której wystąpił błąd:\n- ...\n\nKroki, które do niego doprowadziły:\n1) ...\n2) ...\n3) ...\n\nUrządzenie/przeglądarka (opcjonalnie):\n- ...\n\nDzięki!`,
     );
 
@@ -45,19 +45,21 @@ const ErrorPage = ({
                     </span>
                 </div>
 
-                <Heading level={1}>Ups, wystąpił nieoczekiwany błąd</Heading>
+                <Heading level={1}>
+                    Coś poszło nie tak po naszej stronie
+                </Heading>
 
                 <p className="text-muted-foreground max-w-prose text-sm text-balance">
                     Spróbuj odświeżyć stronę. Jeśli to nie pomoże, napisz do nas
                     maila. W wiadomości opisz, na jakiej stronie wystąpił błąd
                     oraz jakie kroki do niego doprowadziły. Jeśli widzisz{' '}
-                    <b>numer błędu</b>, koniecznie go wklej - ułatwi to
-                    diagnozę.
+                    <b>numer błędu</b>, wklej go do wiadomości. Ułatwi nam to
+                    znalezienie przyczyny.
                 </p>
 
                 {error.digest && (
                     <p className="text-accent-foreground text-xs">
-                        Identyfikator błędu:{' '}
+                        Numer błędu:{' '}
                         <code className="font-bold">{error.digest}</code>
                     </p>
                 )}

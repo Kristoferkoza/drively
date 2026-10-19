@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 // (`placeholder:text-muted-foreground`) long before it is a word in a sentence,
 // and the class lists read as Polish to the check below.
 const JARGON =
-    /\b(backend|frontend|payload|endpoint|API|serwer|cache|token|deploy|dashboard\w*|mock\w*|preview)\b/i;
+    /\b(backend|frontend|payload|endpoint|API|serwer\w*|cache|token|deploy|dashboard\w*|mock\w*|preview)\b/i;
 const LOOKS_POLISH =
     /[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]|\b(i|w|z|na|do|jest|nie|się|lub|albo|oraz|Twoj\w*)\b/i;
 

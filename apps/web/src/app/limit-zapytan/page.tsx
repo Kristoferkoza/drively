@@ -58,8 +58,9 @@ const RateLimitNotice = async ({
                 <Heading level={1}>Za dużo zapytań</Heading>
 
                 <p className="text-muted-foreground max-w-prose text-sm text-balance">
-                    Wysłaliśmy do serwera więcej zapytań, niż pozwala chwilowy
-                    limit. Nic się nie zepsuło i nic nie zginęło. {wait}
+                    Aplikacja wysłała w krótkim czasie więcej zapytań, niż
+                    pozwala chwilowy limit. Nic się nie zepsuło i nic nie
+                    zginęło. {wait}
                 </p>
 
                 <p className="text-muted-foreground max-w-prose text-sm text-balance">

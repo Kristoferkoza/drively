@@ -79,7 +79,7 @@ export const useNotificationsListState = ({
                     // so the write may or may not have happened. Claiming either
                     // would be a guess; the refresh below asks instead.
                     toast.error(
-                        'Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.',
+                        'Brak połączenia. Sprawdź internet i spróbuj ponownie.',
                     );
                 } finally {
                     router.refresh();
@@ -112,7 +112,7 @@ export const useNotificationsListState = ({
                 }
             } catch {
                 toast.error(
-                    'Nie udało się połączyć z serwerem. Sprawdź połączenie i spróbuj ponownie.',
+                    'Brak połączenia. Sprawdź internet i spróbuj ponownie.',
                 );
             } finally {
                 router.refresh();

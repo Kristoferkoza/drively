@@ -17,7 +17,7 @@ export const RouteError = ({
     error,
     reset,
     title = 'Nie udało się załadować tej sekcji',
-    description = 'Coś poszło nie tak podczas pobierania danych. Spróbuj ponownie - jeśli problem się powtarza, odśwież stronę lub wróć później.',
+    description = 'Spróbuj ponownie, a jeśli błąd wraca, odśwież stronę albo napisz do nas.',
 }: RouteErrorProps) => (
     <ErrorState
         title={title}
@@ -26,7 +26,7 @@ export const RouteError = ({
                 {description}
                 {error.digest && (
                     <span className="mt-2 block text-xs">
-                        Identyfikator błędu:{' '}
+                        Numer błędu:{' '}
                         <code className="font-bold">{error.digest}</code>
                     </span>
                 )}
