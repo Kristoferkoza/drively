@@ -174,7 +174,7 @@ SCHOOL_MODULES: tuple[SchoolModule, ...] = (
     SchoolModule(
         key="analytics",
         label="Analityka i raporty",
-        description="Trendy, zdawalność i wyniki szkoły w jednym miejscu",
+        description="Raporty szkoły: kursanci, jazdy, należności, dokumentacja, flota i opinie",
         icon="ChartColumn",
         # Deliberately web-only for launch: the numbers are school-wide finance
         # and quality reporting, which is desk work. Whether the instructor's own

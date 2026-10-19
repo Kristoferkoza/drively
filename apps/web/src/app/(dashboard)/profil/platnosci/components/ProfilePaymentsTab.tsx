@@ -48,7 +48,7 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
                 </Heading>
                 <p className="text-muted-foreground text-sm">
                     Sprawdzaj historię płatności, aktywne dostępy i statusy
-                    subskrypcji w jednym miejscu.
+                    subskrypcji.
                 </p>
             </header>
 

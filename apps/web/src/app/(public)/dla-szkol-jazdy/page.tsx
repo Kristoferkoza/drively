@@ -13,7 +13,7 @@ import { SchoolLeadForm } from './components/SchoolLeadForm';
 export const metadata = publicPageMetadata({
     title: `${BRAND_NAME} dla szkół jazdy, system do prowadzenia szkoły bezpłatnie do końca 2027`,
     description:
-        'System do prowadzenia szkoły jazdy, bezpłatnie do końca 2027: kalendarz jazd, kursanci i elektroniczna dokumentacja szkolenia w jednym miejscu. Zostaw kontakt i porozmawiajmy.',
+        'System do prowadzenia szkoły jazdy, bezpłatnie do końca 2027: kalendarz jazd, kursanci i elektroniczna dokumentacja szkolenia. Zostaw kontakt i porozmawiajmy.',
     canonical: publicRoutes.forSchools.format(),
 });
 
@@ -28,7 +28,7 @@ const PROMISES = [
         icon: LayoutDashboard,
         title: 'System szkoły za 0 zł',
         description:
-            'Kalendarz jazd, kursanci, dokumentacja i rozliczenia instruktorów w jednym miejscu. Bezpłatnie do końca 2027, potem odpłatnie, z trzymiesięcznym wyprzedzeniem.',
+            'Kalendarz jazd, kursanci, dokumentacja i rozliczenia instruktorów. Bezpłatnie do końca 2027, potem odpłatnie, z trzymiesięcznym wyprzedzeniem.',
     },
     {
         icon: Workflow,

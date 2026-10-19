@@ -47,8 +47,8 @@ export const viewport: Viewport = {
 };
 
 const siteDescription = isModuleEnabled('marketplace')
-    ? `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy w jednym miejscu.`
-    : `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, miej kurs w swojej szkole jazdy pod ręką i śledź postępy w jednym miejscu.`;
+    ? `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, porównuj szkoły jazdy, zapisuj się na kurs i śledź postępy.`
+    : `${BRAND_NAME} pomaga zdać prawo jazdy: ucz się teorii, miej kurs w swojej szkole jazdy pod ręką i śledź postępy.`;
 
 export const metadata: Metadata = {
     metadataBase: new URL(getSiteOrigin()),

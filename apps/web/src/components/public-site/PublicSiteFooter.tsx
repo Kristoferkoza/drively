@@ -27,7 +27,7 @@ export const PublicSiteFooter = () => (
                             {BRAND_NAME}
                         </span>
                         <span className="text-sm text-white/50">
-                            Cała droga do prawa jazdy w jednym miejscu
+                            Teoria i kurs na prawo jazdy
                         </span>
                     </div>
                 </div>

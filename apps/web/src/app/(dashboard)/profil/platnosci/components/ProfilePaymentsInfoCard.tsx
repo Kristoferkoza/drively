@@ -25,8 +25,7 @@ export const ProfilePaymentsInfoCard = () => (
         <CardContent className="text-muted-foreground space-y-2 text-sm">
             <p>
                 Dane obejmują teorię, Premium, płatne materiały i zapisy na
-                kursy, dzięki czemu historię zakupów sprawdzisz w jednym
-                miejscu.
+                kursy.
             </p>
             <p>
                 Anulowanie subskrypcji zatrzymuje kolejne odnowienie. Dostęp

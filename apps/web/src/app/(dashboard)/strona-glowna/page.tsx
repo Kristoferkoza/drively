@@ -30,7 +30,7 @@ import { getWorkDay } from './lib/work-day-api';
 
 export const metadata = privatePageMetadata(
     'Strona główna',
-    'Najważniejsze rzeczy z Twojego konta, zebrane w jednym miejscu.',
+    'Strona startowa Twojego konta.',
 );
 
 /** Never greets the reader as a learner: this screen is also opened by the people who teach. */
@@ -91,10 +91,7 @@ const DashboardPage = async () => {
 
     return (
         <div className="space-y-6">
-            <DashboardHeader
-                title={getGreeting(currentUser)}
-                description="Najważniejsze rzeczy z Twojego konta, zebrane w jednym miejscu."
-            />
+            <DashboardHeader title={getGreeting(currentUser)} />
 
             {blocks.map((block, index) => {
                 // One card per view carries the section marker, and it is the

@@ -39,7 +39,7 @@ import {
 
 export const metadata = privatePageMetadata(
     'Analityka i raporty',
-    'Trendy, zdawalność i wyniki szkoły jazdy w jednym miejscu.',
+    'Raporty szkoły: kursanci, jazdy, należności, dokumentacja, flota i opinie.',
 );
 
 // The page used to say "reports are coming". It now answers the four
@@ -188,7 +188,7 @@ const SchoolAnalyticsPage = async ({
         <div className="space-y-6">
             <DashboardHeader
                 title="Analityka i raporty"
-                description="Trendy, zdawalność i wyniki szkoły w jednym miejscu"
+                description="Raporty szkoły: kursanci, jazdy, należności, dokumentacja, flota i opinie."
                 backLinkHref={schoolRoutes.dashboard.format({
                     schoolSlug: slug,
                 })}

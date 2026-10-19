@@ -27,7 +27,7 @@ const steps: Step[] = [
             : {
                   title: 'Ucz się teorii',
                   description:
-                      'Przerabiaj teorię i symulacje WORD i śledź postęp. Kurs w swojej szkole jazdy widzisz w tym samym miejscu.',
+                      'Przerabiaj teorię i symulacje WORD i śledź postęp nauki oraz kursu w swojej szkole jazdy.',
               }),
     },
     {

@@ -57,7 +57,7 @@ const features: Feature[] = [
     {
         icon: Building2,
         title: 'Panel szkoły jazdy',
-        description: 'Kursanci, grafik i finanse w jednym miejscu.',
+        description: 'Kursanci, grafik jazd i rozliczenia szkoły.',
     },
 ];
 
@@ -71,7 +71,7 @@ export const FeaturesSection = () => (
             titleId="features-title"
             eyebrow="Funkcje"
             title="Wszystko, czego potrzebujesz"
-            description={`Od teorii, przez ${isModuleEnabled('marketplace') ? 'wybór szkoły i kursu' : 'kurs w szkole jazdy'}, po jazdy i postęp - w jednej aplikacji.`}
+            description={`Od teorii, przez ${isModuleEnabled('marketplace') ? 'wybór szkoły i kursu' : 'kurs w szkole jazdy'}, po jazdy i postęp.`}
         />
 
         <div className="mx-auto mt-14 max-w-6xl space-y-4">
