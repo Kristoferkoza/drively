@@ -93,7 +93,7 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
         if not evaluation["eligible"]:
             raise DRFValidationError(
                 {
-                    "detail": "Nie można zakończyć szkolenia, kurs nie spełnia wymagań ustawowych.",
+                    "detail": "Nie można zakończyć szkolenia. Kurs nie spełnia jeszcze wymagań ustawowych.",
                     "missing": [REQUIREMENT_LABELS[key] for key in evaluation["missing"]],
                 },
                 code="course_requirements_unmet",

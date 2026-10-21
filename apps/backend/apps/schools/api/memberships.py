@@ -219,11 +219,9 @@ def get_school_analytics_membership(user, school_uuid):
 
 
 FUNNEL_SCOPE_REASON = (
-    "Lejek pozyskania liczy wejścia na publiczny profil szkoły, a tych nikt nie "
-    "przypisuje do oddziału ani do instruktora, więc nie da się ich zawęzić do "
-    "Twojego zakresu danych. Zawęziłaby się wyłącznie sprzedaż, a konwersja "
-    "liczona z dwóch różnych zakresów podawałaby nieprawdę. Pozostałe raporty "
-    "analityki pokazują liczby Twojego zakresu."
+    "Lejek pozyskania liczy wejścia na publiczny profil szkoły, a tych nie da "
+    "się przypisać do oddziału ani instruktora, więc jest dostępny tylko z "
+    "zakresem całej szkoły."
 )
 
 

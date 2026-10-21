@@ -28,7 +28,10 @@ class TheoryCatalogNotPublishedError(APIException):
 
 class FreeExamLimitReachedError(APIException):
     status_code = status.HTTP_403_FORBIDDEN
-    default_detail = "Darmowy limit jednego egzaminu próbnego dziennie został wykorzystany."
+    default_detail = (
+        "Darmowy egzamin próbny na dziś został już wykorzystany. Kolejny możesz zrobić "
+        "jutro albo po uzyskaniu pełnego dostępu do teorii."
+    )
     default_code = "free_exam_limit_reached"
 
 

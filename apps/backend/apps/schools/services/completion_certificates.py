@@ -170,7 +170,7 @@ def issue_training_completion_certificate(enrollment, *, issued_by):
     )
     raise DRFValidationError(
         {
-            "detail": "Nie można wydać zaświadczenia, kurs nie spełnia wymagań ustawowych.",
+            "detail": "Nie można wydać zaświadczenia. Kurs nie spełnia jeszcze wymagań ustawowych.",
             "missing": [REQUIREMENT_LABELS[key] for key in evaluation["missing"]],
         },
         code="course_requirements_unmet",

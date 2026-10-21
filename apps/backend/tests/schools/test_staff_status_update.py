@@ -78,6 +78,8 @@ def test_a_revoked_membership_cannot_be_reactivated():
     response = client.patch(_url(school, target), {"status": "active"}, format="json")
 
     assert response.status_code == 400
+    # The reader sees the statuses as the staff list labels them, not the enum values.
+    assert "z „Odwołany” na „Aktywny”" in response.data["nonFieldErrors"][0]
     target.refresh_from_db()
     assert target.status == SchoolStaffMembershipStatus.REVOKED
 

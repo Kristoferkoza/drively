@@ -65,8 +65,11 @@ def transition_membership_status(
 
     allowed = _ALLOWED_TRANSITIONS.get(from_status, set())
     if to_status not in allowed:
+        from_label = SchoolStaffMembershipStatus(from_status).label
+        to_label = SchoolStaffMembershipStatus(to_status).label
         raise ValidationError(
-            f"Niedozwolone przejście statusu członkostwa: {from_status} -> {to_status}.",
+            f"Nie można zmienić statusu pracownika z „{from_label}” na „{to_label}”. "
+            "Odśwież stronę i sprawdź aktualny status.",
             code="invalid_status_transition",
         )
 

@@ -44,7 +44,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="powiadomienia",
-        description="Powiadomienia wysłane do Ciebie w produkcie.",
+        description="Powiadomienia wysłane do Ciebie w aplikacji.",
         model="users.UserNotification",
     ),
     ExportSection(
@@ -55,8 +55,8 @@ SECTIONS: tuple[ExportSection, ...] = (
     ExportSection(
         key="logowanie-spolecznosciowe",
         description=(
-            "Konta Google i Facebooka powiązane z tym kontem. Same tokeny "
-            "dostępu nie są eksportowane, bo są danymi uwierzytelniającymi."
+            "Konta Google i Facebooka powiązane z tym kontem. Dane umożliwiające "
+            "logowanie przez te konta nie są eksportowane."
         ),
         model="users.SocialAccount",
     ),
@@ -313,8 +313,8 @@ def build_user_data_export(user: User) -> dict:
     return {
         "wygenerowano": timezone.now(),
         "opis": (
-            f"Twoje dane z {BRAND_NAME}. Nazwy pól odpowiadają nazwom w bazie, żeby "
-            "plik dał się wczytać maszynowo. Pusta sekcja znaczy, że nie masz "
+            f"Twoje dane z {BRAND_NAME}. Nazwy pól są takie same jak w systemie, żeby "
+            "plik dało się wczytać automatycznie. Pusta sekcja znaczy, że nie masz "
             "w niej żadnych danych."
         ),
         "konto": {

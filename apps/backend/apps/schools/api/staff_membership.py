@@ -122,9 +122,9 @@ class SchoolStaffTeachingView(APIView):
 # sentence a school owner reading the history can act on without also reading
 # the enum.
 _STATUS_CHANGE_REASONS = {
-    SchoolStaffMembershipStatus.ACTIVE: "Przywrócono aktywność członkostwa w panelu kadry.",
-    SchoolStaffMembershipStatus.SUSPENDED: "Zawieszono członkostwo w panelu kadry.",
-    SchoolStaffMembershipStatus.REVOKED: "Zakończono członkostwo w panelu kadry.",
+    SchoolStaffMembershipStatus.ACTIVE: "Pracownik znów aktywny.",
+    SchoolStaffMembershipStatus.SUSPENDED: "Pracownik zawieszony.",
+    SchoolStaffMembershipStatus.REVOKED: "Dostęp pracownika odwołany.",
 }
 
 

@@ -247,9 +247,7 @@ def _append_lesson_risks(risks, enrollment):
             severity="LOW",
             category="LESSON",
             title="Wiele odwołanych jazd",
-            description=(
-                f"Ten kurs ma już {cancelled_count} odwołane jazdy. Warto sprawdzić przyczynę."
-            ),
+            description=f"Odwołane jazdy w tym kursie: {cancelled_count}. Sprawdź przyczynę.",
             action_label="Przejrzyj lekcje",
         )
 
@@ -261,8 +259,8 @@ def _append_lesson_risks(risks, enrollment):
             category="LESSON",
             title="Nieobecność na jeździe",
             description=(
-                f"Ten kurs ma {no_show_count} oznaczoną nieobecność. "
-                "Warto ustalić z kursantem kolejny termin i zasady odrabiania."
+                f"Oznaczone nieobecności w tym kursie: {no_show_count}. "
+                "Ustal z kursantem kolejny termin i zasady odrabiania."
             ),
             action_label="Skontaktuj się z kursantem",
         )

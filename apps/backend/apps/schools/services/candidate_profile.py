@@ -21,7 +21,10 @@ class CandidateProfileTransitionError(APIException):
     """
 
     status_code = status.HTTP_409_CONFLICT
-    default_detail = "Ten profil jest w stanie, który na to nie pozwala."
+    default_detail = (
+        "Tej zmiany nie można wykonać przy obecnym statusie profilu. "
+        "Odśwież stronę i sprawdź jego status."
+    )
     default_code = "candidate_profile_transition"
 
 

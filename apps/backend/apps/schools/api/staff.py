@@ -219,7 +219,7 @@ class SchoolStaffPermissionsView(APIView):
                 target,
                 granted,
                 actor=request.user,
-                reason="Zmieniono uprawnienia pracownika w panelu kadry.",
+                reason="Zmieniono uprawnienia pracownika.",
             )
 
         # Either half writes the reach: gating the branch list on a scope change

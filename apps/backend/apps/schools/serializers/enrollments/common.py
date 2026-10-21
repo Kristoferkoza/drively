@@ -8,10 +8,7 @@ def format_enrollment_eligibility_error(eligibility):
     if eligibility["status"] == "REQUIRES_EXISTING_LICENSE":
         required_category = eligibility["requiresExistingLicenseCategory"]
         if required_category:
-            return (
-                "Ta kategoria wymaga wcześniejszego posiadania prawa jazdy "
-                f"kat. {required_category}."
-            )
+            return f"Do tej kategorii potrzebujesz wcześniej prawa jazdy kat. {required_category}."
 
         return "Nie spełniasz wymagań dotyczących wcześniejszych uprawnień."
 

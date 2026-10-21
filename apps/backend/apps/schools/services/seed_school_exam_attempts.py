@@ -144,7 +144,7 @@ def upsert_seed_exam_user(school_data: dict[str, Any], index: int):
 
 def get_practical_attempt_seed_note(index: int, status: str) -> str:
     if status == CourseExamStatus.PASSED:
-        return "Egzamin praktyczny WORD zaliczony w seedzie publicznym."
+        return "Egzamin praktyczny WORD zaliczony."
     if status == CourseExamStatus.FAILED:
         reason = (
             "plac manewrowy",

@@ -147,7 +147,7 @@ def _reject_conflicting_lessons(
         for lesson in conflicting_lessons[:3]
     ]
     extra_count = len(conflicting_lessons) - len(examples)
-    suffix = f" oraz {extra_count} kolejne" if extra_count > 0 else ""
+    suffix = f" i jeszcze {extra_count}" if extra_count > 0 else ""
     raise ValidationError(
         {
             "conflicts": [

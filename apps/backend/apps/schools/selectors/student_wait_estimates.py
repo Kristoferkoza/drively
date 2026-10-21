@@ -26,23 +26,23 @@ LONG_WAIT_LEVELS = frozenset({"LONG", "VERY_LONG"})
 _LEVEL_COPY = {
     "VERY_LONG": (
         "Bardzo długie oczekiwanie",
-        "Kursant długo czeka lub ma wielu kursantów przed sobą. Warto "
-        "zaproponować alternatywnego instruktora.",
+        "Kursant długo czeka lub ma wielu kursantów przed sobą. "
+        "Zaproponuj kursantowi innego instruktora.",
     ),
     "LONG": (
         "Długie oczekiwanie",
-        "Szacowanie wskazuje podwyższone ryzyko oczekiwania powyżej dwóch "
-        "tygodni. Warto sprawdzić obciążenie preferowanego instruktora.",
+        "Kursant może czekać na jazdę ponad dwa tygodnie. "
+        "Sprawdź obciążenie preferowanego instruktora.",
     ),
     "MEDIUM": (
         "Średnie oczekiwanie",
-        "Kursant jest w aktywnej kolejce do preferowanego instruktora. "
-        "Na razie wystarczy monitorować kolejkę.",
+        "Kursant czeka w kolejce do preferowanego instruktora. "
+        "Na razie wystarczy ją obserwować.",
     ),
     "SHORT": (
         "Krótkie oczekiwanie",
-        "Kolejka do preferowanego instruktora jest krótka, więc przypisanie "
-        "powinno być możliwe bez pilnej interwencji.",
+        "Kolejka do preferowanego instruktora jest krótka. "
+        "Przypisanie nie wymaga teraz żadnego działania.",
     ),
 }
 
