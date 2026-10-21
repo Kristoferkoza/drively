@@ -75,8 +75,10 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
             metadata["fieldName"] = field_label
         else:
             metadata.pop("fieldName", None)
-        # `source` only repeats the action (a correction) or marks seeded data, nothing a reader needs.
+        # `source` only repeats the action (a correction) or marks seeded data.
         metadata.pop("source", None)
+        # The correction list shows no UUID to match this one against.
+        metadata.pop("amendmentUuid", None)
         return metadata
 
 

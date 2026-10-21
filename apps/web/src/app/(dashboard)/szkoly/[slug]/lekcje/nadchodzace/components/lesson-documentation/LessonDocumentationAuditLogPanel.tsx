@@ -54,8 +54,6 @@ const formatAuditMetadataKey = (key: string): string | null => {
             return 'Notatka widoczna w odczycie';
         case 'officialEntryVisible':
             return 'Wpis oficjalny widoczny w odczycie';
-        case 'amendmentUuid':
-            return 'Identyfikator korekty';
         case 'fieldName':
             return 'Pole korekty';
         case 'format':

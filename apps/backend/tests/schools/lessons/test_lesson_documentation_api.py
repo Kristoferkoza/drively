@@ -648,13 +648,17 @@ def test_audit_log_shows_labels_of_official_entry_and_teaching_note_fields():
     assert fields["teaching_note_updated"] == ["Ocena postępu", "Wykonane zadania"]
 
 
-def test_audit_log_labels_the_corrected_field_and_leaves_out_unknown_names_and_source():
+def test_audit_log_labels_the_corrected_field_and_hides_technical_values():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-unknown-manager@example.com")
     membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
     official_entry, teaching_note = _complete_lesson_with_documentation(lesson, manager)
     metadata_by_field = {
-        "officialTopic": {"fieldName": "officialTopic", "source": "documentation_amendment"},
+        "officialTopic": {
+            "amendmentUuid": "00000000-0000-0000-0000-000000000001",
+            "fieldName": "officialTopic",
+            "source": "documentation_amendment",
+        },
         "retired": {"fieldName": "retiredField", "source": "documentation_amendment"},
         "mixed": {"fields": ["retiredField", "kilometers"]},
         "unknown": {"fields": ["retiredField"]},
