@@ -53,8 +53,8 @@ export const TheoryCategoriesSection = ({
                     <CardTitle>
                         <IconText icon={LockKeyhole} iconTone="primary">
                             {canBuyAccess
-                                ? 'Kategorie są częścią płatnego modułu teorii'
-                                : 'Kategorie są częścią pełnego dostępu do teorii'}
+                                ? 'Kategorie wymagają płatnego dostępu do teorii'
+                                : 'Kategorie wymagają pełnego dostępu do teorii'}
                         </IconText>
                     </CardTitle>
                     <CardDescription>

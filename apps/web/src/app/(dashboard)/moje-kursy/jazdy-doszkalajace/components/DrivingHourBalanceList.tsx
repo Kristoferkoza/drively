@@ -31,7 +31,7 @@ export const DrivingHourBalanceList = ({
             <EmptyState
                 icon={Car}
                 title="Brak kupionych jazd doszkalających"
-                description="Po zakupie pakietu godzin poza kursem zobaczysz tutaj dostępne, zaplanowane i wykorzystane jednostki jazdy."
+                description="Po zakupie pakietu godzin poza kursem zobaczysz tutaj dostępne, zaplanowane i wykorzystane godziny jazdy."
                 action={
                     isModuleEnabled('marketplace') ? (
                         <EmptyStateAction
@@ -51,8 +51,8 @@ export const DrivingHourBalanceList = ({
             <div>
                 <Heading level={2}>Twoje salda godzin</Heading>
                 <p className="text-muted-foreground text-sm">
-                    Monitoruj godziny kupione poza kursem oraz jednostki już
-                    zarezerwowane przez szkołę.
+                    Sprawdzaj godziny kupione poza kursem i te, które szkoła już
+                    zarezerwowała.
                 </p>
             </div>
 

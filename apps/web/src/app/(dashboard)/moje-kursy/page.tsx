@@ -37,7 +37,7 @@ const MyCoursesPage = async () => {
         <div className="space-y-6">
             <DashboardHeader
                 title="Moje kursy"
-                description="Zarządzaj swoimi jazdami i śledź postępy"
+                description="Umawiaj jazdy i sprawdzaj postępy w kursie"
             >
                 <div className="flex flex-col gap-2 sm:flex-row">
                     <Button variant="outline" asChild>

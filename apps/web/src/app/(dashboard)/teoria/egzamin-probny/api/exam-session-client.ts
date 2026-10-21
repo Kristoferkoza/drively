@@ -116,8 +116,10 @@ const createExamSessionClient = ({
 
 export const authenticatedExamSessionClient = createExamSessionClient({
     basePath: webApiRoutes.theoryExamSession.format(),
-    createFailureMessage: 'Nie udało się utworzyć sesji.',
-    restoreFailureMessage: 'Nie udało się przywrócić sesji.',
+    createFailureMessage:
+        'Nie udało się rozpocząć egzaminu próbnego. Spróbuj ponownie.',
+    restoreFailureMessage:
+        'Nie udało się wrócić do rozpoczętego egzaminu próbnego. Spróbuj ponownie.',
 });
 
 export const publicExamSessionClient = createExamSessionClient({

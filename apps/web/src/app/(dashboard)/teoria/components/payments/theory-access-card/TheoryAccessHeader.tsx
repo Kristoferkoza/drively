@@ -30,7 +30,7 @@ export const TheoryAccessHeader = ({
                         {formatCountPl(freeExamAttemptsPerDay, MOCK_EXAM_FORMS)}{' '}
                         dziennie.{' '}
                         {canBuyAccess
-                            ? 'Ćwiczenia, szybka powtórka, błędy i kolejne egzaminy odblokujesz na dedykowanej stronie cennika.'
+                            ? 'Ćwiczenia, szybką powtórkę, błędy i kolejne egzaminy odblokujesz w cenniku.'
                             : 'Ćwiczenia, szybką powtórkę, błędy i kolejne egzaminy otwiera pełny dostęp od szkoły jazdy.'}
                     </CardDescription>
                 </div>

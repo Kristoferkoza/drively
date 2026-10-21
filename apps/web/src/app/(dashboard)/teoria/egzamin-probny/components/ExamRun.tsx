@@ -35,7 +35,7 @@ export const ExamRun = ({
             <LoadingState
                 variant="card"
                 title="Przygotowuję egzamin"
-                description="Ładowanie pytań i konfiguracja sesji..."
+                description="Wczytuję pytania…"
             />
         );
     }

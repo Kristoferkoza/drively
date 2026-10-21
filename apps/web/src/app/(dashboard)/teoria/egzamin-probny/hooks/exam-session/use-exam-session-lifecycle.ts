@@ -60,7 +60,9 @@ export const useExamSessionLifecycle = ({
             applySession(nextSession);
         } catch (err) {
             setError(
-                err instanceof Error ? err.message : 'Wystąpił nieznany błąd.',
+                err instanceof Error
+                    ? err.message
+                    : 'Nie udało się rozpocząć egzaminu próbnego. Spróbuj ponownie.',
             );
         } finally {
             setLoading(false);
@@ -94,7 +96,7 @@ export const useExamSessionLifecycle = ({
             setError(
                 err instanceof Error
                     ? err.message
-                    : 'Nie udało się przywrócić sesji.',
+                    : 'Nie udało się wrócić do rozpoczętego egzaminu próbnego. Spróbuj ponownie.',
             );
             setLoading(false);
         }

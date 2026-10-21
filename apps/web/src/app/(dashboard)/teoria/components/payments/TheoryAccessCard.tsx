@@ -82,19 +82,19 @@ export const TheoryAccessCard = ({ access }: TheoryAccessCardProps) => {
                             <p className="text-muted-foreground text-sm">
                                 {canBuyAccess ? (
                                     <>
-                                        W module teorii zostawiamy naukę,
-                                        postępy i darmowy limit egzaminu
-                                        próbnego. Wybór planu oraz płatność
-                                        przenieśliśmy do dedykowanego cennika{' '}
+                                        Bez pełnego dostępu możesz uczyć się,
+                                        śledzić postępy i rozwiązywać egzaminy
+                                        próbne w darmowym limicie. Plan i
+                                        płatność wybierzesz w cenniku{' '}
                                         {BRAND_NAME}.
                                     </>
                                 ) : (
                                     <>
-                                        W module teorii zostawiamy naukę,
-                                        postępy i darmowy limit egzaminu
-                                        próbnego. Pełny dostęp otwiera szkoła
-                                        jazdy, w której się szkolisz, ze swojego
-                                        panelu.
+                                        Bez pełnego dostępu możesz uczyć się,
+                                        śledzić postępy i rozwiązywać egzaminy
+                                        próbne w darmowym limicie. Pełny dostęp
+                                        otwiera szkoła jazdy, w której się
+                                        szkolisz, ze swojego panelu.
                                     </>
                                 )}
                             </p>
