@@ -8,34 +8,30 @@ from rest_framework.views import APIView
 
 from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.query_serializers import read_query
-from apps.common.search import filter_by_words
 
+from ..capabilities import has_capability
 from ..models import SchoolStaffDataScope
-from ..permission_key_sets import STAFF_MANAGE_PERMISSION_KEYS
 from ..permissions import (
     WORK_PERMISSION_GROUPS,
     WORK_PERMISSION_IMPLICATIONS,
     WORK_PERMISSION_LABELS,
     WORK_PERMISSION_PAIR_LABELS,
     WORK_PERMISSION_PAIRS,
-    has_any_work_permission,
     normalize_work_permissions,
 )
 from ..selectors.branches import get_active_branch_options, get_school_branches_by_uuid
 from ..selectors.staff import (
-    STAFF_SCOPE_VALUES,
     count_pending_staff_join_requests,
-    get_school_staff_roster,
     get_staff_detail_queryset,
-    get_staff_member_status,
+    get_staff_list_page,
     get_staff_target_queryset,
-    has_full_staff_access,
 )
 from ..serializers.queries import StaffListQuerySerializer
 from ..serializers.staff.members import (
     SchoolPermissionCatalogSerializer,
     SchoolStaffDetailSerializer,
     SchoolStaffListResponseSerializer,
+    SchoolStaffPermissionsResponseSerializer,
     SchoolStaffPermissionsUpdateSerializer,
 )
 from ..services.membership import (
@@ -50,24 +46,11 @@ from .memberships import (
     get_staff_permissions_management_membership,
 )
 
-# Widest reach first, which is the order a school owner scans the roster in:
-# who speaks for the whole school, who for a branch, who only for themselves.
-_STAFF_SCOPE_SORT_RANK = {"school": 0, "branches": 1, "own": 2}
-
 
 def _get_staff_target(membership, staff_uuid, *, for_update=False):
     return get_object_or_404(
         get_staff_target_queryset(membership, for_update=for_update),
         user__uuid=staff_uuid,
-    )
-
-
-def _staff_scope_sort_key(membership):
-    return (
-        _STAFF_SCOPE_SORT_RANK.get(membership.data_scope, len(_STAFF_SCOPE_SORT_RANK)),
-        (membership.user.last_name or "").lower(),
-        (membership.user.first_name or "").lower(),
-        (membership.user.email or "").lower(),
     )
 
 
@@ -81,79 +64,13 @@ class SchoolStaffListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_staff_list_membership(request.user, school_uuid)
-        staff_memberships = get_school_staff_roster(membership)
-
-        # Who was assigned to the branch, not who can reach it: a school-wide
-        # membership reaches every branch and would staff them all. Same
-        # reading as `SchoolBranchSerializer.staffCount`.
-        query = read_query(StaffListQuerySerializer, request)
-        branch_uuid = query.get("branch")
-        if branch_uuid is not None:
-            staff_memberships = staff_memberships.filter(
-                data_scope=SchoolStaffDataScope.BRANCHES,
-                branches__uuid=branch_uuid,
-            )
-
-        staff_memberships = filter_by_words(
-            staff_memberships,
-            query.get("search"),
-            ("user__first_name", "user__last_name", "user__email"),
-        )
-
-        # A stored column, so the database answers it. The role filter this
-        # replaced had to be resolved in Python from the JSON permission map.
-        scope = query.get("scope")
-        if scope in STAFF_SCOPE_VALUES:
-            staff_memberships = staff_memberships.filter(data_scope=scope)
-
-        staff_status = get_staff_member_status(query.get("status") or "")
-        if staff_status is not None:
-            staff_memberships = staff_memberships.filter(status__in=staff_status)
-
-        access = query.get("access")
-        access_filter_active = access in {"full", "limited"}
-        sort_by = query.get("sortBy")
-        offset, limit = query["offset"], query["limit"]
-
-        # What still cannot be done in SQL: the access filter reads the JSON map,
-        # and the scope sort order is widest-first rather than alphabetical.
-        if access_filter_active or sort_by == "scope":
-            memberships = list(staff_memberships)
-            if access_filter_active:
-                memberships = [
-                    item
-                    for item in memberships
-                    if has_full_staff_access(item.permissions or {}) == (access == "full")
-                ]
-            total_count = len(memberships)
-            if sort_by == "name-desc":
-                memberships.reverse()
-            elif sort_by == "newest":
-                memberships.sort(key=lambda item: item.created_at, reverse=True)
-            elif sort_by == "scope":
-                memberships.sort(key=_staff_scope_sort_key)
-
-            items = memberships[offset : offset + limit]
-        else:
-            if sort_by == "name-desc":
-                staff_memberships = staff_memberships.order_by(
-                    "-user__last_name",
-                    "-user__first_name",
-                    "-user__email",
-                )
-            elif sort_by == "newest":
-                staff_memberships = staff_memberships.order_by("-created_at")
-
-            total_count = staff_memberships.count()
-            items = list(staff_memberships[offset : offset + limit])
-
-        permissions = membership.permissions or {}
-        can_manage_staff = has_any_work_permission(
-            permissions,
-            STAFF_MANAGE_PERMISSION_KEYS,
+        items, total_count = get_staff_list_page(
+            membership, read_query(StaffListQuerySerializer, request)
         )
         pending_requests_count = (
-            count_pending_staff_join_requests(membership.school) if can_manage_staff else 0
+            count_pending_staff_join_requests(membership.school)
+            if has_capability(membership, "staff:manage")
+            else 0
         )
 
         serializer = SchoolStaffListResponseSerializer(
@@ -181,7 +98,8 @@ class SchoolStaffDetailView(APIView):
 
 
 @extend_schema(
-    request=SchoolStaffPermissionsUpdateSerializer, responses=SchoolStaffDetailSerializer
+    request=SchoolStaffPermissionsUpdateSerializer,
+    responses=SchoolStaffPermissionsResponseSerializer,
 )
 class SchoolStaffPermissionsView(APIView):
     """Edit an existing membership's permissions."""

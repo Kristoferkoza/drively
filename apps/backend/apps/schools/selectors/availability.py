@@ -6,11 +6,10 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..permissions import has_school_permission
 from ..presenters.availability import build_date_exceptions, build_weekly_availability
 from ..presenters.users import get_user_display_name
 from .object_scope import instructor_within_branch_scope
-from .staff import apply_staff_scope
+from .staff import apply_staff_scope, get_school_teaching_instructors
 
 
 def get_availability_slots(school, instructor):
@@ -38,24 +37,12 @@ def build_school_availability_payload(membership):
     A membership rather than a school, because the instructor list is a staff list and follows the roster's narrowing.
     """
     school_slots = list(get_availability_slots(membership.school, None))
-    instructors = (
-        apply_staff_scope(
-            SchoolStaffMembership.objects.filter(
-                school=membership.school,
-                status=SchoolStaffMembershipStatus.ACTIVE,
-            ),
-            membership,
-        )
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name", "user__email")
-    )
+    instructors = apply_staff_scope(get_school_teaching_instructors(membership.school), membership)
     return {
         "schoolAvailability": build_weekly_availability(school_slots),
         "schoolDateExceptions": build_date_exceptions(school_slots),
         "instructors": [
-            build_instructor_availability_profile(instructor)
-            for instructor in instructors
-            if has_school_permission(instructor, "canTeachLessons")
+            build_instructor_availability_profile(instructor) for instructor in instructors
         ],
     }
 

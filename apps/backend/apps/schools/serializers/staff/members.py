@@ -1,4 +1,3 @@
-from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -6,7 +5,6 @@ from apps.common.date_fields import BoundedDateField, BoundedDateTimeField
 from apps.licensing.models import LicenseCategory
 
 from ...models import (
-    DrivingLessonStatus,
     SchoolStaffDataScope,
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
@@ -124,24 +122,9 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
         # No marker to reconcile against: the write path clears this list
         # whenever the scope stops being "these branches", so whatever is
         # stored is what the member is actually posted to.
-        return [str(uuid) for uuid in membership.branches.values_list("uuid", flat=True)]
+        return [str(branch.uuid) for branch in membership.branches.all()]
 
     def _upcoming_lessons(self, membership):
-        # The detail view prefetches these; the permissions edit answers with an unprefetched row.
-        if not hasattr(membership, "prefetched_upcoming_staff_lessons"):
-            membership.prefetched_upcoming_staff_lessons = list(
-                membership.driving_lessons.select_related(
-                    "category",
-                    "enrollment",
-                    "enrollment__user",
-                    "instructor",
-                    "instructor__user",
-                    "school",
-                    "vehicle",
-                )
-                .filter(status=DrivingLessonStatus.SCHEDULED, starts_at__gte=timezone.now())
-                .order_by("starts_at", "id")
-            )
         return membership.prefetched_upcoming_staff_lessons
 
     def get_activeStudentsCount(self, membership) -> int:
@@ -178,38 +161,17 @@ class SchoolStaffDetailSerializer(SchoolStaffMemberSerializer):
 
     @extend_schema_field(DrivingLessonSerializer(many=True))
     def get_lessonHistory(self, membership):
-        lessons = getattr(membership, "prefetched_staff_lesson_history", None)
-        if lessons is None:
-            lessons = (
-                membership.driving_lessons.exclude(
-                    status=DrivingLessonStatus.SCHEDULED,
-                )
-                .select_related(
-                    "category",
-                    "enrollment",
-                    "enrollment__user",
-                    "instructor",
-                    "instructor__user",
-                    "school",
-                    "vehicle",
-                )
-                .order_by("-starts_at", "-id")[:8]
-            )
-        return DrivingLessonSerializer(list(lessons)[:8], many=True).data
+        return DrivingLessonSerializer(
+            membership.prefetched_staff_lesson_history[:8], many=True
+        ).data
 
     @extend_schema_field(serializers.DictField())
     def get_weeklyAvailability(self, membership):
-        slots = getattr(membership, "prefetched_availability_slots", None)
-        if slots is None:
-            slots = membership.availability_slots.filter(date__isnull=True)
-        return build_weekly_availability(slots)
+        return build_weekly_availability(membership.prefetched_availability_slots)
 
     @extend_schema_field(serializers.ListField(child=serializers.DictField()))
     def get_dateExceptions(self, membership):
-        slots = getattr(membership, "prefetched_availability_slots", None)
-        if slots is None:
-            slots = membership.availability_slots.filter(date__isnull=False)
-        return build_date_exceptions(slots)
+        return build_date_exceptions(membership.prefetched_availability_slots)
 
 
 class SchoolStaffListResponseSerializer(serializers.Serializer):
@@ -271,6 +233,13 @@ class SchoolStaffPermissionsUpdateSerializer(serializers.Serializer):
                 code="permissions_payload_required",
             )
         return attrs
+
+
+class SchoolStaffPermissionsResponseSerializer(serializers.Serializer):
+    """What a permissions edit answers with: the stored map and reach, not the whole card."""
+
+    permissions = serializers.DictField(child=serializers.BooleanField())
+    dataScope = serializers.ChoiceField(choices=SchoolStaffDataScope.values)
 
 
 class SchoolStaffCertificatesUpdateSerializer(serializers.Serializer):

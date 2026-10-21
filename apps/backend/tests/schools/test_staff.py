@@ -237,6 +237,54 @@ def test_school_staff_list_sort_by_scope_orders_the_widest_first():
     ]
 
 
+def test_school_staff_list_pages_the_scope_sort_after_the_access_filter():
+    owner = create_user("staff-sort-page-owner@example.com", last_name="Zawada")
+    office = create_user("staff-sort-page-office@example.com", last_name="Adamska")
+    branch_office = create_user("staff-sort-page-branch@example.com", last_name="Kowal")
+    instructor = create_user("staff-sort-page-instructor@example.com", last_name="Baran")
+    school = create_school()
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
+    create_membership(office, school, OFFICE_WORK_PERMISSIONS)
+    create_membership(
+        branch_office,
+        school,
+        OFFICE_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
+    client = authenticated_client(owner)
+    url = f"/api/v1/schools/memberships/{school.uuid}/staff/"
+
+    everyone = client.get(url, {"sortBy": "scope"})
+    assert [item["lastName"] for item in everyone.data["items"]] == [
+        "Adamska",
+        "Zawada",
+        "Kowal",
+        "Baran",
+    ]
+
+    limited_page = client.get(
+        url, {"sortBy": "scope", "access": "limited", "offset": 1, "limit": 1}
+    )
+    assert limited_page.status_code == 200
+    assert limited_page.data["totalCount"] == 3
+    assert [item["lastName"] for item in limited_page.data["items"]] == ["Kowal"]
+
+
+def test_school_staff_list_hides_the_pending_count_from_a_reader_who_cannot_decide():
+    office = create_user("staff-pending-office@example.com")
+    school = create_school()
+    create_membership(office, school, OFFICE_WORK_PERMISSIONS)
+    SchoolStaffJoinRequest.objects.create(
+        user=create_user("staff-pending-candidate@example.com"), school=school
+    )
+
+    response = authenticated_client(office).get(f"/api/v1/schools/memberships/{school.uuid}/staff/")
+
+    assert response.status_code == 200
+    assert response.data["pendingRequestsCount"] == 0
+
+
 def test_school_staff_list_requires_staff_view_permission():
     user = create_user("no-staff-view@example.com")
     school = create_school()

@@ -1,6 +1,8 @@
 """Staff panel filtering helpers."""
 
-from django.db.models import Prefetch, Q
+from django.db.models import Case, IntegerField, Prefetch, Q, Value, When
+
+from apps.common.search import filter_by_words
 
 from ..capabilities import has_capability
 from ..models import (
@@ -12,7 +14,7 @@ from ..models import (
     SchoolStaffMembership,
     SchoolStaffMembershipStatus,
 )
-from ..permissions import has_school_permission, normalize_work_permissions
+from ..permissions import normalize_work_permissions
 from .lessons import apply_instructor_lesson_scope, get_driving_lesson_queryset
 from .object_scope import instructor_within_branch_scope
 from .staff_counts import active_students, with_active_students_count
@@ -105,6 +107,70 @@ def get_school_staff_roster(membership):
     )
 
 
+def _order_staff_list(queryset, sort_by):
+    if sort_by == "name-desc":
+        return queryset.order_by("-user__last_name", "-user__first_name", "-user__email")
+    if sort_by == "newest":
+        return queryset.order_by("-created_at")
+    if sort_by == "scope":
+        # Widest reach first, which is the order a school owner scans the roster in:
+        # who speaks for the whole school, who for a branch, who only for themselves.
+        scope_rank = Case(
+            When(data_scope=SchoolStaffDataScope.SCHOOL, then=Value(0)),
+            When(data_scope=SchoolStaffDataScope.BRANCHES, then=Value(1)),
+            When(data_scope=SchoolStaffDataScope.OWN, then=Value(2)),
+            default=Value(3),
+            output_field=IntegerField(),
+        )
+        return queryset.order_by(scope_rank, "user__last_name", "user__first_name", "user__email")
+    return queryset
+
+
+def get_staff_list_page(membership, query):
+    """One page of the roster as the list's filters and sort ask for it, with the total before paging."""
+    staff_memberships = get_school_staff_roster(membership)
+
+    # Who was assigned to the branch, not who can reach it: a school-wide
+    # membership reaches every branch and would staff them all. Same
+    # reading as `SchoolBranchSerializer.staffCount`.
+    branch_uuid = query.get("branch")
+    if branch_uuid is not None:
+        staff_memberships = staff_memberships.filter(
+            data_scope=SchoolStaffDataScope.BRANCHES,
+            branches__uuid=branch_uuid,
+        )
+
+    staff_memberships = filter_by_words(
+        staff_memberships,
+        query.get("search"),
+        ("user__first_name", "user__last_name", "user__email"),
+    )
+
+    scope = query.get("scope")
+    if scope in STAFF_SCOPE_VALUES:
+        staff_memberships = staff_memberships.filter(data_scope=scope)
+
+    staff_status = get_staff_member_status(query.get("status") or "")
+    if staff_status is not None:
+        staff_memberships = staff_memberships.filter(status__in=staff_status)
+
+    staff_memberships = _order_staff_list(staff_memberships, query.get("sortBy"))
+    offset, limit = query["offset"], query["limit"]
+
+    access = query.get("access")
+    if access in {"full", "limited"}:
+        # Full access is every key of the JSON map once a manage key implies its
+        # view key, a closure only `normalize_work_permissions` applies.
+        matching = [
+            item
+            for item in staff_memberships
+            if has_full_staff_access(item.permissions or {}) == (access == "full")
+        ]
+        return matching[offset : offset + limit], len(matching)
+
+    return list(staff_memberships[offset : offset + limit]), staff_memberships.count()
+
+
 def get_staff_detail_queryset(membership, now):
     """One staff card: the person, their branches, their week and their history.
 
@@ -195,22 +261,13 @@ def get_school_teaching_instructors(school):
 def get_assignable_instructors(membership, category: str | None = None):
     """Active staff who can teach the category, within the caller's branch reach."""
 
-    instructors = (
-        with_active_students_count(
-            SchoolStaffMembership.objects.filter(
-                school=membership.school,
-                status=SchoolStaffMembershipStatus.ACTIVE,
-            )
-        )
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name", "user__email")
-    )
     # ponytail: two branch lookups per instructor for a branch-scoped caller, a queryset twin of the ladder if rosters grow large.
     return [
         instructor
-        for instructor in instructors
-        if has_school_permission(instructor, "canTeachLessons")
-        and (not category or category in (instructor.categories or []))
+        for instructor in with_active_students_count(
+            get_school_teaching_instructors(membership.school)
+        )
+        if (not category or category in (instructor.categories or []))
         and instructor_within_branch_scope(membership, instructor)
     ]
 

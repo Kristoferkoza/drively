@@ -18,11 +18,9 @@ from ..models import (
     DrivingLessonStatus,
     InstructorAvailabilitySlot,
     SchoolStaffMembership,
-    SchoolStaffMembershipStatus,
 )
-from ..permissions import has_school_permission
 from ..services.time_ranges import merge_ranges, subtract_ranges, time_to_minutes
-from .staff import apply_staff_scope
+from .staff import apply_staff_scope, get_school_teaching_instructors
 from .staff_counts import with_active_students_count
 
 WEEK_LENGTH_DAYS = 7
@@ -111,18 +109,9 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
     week_end_date = week_start + timedelta(days=WEEK_LENGTH_DAYS)
     week_starts_at, week_ends_at = _week_datetime_bounds(week_start)
 
-    # The instructor key lives in the JSON `permissions` map rather than a
-    # column, so the check runs after the query materializes.
-    memberships = [
-        candidate
-        for candidate in with_active_students_count(
-            apply_staff_scope(
-                SchoolStaffMembership.objects.filter(
-                    school=membership.school,
-                    status=SchoolStaffMembershipStatus.ACTIVE,
-                ),
-                membership,
-            )
+    memberships = (
+        with_active_students_count(
+            apply_staff_scope(get_school_teaching_instructors(membership.school), membership)
         )
         .select_related("user")
         .prefetch_related(
@@ -143,9 +132,7 @@ def build_instructor_workload_rows(*, membership, week_start: date) -> list[dict
                 to_attr="prefetched_workload_lessons",
             ),
         )
-        .order_by("user__last_name", "user__first_name", "user__email")
-        if has_school_permission(candidate, "canTeachLessons")
-    ]
+    )
     return [_build_row(membership, week_start) for membership in memberships]
 
 

@@ -247,6 +247,20 @@ def test_staff_list_does_not_query_per_member(panel):
     )
 
 
+def test_staff_card_does_not_query_per_lesson(panel):
+    school = panel["school"]
+    _add_students(school, 1)
+    _add_lessons(school, BASE_ROWS)
+    instructor = SchoolStaffMembership.objects.filter(school=school).first()
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/staff/{instructor.user.uuid}/",
+        lambda: _add_lessons(school, BASE_ROWS, offset=BASE_ROWS),
+        "karta pracownika",
+    )
+
+
 def test_calendar_range_does_not_query_per_lesson(panel):
     school = panel["school"]
     _add_students(school, 1)

@@ -15,7 +15,7 @@ from ..models import (
     TheoryAttendanceStatus,
     TheorySession,
 )
-from .branch_scope import apply_branch_scope_or_own
+from .object_scope import visible_to
 from .staff import apply_staff_scope
 
 
@@ -32,12 +32,7 @@ def apply_theory_session_scope(queryset, membership):
 
     The school filter is the only tenant boundary here, and every rung also sees what it teaches: a lecturer is routinely named on a class filed under another branch.
     """
-    scope = membership.data_scope
-    if scope == SchoolStaffDataScope.SCHOOL:
-        return queryset
-    if scope == SchoolStaffDataScope.BRANCHES:
-        return apply_branch_scope_or_own(queryset, membership, owner_field="instructor")
-    return queryset.filter(instructor=membership)
+    return visible_to(queryset, membership, owner_field="instructor")
 
 
 def get_school_theory_sessions(membership):

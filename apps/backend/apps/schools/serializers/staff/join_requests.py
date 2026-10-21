@@ -129,10 +129,8 @@ class SchoolStaffJoinRequestCreateSerializer(serializers.Serializer):
     def create(self, validated_data):
         existing_request = validated_data.get("existingRequest")
         if existing_request is not None:
-            self.request_created = False
             return existing_request
 
-        self.request_created = True
         return SchoolStaffJoinRequest.objects.create(
             user=self.context["request"].user,
             school=validated_data["school"],

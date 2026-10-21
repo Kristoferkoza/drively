@@ -17,7 +17,6 @@ AUDITED = ("api", "services", "serializers")
 ENGINE = frozenset(
     {
         "apply_branch_scope",
-        "apply_branch_scope_or_own",
         "apply_branch_scope_or_unfiled",
         "apply_instructor_lesson_scope",
         "apply_outstanding_documentation_scope",
@@ -78,7 +77,7 @@ SCHOOL_WIDE_BY_DESIGN = {
     },
     "api/staff.py": {
         "SchoolPermissionCatalogView.get": "the school's own branch structure, which a narrower reach cannot weaken",
-        "SchoolStaffListView.get": "the applicant has no membership yet, so their own request is the only scope",
+        "SchoolStaffListView.get": "the count of people waiting to join, who have no membership and so no branch yet",
         "SchoolStaffPermissionsView.patch": "the school's own branch structure, which a narrower reach cannot weaken",
     },
     "api/students.py": {

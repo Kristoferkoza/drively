@@ -18,7 +18,8 @@ from ..serializers.branches import (
 )
 from ..services.branches import create_school_branch, ensure_default_branch
 from .memberships import (
-    get_school_settings_membership_for_branches,
+    get_school_branch_management_membership,
+    get_school_branch_membership,
 )
 
 
@@ -35,11 +36,7 @@ def _branch_queryset(school):
 class SchoolBranchListCreateView(APIView):
 
     def get(self, request, school_uuid):
-        membership = get_school_settings_membership_for_branches(
-            request.user,
-            school_uuid,
-            manage=False,
-        )
+        membership = get_school_branch_membership(request.user, school_uuid)
         # Nothing enforces the model's "every school has a branch" until a
         # resource needs a home branch, so the tab repairs it idempotently the
         # same way resolve_membership_home_branch does.
@@ -49,10 +46,7 @@ class SchoolBranchListCreateView(APIView):
 
     @transaction.atomic
     def post(self, request, school_uuid):
-        membership = get_school_settings_membership_for_branches(
-            request.user,
-            school_uuid,
-        )
+        membership = get_school_branch_management_membership(request.user, school_uuid)
         payload = SchoolBranchWriteSerializer(
             data=request.data, context={"school": membership.school}
         )
@@ -77,11 +71,7 @@ class SchoolBranchDetailView(APIView):
 
         The lookup goes through the caller's own school, so a uuid from another one is a 404 rather than a leak.
         """
-        membership = get_school_settings_membership_for_branches(
-            request.user,
-            school_uuid,
-            manage=False,
-        )
+        membership = get_school_branch_membership(request.user, school_uuid)
         branch = get_object_or_404(
             get_school_branches(membership.school),
             uuid=branch_uuid,
@@ -90,10 +80,7 @@ class SchoolBranchDetailView(APIView):
 
     @transaction.atomic
     def patch(self, request, school_uuid, branch_uuid):
-        membership = get_school_settings_membership_for_branches(
-            request.user,
-            school_uuid,
-        )
+        membership = get_school_branch_management_membership(request.user, school_uuid)
         branch = get_object_or_404(
             lock_school_branch(),
             school=membership.school,
@@ -113,10 +100,7 @@ class SchoolBranchDetailView(APIView):
 
         Lessons, vehicles and enrolments point at a branch with ``PROTECT``, and the default one cannot be deactivated because resource creation falls back to it.
         """
-        membership = get_school_settings_membership_for_branches(
-            request.user,
-            school_uuid,
-        )
+        membership = get_school_branch_management_membership(request.user, school_uuid)
         branch = get_object_or_404(
             lock_school_branch(),
             school=membership.school,

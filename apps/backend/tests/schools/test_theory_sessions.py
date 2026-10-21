@@ -367,6 +367,42 @@ def test_a_branch_scoped_member_still_misses_a_class_of_another_branch():
     assert response.status_code == 404
 
 
+@pytest.mark.parametrize(
+    ("data_scope", "reached_branches", "expected_topics"),
+    [
+        (SchoolStaffDataScope.SCHOOL, False, {"Moje", "Wschód", "Zachód", "Bez oddziału"}),
+        (SchoolStaffDataScope.BRANCHES, True, {"Moje", "Wschód"}),
+        (SchoolStaffDataScope.BRANCHES, False, {"Moje"}),
+        (SchoolStaffDataScope.OWN, False, {"Moje"}),
+    ],
+    ids=["school", "branches", "branches-without-any", "own"],
+)
+def test_the_class_list_follows_each_rung_of_the_scope_ladder(
+    data_scope, reached_branches, expected_topics
+):
+    school = create_school("OSK Teoria Drabina")
+    home = Branch.objects.create(school=school, name="Wschód")
+    other = Branch.objects.create(school=school, name="Zachód")
+    lecturer = _staff(school, "drabina", INSTRUCTOR_WORK_PERMISSIONS, data_scope=data_scope)
+    if reached_branches:
+        lecturer.branches.set([home])
+    colleague = _staff(school, "drabina-kolega", INSTRUCTOR_WORK_PERMISSIONS)
+    for topic, instructor, branch in (
+        ("Moje", lecturer, other),
+        ("Wschód", colleague, home),
+        ("Zachód", colleague, other),
+        ("Bez oddziału", colleague, None),
+    ):
+        session = _session(school, instructor=instructor, topic=topic)
+        session.branch = branch
+        session.save(update_fields=["branch"])
+
+    response = _client(lecturer).get(SESSIONS_URL.format(uuid=school.uuid))
+
+    assert response.status_code == 200
+    assert {item["topic"] for item in response.data["items"]} == expected_topics
+
+
 def test_an_instructor_does_not_mark_someone_elses_class():
     school = create_school("OSK Teoria Cudza")
     holder = _staff(school, "holder", INSTRUCTOR_WORK_PERMISSIONS)

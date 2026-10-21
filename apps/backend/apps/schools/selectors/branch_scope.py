@@ -11,26 +11,12 @@ from ..models import SchoolStaffDataScope
 def apply_branch_scope(queryset, membership):
     """Narrow a (already school-scoped) queryset to ``membership``'s branches.
 
-    Only ``BRANCHES`` narrows, a row with an owner takes ``apply_branch_scope_or_own`` instead, and an empty branch set is "none" rather than "all".
+    Only ``BRANCHES`` narrows, a row with an owner takes ``visible_to`` instead, and an empty branch set is "none" rather than "all".
     """
     if membership.data_scope != SchoolStaffDataScope.BRANCHES:
         return queryset
     branch_ids = list(membership.branches.values_list("id", flat=True))
     return queryset.filter(branch_id__in=branch_ids)
-
-
-def apply_branch_scope_or_own(queryset, membership, *, owner_field):
-    """``apply_branch_scope`` for rows that also have an owner.
-
-    Both halves, because the branch half alone answered a lecturer 404 on the class they teach and would put ``BRANCHES`` below ``OWN``.
-    """
-    if membership.data_scope != SchoolStaffDataScope.BRANCHES:
-        return queryset
-    branch_ids = list(membership.branches.values_list("id", flat=True))
-    # One filter with an OR rather than the union of two querysets: a union
-    # over a joined queryset can repeat a row, and callers count what they
-    # return. Both sides read local columns, so this adds no join either.
-    return queryset.filter(Q(branch_id__in=branch_ids) | Q(**{owner_field: membership}))
 
 
 def apply_branch_scope_or_unfiled(queryset, membership, *, branch_field="branch"):

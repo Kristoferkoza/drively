@@ -58,11 +58,11 @@ class SchoolStaffJoinRequestListCreateView(APIView):
             context={"request": request},
         )
         serializer.is_valid(raise_exception=True)
+        request_created = serializer.validated_data["existingRequest"] is None
         # One transaction: a request whose deciders were never told would stay
         # silent, since a retry finds it waiting and tells nobody twice.
         with transaction.atomic():
             join_request = serializer.save()
-            request_created = getattr(serializer, "request_created", True)
             if request_created:
                 notify_school_about_join_request(join_request)
         response_status = status.HTTP_201_CREATED if request_created else status.HTTP_200_OK

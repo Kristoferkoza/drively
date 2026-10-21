@@ -74,24 +74,23 @@ def get_staff_management_membership(user, school_uuid):
     )
 
 
-def get_school_settings_membership_for_branches(user, school_uuid, manage=True):
-    """Gate for branch management.
-
-    Reading the list is reading settings; changing the structure is managing them.
-    """
-    if manage:
-        return get_staff_membership_with_capabilities(
-            user,
-            school_uuid,
-            ("settings:manage",),
-            "Nie masz uprawnień do zmiany struktury oddziałów tej szkoły.",
-        )
-
+def get_school_branch_membership(user, school_uuid):
+    """Reading the branch list is reading the school's settings."""
     return get_staff_membership_with_capabilities(
         user,
         school_uuid,
         ("settings:view",),
         "Nie masz uprawnień do przeglądania oddziałów tej szkoły.",
+    )
+
+
+def get_school_branch_management_membership(user, school_uuid):
+    """Changing the branch structure is managing the school's settings."""
+    return get_staff_membership_with_capabilities(
+        user,
+        school_uuid,
+        ("settings:manage",),
+        "Nie masz uprawnień do zmiany struktury oddziałów tej szkoły.",
     )
 
 

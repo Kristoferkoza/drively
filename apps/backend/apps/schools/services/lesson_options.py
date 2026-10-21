@@ -5,16 +5,13 @@ from ..models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseInstallment,
-    SchoolStaffMembership,
-    SchoolStaffMembershipStatus,
 )
-from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
 from ..selectors.installments import overdue_installment_q
 from ..selectors.object_scope import visible_to
 from ..selectors.service_orders import get_scoped_active_hour_balances
-from ..selectors.staff import apply_staff_scope
+from ..selectors.staff import apply_staff_scope, get_school_teaching_instructors
 from ..selectors.vehicles import get_scoped_bookable_vehicles
 from .lesson_practice_units import get_bookable_driving_hour_units
 
@@ -40,22 +37,12 @@ def build_school_driving_lesson_options(membership, category=None):
     if category:
         enrollments = enrollments.filter(category=category)
 
-    instructors = (
-        apply_staff_scope(
-            SchoolStaffMembership.objects.filter(
-                school=membership.school,
-                status=SchoolStaffMembershipStatus.ACTIVE,
-            ),
-            membership,
-        )
-        .select_related("user")
-        .order_by("user__last_name", "user__first_name", "user__email")
-    )
     instructor_options = [
         instructor
-        for instructor in instructors
-        if has_school_permission(instructor, "canTeachLessons")
-        and (not category or category in instructor.categories)
+        for instructor in apply_staff_scope(
+            get_school_teaching_instructors(membership.school), membership
+        )
+        if not category or category in instructor.categories
     ]
 
     vehicles = (
