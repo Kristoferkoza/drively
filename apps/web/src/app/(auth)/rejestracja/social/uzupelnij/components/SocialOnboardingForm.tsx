@@ -32,9 +32,6 @@ const getProviderLabel = (provider: SocialOnboardingPreview['provider']) => {
     }
 };
 
-const lockedFieldDescription =
-    'To pole pochodzi od dostawcy logowania i nie może być edytowane podczas rejestracji.';
-
 interface SocialOnboardingFormProps {
     preview: SocialOnboardingPreview;
 }
@@ -65,6 +62,8 @@ export const SocialOnboardingForm = ({
     const allValues = useWatch({ control: form.control });
     const payload = JSON.stringify(allValues ?? defaultValues);
     const fullName = formatFullName(preview, preview.email);
+    const providerLabel = getProviderLabel(preview.provider);
+    const lockedFieldDescription = `Tego pola nie zmienisz, bo pochodzi z Twojego konta ${providerLabel}.`;
 
     return (
         <Form {...form}>
@@ -86,8 +85,7 @@ export const SocialOnboardingForm = ({
                     />
                     <div className="min-w-0 space-y-1">
                         <p className="text-sm font-bold">
-                            Dane pobrane z konta{' '}
-                            {getProviderLabel(preview.provider)}
+                            Dane pobrane z konta {providerLabel}
                         </p>
                         <p className="text-muted-foreground text-sm">
                             Uzupełnij brakujące informacje, aby aktywować konto{' '}

@@ -30,7 +30,7 @@ export const LogoutButton = ({
 
             await logout();
 
-            toast.success('Wylogowano pomyślnie');
+            toast.success('Wylogowano');
             router.replace(authRoutes.login.format());
             router.refresh();
         } finally {

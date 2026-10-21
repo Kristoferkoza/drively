@@ -19,25 +19,30 @@ export const metadata = authPageMetadata(
     'Logowanie',
     `Zaloguj się do ${BRAND_NAME}, aby wrócić do nauki teorii, kursów i komunikacji ze szkołą jazdy.`,
 );
+const UNFINISHED_SOCIAL_LOGIN =
+    'Nie udało się dokończyć logowania. Spróbuj ponownie albo zaloguj się adresem e-mail i hasłem.';
 const SOCIAL_AUTH_ERROR_MESSAGES = new Map([
     [
         'email_exists',
         'Konto z tym adresem e-mail już istnieje. Zaloguj się hasłem.',
     ],
     ['inactive_account', 'To konto jest nieaktywne.'],
-    ['invalid_provider', 'Wybrany dostawca logowania nie jest obsługiwany.'],
+    [
+        'invalid_provider',
+        'Ten sposób logowania nie jest obsługiwany. Zaloguj się adresem e-mail i hasłem.',
+    ],
     ['invalid_session', 'Logowanie wygasło. Spróbuj ponownie.'],
     ['invalid_state', 'Logowanie wygasło. Spróbuj ponownie.'],
-    ['missing_code', 'Dostawca nie zwrócił kodu autoryzacyjnego.'],
+    ['missing_code', UNFINISHED_SOCIAL_LOGIN],
     [
         'missing_email',
-        'Dostawca nie przekazał adresu e-mail. Udostępnij e-mail i spróbuj ponownie.',
+        'Nie otrzymaliśmy Twojego adresu e-mail. Przy logowaniu zgódź się na jego udostępnienie i spróbuj ponownie.',
     ],
-    ['provider_cancelled', 'Logowanie zostało przerwane u dostawcy.'],
-    ['provider_error', 'Nie udało się potwierdzić logowania u dostawcy.'],
+    ['provider_cancelled', 'Logowanie zostało przerwane. Spróbuj ponownie.'],
+    ['provider_error', UNFINISHED_SOCIAL_LOGIN],
     [
         'provider_not_configured',
-        'Logowanie społecznościowe nie jest jeszcze skonfigurowane.',
+        'Logowanie przez Google lub Facebook jest chwilowo niedostępne. Zaloguj się adresem e-mail i hasłem.',
     ],
 ]);
 

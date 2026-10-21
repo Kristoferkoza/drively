@@ -31,7 +31,7 @@ export const TheoryExamTopicsSection = () => (
                 align="left"
                 eyebrow="Zakres teorii"
                 titleId="exam-topics-heading"
-                title="Egzamin sprawdza nie tylko znaki, ale też decyzje na drodze"
+                title="Egzamin sprawdza znaki i decyzje na drodze"
                 description="Dobre przygotowanie powinno obejmować zasady ruchu, pierwszeństwo, bezpieczeństwo, sytuacje awaryjne i pytania specjalistyczne dla wybranej kategorii."
             />
 
@@ -56,7 +56,7 @@ export const TheoryExamTopicsSection = () => (
                     </span>
                     <div>
                         <Heading level={3} size="md">
-                            Po teście warto uczyć się z błędów
+                            Po teście wróć do błędów
                         </Heading>
                         <p className="text-muted-foreground mt-1 text-sm text-pretty">
                             Sam wynik mówi, czy test został zaliczony. Pełna

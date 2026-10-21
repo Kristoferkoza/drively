@@ -22,6 +22,6 @@ export const GoogleButton = () => (
         className={cn(socialLoginButtonBaseStyles, googleColorStyles)}
         icon={<GoogleIcon className="size-5 shrink-0" aria-hidden="true" />}
     >
-        Kontynuuj przy użyciu konta Google
+        Kontynuuj z Google
     </SocialLoginButton>
 );

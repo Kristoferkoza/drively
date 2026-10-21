@@ -10,7 +10,7 @@ import { ACCOUNT_PROMISE } from '@/lib/theory-exam-facts';
 
 export const CTASection = () => (
     <CtaBand
-        title="Zacznij swoją drogę do prawa jazdy"
+        title="Rozwiąż darmowy test i załóż konto"
         description={`Darmowy test próbny bez logowania. ${ACCOUNT_PROMISE}`}
         footnote="Rejestracja jest bezpłatna."
         actions={

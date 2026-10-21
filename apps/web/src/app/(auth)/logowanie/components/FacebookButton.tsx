@@ -24,6 +24,6 @@ export const FacebookButton = () => (
         className={cn(socialLoginButtonBaseStyles, facebookColorStyles)}
         icon={<FacebookIcon className="size-5 shrink-0" aria-hidden="true" />}
     >
-        Kontynuuj przy użyciu konta Facebook
+        Kontynuuj z Facebookiem
     </SocialLoginButton>
 );

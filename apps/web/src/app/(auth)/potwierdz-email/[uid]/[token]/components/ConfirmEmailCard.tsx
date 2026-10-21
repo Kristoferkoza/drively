@@ -54,7 +54,7 @@ export const ConfirmEmailCard = ({
             <AuthResult
                 icon={CheckCircle2}
                 title="E-mail został potwierdzony"
-                description="Dziękujemy. Status weryfikacji konta zostanie odświeżony po ponownym wejściu w profil."
+                description="Dziękujemy. Możesz się zalogować."
             >
                 <Button asChild className="w-full">
                     <Link href={loginHref}>Przejdź do logowania</Link>

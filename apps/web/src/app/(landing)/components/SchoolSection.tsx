@@ -27,7 +27,7 @@ const benefits: Benefit[] = [
         icon: BarChart3,
         title: 'Raporty i finanse',
         description:
-            'Przejrzyste zestawienia finansowe, raportowanie postępów kursantów i statystyki szkoły.',
+            'Zestawienia finansowe, postępy kursantów i statystyki szkoły.',
     },
 ];
 
@@ -38,7 +38,7 @@ export const SchoolSection = () => (
                 onInk
                 eyebrow="Dla szkół jazdy"
                 title="Zarządzaj szkołą, nie papierkową robotą"
-                description="Kompletny panel administracyjny dopasowany do potrzeb polskich szkół nauki jazdy."
+                description="Panel dla polskich szkół nauki jazdy: kursanci, jazdy, dokumenty i rozliczenia."
             />
 
             <div className="mt-14 grid gap-4 md:grid-cols-3">

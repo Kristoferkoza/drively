@@ -1,6 +1,5 @@
 import { Check } from 'lucide-react';
 
-import { Heading } from '@/components/Heading';
 import { BrandLogo } from '@/components/LogoLink';
 
 const benefits = [
@@ -54,18 +53,9 @@ export const AuthVisualGradient = () => (
         <div className="relative z-10 flex w-full flex-col items-center justify-center gap-8 px-12 py-16 text-center">
             <BrandLogo size={60} />
 
-            <div className="space-y-3">
-                <Heading
-                    level={2}
-                    size="lg"
-                    className="text-balance text-white"
-                >
-                    Twoja droga do prawa jazdy
-                </Heading>
-                <p className="text-base text-pretty text-blue-100/70">
-                    Rozwiązuj pytania egzaminacyjne i śledź postępy w kursie.
-                </p>
-            </div>
+            <p className="text-base text-pretty text-blue-100/70">
+                Rozwiązuj pytania egzaminacyjne i śledź postępy w kursie.
+            </p>
 
             <ul className="space-y-3 text-left">
                 {benefits.map((benefit) => (

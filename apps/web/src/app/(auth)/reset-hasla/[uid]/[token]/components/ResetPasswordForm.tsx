@@ -36,8 +36,7 @@ const COPY = {
         submit: resetPassword,
         failure: 'Nie udało się ustawić nowego hasła.',
         successTitle: 'Hasło zostało zmienione',
-        successDescription:
-            'Możesz teraz zalogować się przy użyciu nowego hasła.',
+        successDescription: 'Zaloguj się nowym hasłem.',
         recoveryHref: authRoutes.forgotPassword.format(),
         recoveryLabel: 'Poproś o nowy link',
         button: 'Zmień hasło',
@@ -48,8 +47,7 @@ const COPY = {
         submit: acceptSchoolInvitation,
         failure: 'Nie udało się ustawić hasła.',
         successTitle: 'Konto jest gotowe',
-        successDescription:
-            'Możesz teraz zalogować się przy użyciu ustawionego hasła.',
+        successDescription: 'Zaloguj się ustawionym hasłem.',
         // Not the reset form: this person has no password to have forgotten,
         // and their link comes from the school, so the school is who reissues
         // it.
