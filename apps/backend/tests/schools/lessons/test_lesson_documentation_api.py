@@ -623,7 +623,65 @@ def test_manager_can_list_lesson_documentation_audit_log():
     assert response.data["totalCount"] == 1
     assert response.data["items"][0]["action"] == "official_entry_updated"
     assert response.data["items"][0]["actorName"] == manager.email
-    assert response.data["items"][0]["metadata"] == {"fields": ["kilometers"]}
+    assert response.data["items"][0]["metadata"] == {"fields": ["Kilometry"]}
+
+
+def test_audit_log_shows_labels_of_official_entry_and_teaching_note_fields():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-labels-manager@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    _complete_lesson_with_documentation(lesson, manager)
+    client = authenticated_client(manager)
+    client.patch(
+        _documentation_url(school, lesson),
+        {
+            "officialEntry": {"kilometers": "12.0", "officialTopic": "Parkowanie"},
+            "teachingNote": {"tasksPerformed": "Parkowanie równoległe", "progressRating": 4},
+        },
+        format="json",
+    )
+
+    response = client.get(_audit_log_url(school, lesson))
+
+    fields = {item["action"]: item["metadata"].get("fields") for item in response.data["items"]}
+    assert fields["official_entry_updated"] == ["Kilometry", "Temat oficjalny"]
+    assert fields["teaching_note_updated"] == ["Ocena postępu", "Wykonane zadania"]
+
+
+def test_audit_log_labels_the_corrected_field_and_leaves_out_unknown_names():
+    _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
+    manager = create_user("lesson-doc-api-audit-unknown-manager@example.com")
+    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    official_entry, teaching_note = _complete_lesson_with_documentation(lesson, manager)
+    metadata_by_field = {
+        "officialTopic": {"fieldName": "officialTopic", "source": "documentation_amendment"},
+        "retired": {"fieldName": "retiredField", "source": "documentation_amendment"},
+        "mixed": {"fields": ["retiredField", "kilometers"]},
+        "unknown": {"fields": ["retiredField"]},
+        "other": {"format": "print_payload", "containsPrivateNotes": False},
+    }
+    uuids = {
+        name: LessonDocumentationAuditLog.objects.create(
+            school=school,
+            lesson=lesson,
+            official_entry=official_entry,
+            teaching_note=teaching_note,
+            membership=membership,
+            actor=manager,
+            action=LessonDocumentationAuditAction.AMENDMENT_REQUESTED,
+            metadata=metadata,
+        ).uuid
+        for name, metadata in metadata_by_field.items()
+    }
+
+    response = authenticated_client(manager).get(_audit_log_url(school, lesson))
+
+    shown = {item["uuid"]: item["metadata"] for item in response.data["items"]}
+    assert shown[str(uuids["officialTopic"])]["fieldName"] == "Temat oficjalny"
+    assert shown[str(uuids["retired"])] == {"source": "documentation_amendment"}
+    assert shown[str(uuids["mixed"])] == {"fields": ["Kilometry"]}
+    assert shown[str(uuids["unknown"])] == {}
+    assert shown[str(uuids["other"])] == metadata_by_field["other"]
 
 
 def test_manager_can_export_official_lesson_documentation_payload():

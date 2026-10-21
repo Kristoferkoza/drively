@@ -657,7 +657,9 @@ Kolejne odczyty jednej osoby historia pokazuje jako **jeden wpis** z liczbą
 zapisuje każdy odczyt osobno, a zwija go dopiero odpowiedź dla historii. Wydruk
 ma format „Wydruk”, a nie nazwę techniczną, i nie ma „Urządzenie: node”:
 „node” to podpis serwera webu, który sam odpytuje backend, a nie czyjeś
-urządzenie.
+urządzenie. Zmienione pola wpisu i notatki oraz pole korekty historia podaje
+pod tymi samymi nazwami co lista korekt („Kilometry”, „Temat oficjalny”);
+dziennik w bazie trzyma nazwy techniczne, a pole bez nazwy nie pokazuje się wcale.
 
 Lista jest ucięta do trzydziestu wpisów (po zwinięciu odczytów) i **mówi o tym
 wprost**. Cicho pokazane trzydzieści z dwustu czytałoby się jak cała historia.

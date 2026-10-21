@@ -4,14 +4,30 @@ from ..models import (
     LessonDocumentationAuditLog,
 )
 from ..presenters.users import get_user_display_name
+from ..services.lesson_documentation.amendments import LESSON_ENTRY_AMENDMENT_FIELDS
 from .lesson_documentation import LessonDocumentationLessonSerializer, LessonOfficialEntrySerializer
 from .lesson_documentation_amendments import LessonEntryAmendmentSerializer
+
+# A correction names the same label in its `fieldLabel`; teaching note fields have no correction.
+DOCUMENTATION_FIELD_LABELS = {
+    **{name: label for name, (_model_field, label) in LESSON_ENTRY_AMENDMENT_FIELDS.items()},
+    "visibility": "Widoczność notatki",
+    "programTopic": "Temat programu w notatce instruktora",
+    "routeSummary": "Trasa / obszar jazdy",
+    "tasksPerformed": "Wykonane zadania",
+    "mistakes": "Błędy do poprawy",
+    "instructorInterventions": "Interwencje instruktora",
+    "progressRating": "Ocena postępu",
+    "nextLessonPlan": "Plan kolejnej lekcji",
+    "privateNote": "Notatka prywatna",
+}
 
 
 class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
     action = serializers.SerializerMethodField()
     actionLabel = serializers.SerializerMethodField()
     actorName = serializers.SerializerMethodField()
+    metadata = serializers.SerializerMethodField()
     createdAt = serializers.DateTimeField(source="created_at")
     ipAddress = serializers.IPAddressField(source="ip_address", allow_null=True)
     userAgent = serializers.CharField(source="user_agent", allow_blank=True)
@@ -42,6 +58,24 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
         if audit_log.actor_id:
             return get_user_display_name(audit_log.actor)
         return ""
+
+    def get_metadata(self, audit_log) -> dict:
+        metadata = dict(audit_log.metadata or {})
+        # The log stores API field names; the history shows labels and leaves out a name without one.
+        labels = [
+            DOCUMENTATION_FIELD_LABELS[name]
+            for name in metadata.get("fields", [])
+            if name in DOCUMENTATION_FIELD_LABELS
+        ]
+        if labels:
+            metadata["fields"] = labels
+        else:
+            metadata.pop("fields", None)
+        if field_label := DOCUMENTATION_FIELD_LABELS.get(metadata.get("fieldName", "")):
+            metadata["fieldName"] = field_label
+        else:
+            metadata.pop("fieldName", None)
+        return metadata
 
 
 class LessonDocumentationAuditLogListSerializer(serializers.Serializer):
