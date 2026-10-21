@@ -123,7 +123,7 @@ export const ScheduleDragConfirmDialog = ({
                 newExceptions,
             ),
             lessonConflictMessage:
-                'Nie można skrócić grafiku - w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
+                'Nie można skrócić grafiku, bo w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
         });
 
         if (blocker) {

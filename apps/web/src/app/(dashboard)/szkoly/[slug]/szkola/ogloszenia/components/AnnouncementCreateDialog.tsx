@@ -65,7 +65,7 @@ export const AnnouncementCreateDialog = ({
                 name="title"
                 label="Tytuł"
                 placeholder="Tytuł ogłoszenia..."
-                description={`${getTrimmedLength(title)} / min. 10 - max. 150 znaków`}
+                description={`${getTrimmedLength(title)} / 10–150 znaków`}
             />
 
             <TextareaFormField
@@ -74,7 +74,7 @@ export const AnnouncementCreateDialog = ({
                 label="Treść"
                 placeholder="Treść ogłoszenia..."
                 className="gap-2"
-                description={`${getTrimmedLength(content)} / min. 10 - max. 1000 znaków`}
+                description={`${getTrimmedLength(content)} / 10–1000 znaków`}
                 textareaClassName="max-h-[40vh]"
             />
 

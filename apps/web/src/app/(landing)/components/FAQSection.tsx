@@ -30,7 +30,7 @@ const faqs: Faq[] = [
     },
     {
         question: 'Skąd pochodzą pytania?',
-        answer: `${QUESTION_SOURCE} Egzamin teoretyczny ma ten sam format dla wszystkich kategorii prawa jazdy - różni się tylko treść pytań specjalistycznych. Testy próbne w ${BRAND_NAME} korzystają z bazy pytań dla kategorii B.`,
+        answer: `${QUESTION_SOURCE} Egzamin teoretyczny ma ten sam format dla wszystkich kategorii prawa jazdy. Różni się tylko treść pytań specjalistycznych. Testy próbne w ${BRAND_NAME} korzystają z bazy pytań dla kategorii B.`,
     },
     {
         question: 'Jak działają symulacje egzaminu?',
@@ -46,7 +46,7 @@ const faqs: Faq[] = [
     },
     {
         question: `Czy ${BRAND_NAME} jest przeznaczona tylko dla kursantów?`,
-        answer: `Nie. ${BRAND_NAME} ma też panel dla szkół jazdy - do zarządzania kursantami, harmonogramem instruktorów i finansami. Jeśli prowadzisz szkołę, napisz do nas na ${BRAND_EMAIL}.`,
+        answer: `Nie. ${BRAND_NAME} ma też panel dla szkół jazdy do zarządzania kursantami, harmonogramem instruktorów i finansami. Jeśli prowadzisz szkołę, napisz do nas na ${BRAND_EMAIL}.`,
     },
 ];
 

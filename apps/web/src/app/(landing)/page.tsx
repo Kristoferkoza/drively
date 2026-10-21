@@ -16,7 +16,7 @@ import { HowItWorksSection } from './components/HowItWorksSection';
 import { SchoolSection } from './components/SchoolSection';
 
 export const metadata = publicPageMetadata({
-    title: 'Prawo jazdy online - teoria, kursy i szkoły jazdy',
+    title: 'Prawo jazdy online: teoria, kursy i szkoły jazdy',
     description: `Ucz się teorii na prawo jazdy${isModuleEnabled('marketplace') ? ', porównuj szkoły jazdy' : ''} i śledź postęp kursu w szkole jazdy. ${BRAND_NAME} pomaga przygotować się do egzaminu krok po kroku.`,
     canonical: '/',
 });

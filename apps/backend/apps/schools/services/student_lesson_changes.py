@@ -162,7 +162,10 @@ def cancel_student_course_lesson(*, student_user, course_uuid, lesson_uuid, reas
         ),
     )
     staff_forfeit_note = (
-        " Odwołanie po terminie polityki - godziny jazdy przepadają." if hours_forfeited else ""
+        " Odwołanie przyszło później, niż pozwala polityka szkoły, "
+        "więc godziny jazdy przepadają."
+        if hours_forfeited
+        else ""
     )
     create_staff_lesson_notification(
         lesson,

@@ -30,7 +30,7 @@ export async function generateMetadata({
     if (!school || school.citySlug !== citySlug) return {};
 
     return publicPageMetadata({
-        title: `${school.name} - szkoła jazdy ${school.city} | opinie i cennik`,
+        title: `${school.name}: szkoła jazdy ${school.city} | opinie i cennik`,
         description: buildSchoolMetaDescription(school),
         canonical: publicRoutes.school.format({
             citySlug,

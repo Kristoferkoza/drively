@@ -27,7 +27,7 @@ interface ChatMessageListProps<T extends ChatMessageDisplay> {
 
 export const ChatMessageList = <T extends ChatMessageDisplay>({
     messages,
-    emptyDescription = 'Napisz pierwszą wiadomość - szkoła odpowie tutaj.',
+    emptyDescription = 'Napisz pierwszą wiadomość. Szkoła odpowie tutaj.',
     readOnly = false,
     renderReportAction,
 }: ChatMessageListProps<T>) => {

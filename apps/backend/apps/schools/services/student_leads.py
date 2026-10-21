@@ -111,7 +111,7 @@ def assert_offer_has_no_seats(offer):
         raise DRFValidationError(
             {
                 "courseOfferUuid": (
-                    "W tej ofercie są jeszcze wolne miejsca - możesz zapisać się od razu."
+                    "W tej ofercie są jeszcze wolne miejsca, więc możesz zapisać się od razu."
                 )
             },
             code="offer_has_free_places",

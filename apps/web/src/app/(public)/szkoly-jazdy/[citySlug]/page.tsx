@@ -31,7 +31,7 @@ export async function generateMetadata({
     if (!city) return {};
 
     return publicPageMetadata({
-        title: `Szkoły jazdy ${city.city} - ranking ${formatCountPl(
+        title: `Szkoły jazdy ${city.city}: ranking ${formatCountPl(
             city.schoolCount,
             {
                 one: 'szkoły',
@@ -83,7 +83,7 @@ const CityPage = async ({ params }: CityPageProps) => {
 
             <div className="max-w-2xl space-y-2">
                 <Heading level={1}>
-                    Szkoły jazdy {city.city} - ranking, ceny i opinie
+                    Szkoły jazdy {city.city}: ranking, ceny i opinie
                 </Heading>
                 <p className="text-muted-foreground">
                     {schoolCountLabel(city.schoolCount)} w mieście {city.city}.

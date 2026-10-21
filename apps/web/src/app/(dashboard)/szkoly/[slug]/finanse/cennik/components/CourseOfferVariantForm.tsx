@@ -123,7 +123,7 @@ export const CourseOfferVariantForm = ({
                         control={form.control}
                         name="description"
                         label="Opis wariantu"
-                        placeholder="np. jazdy 3-5 razy w tygodniu"
+                        placeholder="np. jazdy 3–5 razy w tygodniu"
                     />
 
                     <div className="grid gap-3 sm:grid-cols-[1fr_1fr_100px]">

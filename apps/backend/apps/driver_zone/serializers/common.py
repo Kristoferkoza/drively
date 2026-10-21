@@ -19,9 +19,9 @@ def get_material_duration_range_label(minutes):
         return "do 15 min"
 
     if minutes <= 30:
-        return "15-30 min"
+        return "15–30 min"
 
     if minutes <= 60:
-        return "30-60 min"
+        return "30–60 min"
 
     return "powyżej 60 min"

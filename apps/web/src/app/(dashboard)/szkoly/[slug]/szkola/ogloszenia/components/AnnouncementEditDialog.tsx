@@ -134,7 +134,7 @@ export const AnnouncementEditDialog = ({
                                 label="Tytuł"
                                 placeholder="Tytuł ogłoszenia..."
                                 disabled={pending}
-                                description={`${title.trim().length} / min. 10 - max. 150 znaków`}
+                                description={`${title.trim().length} / 10–150 znaków`}
                             />
 
                             <TextareaFormField
@@ -144,7 +144,7 @@ export const AnnouncementEditDialog = ({
                                 placeholder="Treść ogłoszenia..."
                                 rows={6}
                                 disabled={pending}
-                                description={`${content.trim().length} / min. 10 - max. 1000 znaków`}
+                                description={`${content.trim().length} / 10–1000 znaków`}
                             />
 
                             <CheckboxFormField

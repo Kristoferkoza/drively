@@ -70,7 +70,7 @@ def _notify_chat_recipient(*, user, enrollment, action_url, message):
 def send_course_chat_message(*, enrollment, sender, body):
     if not can_write_course_chat(enrollment):
         raise ValidationError(
-            "Ten kurs nie jest już aktywny - nie można wysyłać nowych wiadomości.",
+            "Ten kurs nie jest już aktywny, więc nie można wysyłać nowych wiadomości.",
             code="course_inactive",
         )
     body = (body or "").strip()

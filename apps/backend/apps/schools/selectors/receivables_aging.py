@@ -26,9 +26,9 @@ class AgingBucket:
 
 BUCKETS: tuple[AgingBucket, ...] = (
     AgingBucket("NOT_DUE", "Niewymagalne", None, 0),
-    AgingBucket("OVERDUE_1_7", "1-7 dni po terminie", 1, 7),
-    AgingBucket("OVERDUE_8_30", "8-30 dni po terminie", 8, 30),
-    AgingBucket("OVERDUE_31_60", "31-60 dni po terminie", 31, 60),
+    AgingBucket("OVERDUE_1_7", "1–7 dni po terminie", 1, 7),
+    AgingBucket("OVERDUE_8_30", "8–30 dni po terminie", 8, 30),
+    AgingBucket("OVERDUE_31_60", "31–60 dni po terminie", 31, 60),
     AgingBucket("OVERDUE_60_PLUS", "Powyżej 60 dni po terminie", 61, None),
 )
 

@@ -59,7 +59,7 @@ export const StudentLessonActions = ({
                     aria-hidden="true"
                 />
                 <p>
-                    Ta jazda już się rozpoczęła - zmiany nie są możliwe.
+                    Ta jazda już się rozpoczęła, więc nie można jej zmienić.
                     Skontaktuj się ze szkołą.
                 </p>
             </div>
@@ -117,7 +117,7 @@ export const StudentLessonActions = ({
                             <DialogTitle>Odwołaj jazdę</DialogTitle>
                             <DialogDescription>
                                 Zwolniony termin znów będzie wolny u
-                                instruktora. Możesz podać powód - szkoła zobaczy
+                                instruktora. Jeśli podasz powód, szkoła zobaczy
                                 go w powiadomieniu.
                             </DialogDescription>
                         </DialogHeader>

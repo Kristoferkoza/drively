@@ -37,13 +37,13 @@ export const HeroSection = () => (
         eyebrow="Platforma do nauki na prawo jazdy"
         title={
             <>
-                Zdobądź prawo jazdy -{' '}
+                Zdobądź prawo jazdy:{' '}
                 <span className="text-info-text">
                     wszystko w jednym miejscu.
                 </span>
             </>
         }
-        lede={`Teoria na pytaniach z urzędowego katalogu, Twój kurs w szkole jazdy, harmonogram jazd i postęp nauki - od pierwszego pytania po odbiór prawa jazdy. ${ACCOUNT_PROMISE}`}
+        lede={`Teoria na pytaniach z urzędowego katalogu, Twój kurs w szkole jazdy, harmonogram jazd i postęp nauki, od pierwszego pytania po odbiór prawa jazdy. ${ACCOUNT_PROMISE}`}
         actions={
             <>
                 <Button asChild icon={ArrowRight} iconPosition="end">

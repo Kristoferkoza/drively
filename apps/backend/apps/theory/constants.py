@@ -187,7 +187,7 @@ THEORY_CATEGORY_CONFIG = (
         "iconColor": "yellow",
         "tags": ["budowa pojazdu", "hamulce", "ogumienie", "obsługa"],
         "topics": [
-            "Budowa pojazdu - wiadomości ogólne",
+            "Budowa pojazdu: wiadomości ogólne",
             "Silnik i układ napędowy",
             "Układ kierowniczy i hamulcowy",
             "Ogumienie, amortyzatory i stabilizatory",

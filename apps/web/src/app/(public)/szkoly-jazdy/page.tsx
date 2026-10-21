@@ -18,7 +18,7 @@ import { CityListView } from './components/CityListView';
 // rendering, and a search over eighteen filters was never cacheable. The indexable
 // pages keep their ISR: the city landings and the profiles.
 export const metadata = publicPageMetadata({
-    title: 'Szkoły jazdy w Polsce - znajdź szkołę w swoim mieście',
+    title: 'Szkoły jazdy w Polsce: znajdź szkołę w swoim mieście',
     description:
         'Porównaj szkoły jazdy w swoim mieście: oceny kursantów, zdawalność, ceny kursów i opinie. Wybierz szkołę i zapisz się na kurs prawa jazdy online.',
     canonical: publicRoutes.schoolsIndex.format(),

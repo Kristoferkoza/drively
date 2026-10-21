@@ -60,17 +60,17 @@ const RECEIVABLES_BUCKETS = [
     {
         slug: 'po-terminie-1-7',
         bucket: 'OVERDUE_1_7',
-        label: '1-7 dni po terminie',
+        label: '1–7 dni po terminie',
     },
     {
         slug: 'po-terminie-8-30',
         bucket: 'OVERDUE_8_30',
-        label: '8-30 dni po terminie',
+        label: '8–30 dni po terminie',
     },
     {
         slug: 'po-terminie-31-60',
         bucket: 'OVERDUE_31_60',
-        label: '31-60 dni po terminie',
+        label: '31–60 dni po terminie',
     },
     {
         slug: 'po-terminie-ponad-60',

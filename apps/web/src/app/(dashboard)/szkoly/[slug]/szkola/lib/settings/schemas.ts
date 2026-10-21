@@ -128,7 +128,7 @@ export const schoolSettingsPreferencesUpdateSchema = z.object({
         .string()
         .trim()
         .refine((value) => /^\d+$/.test(value), {
-            error: 'Podaj liczbę godzin (0-168).',
+            error: 'Podaj liczbę godzin (0–168).',
         })
         .refine((value) => Number(value) <= 168, {
             error: 'Maksymalne wyprzedzenie to 168 h (7 dni).',

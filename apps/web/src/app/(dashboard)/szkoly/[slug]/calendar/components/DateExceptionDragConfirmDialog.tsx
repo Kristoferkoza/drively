@@ -68,7 +68,7 @@ export const DateExceptionDragConfirmDialog = ({
             schoolSlug,
             exceptions: mergeDateExceptions(remaining, [newException]),
             lessonConflictMessage:
-                'Nie można zmienić tego wpisu - w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
+                'Nie można zmienić tego wpisu, bo w tym czasie jest zaplanowana jazda. Najpierw przełóż lub odwołaj jazdę.',
         });
 
         if (blocker) {

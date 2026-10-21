@@ -14,7 +14,7 @@ import type { FormState } from '@/types/form-state';
 import { useChatPolling } from './use-chat-polling';
 
 export const DISABLED_CHAT_NOTE =
-    'Kurs nie jest już aktywny - wątek tylko do odczytu.';
+    'Kurs nie jest już aktywny, więc wątek jest tylko do odczytu.';
 
 const initialSendState: FormState = { success: false };
 

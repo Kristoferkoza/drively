@@ -91,7 +91,7 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
         "payment_failed": "Płatność została odrzucona.",
         "no_seats_left": (
             "W tej ofercie nie ma już wolnych miejsc. "
-            "Zapytaj szkołę o najbliższy termin - nie pobraliśmy żadnej opłaty."
+            "Zapytaj szkołę o najbliższy termin. Nie pobraliśmy żadnej opłaty."
         ),
     }
 

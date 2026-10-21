@@ -51,8 +51,8 @@ class DriverZoneMaterialDifficultyLevel(models.TextChoices):
 
 class DriverZoneMaterialDurationRange(models.TextChoices):
     UP_TO_15 = "UP_TO_15", "do 15 min"
-    FROM_15_TO_30 = "FROM_15_TO_30", "15-30 min"
-    FROM_30_TO_60 = "FROM_30_TO_60", "30-60 min"
+    FROM_15_TO_30 = "FROM_15_TO_30", "15–30 min"
+    FROM_30_TO_60 = "FROM_30_TO_60", "30–60 min"
     FROM_60 = "FROM_60", "powyżej 60 min"
 
 

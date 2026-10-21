@@ -111,7 +111,7 @@ export const LessonDragConfirmDialog = ({
                 needsAvailability
                     ? 'Ten termin wykracza poza dostępność instruktora. Dodać tu jednorazową dostępność i przenieść jazdę?'
                     : isConfirmed
-                      ? 'To potwierdzona jazda - obecny termin zostanie anulowany, a kursant dostanie nową propozycję do potwierdzenia.'
+                      ? 'To potwierdzona jazda: obecny termin zostanie anulowany, a kursant dostanie nową propozycję do potwierdzenia.'
                       : 'Zaktualizujesz oczekującą propozycję i ponownie powiadomisz kursanta.'
             }
             draft={draft}

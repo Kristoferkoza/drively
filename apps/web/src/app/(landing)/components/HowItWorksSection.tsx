@@ -34,7 +34,7 @@ const steps: Step[] = [
         icon: Award,
         title: 'Jeźdź i zdaj egzamin',
         description:
-            'Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin - teorię i praktykę.',
+            'Planuj jazdy, monitoruj postęp kursu i przygotuj się na egzamin teoretyczny i praktyczny.',
     },
 ];
 

@@ -134,7 +134,7 @@ export const LegalDocument = ({
                                 Masz pytanie do tego dokumentu?
                             </p>
                             <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                                Napisz do nas - odpowiemy i, jeśli trzeba,
+                                Napisz do nas. Odpowiemy i, jeśli trzeba,
                                 poprawimy zapis tak, aby był jasny.
                             </p>
                             <a

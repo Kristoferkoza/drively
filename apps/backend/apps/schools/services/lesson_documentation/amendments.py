@@ -322,7 +322,7 @@ def _parse_amendment_value(api_field, raw_value):
             ) from exc
         if parsed < 1 or parsed > 600:
             raise ValidationError(
-                {"newValue": "Czas trwania musi mieścić się w zakresie 1-600 minut."},
+                {"newValue": "Czas trwania musi mieścić się w zakresie 1–600 minut."},
                 code="duration_out_of_range",
             )
         return parsed

@@ -50,7 +50,7 @@ const SchoolMessagesPage = async ({
                 <EmptyState
                     icon={MessageCircle}
                     title="Brak wiadomości od kursantów."
-                    description="Wątki pojawią się tutaj, gdy kursant napisze pierwszą wiadomość - albo gdy Ty napiszesz do kursanta z jego karty."
+                    description="Wątki pojawią się tutaj, gdy kursant napisze pierwszą wiadomość, albo gdy Ty napiszesz do kursanta z jego karty."
                     action={
                         access.canViewStudents ? (
                             <EmptyStateAction

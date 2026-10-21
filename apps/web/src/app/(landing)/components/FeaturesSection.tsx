@@ -42,7 +42,7 @@ const features: Feature[] = [
     {
         icon: BarChart3,
         title: 'Śledzenie postępów',
-        description: 'Szczegółowe statystyki nauki - wiedz, co powtórzyć.',
+        description: 'Szczegółowe statystyki nauki pokazują, co powtórzyć.',
     },
     {
         icon: Calendar,
