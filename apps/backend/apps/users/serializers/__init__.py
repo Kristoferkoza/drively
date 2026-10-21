@@ -18,12 +18,6 @@ from .auth import (
     PasswordResetRequestSerializer,
     RegisterSerializer,
 )
-from .common import (
-    get_client_ip,
-    get_device_label,
-    get_location_label,
-    record_login_event,
-)
 from .notifications import (
     NotificationPreferencesSerializer,
     UserNotificationListResponseSerializer,
@@ -60,8 +54,4 @@ __all__ = [
     "UserNotificationListResponseSerializer",
     "UserNotificationSerializer",
     "UserSerializer",
-    "get_client_ip",
-    "get_device_label",
-    "get_location_label",
-    "record_login_event",
 ]

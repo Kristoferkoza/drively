@@ -25,6 +25,17 @@ CURRENT_ACCOUNT_MARKETING_CONSENT_VERSION = "1.0"
 CURRENT_SCHOOL_LEAD_MARKETING_CONSENT_VERSION = "1.0"
 
 
+def consent_fields(now, documents=(TERMS_DOCUMENT, PRIVACY_DOCUMENT)) -> dict:
+    """The user fields that record accepting ``documents`` at ``now``."""
+    fields = {}
+    for document in documents:
+        # The version goes next to the timestamp, always together: a date
+        # without the text it belongs to is the proof this module exists to keep.
+        fields[f"{document}_accepted_at"] = now
+        fields[f"{document}_accepted_version"] = CURRENT_VERSIONS[document]
+    return fields
+
+
 def get_pending_legal_documents(user) -> list[str]:
     """The documents this account still owes an acceptance for.
 

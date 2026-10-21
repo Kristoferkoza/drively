@@ -1,5 +1,4 @@
 from django.conf import settings
-from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -19,7 +18,7 @@ from apps.users.serializers.auth import (
     SchoolInvitationLinkCheckSerializer,
 )
 from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
-from apps.users.services.sessions import revoke_user_refresh_tokens
+from apps.users.services.sessions import set_user_password
 from apps.users.throttling import (
     PasswordResetConfirmUidRateThrottle,
     PasswordResetEmailRateThrottle,
@@ -108,13 +107,8 @@ class PasswordChangeView(APIView):
         )
         serializer.is_valid(raise_exception=True)
 
-        request.user.set_password(serializer.validated_data["newPassword"])
-        request.user.last_password_change_at = timezone.now()
-        request.user.save(update_fields=["password", "last_password_change_at"])
-        # Whoever else held a session loses it here. Without this the refresh
-        # token issued before the change keeps working and the remediation
-        # changes nothing for them.
-        revoke_user_refresh_tokens(request.user)
+        # Whoever else held a session loses it here.
+        set_user_password(request.user, serializer.validated_data["newPassword"])
 
         return Response(status=status.HTTP_204_NO_CONTENT)
 

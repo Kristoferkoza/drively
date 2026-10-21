@@ -1,6 +1,7 @@
 import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.users.models import UserLoginEvent
 from tests.helpers.users import create_user
@@ -62,6 +63,10 @@ def test_verified_login_creates_login_event():
     event = UserLoginEvent.objects.get(user=user)
     assert event.device == "Chrome na Windows"
     assert event.location
+    access = AccessToken(response.data["access"])
+    assert access["login_event"] == str(event.uuid)
+    # The address stays out of a token anyone holding it can base64-decode.
+    assert "email" not in access
 
 
 def test_token_refresh_blocked_for_unverified_user_does_not_leak_email():

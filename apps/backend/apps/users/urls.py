@@ -2,15 +2,13 @@ from django.urls import path
 
 from apps.users.api.auth import (
     EmailTokenObtainPairView,
+    EmailVerificationConfirmView,
+    EmailVerificationRequestView,
     EmailVerifiedTokenRefreshView,
     LogoutView,
     RegisterView,
 )
 from apps.users.api.email_events import ResendEmailWebhookView
-from apps.users.api.email_verification import (
-    EmailVerificationConfirmView,
-    EmailVerificationRequestView,
-)
 from apps.users.api.legal import LegalAcceptanceView, LegalConsentReportView
 from apps.users.api.notifications import (
     NotificationInboxView,

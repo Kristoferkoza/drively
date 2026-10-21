@@ -2,14 +2,14 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
-from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.common.brand import BRAND_NAME
 from apps.common.models import fit_to_column
-from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
+from apps.users.legal import consent_fields
 from apps.users.models import SocialAccount, SocialAuthTokenKind
 from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
+from apps.users.services.sessions import issue_token_pair
 from apps.users.services.social_auth import (
     SOCIAL_LOGIN_EXPIRED,
     SocialOAuthError,
@@ -17,7 +17,7 @@ from apps.users.services.social_auth import (
     get_valid_social_auth_token,
 )
 
-from .common import User, record_login_event
+from .common import User
 from .legal import AccountConsentValidationMixin
 from .profile import UserSerializer
 
@@ -26,17 +26,6 @@ class SocialAuthSessionFailed(APIException):
     status_code = 401
     default_detail = SOCIAL_LOGIN_EXPIRED
     default_code = "social_auth_invalid"
-
-
-def build_social_auth_response(user, request) -> dict:
-    refresh = RefreshToken.for_user(user)
-    # The token names the login it was issued for.
-    refresh["login_event"] = str(record_login_event(user, request).uuid)
-    return {
-        "refresh": str(refresh),
-        "access": str(refresh.access_token),
-        "user": UserSerializer(user).data,
-    }
 
 
 class SocialAuthTokenInputSerializer(serializers.Serializer):
@@ -84,7 +73,10 @@ class SocialAuthSessionSerializer(SocialAuthTokenInputSerializer):
             provider=token.provider,
             provider_user_id=token.provider_user_id,
         ).update(last_login_at=timezone.now())
-        return build_social_auth_response(token.user, self.context["request"])
+        return {
+            **issue_token_pair(token.user, self.context["request"]),
+            "user": UserSerializer(token.user).data,
+        }
 
 
 class SocialAuthOnboardingPreviewSerializer(SocialAuthTokenInputSerializer):
@@ -205,11 +197,8 @@ class SocialAuthOnboardingCompleteSerializer(
                 phone=self.validated_data["phone"],
                 avatar_url=token.avatar_url,
                 data_confirmed_at=now,
-                terms_accepted_at=now,
-                privacy_accepted_at=now,
-                terms_accepted_version=CURRENT_TERMS_VERSION,
-                privacy_accepted_version=CURRENT_PRIVACY_VERSION,
                 email_verified_at=now,
+                **consent_fields(now),
             )
         except IntegrityError as exc:
             raise serializers.ValidationError(
@@ -237,4 +226,7 @@ class SocialAuthOnboardingCompleteSerializer(
             avatar_url=token.avatar_url,
             last_login_at=now,
         )
-        return build_social_auth_response(user, self.context["request"])
+        return {
+            **issue_token_pair(user, self.context["request"]),
+            "user": UserSerializer(user).data,
+        }

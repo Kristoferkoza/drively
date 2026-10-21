@@ -6,7 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.query_serializers import PagedQuerySerializer, read_query
-from apps.users.serializers.common import get_client_ip
+from apps.users.services.sessions import get_client_ip
 
 from ..models import LessonDocumentationAuditAction, LessonDocumentationReminderLevel
 from ..selectors.lesson_documentation import (

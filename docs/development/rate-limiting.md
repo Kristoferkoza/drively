@@ -113,7 +113,7 @@ why `public_discovery` stays an aggregate budget.
 `NUM_PROXIES`: how many hops in front of this service are trusted to have
 appended an address. It decides two things at once, and they have to agree,
 because the sign-in journal reads it too (`get_client_ip` in
-`apps/users/serializers/common.py`).
+`apps/users/services/sessions.py`).
 
 | Deployment                                    | Value                        | What it does with the header                            |
 | --------------------------------------------- | ---------------------------- | ------------------------------------------------------- |

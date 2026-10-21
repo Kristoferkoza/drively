@@ -11,12 +11,12 @@ from rest_framework_simplejwt.serializers import (
 )
 from rest_framework_simplejwt.settings import api_settings
 
-from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
+from apps.users.legal import consent_fields
 from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
-from apps.users.services.sessions import revoke_user_refresh_tokens
+from apps.users.services.sessions import issue_token_pair, set_user_password
 
-from .common import User, record_login_event
+from .common import User
 from .legal import AccountConsentValidationMixin
 from .profile import UserSerializer
 
@@ -73,13 +73,7 @@ class RegisterSerializer(AccountConsentValidationMixin, serializers.ModelSeriali
 
         now = timezone.now()
         validated_data["data_confirmed_at"] = now
-        validated_data["terms_accepted_at"] = now
-        validated_data["privacy_accepted_at"] = now
-        # The version is recorded next to the timestamp, always together: a
-        # registration that stored one without the other is the state this row
-        # exists to remove.
-        validated_data["terms_accepted_version"] = CURRENT_TERMS_VERSION
-        validated_data["privacy_accepted_version"] = CURRENT_PRIVACY_VERSION
+        validated_data.update(consent_fields(now))
 
         return User.objects.create_user(password=password, **validated_data)
 
@@ -117,12 +111,6 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
         "no_active_account": "Nie znaleziono aktywnego konta z podanymi danymi logowania."
     }
 
-    @classmethod
-    def get_token(cls, user):
-        token = super().get_token(user)
-        token["email"] = user.email
-        return token
-
     def validate(self, attrs):
         data = super().validate(attrs)
 
@@ -135,15 +123,10 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
                 code="email_not_verified",
             )
 
-        data["user"] = UserSerializer(self.user).data
-
         # The pair is reissued rather than patched, the parent having already
-        # stringified its tokens and the claim having to be inside the signature.
-        # The refresh carries it, so it survives without a second lookup.
-        refresh = self.get_token(self.user)
-        refresh["login_event"] = str(record_login_event(self.user, self.context["request"]).uuid)
-        data["refresh"] = str(refresh)
-        data["access"] = str(refresh.access_token)
+        # stringified its tokens and the login claim having to be inside the signature.
+        data.update(issue_token_pair(self.user, self.context["request"]))
+        data["user"] = UserSerializer(self.user).data
         return data
 
 
@@ -248,12 +231,8 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
     def save(self, **kwargs):
         user = self.validated_data["user"]
-        user.set_password(self.validated_data["newPassword"])
-        user.last_password_change_at = timezone.now()
-        user.save(update_fields=["password", "last_password_change_at"])
-        # A reset is the stronger claim of the two: the person could not sign
-        # in at all, so any session that still exists is not theirs.
-        revoke_user_refresh_tokens(user)
+        # The person could not sign in at all, so any session that still exists is not theirs.
+        set_user_password(user, self.validated_data["newPassword"])
         return user
 
 

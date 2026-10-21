@@ -4,12 +4,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.users.legal import (
-    CURRENT_PRIVACY_VERSION,
-    CURRENT_TERMS_VERSION,
-    PRIVACY_DOCUMENT,
-    TERMS_DOCUMENT,
-)
+from apps.users.legal import consent_fields
 from apps.users.selectors.legal import get_legal_consent_report
 from apps.users.serializers.legal import (
     LegalAcceptanceSerializer,
@@ -32,21 +27,11 @@ class LegalAcceptanceView(APIView):
         serializer = LegalAcceptanceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 
-        now = timezone.now()
         user = request.user
-        fields = []
-
-        if TERMS_DOCUMENT in serializer.validated_data["documents"]:
-            user.terms_accepted_at = now
-            user.terms_accepted_version = CURRENT_TERMS_VERSION
-            fields += ["terms_accepted_at", "terms_accepted_version"]
-
-        if PRIVACY_DOCUMENT in serializer.validated_data["documents"]:
-            user.privacy_accepted_at = now
-            user.privacy_accepted_version = CURRENT_PRIVACY_VERSION
-            fields += ["privacy_accepted_at", "privacy_accepted_version"]
-
-        user.save(update_fields=fields)
+        fields = consent_fields(timezone.now(), serializer.validated_data["documents"])
+        for name, value in fields.items():
+            setattr(user, name, value)
+        user.save(update_fields=list(fields))
 
         return Response(UserSerializer(user).data)
 
