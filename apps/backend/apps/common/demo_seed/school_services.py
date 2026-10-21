@@ -83,7 +83,7 @@ def driving_hours_service(
 AUTOWERA_SERVICES = [
     school_service(
         "Jazda doszkalająca B",
-        "Jedna godzina praktyki kategorii B. Cena dla kursanta odpowiada cenie dodatku do kursu.",
+        "Godzina jazdy kategorii B. Kursanci płacą cenę dodatku do kursu.",
         service_type=SchoolServiceType.DRIVING_HOURS,
         fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
         categories=["B"],
@@ -167,8 +167,8 @@ AUTOWERA_SERVICES = [
         sort_order=50,
     ),
     school_service(
-        "Archiwalna usługa testowa",
-        "Nieaktywna usługa zostawiona do sprawdzania filtrowania w panelu.",
+        "Usługa archiwalna",
+        "Usługa nieaktywna.",
         service_type=SchoolServiceType.OTHER,
         fulfillment_type=SchoolServiceFulfillmentType.NONE,
         standalone_price=1,
@@ -222,7 +222,7 @@ TARVO_SERVICES = [
     ),
     school_service(
         "Jazda doszkalająca A",
-        "Godzina szkolenia motocyklowego. Kursanci korzystają z ceny dodatku do kursu.",
+        "Godzina szkolenia motocyklowego. Kursanci płacą cenę dodatku do kursu.",
         service_type=SchoolServiceType.DRIVING_HOURS,
         fulfillment_type=SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE,
         categories=["A"],
@@ -411,7 +411,7 @@ OSK_TEST_SERVICES = [
         "Jazda doszkalająca B",
         (
             "Godzina jazdy doszkalającej kategorii B. Osoby z prawem jazdy "
-            "kupują ją w cenie standalone."
+            "płacą cenę jazdy pojedynczej."
         ),
         categories=["B"],
         course_addon_price=130,

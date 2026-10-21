@@ -86,7 +86,7 @@ def build_after_exam_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Pierwsza praca jako kierowca - dokumenty i rozmowa",
+            "title": "Pierwsza praca jako kierowca: dokumenty i rozmowa",
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
@@ -120,7 +120,7 @@ def build_after_exam_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Po zdanym egzaminie - checklista dokumentu i pierwszej jazdy",
+            "title": "Po zdanym egzaminie: checklista dokumentu i pierwszej jazdy",
             "is_featured": True,
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
@@ -155,7 +155,7 @@ def build_after_exam_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Pierwszy samochód świeżego kierowcy - koszty i kontrola",
+            "title": "Pierwszy samochód świeżego kierowcy: koszty i kontrola",
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,

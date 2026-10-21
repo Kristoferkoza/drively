@@ -189,7 +189,8 @@ def test_a_presentation_seeded_in_the_evening_reads_like_a_working_school(seeded
         assert_in_office_hours(attempt.finished_at)
 
     for model in (InstructorAvailabilitySlot, InstructorBookableLessonSlot):
-        assert not model.objects.filter(school=school, note__startswith="Demo").exists()
+        notes = model.objects.filter(school=school).values_list("note", flat=True)
+        assert [note for note in notes if "demo" in note.lower() or "slot" in note.lower()] == []
 
     plate_prefix = LATARNIA_PRESENTATION["school"]["plate_prefix"]
     plates = SchoolVehicle.objects.filter(school=school).values_list(

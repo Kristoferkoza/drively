@@ -123,7 +123,7 @@ def build_course_start_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Kalkulator kosztów prawa jazdy - jak planować budżet",
+            "title": "Kalkulator kosztów prawa jazdy: jak planować budżet",
             "is_featured": True,
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,

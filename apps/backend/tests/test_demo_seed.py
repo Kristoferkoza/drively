@@ -643,7 +643,7 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
         title="Nowa propozycja terminu jazdy",
         read_at__isnull=True,
     )
-    # "Podejmij decyzję" opens the course the decision belongs to, built the way
+    # "Odpowiedz na propozycję" opens the course the decision belongs to, built the way
     # the product builds it, not the list of every course.
     assert proposal_notification.action_url == student_course_url(enrollment)
 
@@ -746,17 +746,19 @@ def test_demo_school_data_seeds_slot_generator_showcase():
     assert manager.preferred_lesson_duration_minutes == 60
     assert mobile_instructor.preferred_lesson_duration_minutes == 120
 
-    assert (
-        InstructorAvailabilitySlot.objects.filter(
+    for membership, day, starts_at, ends_at in (
+        (instructor, generator_start, time(7, 0), time(11, 30)),
+        (manager, generator_start + timedelta(days=1), time(8, 0), time(12, 0)),
+        (mobile_instructor, generator_start + timedelta(days=2), time(14, 0), time(20, 0)),
+    ):
+        assert InstructorAvailabilitySlot.objects.filter(
             school=school,
-            instructor__in=[instructor, manager, mobile_instructor],
-            date__gte=generator_start,
-            date__lte=generator_start + timedelta(days=2),
-            note__startswith="Demo generatora:",
+            instructor=membership,
+            date=day,
+            starts_at=starts_at,
+            ends_at=ends_at,
             is_available=True,
-        ).count()
-        == 3
-    )
+        ).exists()
     assert (
         InstructorBookableLessonSlot.objects.filter(
             school=school,
@@ -770,7 +772,7 @@ def test_demo_school_data_seeds_slot_generator_showcase():
         date=generator_start,
         starts_at=time(7, 0),
         ends_at=time(8, 30),
-        note__contains="trybie nadpisywania",
+        note="Wolny termin do zastąpienia.",
     ).exists()
     assert InstructorBookableLessonSlot.objects.filter(
         school=school,

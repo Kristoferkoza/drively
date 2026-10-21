@@ -127,7 +127,7 @@ DEMO_PERSONAS = {
                 "type": CourseDocumentType.PKK,
                 "status": CourseDocumentStatus.ACCEPTED,
                 "number": "93612512320007600004",
-                "note": "PKK gotowe do obsługi terminu WORD.",
+                "note": "PKK gotowe do zapisu na termin w WORD.",
             },
             {
                 "type": CourseDocumentType.MEDICAL_CERTIFICATE,

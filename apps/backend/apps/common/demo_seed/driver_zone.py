@@ -26,6 +26,28 @@ from apps.driver_zone.models import (
 from .driver_zone_posts import build_demo_driver_zone_posts
 from .driver_zone_tags import get_demo_driver_zone_tags, remove_legacy_license_category_tags
 
+# The title keys the upsert below, so a reworded title would leave the earlier run's post behind.
+RENAMED_POST_TITLES = {
+    "Pierwsza praca jako kierowca - dokumenty i rozmowa": (
+        "Pierwsza praca jako kierowca: dokumenty i rozmowa"
+    ),
+    "Po zdanym egzaminie - checklista dokumentu i pierwszej jazdy": (
+        "Po zdanym egzaminie: checklista dokumentu i pierwszej jazdy"
+    ),
+    "Pierwszy samochód świeżego kierowcy - koszty i kontrola": (
+        "Pierwszy samochód świeżego kierowcy: koszty i kontrola"
+    ),
+    "Kalkulator kosztów prawa jazdy - jak planować budżet": (
+        "Kalkulator kosztów prawa jazdy: jak planować budżet"
+    ),
+}
+
+
+def rename_reworded_posts():
+    for old_title, new_title in RENAMED_POST_TITLES.items():
+        if not DriverZonePost.objects.filter(title=new_title).exists():
+            DriverZonePost.objects.filter(title=old_title).update(title=new_title)
+
 
 def get_demo_content_freshness_metadata(item, now):
     return {
@@ -141,7 +163,7 @@ def create_demo_driver_zone_status_histories(*, posts, moderator, now):
             old_status=DriverZonePostStatus.PENDING,
             new_status=post.status,
             actor=moderator,
-            note=post.moderation_note or "Decyzja redakcyjna zespołu redakcyjnego.",
+            note=post.moderation_note or "Decyzja zespołu redakcyjnego.",
             rejection_reason=post.rejection_reason,
             created_at=post.reviewed_at or now,
         )
@@ -280,6 +302,7 @@ def create_demo_driver_zone_posts(
     user_state_users=(),
 ):
     remove_legacy_license_category_tags()
+    rename_reworded_posts()
 
     demo_posts = build_demo_driver_zone_posts(
         editorial_author=editorial_author,

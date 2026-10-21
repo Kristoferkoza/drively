@@ -124,7 +124,7 @@ AUTOWERA_PRESENTATION: dict = {
             "status": SchoolVehicleStatus.RETIRED,
             "inspection_days": -30,
             "insurance_days": -10,
-            "service_notes": "Wycofany motocykl kat. A zostawiony do testów archiwum floty.",
+            "service_notes": "Motocykl kat. A wycofany z użytku.",
         },
     ),
 }

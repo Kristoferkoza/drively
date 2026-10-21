@@ -255,7 +255,7 @@ def create_demo_lessons(
             status=DrivingLessonStatus.PROPOSED,
             topic=DrivingLessonTopic.CITY_TRAFFIC,
             start_location="Plac manewrowy AUTOWERA",
-            start_location_note=("Propozycja terminu do potwierdzenia przez kursanta w demo."),
+            start_location_note="Propozycja terminu do potwierdzenia przez kursanta.",
         ),
         lesson(
             enrollments["student_b"],
@@ -286,7 +286,7 @@ def create_demo_lessons(
             status=DrivingLessonStatus.SCHEDULED,
             topic=DrivingLessonTopic.MANEUVERS,
             start_location=f"Plac manewrowy {BRAND_NAME}, ul. Radarowa 12",
-            start_location_note=("Zaległa jazda testowa widoczna jako zadanie do potwierdzenia."),
+            start_location_note="Jazda do rozliczenia.",
         ),
         lesson(
             enrollments["enrolled_b"],
@@ -647,7 +647,7 @@ def create_demo_lessons(
                         "field_label": "Temat oficjalny",
                         "old_value_hash": "d" * 64,
                         "new_value": "Trasy egzaminacyjne WORD: doprecyzowanie zakresu.",
-                        "reason": "Demo: korekta po sprawdzeniu wpisu w karcie zajęć.",
+                        "reason": "Korekta po sprawdzeniu wpisu w karcie zajęć.",
                     },
                 )
                 record_documentation_audit(
@@ -671,8 +671,8 @@ def create_demo_lessons(
                         "field_label": "Kilometry",
                         "old_value_hash": "e" * 64,
                         "new_value": "34.2",
-                        "reason": "Demo: zatwierdzona korekta przebiegu po weryfikacji licznika.",
-                        "resolution_note": "Demo: korekta zatwierdzona przez kierownika OSK.",
+                        "reason": "Korekta przebiegu po sprawdzeniu licznika.",
+                        "resolution_note": "Korekta zatwierdzona przez kierownika szkolenia.",
                         "resolved_at": seeded_lesson.completed_at,
                     },
                 )

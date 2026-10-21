@@ -7,6 +7,11 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+import pytest
+
+from apps.common.demo_seed.driver_zone import RENAMED_POST_TITLES, rename_reworded_posts
+from tests.driver_zone.helpers import create_post
+
 SEED_ROOT = Path(__file__).resolve().parents[1] / "apps" / "common" / "demo_seed"
 
 # Polish inflections of the word, plus the bare English noun as a sentence word.
@@ -61,3 +66,49 @@ def test_no_seed_self_reference_in_user_facing_copy() -> None:
                 offenders.append(f"{path.relative_to(SEED_ROOT)}: {text[:90]}")
 
     assert offenders == [], "\n".join(offenders)
+
+
+# Text the pilot shows; switched-off modules (driver zone, online payments) are reworded
+# before they are switched on, so they are not listed yet.
+PILOT_VISIBLE_SEED = (
+    "availability.py",
+    "lessons.py",
+    "background",
+    "school_services.py",
+    "school_profiles",
+    "presentation",
+    "notifications.py",
+    "documents.py",
+)
+MECHANICS_WORDS = ("demo", "slot", "standalone", "testow")
+
+
+def test_no_demo_mechanics_in_pilot_visible_copy() -> None:
+    paths = [
+        path
+        for name in PILOT_VISIBLE_SEED
+        for path in (
+            sorted((SEED_ROOT / name).rglob("*.py"))
+            if (SEED_ROOT / name).is_dir()
+            else [SEED_ROOT / name]
+        )
+    ]
+    offenders = [
+        f"{path.relative_to(SEED_ROOT)}: {text[:90]}"
+        for path in paths
+        for text in _prose_literals(path)
+        if any(word in text.lower() for word in MECHANICS_WORDS)
+    ]
+
+    assert offenders == [], "\n".join(offenders)
+
+
+@pytest.mark.django_db
+def test_a_reworded_title_renames_the_post_an_earlier_run_created() -> None:
+    old_title, new_title = next(iter(RENAMED_POST_TITLES.items()))
+    post = create_post(title=old_title)
+
+    rename_reworded_posts()
+
+    post.refresh_from_db()
+    assert post.title == new_title

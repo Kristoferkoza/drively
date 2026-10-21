@@ -157,10 +157,7 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
         value=instructor_date,
         starts_at="07:00",
         ends_at="11:30",
-        note=(
-            "Demo generatora: poranny dyżur poza godzinami szkoły, "
-            "oparty wyłącznie o dostępność instruktora."
-        ),
+        note="Poranny dyżur instruktora poza godzinami pracy szkoły.",
         is_available=True,
     )
     for starts_at, ends_at in (("07:00", "08:30"), ("08:30", "10:00")):
@@ -170,7 +167,7 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
             value=instructor_date,
             starts_at=starts_at,
             ends_at=ends_at,
-            note="Demo generatora: wolny slot do zastąpienia w trybie nadpisywania.",
+            note="Wolny termin do zastąpienia.",
         )
 
     manager_date = start_date + timedelta(days=1)
@@ -180,7 +177,7 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
         value=manager_date,
         starts_at="08:00",
         ends_at="12:00",
-        note="Demo generatora: krótkie godzinne sloty kierownika szkolenia.",
+        note="Godzinne jazdy z kierownikiem szkolenia.",
         is_available=True,
     )
     for starts_at, ends_at in (
@@ -194,7 +191,7 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
             value=manager_date,
             starts_at=starts_at,
             ends_at=ends_at,
-            note="Demo generatora: godzinny wolny slot kierownika.",
+            note="Wolny godzinny termin kierownika szkolenia.",
         )
 
     mobile_instructor_date = start_date + timedelta(days=2)
@@ -204,7 +201,7 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
         value=mobile_instructor_date,
         starts_at="14:00",
         ends_at="20:00",
-        note="Demo generatora: długie bloki jazd doszkalających instruktora mobilnego.",
+        note="Dwugodzinne jazdy doszkalające.",
         is_available=True,
     )
     for starts_at, ends_at in (("14:00", "16:00"), ("16:00", "18:00")):
@@ -214,13 +211,11 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
             value=mobile_instructor_date,
             starts_at=starts_at,
             ends_at=ends_at,
-            note="Demo generatora: dwugodzinny wolny slot do zastąpienia.",
+            note="Wolny dwugodzinny termin do zastąpienia.",
         )
 
 
-def create_demo_availability(
-    *, school, memberships, now, scenario_key: str = "", presentation: bool = False
-):
+def create_demo_availability(*, school, memberships, now, scenario_key: str = ""):
     InstructorAvailabilitySlot.objects.filter(school=school).delete()
     InstructorBookableLessonSlot.objects.filter(school=school).delete()
     InstructorAvailabilitySlot.objects.filter(
@@ -247,7 +242,7 @@ def create_demo_availability(
         value=(now + timedelta(days=10)).date(),
         starts_at="08:00",
         ends_at="18:00",
-        note="Zamknięte biuro - szkolenie zespołu.",
+        note="Zamknięte biuro: szkolenie zespołu.",
         scenario_key=scenario_key,
     )
     create_date_exception(
@@ -256,7 +251,7 @@ def create_demo_availability(
         value=get_demo_lesson_proposal_slot_date(now),
         starts_at="18:00",
         ends_at="20:00",
-        note="Demo: okno na propozycję jazdy do potwierdzenia przez kursanta.",
+        note="Termin na propozycję jazdy dla kursanta.",
         is_available=True,
         scenario_key=scenario_key,
     )
@@ -266,7 +261,7 @@ def create_demo_availability(
         value=get_demo_student_booking_slot_date(now),
         starts_at="08:00",
         ends_at="10:00",
-        note="Demo: gwarantowany slot do samodzielnej rezerwacji jazdy.",
+        note="Termin do samodzielnej rezerwacji przez kursanta.",
         is_available=True,
         scenario_key=scenario_key,
     )
@@ -298,7 +293,7 @@ def create_demo_availability(
         value=(now + timedelta(days=6)).date(),
         starts_at="09:00",
         ends_at="13:00",
-        note="Urlop instruktora - termin niedostępny do zapisów.",
+        note="Urlop instruktora: termin niedostępny do zapisów.",
     )
     # These exceptions keep the bookable slot below reservable, so they take the
     # slot's own local date: anchoring them to the raw UTC date drifts a day
@@ -329,7 +324,7 @@ def create_demo_availability(
         value=booking_slot_date,
         starts_at="08:00",
         ends_at="09:30",
-        note="Demo: przygotowany slot do samodzielnej rezerwacji jazdy.",
+        note="Termin do samodzielnej rezerwacji przez kursanta.",
     )
     create_date_exception(
         school=school,
@@ -346,7 +341,7 @@ def create_demo_availability(
         value=get_demo_lesson_proposal_slot_date(now),
         starts_at="18:00",
         ends_at="20:00",
-        note="Demo: instruktor wysyła kursantowi propozycję terminu jazdy.",
+        note="Termin na propozycję jazdy dla kursanta.",
         is_available=True,
     )
     create_date_exception(
@@ -363,7 +358,3 @@ def create_demo_availability(
         memberships=memberships,
         now=now,
     )
-    # The panel shows a slot's note to the school; these explain the seed, not the slot.
-    if presentation:
-        for model in (InstructorAvailabilitySlot, InstructorBookableLessonSlot):
-            model.objects.filter(school=school, note__startswith="Demo").update(note="")

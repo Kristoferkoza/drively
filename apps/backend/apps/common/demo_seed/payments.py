@@ -81,7 +81,7 @@ def get_course_payment_status(enrollment) -> str:
 
 def get_course_payment_failure_reason(status: str) -> str:
     if status == CoursePaymentStatus.FAILED:
-        return "Płatność testowa oczekuje na ponowienie."
+        return "Płatność czeka na ponowienie."
     return ""
 
 

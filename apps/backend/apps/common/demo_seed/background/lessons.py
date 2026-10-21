@@ -193,7 +193,7 @@ def _persist_lesson(
             "completed_at": ends_at if completed else None,
             "cancellation_reason": "Termin przeniesiony na prośbę kursanta." if cancelled else "",
             "cancelled_at": starts_at - timedelta(hours=6) if cancelled else None,
-            "no_show_note": "Kursant nie pojawił się (tło demo)." if no_show else "",
+            "no_show_note": "Kursant nie pojawił się." if no_show else "",
             "no_show_marked_by": instructor.user if no_show else None,
             "no_show_marked_at": starts_at + timedelta(minutes=15) if no_show else None,
         },

@@ -111,7 +111,7 @@ def notify_student_about_instructor_proposal(proposal):
         priority=UserNotificationPriority.HIGH,
         school_name=proposal.school.name,
         action_url=get_student_course_action_url(proposal.enrollment),
-        action_label="Podejmij decyzję",
+        action_label="Odpowiedz na propozycję",
     )
 
 

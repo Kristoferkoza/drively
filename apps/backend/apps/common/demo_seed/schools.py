@@ -267,7 +267,6 @@ def create_demo_school_data(
         memberships=memberships,
         now=now,
         scenario_key=scenario_key,
-        presentation=presentation,
     )
 
     create_demo_lessons(
