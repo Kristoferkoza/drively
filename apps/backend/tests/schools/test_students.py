@@ -629,6 +629,8 @@ def test_school_can_assign_instructor_to_student_course():
     assert response.data["instructor"]["name"] == "Adam Instruktor"
     assert response.data["instructor"]["phone"] == "+48 777 888 999"
     assert response.data["instructor"]["assigned"] is True
+    card = client.get(f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/")
+    assert response.data == card.data
 
     assert UserNotification.objects.filter(
         user=student,

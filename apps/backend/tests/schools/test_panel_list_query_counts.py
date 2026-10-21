@@ -261,6 +261,39 @@ def test_staff_card_does_not_query_per_lesson(panel):
     )
 
 
+def _add_card_rows(school, count, offset=0):
+    """Lessons and exams on the first course, two of the lists the student card renders."""
+    _add_lessons(school, count, offset=offset)
+    enrollment = CourseEnrollment.objects.filter(school=school).first()
+    examiner = SchoolStaffMembership.objects.filter(school=school).first()
+    for index in range(offset, offset + count):
+        CourseExam.objects.create(
+            enrollment=enrollment,
+            school=school,
+            kind=CourseExamKind.INTERNAL,
+            type=CourseExamType.PRACTICAL,
+            status=CourseExamStatus.SCHEDULED,
+            scheduled_at=timezone.now() + timedelta(days=index + 1),
+            examiner=examiner,
+            created_by=examiner.user,
+            updated_by=examiner.user,
+        )
+
+
+def test_student_card_does_not_query_per_lesson_or_exam(panel):
+    school = panel["school"]
+    _add_students(school, 1)
+    _add_card_rows(school, BASE_ROWS)
+    enrollment = CourseEnrollment.objects.get(school=school)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/students/{enrollment.uuid}/",
+        lambda: _add_card_rows(school, BASE_ROWS, offset=BASE_ROWS),
+        "student card",
+    )
+
+
 def test_calendar_range_does_not_query_per_lesson(panel):
     school = panel["school"]
     _add_students(school, 1)

@@ -16,6 +16,7 @@ from apps.common.throttling import AtomicScopedRateThrottle
 
 from ..selectors.common import get_findable_schools
 from ..selectors.course_offers import get_school_offer_for_inquiry
+from ..selectors.student_leads import build_student_lead_list, get_student_leads
 from ..serializers.queries import StudentLeadListQuerySerializer
 from ..serializers.student_leads import (
     StudentLeadCreateSerializer,
@@ -23,11 +24,8 @@ from ..serializers.student_leads import (
     StudentLeadUpdateSerializer,
 )
 from ..services.student_leads import (
-    assert_offer_has_no_seats,
-    build_student_lead_list,
     create_student_lead,
     delete_student_lead,
-    get_student_leads,
     set_student_lead_status,
 )
 from .memberships import get_school_student_management_membership
@@ -59,13 +57,11 @@ class PublicStudentLeadCreateView(MarketplaceOnlyMixin, APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        # A queue entry names an offer of this school and only makes sense when
-        # that offer is full.
+        # A queue entry names an offer of this school; the service refuses one with room.
         course_offer = None
         offer_uuid = data.get("courseOfferUuid")
         if offer_uuid:
             course_offer = get_object_or_404(get_school_offer_for_inquiry(school, offer_uuid))
-            assert_offer_has_no_seats(course_offer)
 
         create_student_lead(
             school,

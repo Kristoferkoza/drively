@@ -3,7 +3,6 @@ from django.utils import timezone
 
 from ..models import (
     CourseDocument,
-    CourseInstructorAssignmentHistory,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
 )
@@ -149,32 +148,3 @@ def get_instructor_assignment_proposal():
         "proposed_instructor",
         "proposed_instructor__user",
     )
-
-
-def get_enrollment_instructor_history():
-    """Who taught this learner before, newest change first."""
-
-    return CourseInstructorAssignmentHistory.objects.select_related(
-        "previous_instructor",
-        "previous_instructor__user",
-        "assigned_instructor",
-        "assigned_instructor__user",
-        "changed_by",
-    ).order_by("-created_at", "-id")
-
-
-def get_enrollment_instructor_proposals():
-    """Every instructor change proposed on this learner, newest first.
-
-    Both instructors on both sides of the change, because the card names who was asked to take over from whom.
-    """
-
-    return InstructorAssignmentProposal.objects.select_related(
-        "proposed_instructor",
-        "proposed_instructor__user",
-        "previous_preferred_instructor",
-        "previous_preferred_instructor__user",
-        "previous_assigned_instructor",
-        "previous_assigned_instructor__user",
-        "created_by",
-    ).order_by("-created_at", "-id")

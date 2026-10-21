@@ -10,11 +10,9 @@ from ..models import (
     CourseExamStatus,
     CourseExamType,
     CourseSettlementState,
-    DrivingLessonStatus,
 )
 from ..selectors.course_settlement import get_course_settlement
 from ..selectors.enrollment_state import has_instructor
-from ..selectors.lessons import lesson_status_q
 from ..selectors.student_instructor_queue import instructor_proposal_is_active
 from ..services.readiness import get_course_document_meta, get_required_course_document_types
 
@@ -138,7 +136,9 @@ def _append_instructor_risks(risks, enrollment):
 
 
 def _append_document_risks(risks, enrollment):
-    documents_by_type = {document.type: document for document in _get_documents(enrollment)}
+    documents_by_type = {
+        document.type: document for document in enrollment.prefetched_course_documents
+    }
     missing_labels = []
     correction_labels = []
 
@@ -205,26 +205,10 @@ def _append_payment_risks(risks, enrollment):
 
 
 def _append_lesson_risks(risks, enrollment):
-    scheduled_count = _get_count(
-        enrollment,
-        "scheduled_lessons_count",
-        DrivingLessonStatus.SCHEDULED,
-    )
-    completed_count = _get_count(
-        enrollment,
-        "completed_lessons_count",
-        DrivingLessonStatus.COMPLETED,
-    )
-    cancelled_count = _get_count(
-        enrollment,
-        "cancelled_lessons_count",
-        DrivingLessonStatus.CANCELLED,
-    )
-    no_show_count = _get_count(
-        enrollment,
-        "no_show_lessons_count",
-        DrivingLessonStatus.NO_SHOW,
-    )
+    scheduled_count = enrollment.scheduled_lessons_count
+    completed_count = enrollment.completed_lessons_count
+    cancelled_count = enrollment.cancelled_lessons_count
+    no_show_count = enrollment.no_show_lessons_count
     has_assigned_instructor = has_instructor(enrollment)
 
     if has_assigned_instructor and scheduled_count == 0 and completed_count == 0:
@@ -305,30 +289,12 @@ def _append_exam_risks(risks, enrollment):
     )
 
 
-def _get_documents(enrollment):
-    documents = getattr(enrollment, "prefetched_course_documents", None)
-    if documents is not None:
-        return documents
-    return enrollment.documents.all()
-
-
 def _get_active_instructor_proposal(enrollment):
     now = timezone.now()
-    proposals = getattr(enrollment, "prefetched_instructor_assignment_proposals", None)
-    if proposals is None:
-        proposals = enrollment.instructor_assignment_proposals.all()
-
-    for proposal in proposals:
+    for proposal in enrollment.prefetched_instructor_assignment_proposals:
         if instructor_proposal_is_active(proposal, now):
             return proposal
     return None
-
-
-def _get_count(enrollment, attr_name, status):
-    annotated_count = getattr(enrollment, attr_name, None)
-    if annotated_count is not None:
-        return annotated_count
-    return enrollment.driving_lessons.filter(lesson_status_q(status)).count()
 
 
 def _get_days_since(value):
@@ -340,11 +306,7 @@ def _get_days_since(value):
 def _get_upcoming_practical_exam(enrollment):
     now = timezone.now()
     deadline = now + timedelta(days=14)
-    exams = getattr(enrollment, "prefetched_course_exams", None)
-    if exams is None:
-        exams = enrollment.exams.all()
-
-    for exam in exams:
+    for exam in enrollment.prefetched_course_exams:
         if (
             exam.type == CourseExamType.PRACTICAL
             and exam.status == CourseExamStatus.SCHEDULED

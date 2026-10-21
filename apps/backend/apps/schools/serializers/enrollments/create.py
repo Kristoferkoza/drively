@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from apps.common.db_scope import public_scope, set_current_user
 from apps.common.models import fit_to_column
-from apps.licensing.services import build_eligibility, get_first_aid_required_hours
+from apps.licensing.services import build_eligibility
 from apps.payments.checkouts import (
     create_course_enrollment_checkout,
     normalize_payment_scenario,
@@ -30,6 +30,7 @@ from ...presenters.users import get_user_display_name
 from ...selectors.course_offers import count_taken_seats
 from ...services.branches import ensure_default_branch, resolve_membership_home_branch
 from ...services.readiness import sync_required_course_documents
+from ...services.student_enrollment import course_requirements
 from .common import format_enrollment_eligibility_error
 from .read import CourseEnrollmentSerializer
 from .selection import CourseEnrollmentSelectionMixin
@@ -285,11 +286,6 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
 
             payment_failed = payment.status == CoursePaymentStatus.FAILED
             if not payment_failed:
-                # § 9 ust. 1 pkt 1 counts first aid inside the advertised theory
-                # total, so those hours are carved out of it rather than added
-                # on top, and the two together equal the number the buyer saw.
-                total_theory_hours = variant.theory_hours if variant else offer.theory_hours
-                first_aid_required = get_first_aid_required_hours(offer.category.code)
                 enrollment = CourseEnrollment.objects.create(
                     user=request.user,
                     school=offer.school,
@@ -321,9 +317,7 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
                     theory_price_delta=selected_theory_option["priceDelta"],
                     total_price=total_price,
                     started_at=timezone.localdate(),
-                    theory_required=max(total_theory_hours - first_aid_required, 0),
-                    first_aid_required=first_aid_required,
-                    practice_required=(variant.practice_hours if variant else offer.practice_hours),
+                    **course_requirements(offer, variant),
                 )
                 payment.enrollment = enrollment
                 payment.save(update_fields=["enrollment"])

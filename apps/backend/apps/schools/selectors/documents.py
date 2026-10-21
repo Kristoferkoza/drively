@@ -124,9 +124,3 @@ def get_enrollment_course_documents(enrollment):
     """The documents of one course, as the learner's own view reaches them."""
 
     return CourseDocument.objects.filter(enrollment=enrollment)
-
-
-def get_student_card_documents():
-    """The documents a student card lists, in the order the card groups them."""
-
-    return CourseDocument.objects.select_related("verified_by").order_by("type", "id")

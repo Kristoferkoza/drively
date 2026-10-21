@@ -1,5 +1,4 @@
 from django.db import transaction
-from django.db.models import Avg
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
@@ -9,10 +8,9 @@ from rest_framework.views import APIView
 from apps.common.db_scope import set_current_user
 from apps.common.query_serializers import read_query
 
-from ..models import SchoolReviewStatus
 from ..selectors.reviews import (
-    filter_reviews,
-    get_review_rating_and_category_counts,
+    filter_school_reviews,
+    get_school_review_summary,
     get_school_reviews,
     lock_own_enrollment_for_review,
     sort_reviews,
@@ -35,51 +33,14 @@ def get_school_review_membership(user, school_uuid):
     )
 
 
-def get_school_review_queryset(school):
-    return get_school_reviews(school)
-
-
-def get_review_status_filter(value):
-    normalized = (value or "").strip().lower()
-    if normalized in {"public", "visible", "published"}:
-        return SchoolReviewStatus.PUBLIC
-    if normalized in {"hidden", "private"}:
-        return SchoolReviewStatus.HIDDEN
-    if normalized in {"pending", "waiting"}:
-        return SchoolReviewStatus.PENDING
-    return None
-
-
-def build_review_summary(queryset):
-    public_queryset = queryset.filter(status=SchoolReviewStatus.PUBLIC)
-    average = public_queryset.aggregate(average=Avg("rating"))["average"] or 0
-
-    return {
-        "averageRating": round(float(average), 2),
-        "allCount": queryset.count(),
-        "publicCount": public_queryset.count(),
-        "hiddenCount": queryset.filter(status=SchoolReviewStatus.HIDDEN).count(),
-        "pendingCount": queryset.filter(status=SchoolReviewStatus.PENDING).count(),
-        **get_review_rating_and_category_counts(queryset),
-    }
-
-
-def apply_review_filters(queryset, params):
-    queryset = filter_reviews(queryset, params)
-    status_filter = get_review_status_filter(params.get("status") or "")
-    if status_filter is not None:
-        queryset = queryset.filter(status=status_filter)
-    return queryset
-
-
 @extend_schema(responses=SchoolReviewListResponseSerializer)
 class SchoolReviewListView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_review_membership(request.user, school_uuid)
         query = read_query(ReviewListQuerySerializer, request)
-        base_queryset = get_school_review_queryset(membership.school)
-        filtered_queryset = apply_review_filters(base_queryset, query)
+        base_queryset = get_school_reviews(membership.school)
+        filtered_queryset = filter_school_reviews(base_queryset, query)
         sorted_queryset = sort_reviews(filtered_queryset, query.get("sortBy"))
         total_count = sorted_queryset.count()
         offset, limit = query["offset"], query["limit"]
@@ -89,7 +50,7 @@ class SchoolReviewListView(APIView):
             {
                 "items": items,
                 "totalCount": total_count,
-                "summary": build_review_summary(base_queryset),
+                "summary": get_school_review_summary(base_queryset),
             }
         )
         return Response(serializer.data)

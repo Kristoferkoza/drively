@@ -16,7 +16,11 @@ from ..selectors.student_instructor_queue import (
     get_school_waiting_queue_summary_counts,
 )
 from ..selectors.student_wait_estimates import build_school_student_wait_estimates
-from ..selectors.students import get_school_student_enrollments, lock_scoped_enrollment
+from ..selectors.students import (
+    get_school_student_detail_queryset,
+    get_school_student_enrollments,
+    lock_scoped_enrollment,
+)
 from ..selectors.theory import get_theory_attendance_summaries
 from ..serializers.enrollments.instructors import get_enrollment_instructor_payload
 from ..serializers.student_detail import SchoolStudentDetailSerializer
@@ -64,6 +68,16 @@ def _queue_response(request, membership, queryset, serializer_class, **header):
         },
     )
     return Response(serializer.data)
+
+
+def _card_response(membership, enrollment_uuid):
+    """The card as its own view reads it, so a write answers with the same lists."""
+    enrollment = get_object_or_404(
+        get_school_student_detail_queryset(membership), uuid=enrollment_uuid
+    )
+    return Response(
+        SchoolStudentDetailSerializer(enrollment, context={"membership": membership}).data
+    )
 
 
 @extend_schema(responses=SchoolStudentWaitingInstructorResponseSerializer)
@@ -120,8 +134,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
                 lock_scoped_enrollment(membership),
                 uuid=enrollment_uuid,
             )
-        qs = get_school_student_enrollments(membership).prefetch_related("installments")
-        return get_object_or_404(qs, uuid=enrollment_uuid)
+        return get_object_or_404(get_school_student_enrollments(membership), uuid=enrollment_uuid)
 
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
@@ -156,11 +169,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
             override_reason=serializer.validated_data.get("overrideReason", ""),
         )
 
-        refreshed = self._get_enrollment(membership, enrollment_uuid)
-        response_serializer = SchoolStudentDetailSerializer(
-            refreshed, context={"membership": membership}
-        )
-        return Response(response_serializer.data)
+        return _card_response(membership, enrollment_uuid)
 
 
 @extend_schema(
@@ -168,15 +177,11 @@ class SchoolStudentInstructorAssignmentView(APIView):
 )
 class SchoolStudentInstructorProposalView(APIView):
 
-    def _get_enrollment(self, membership, enrollment_uuid):
-        return get_object_or_404(
-            get_school_student_enrollments(membership).prefetch_related("installments"),
-            uuid=enrollment_uuid,
-        )
-
     def post(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_management_membership(request.user, school_uuid)
-        enrollment = self._get_enrollment(membership, enrollment_uuid)
+        enrollment = get_object_or_404(
+            get_school_student_enrollments(membership), uuid=enrollment_uuid
+        )
         serializer = SchoolStudentInstructorProposalSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         proposed_instructor = get_assignable_instructor_or_error(
@@ -193,11 +198,7 @@ class SchoolStudentInstructorProposalView(APIView):
             created_by=request.user,
         )
 
-        refreshed = self._get_enrollment(membership, enrollment_uuid)
-        response_serializer = SchoolStudentDetailSerializer(
-            refreshed, context={"membership": membership}
-        )
-        return Response(response_serializer.data)
+        return _card_response(membership, enrollment_uuid)
 
 
 @extend_schema(
@@ -226,11 +227,4 @@ class SchoolStudentInstructorProposalCancelView(APIView):
             note=serializer.validated_data.get("note", ""),
         )
 
-        refreshed = get_object_or_404(
-            get_school_student_enrollments(membership),
-            uuid=enrollment_uuid,
-        )
-        response_serializer = SchoolStudentDetailSerializer(
-            refreshed, context={"membership": membership}
-        )
-        return Response(response_serializer.data)
+        return _card_response(membership, enrollment_uuid)

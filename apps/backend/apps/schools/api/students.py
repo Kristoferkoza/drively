@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework.exceptions import ValidationError as DRFValidationError
@@ -14,15 +13,9 @@ from apps.users.exceptions import EmailUnavailable
 from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
 
 from ..selectors.course_offers import get_active_offer_variants, get_school_enrollable_offers
-from ..selectors.documents import get_student_card_documents
-from ..selectors.exams import get_course_exam_queryset
-from ..selectors.lessons import get_driving_lesson_queryset
-from ..selectors.student_instructor_queue import (
-    get_enrollment_instructor_history,
-    get_enrollment_instructor_proposals,
-)
 from ..selectors.students import (
     apply_school_student_filters,
+    get_school_student_detail_queryset,
     get_school_student_enrollments,
     get_school_student_summary_counts,
     order_school_student_enrollments,
@@ -94,52 +87,8 @@ class SchoolStudentDetailView(APIView):
     def get(self, request, school_uuid, enrollment_uuid):
         membership = get_school_student_membership(request.user, school_uuid)
         expire_school_instructor_assignment_proposals(membership.school)
-        recent_lessons = (
-            get_driving_lesson_queryset()
-            .select_related(
-                "cancelled_by",
-            )
-            .order_by("-starts_at", "-id")
-        )
         enrollment = get_object_or_404(
-            get_school_student_enrollments(membership).prefetch_related(
-                "installments",
-                Prefetch(
-                    "driving_lessons",
-                    queryset=recent_lessons,
-                    to_attr="prefetched_recent_lessons",
-                ),
-                Prefetch(
-                    "documents",
-                    queryset=get_student_card_documents(),
-                    to_attr="prefetched_course_documents",
-                ),
-                Prefetch(
-                    "exams",
-                    queryset=get_course_exam_queryset()
-                    .select_related(
-                        "created_by",
-                        "updated_by",
-                    )
-                    .order_by(
-                        "scheduled_at",
-                        "created_at",
-                        "id",
-                    ),
-                    to_attr="prefetched_course_exams",
-                ),
-                Prefetch(
-                    "instructor_assignment_history",
-                    queryset=get_enrollment_instructor_history(),
-                    to_attr="prefetched_instructor_assignment_history",
-                ),
-                Prefetch(
-                    "instructor_assignment_proposals",
-                    queryset=get_enrollment_instructor_proposals(),
-                    to_attr="prefetched_instructor_assignment_proposals",
-                ),
-            ),
-            uuid=enrollment_uuid,
+            get_school_student_detail_queryset(membership), uuid=enrollment_uuid
         )
         serializer = SchoolStudentDetailSerializer(enrollment, context={"membership": membership})
         return Response(serializer.data)

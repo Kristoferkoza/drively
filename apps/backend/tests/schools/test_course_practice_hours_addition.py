@@ -15,7 +15,13 @@ from apps.schools.selectors.course_settlement import get_course_settlement
 from apps.schools.serializers.student_timeline import build_school_student_timeline
 from apps.schools.services.lesson_practice_units import validate_course_practice_capacity
 from tests.helpers.api import authenticated_client
-from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
+from tests.helpers.schools import (
+    create_enrollment,
+    create_membership,
+    create_school,
+    create_user,
+    load_student_card,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -67,7 +73,7 @@ def test_the_course_history_says_who_added_how_many_and_why():
     client, school, enrollment, _office = _setup()
     client.post(_url(school, enrollment), _payload(hours="1.5"), format="json")
 
-    events = build_school_student_timeline(enrollment)
+    events = build_school_student_timeline(load_student_card(enrollment))
 
     added = [event for event in events if event["type"] == "PRACTICE_HOURS_ADDED"]
     assert len(added) == 1
@@ -99,7 +105,7 @@ def test_the_history_keeps_the_amount_out_of_a_view_without_money():
     client, school, enrollment, _office = _setup(total_price=3000)
     client.post(_url(school, enrollment), _payload(amount=400, dueOn="2026-11-15"), format="json")
 
-    events = build_school_student_timeline(enrollment)
+    events = build_school_student_timeline(load_student_card(enrollment))
 
     added = next(event for event in events if event["type"] == "PRACTICE_HOURS_ADDED")
     assert "zł" not in added["description"]

@@ -42,6 +42,9 @@ SCHOOL_WIDE_BY_DESIGN = {
         "SchoolFunnelView.get": "a funnel about the whole centre, behind its own gate",
         "SchoolReviewQualityView.get": "reviews are written about the school, and a branch has none of its own",
     },
+    "api/reviews.py": {
+        "SchoolReviewListView.get": "reviews are written about the school, and a branch has none of its own",
+    },
     "api/announcements.py": {
         "SchoolAnnouncementDetailView.delete": "an announcement carries no branch and no owner, so the school is the whole scope",
         "SchoolAnnouncementDetailView.patch": "an announcement carries no branch and no owner, so the school is the whole scope",

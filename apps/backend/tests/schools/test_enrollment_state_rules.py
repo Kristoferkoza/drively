@@ -22,6 +22,7 @@ from tests.helpers.schools import (
     create_school,
     create_user,
     get_category,
+    load_student_card,
 )
 
 pytestmark = pytest.mark.django_db
@@ -43,7 +44,7 @@ def test_a_course_with_only_a_written_instructor_name_counts_as_having_one():
     assert has_instructor(course)
     assert build_school_student_wait_estimate(course).level == "ASSIGNED"
     assert build_school_student_wait_estimates([course])[course.id].level == "ASSIGNED"
-    codes = {risk["code"] for risk in build_school_student_risks(course)}
+    codes = {risk["code"] for risk in build_school_student_risks(load_student_card(course))}
     assert "MISSING_INSTRUCTOR_ASSIGNMENT" not in codes
     assert "WAITING_FOR_PREFERRED_INSTRUCTOR" not in codes
     assert "FIRST_LESSON_NOT_SCHEDULED" in codes
@@ -75,11 +76,11 @@ def test_a_closed_course_suggests_no_lesson_only_its_paperwork_and_money():
         status=DrivingLessonStatus.COMPLETED,
         starts_at=last_lesson,
     )
-    open_codes = {risk["code"] for risk in build_school_student_risks(course)}
+    open_codes = {risk["code"] for risk in build_school_student_risks(load_student_card(course))}
 
     course.closed_at = timezone.now()
     course.save(update_fields=["closed_at"])
-    closed = build_school_student_risks(course)
+    closed = build_school_student_risks(load_student_card(course))
 
     assert "NO_RECENT_ACTIVITY" in open_codes
     assert {risk["category"] for risk in closed} <= {"DOCUMENT", "PAYMENT"}

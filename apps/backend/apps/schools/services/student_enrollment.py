@@ -121,6 +121,19 @@ def ensure_learner_account(*, email, first_name="", last_name="", phone=""):
     )
 
 
+def course_requirements(offer, variant):
+    """The hours a course on ``offer`` owes, as the enrollment's own fields."""
+    total_theory_hours = variant.theory_hours if variant else offer.theory_hours
+    first_aid_required = get_first_aid_required_hours(offer.category.code)
+    return {
+        # § 9 ust. 1 pkt 1 counts first aid inside the advertised theory total
+        # (26 h plus 4 h), so it is carved out of that number, not added on top.
+        "theory_required": max(total_theory_hours - first_aid_required, 0),
+        "first_aid_required": first_aid_required,
+        "practice_required": variant.practice_hours if variant else offer.practice_hours,
+    }
+
+
 @transaction.atomic
 def create_school_student_enrollment(
     *,
@@ -161,19 +174,13 @@ def create_school_student_enrollment(
             code="course_already_active",
         )
 
-    category_code = offer.category.code
-    # The advertised theory total already contains first aid (26 h plus 4 h),
-    # so the two are carved out of one number rather than added up.
-    total_theory_hours = variant.theory_hours if variant else offer.theory_hours
-    first_aid_required = get_first_aid_required_hours(category_code)
-
     enrollment = CourseEnrollment.objects.create(
         user=user,
         school=membership.school,
         branch=resolve_creation_branch(membership, branch_uuid),
         course_offer=offer,
         course_variant=variant,
-        category=category_code,
+        category=offer.category.code,
         course_label=(variant.name if variant else offer.name) or "",
         status=CourseEnrollmentStatus.ACTIVE,
         # Nobody paid Drively for this one; the school put the person on the
@@ -185,9 +192,7 @@ def create_school_student_enrollment(
         # already carry the timezone that answers this.
         started_at=started_at or timezone.localdate(),
         total_price=total_price,
-        theory_required=max(total_theory_hours - first_aid_required, 0),
-        first_aid_required=first_aid_required,
-        practice_required=(variant.practice_hours if variant else offer.practice_hours),
+        **course_requirements(offer, variant),
     )
     # Placeholder documents are created here, with the course, as the checkout
     # does. The documents list used to create them, so a read wrote, and wrote

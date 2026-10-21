@@ -17,6 +17,7 @@ from tests.helpers.schools import (
     create_school,
     create_user,
     get_category,
+    load_student_card,
 )
 
 pytestmark = pytest.mark.django_db
@@ -50,7 +51,9 @@ def _course_with_lessons(status, count):
 
 def _risk_descriptions(course, code):
     return [
-        risk["description"] for risk in build_school_student_risks(course) if risk["code"] == code
+        risk["description"]
+        for risk in build_school_student_risks(load_student_card(course))
+        if risk["code"] == code
     ]
 
 

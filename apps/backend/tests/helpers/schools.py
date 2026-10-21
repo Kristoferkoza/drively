@@ -26,6 +26,7 @@ from apps.schools.models import (
     SchoolVehicle,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
+from apps.schools.selectors.students import get_school_student_detail_queryset
 from apps.users.legal import CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION
 
 
@@ -74,6 +75,19 @@ def create_membership(user, school, permissions, **extra_fields):
         permissions=permissions,
         **extra_fields,
     )
+
+
+def load_student_card(enrollment):
+    """``enrollment`` as the student card reads it, counts and prefetched lists included."""
+    reader, _created = get_user_model().objects.get_or_create(
+        email=f"card-reader-{enrollment.school_id}@example.com"
+    )
+    membership, _created = SchoolStaffMembership.objects.get_or_create(
+        user=reader,
+        school=enrollment.school,
+        defaults={"permissions": {}, "data_scope": SchoolStaffDataScope.SCHOOL},
+    )
+    return get_school_student_detail_queryset(membership).get(pk=enrollment.pk)
 
 
 # The tiers migration 0119 used for existing memberships, so fixtures land where real ones

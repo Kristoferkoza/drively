@@ -126,17 +126,7 @@ def _append_payment_events(events, enrollment):
 
 
 def _append_instructor_events(events, enrollment):
-    history_entries = getattr(enrollment, "prefetched_instructor_assignment_history", None)
-    if history_entries is None:
-        history_entries = enrollment.instructor_assignment_history.select_related(
-            "previous_instructor",
-            "previous_instructor__user",
-            "assigned_instructor",
-            "assigned_instructor__user",
-            "changed_by",
-        ).order_by("-created_at", "-id")
-
-    for history in history_entries:
+    for history in enrollment.prefetched_instructor_assignment_history:
         title = _get_instructor_history_title(history)
         description = history.note
         if not description:
@@ -176,10 +166,6 @@ def _append_practice_hours_events(events, enrollment):
 
 
 def _append_document_events(events, enrollment):
-    documents = getattr(enrollment, "prefetched_course_documents", None)
-    if documents is None:
-        documents = enrollment.documents.select_related("verified_by")
-
     status_to_type = {
         CourseDocumentStatus.RECEIVED: "DOCUMENT_RECEIVED",
         CourseDocumentStatus.PENDING: "DOCUMENT_PENDING",
@@ -195,7 +181,7 @@ def _append_document_events(events, enrollment):
         CourseDocumentStatus.REJECTED: "Dokument odrzucony",
     }
 
-    for document in documents:
+    for document in enrollment.prefetched_course_documents:
         event_type = status_to_type.get(document.status)
         if event_type is None:
             continue
@@ -217,16 +203,6 @@ def _append_document_events(events, enrollment):
 
 
 def _append_lesson_events(events, enrollment):
-    lessons = getattr(enrollment, "prefetched_recent_lessons", None)
-    if lessons is None:
-        lessons = enrollment.driving_lessons.select_related(
-            "completed_by",
-            "no_show_marked_by",
-            "instructor",
-            "instructor__user",
-            "vehicle",
-        ).order_by("-starts_at", "-id")
-
     status_to_type = {
         DrivingLessonStatus.PROPOSED: "LESSON_PROPOSED",
         DrivingLessonStatus.SCHEDULED: "LESSON_SCHEDULED",
@@ -244,7 +220,7 @@ def _append_lesson_events(events, enrollment):
         DrivingLessonStatus.NO_SHOW: "Nieobecność na lekcji",
     }
 
-    for lesson in lessons:
+    for lesson in enrollment.prefetched_recent_lessons:
         event_type = status_to_type.get(lesson.status)
         if event_type is None:
             continue
@@ -283,10 +259,6 @@ def _append_lesson_events(events, enrollment):
 
 
 def _append_exam_events(events, enrollment):
-    exams = getattr(enrollment, "prefetched_course_exams", None)
-    if exams is None:
-        exams = enrollment.exams.select_related("created_by", "updated_by")
-
     status_to_type = {
         CourseExamStatus.SCHEDULED: "EXAM_SCHEDULED",
         CourseExamStatus.PASSED: "EXAM_PASSED",
@@ -300,7 +272,7 @@ def _append_exam_events(events, enrollment):
         CourseExamStatus.CANCELLED: "Egzamin odwołany",
     }
 
-    for exam in exams:
+    for exam in enrollment.prefetched_course_exams:
         event_type = status_to_type.get(exam.status)
         if event_type is None:
             continue

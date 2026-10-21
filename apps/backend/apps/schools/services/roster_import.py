@@ -68,7 +68,8 @@ class RowProblem:
     """One row that will not import, and the sentence explaining why."""
 
     line: int
-    email: str
+    # What the office knows the row by: the e-mail, or the plate for a car.
+    key: str
     reason: str
 
 
@@ -139,8 +140,8 @@ def _clean_int(value, *, column):
     return int(raw)
 
 
-def _problem(line, row, error):
-    return RowProblem(line=line, email=(row.get("email") or "").strip(), reason=str(error))
+def _problem(line, key, error):
+    return RowProblem(line=line, key=(key or "").strip(), reason=str(error))
 
 
 def plan_student_import(school, text) -> ImportPlan:
@@ -174,7 +175,7 @@ def plan_student_import(school, text) -> ImportPlan:
                     ),
                 }
             except ValueError as error:
-                plan.problems.append(_problem(line, row, error))
+                plan.problems.append(_problem(line, row.get("email"), error))
                 continue
 
             seen.add(email)
@@ -212,7 +213,7 @@ def plan_instructor_import(school, text) -> ImportPlan:
                     "record_number": (row["numer_ewidencyjny"] or "").strip(),
                 }
             except ValueError as error:
-                plan.problems.append(_problem(line, row, error))
+                plan.problems.append(_problem(line, row.get("email"), error))
                 continue
 
             seen.add(email)
@@ -337,9 +338,6 @@ def plan_vehicle_import(school, text) -> ImportPlan:
                     raise ValueError(f"Nie ma kategorii prawa jazdy {category_code or '(pusto)'}.")
                 entry = {
                     "line": line,
-                    # ImportPlan reports rows by email; a car has none, so the
-                    # plate stands in as the thing the office recognises.
-                    "email": plate,
                     "plate": plate,
                     "brand": brand,
                     "model": (row["model"] or "").strip(),
@@ -359,7 +357,7 @@ def plan_vehicle_import(school, text) -> ImportPlan:
                 if not entry["year"]:
                     raise ValueError("Kolumna rok jest pusta.")
             except ValueError as error:
-                plan.problems.append(_problem(line, row, error))
+                plan.problems.append(_problem(line, row.get("numer_rejestracyjny"), error))
                 continue
 
             seen.add(plate)
@@ -377,10 +375,11 @@ def apply_vehicle_import(school, plan: ImportPlan) -> int:
         raise ValueError("Plik ma błędy, popraw je i uruchom import ponownie.")
     created = 0
     with global_scope():
+        branch = ensure_default_branch(school)
         for entry in plan.to_create:
             SchoolVehicle.objects.create(
                 school=school,
-                branch=ensure_default_branch(school),
+                branch=branch,
                 brand=entry["brand"],
                 model=entry["model"],
                 year=entry["year"],

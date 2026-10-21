@@ -153,13 +153,8 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
     @extend_schema_field(CourseDocumentSerializer(many=True))
     def get_documents(self, enrollment):
-        documents = getattr(enrollment, "prefetched_course_documents", None)
-        if documents is None:
-            documents = enrollment.documents.select_related(
-                "verified_by", "enrollment__requirement_status"
-            )
         return CourseDocumentSerializer(
-            documents,
+            enrollment.prefetched_course_documents,
             many=True,
             context={"required_document_types": get_required_course_document_types(enrollment)},
         ).data
@@ -190,14 +185,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
     @extend_schema_field(CourseExamSerializer(many=True))
     def get_exams(self, enrollment):
-        exams = getattr(enrollment, "prefetched_course_exams", None)
-        if exams is None:
-            exams = enrollment.exams.select_related("enrollment", "enrollment__user").order_by(
-                "scheduled_at",
-                "created_at",
-                "id",
-            )
-        return CourseExamSerializer(exams, many=True).data
+        return CourseExamSerializer(enrollment.prefetched_course_exams, many=True).data
 
     def get_schoolNotes(self, enrollment) -> str:
         try:
@@ -208,32 +196,15 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
     @extend_schema_field(CourseInstructorAssignmentHistorySerializer(many=True))
     def get_instructorAssignmentHistory(self, enrollment):
-        history = getattr(enrollment, "prefetched_instructor_assignment_history", None)
-        if history is None:
-            history = enrollment.instructor_assignment_history.select_related(
-                "previous_instructor",
-                "previous_instructor__user",
-                "assigned_instructor",
-                "assigned_instructor__user",
-                "changed_by",
-            ).order_by("-created_at", "-id")[:10]
-
-        return CourseInstructorAssignmentHistorySerializer(history, many=True).data
+        return CourseInstructorAssignmentHistorySerializer(
+            enrollment.prefetched_instructor_assignment_history, many=True
+        ).data
 
     @extend_schema_field(InstructorAssignmentProposalSerializer(many=True))
     def get_instructorAssignmentProposals(self, enrollment):
-        proposals = getattr(enrollment, "prefetched_instructor_assignment_proposals", None)
-        if proposals is None:
-            proposals = enrollment.instructor_assignment_proposals.select_related(
-                "proposed_instructor",
-                "proposed_instructor__user",
-                "previous_preferred_instructor",
-                "previous_assigned_instructor",
-                "previous_assigned_instructor__user",
-                "created_by",
-            ).order_by("-created_at", "-id")[:10]
-
-        return InstructorAssignmentProposalSerializer(proposals, many=True).data
+        return InstructorAssignmentProposalSerializer(
+            enrollment.prefetched_instructor_assignment_proposals, many=True
+        ).data
 
     @extend_schema_field(SchoolStudentRiskSerializer(many=True))
     def get_risks(self, enrollment):
@@ -262,22 +233,8 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
     @extend_schema_field(StudentCardLessonSerializer(many=True))
     def get_recentLessons(self, enrollment):
-        lessons = getattr(enrollment, "prefetched_recent_lessons", None)
-        if lessons is None:
-            lessons = enrollment.driving_lessons.select_related(
-                "category",
-                "enrollment",
-                "enrollment__user",
-                "completed_by",
-                "no_show_marked_by",
-                "instructor",
-                "instructor__user",
-                "school",
-                "vehicle",
-            )
-
         return StudentCardLessonSerializer(
-            order_upcoming_first(lessons, timezone.now()),
+            order_upcoming_first(enrollment.prefetched_recent_lessons, timezone.now()),
             many=True,
             context={"membership": self.context.get("membership")},
         ).data

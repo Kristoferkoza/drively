@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Avg, Count, Q
 
 from apps.common.search import filter_by_words
 
@@ -54,6 +54,44 @@ def filter_reviews(queryset, params):
         queryset = queryset.filter(category__code__iexact=category)
 
     return queryset
+
+
+def _review_status_filter(value):
+    normalized = (value or "").strip().lower()
+    if normalized in {"public", "visible", "published"}:
+        return SchoolReviewStatus.PUBLIC
+    if normalized in {"hidden", "private"}:
+        return SchoolReviewStatus.HIDDEN
+    if normalized in {"pending", "waiting"}:
+        return SchoolReviewStatus.PENDING
+    return None
+
+
+def filter_school_reviews(queryset, params):
+    """The panel's filters: the public ones plus the moderation status."""
+
+    queryset = filter_reviews(queryset, params)
+    status = _review_status_filter(params.get("status"))
+    if status is not None:
+        queryset = queryset.filter(status=status)
+    return queryset
+
+
+def get_school_review_summary(queryset):
+    """The panel's tiles over every review of the school, whatever the filter shows."""
+
+    summary = queryset.aggregate(
+        average=Avg("rating", filter=Q(status=SchoolReviewStatus.PUBLIC)),
+        allCount=Count("id"),
+        publicCount=Count("id", filter=Q(status=SchoolReviewStatus.PUBLIC)),
+        hiddenCount=Count("id", filter=Q(status=SchoolReviewStatus.HIDDEN)),
+        pendingCount=Count("id", filter=Q(status=SchoolReviewStatus.PENDING)),
+    )
+    return {
+        "averageRating": round(float(summary.pop("average") or 0), 2),
+        **summary,
+        **get_review_rating_and_category_counts(queryset),
+    }
 
 
 def sort_reviews(queryset, sort_by):

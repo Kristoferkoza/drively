@@ -5,9 +5,11 @@ from apps.common.db_scope import set_current_user
 from apps.common.search import filter_by_words
 
 from ..models import (
+    CourseDocument,
     CourseEnrollment,
     CourseEnrollmentStatus,
     CourseInstallment,
+    CourseInstructorAssignmentHistory,
     CourseSettlementState,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
@@ -148,6 +150,57 @@ def get_school_student_enrollments(membership):
         DrivingLessonStatus.COMPLETED,
         DrivingLessonStatus.CANCELLED,
         DrivingLessonStatus.NO_SHOW,
+    )
+
+
+def get_school_student_detail_queryset(membership):
+    """The student card: the roster's enrollments with every list the card renders."""
+    return get_school_student_enrollments(membership).prefetch_related(
+        "installments",
+        Prefetch(
+            "driving_lessons",
+            queryset=get_driving_lesson_queryset()
+            .select_related("cancelled_by")
+            .order_by("-starts_at", "-id"),
+            to_attr="prefetched_recent_lessons",
+        ),
+        Prefetch(
+            "documents",
+            queryset=CourseDocument.objects.select_related("verified_by").order_by("type", "id"),
+            to_attr="prefetched_course_documents",
+        ),
+        Prefetch(
+            "exams",
+            queryset=get_course_exam_queryset()
+            .select_related("created_by", "updated_by")
+            .order_by("scheduled_at", "created_at", "id"),
+            to_attr="prefetched_course_exams",
+        ),
+        Prefetch(
+            "instructor_assignment_history",
+            queryset=CourseInstructorAssignmentHistory.objects.select_related(
+                "previous_instructor",
+                "previous_instructor__user",
+                "assigned_instructor",
+                "assigned_instructor__user",
+                "changed_by",
+            ).order_by("-created_at", "-id"),
+            to_attr="prefetched_instructor_assignment_history",
+        ),
+        Prefetch(
+            "instructor_assignment_proposals",
+            # Both sides of the change, because the card names who was asked to take over from whom.
+            queryset=InstructorAssignmentProposal.objects.select_related(
+                "proposed_instructor",
+                "proposed_instructor__user",
+                "previous_preferred_instructor",
+                "previous_preferred_instructor__user",
+                "previous_assigned_instructor",
+                "previous_assigned_instructor__user",
+                "created_by",
+            ).order_by("-created_at", "-id"),
+            to_attr="prefetched_instructor_assignment_proposals",
+        ),
     )
 
 
