@@ -660,6 +660,8 @@ ma format „Wydruk”, a nie nazwę techniczną, i nie ma „Urządzenie: node�
 urządzenie. Zmienione pola wpisu i notatki oraz pole korekty historia podaje
 pod tymi samymi nazwami co lista korekt („Kilometry”, „Temat oficjalny”);
 dziennik w bazie trzyma nazwy techniczne, a pole bez nazwy nie pokazuje się wcale.
+Źródła zdarzenia historia nie pokazuje: przy korekcie powtarzało nazwę akcji,
+a w danych demo oznaczało tylko wpis z seeda.
 
 Lista jest ucięta do trzydziestu wpisów (po zwinięciu odczytów) i **mówi o tym
 wprost**. Cicho pokazane trzydzieści z dwustu czytałoby się jak cała historia.

@@ -648,7 +648,7 @@ def test_audit_log_shows_labels_of_official_entry_and_teaching_note_fields():
     assert fields["teaching_note_updated"] == ["Ocena postępu", "Wykonane zadania"]
 
 
-def test_audit_log_labels_the_corrected_field_and_leaves_out_unknown_names():
+def test_audit_log_labels_the_corrected_field_and_leaves_out_unknown_names_and_source():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-unknown-manager@example.com")
     membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
@@ -677,8 +677,8 @@ def test_audit_log_labels_the_corrected_field_and_leaves_out_unknown_names():
     response = authenticated_client(manager).get(_audit_log_url(school, lesson))
 
     shown = {item["uuid"]: item["metadata"] for item in response.data["items"]}
-    assert shown[str(uuids["officialTopic"])]["fieldName"] == "Temat oficjalny"
-    assert shown[str(uuids["retired"])] == {"source": "documentation_amendment"}
+    assert shown[str(uuids["officialTopic"])] == {"fieldName": "Temat oficjalny"}
+    assert shown[str(uuids["retired"])] == {}
     assert shown[str(uuids["mixed"])] == {"fields": ["Kilometry"]}
     assert shown[str(uuids["unknown"])] == {}
     assert shown[str(uuids["other"])] == metadata_by_field["other"]

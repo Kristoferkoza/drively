@@ -75,6 +75,8 @@ class LessonDocumentationAuditLogSerializer(serializers.ModelSerializer):
             metadata["fieldName"] = field_label
         else:
             metadata.pop("fieldName", None)
+        # `source` only repeats the action (a correction) or marks seeded data, nothing a reader needs.
+        metadata.pop("source", None)
         return metadata
 
 

@@ -58,8 +58,6 @@ const formatAuditMetadataKey = (key: string): string | null => {
             return 'Identyfikator korekty';
         case 'fieldName':
             return 'Pole korekty';
-        case 'source':
-            return 'Źródło zdarzenia';
         case 'format':
             return 'Format';
         case 'containsTeachingNotes':
