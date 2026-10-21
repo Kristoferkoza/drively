@@ -56,7 +56,7 @@ const transactionColumns = [
     amountColumn('Brutto', (transaction) => transaction.amount),
     amountColumn('Prowizja', (transaction) => transaction.platformFeeAmount),
     amountColumn(
-        'Koszt płatności',
+        'Koszt obsługi płatności',
         (transaction) => transaction.providerFeeAmount,
     ),
     amountColumn(
@@ -64,7 +64,7 @@ const transactionColumns = [
         (transaction) => transaction.sellerAmount,
     ),
     amountColumn(
-        'Po kosztach płatności',
+        'Po kosztach obsługi płatności',
         (transaction) => transaction.providerNetAmount,
         true,
     ),

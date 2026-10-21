@@ -81,7 +81,7 @@ export const financePaymentColumns = [
               }),
               createColumn<FinancePayment, number>({
                   accessorKey: 'providerFeeAmount',
-                  header: 'Koszt płatności',
+                  header: 'Koszt obsługi płatności',
                   headerClassName: 'text-right',
                   cell: (_payment, providerFeeAmount) =>
                       providerFeeAmount > 0

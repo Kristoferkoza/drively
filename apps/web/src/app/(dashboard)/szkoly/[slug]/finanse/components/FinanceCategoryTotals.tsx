@@ -61,7 +61,7 @@ export const FinanceCategoryTotals = ({
                                             )}
                                         </p>
                                         <p className="text-muted-foreground text-sm">
-                                            Koszt płatności:{' '}
+                                            Koszt obsługi płatności:{' '}
                                             {formatMoney(
                                                 item.providerFeeAmount,
                                             )}

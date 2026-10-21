@@ -39,8 +39,8 @@ export const FinanceSummaryCards = ({ summary }: FinanceSummaryCardsProps) => (
                 label: 'Należne szkołom',
                 value: formatMoney(summary.totalSellerAmount),
                 helper: isModuleEnabled('marketplace')
-                    ? `Z opłaconych kursów: ${formatMoney(summary.totalPlatformFeeAmount)} prowizji ${BRAND_NAME}, ${formatMoney(summary.totalProviderFeeAmount)} kosztów płatności`
-                    : 'Wpłaty po odjęciu zwrotów i kosztów transakcji',
+                    ? `Z opłaconych kursów: ${formatMoney(summary.totalPlatformFeeAmount)} prowizji ${BRAND_NAME}, ${formatMoney(summary.totalProviderFeeAmount)} kosztów obsługi płatności`
+                    : 'Wpłaty po odjęciu zwrotów i kosztów obsługi płatności',
             },
             {
                 icon: AlertTriangle,

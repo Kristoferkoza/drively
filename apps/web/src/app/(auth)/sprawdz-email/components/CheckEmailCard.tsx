@@ -52,7 +52,7 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
             if (!result.success) {
                 setError(
                     result.message ??
-                        'Nie udało się wysłać linku weryfikacyjnego.',
+                        'Nie udało się wysłać linku potwierdzającego.',
                 );
                 return;
             }
@@ -85,7 +85,7 @@ export const CheckEmailCard = ({ initialEmail = '' }: CheckEmailCardProps) => {
                     method="post"
                     onSubmit={handleResend}
                     className="space-y-4 text-left"
-                    aria-label="Formularz ponownej wysyłki linku weryfikacyjnego"
+                    aria-label="Formularz ponownej wysyłki linku potwierdzającego"
                     noValidate
                 >
                     <InputFormField

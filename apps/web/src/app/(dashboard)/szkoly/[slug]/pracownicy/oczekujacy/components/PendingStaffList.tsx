@@ -71,7 +71,7 @@ export const PendingStaffList = ({
 
     return (
         <div className="space-y-4">
-            <SectionHeader label="Oczekujące prośby" />
+            <SectionHeader label="Oczekujące zgłoszenia" />
 
             {pendingStaff.length === 0 ? (
                 <EmptyState

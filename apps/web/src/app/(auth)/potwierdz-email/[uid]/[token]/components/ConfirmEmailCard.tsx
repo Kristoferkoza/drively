@@ -97,7 +97,7 @@ export const ConfirmEmailCard = ({
             icon={MailCheck}
             loading={isPending}
             title="Potwierdzamy adres e-mail"
-            description="Sprawdzamy link weryfikacyjny. To potrwa tylko chwilę."
+            description="Sprawdzamy link potwierdzający. To potrwa tylko chwilę."
         />
     );
 };

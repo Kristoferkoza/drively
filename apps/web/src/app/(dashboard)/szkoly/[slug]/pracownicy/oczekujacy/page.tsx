@@ -13,7 +13,7 @@ import { getPendingStaffRequests } from './lib/api';
 
 export const metadata = privatePageMetadata(
     'Oczekujący pracownicy',
-    'Obsługuj zaproszenia i osoby oczekujące na dołączenie do zespołu szkoły.',
+    'Obsługuj zgłoszenia osób, które chcą dołączyć do zespołu szkoły.',
 );
 const PendingStaffPage = async ({
     params,

@@ -72,7 +72,7 @@ export const AccountVerificationPanel = ({
             if (!result.success) {
                 setVerificationError(
                     result.message ??
-                        'Nie udało się wysłać linku weryfikacyjnego.',
+                        'Nie udało się wysłać linku potwierdzającego.',
                 );
                 return;
             }
@@ -130,7 +130,7 @@ export const AccountVerificationPanel = ({
                                 onClick={handleRequestVerification}
                                 loading={isVerificationPending}
                             >
-                                Wyślij link weryfikacyjny
+                                Wyślij link potwierdzający
                             </Button>
 
                             {verificationMessage && (

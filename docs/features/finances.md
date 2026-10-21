@@ -12,7 +12,7 @@
 > rozliczeniowego szkoły; powstaje ono dopiero przy pierwszym zapisie danych
 > firmy. Zostaje
 > podgląd przychodów i kwot odnotowanych przez szkołę. Kolumny „Prowizja” i
-> „Koszt płatności” w tabeli płatności i w podziale na kategorie też należą do
+> „Koszt obsługi płatności” w tabeli płatności i w podziale na kategorie też należą do
 > modułu, a podpis kafla „Należne szkołom” nie wymienia wtedy prowizji.
 > Eksport CSV zachowuje wszystkie kolumny, z zerami, bo arkusze czytające plik
 > zakładają stałą liczbę kolumn. Powód i termin powrotu: `PRODUCT.md` §13.
@@ -53,7 +53,7 @@ wchodzi do „Przychodu łącznie”, do kategorii i do oferty, ale do żadnego
 miesiąca. Tak liczą kafle przychodu, wykres miesięcy, podział na kategorie,
 „Przychód według oferty” w podsumowaniu dla całej szkoły i „Wpływy w tym miesiącu” na
 pulpicie, z jednej funkcji w backendzie (`get_course_receipts`). „Należne
-szkołom”, prowizja i koszty płatności dotyczą tylko płatności przez operatora:
+szkołom”, prowizja i koszty obsługi płatności dotyczą tylko płatności przez operatora:
 ratę szkoła przyjmuje sama, więc platforma nie jest jej nic winna.
 
 Filtry strony (status płatności, zakres dat) zawężają kursy, nie wpłaty: kurs,

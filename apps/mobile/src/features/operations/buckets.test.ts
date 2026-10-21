@@ -51,7 +51,7 @@ describe('groupByBucket', () => {
     });
 
     it('drops empty buckets instead of showing them as collapsed sections', () => {
-        // A visible but empty "Przeterminowane" heading reads as a section that
+        // A visible but empty "Po terminie" heading reads as a section that
         // broke; its absence is the good news.
         const groups = groupByBucket([item({ bucket: 'TODAY' })], [], 'all');
 
@@ -80,7 +80,7 @@ describe('groupByBucket', () => {
             'all',
         );
 
-        expect(group?.heading).toBe('Przeterminowane (130)');
+        expect(group?.heading).toBe('Po terminie (130)');
     });
 
     it('says a kind filter counted only this page when the page is short', () => {
@@ -90,7 +90,7 @@ describe('groupByBucket', () => {
             'documents',
         );
 
-        expect(group?.heading).toBe('Przeterminowane (co najmniej 1)');
+        expect(group?.heading).toBe('Po terminie (co najmniej 1)');
     });
 
     it('gives an exact filtered count when the page holds the whole bucket', () => {
@@ -100,7 +100,7 @@ describe('groupByBucket', () => {
             'documents',
         );
 
-        expect(group?.heading).toBe('Przeterminowane (1)');
+        expect(group?.heading).toBe('Po terminie (1)');
     });
 });
 
@@ -117,7 +117,7 @@ describe('buildBucketFilterOptions', () => {
         ]);
 
         expect(options).toEqual([
-            { key: 'OVERDUE', label: 'Przeterminowane', count: 340 },
+            { key: 'OVERDUE', label: 'Po terminie', count: 340 },
             { key: 'TODAY', label: 'Dziś', count: 14 },
             { key: 'THIS_WEEK', label: 'W tym tygodniu', count: 7 },
             { key: 'LATER', label: 'Później', count: 22 },

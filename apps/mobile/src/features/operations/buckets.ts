@@ -7,7 +7,7 @@ import { type InboxItem } from './api';
 // The order is the point: an overdue item and a "later" one are two different
 // amounts of trouble, and sorting by date would bury the first under the second.
 const BUCKETS: { key: string; label: string }[] = [
-    { key: 'OVERDUE', label: 'Przeterminowane' },
+    { key: 'OVERDUE', label: 'Po terminie' },
     { key: 'TODAY', label: 'Dziś' },
     { key: 'THIS_WEEK', label: 'W tym tygodniu' },
     { key: 'LATER', label: 'Później' },

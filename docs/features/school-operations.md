@@ -31,7 +31,7 @@ wejscie na jej adres przenosi go tam, gdzie moze pracowac.
 ## Skrzynka spraw
 
 Zakladka **Skrzynka** pokazuje wszystkie sprawy, jakie widzi dany pracownik,
-pogrupowane wedlug terminu: **Przeterminowane**, **Dzis**, **W tym tygodniu**,
+pogrupowane wedlug terminu: **Po terminie**, **Dzis**, **W tym tygodniu**,
 **Pozniej**. Sprawy sa uporzadkowane od najpilniejszych: najpierw kubelek, potem
 oznaczenie pilnosci, na koncu sam termin.
 
@@ -469,7 +469,7 @@ sprawa „na później" to dwie różne ilości kłopotu; ułożenie ich po daci
 zakopałoby pierwszą pod drugą.
 
 **Kubełek pusty w ogóle nie ma nagłówka.** Widoczne, ale puste
-„Przeterminowane" czyta się jak sekcja, która się zepsuła, brak nagłówka
+„Po terminie" czyta się jak sekcja, która się zepsuła, brak nagłówka
 jest dobrą wiadomością.
 
 Wiersz prowadzi tam, gdzie sprawę da się załatwić, **jeśli ten build ma taki

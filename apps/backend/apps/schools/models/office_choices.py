@@ -169,7 +169,7 @@ class OperationsInboxBucket(models.TextChoices):
     No "resolved recently" bucket, because every provider re-queries live state and a resolved item stops appearing.
     """
 
-    OVERDUE = "OVERDUE", "Przeterminowane"
+    OVERDUE = "OVERDUE", "Po terminie"
     TODAY = "TODAY", "Dziś"
     THIS_WEEK = "THIS_WEEK", "W tym tygodniu"
     LATER = "LATER", "Później"

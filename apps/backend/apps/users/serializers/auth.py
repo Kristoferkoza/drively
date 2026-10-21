@@ -94,7 +94,7 @@ class EmailVerificationRequestSerializer(serializers.Serializer):
 
         if not attrs.get("email"):
             raise serializers.ValidationError(
-                {"email": "Podaj adres e-mail, aby wysłać link weryfikacyjny."},
+                {"email": "Podaj adres e-mail, aby wysłać link potwierdzający."},
                 code="email_required",
             )
 

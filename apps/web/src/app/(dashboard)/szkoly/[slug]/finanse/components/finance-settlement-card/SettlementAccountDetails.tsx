@@ -56,7 +56,7 @@ export const SettlementAccountDetails = ({
                     })}
                 />
                 <SettlementInfoItem
-                    label="Po kosztach płatności"
+                    label="Po kosztach obsługi płatności"
                     value={formatMoney(settlement.providerNetAmount, {
                         currency: settlement.currency,
                     })}
