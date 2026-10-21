@@ -13,7 +13,10 @@ const DUE_BADGE = {
         variant: 'pending' as const,
         label: 'Czeka na kursanta',
     },
-    MANAGER_ESCALATION: { variant: 'destructive' as const, label: 'Eskalacja' },
+    MANAGER_ESCALATION: {
+        variant: 'destructive' as const,
+        label: 'Eskalacja do kierownika',
+    },
 };
 
 export function OutstandingDocumentationRow({

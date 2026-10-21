@@ -454,7 +454,7 @@ Ekran filtruje po poziomie zaległości: **wszystkie**, **wszystkie po terminie*
 (to samo, co liczba „po terminie” na karcie w Lekcjach i na Starcie: minął próg
 przypomnienia, a karta nie czeka tylko na kursanta; liczy to jedna reguła
 backendu), **po terminie** (minął próg przypomnienia, eskalacji jeszcze nie) i
-**eskalacja** (minął próg powiadomienia kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął,
+**eskalacja do kierownika** (minął próg powiadomienia kierownika). Odznaka pojawia się dopiero wtedy, gdy próg naprawdę minął,
 oznaczanie wpisu sprzed godziny nauczyłoby ignorowania koloru w tydzień.
 
 Wiersz otwiera dokumentację tej jazdy, czyli miejsce, w którym podpisuje się

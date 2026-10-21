@@ -7,7 +7,7 @@ const DUE_LEVEL_LABEL: Record<
 > = {
     instructor_overdue: 'Po terminie',
     student_signature: 'Czeka na kursanta',
-    manager_escalation: 'Eskalowane',
+    manager_escalation: 'Eskalacja do kierownika',
 };
 
 export function dueLevelLabel(level: LessonDocumentationDueLevel): string {

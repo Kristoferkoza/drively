@@ -28,7 +28,7 @@ import { schoolRoutes } from '@/lib/routes';
 const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
     { value: null, label: 'Wszystkie' },
     { value: 'INSTRUCTOR_OVERDUE', label: 'Po terminie' },
-    { value: 'MANAGER_ESCALATION', label: 'Eskalacja' },
+    { value: 'MANAGER_ESCALATION', label: 'Eskalacja do kierownika' },
 ];
 
 /** A list of doors, not a place to sign in bulk: the queue itself changes nothing. */

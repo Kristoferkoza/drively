@@ -16,7 +16,10 @@ describe('dueLevelLabel', () => {
     it('maps due levels to Polish labels', () => {
         assert.equal(dueLevelLabel(null), 'Do podpisania');
         assert.equal(dueLevelLabel('instructor_overdue'), 'Po terminie');
-        assert.equal(dueLevelLabel('manager_escalation'), 'Eskalowane');
+        assert.equal(
+            dueLevelLabel('manager_escalation'),
+            'Eskalacja do kierownika',
+        );
         assert.equal(dueLevelLabel('student_signature'), 'Czeka na kursanta');
     });
 });
