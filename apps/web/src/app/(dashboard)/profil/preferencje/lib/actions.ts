@@ -11,7 +11,8 @@ import {
     type NotificationPreferencesSaveState,
 } from './schemas';
 
-const SAVE_FAILED_MESSAGE = 'Nie udało się zapisać preferencji';
+const SAVE_FAILED_MESSAGE =
+    'Nie udało się zapisać preferencji. Spróbuj ponownie za chwilę.';
 
 /** Never fall back to defaults: one toggle would then PATCH the whole set and overwrite real consent. */
 export async function getNotificationPreferencesAction(): Promise<NotificationPreferences> {

@@ -34,7 +34,7 @@ export const updateStaffCertificatesAction = async (
             success: false,
             message: await parseApiErrorMessage(
                 response,
-                'Nie udało się zapisać terminów ważności.',
+                'Nie udało się zapisać terminów ważności. Spróbuj ponownie za chwilę.',
             ),
         }),
         revalidate: () => [
@@ -44,6 +44,7 @@ export const updateStaffCertificatesAction = async (
             success: true,
             message: 'Terminy ważności zostały zapisane.',
         }),
-        errorMessage: 'Nie udało się zapisać terminów ważności.',
+        errorMessage:
+            'Nie udało się zapisać terminów ważności. Spróbuj ponownie za chwilę.',
         logLabel: 'updateStaffCertificatesAction',
     });

@@ -23,7 +23,7 @@ export async function uploadUserAvatarAction(
     if (!response.ok) {
         await throwApiErrorResponse(
             response,
-            'Nie udało się zaktualizować zdjęcia profilowego.',
+            'Nie udało się zaktualizować zdjęcia profilowego. Spróbuj ponownie za chwilę.',
         );
     }
 
@@ -46,7 +46,7 @@ export async function deleteUserAvatarAction(): Promise<
     if (!response.ok) {
         await throwApiErrorResponse(
             response,
-            'Nie udało się usunąć zdjęcia profilowego.',
+            'Nie udało się usunąć zdjęcia profilowego. Spróbuj ponownie za chwilę.',
         );
     }
 

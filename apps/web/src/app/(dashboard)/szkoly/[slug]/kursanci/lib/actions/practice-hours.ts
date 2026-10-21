@@ -46,10 +46,13 @@ export const addStudentPracticeHours = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się dodać godzin jazd.',
+            message:
+                result.errorMessage ??
+                'Nie udało się dodać godzin jazd. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Sprawdź liczbę godzin, powód i ratę.',
-        errorMessage: 'Nie udało się dodać godzin jazd.',
+        errorMessage:
+            'Nie udało się dodać godzin jazd. Spróbuj ponownie za chwilę.',
         logLabel: 'addStudentPracticeHours',
     });
 

@@ -13,7 +13,8 @@ import type {
     UserProfileSaveState,
 } from './schemas';
 
-const SAVE_FAILED_MESSAGE = 'Nie udało się zapisać danych';
+const SAVE_FAILED_MESSAGE =
+    'Nie udało się zapisać danych. Spróbuj ponownie za chwilę.';
 
 /**
  * Loads the authenticated user's profile from the backend.

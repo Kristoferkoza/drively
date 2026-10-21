@@ -19,7 +19,10 @@ export const findDateExceptionBlocker = async ({
     // A failed preview blocks the save whether or not the action named a
     // reason, so the fallback is what makes null mean "nothing is wrong".
     if (preview.success === false) {
-        return preview.message || 'Nie udało się sprawdzić grafiku.';
+        return (
+            preview.message ||
+            'Nie udało się sprawdzić grafiku. Spróbuj ponownie za chwilę.'
+        );
     }
 
     return preview.preview.hasLessonConflicts ? lessonConflictMessage : null;

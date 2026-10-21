@@ -72,7 +72,7 @@ export const AccountVerificationPanel = ({
             if (!result.success) {
                 setVerificationError(
                     result.message ??
-                        'Nie udało się wysłać linku potwierdzającego.',
+                        'Nie udało się wysłać linku potwierdzającego. Spróbuj ponownie za chwilę.',
                 );
                 return;
             }

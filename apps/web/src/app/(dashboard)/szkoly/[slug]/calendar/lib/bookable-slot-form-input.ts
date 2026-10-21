@@ -151,7 +151,8 @@ export const parseHideBookableSlotInput = (
     if (!schoolSlug || !slotUuid) {
         return {
             success: false,
-            message: 'Nie udało się rozpoznać terminu do ukrycia.',
+            message:
+                'Nie udało się rozpoznać terminu do ukrycia. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -171,7 +172,8 @@ export const parseRescheduleBookableSlotInput = (
     if (!schoolSlug || !slotUuid || !startTime || !endTime) {
         return {
             success: false,
-            message: 'Nie udało się rozpoznać nowych godzin terminu.',
+            message:
+                'Nie udało się rozpoznać nowych godzin terminu. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -261,7 +263,8 @@ export const parseGeneratedBookableSlotsCommitInput = (
     } catch {
         return {
             success: false,
-            message: 'Nie udało się odczytać wygenerowanych terminów.',
+            message:
+                'Nie udało się odczytać wygenerowanych terminów. Odśwież stronę i spróbuj ponownie.',
         };
     }
 

@@ -101,7 +101,7 @@ export const updateSchoolStaffTeaching = async ({
     return readMutation(response, {
         key: 'saved',
         fallbackMessage:
-            'Nie udało się zapisać kategorii i numeru ewidencyjnego.',
+            'Nie udało się zapisać kategorii i numeru ewidencyjnego. Spróbuj ponownie za chwilę.',
         failureCode: 'SCHOOL_STAFF_TEACHING_UPDATE_FAILED',
         refusalStatuses: [400, 403, 404, 409],
     });

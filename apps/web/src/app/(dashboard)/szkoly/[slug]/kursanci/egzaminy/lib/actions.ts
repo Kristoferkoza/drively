@@ -17,7 +17,8 @@ import {
 } from './api';
 
 const INVALID_DATA_MESSAGE = 'Nieprawidłowe dane egzaminu.';
-const UNEXPECTED_ERROR_MESSAGE = 'Nie udało się zapisać egzaminu.';
+const UNEXPECTED_ERROR_MESSAGE =
+    'Nie udało się zapisać egzaminu. Spróbuj ponownie za chwilę.';
 // What the backend answers when `expectedUpdatedAt` no longer
 // matches the row (someone else's edit landed first).
 const UPDATE_CONFLICT_STATUS = 409;

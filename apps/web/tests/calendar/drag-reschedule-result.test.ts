@@ -54,6 +54,7 @@ test('a non-field refusal maps to its sentence', () => {
 test('an empty body keeps the default message', () => {
     assert.deepEqual(mapDragRescheduleResponse(false, { fields: {} }), {
         status: 'error',
-        message: 'Nie udało się zmienić terminu jazdy.',
+        message:
+            'Nie udało się zmienić terminu jazdy. Spróbuj ponownie za chwilę.',
     });
 });

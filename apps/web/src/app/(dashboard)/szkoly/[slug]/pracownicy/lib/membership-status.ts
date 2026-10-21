@@ -75,7 +75,8 @@ const REACHABLE_ACTION_COPY: Partial<
             'Osoba znów będzie aktywnym członkiem zespołu i odzyska dostęp do panelu szkoły z dotychczasowymi uprawnieniami.',
         confirmLabel: 'Przywróć dostęp',
         successMessage: 'Dostęp został przywrócony.',
-        errorMessage: 'Nie udało się przywrócić dostępu.',
+        errorMessage:
+            'Nie udało się przywrócić dostępu. Spróbuj ponownie za chwilę.',
         destructive: false,
         buttonVariant: 'outline',
     },
@@ -86,7 +87,8 @@ const REACHABLE_ACTION_COPY: Partial<
             'Osoba natychmiast straci dostęp do panelu szkoły. Zostanie na liście zespołu ze statusem „Zawieszony”, a dostęp możesz jej później przywrócić.',
         confirmLabel: 'Zawieś członkostwo',
         successMessage: 'Członkostwo zostało zawieszone.',
-        errorMessage: 'Nie udało się zawiesić członkostwa.',
+        errorMessage:
+            'Nie udało się zawiesić członkostwa. Spróbuj ponownie za chwilę.',
         destructive: true,
         buttonVariant: 'outline',
     },
@@ -97,7 +99,8 @@ const REACHABLE_ACTION_COPY: Partial<
             'Osoba natychmiast straci dostęp do panelu szkoły. Tej zmiany nie da się cofnąć: to jedyny ze statusów, z którego nie ma powrotu.',
         confirmLabel: 'Zakończ członkostwo',
         successMessage: 'Członkostwo zostało zakończone.',
-        errorMessage: 'Nie udało się zakończyć członkostwa.',
+        errorMessage:
+            'Nie udało się zakończyć członkostwa. Spróbuj ponownie za chwilę.',
         destructive: true,
         buttonVariant: 'destructive-outline',
     },

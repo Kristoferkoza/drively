@@ -98,7 +98,8 @@ export async function requestLessonDocumentationAmendmentAction(
                 payload,
             ),
         {
-            failureMessage: 'Nie udało się zgłosić korekty dokumentacji.',
+            failureMessage:
+                'Nie udało się zgłosić korekty dokumentacji. Spróbuj ponownie za chwilę.',
             successMessage: 'Korekta wpisu oficjalnego została zgłoszona.',
         },
     );
@@ -111,7 +112,8 @@ export async function approveLessonDocumentationAmendmentAction(
     if (!parsed.success) {
         return {
             success: false,
-            message: 'Nieprawidłowe dane zatwierdzenia korekty.',
+            message:
+                'Nie udało się zatwierdzić korekty. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -126,7 +128,8 @@ export async function approveLessonDocumentationAmendmentAction(
                 payload ?? {},
             ),
         {
-            failureMessage: 'Nie udało się zatwierdzić korekty dokumentacji.',
+            failureMessage:
+                'Nie udało się zatwierdzić korekty dokumentacji. Spróbuj ponownie za chwilę.',
             successMessage: 'Korekta wpisu oficjalnego została zatwierdzona.',
         },
     );
@@ -139,7 +142,8 @@ export async function rejectLessonDocumentationAmendmentAction(
     if (!parsed.success) {
         return {
             success: false,
-            message: 'Nieprawidłowe dane odrzucenia korekty.',
+            message:
+                'Nie udało się odrzucić korekty. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -154,7 +158,8 @@ export async function rejectLessonDocumentationAmendmentAction(
                 payload ?? {},
             ),
         {
-            failureMessage: 'Nie udało się odrzucić korekty dokumentacji.',
+            failureMessage:
+                'Nie udało się odrzucić korekty dokumentacji. Spróbuj ponownie za chwilę.',
             successMessage: 'Korekta wpisu oficjalnego została odrzucona.',
         },
     );

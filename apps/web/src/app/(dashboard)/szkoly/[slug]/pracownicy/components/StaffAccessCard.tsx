@@ -99,7 +99,10 @@ export const StaffAccessCard = ({
             );
             if (result.success) toast.success(result.message);
             else
-                toast.error(result.message ?? 'Nie udało się zapisać dostępu.');
+                toast.error(
+                    result.message ??
+                        'Nie udało się zapisać dostępu. Spróbuj ponownie za chwilę.',
+                );
         });
     };
 

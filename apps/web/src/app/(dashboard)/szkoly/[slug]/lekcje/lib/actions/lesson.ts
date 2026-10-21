@@ -61,7 +61,10 @@ export const createLessonAction = createMutationAction<
         ),
     isSuccess: responseSucceeded,
     failure: ({ result }) =>
-        getLessonErrorState(result, 'Nie udało się zaplanować lekcji.'),
+        getLessonErrorState(
+            result,
+            'Nie udało się zaplanować lekcji. Spróbuj ponownie za chwilę.',
+        ),
     revalidate: ({ input }) =>
         getLessonPaths(input.schoolSlug, input.payload.enrollmentUuid),
     success: ({ input }) => ({
@@ -74,7 +77,8 @@ export const createLessonAction = createMutationAction<
             : undefined,
     }),
     invalidMessage: 'Uzupełnij poprawnie dane lekcji.',
-    errorMessage: 'Nie udało się zaplanować lekcji.',
+    errorMessage:
+        'Nie udało się zaplanować lekcji. Spróbuj ponownie za chwilę.',
     logLabel: 'createLessonAction',
 });
 
@@ -91,7 +95,10 @@ export const recordBackdatedLessonAction = createMutationAction<
         ),
     isSuccess: responseSucceeded,
     failure: ({ result }) =>
-        getLessonErrorState(result, 'Nie udało się zapisać jazdy.'),
+        getLessonErrorState(
+            result,
+            'Nie udało się zapisać jazdy. Spróbuj ponownie za chwilę.',
+        ),
     revalidate: ({ input }) => getLessonPaths(input.schoolSlug),
     success: () => ({
         success: true,
@@ -99,7 +106,7 @@ export const recordBackdatedLessonAction = createMutationAction<
         description: 'Wpis jest widoczny w historii jako dodany później.',
     }),
     invalidMessage: 'Uzupełnij poprawnie dane jazdy.',
-    errorMessage: 'Nie udało się zapisać jazdy.',
+    errorMessage: 'Nie udało się zapisać jazdy. Spróbuj ponownie za chwilę.',
     logLabel: 'recordBackdatedLessonAction',
 });
 
@@ -119,7 +126,10 @@ export const rescheduleLessonAction = createMutationAction<
         ),
     isSuccess: responseSucceeded,
     failure: ({ result }) =>
-        getLessonErrorState(result, 'Nie udało się zmienić terminu lekcji.'),
+        getLessonErrorState(
+            result,
+            'Nie udało się zmienić terminu lekcji. Spróbuj ponownie za chwilę.',
+        ),
     revalidate: ({ input }) =>
         getLessonPaths(input.schoolSlug, input.payload.enrollmentUuid),
     success: () => ({
@@ -127,7 +137,8 @@ export const rescheduleLessonAction = createMutationAction<
         message: 'Termin lekcji został zmieniony.',
     }),
     invalidMessage: 'Uzupełnij poprawnie dane lekcji.',
-    errorMessage: 'Nie udało się zmienić terminu lekcji.',
+    errorMessage:
+        'Nie udało się zmienić terminu lekcji. Spróbuj ponownie za chwilę.',
     logLabel: 'rescheduleLessonAction',
 });
 
@@ -146,14 +157,17 @@ export const cancelLessonAction = createMutationAction<
         ),
     isSuccess: responseSucceeded,
     failure: ({ result }) =>
-        getLessonErrorState(result, 'Nie udało się odwołać lekcji.'),
+        getLessonErrorState(
+            result,
+            'Nie udało się odwołać lekcji. Spróbuj ponownie za chwilę.',
+        ),
     revalidate: ({ input }) => getLessonPaths(input.schoolSlug),
     success: () => ({
         success: true,
         message: 'Lekcja została odwołana.',
     }),
     invalidMessage: 'Podaj powód odwołania lekcji.',
-    errorMessage: 'Nie udało się odwołać lekcji.',
+    errorMessage: 'Nie udało się odwołać lekcji. Spróbuj ponownie za chwilę.',
     logLabel: 'cancelLessonAction',
 });
 
@@ -189,7 +203,7 @@ export const completeLessonAction = async (
         failure: (response) =>
             getLessonErrorState(
                 response,
-                'Nie udało się oznaczyć lekcji jako zakończonej.',
+                'Nie udało się oznaczyć lekcji jako zakończonej. Spróbuj ponownie za chwilę.',
             ),
         revalidate: () => getLessonPaths(input.schoolSlug),
         success: () => ({
@@ -197,7 +211,8 @@ export const completeLessonAction = async (
             message:
                 'Jazda zakończona. Karta zajęć czeka na podpis instruktora i kursanta.',
         }),
-        errorMessage: 'Nie udało się oznaczyć lekcji jako zakończonej.',
+        errorMessage:
+            'Nie udało się oznaczyć lekcji jako zakończonej. Spróbuj ponownie za chwilę.',
         logLabel: 'completeLessonAction',
     });
 };
@@ -234,14 +249,15 @@ export const markLessonNoShowAction = async (
         failure: (response) =>
             getLessonErrorState(
                 response,
-                'Nie udało się oznaczyć nieobecności.',
+                'Nie udało się oznaczyć nieobecności. Spróbuj ponownie za chwilę.',
             ),
         revalidate: () => getLessonPaths(input.schoolSlug),
         success: () => ({
             success: true,
             message: 'Nieobecność została oznaczona.',
         }),
-        errorMessage: 'Nie udało się oznaczyć nieobecności.',
+        errorMessage:
+            'Nie udało się oznaczyć nieobecności. Spróbuj ponownie za chwilę.',
         logLabel: 'markLessonNoShowAction',
     });
 };

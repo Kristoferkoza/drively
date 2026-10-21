@@ -53,7 +53,7 @@ export const cancelPaymentSubscriptionAction = async (
             success: false,
             message: await parseApiErrorMessage(
                 response,
-                'Nie udało się anulować subskrypcji.',
+                'Nie udało się anulować subskrypcji. Spróbuj ponownie za chwilę.',
             ),
         }),
         revalidate: () => [paymentRoutes.account.format()],

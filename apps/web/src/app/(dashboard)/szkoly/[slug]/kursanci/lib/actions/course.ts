@@ -33,7 +33,8 @@ import {
     type StudentEnrollmentCreateInput,
 } from '../schemas/enrollment';
 
-const READINESS_UPDATE_ERROR_MESSAGE = 'Nie udało się zapisać checklisty.';
+const READINESS_UPDATE_ERROR_MESSAGE =
+    'Nie udało się zapisać checklisty. Spróbuj ponownie za chwilę.';
 // What the backend answers when another save landed after this form's read.
 const READINESS_CONFLICT_STATUS = 409;
 
@@ -131,11 +132,11 @@ export const issueStudentCompletionCertificate = async (
             success: false,
             message:
                 result.errorMessage ??
-                'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
+                'Nie udało się wydać zaświadczenia o ukończeniu szkolenia. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Nieprawidłowe dane wydania zaświadczenia.',
         errorMessage:
-            'Nie udało się wydać zaświadczenia o ukończeniu szkolenia.',
+            'Nie udało się wydać zaświadczenia o ukończeniu szkolenia. Spróbuj ponownie za chwilę.',
         logLabel: 'issueStudentCompletionCertificate',
     });
 
@@ -189,10 +190,13 @@ export const closeStudentCourse = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się zamknąć kursu.',
+            message:
+                result.errorMessage ??
+                'Nie udało się zamknąć kursu. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Nieprawidłowe dane zamknięcia kursu.',
-        errorMessage: 'Nie udało się zamknąć kursu.',
+        errorMessage:
+            'Nie udało się zamknąć kursu. Spróbuj ponownie za chwilę.',
         logLabel: 'closeStudentCourse',
     });
 
@@ -236,11 +240,14 @@ export const createStudentEnrollment = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się zapisać kursanta.',
+            message:
+                result.errorMessage ??
+                'Nie udało się zapisać kursanta. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage:
             'Wskaż kursanta albo podaj dane nowej osoby, wybierz kurs i podaj cenę.',
-        errorMessage: 'Nie udało się zapisać kursanta.',
+        errorMessage:
+            'Nie udało się zapisać kursanta. Spróbuj ponownie za chwilę.',
         logLabel: 'createStudentEnrollment',
     });
 
@@ -279,10 +286,14 @@ export const sendStudentInvitation = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się wysłać zaproszenia.',
+            message:
+                result.errorMessage ??
+                'Nie udało się wysłać zaproszenia. Spróbuj ponownie za chwilę.',
         }),
-        invalidMessage: 'Nie udało się wysłać zaproszenia.',
-        errorMessage: 'Nie udało się wysłać zaproszenia.',
+        invalidMessage:
+            'Nie udało się wysłać zaproszenia. Odśwież stronę i spróbuj ponownie.',
+        errorMessage:
+            'Nie udało się wysłać zaproszenia. Spróbuj ponownie za chwilę.',
         logLabel: 'sendStudentInvitation',
     });
 
@@ -314,10 +325,12 @@ export const setStudentBirthDate = async (
         failure: ({ result }) => ({
             success: false,
             message:
-                result.errorMessage || 'Nie udało się zapisać daty urodzenia.',
+                result.errorMessage ||
+                'Nie udało się zapisać daty urodzenia. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Podaj poprawną datę urodzenia.',
-        errorMessage: 'Nie udało się zapisać daty urodzenia.',
+        errorMessage:
+            'Nie udało się zapisać daty urodzenia. Spróbuj ponownie za chwilę.',
         logLabel: 'setStudentBirthDate',
     });
 

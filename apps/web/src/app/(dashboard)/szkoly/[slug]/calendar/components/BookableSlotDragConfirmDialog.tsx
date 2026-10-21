@@ -52,7 +52,7 @@ export const BookableSlotDragConfirmDialog = ({
         } else {
             toast.error(
                 state.message ??
-                    'Nie udało się zmienić godzin wolnego terminu.',
+                    'Nie udało się zmienić godzin wolnego terminu. Spróbuj ponownie za chwilę.',
             );
         }
     };

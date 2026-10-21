@@ -58,7 +58,8 @@ export function OfficeTaskForm({
         onError: (cause) =>
             setError(
                 apiErrorMessage(cause, {
-                    fallback: 'Nie udało się dodać zadania. Spróbuj ponownie.',
+                    fallback:
+                        'Nie udało się dodać zadania. Treść została w polu, spróbuj ponownie.',
                 }),
             ),
     });

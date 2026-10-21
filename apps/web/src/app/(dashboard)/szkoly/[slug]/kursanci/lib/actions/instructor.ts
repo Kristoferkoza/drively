@@ -65,7 +65,8 @@ export const updateStudentInstructor = async (
             message: 'Instruktor został zapisany na karcie kursanta.',
         }),
         invalidMessage: 'Nieprawidłowe dane przypisania instruktora.',
-        errorMessage: 'Nie udało się zapisać instruktora.',
+        errorMessage:
+            'Nie udało się zapisać instruktora. Spróbuj ponownie za chwilę.',
         logLabel: 'updateStudentInstructor',
     });
 
@@ -108,7 +109,8 @@ export const createStudentInstructorProposal = async (
             message: 'Propozycja instruktora została wysłana.',
         }),
         invalidMessage: 'Nieprawidłowe dane propozycji instruktora.',
-        errorMessage: 'Nie udało się wysłać propozycji instruktora.',
+        errorMessage:
+            'Nie udało się wysłać propozycji instruktora. Spróbuj ponownie za chwilę.',
         logLabel: 'createStudentInstructorProposal',
     });
 
@@ -150,7 +152,8 @@ export const cancelStudentInstructorProposal = async (
             message: 'Propozycja instruktora została anulowana.',
         }),
         invalidMessage: 'Nieprawidłowe dane anulowania propozycji.',
-        errorMessage: 'Nie udało się anulować propozycji instruktora.',
+        errorMessage:
+            'Nie udało się anulować propozycji instruktora. Spróbuj ponownie za chwilę.',
         logLabel: 'cancelStudentInstructorProposal',
     });
 

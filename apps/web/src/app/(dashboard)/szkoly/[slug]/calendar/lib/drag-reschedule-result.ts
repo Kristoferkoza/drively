@@ -8,7 +8,8 @@ export type DragRescheduleResult =
     | { status: 'needs_availability' }
     | { status: 'error'; message: string };
 
-const DEFAULT_ERROR = 'Nie udało się zmienić terminu jazdy.';
+const DEFAULT_ERROR =
+    'Nie udało się zmienić terminu jazdy. Spróbuj ponownie za chwilę.';
 
 const hasAvailabilityCode = (body: unknown): boolean =>
     collectApiErrorCodes(body).includes('outside_instructor_availability');

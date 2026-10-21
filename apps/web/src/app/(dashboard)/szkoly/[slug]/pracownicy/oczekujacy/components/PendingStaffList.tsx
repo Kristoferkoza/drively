@@ -44,7 +44,8 @@ export const PendingStaffList = ({
                 );
             } else {
                 toast.error(
-                    result.message ?? 'Nie udało się zatwierdzić zgłoszenia.',
+                    result.message ??
+                        'Nie udało się zatwierdzić zgłoszenia. Spróbuj ponownie za chwilę.',
                 );
             }
         });
@@ -63,7 +64,8 @@ export const PendingStaffList = ({
                 );
             } else {
                 toast.error(
-                    result.message ?? 'Nie udało się odrzucić zgłoszenia.',
+                    result.message ??
+                        'Nie udało się odrzucić zgłoszenia. Spróbuj ponownie za chwilę.',
                 );
             }
         });

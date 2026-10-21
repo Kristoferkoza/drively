@@ -36,14 +36,16 @@ export interface BookableSlotGenerationCommitState extends FormState {
     result?: GeneratedBookableSlotCommitResponse;
 }
 
-const CREATE_SLOT_ERROR_MESSAGE = 'Nie udało się dodać wolnych terminów.';
-const HIDE_SLOT_ERROR_MESSAGE = 'Nie udało się ukryć wolnego terminu.';
+const CREATE_SLOT_ERROR_MESSAGE =
+    'Nie udało się dodać wolnych terminów. Spróbuj ponownie za chwilę.';
+const HIDE_SLOT_ERROR_MESSAGE =
+    'Nie udało się ukryć wolnego terminu. Spróbuj ponownie za chwilę.';
 const RESCHEDULE_SLOT_ERROR_MESSAGE =
-    'Nie udało się zmienić godzin wolnego terminu.';
+    'Nie udało się zmienić godzin wolnego terminu. Spróbuj ponownie za chwilę.';
 const GENERATE_PREVIEW_ERROR_MESSAGE =
-    'Nie udało się wygenerować podglądu terminów.';
+    'Nie udało się wygenerować podglądu terminów. Spróbuj ponownie za chwilę.';
 const GENERATE_COMMIT_ERROR_MESSAGE =
-    'Nie udało się zapisać wygenerowanych terminów.';
+    'Nie udało się zapisać wygenerowanych terminów. Spróbuj ponownie za chwilę.';
 
 const getCalendarPaths = (schoolSlug: string) => [
     schoolRoutes.lessonCalendar.format({ schoolSlug }),

@@ -45,10 +45,11 @@ export const updateStaffTeaching = async (
             success: false,
             message:
                 result.errorMessage ??
-                'Nie udało się zapisać kategorii i numeru ewidencyjnego.',
+                'Nie udało się zapisać kategorii i numeru ewidencyjnego. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Sprawdź kategorie i numer ewidencyjny.',
-        errorMessage: 'Nie udało się zapisać kategorii i numeru ewidencyjnego.',
+        errorMessage:
+            'Nie udało się zapisać kategorii i numeru ewidencyjnego. Spróbuj ponownie za chwilę.',
         logLabel: 'updateStaffTeaching',
     });
 

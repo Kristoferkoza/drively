@@ -127,7 +127,8 @@ export async function getLessonAvailableSlotsAction(
 
         return {
             success: false,
-            message: 'Nie udało się pobrać wolnych terminów.',
+            message:
+                'Nie udało się pobrać wolnych terminów. Spróbuj ponownie za chwilę.',
         };
     }
 }

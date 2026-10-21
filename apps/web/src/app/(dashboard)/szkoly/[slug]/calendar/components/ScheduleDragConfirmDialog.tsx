@@ -88,7 +88,10 @@ export const ScheduleDragConfirmDialog = ({
             onClose();
             router.refresh();
         } else {
-            toast.error(state.message ?? 'Nie udało się zapisać grafiku.');
+            toast.error(
+                state.message ??
+                    'Nie udało się zapisać grafiku. Spróbuj ponownie za chwilę.',
+            );
         }
     };
 
@@ -145,7 +148,10 @@ export const ScheduleDragConfirmDialog = ({
             onClose();
             router.refresh();
         } else {
-            toast.error(state.message ?? 'Nie udało się zapisać wyjątku.');
+            toast.error(
+                state.message ??
+                    'Nie udało się zapisać wyjątku. Spróbuj ponownie za chwilę.',
+            );
         }
     };
 

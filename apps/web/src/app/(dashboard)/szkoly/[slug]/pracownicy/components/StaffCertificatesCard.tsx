@@ -116,7 +116,7 @@ export const StaffCertificatesCard = ({
             else
                 toast.error(
                     result.message ??
-                        'Nie udało się zapisać terminów ważności.',
+                        'Nie udało się zapisać terminów ważności. Spróbuj ponownie za chwilę.',
                 );
         });
     };

@@ -44,10 +44,13 @@ export const grantStudentTheoryAccess = async (
         }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się otworzyć dostępu.',
+            message:
+                result.errorMessage ??
+                'Nie udało się otworzyć dostępu. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Podaj datę końca i powód otwarcia dostępu.',
-        errorMessage: 'Nie udało się otworzyć dostępu.',
+        errorMessage:
+            'Nie udało się otworzyć dostępu. Spróbuj ponownie za chwilę.',
         logLabel: 'grantStudentTheoryAccess',
     });
 
@@ -69,7 +72,9 @@ export const revokeStudentTheoryAccess = async (
         isSuccess: (result) => result.revokedCount !== null,
         failure: (result) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się cofnąć dostępu.',
+            message:
+                result.errorMessage ??
+                'Nie udało się cofnąć dostępu. Spróbuj ponownie za chwilę.',
         }),
         revalidate: () => [
             schoolRoutes.student.format({ schoolSlug, courseUuid }),

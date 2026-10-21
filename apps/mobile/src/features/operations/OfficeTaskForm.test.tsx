@@ -81,4 +81,24 @@ describe('OfficeTaskForm', () => {
             'Zamówić duplikat zaświadczenia',
         );
     });
+
+    it('says the draft stayed in the field when the request drops without a message', async () => {
+        mockedCreate.mockRejectedValue(new TypeError('Network request failed'));
+        renderWithProviders(<OfficeTaskForm schoolUuid="s-1" />);
+
+        fireEvent.changeText(
+            screen.getByPlaceholderText(TITLE_PLACEHOLDER),
+            'Zamówić duplikat zaświadczenia',
+        );
+        fireEvent.press(screen.getByText('Zapisz zadanie'));
+
+        expect(
+            await screen.findByText(
+                'Nie udało się dodać zadania. Treść została w polu, spróbuj ponownie.',
+            ),
+        ).toBeTruthy();
+        expect(screen.getByPlaceholderText(TITLE_PLACEHOLDER).props.value).toBe(
+            'Zamówić duplikat zaświadczenia',
+        );
+    });
 });

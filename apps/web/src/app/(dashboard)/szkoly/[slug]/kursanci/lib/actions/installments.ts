@@ -52,10 +52,12 @@ export const addStudentInstallment = async (
         success: () => ({ success: true, message: 'Rata została zapisana.' }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się zapisać raty.',
+            message:
+                result.errorMessage ??
+                'Nie udało się zapisać raty. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Podaj kwotę raty i termin płatności.',
-        errorMessage: 'Nie udało się zapisać raty.',
+        errorMessage: 'Nie udało się zapisać raty. Spróbuj ponownie za chwilę.',
         logLabel: 'addStudentInstallment',
     });
 
@@ -94,7 +96,8 @@ export const markStudentInstallmentPaid = async (
             message: 'Rata oznaczona jako opłacona.',
         }),
         invalidMessage: 'Nieprawidłowe dane raty.',
-        errorMessage: 'Nie udało się oznaczyć raty jako opłaconej.',
+        errorMessage:
+            'Nie udało się oznaczyć raty jako opłaconej. Spróbuj ponownie za chwilę.',
         logLabel: 'markStudentInstallmentPaid',
     });
 
@@ -121,7 +124,8 @@ export const unmarkStudentInstallmentPaid = async (
             message: 'Wpłata została cofnięta.',
         }),
         invalidMessage: 'Nieprawidłowe dane raty.',
-        errorMessage: 'Nie udało się cofnąć wpłaty.',
+        errorMessage:
+            'Nie udało się cofnąć wpłaty. Spróbuj ponownie za chwilę.',
         logLabel: 'unmarkStudentInstallmentPaid',
     });
 
@@ -171,10 +175,13 @@ export const updateStudentInstallment = async (
         success: () => ({ success: true, message: 'Rata została poprawiona.' }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się poprawić raty.',
+            message:
+                result.errorMessage ??
+                'Nie udało się poprawić raty. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Podaj kwotę raty i termin płatności.',
-        errorMessage: 'Nie udało się poprawić raty.',
+        errorMessage:
+            'Nie udało się poprawić raty. Spróbuj ponownie za chwilę.',
         logLabel: 'updateStudentInstallment',
     });
 
@@ -199,10 +206,12 @@ export const deleteStudentInstallment = async (
         success: () => ({ success: true, message: 'Rata została usunięta.' }),
         failure: ({ result }) => ({
             success: false,
-            message: result.errorMessage ?? 'Nie udało się usunąć raty.',
+            message:
+                result.errorMessage ??
+                'Nie udało się usunąć raty. Spróbuj ponownie za chwilę.',
         }),
         invalidMessage: 'Nieprawidłowe dane raty.',
-        errorMessage: 'Nie udało się usunąć raty.',
+        errorMessage: 'Nie udało się usunąć raty. Spróbuj ponownie za chwilę.',
         logLabel: 'deleteStudentInstallment',
     });
 

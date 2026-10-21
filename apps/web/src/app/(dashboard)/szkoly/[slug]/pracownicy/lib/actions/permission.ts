@@ -48,7 +48,7 @@ export const updateStaffAccessAction = async (
             // is the only useful thing to say when a grant is rejected.
             message: await parseApiErrorMessage(
                 response,
-                'Nie udało się zapisać uprawnień.',
+                'Nie udało się zapisać uprawnień. Spróbuj ponownie za chwilę.',
             ),
         }),
         revalidate: () => [
@@ -59,6 +59,7 @@ export const updateStaffAccessAction = async (
             success: true,
             message: 'Dostęp został zapisany.',
         }),
-        errorMessage: 'Nie udało się zapisać dostępu.',
+        errorMessage:
+            'Nie udało się zapisać dostępu. Spróbuj ponownie za chwilę.',
         logLabel: 'updateStaffAccessAction',
     });

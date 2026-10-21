@@ -47,7 +47,7 @@ export const PromotionCodeRedeemCard = () => {
             const result = await postToApiRoute<PaymentPromotionRedemption>(
                 webApiRoutes.redeemPromotionCode.format(),
                 { code: normalizedCode },
-                'Nie udało się wykorzystać kodu promocyjnego.',
+                'Nie udało się wykorzystać kodu promocyjnego. Spróbuj ponownie za chwilę.',
             );
 
             if (!result.ok) {

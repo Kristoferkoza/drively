@@ -90,7 +90,8 @@ export const DateExceptionDragConfirmDialog = ({
         if (!deleteState.success) {
             setPending(false);
             toast.error(
-                deleteState.message ?? 'Nie udało się zapisać zmiany wpisu.',
+                deleteState.message ??
+                    'Nie udało się zapisać zmiany wpisu. Spróbuj ponownie za chwilę.',
             );
             return;
         }
@@ -108,7 +109,8 @@ export const DateExceptionDragConfirmDialog = ({
             router.refresh();
         } else {
             toast.error(
-                createState.message ?? 'Nie udało się zapisać zmiany wpisu.',
+                createState.message ??
+                    'Nie udało się zapisać zmiany wpisu. Spróbuj ponownie za chwilę.',
             );
             // The old entry is already deleted - refresh to show the real state.
             router.refresh();

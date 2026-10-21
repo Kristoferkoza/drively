@@ -50,7 +50,8 @@ export const ProfilePreferencesTab = ({
         const state = await updateNotificationPreferencesAction(next).catch(
             () => ({
                 success: false,
-                message: 'Nie udało się zapisać preferencji',
+                message:
+                    'Nie udało się zapisać preferencji. Spróbuj ponownie za chwilę.',
                 preferences: undefined,
             }),
         );

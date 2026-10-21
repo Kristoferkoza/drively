@@ -39,7 +39,8 @@ export async function getLessonDocumentationAction(
     if (!parsed.success) {
         return {
             success: false,
-            message: 'Nieprawidłowy identyfikator lekcji.',
+            message:
+                'Nie znaleziono tej lekcji. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -65,7 +66,8 @@ export async function getLessonDocumentationAction(
 
         return {
             success: false,
-            message: 'Nie udało się pobrać dokumentacji lekcji.',
+            message:
+                'Nie udało się pobrać dokumentacji lekcji. Spróbuj ponownie za chwilę.',
         };
     }
 }
@@ -97,7 +99,7 @@ export async function updateLessonDocumentationAction(
             success: false,
             message:
                 result.errorMessage ??
-                'Nie udało się zapisać dokumentacji lekcji.',
+                'Nie udało się zapisać dokumentacji lekcji. Spróbuj ponownie za chwilę.',
         }),
         success: (result) => ({
             success: true,
@@ -108,7 +110,7 @@ export async function updateLessonDocumentationAction(
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
-                'Nie udało się zapisać dokumentacji lekcji.',
+                'Nie udało się zapisać dokumentacji lekcji. Spróbuj ponownie za chwilę.',
             ),
         }),
     });
@@ -121,7 +123,8 @@ export async function signLessonDocumentationAsInstructorAction(
     if (!parsed.success) {
         return {
             success: false,
-            message: 'Nieprawidłowe dane podpisu wpisu oficjalnego.',
+            message:
+                'Nie udało się podpisać wpisu. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -143,7 +146,7 @@ export async function signLessonDocumentationAsInstructorAction(
             success: false,
             message:
                 result.errorMessage ??
-                'Nie udało się podpisać wpisu jako instruktor.',
+                'Nie udało się podpisać wpisu jako instruktor. Spróbuj ponownie za chwilę.',
         }),
         success: (result) => ({
             success: true,
@@ -154,7 +157,7 @@ export async function signLessonDocumentationAsInstructorAction(
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
-                'Nie udało się podpisać wpisu jako instruktor.',
+                'Nie udało się podpisać wpisu jako instruktor. Spróbuj ponownie za chwilę.',
             ),
         }),
     });
@@ -167,7 +170,8 @@ export async function confirmLessonDocumentationStudentSignatureAction(
     if (!parsed.success) {
         return {
             success: false,
-            message: 'Nieprawidłowe dane potwierdzenia podpisu kursanta.',
+            message:
+                'Nie udało się potwierdzić podpisu kursanta. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -187,7 +191,7 @@ export async function confirmLessonDocumentationStudentSignatureAction(
             success: false,
             message:
                 result.errorMessage ??
-                'Nie udało się potwierdzić podpisu kursanta.',
+                'Nie udało się potwierdzić podpisu kursanta. Spróbuj ponownie za chwilę.',
         }),
         success: (result) => ({
             success: true,
@@ -198,7 +202,7 @@ export async function confirmLessonDocumentationStudentSignatureAction(
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
-                'Nie udało się potwierdzić podpisu kursanta.',
+                'Nie udało się potwierdzić podpisu kursanta. Spróbuj ponownie za chwilę.',
             ),
         }),
     });
@@ -211,7 +215,8 @@ export async function lockLessonDocumentationAction(
     if (!parsed.success) {
         return {
             success: false,
-            message: 'Nieprawidłowy identyfikator lekcji.',
+            message:
+                'Nie znaleziono tej lekcji. Odśwież stronę i spróbuj ponownie.',
         };
     }
 
@@ -230,7 +235,7 @@ export async function lockLessonDocumentationAction(
             success: false,
             message:
                 result.errorMessage ??
-                'Nie udało się zablokować wpisu oficjalnego.',
+                'Nie udało się zablokować wpisu oficjalnego. Spróbuj ponownie za chwilę.',
         }),
         success: (result) => ({
             success: true,
@@ -241,7 +246,7 @@ export async function lockLessonDocumentationAction(
             success: false,
             message: await parseApiErrorMessageFromUnknown(
                 error,
-                'Nie udało się zablokować wpisu oficjalnego.',
+                'Nie udało się zablokować wpisu oficjalnego. Spróbuj ponownie za chwilę.',
             ),
         }),
     });

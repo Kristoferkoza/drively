@@ -10,8 +10,8 @@ import type { FormState } from '@/types/form-state';
 
 const getFailureMessage = (action: 'approve' | 'reject') =>
     action === 'approve'
-        ? 'Nie udało się zatwierdzić zgłoszenia.'
-        : 'Nie udało się odrzucić zgłoszenia.';
+        ? 'Nie udało się zatwierdzić zgłoszenia. Spróbuj ponownie za chwilę.'
+        : 'Nie udało się odrzucić zgłoszenia. Spróbuj ponownie za chwilę.';
 
 const getSuccessMessage = (action: 'approve' | 'reject') =>
     action === 'approve'
