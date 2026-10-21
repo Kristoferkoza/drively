@@ -243,8 +243,8 @@ const getUploadErrorMessage = (error: unknown) => {
 
             if (availableAt) {
                 return [
-                    'Limit zmiany został wykorzystany.',
-                    `Kolejna próba będzie możliwa ${availableAt}.`,
+                    'Limit zmian zdjęcia został wykorzystany.',
+                    `Zdjęcie będzie można zmienić ${availableAt}.`,
                 ].join(' ');
             }
         }

@@ -162,9 +162,9 @@ const ImageCropDialogContent = ({
                                 />
                                 <p className="text-muted-foreground">
                                     Przeciągnij zdjęcie pod ramką, aby dopasować
-                                    kadr. Użyj scrolla w obszarze zdjęcia, aby
-                                    przybliżyć lub oddalić obraz. Ramka pokazuje
-                                    fragment, który zostanie zapisany.
+                                    kadr. Użyj kółka myszy w obszarze zdjęcia,
+                                    aby przybliżyć lub oddalić obraz. Ramka
+                                    pokazuje fragment, który zostanie zapisany.
                                 </p>
                             </div>
 
@@ -184,7 +184,7 @@ const ImageCropDialogContent = ({
                                         disabled={pending}
                                         onClick={resetCrop}
                                     >
-                                        Reset
+                                        Przywróć kadr
                                     </Button>
                                 </div>
                                 <Slider

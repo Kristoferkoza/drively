@@ -14,6 +14,8 @@ export const dynamic = 'force-dynamic';
 // a contact address.
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 const USER_AGENT = `${BRAND_NAME}/1.0 (panel szkoly jazdy)`;
+const GEOCODER_FAILURE =
+    'Nie udało się ustalić współrzędnych z adresu. Spróbuj ponownie za chwilę albo wpisz współrzędne ręcznie.';
 
 // The one route handler that does not go through the backend, so its rate limits do not see it.
 const geocodingThrottle = createGeocodingThrottle();
@@ -87,27 +89,18 @@ export const GET = async (request: NextRequest) => {
             signal: AbortSignal.timeout(8000),
         });
     } catch {
-        return NextResponse.json(
-            { detail: 'Nie udało się połączyć z wyszukiwarką adresów.' },
-            { status: 502 },
-        );
+        return NextResponse.json({ detail: GEOCODER_FAILURE }, { status: 502 });
     }
 
     if (!response.ok) {
-        return NextResponse.json(
-            { detail: 'Wyszukiwarka adresów odpowiedziała błędem.' },
-            { status: 502 },
-        );
+        return NextResponse.json({ detail: GEOCODER_FAILURE }, { status: 502 });
     }
 
     const parsed = z
         .array(nominatimResultSchema)
         .safeParse(await response.json());
     if (!parsed.success) {
-        return NextResponse.json(
-            { detail: 'Wyszukiwarka adresów zwróciła nieznany format.' },
-            { status: 502 },
-        );
+        return NextResponse.json({ detail: GEOCODER_FAILURE }, { status: 502 });
     }
 
     const first = parsed.data[0];

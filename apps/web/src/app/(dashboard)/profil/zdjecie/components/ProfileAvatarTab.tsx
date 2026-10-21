@@ -138,7 +138,7 @@ export const ProfileAvatarTab = ({
                             <div className="space-y-1 text-sm">
                                 <p className="font-bold">
                                     {uploadLocked
-                                        ? 'Limit zmiany jest wykorzystany'
+                                        ? 'Limit zmian zdjęcia został wykorzystany'
                                         : 'Wybierz zdjęcie'}
                                 </p>
                                 <p className="text-muted-foreground">

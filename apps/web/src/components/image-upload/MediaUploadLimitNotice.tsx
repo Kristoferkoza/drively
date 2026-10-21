@@ -28,9 +28,11 @@ export const MediaUploadLimitNotice = ({
         >
             <Clock className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
             <div className="space-y-1">
-                <p className="font-bold">Limit zmiany został wykorzystany</p>
+                <p className="font-bold">
+                    Limit zmian zdjęcia został wykorzystany
+                </p>
                 <p>
-                    Kolejna zmiana tego zdjęcia będzie możliwa{' '}
+                    Zdjęcie będzie można zmienić{' '}
                     {formatMediaUploadAvailability(limit) ?? 'później'}.
                 </p>
             </div>

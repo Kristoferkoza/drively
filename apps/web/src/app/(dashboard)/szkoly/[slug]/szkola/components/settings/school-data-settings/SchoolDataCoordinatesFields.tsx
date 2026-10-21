@@ -96,7 +96,8 @@ export const SchoolDataCoordinatesFields = ({
         } catch {
             setLookup({
                 status: 'error',
-                message: 'Nie udało się połączyć z wyszukiwarką adresów.',
+                message:
+                    'Nie udało się ustalić współrzędnych z adresu. Spróbuj ponownie za chwilę albo wpisz współrzędne ręcznie.',
             });
         }
     };

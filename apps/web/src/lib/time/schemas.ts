@@ -15,7 +15,7 @@ export const timeHHmmSchema = z.preprocess(
     (value) =>
         typeof value === 'string' ? normalizeTimeHHmmInput(value) : value,
     z.string().refine(isTimeHHmm, {
-        error: 'Invalid time. Expected format "HH:mm".',
+        error: 'Wpisz godzinę w formacie gg:mm.',
     }),
 );
 

@@ -115,7 +115,7 @@ export const CourseReadinessForm = ({
                                     formatPkkDate(
                                         readiness.manual.pkkReturnedAt,
                                     ) ||
-                                    'Pakiet ukończenia czeka na tę pozycję.'
+                                    'Ta pozycja jest jeszcze niezaznaczona.'
                                 }
                             />
                         </>

@@ -98,7 +98,7 @@ export const SupportReportDialogContent = ({
                         name="message"
                         label="Opis problemu"
                         maxLength={4000}
-                        placeholder="Co się stało, czego się spodziewałeś/aś..."
+                        placeholder="Co się stało i jak powinno działać…"
                         disabled={pending}
                     />
 
