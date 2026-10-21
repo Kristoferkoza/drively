@@ -1,12 +1,11 @@
-def build_enrollment_progress(enrollment, theory_summary, **practice_extra):
-    """Progress per requirement, ``theory_summary`` being ``get_theory_attendance_summary``'s answer.
+from ..selectors.theory import measured_theory_hours
 
-    The register's hours win, as at the certificate gate and at closure, and theory_done stands in only for a school that keeps no register.
-    """
-    _, theory_total, theory_hours = theory_summary
+
+def build_enrollment_progress(enrollment, theory_summary, **practice_extra):
+    """Progress per requirement, ``theory_summary`` being ``get_theory_attendance_summary``'s answer."""
     return {
         "theory": {
-            "done": theory_hours if theory_total else enrollment.theory_done,
+            "done": measured_theory_hours(enrollment, theory_summary),
             "required": enrollment.theory_required,
         },
         "firstAid": {

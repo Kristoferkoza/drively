@@ -128,25 +128,7 @@ def theory_source_label(classes_held: int) -> str:
 
 
 def get_theory_attendance_summary(enrollment):
-    """What the attendance register says about one enrollment.
-
-    The single measure of art. 27 ust. 4 attendance, where a ``total`` of zero means no register is kept rather than nothing attended.
-    """
-    records = list(
-        TheoryAttendance.objects.filter(enrollment=enrollment)
-        .select_related("session")
-        .values_list("status", "session__starts_at", "session__ends_at")
-    )
-    total = len(records)
-    present = 0
-    attended_seconds = 0
-    for status, starts_at, ends_at in records:
-        if status != TheoryAttendanceStatus.PRESENT:
-            continue
-        present += 1
-        attended_seconds += max((ends_at - starts_at).total_seconds(), 0)
-
-    return present, total, round(attended_seconds / 3600)
+    return get_theory_attendance_summaries([enrollment]).get(enrollment.id, (0, 0, 0))
 
 
 # Art. 27 ust. 4: at least 80% of the course's planned theory.
@@ -171,9 +153,9 @@ def theory_attendance_ratio(enrollment, summary) -> Decimal:
 
 
 def get_theory_attendance_summaries(enrollments):
-    """Batched `get_theory_attendance_summary`, one query for many enrollments.
+    """What the attendance register says about each enrollment: ``(present, total, hours)`` by id, in one query.
 
-    Keyed by enrolment id, a missing key meaning no attendance recorded.
+    The single measure of art. 27 ust. 4 attendance, where a ``total`` of zero (or a missing key) means no register is kept rather than nothing attended.
     """
     enrollment_ids = [enrollment.id for enrollment in enrollments]
     if not enrollment_ids:

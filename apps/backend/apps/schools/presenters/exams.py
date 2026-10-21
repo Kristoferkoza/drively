@@ -1,6 +1,18 @@
 from django.utils import timezone
 
-from ..models import CourseExamStatus, CourseExamType
+from ..models import CourseExamKind, CourseExamStatus, CourseExamType
+
+
+def get_exam_display_label(exam) -> str:
+    kind_label = "wewnętrzny" if exam.kind == CourseExamKind.INTERNAL else "WORD"
+    type_label = "teoretyczny" if exam.type == CourseExamType.THEORY else "praktyczny"
+    return f"Egzamin {kind_label} {type_label}"
+
+
+def get_exam_label_in_sentence(exam) -> str:
+    # Only the first letter drops, so "WORD" stays an acronym mid-sentence.
+    label = get_exam_display_label(exam)
+    return label[0].lower() + label[1:]
 
 
 def format_scheduled_at(exam) -> str | None:

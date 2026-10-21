@@ -21,7 +21,7 @@ from ..models import (
     DrivingSchool,
 )
 from ..presenters.users import get_user_display_name
-from ..selectors.theory import get_theory_attendance_summary
+from ..selectors.theory import get_theory_attendance_summary, measured_theory_hours
 from .candidate_profile import course_pkk
 from .completion_certificates import REQUIREMENT_LABELS, evaluate_completion_eligibility
 from .training_register import next_closed_ordinal
@@ -105,11 +105,9 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
     locked.closure_reason = reason
     locked.closure_note = note or ""
     locked.closed_by = closed_by
-    # Hours the register can prove beat hours somebody declared: for a student
-    # with recorded classes the ten-year entry carries the attended ones, and
-    # only a course without a register falls back to the declared counter.
-    _, theory_total, theory_hours = get_theory_attendance_summary(locked)
-    locked.closed_theory_hours = theory_hours if theory_total else locked.theory_done
+    locked.closed_theory_hours = measured_theory_hours(
+        locked, get_theory_attendance_summary(locked)
+    )
     locked.closed_practice_hours = locked.practice_done
     locked.closed_ordinal = next_closed_ordinal(locked)
     # An account anonymised before closing already carries the real identity

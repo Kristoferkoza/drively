@@ -162,9 +162,9 @@ def test_exam_result_notification_names_the_date_and_theory_points():
         user=student,
         type=UserNotificationType.EXAM_RESULT,
     )
-    assert expected_date in notification.message
-    assert "72 pkt" in notification.message
-    assert "zdany" in notification.message
+    assert notification.message == (
+        f"Oznaczono egzamin wewnętrzny teoretyczny z {expected_date} jako zdany (72 pkt)."
+    )
 
 
 def test_exam_result_notification_for_practical_omits_points_but_keeps_date():
@@ -319,6 +319,36 @@ def test_school_staff_can_not_manage_state_exams():
     )
     exam.refresh_from_db()
     assert exam.status == CourseExamStatus.SCHEDULED
+
+
+def test_state_exam_notification_keeps_word_as_an_acronym():
+    student = create_user("word-acronym-student@example.com")
+    school = create_school("OSK WORD Skrot")
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+
+    response = authenticated_client(student).post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/",
+        {"examType": "PRACTICAL", "status": "SCHEDULED", "scheduledAt": "2026-07-01T10:30:00Z"},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    expected_date = timezone.localtime(datetime(2026, 7, 1, 10, 30, tzinfo=UTC)).strftime(
+        "%d.%m.%Y %H:%M"
+    )
+    notification = UserNotification.objects.get(
+        user=student, type=UserNotificationType.EXAM_SCHEDULED
+    )
+    assert (
+        notification.message == f"Twój egzamin WORD praktyczny jest zaplanowany na {expected_date}."
+    )
 
 
 def test_student_can_add_state_exam_date_to_own_course():

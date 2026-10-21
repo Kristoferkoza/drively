@@ -7,7 +7,7 @@ from apps.users.models import (
 from apps.users.services.notifications import create_user_notification
 
 from ..models import CourseExamStatus, CourseExamType
-from ..presenters.exams import format_scheduled_at
+from ..presenters.exams import format_scheduled_at, get_exam_label_in_sentence
 
 
 def _exam_reminders_enabled(user) -> bool:
@@ -27,7 +27,7 @@ def create_exam_notification(exam, *, created):
     user = exam.enrollment.user
     if not _exam_reminders_enabled(user):
         return
-    label = f"{exam.get_kind_display().lower()} {exam.get_type_display().lower()}"
+    label = get_exam_label_in_sentence(exam)
     scheduled_at = format_scheduled_at(exam)
     if exam.status == CourseExamStatus.SCHEDULED:
         if scheduled_at is None:
@@ -89,7 +89,7 @@ def create_exam_reassignment_notifications(exam, *, previous_enrollment):
 
     The move used to be silent, and it is neither a schedule nor a result change, so it has its own pair of messages.
     """
-    label = f"{exam.get_kind_display().lower()} {exam.get_type_display().lower()}"
+    label = get_exam_label_in_sentence(exam)
 
     previous_user = previous_enrollment.user
     if _exam_reminders_enabled(previous_user):

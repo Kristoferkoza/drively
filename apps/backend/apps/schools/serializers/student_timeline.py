@@ -10,8 +10,9 @@ from ..models import (
     CoursePaymentStatus,
     DrivingLessonStatus,
 )
+from ..presenters.exams import get_exam_display_label
 from ..presenters.users import get_membership_display_name, get_user_display_name
-from ..services.readiness import get_course_document_meta, get_exam_display_label
+from ..services.readiness import get_course_document_meta
 
 MAX_STUDENT_TIMELINE_ITEMS = 20
 

@@ -230,74 +230,56 @@ def build_finance_monthly_revenue(rows):
     ]
 
 
+def _checkout_totals(rows):
+    # The row already zeroes these outside a paid checkout, so every row is summed.
+    return {
+        key: sum(row[key] for row in rows)
+        for key in ("platformFeeAmount", "providerFeeAmount", "sellerAmount")
+    }
+
+
 def build_finance_category_totals(rows):
-    totals = {}
+    groups = {}
     for row in rows:
-        key = row["category"]
-        if key not in totals:
-            totals[key] = {
-                "category": row["category"],
-                "categoryName": row["categoryName"],
-                "revenue": 0,
-                "platformFeeAmount": 0,
-                "providerFeeAmount": 0,
-                "sellerAmount": 0,
-                "outstandingAmount": 0,
-                "paymentsCount": 0,
-            }
+        groups.setdefault(row["category"], []).append(row)
 
-        totals[key]["outstandingAmount"] += row["outstandingAmount"]
-        # Counted like revenue by offer: an enrolment not yet paid is arrears, not a payment.
-        totals[key]["revenue"] += row["receivedAmount"]
-        totals[key]["paymentsCount"] += len(row["receipts"])
-        # Only a checkout carries fees and an amount the platform owes the school.
-        if row["status"] in COURSE_PAYMENT_PAID_STATUSES:
-            totals[key]["platformFeeAmount"] += row["platformFeeAmount"]
-            totals[key]["providerFeeAmount"] += row["providerFeeAmount"]
-            totals[key]["sellerAmount"] += row["sellerAmount"]
-
-    return sorted(totals.values(), key=lambda item: item["category"])
+    return [
+        {
+            "category": category,
+            "categoryName": group[0]["categoryName"],
+            # Counted like revenue by offer: an enrolment not yet paid is arrears, not a payment.
+            "revenue": sum(row["receivedAmount"] for row in group),
+            **_checkout_totals(group),
+            "outstandingAmount": sum(row["outstandingAmount"] for row in group),
+            "paymentsCount": sum(len(row["receipts"]) for row in group),
+        }
+        for category, group in sorted(groups.items())
+    ]
 
 
 def build_finance_summary(rows):
-    current_month = timezone.localdate().month
-    current_year = timezone.localdate().year
-    # Money paid before import counts in the total only, since it has no month.
-    total_revenue = sum(row["receivedAmount"] for row in rows)
-    monthly_revenue = _revenue_by_month(rows)[current_month]
-    total_platform_fee_amount = 0
-    total_provider_fee_amount = 0
-    total_seller_amount = 0
-    monthly_platform_fee_amount = 0
-    monthly_provider_fee_amount = 0
-    monthly_seller_amount = 0
-    outstanding_amount = 0
-
-    for row in rows:
-        outstanding_amount += row["outstandingAmount"]
-        # Fees and the school's share exist only for money that went through checkout.
-        if row["status"] in COURSE_PAYMENT_PAID_STATUSES:
-            total_platform_fee_amount += row["platformFeeAmount"]
-            total_provider_fee_amount += row["providerFeeAmount"]
-            total_seller_amount += row["sellerAmount"]
-            paid_at = row["paidAt"]
-            if paid_at is not None:
-                local_paid_at = timezone.localtime(paid_at)
-                if local_paid_at.year == current_year and local_paid_at.month == current_month:
-                    monthly_platform_fee_amount += row["platformFeeAmount"]
-                    monthly_provider_fee_amount += row["providerFeeAmount"]
-                    monthly_seller_amount += row["sellerAmount"]
+    today = timezone.localdate()
+    total = _checkout_totals(rows)
+    monthly = _checkout_totals(
+        [
+            row
+            for row in rows
+            if row["paidAt"] is not None
+            and timezone.localtime(row["paidAt"]).date().replace(day=1) == today.replace(day=1)
+        ]
+    )
 
     return {
-        "monthlyRevenue": monthly_revenue,
-        "monthlyPlatformFeeAmount": monthly_platform_fee_amount,
-        "monthlyProviderFeeAmount": monthly_provider_fee_amount,
-        "monthlySellerAmount": monthly_seller_amount,
-        "totalRevenue": total_revenue,
-        "totalPlatformFeeAmount": total_platform_fee_amount,
-        "totalProviderFeeAmount": total_provider_fee_amount,
-        "totalSellerAmount": total_seller_amount,
-        "outstandingAmount": outstanding_amount,
+        "monthlyRevenue": _revenue_by_month(rows)[today.month],
+        "monthlyPlatformFeeAmount": monthly["platformFeeAmount"],
+        "monthlyProviderFeeAmount": monthly["providerFeeAmount"],
+        "monthlySellerAmount": monthly["sellerAmount"],
+        # Money paid before import counts in the total only, since it has no month.
+        "totalRevenue": sum(row["receivedAmount"] for row in rows),
+        "totalPlatformFeeAmount": total["platformFeeAmount"],
+        "totalProviderFeeAmount": total["providerFeeAmount"],
+        "totalSellerAmount": total["sellerAmount"],
+        "outstandingAmount": sum(row["outstandingAmount"] for row in rows),
         **count_course_settlement(rows),
     }
 

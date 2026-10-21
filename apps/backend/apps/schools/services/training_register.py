@@ -7,7 +7,7 @@ from django.db.models import Max
 
 from ..models import CourseClosureReason, CourseEnrollment
 from ..presenters.users import get_user_display_name
-from ..selectors.theory import get_theory_attendance_summaries
+from ..selectors.theory import get_theory_attendance_summaries, measured_theory_hours
 from .candidate_profile import course_pkk
 from .print_templates import working_layout_label
 
@@ -27,11 +27,6 @@ def _pkk_number(enrollment) -> str:
     An entry without one is legitimate: the course may still be waiting for the office.
     """
     return course_pkk(enrollment).number
-
-
-def _open_theory_hours(enrollment, theory_summaries) -> int:
-    _, theory_total, theory_hours = theory_summaries.get(enrollment.id, (0, 0, 0))
-    return theory_hours if theory_total else enrollment.theory_done
 
 
 def next_closed_ordinal(enrollment) -> int:
@@ -80,13 +75,11 @@ def _entry(enrollment, ordinal, entry_year, theory_summaries):
             if closed
             else (instructor.instructor_record_number if instructor else "")
         ),
-        # Closed courses report their snapshot, open ones today's totals and
-        # say so. The register's hours win over `theory_done`, which stopped
-        # being written and now stands in only for a school keeping no register.
+        # Closed courses report their snapshot, open ones today's totals and say so.
         "theoryHours": (
             enrollment.closed_theory_hours
             if closed
-            else _open_theory_hours(enrollment, theory_summaries)
+            else measured_theory_hours(enrollment, theory_summaries.get(enrollment.id, (0, 0, 0)))
         ),
         "practiceHours": (enrollment.closed_practice_hours if closed else enrollment.practice_done),
         "closedAt": enrollment.closed_at,

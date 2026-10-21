@@ -8,12 +8,6 @@ from apps.schools.models import (
 from .requirements import get_or_create_requirement_status
 
 
-def get_exam_display_label(exam):
-    kind_label = "wewnętrzny" if exam.kind == CourseExamKind.INTERNAL else "WORD"
-    type_label = "teoretyczny" if exam.type == CourseExamType.THEORY else "praktyczny"
-    return f"Egzamin {kind_label} {type_label}"
-
-
 def sync_readiness_from_exams(enrollment, *, updated_by):
     requirement_status = get_or_create_requirement_status(enrollment)
     exams = CourseExam.objects.filter(enrollment=enrollment)

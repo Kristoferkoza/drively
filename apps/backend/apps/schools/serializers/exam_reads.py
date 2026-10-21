@@ -7,8 +7,8 @@ from ..models import (
     CourseExam,
     SchoolStaffDataScope,
 )
+from ..presenters.exams import get_exam_display_label
 from ..presenters.users import get_user_display_name
-from ..services.readiness import get_exam_display_label
 
 
 class CourseExamStudentOptionSerializer(serializers.Serializer):
