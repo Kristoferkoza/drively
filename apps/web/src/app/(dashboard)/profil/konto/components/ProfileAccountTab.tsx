@@ -36,7 +36,7 @@ export const ProfileAccountTab = ({
                     Informacje o koncie
                 </Heading>
                 <p className="text-muted-foreground text-sm">
-                    Dane systemowe Twojego konta
+                    Status konta, ostatnie logowanie i zabezpieczenia
                 </p>
             </header>
 

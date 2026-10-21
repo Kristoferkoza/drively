@@ -72,7 +72,7 @@ export const ProfilePromotionRedemptionsCard = ({
                             </p>
                             {redemption.redeemedAt && (
                                 <p className="text-muted-foreground text-xs">
-                                    Zrealizowano:{' '}
+                                    Wykorzystano:{' '}
                                     {formatDateTime(redemption.redeemedAt)}
                                 </p>
                             )}

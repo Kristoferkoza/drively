@@ -29,8 +29,8 @@ export const InstructorSchoolsSection = ({
     if (schools.length === 0 && pendingJoinRequests.length === 0) {
         return (
             <EmptyState
-                title="Brak współprac"
-                description="Nie masz aktywnych współprac ze szkołami."
+                title="Brak szkół"
+                description="Nie współpracujesz teraz z żadną szkołą."
                 action={
                     <EmptyStateAction
                         href={schoolRoutes.list.format()}

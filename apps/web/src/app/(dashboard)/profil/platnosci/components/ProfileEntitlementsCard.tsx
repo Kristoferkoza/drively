@@ -29,8 +29,8 @@ export const ProfileEntitlementsCard = ({
         <CardHeader>
             <CardTitle>Aktywne dostępy</CardTitle>
             <CardDescription>
-                Uprawnienia nadane przez płatności, subskrypcje, promocje albo
-                obsługę klienta.
+                Dostęp z płatności, subskrypcji, promocji, od szkoły albo od
+                obsługi klienta.
             </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">

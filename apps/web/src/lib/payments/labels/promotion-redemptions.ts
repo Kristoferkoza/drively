@@ -13,7 +13,7 @@ const PAYMENT_PROMOTION_REDEMPTION_STATUS: Record<
     StatusPresentation
 > = {
     APPLIED: { label: 'Zastosowany', variant: 'pending' },
-    REDEEMED: { label: 'Zrealizowany', variant: 'success' },
+    REDEEMED: { label: 'Wykorzystany', variant: 'success' },
     CANCELLED: { label: 'Anulowany', variant: 'default' },
 };
 

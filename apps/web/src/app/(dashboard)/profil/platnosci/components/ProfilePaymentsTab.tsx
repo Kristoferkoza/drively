@@ -9,7 +9,6 @@ import type {
 
 import { ProfileEntitlementsCard } from './ProfileEntitlementsCard';
 import { ProfilePaymentHistoryCard } from './ProfilePaymentHistoryCard';
-import { ProfilePaymentsInfoCard } from './ProfilePaymentsInfoCard';
 import { ProfilePaymentsSummary } from './ProfilePaymentsSummary';
 import { ProfilePromotionRedemptionsCard } from './ProfilePromotionRedemptionsCard';
 import { ProfileSubscriptionsCard } from './ProfileSubscriptionsCard';
@@ -66,7 +65,6 @@ export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
             <ProfileSubscriptionsCard subscriptions={payments.subscriptions} />
             <ProfileEntitlementsCard entitlements={payments.entitlements} />
             <ProfilePaymentHistoryCard sessions={payments.sessions} />
-            <ProfilePaymentsInfoCard />
         </section>
     );
 };

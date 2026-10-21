@@ -33,7 +33,7 @@ export const ProfilePaymentsSummary = ({
         />
         <MetricTile
             icon={BadgePercent}
-            label="Zrealizowane kody"
+            label="Wykorzystane kody"
             value={redeemedPromotionCount}
         />
     </MetricTileGrid>

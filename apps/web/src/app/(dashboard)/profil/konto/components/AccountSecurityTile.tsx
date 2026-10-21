@@ -22,7 +22,9 @@ export const AccountSecurityTile = ({
         <AccountInfoTile icon={LockKeyhole} label="Bezpieczeństwo">
             <div className="space-y-1">
                 <p className="text-sm">
-                    <span className="text-muted-foreground">2FA:</span>{' '}
+                    <span className="text-muted-foreground">
+                        Weryfikacja dwuetapowa:
+                    </span>{' '}
                     <span className="font-bold">
                         {twoFactorEnabled ? 'Włączone' : 'Wyłączone'}
                     </span>

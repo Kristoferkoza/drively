@@ -39,7 +39,7 @@ export const formatMediaUploadAvailability = (
         return `za ok. ${formatMinutesDuration(totalMinutes)}`;
     }
 
-    return 'po odnowieniu limitu';
+    return 'później';
 };
 
 const mediaUploadLimitErrorSchema = z.object({

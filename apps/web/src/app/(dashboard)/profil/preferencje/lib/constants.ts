@@ -67,8 +67,8 @@ export const UI_ROWS: ToggleRowConfig[] = [
         // off used to take "Moje kursy" out of the menu under the description
         // "element edukacyjny".
         description: isModuleEnabled('marketplace')
-            ? 'Trzyma w menu Moje kursy, Naukę teorii i Wyszukiwarkę szkół'
-            : 'Trzyma w menu Moje kursy i Naukę teorii',
+            ? 'Pokazuje w menu: Moje kursy, Naukę teorii i Wyszukiwarkę szkół'
+            : 'Pokazuje w menu: Moje kursy i Naukę teorii',
         icon: GraduationCap,
         iconColor: 'gray',
     },

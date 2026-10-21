@@ -56,8 +56,8 @@ export const accountDeletionSections: LegalSectionData[] = [
                     zostaje natychmiast zablokowany.
                 </li>
                 <li>
-                    Adres e-mail wraca do obiegu: możesz później założyć konto
-                    od nowa na ten sam adres.
+                    Ten adres e-mail będzie można później wykorzystać do
+                    założenia nowego konta.
                 </li>
                 <li>
                     Szkoła, w której się szkoliłeś, zachowuje dokumentację

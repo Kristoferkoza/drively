@@ -13,11 +13,11 @@ export const DeleteAccountWarning = () => (
             Czy na pewno chcesz usunąć konto?
         </AlertDialogTitle>
         <AlertDialogDescription>
-            Usuwamy z konta Twoje dane osobowe i nie będzie można się nim
-            zalogować. Adres e-mail wraca do obiegu, więc później możesz założyć
-            konto od nowa. Szkoła zachowa dokumentację szkolenia, do której
-            zobowiązuje ją prawo. Jeśli pracujesz w szkole jazdy, tracisz dostęp
-            do jej panelu, a jeśli jesteś w niej ostatnią osobą z pełnym
+            Usuniemy z konta Twoje dane osobowe i nie będzie można się nim
+            zalogować. Ten adres e-mail będzie można później wykorzystać do
+            założenia nowego konta. Szkoła zachowa dokumentację szkolenia, do
+            której zobowiązuje ją prawo. Jeśli pracujesz w szkole jazdy, tracisz
+            dostęp do jej panelu, a jeśli jesteś w niej ostatnią osobą z pełnym
             dostępem, najpierw nadaj go komuś innemu.
         </AlertDialogDescription>
     </AlertDialogHeader>

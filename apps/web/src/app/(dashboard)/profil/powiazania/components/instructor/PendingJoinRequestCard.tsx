@@ -10,9 +10,8 @@ import { formatDate } from '@/lib/formatters/date';
 
 import type { PendingJoinRequest } from '../../lib/schemas';
 
-// "Brak współprac" used to be the only state this tab could show,
-// even with a request still waiting on a school's decision. That was
-// indistinguishable from never having asked at all.
+// Without this card a request still waiting on a school's decision shows the
+// empty state, indistinguishable from never having asked at all.
 export const PendingJoinRequestCard = ({
     request,
 }: {

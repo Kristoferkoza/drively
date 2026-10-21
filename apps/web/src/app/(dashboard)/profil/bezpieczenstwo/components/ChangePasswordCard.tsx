@@ -7,13 +7,7 @@ import { Lock } from 'lucide-react';
 import { InputFormField } from '@/components/form-fields';
 import { PasswordInput } from '@/components/inputs/PasswordInput';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
@@ -50,9 +44,6 @@ export const ChangePasswordCard = () => {
         <Card className="border-border">
             <CardHeader>
                 <CardTitle>Zmiana hasła</CardTitle>
-                <CardDescription>
-                    Regularnie zmieniaj hasło dla bezpieczeństwa
-                </CardDescription>
             </CardHeader>
 
             <CardContent>

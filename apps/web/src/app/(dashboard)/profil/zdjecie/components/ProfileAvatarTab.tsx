@@ -46,7 +46,7 @@ export const ProfileAvatarTab = ({
     const uploadLocked = isMediaUploadLocked(avatarUploadLimit);
     const uploadAvailableAt = formatMediaUploadAvailability(avatarUploadLimit);
     const uploadLockedDescription = `Kolejna zmiana zdjęcia profilowego będzie możliwa ${
-        uploadAvailableAt ?? 'po odnowieniu limitu'
+        uploadAvailableAt ?? 'później'
     }.`;
     // The limit is on the badge above and in the dropzone helper text; a third
     // copy in the same card was the screen repeating itself.

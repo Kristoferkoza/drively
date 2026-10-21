@@ -118,7 +118,7 @@ export const TheoryBlock = async ({
                 </>
             ) : (
                 <p className="text-muted-foreground mt-4 text-sm">
-                    Brak zaimportowanych pytań dla Twojej kategorii.
+                    Dla Twojej kategorii nie ma jeszcze pytań.
                 </p>
             )}
         </HomeBlockCard>

@@ -31,9 +31,7 @@ export const MediaUploadLimitNotice = ({
                 <p className="font-bold">Limit zmiany został wykorzystany</p>
                 <p>
                     Kolejna zmiana tego zdjęcia będzie możliwa{' '}
-                    {formatMediaUploadAvailability(limit) ??
-                        'po odnowieniu limitu'}
-                    .
+                    {formatMediaUploadAvailability(limit) ?? 'później'}.
                 </p>
             </div>
         </div>

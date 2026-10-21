@@ -192,7 +192,7 @@ class AccountDeactivationSerializer(serializers.Serializer):
     def validate_confirmation(self, value: str) -> str:
         if value != "USUŃ KONTO":
             raise serializers.ValidationError(
-                "Wpisz 'USUŃ KONTO' aby potwierdzić.", code="confirmation_phrase_required"
+                "Wpisz „USUŃ KONTO”, aby potwierdzić.", code="confirmation_phrase_required"
             )
         return value
 

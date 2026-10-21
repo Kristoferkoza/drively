@@ -69,12 +69,7 @@ export const DeleteAccountDialog = ({
                     <InputFormField
                         control={form.control}
                         name="confirmation"
-                        label={
-                            <>
-                                Wpisz <b>{DELETE_ACCOUNT_CONFIRM_PHRASE}</b> aby
-                                potwierdzić
-                            </>
-                        }
+                        label={`Wpisz „${DELETE_ACCOUNT_CONFIRM_PHRASE}”, aby potwierdzić`}
                         placeholder={DELETE_ACCOUNT_CONFIRM_PHRASE}
                         disabled={pending}
                         autoComplete="off"

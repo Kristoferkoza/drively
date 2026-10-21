@@ -7,7 +7,7 @@ const ProfileLayout = ({ children }: { children: React.ReactNode }) => {
         <div className="space-y-6">
             <DashboardHeader
                 title="Mój profil"
-                description="Zarządzaj swoimi danymi i ustawieniami konta"
+                description="Dane osobowe, zabezpieczenia, powiadomienia i płatności."
             />
 
             <ProfileTabs>{children}</ProfileTabs>
