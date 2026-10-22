@@ -8,6 +8,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import LessonOfficialEntryStatus
+from apps.schools.serializers.lesson_documentation import LessonOfficialEntryUpdateSerializer
 from apps.schools.services.lesson_documentation import (
     _build_signature_readiness_errors,
     _get_duration_minutes_from_times,
@@ -162,25 +163,20 @@ def test_parse_amendment_duration_within_range():
     assert _parse_amendment_value("durationMinutes", "90") == 90
 
 
-@pytest.mark.parametrize("raw", ["0", "601", "abc"])
-def test_parse_amendment_duration_out_of_range_or_invalid(raw):
+@pytest.mark.parametrize("field", ["durationMinutes", "practiceUnits", "kilometers"])
+def test_parse_amendment_number_rejects_garbage(field):
     with pytest.raises(ValidationError):
-        _parse_amendment_value("durationMinutes", raw)
+        _parse_amendment_value(field, "abc")
 
 
 def test_parse_amendment_practice_units_accepts_comma_decimal():
     assert _parse_amendment_value("practiceUnits", "2,5") == Decimal("2.5")
 
 
-@pytest.mark.parametrize("raw", ["0.1", "10.5"])
-def test_parse_amendment_practice_units_out_of_range(raw):
-    with pytest.raises(ValidationError):
-        _parse_amendment_value("practiceUnits", raw)
-
-
-def test_parse_amendment_kilometers_out_of_range():
-    with pytest.raises(ValidationError):
-        _parse_amendment_value("kilometers", "1001")
+def test_parse_amendment_leaves_the_range_to_the_entry_validators():
+    # The range is refused at approval by full_clean, covered in the API tests.
+    assert _parse_amendment_value("durationMinutes", "601") == 601
+    assert _parse_amendment_value("kilometers", "1001") == Decimal(1001)
 
 
 def test_parse_amendment_text_field_is_trimmed():
@@ -195,3 +191,9 @@ def test_amendment_fields_expose_model_and_label_mapping():
 
     assert fields["lessonDate"] == ("lesson_date", "Data lekcji")
     assert "durationMinutes" in fields
+
+
+def test_every_amendment_field_but_status_is_a_field_of_the_direct_edit():
+    # The correction validates its value with the direct edit's field of the same name.
+    editable = LessonOfficialEntryUpdateSerializer().fields
+    assert set(get_lesson_entry_amendment_fields()) - {"status"} <= set(editable)

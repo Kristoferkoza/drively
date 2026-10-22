@@ -895,6 +895,39 @@ def test_amendment_cannot_be_requested_for_unfrozen_official_entry():
     assert "entry_not_locked" in str(response.data["codes"])
 
 
+@pytest.mark.parametrize(
+    ("field_name", "new_value"),
+    [
+        ("durationMinutes", "601"),
+        ("practiceUnits", "0.1"),
+        ("kilometers", "1001"),
+        ("lessonDate", "1899-12-31"),
+    ],
+)
+def test_amendment_request_refuses_a_value_the_direct_edit_refuses(field_name, new_value):
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    official_entry.instructor_signed_at = lesson.ends_at
+    official_entry.student_signed_at = lesson.ends_at
+    official_entry.status = "SIGNED"
+    official_entry.save(
+        update_fields=["instructor_signed_at", "student_signed_at", "status", "updated_at"]
+    )
+    manager = create_user(f"lesson-doc-api-amendment-request-range-{field_name}@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(manager).post(
+        _amendments_url(school, lesson),
+        {"fieldName": field_name, "newValue": new_value, "reason": "Korekta spoza zakresu."},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "newValue" in response.data
+    assert not LessonEntryAmendment.objects.filter(lesson=lesson).exists()
+
+
 def test_office_staff_without_correction_permission_cannot_request_amendment():
     _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     _prepare_signable_lesson_documentation(lesson, instructor)
@@ -1052,6 +1085,52 @@ def test_manager_can_approve_lesson_entry_amendment():
         "source": "documentation_amendment",
     }
     assert "18.5" not in str(audit_log.metadata)
+
+
+@pytest.mark.parametrize(
+    ("field_name", "model_field", "new_value"),
+    [
+        ("durationMinutes", "duration_minutes", "601"),
+        ("practiceUnits", "practice_units", "0.1"),
+        ("kilometers", "kilometers", "1001"),
+    ],
+)
+def test_approval_refuses_a_stored_value_outside_the_entry_range(
+    field_name, model_field, new_value
+):
+    """The value parser only converts the type, so the entry's own validators
+    have to refuse a correction stored before the request side checked it."""
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _prepare_signable_lesson_documentation(lesson, instructor)
+    official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
+    official_entry.refresh_from_db()
+    value_before = getattr(official_entry, model_field)
+    manager = create_user(f"lesson-doc-api-amendment-range-{model_field}@example.com")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=official_entry,
+        school=school,
+        lesson=lesson,
+        requested_by=manager,
+        field_name=field_name,
+        field_label=field_name,
+        old_value_hash=hashlib.sha256(
+            ("" if value_before is None else str(value_before)).encode("utf-8")
+        ).hexdigest(),
+        new_value=new_value,
+        reason="Korekta spoza zakresu.",
+    )
+
+    response = authenticated_client(manager).post(
+        _amendment_approve_url(school, lesson, amendment), {}, format="json"
+    )
+
+    assert response.status_code == 400
+    assert model_field in response.data
+    official_entry.refresh_from_db()
+    assert getattr(official_entry, model_field) == value_before
+    amendment.refresh_from_db()
+    assert amendment.status == LessonEntryAmendmentStatus.PENDING
 
 
 def test_manager_can_reject_lesson_entry_amendment_without_changing_entry():

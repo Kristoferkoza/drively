@@ -1,7 +1,14 @@
 from collections import defaultdict
 
-from ..models import CourseDocument, CourseEnrollment, CourseRequirementStatus
-from .readiness import get_required_course_document_types_for
+from django.utils import timezone
+
+from ..models import (
+    CourseDocument,
+    CourseDocumentStatus,
+    CourseEnrollment,
+    CourseRequirementStatus,
+)
+from .readiness import get_required_course_document_types_for, sync_readiness_from_document
 
 
 def _existing_requirement_status(enrollment):
@@ -52,3 +59,35 @@ def ensure_school_course_documents(school):
             missing.append(CourseDocument(enrollment=enrollment, type=document_type))
     if missing:
         CourseDocument.objects.bulk_create(missing, ignore_conflicts=True)
+
+
+def update_course_document(document, data, *, reviewer):
+    document.status = data.get("status", document.status)
+    if "documentNumber" in data:
+        document.document_number = data["documentNumber"].strip()
+    if "note" in data:
+        document.note = data["note"].strip()
+
+    if document.status in (
+        CourseDocumentStatus.ACCEPTED,
+        CourseDocumentStatus.NEEDS_CORRECTION,
+        CourseDocumentStatus.REJECTED,
+    ):
+        document.verified_by = reviewer
+        document.verified_at = timezone.now()
+    else:
+        document.verified_by = None
+        document.verified_at = None
+
+    document.save(
+        update_fields=[
+            "status",
+            "document_number",
+            "note",
+            "verified_by",
+            "verified_at",
+            "updated_at",
+        ]
+    )
+    sync_readiness_from_document(document, updated_by=reviewer)
+    return document

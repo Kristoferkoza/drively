@@ -297,6 +297,7 @@ def _request_lesson_status_amendment(*, lesson, data, requested_by, membership):
 
 
 def _parse_amendment_value(api_field, raw_value):
+    """The stored correction in its field's type; the range is the model's, which `full_clean` checks after it."""
     value = (raw_value or "").strip()
     if api_field == "lessonDate":
         parsed = parse_date(value)
@@ -315,33 +316,16 @@ def _parse_amendment_value(api_field, raw_value):
         return parsed
     if api_field == "durationMinutes":
         try:
-            parsed = int(value)
+            return int(value)
         except (TypeError, ValueError) as exc:
             raise ValidationError(
                 {"newValue": "Podaj poprawną liczbę minut."}, code="invalid_minutes"
             ) from exc
-        if parsed < 1 or parsed > 600:
-            raise ValidationError(
-                {"newValue": "Czas trwania musi mieścić się w zakresie 1–600 minut."},
-                code="duration_out_of_range",
-            )
-        return parsed
     if api_field in {"practiceUnits", "kilometers"}:
         try:
-            parsed = Decimal(value.replace(",", "."))
+            return Decimal(value.replace(",", "."))
         except (AttributeError, InvalidOperation) as exc:
             raise ValidationError(
                 {"newValue": "Podaj poprawną wartość liczbową."}, code="invalid_number"
             ) from exc
-        if api_field == "practiceUnits" and (parsed < Decimal("0.25") or parsed > Decimal("10.00")):
-            raise ValidationError(
-                {"newValue": "Jednostki praktyczne muszą mieścić się między 0,25 a 10."},
-                code="practice_units_out_of_range",
-            )
-        if api_field == "kilometers" and (parsed < Decimal("0.0") or parsed > Decimal("1000.0")):
-            raise ValidationError(
-                {"newValue": "Kilometry muszą mieścić się między 0 a 1000."},
-                code="kilometers_out_of_range",
-            )
-        return parsed
     return value

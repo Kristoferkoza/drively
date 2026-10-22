@@ -19,6 +19,7 @@ from ..serializers.documents.read import (
 )
 from ..serializers.documents.write import CourseDocumentUpdateSerializer
 from ..serializers.queries import CourseDocumentListQuerySerializer
+from ..services.documents import update_course_document
 from ..services.readiness import get_required_course_document_types_for
 from .memberships import (
     get_school_document_management_membership,
@@ -67,15 +68,13 @@ class SchoolCourseDocumentDetailView(APIView):
             lock_scoped_course_document(membership),
             uuid=document_uuid,
         )
-        serializer = CourseDocumentUpdateSerializer(
-            document,
-            data=request.data,
-            context={"request": request},
-        )
+        serializer = CourseDocumentUpdateSerializer(document, data=request.data)
         serializer.is_valid(raise_exception=True)
         if is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), document.updated_at):
             raise StaleWrite
-        document = serializer.save()
+        document = update_course_document(
+            document, serializer.validated_data, reviewer=request.user
+        )
         response_serializer = SchoolCourseDocumentSerializer(
             document,
             context={"request": request},

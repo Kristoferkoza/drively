@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from rest_framework import serializers
 
 from ..models import (
@@ -7,6 +5,7 @@ from ..models import (
     LessonEntryAmendment,
 )
 from ..presenters.users import get_user_display_name
+from .lesson_documentation import LessonOfficialEntryUpdateSerializer
 
 
 class LessonEntryAmendmentSerializer(serializers.ModelSerializer):
@@ -88,37 +87,18 @@ class LessonEntryAmendmentCreateSerializer(serializers.Serializer):
         return value
 
     def _get_value_validator(self, field_name):
-        validators = {
-            "lessonDate": serializers.DateField(),
-            "startedAt": serializers.DateTimeField(),
-            "endedAt": serializers.DateTimeField(),
-            "durationMinutes": serializers.IntegerField(min_value=1, max_value=600),
-            "practiceUnits": serializers.DecimalField(
-                max_digits=5,
-                decimal_places=2,
-                min_value=Decimal("0.25"),
-                max_value=Decimal("10.00"),
-            ),
-            "kilometers": serializers.DecimalField(
-                max_digits=7,
-                decimal_places=1,
-                min_value=Decimal("0.0"),
-                max_value=Decimal("1000.0"),
-            ),
-            "officialTopic": serializers.CharField(allow_blank=True, max_length=255),
-            "vehicleRegistrationSnapshot": serializers.CharField(max_length=32),
-            "instructorRecordNumberSnapshot": serializers.CharField(max_length=64),
+        if field_name == "status":
             # Broader than one lesson's actual targets: which are offered from
             # its current status is a per-request question for the service.
-            "status": serializers.ChoiceField(
+            return serializers.ChoiceField(
                 choices=[
                     DrivingLessonStatus.COMPLETED,
                     DrivingLessonStatus.CANCELLED,
                     DrivingLessonStatus.NO_SHOW,
                 ]
-            ),
-        }
-        return validators[field_name]
+            )
+        # The direct edit's own field, so a correction is held to the same rules.
+        return LessonOfficialEntryUpdateSerializer().fields[field_name]
 
     def validate(self, attrs):
         new_value = attrs.get("newValue", "").strip()

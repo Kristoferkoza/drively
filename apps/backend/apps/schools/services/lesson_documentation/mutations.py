@@ -1,5 +1,4 @@
 from django.db import transaction
-from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from apps.common.exceptions import StaleWrite, is_stale_write
@@ -25,9 +24,9 @@ from .access import (
 from .audit import record_lesson_documentation_audit_event
 from .completion import ensure_lesson_completion_documentation
 from .entry_state import (
+    _record_entry_signature,
     _require_official_entry_not_locked,
     _require_official_entry_ready_to_sign,
-    _update_entry_status_after_signature,
     _update_official_entry,
     _update_teaching_note,
 )
@@ -102,6 +101,17 @@ def update_lesson_documentation(*, membership, lesson_uuid, data, updated_by):
     return _refresh_lesson_documentation_payload(membership, lesson)
 
 
+def _lock_entry_of_completed_lesson(lesson, *, actor, refusal):
+    """The official entry of a completed lesson, created if missing and locked for the signature about to land on it."""
+    if lesson.status != DrivingLessonStatus.COMPLETED:
+        raise ValidationError(refusal, code="lesson_not_completed")
+    official_entry, _teaching_note = ensure_lesson_completion_documentation(
+        lesson=lesson,
+        created_by=actor,
+    )
+    return LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
+
+
 @transaction.atomic
 def sign_lesson_official_entry_as_instructor(
     *, membership, lesson_uuid, signature_method, signed_by
@@ -111,32 +121,16 @@ def sign_lesson_official_entry_as_instructor(
         raise PermissionDenied(
             "Nie masz uprawnień do podpisania tego wpisu.", code="signature_forbidden"
         )
-    if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError(
-            "Podpisać można tylko dokumentację zakończonej lekcji.", code="lesson_not_completed"
-        )
-
-    official_entry, _teaching_note = ensure_lesson_completion_documentation(
-        lesson=lesson,
-        created_by=signed_by,
+    official_entry = _lock_entry_of_completed_lesson(
+        lesson, actor=signed_by, refusal="Podpisać można tylko dokumentację zakończonej lekcji."
     )
-    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
     _require_official_entry_not_locked(official_entry)
     _require_official_entry_ready_to_sign(official_entry)
 
     already_signed = official_entry.instructor_signed_at is not None
-    update_fields = {"updated_by"}
-    if official_entry.instructor_signed_at is None:
-        official_entry.instructor_signed_at = timezone.now()
-        official_entry.instructor_signature_method = signature_method
-        update_fields.update({"instructor_signed_at", "instructor_signature_method"})
-    elif not official_entry.instructor_signature_method:
-        official_entry.instructor_signature_method = signature_method
-        update_fields.add("instructor_signature_method")
-
-    official_entry.updated_by = signed_by
-    _update_entry_status_after_signature(official_entry, update_fields)
-    official_entry.save(update_fields=[*update_fields, "updated_at"])
+    _record_entry_signature(
+        official_entry, side="instructor", signature_method=signature_method, signed_by=signed_by
+    )
     record_lesson_documentation_audit_event(
         action=LessonDocumentationAuditAction.INSTRUCTOR_SIGNED,
         membership=membership,
@@ -170,32 +164,18 @@ def confirm_lesson_official_entry_student_signature(
             "Podpis w systemie kursant składa sam, zalogowany na swoje konto.",
             code="paper_signature_only",
         )
-    if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError(
-            "Potwierdzić można tylko dokumentację zakończonej lekcji.", code="lesson_not_completed"
-        )
-
-    official_entry, _teaching_note = ensure_lesson_completion_documentation(
-        lesson=lesson,
-        created_by=confirmed_by,
+    official_entry = _lock_entry_of_completed_lesson(
+        lesson,
+        actor=confirmed_by,
+        refusal="Potwierdzić można tylko dokumentację zakończonej lekcji.",
     )
-    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
     _require_official_entry_not_locked(official_entry)
     _require_official_entry_ready_to_sign(official_entry)
 
     already_signed = official_entry.student_signed_at is not None
-    update_fields = {"updated_by"}
-    if official_entry.student_signed_at is None:
-        official_entry.student_signed_at = timezone.now()
-        official_entry.student_signature_method = signature_method
-        update_fields.update({"student_signed_at", "student_signature_method"})
-    elif not official_entry.student_signature_method:
-        official_entry.student_signature_method = signature_method
-        update_fields.add("student_signature_method")
-
-    official_entry.updated_by = confirmed_by
-    _update_entry_status_after_signature(official_entry, update_fields)
-    official_entry.save(update_fields=[*update_fields, "updated_at"])
+    _record_entry_signature(
+        official_entry, side="student", signature_method=signature_method, signed_by=confirmed_by
+    )
     record_lesson_documentation_audit_event(
         action=LessonDocumentationAuditAction.STUDENT_SIGNATURE_CONFIRMED,
         membership=membership,
@@ -217,16 +197,9 @@ def lock_lesson_official_entry(*, membership, lesson_uuid, locked_by):
         raise PermissionDenied(
             "Nie masz uprawnień do zablokowania tego wpisu.", code="lock_forbidden"
         )
-    if lesson.status != DrivingLessonStatus.COMPLETED:
-        raise ValidationError(
-            "Zablokować można tylko dokumentację zakończonej lekcji.", code="lesson_not_completed"
-        )
-
-    official_entry, _teaching_note = ensure_lesson_completion_documentation(
-        lesson=lesson,
-        created_by=locked_by,
+    official_entry = _lock_entry_of_completed_lesson(
+        lesson, actor=locked_by, refusal="Zablokować można tylko dokumentację zakończonej lekcji."
     )
-    official_entry = LessonOfficialEntry.objects.select_for_update().get(pk=official_entry.pk)
     _require_official_entry_ready_to_sign(official_entry)
     if not official_entry.instructor_signed_at or not official_entry.student_signed_at:
         raise ValidationError(

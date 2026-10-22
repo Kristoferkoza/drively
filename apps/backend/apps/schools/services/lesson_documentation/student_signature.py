@@ -5,7 +5,6 @@ Split from the staff path because §6 ust. 7 accepts an identifier and password 
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
-from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from ...models import (
@@ -18,9 +17,9 @@ from ...models import (
 from ..student_lesson_booking import get_user_active_course_or_404
 from .audit import record_lesson_documentation_audit_event
 from .entry_state import (
+    _record_entry_signature,
     _require_official_entry_not_locked,
     _require_official_entry_ready_to_sign,
-    _update_entry_status_after_signature,
 )
 
 
@@ -63,12 +62,12 @@ def sign_lesson_official_entry_as_student(*, student_user, course_uuid, lesson_u
     if official_entry.student_signed_at is not None:
         raise ValidationError("Ta karta jest już podpisana.", code="card_already_signed")
 
-    official_entry.student_signed_at = timezone.now()
-    official_entry.student_signature_method = LessonSignatureMethod.SESSION_CONFIRMATION
-    official_entry.updated_by = student_user
-    update_fields = {"student_signed_at", "student_signature_method", "updated_by"}
-    _update_entry_status_after_signature(official_entry, update_fields)
-    official_entry.save(update_fields=[*update_fields, "updated_at"])
+    _record_entry_signature(
+        official_entry,
+        side="student",
+        signature_method=LessonSignatureMethod.SESSION_CONFIRMATION,
+        signed_by=student_user,
+    )
 
     # No membership: the actor is the learner, and the column exists for staff.
     record_lesson_documentation_audit_event(

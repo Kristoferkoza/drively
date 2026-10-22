@@ -67,6 +67,23 @@ def _update_entry_status_after_signature(entry, update_fields):
         update_fields.add("status")
 
 
+def _record_entry_signature(entry, *, side, signature_method, signed_by):
+    """Sign the ``side`` (``instructor`` or ``student``) of the entry; a side signed already only gets a missing method filled in."""
+    signed_at_field, method_field = f"{side}_signed_at", f"{side}_signature_method"
+    update_fields = {"updated_by"}
+    if getattr(entry, signed_at_field) is None:
+        setattr(entry, signed_at_field, timezone.now())
+        setattr(entry, method_field, signature_method)
+        update_fields.update({signed_at_field, method_field})
+    elif not getattr(entry, method_field):
+        setattr(entry, method_field, signature_method)
+        update_fields.add(method_field)
+
+    entry.updated_by = signed_by
+    _update_entry_status_after_signature(entry, update_fields)
+    entry.save(update_fields=[*update_fields, "updated_at"])
+
+
 def _set_if_present(instance, data, source, target, update_fields):
     if source in data:
         setattr(instance, target, data[source])
