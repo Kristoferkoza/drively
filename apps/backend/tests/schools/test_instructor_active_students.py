@@ -13,13 +13,13 @@ from django.utils import timezone
 from apps.schools.models import SchoolStaffMembership
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.analytics_scope import enrollment_reach
+from apps.schools.selectors.course_chat import get_staff_chat_enrollments
 from apps.schools.selectors.staff_counts import with_active_students_count
 from apps.schools.selectors.student_wait_estimates import (
     build_school_student_wait_estimate,
     build_school_student_wait_estimates,
 )
 from apps.schools.selectors.students import get_scoped_enrollment_ids
-from apps.schools.services.course_chat import get_staff_chat_enrollments
 from apps.schools.services.lesson_documentation.access import can_view_enrollment_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (

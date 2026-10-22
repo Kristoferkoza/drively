@@ -1,7 +1,8 @@
 from django.contrib.contenttypes.models import ContentType
 from django.utils import timezone
 
-from ..models import ContentReport, ContentReportStatus, SchoolReview, SchoolReviewStatus
+from ..models import ContentReport, ContentReportStatus
+from ..presenters.moderation import report_target_kind
 
 
 def create_content_report(*, content_object, reporter, reason, note):
@@ -23,12 +24,10 @@ def resolve_content_report(*, report, resolved_by, resolution_note, hide_content
     report.resolved_at = timezone.now()
     report.save(update_fields=["status", "resolved_by", "resolution_note", "resolved_at"])
 
-    # Founded review reports are the only resolution with a content-side effect
-    # (D1 in the spec): a chat message report resolves against the account, not
-    # the message, since messages are never edited or hidden (v1).
     target = report.content_object
-    if hide_content and isinstance(target, SchoolReview):
-        target.status = SchoolReviewStatus.HIDDEN
+    kind = report_target_kind(target)
+    if hide_content and kind is not None and kind.hidden_status is not None:
+        target.status = kind.hidden_status
         target.save(update_fields=["status"])
 
     return report

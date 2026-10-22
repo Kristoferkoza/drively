@@ -2,11 +2,9 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
-from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.common.query_serializers import read_query
 
 from ..selectors.branch_scope import apply_branch_scope
@@ -22,8 +20,11 @@ from ..serializers.vehicles import (
     SchoolVehicleSummarySerializer,
     SchoolVehicleWriteSerializer,
 )
-from ..services.branches import resolve_creation_branch
-from ..services.vehicles import deactivate_school_vehicle
+from ..services.vehicles import (
+    create_school_vehicle,
+    deactivate_school_vehicle,
+    update_school_vehicle,
+)
 from .memberships import get_school_vehicle_management_membership, get_school_vehicle_membership
 
 
@@ -58,13 +59,7 @@ class SchoolVehicleListCreateView(APIView):
             context={"school": membership.school},
         )
         serializer.is_valid(raise_exception=True)
-        vehicle = serializer.save(
-            school=membership.school,
-            # Filed where the creator says rather than where they nominally
-            # sit, through the resolver the enrolment and the office task use:
-            # the school default can be a branch outside their own reach.
-            branch=resolve_creation_branch(membership, serializer.validated_data.get("branchUuid")),
-        )
+        vehicle = create_school_vehicle(membership, serializer.validated_data)
         response_serializer = SchoolVehicleSerializer(
             get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
         )
@@ -116,27 +111,12 @@ class SchoolVehicleDetailView(APIView):
             lock_scoped_school_vehicle(membership),
             uuid=vehicle_uuid,
         )
-        # The create serializer is shared, so `branchUuid` is refused rather
-        # than accepted and dropped: moving a vehicle is a separate decision and
-        # a 200 ignoring an advertised field is the worse answer.
-        if "branchUuid" in request.data:
-            raise ValidationError(
-                {
-                    "branchUuid": (
-                        "Edycja pojazdu nie przenosi go między oddziałami. "
-                        "Oddział wybiera się przy dodawaniu pojazdu."
-                    )
-                },
-                code="branch_change_forbidden",
-            )
         serializer = SchoolVehicleWriteSerializer(
             data=request.data,
             context={"school": membership.school, "instance": vehicle},
         )
         serializer.is_valid(raise_exception=True)
-        if is_stale_write(serializer.validated_data.get("expectedUpdatedAt"), vehicle.updated_at):
-            raise StaleWrite
-        serializer.save(school=membership.school, instance=vehicle)
+        update_school_vehicle(vehicle, serializer.validated_data)
         response_serializer = SchoolVehicleSerializer(
             get_school_vehicle_queryset(membership.school).get(pk=vehicle.pk)
         )

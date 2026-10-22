@@ -249,6 +249,7 @@ def test_editing_a_vehicle_refuses_to_move_it_between_branches():
 
     assert moved.status_code == 400
     assert "branchUuid" in moved.data
+    assert moved.data["codes"] == {"branchUuid": "branch_change_forbidden"}
     vehicle.refresh_from_db()
     assert vehicle.branch == other_branch
 

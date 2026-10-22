@@ -1,9 +1,13 @@
 from datetime import date, timedelta
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.schools.models import (
+    CourseChatMessage,
+    CourseChatReadState,
     CourseClosureReason,
     CourseExam,
     CourseExamKind,
@@ -80,6 +84,45 @@ def test_user_connections_include_courses_and_staff_affiliations():
     assert len(response.data["instructorAffiliations"]) == 1
     assert response.data["instructorAffiliations"][0]["name"] == "OSK AutoStart"
     assert "Prowadzenie zajęć" in response.data["instructorAffiliations"][0]["permissions"]
+
+
+def test_connections_count_the_unread_chat_of_every_course_in_one_query():
+    student = create_user()
+    staff = create_user(email="biuro@example.com")
+    courses = {
+        name: create_enrollment(
+            user=student, school=create_school(name), started_at=date(2026, 1, 10)
+        )
+        for name in ("OSK Jeden", "OSK Dwa", "OSK Trzy")
+    }
+    CourseChatMessage.objects.create(
+        enrollment=courses["OSK Jeden"], sender=staff, body="Dzień dobry"
+    )
+    CourseChatMessage.objects.create(enrollment=courses["OSK Jeden"], sender=student, body="Witam")
+    CourseChatMessage.objects.create(
+        enrollment=courses["OSK Dwa"], sender=staff, body="Termin jazdy"
+    )
+    for body in ("Pierwsza", "Druga"):
+        CourseChatMessage.objects.create(enrollment=courses["OSK Trzy"], sender=staff, body=body)
+    CourseChatMessage.objects.create(enrollment=courses["OSK Trzy"], sender=None, body="Usunięte")
+    CourseChatReadState.objects.create(
+        enrollment=courses["OSK Dwa"], user=student, last_read_at=timezone.now()
+    )
+    # The school reading its side of a thread leaves the learner's count alone.
+    CourseChatReadState.objects.create(
+        enrollment=courses["OSK Trzy"], user=staff, last_read_at=timezone.now()
+    )
+    client = authenticated_client(student)
+
+    with CaptureQueriesContext(connection) as captured:
+        response = client.get("/api/v1/schools/connections/")
+
+    assert response.status_code == 200
+    assert {
+        course["school"]["name"]: course["chatUnreadCount"]
+        for course in response.data["studentCourses"]
+    } == {"OSK Jeden": 1, "OSK Dwa": 0, "OSK Trzy": 3}
+    assert sum("coursechatmessage" in query["sql"] for query in captured.captured_queries) == 1
 
 
 def test_my_courses_include_payment_status_and_next_lesson():

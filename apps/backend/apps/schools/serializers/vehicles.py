@@ -81,8 +81,8 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
         },
     )
     licenseCategory = serializers.CharField(max_length=16, trim_whitespace=True)
-    # Which branch the vehicle is filed in, read by the create view only: the
-    # edit shares this serializer and leaves the branch where it was.
+    # Which branch the vehicle is filed in, read on create only: the edit
+    # shares this serializer and refuses the field.
     branchUuid = serializers.UUIDField(required=False, allow_null=True)
     transmission = serializers.ChoiceField(
         choices=VehicleTransmission.values,
@@ -162,40 +162,3 @@ class SchoolVehicleWriteSerializer(serializers.Serializer):
                 )
 
         return attrs
-
-    def save(self, *, school, branch=None, instance=None):
-        data = dict(self.validated_data)
-        license_category = data.pop("license_category")
-        data.pop("licenseCategory", None)
-        registration_number = data.pop("registrationNumber", "")
-        inspection_valid_until = data.pop("inspectionValidUntil", None)
-        insurance_valid_until = data.pop("insuranceValidUntil", None)
-        autocasco_valid_until = data.pop("autocascoValidUntil", None)
-        service_notes = data.pop("serviceNotes", "")
-        # Read by the view before this call, never written on the model: the
-        # branch arrives as the `branch` argument once resolved.
-        data.pop("branchUuid", None)
-        data.pop("expectedUpdatedAt", None)
-        status = data.get("status", SchoolVehicleStatus.ACTIVE)
-
-        payload = {
-            **data,
-            "school": school,
-            "license_category": license_category,
-            "registration_number": registration_number,
-            "inspection_valid_until": inspection_valid_until,
-            "insurance_valid_until": insurance_valid_until,
-            "autocasco_valid_until": autocasco_valid_until,
-            "service_notes": service_notes,
-            "is_active": status == SchoolVehicleStatus.ACTIVE,
-        }
-
-        if instance is None:
-            return SchoolVehicle.objects.create(**payload, branch=branch)
-
-        for field, value in payload.items():
-            if field == "school":
-                continue
-            setattr(instance, field, value)
-        instance.save()
-        return instance

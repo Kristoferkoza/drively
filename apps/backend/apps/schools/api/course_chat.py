@@ -4,6 +4,12 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ..presenters.course_chat import build_course_chat_message_payload
+from ..selectors.course_chat import (
+    get_course_chat_payload,
+    get_school_chat_threads,
+    get_staff_chat_enrollments,
+)
 from ..selectors.students import get_user_course_enrollments
 from ..serializers.course_chat import (
     CourseChatMessageSerializer,
@@ -12,14 +18,7 @@ from ..serializers.course_chat import (
     SchoolChatThreadSerializer,
     SchoolCourseChatResponseSerializer,
 )
-from ..services.course_chat import (
-    build_course_chat_message_payload,
-    get_course_chat_payload,
-    get_school_chat_threads,
-    get_staff_chat_enrollments,
-    mark_course_chat_read,
-    send_course_chat_message,
-)
+from ..services.course_chat import mark_course_chat_read, send_course_chat_message
 from .memberships import get_school_chat_membership
 
 

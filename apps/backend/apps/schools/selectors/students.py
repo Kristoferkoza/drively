@@ -14,6 +14,7 @@ from ..models import (
     DrivingLessonStatus,
     InstructorAssignmentProposal,
 )
+from .course_chat import chat_unread_count
 from .course_settlement import SETTLEMENT_STATE_ANNOTATION, annotate_course_settlement
 from .enrollment_state import (
     awaiting_first_lesson_q,
@@ -98,6 +99,7 @@ def get_user_course_enrollments(user):
                 to_attr="prefetched_installments",
             ),
         )
+        .annotate(chat_unread_count=chat_unread_count(user, reader_is_student=True))
         .order_by("status", "-started_at", "-created_at")
     )
 

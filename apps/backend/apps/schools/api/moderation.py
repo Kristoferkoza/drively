@@ -14,6 +14,8 @@ from apps.common.permissions import HasStaffPermission
 from apps.common.query_serializers import read_query
 from apps.common.throttling import AtomicScopedRateThrottle
 
+from ..presenters.course_chat import is_student_message
+from ..selectors.course_chat import get_staff_chat_enrollments
 from ..selectors.moderation import get_content_reports
 from ..selectors.reviews import get_public_review
 from ..selectors.students import get_user_course_enrollments
@@ -24,7 +26,6 @@ from ..serializers.moderation import (
     ContentReportSerializer,
 )
 from ..serializers.queries import ContentReportAdminListQuerySerializer
-from ..services.course_chat import get_staff_chat_enrollments, is_student_message
 from ..services.moderation import resolve_content_report
 from .memberships import get_school_chat_membership
 

@@ -8,12 +8,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
 from apps.schools.presenters.users import get_user_display_name
-from apps.schools.services.course_chat import (
-    get_course_chat_payload,
-    get_school_chat_threads,
-    mark_course_chat_read,
-    send_course_chat_message,
-)
+from apps.schools.selectors.course_chat import get_course_chat_payload, get_school_chat_threads
+from apps.schools.services.course_chat import mark_course_chat_read, send_course_chat_message
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.schools import (
     create_enrollment,

@@ -17,7 +17,7 @@ from ...models import (
 from ...presenters.enrollments import build_enrollment_progress
 from ...selectors.lessons import lesson_awaits_settlement
 from ...selectors.theory import get_theory_attendance_summary
-from ...services.course_chat import _get_last_read_at, _unread_filter, can_write_course_chat
+from ...services.course_chat import can_write_course_chat
 from ...services.installments import build_installment_summary
 from ...services.lesson_practice_units import (
     get_scheduled_course_practice_units,
@@ -280,14 +280,8 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
         return can_write_course_chat(enrollment)
 
     def get_chatUnreadCount(self, enrollment) -> int:
-        request = self.context.get("request")
-        user = getattr(request, "user", None)
-        if user is None or not getattr(user, "is_authenticated", False):
-            return 0
-        last_read_at = _get_last_read_at(enrollment, user)
-        return enrollment.chat_messages.filter(
-            _unread_filter(enrollment, user, last_read_at)
-        ).count()
+        # Annotated by the learner's course selector; a course created in this request has no thread yet.
+        return getattr(enrollment, "chat_unread_count", 0)
 
     @extend_schema_field(serializers.DictField())
     def get_progress(self, enrollment):
