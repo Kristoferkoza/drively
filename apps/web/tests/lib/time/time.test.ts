@@ -92,10 +92,6 @@ describe('formatDayAvailability', () => {
             formatDayAvailability({ enabled: true, ranges: [] }),
             'Zamknięte',
         );
-        assert.equal(
-            formatDayAvailability({ enabled: false, ranges: [] }, 'Nieczynne'),
-            'Nieczynne',
-        );
     });
 });
 

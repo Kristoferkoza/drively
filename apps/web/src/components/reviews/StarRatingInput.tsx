@@ -1,11 +1,6 @@
 'use client';
 
-import {
-    useId,
-    useState,
-    type ComponentPropsWithRef,
-    type MouseEventHandler,
-} from 'react';
+import { useId, useState, type ComponentPropsWithRef } from 'react';
 
 import { Star } from 'lucide-react';
 
@@ -21,18 +16,21 @@ type RadioGroupProps = ComponentPropsWithRef<typeof RadioGroup>;
 
 interface StarRatingInputProps extends Omit<
     RadioGroupProps,
-    'children' | 'disabled' | 'onBlur' | 'onChange' | 'onValueChange' | 'value'
+    | 'children'
+    | 'disabled'
+    | 'onBlur'
+    | 'onChange'
+    | 'onMouseLeave'
+    | 'onValueChange'
+    | 'value'
 > {
     value: number | null;
     name?: string;
     disabled?: boolean;
-    submitOnSelect?: boolean;
     onBlur?: RadioGroupProps['onBlur'];
     onValueChange?: (value: StarRatingValue) => void;
     getRatingLabel?: (rating: StarRatingValue, selected: boolean) => string;
     size?: 'sm' | 'md';
-    radioClassName?: string;
-    starClassName?: string;
 }
 
 const getDefaultRatingLabel = (rating: StarRatingValue, selected: boolean) => {
@@ -55,15 +53,11 @@ export const StarRatingInput = ({
     value,
     name,
     disabled = false,
-    submitOnSelect = false,
     onBlur,
     onValueChange,
     getRatingLabel = getDefaultRatingLabel,
     size = 'md',
     className,
-    radioClassName,
-    starClassName,
-    onMouseLeave,
     ref,
     ...props
 }: StarRatingInputProps) => {
@@ -79,16 +73,6 @@ export const StarRatingInput = ({
         onValueChange?.(rating);
     };
 
-    const handleRatingClick: MouseEventHandler<HTMLButtonElement> = (event) => {
-        if (!submitOnSelect || disabled) return;
-
-        const form = event.currentTarget.form;
-
-        window.setTimeout(() => {
-            form?.requestSubmit();
-        }, 0);
-    };
-
     return (
         <RadioGroup
             {...props}
@@ -101,10 +85,7 @@ export const StarRatingInput = ({
             className={cn('flex items-center gap-1', className)}
             onBlur={onBlur}
             onValueChange={handleValueChange}
-            onMouseLeave={(event) => {
-                setHoveredRating(null);
-                onMouseLeave?.(event);
-            }}
+            onMouseLeave={() => setHoveredRating(null)}
         >
             {STAR_RATING_VALUES.map((rating) => {
                 const isSelected = value === rating;
@@ -126,9 +107,7 @@ export const StarRatingInput = ({
                             disabled
                                 ? 'cursor-not-allowed opacity-60'
                                 : 'cursor-pointer',
-                            radioClassName,
                         )}
-                        onClick={handleRatingClick}
                         onMouseEnter={() => {
                             if (disabled) return;
                             setHoveredRating(rating);
@@ -141,7 +120,6 @@ export const StarRatingInput = ({
                                 isFilled
                                     ? 'fill-yellow-500 text-yellow-500'
                                     : 'text-muted',
-                                starClassName,
                             )}
                             aria-hidden="true"
                         />

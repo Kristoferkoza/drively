@@ -5,7 +5,6 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 
-import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/formatters/date';
 
 import { ReviewStars } from './ReviewStars';
@@ -20,12 +19,10 @@ export interface ReviewCardData {
     comment?: string | null;
 }
 
-interface ReviewCardProps<TReview extends ReviewCardData> {
-    review: TReview;
-    variant?: 'default' | 'compact';
+interface ReviewCardProps {
+    review: ReviewCardData;
     statusSlot?: ReactNode;
     actionSlot?: ReactNode;
-    className?: string;
 }
 
 const getCategoryLabel = (review: ReviewCardData) => {
@@ -37,23 +34,16 @@ const getCategoryLabel = (review: ReviewCardData) => {
     return `Kat. ${review.category} - ${name}`;
 };
 
-export const ReviewCard = <TReview extends ReviewCardData>({
+export const ReviewCard = ({
     review,
-    variant = 'default',
     statusSlot,
     actionSlot,
-    className,
-}: ReviewCardProps<TReview>) => {
+}: ReviewCardProps) => {
     const comment = review.comment?.trim() ?? '';
 
     return (
-        <Card className={cn(variant === 'compact' ? 'p-3' : 'p-4', className)}>
-            <div
-                className={cn(
-                    'space-y-4',
-                    variant === 'compact' && 'space-y-3',
-                )}
-            >
+        <Card className="p-4">
+            <div className="space-y-4">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 gap-3">
                         <UserAvatar
@@ -63,13 +53,7 @@ export const ReviewCard = <TReview extends ReviewCardData>({
 
                         <div className="min-w-0 space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                                <Heading
-                                    level={2}
-                                    className={cn(
-                                        'font-bold',
-                                        variant === 'compact' && 'text-sm',
-                                    )}
-                                >
+                                <Heading level={2} className="font-bold">
                                     {review.authorName}
                                 </Heading>
                                 {statusSlot}

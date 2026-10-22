@@ -4,7 +4,6 @@ import { useCallback, useId, useMemo } from 'react';
 
 import { ChevronDownIcon } from 'lucide-react';
 
-import { Label } from '@/components/ui/label';
 import {
     Popover,
     PopoverContent,
@@ -13,6 +12,7 @@ import {
 
 import { cn } from '@/lib/cn';
 
+import { SelectLabel } from '../SelectLabel';
 import { SelectOptionRow } from '../option-row';
 import { selectTriggerClassName, selectTriggerIconClassName } from '../trigger';
 import type { SelectOption } from '../types';
@@ -95,13 +95,12 @@ export const MultiSelect = ({
 
     return (
         <div className={cn('w-full space-y-2', containerClassName)}>
-            <Label
+            <SelectLabel
                 htmlFor={triggerId}
-                className={cn('whitespace-nowrap', !showLabel && 'sr-only')}
-                aria-invalid={props['aria-invalid']}
-            >
-                {label}
-            </Label>
+                label={label}
+                showLabel={showLabel}
+                invalid={props['aria-invalid']}
+            />
 
             {name
                 ? value.map((item) => (

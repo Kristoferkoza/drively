@@ -136,7 +136,6 @@ const MySchedulePage = async ({
                         <CardContent>
                             <WeeklyAvailabilityHours
                                 availability={availability.weeklyAvailability}
-                                showClosedDays
                             />
                         </CardContent>
                     </Card>

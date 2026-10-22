@@ -1,7 +1,6 @@
-import * as React from 'react';
+import type * as React from 'react';
 import Link from 'next/link';
 
-import { cva, type VariantProps } from 'class-variance-authority';
 import type { LucideIcon } from 'lucide-react';
 import { AlertCircle, ChevronRight, Info } from 'lucide-react';
 
@@ -10,106 +9,38 @@ import { Heading } from '@/components/Heading';
 import { cn } from '@/lib/cn';
 import { safeGet } from '@/utils/safe-get';
 
-const noticeBoxVariants = cva('rounded-lg border', {
-    variants: {
-        variant: {
-            info: 'border-blue-600/40 bg-blue-600/10',
-            warning: 'border-yellow-500/50 bg-yellow-500/12',
-        },
-        size: {
-            sm: 'p-3',
-            default: 'p-4',
-            lg: 'p-5',
-        },
-    },
-    defaultVariants: {
-        variant: 'info',
-        size: 'default',
-    },
-});
+type NoticeVariant = 'info' | 'warning';
+type NoticeSize = 'sm' | 'default';
 
-const noticeBoxIconVariants = cva('shrink-0', {
-    variants: {
-        variant: {
-            info: 'text-info-text',
-            warning: 'text-warning-text',
-        },
-        size: {
-            sm: 'size-5',
-            default: 'size-6',
-            lg: 'size-7',
-        },
-    },
-    defaultVariants: {
-        variant: 'info',
-        size: 'default',
-    },
-});
+interface NoticeTone {
+    box: string;
+    /** Title, description, link and icon all take the variant's colour. */
+    text: string;
+    icon: (className: string) => React.ReactNode;
+}
 
-const noticeBoxTitleVariants = cva('', {
-    variants: {
-        variant: {
-            info: 'text-info-text',
-            warning: 'text-warning-text',
-        },
+const NOTICE_TONES = {
+    info: {
+        box: 'border-blue-600/40 bg-blue-600/10',
+        text: 'text-info-text',
+        icon: (className) => <Info className={className} aria-hidden="true" />,
     },
-    defaultVariants: {
-        variant: 'info',
+    warning: {
+        box: 'border-yellow-500/50 bg-yellow-500/12',
+        text: 'text-warning-text',
+        icon: (className) => (
+            <AlertCircle className={className} aria-hidden="true" />
+        ),
     },
-});
+} as const satisfies Record<NoticeVariant, NoticeTone>;
 
-// `--muted-foreground` is tuned against the surface, not the variant tint, so it
-// fails WCAG AA (4.19:1) on dark warning; the description reuses the title color.
-const noticeBoxDescriptionVariants = cva('', {
-    variants: {
-        variant: {
-            info: 'text-info-text',
-            warning: 'text-warning-text',
-        },
-        size: {
-            sm: 'text-xs',
-            default: 'text-sm',
-            lg: 'text-sm',
-        },
-    },
-    defaultVariants: {
-        variant: 'info',
-        size: 'default',
-    },
-});
-
-const noticeBoxActionVariants = cva(
-    // A thumb's height on a phone. The link sits on its own row at that width,
-    // with the box's padding under it, so the height it takes is its own.
-    'inline-flex items-center font-bold underline underline-offset-4 transition-opacity hover:opacity-80 max-sm:min-h-11',
-    {
-        variants: {
-            variant: {
-                info: 'text-info-text',
-                warning: 'text-warning-text',
-            },
-            size: {
-                sm: 'text-xs',
-                default: 'text-sm',
-                lg: 'text-sm',
-            },
-        },
-        defaultVariants: {
-            variant: 'info',
-            size: 'default',
-        },
-    },
-);
-
-type NoticeBoxVariantProps = VariantProps<typeof noticeBoxVariants>;
-type NoticeVariant = NonNullable<NoticeBoxVariantProps['variant']>;
-type NoticeSize = NonNullable<NoticeBoxVariantProps['size']>;
-
-const NOTICE_TITLE_SIZE: Record<NoticeSize, 'sm' | 'md'> = {
-    sm: 'sm',
-    default: 'sm',
-    lg: 'md',
-};
+const NOTICE_SIZES = {
+    sm: { box: 'p-3', icon: 'size-5', text: 'text-xs' },
+    default: { box: 'p-4', icon: 'size-6', text: 'text-sm' },
+} as const satisfies Record<
+    NoticeSize,
+    { box: string; icon: string; text: string }
+>;
 
 interface NoticeBoxProps extends Omit<
     React.HTMLAttributes<HTMLDivElement>,
@@ -125,39 +56,6 @@ interface NoticeBoxProps extends Omit<
     actionHref?: string;
 }
 
-const DefaultNoticeIcon = ({
-    variant,
-    className,
-}: {
-    variant: NoticeVariant;
-    className?: string;
-}) => {
-    if (variant === 'info') {
-        return <Info className={className} aria-hidden="true" />;
-    }
-
-    return <AlertCircle className={className} aria-hidden="true" />;
-};
-
-const NoticeIcon = ({
-    Icon,
-    variant,
-    className,
-}: {
-    Icon?: LucideIcon;
-    variant: NoticeVariant;
-    className?: string;
-}) => {
-    if (Icon) {
-        return React.createElement(Icon, {
-            className,
-            'aria-hidden': 'true',
-        });
-    }
-
-    return <DefaultNoticeIcon variant={variant} className={className} />;
-};
-
 export const NoticeBox = ({
     variant = 'info',
     size = 'default',
@@ -170,36 +68,32 @@ export const NoticeBox = ({
     className,
     ...props
 }: NoticeBoxProps) => {
+    const tone = safeGet(NOTICE_TONES, variant) ?? NOTICE_TONES.info;
+    const scale = safeGet(NOTICE_SIZES, size) ?? NOTICE_SIZES.default;
+    const iconClassName = cn('shrink-0', tone.text, scale.icon);
+
     return (
         <div
-            className={cn(noticeBoxVariants({ variant, size }), className)}
+            className={cn('rounded-lg border', tone.box, scale.box, className)}
             {...props}
         >
             <div className="flex items-start gap-3">
-                <NoticeIcon
-                    Icon={Icon}
-                    variant={variant}
-                    className={noticeBoxIconVariants({ variant, size })}
-                />
+                {Icon ? (
+                    <Icon className={iconClassName} aria-hidden="true" />
+                ) : (
+                    tone.icon(iconClassName)
+                )}
 
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 space-y-1">
-                            <Heading
-                                level={3}
-                                size={safeGet(NOTICE_TITLE_SIZE, size)}
-                                className={noticeBoxTitleVariants({ variant })}
-                            >
+                            <Heading level={3} size="sm" className={tone.text}>
                                 {title}
                             </Heading>
 
                             {description && (
-                                <p
-                                    className={noticeBoxDescriptionVariants({
-                                        variant,
-                                        size,
-                                    })}
-                                >
+                                // --muted-foreground fails WCAG AA (4.19:1) on dark warning, so the description takes the variant colour.
+                                <p className={cn(tone.text, scale.text)}>
                                     {description}
                                 </p>
                             )}
@@ -209,10 +103,12 @@ export const NoticeBox = ({
                             <div className="shrink-0 sm:pl-4">
                                 <Link
                                     href={actionHref}
-                                    className={noticeBoxActionVariants({
-                                        variant,
-                                        size,
-                                    })}
+                                    className={cn(
+                                        // A thumb's height on a phone, where the link sits on its own row.
+                                        'inline-flex items-center font-bold underline underline-offset-4 transition-opacity hover:opacity-80 max-sm:min-h-11',
+                                        tone.text,
+                                        scale.text,
+                                    )}
                                 >
                                     {actionText}
                                     <ChevronRight

@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import {
-    getMetricTileLabelClassName,
-    getMetricTileValueClassName,
+    METRIC_TILE_LABEL_CLASS_NAME,
+    getMetricTileStyles,
 } from '@/components/metrics/metric-tile-styles';
 
 // The `label` role has to exist as a token rather than an ad-hoc class, and
@@ -77,18 +77,10 @@ describe('font roles (name parity with mobile)', () => {
 });
 
 describe('MetricTile adopts the roles', () => {
-    it('each variant label speaks in the text-label role', () => {
-        for (const variant of [
-            'card',
-            'summary',
-            'bordered',
-            'inline',
-        ] as const) {
-            const className = getMetricTileLabelClassName(variant);
-            assert.match(className, /font-heading/);
-            assert.match(className, /text-label/);
-            assert.match(className, /uppercase/);
-        }
+    it('the label speaks in the text-label role', () => {
+        assert.match(METRIC_TILE_LABEL_CLASS_NAME, /font-heading/);
+        assert.match(METRIC_TILE_LABEL_CLASS_NAME, /text-label/);
+        assert.match(METRIC_TILE_LABEL_CLASS_NAME, /uppercase/);
     });
 
     it('each variant value uses tabular figures', () => {
@@ -98,7 +90,7 @@ describe('MetricTile adopts the roles', () => {
             'bordered',
             'inline',
         ] as const) {
-            assert.match(getMetricTileValueClassName(variant), /tabular-nums/);
+            assert.match(getMetricTileStyles(variant).value, /tabular-nums/);
         }
     });
 });

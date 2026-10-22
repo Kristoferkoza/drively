@@ -47,7 +47,6 @@ export const SingleDatePicker = ({
     popoverClassName,
     align = 'start',
     value,
-    defaultValue = '',
     onValueChange,
     'aria-label': ariaLabel,
     'aria-describedby': ariaDescribedBy,
@@ -57,25 +56,14 @@ export const SingleDatePicker = ({
     disableFutureDates,
 }: SingleDatePickerProps) => {
     const [open, setOpen] = useState(false);
-    const [localValue, setLocalValue] = useState(defaultValue);
-    const selectedValue = value ?? localValue;
-    const selectedDate = parseDateInputValue(selectedValue);
+    const selectedDate = parseDateInputValue(value);
     // react-aria compares the controlled value by reference: a fresh object per
     // render reset the half-typed segments on every keystroke.
-    const fieldValue = useMemo(
-        () => toCalendarDateValue(selectedValue),
-        [selectedValue],
-    );
+    const fieldValue = useMemo(() => toCalendarDateValue(value), [value]);
     const fieldName = ariaLabel ?? 'Data';
     const todayValue = today(getLocalTimeZone());
 
-    const updateValue = (nextValue: string) => {
-        if (value === undefined) {
-            setLocalValue(nextValue);
-        }
-
-        onValueChange?.(nextValue);
-    };
+    const updateValue = (nextValue: string) => onValueChange?.(nextValue);
 
     return (
         <div className={cn('relative', className)}>
@@ -83,7 +71,7 @@ export const SingleDatePicker = ({
                 <input
                     type="hidden"
                     name={name}
-                    value={selectedValue}
+                    value={value}
                     required={required}
                     disabled={disabled}
                 />

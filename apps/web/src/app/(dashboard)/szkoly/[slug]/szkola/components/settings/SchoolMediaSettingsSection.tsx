@@ -53,9 +53,6 @@ export const SchoolMediaSettingsSection = ({
     );
     const disabled = !canEdit;
 
-    // The upload limit is not set here: ImageUploadControl already reports it
-    // through onUploadLimitChange on every success and error path, so doing it
-    // again set the same state twice.
     const handleCoverUploaded = (imageUrl: string) =>
         setCoverImageUrl(imageUrl);
     const handleCoverDeleted = () => setCoverImageUrl('');

@@ -25,8 +25,6 @@ type StarRatingFormFieldProps<
     TTransformedValues = TFieldValues,
 > = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> & {
     disabled?: boolean;
-    radioClassName?: string;
-    starClassName?: string;
 };
 
 export const StarRatingFormField = <
@@ -43,8 +41,6 @@ export const StarRatingFormField = <
     messageClassName,
     showLabel = true,
     disabled,
-    radioClassName,
-    starClassName,
 }: StarRatingFormFieldProps<TFieldValues, TName, TTransformedValues>) => (
     <FormField<TFieldValues, TName, TTransformedValues>
         control={control}
@@ -74,8 +70,6 @@ export const StarRatingFormField = <
                             aria-label={
                                 typeof label === 'string' ? label : 'Ocena'
                             }
-                            radioClassName={radioClassName}
-                            starClassName={starClassName}
                         />
                     </FormControl>
                     {description && (

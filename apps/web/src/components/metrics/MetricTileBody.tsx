@@ -1,9 +1,8 @@
 import { cn } from '@/lib/cn';
 
 import {
-    getMetricTileIconClassName,
-    getMetricTileLabelClassName,
-    getMetricTileValueClassName,
+    METRIC_TILE_LABEL_CLASS_NAME,
+    getMetricTileStyles,
 } from './metric-tile-styles';
 import type { MetricTileBodyProps } from './metric-tile-types';
 
@@ -17,11 +16,6 @@ type MetricValueProps = Pick<
     'value' | 'valueClassName' | 'variant'
 >;
 
-type MetricHelperProps = Pick<
-    MetricTileBodyProps,
-    'helper' | 'helperClassName'
->;
-
 const MetricLabel = ({
     icon: Icon,
     label,
@@ -31,12 +25,7 @@ const MetricLabel = ({
 }: MetricLabelProps) => {
     if (!Icon) {
         return (
-            <p
-                className={cn(
-                    getMetricTileLabelClassName(variant),
-                    labelClassName,
-                )}
-            >
+            <p className={cn(METRIC_TILE_LABEL_CLASS_NAME, labelClassName)}>
                 {label}
             </p>
         );
@@ -46,15 +35,12 @@ const MetricLabel = ({
         <div
             className={cn(
                 'flex items-center gap-2',
-                getMetricTileLabelClassName(variant),
+                METRIC_TILE_LABEL_CLASS_NAME,
                 labelClassName,
             )}
         >
             <Icon
-                className={cn(
-                    getMetricTileIconClassName(variant),
-                    iconClassName,
-                )}
+                className={cn(getMetricTileStyles(variant).icon, iconClassName)}
                 aria-hidden="true"
             />
             <span>{label}</span>
@@ -63,24 +49,15 @@ const MetricLabel = ({
 };
 
 const MetricValue = ({ value, variant, valueClassName }: MetricValueProps) => (
-    <p className={cn(getMetricTileValueClassName(variant), valueClassName)}>
+    <p className={cn(getMetricTileStyles(variant).value, valueClassName)}>
         {value}
     </p>
 );
 
-const MetricHelper = ({ helper, helperClassName }: MetricHelperProps) => {
+const MetricHelper = ({ helper }: Pick<MetricTileBodyProps, 'helper'>) => {
     if (!helper) return null;
 
-    return (
-        <p
-            className={cn(
-                'text-muted-foreground mt-1 text-xs',
-                helperClassName,
-            )}
-        >
-            {helper}
-        </p>
-    );
+    return <p className="text-muted-foreground mt-1 text-xs">{helper}</p>;
 };
 
 export const MetricTileBody = ({ variant, ...props }: MetricTileBodyProps) => {
@@ -93,7 +70,7 @@ export const MetricTileBody = ({ variant, ...props }: MetricTileBodyProps) => {
                     <div className="bg-muted flex size-10 items-center justify-center rounded-full">
                         <Icon
                             className={cn(
-                                getMetricTileIconClassName(variant),
+                                getMetricTileStyles(variant).icon,
                                 props.iconClassName,
                             )}
                             aria-hidden="true"

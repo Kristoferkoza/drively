@@ -1,8 +1,7 @@
 'use client';
 
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo } from 'react';
 
-import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -13,6 +12,7 @@ import {
 
 import { cn } from '@/lib/cn';
 
+import { SelectLabel } from '../SelectLabel';
 import { getClearOptionLabel, normalizeOptions } from '../utils';
 import type { SingleSelectProps } from './types';
 
@@ -25,7 +25,6 @@ export const SingleSelect = ({
     placeholder = 'Wybierz',
     options: optionsInput,
     value,
-    defaultValue = '',
     onValueChange,
     disabled,
     clearOptionText,
@@ -38,21 +37,16 @@ export const SingleSelect = ({
 }: SingleSelectProps) => {
     const uniqueId = useId();
     const selectId = id ?? uniqueId;
-    const [localValue, setLocalValue] = useState(defaultValue);
 
     const options = useMemo(
         () => normalizeOptions(optionsInput),
         [optionsInput],
     );
 
-    const currentValue = value ?? localValue;
-
     const selectedLabel = useMemo(() => {
-        if (!currentValue) return placeholder;
-        return (
-            options.find((o) => o.value === currentValue)?.label || placeholder
-        );
-    }, [options, currentValue, placeholder]);
+        if (!value) return placeholder;
+        return options.find((o) => o.value === value)?.label || placeholder;
+    }, [options, value, placeholder]);
 
     const handleChange = useCallback(
         (nextValue: string) => {
@@ -61,28 +55,23 @@ export const SingleSelect = ({
             const normalizedValue =
                 nextValue === CLEAR_SELECT_VALUE ? '' : nextValue;
 
-            if (value === undefined) setLocalValue(normalizedValue);
             onValueChange?.(normalizedValue);
         },
-        [disabled, onValueChange, value],
+        [disabled, onValueChange],
     );
 
     return (
         <div className={cn('grid w-full gap-2', containerClassName)}>
-            <Label
+            <SelectLabel
                 htmlFor={selectId}
-                className={cn(
-                    'whitespace-nowrap',
-                    !showLabel && 'sr-only',
-                    labelClassName,
-                )}
-                aria-invalid={props['aria-invalid']}
-            >
-                {label}
-            </Label>
+                label={label}
+                showLabel={showLabel}
+                invalid={props['aria-invalid']}
+                className={labelClassName}
+            />
 
             <Select
-                value={currentValue}
+                value={value}
                 onValueChange={handleChange}
                 disabled={disabled}
                 {...props}

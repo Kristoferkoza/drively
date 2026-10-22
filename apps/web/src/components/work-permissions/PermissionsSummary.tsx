@@ -15,50 +15,22 @@ import {
 
 interface PermissionsSummaryProps {
     permissions: WorkPermissions;
-    visibleCount?: number;
-    showLabel?: boolean;
 }
 
 export const PermissionsSummary = ({
     permissions,
-    visibleCount = 1,
-    showLabel = false,
 }: PermissionsSummaryProps) => {
     const enabledPermissions = PERMISSION_KEYS.filter((permission) =>
         hasPermission(permissions, permission),
     ).map(getPermissionLabel);
+    const [first, ...hidden] = enabledPermissions;
 
-    const label = showLabel ? 'Uprawnienia: ' : '';
-
-    if (!enabledPermissions.length) {
-        return (
-            <>
-                {label}
-                Brak
-            </>
-        );
-    }
-
-    const count = Math.max(
-        1,
-        Math.min(visibleCount, enabledPermissions.length),
-    );
-    const visible = enabledPermissions.slice(0, count);
-    const hidden = enabledPermissions.slice(count);
-
-    if (!hidden.length) {
-        return (
-            <span>
-                {label}
-                <span>{visible.join(', ')}</span>
-            </span>
-        );
-    }
+    if (!first) return <>Brak</>;
+    if (!hidden.length) return <span>{first}</span>;
 
     return (
         <span>
-            {label}
-            <span>{visible.join(', ')}</span>
+            <span>{first}</span>
             <span className="whitespace-nowrap">
                 {` i ${hidden.length} więcej `}
 

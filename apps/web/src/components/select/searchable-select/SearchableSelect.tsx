@@ -4,7 +4,6 @@ import { useId, useMemo, useState } from 'react';
 
 import { ChevronDownIcon } from 'lucide-react';
 
-import { Label } from '@/components/ui/label';
 import {
     Popover,
     PopoverContent,
@@ -13,12 +12,13 @@ import {
 
 import { cn } from '@/lib/cn';
 
+import { SelectLabel } from '../SelectLabel';
 import { selectTriggerClassName, selectTriggerIconClassName } from '../trigger';
 import { getClearOptionLabel, normalizeOptions } from '../utils';
 import { SearchableOptionList } from './SearchableOptionList';
 import type { SearchableOption } from './types';
 
-/** Takes the same props as `SingleSelect`, so a field moves between them by changing the name. */
+/** Shares `SingleSelect`'s core props (label, options, value, the clear option, container and trigger classes); `labelClassName`, `required` and `name` are `SingleSelect`'s alone. */
 export const SearchableSelect = ({
     id,
     label,
@@ -80,13 +80,12 @@ export const SearchableSelect = ({
 
     return (
         <div className={cn('grid w-full min-w-0 gap-2', containerClassName)}>
-            <Label
+            <SelectLabel
                 htmlFor={triggerId}
-                className={cn('whitespace-nowrap', !showLabel && 'sr-only')}
-                aria-invalid={ariaProps['aria-invalid']}
-            >
-                {label}
-            </Label>
+                label={label}
+                showLabel={showLabel}
+                invalid={ariaProps['aria-invalid']}
+            />
 
             {/* Modal, so the list keeps the wheel: a modal dialog's scroll lock otherwise
                 swallows it, because the list renders in a portal outside the dialog. */}

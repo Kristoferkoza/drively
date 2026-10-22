@@ -1,23 +1,11 @@
 import { cn } from '@/lib/cn';
 import type { DayAvailability, DayOfWeek } from '@/lib/time';
-import type { DayLabelVariant } from '@/lib/time/constants';
 import { formatDayAvailability, getDayLabel } from '@/lib/time/utils';
 
 interface DayAvailabilityHoursProps {
-    /** Day of week to display (e.g. monday, tuesday). */
     day: DayOfWeek;
-
     dayAvailability: DayAvailability;
-
-    /** @default 'full' */
-    dayLabelVariant?: DayLabelVariant;
-
-    /** Label for a closed day. @default 'Zamknięte' */
-    closedLabel?: string;
-
-    className?: string;
-
-    isToday?: boolean;
+    isToday: boolean;
 }
 
 /**
@@ -26,10 +14,7 @@ interface DayAvailabilityHoursProps {
 export const DayAvailabilityHours = ({
     day,
     dayAvailability,
-    dayLabelVariant = 'full',
-    closedLabel = 'Zamknięte',
-    className,
-    isToday = false,
+    isToday,
 }: DayAvailabilityHoursProps) => (
     <div
         aria-current={isToday ? 'date' : undefined}
@@ -38,15 +23,14 @@ export const DayAvailabilityHours = ({
             'hover:bg-muted/30 grid grid-cols-1 gap-1 rounded-md px-2 py-1 sm:grid-cols-[max-content_minmax(0,1fr)] sm:items-start sm:gap-4 sm:px-3',
             // Make highlight look good even when stacked
             isToday && 'bg-muted/50 hover:bg-muted/80 font-bold',
-            className,
         )}
     >
         <div className="text-muted-foreground whitespace-nowrap capitalize">
-            {getDayLabel(day, dayLabelVariant)}
+            {getDayLabel(day)}
         </div>
 
         <div className="min-w-0 text-left wrap-break-word sm:justify-self-end sm:text-right">
-            {formatDayAvailability(dayAvailability, closedLabel)}
+            {formatDayAvailability(dayAvailability)}
         </div>
     </div>
 );

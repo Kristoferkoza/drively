@@ -4,7 +4,7 @@ import type { SelectOptionInput } from '../types';
 
 type SelectProps = Omit<
     React.ComponentProps<typeof Select.Root>,
-    'value' | 'onValueChange'
+    'value' | 'defaultValue' | 'onValueChange'
 >;
 
 export interface SingleSelectBaseProps extends SelectProps {
@@ -30,7 +30,6 @@ export interface SingleSelectBaseProps extends SelectProps {
 }
 
 export type SingleSelectProps = SingleSelectBaseProps & {
-    value?: string;
-    defaultValue?: string;
+    value: string;
     onValueChange?: (value: string) => void;
 };

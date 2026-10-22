@@ -7,7 +7,6 @@ type PopoverAlign = 'center' | 'end' | 'start';
 
 interface DatePickerBaseProps {
     id?: string;
-    name?: string;
     disabled?: boolean;
     required?: boolean;
     placeholder?: string;
@@ -29,15 +28,14 @@ interface DatePickerBaseProps {
 
 export interface SingleDatePickerProps extends DatePickerBaseProps {
     mode?: 'single';
-    value?: string;
-    defaultValue?: string;
+    name?: string;
+    value: string;
     onValueChange?: (value: string) => void;
 }
 
 export interface RangeDatePickerProps extends DatePickerBaseProps {
     mode: 'range';
-    value?: DateRangeValue;
-    defaultValue?: DateRangeValue;
+    value: DateRangeValue;
     onValueChange?: (value: DateRangeValue) => void;
     names?: {
         from?: string;

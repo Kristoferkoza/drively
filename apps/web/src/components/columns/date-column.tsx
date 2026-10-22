@@ -6,14 +6,11 @@ import { DateTime, type DateTimeFormat } from '../time/DateTime';
 export const createDateColumn = <T,>(
     accessor: ExtractKeys<T, Date | null> | ((row: T) => Date | null),
     header: string,
-    format: Exclude<DateTimeFormat, 'custom'> = 'date',
-    className?: string,
+    format: DateTimeFormat = 'date',
 ) => {
     const cell = (_: T, date: Date | null) => {
         return (
-            <div className={className}>
-                {date ? <DateTime date={date} format={format} /> : '-'}
-            </div>
+            <div>{date ? <DateTime date={date} format={format} /> : '-'}</div>
         );
     };
 

@@ -20,7 +20,10 @@ type CheckboxFormFieldProps<
     TFieldValues extends FieldValues,
     TName extends FieldPath<TFieldValues>,
     TTransformedValues = TFieldValues,
-> = SharedFormFieldProps<TFieldValues, TName, TTransformedValues> & {
+> = Omit<
+    SharedFormFieldProps<TFieldValues, TName, TTransformedValues>,
+    'showLabel'
+> & {
     disabled?: boolean;
     checkboxClassName?: string;
     contentClassName?: string;

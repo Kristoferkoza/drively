@@ -30,7 +30,6 @@ export const RangeDatePicker = ({
     popoverClassName,
     align = 'start',
     value,
-    defaultValue = {},
     onValueChange,
     names,
     'aria-label': ariaLabel,
@@ -42,18 +41,12 @@ export const RangeDatePicker = ({
 }: RangeDatePickerProps) => {
     const [open, setOpen] = useState(false);
     const [hasRangeStartClick, setHasRangeStartClick] = useState(false);
-    const [localValue, setLocalValue] = useState<DateRangeValue>(defaultValue);
-    const selectedValue = value ?? localValue;
     const selectedRange: DateRange = {
-        from: parseDateInputValue(selectedValue.from),
-        to: parseDateInputValue(selectedValue.to),
+        from: parseDateInputValue(value.from),
+        to: parseDateInputValue(value.to),
     };
 
     const updateValue = (nextValue: DateRangeValue) => {
-        if (value === undefined) {
-            setLocalValue(nextValue);
-        }
-
         onValueChange?.(nextValue);
 
         const hasCompleteRange = Boolean(nextValue.from && nextValue.to);
@@ -81,7 +74,7 @@ export const RangeDatePicker = ({
                 <input
                     type="hidden"
                     name={names.from}
-                    value={selectedValue.from ?? ''}
+                    value={value.from ?? ''}
                     required={required}
                     disabled={disabled}
                 />
@@ -90,7 +83,7 @@ export const RangeDatePicker = ({
                 <input
                     type="hidden"
                     name={names.to}
-                    value={selectedValue.to ?? ''}
+                    value={value.to ?? ''}
                     required={required}
                     disabled={disabled}
                 />
@@ -102,7 +95,7 @@ export const RangeDatePicker = ({
                     id={id}
                     disabled={disabled}
                     placeholder={placeholder}
-                    label={formatRangeLabel(selectedValue)}
+                    label={formatRangeLabel(value)}
                     className={triggerClassName}
                     ariaLabel={ariaLabel}
                     ariaDescribedBy={ariaDescribedBy}

@@ -56,18 +56,10 @@ export const ProfileAvatarTab = ({
         ? uploadLockedDescription
         : uploadReadyDescription;
 
-    const handleUploaded = (
-        avatarUrl: string,
-        uploadLimit?: MediaUploadLimit,
-    ) => {
+    const handleUploaded = (avatarUrl: string) =>
         setProfile((current) => ({ ...current, avatarUrl }));
-        if (uploadLimit) setAvatarUploadLimit(uploadLimit);
-    };
-
-    const handleDeleted = (uploadLimit?: MediaUploadLimit) => {
+    const handleDeleted = () =>
         setProfile((current) => ({ ...current, avatarUrl: '' }));
-        if (uploadLimit) setAvatarUploadLimit(uploadLimit);
-    };
 
     return (
         <section aria-labelledby={titleId} className="space-y-6">

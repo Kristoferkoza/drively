@@ -1,53 +1,46 @@
+import { safeGet } from '@/utils/safe-get';
+
 import type { MetricTileVariant } from './metric-tile-types';
 
-// Tiles inside a card have radius 0, "Tablica": radius shrinks toward the
-// interior (4px section surface, 0 for the interior).
-export const getMetricTileClassName = (variant: MetricTileVariant) => {
-    switch (variant) {
-        case 'bordered':
-            return 'rounded-none border p-4';
-        case 'card':
-        case 'summary':
-        case 'inline':
-            return '';
-    }
-};
+interface MetricTileStyles {
+    /** The wrapper of the variants that do not render as a Card. */
+    tile: string;
+    content: string;
+    value: string;
+    icon: string;
+}
 
-// Tighter on a phone, where two tiles share a row above the list they summarise.
-export const getMetricTileContentClassName = (variant: MetricTileVariant) => {
-    switch (variant) {
-        case 'card':
-            return 'flex items-center gap-2 p-3 sm:gap-3 sm:p-4';
-        case 'summary':
-            return 'space-y-1 p-3 sm:p-4';
-        case 'bordered':
-            return 'space-y-2';
-        case 'inline':
-            return '';
-    }
-};
+const METRIC_TILE_STYLES = {
+    card: {
+        tile: '',
+        // Tighter on a phone, where two tiles share a row above the list they summarise.
+        content: 'flex items-center gap-2 p-3 sm:gap-3 sm:p-4',
+        value: 'text-lg font-bold tabular-nums sm:text-xl',
+        icon: 'size-5 shrink-0',
+    },
+    summary: {
+        tile: '',
+        content: 'space-y-1 p-3 sm:p-4',
+        value: 'text-xl font-bold tabular-nums sm:text-2xl',
+        icon: 'size-4 shrink-0',
+    },
+    bordered: {
+        // Radius 0 inside a card: "Tablica" shrinks the radius toward the interior.
+        tile: 'rounded-none border p-4',
+        content: 'space-y-2',
+        value: 'text-sm tabular-nums',
+        icon: 'size-4 shrink-0',
+    },
+    inline: {
+        tile: '',
+        content: '',
+        value: 'text-foreground text-sm font-bold tabular-nums',
+        icon: 'size-3 shrink-0',
+    },
+} as const satisfies Record<MetricTileVariant, MetricTileStyles>;
 
-// The parameter is inert (every variant labels the same way); it stays because
-// all three call sites pass one and the typography test asserts on it.
-export const getMetricTileLabelClassName = (_variant: MetricTileVariant) =>
+export const getMetricTileStyles = (variant: MetricTileVariant) =>
+    safeGet(METRIC_TILE_STYLES, variant) ?? METRIC_TILE_STYLES.card;
+
+export const METRIC_TILE_LABEL_CLASS_NAME =
     'font-heading text-label text-muted-foreground uppercase';
-
-export const getMetricTileValueClassName = (variant: MetricTileVariant) => {
-    switch (variant) {
-        case 'card':
-            return 'text-lg font-bold tabular-nums sm:text-xl';
-        case 'summary':
-            return 'text-xl font-bold tabular-nums sm:text-2xl';
-        case 'bordered':
-            return 'text-sm tabular-nums';
-        case 'inline':
-            return 'text-foreground text-sm font-bold tabular-nums';
-    }
-};
-
-export const getMetricTileIconClassName = (variant: MetricTileVariant) => {
-    if (variant === 'card') return 'size-5 shrink-0';
-    if (variant === 'inline') return 'size-3 shrink-0';
-
-    return 'size-4 shrink-0';
-};

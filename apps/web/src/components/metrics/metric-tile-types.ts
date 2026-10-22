@@ -11,16 +11,14 @@ export interface MetricTileProps {
     icon?: LucideIcon;
     variant?: MetricTileVariant;
     className?: string;
-    contentClassName?: string;
     labelClassName?: string;
     valueClassName?: string;
-    helperClassName?: string;
     iconClassName?: string;
 }
 
 export type MetricTileBodyProps = Omit<
     MetricTileProps,
-    'className' | 'contentClassName' | 'variant'
+    'className' | 'variant'
 > & {
     variant: MetricTileVariant;
 };

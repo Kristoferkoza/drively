@@ -42,8 +42,8 @@ type ImageUploadControlProps = {
         saveButton: string;
         emptyPreview: string;
     };
-    onUploaded: (imageUrl: string, uploadLimit?: MediaUploadLimit) => void;
-    onDeleted?: (uploadLimit?: MediaUploadLimit) => void;
+    onUploaded: (imageUrl: string) => void;
+    onDeleted?: () => void;
     onUploadLimitChange?: (uploadLimit: MediaUploadLimit) => void;
     uploadAction: (formData: FormData) => Promise<MediaUploadResult>;
     deleteAction?: () => Promise<MediaUploadLimit | undefined>;
@@ -91,7 +91,7 @@ export const ImageUploadControl = ({
                     return uploadAction(formData);
                 })
                 .then((result) => {
-                    onUploaded(result.imageUrl, result.uploadLimit);
+                    onUploaded(result.imageUrl);
                     if (result.uploadLimit) {
                         onUploadLimitChange?.(result.uploadLimit);
                     }
@@ -108,7 +108,7 @@ export const ImageUploadControl = ({
         startTransition(() => {
             deleteAction()
                 .then((nextUploadLimit) => {
-                    onDeleted?.(nextUploadLimit);
+                    onDeleted?.();
                     if (nextUploadLimit) onUploadLimitChange?.(nextUploadLimit);
                     toast.success('Zdjęcie zostało usunięte');
                 })

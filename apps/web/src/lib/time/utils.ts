@@ -1,10 +1,6 @@
 import { safeGet } from '@/utils/safe-get';
 
-import {
-    DAY_LABELS_PL,
-    type DayLabelVariant,
-    type DayOfWeek,
-} from './constants';
+import { DAY_LABELS_PL, type DayOfWeek } from './constants';
 import type { DayAvailability, TimeRange, WeeklyAvailability } from './schemas';
 
 /** Strip the visual spacing a user may type around "HH:mm". */
@@ -48,15 +44,8 @@ export const hasOverlapsInSortedRanges = <T>(
 /**
  * Get a localized label for a day of week.
  */
-export const getDayLabel = (
-    day: DayOfWeek,
-    variant: DayLabelVariant = 'full',
-) => {
-    const labels = safeGet(DAY_LABELS_PL, day);
-    if (!labels) return day;
-
-    return variant === 'short' ? labels.short : labels.full;
-};
+export const getDayLabel = (day: DayOfWeek) =>
+    safeGet(DAY_LABELS_PL, day) ?? day;
 
 /** Format time ranges for UI, e.g. "09:00 - 13:00, 15:00 - 18:00". */
 const formatTimeRanges = (ranges: readonly TimeRange[]) =>
@@ -65,12 +54,8 @@ const formatTimeRanges = (ranges: readonly TimeRange[]) =>
 /**
  * Format a day availability for UI. Returns a closed label if not enabled.
  */
-export const formatDayAvailability = (
-    day: DayAvailability,
-    closedLabel = 'Zamknięte',
-) => {
-    if (!day.enabled) return closedLabel;
-    if (day.ranges.length === 0) return closedLabel; // defensive
+export const formatDayAvailability = (day: DayAvailability) => {
+    if (!day.enabled || day.ranges.length === 0) return 'Zamknięte';
     return formatTimeRanges(day.ranges);
 };
 
