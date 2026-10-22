@@ -2,8 +2,6 @@
 
 import Link from 'next/link';
 
-import { ArrowRight, RotateCcw } from 'lucide-react';
-
 import { SectionHeader } from '@/components/SectionHeader';
 import { Button } from '@/components/ui/button';
 
@@ -18,7 +16,7 @@ import { getMistakesQuizHeading } from '../hooks/theory-practice-flow-state';
 import { useTheoryPracticeFlow } from '../hooks/use-theory-practice-flow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { AnswerKey, MistakeQuestion } from '../lib/mistakes';
-import type { PracticeAnswerResult } from '../lib/practice-answer-types';
+import type { PracticeAnswerResult } from '../lib/schemas';
 import { submitMistakeAnswerAction } from './actions';
 
 interface MistakesQuizClientProps {
@@ -29,18 +27,7 @@ interface MistakesQuizClientProps {
     canCreateExamSession: boolean;
 }
 
-const getNextButtonLabel = (result: PracticeAnswerResult) =>
-    result.resolved ? (
-        <>
-            Następne pytanie
-            <ArrowRight className="size-4 shrink-0" />
-        </>
-    ) : (
-        <>
-            Spróbuj kolejnego
-            <RotateCcw className="size-4 shrink-0" />
-        </>
-    );
+const shouldRemoveQuestion = (result: PracticeAnswerResult) => result.resolved;
 
 export const MistakesQuizClient = ({
     initialMistakes,
@@ -54,10 +41,7 @@ export const MistakesQuizClient = ({
         PracticeAnswerResult
     >({
         initialQuestions: initialMistakes,
-        mode: {
-            type: 'feedback',
-            shouldRemoveQuestion: (result) => result.resolved,
-        },
+        mode: { type: 'feedback', shouldRemoveQuestion },
         submitAnswer: (question, selectedAnswer) =>
             submitMistakeAnswerAction(
                 question.sourceQuestionId,
@@ -134,7 +118,7 @@ export const MistakesQuizClient = ({
                 isPending={quiz.isPending}
                 correctFeedbackTitle="Dobra odpowiedź. Pytanie znika z Twoich błędów."
                 wrongFeedbackTitle="Jeszcze nie. To pytanie zostaje w Twoich błędach."
-                nextButtonLabel={getNextButtonLabel}
+                shouldRemoveQuestion={shouldRemoveQuestion}
                 onSelectAnswer={quiz.handleSelectAnswer}
                 onSubmitAnswer={quiz.handleSubmit}
                 onNextQuestion={quiz.handleNext}

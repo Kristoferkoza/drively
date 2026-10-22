@@ -116,8 +116,7 @@ describe('examSessionPayloadSchema', () => {
     });
 
     it('normalises a null category to undefined instead of letting it travel', () => {
-        // Django sends the category id, which is nullable there, and the hand
-        // written type said `string | undefined`.
+        // Django sends the category id, which is nullable there.
         const parsed = examSessionPayloadSchema.parse({
             ...IN_PROGRESS,
             licenseCategory: null,
@@ -141,6 +140,36 @@ describe('examSessionPayloadSchema', () => {
             currentQuestion: { ...IN_PROGRESS.currentQuestion, points: 4 },
         });
         assert.equal(parsed.success, false, 'points=4 should not pass');
+    });
+
+    it('normalises the media Django sends, which the route passes through raw', () => {
+        const parsed = examSessionPayloadSchema.parse({
+            ...IN_PROGRESS,
+            currentQuestion: {
+                ...IN_PROGRESS.currentQuestion,
+                media: {
+                    type: 'image',
+                    url: '/media/theory/znak.jpg',
+                    mimeType: '',
+                    title: 'znak.jpg',
+                    alt: '',
+                },
+            },
+        });
+        const media = parsed.currentQuestion?.media;
+        assert.ok(media);
+        assert.equal(media.src, '/media/theory/znak.jpg');
+        assert.equal(media.mimeType, undefined);
+        assert.equal(media.alt, 'Materiał do pytania');
+        assert.equal('title' in media, false);
+    });
+
+    it('accepts a question without media, which Django sends as null', () => {
+        const parsed = examSessionPayloadSchema.safeParse({
+            ...IN_PROGRESS,
+            currentQuestion: { ...IN_PROGRESS.currentQuestion, media: null },
+        });
+        assert.equal(parsed.success, true);
     });
 
     it('rejects a status outside the session lifecycle', () => {

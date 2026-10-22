@@ -105,6 +105,9 @@ class MyCourseCalendarRangeQuerySerializer(serializers.Serializer):
 class MyCourseCalendarEventSerializer(CalendarEventSerializer):
     vehicleName = serializers.CharField(required=False)
     category = serializers.CharField(required=False)
+    # The practice hours a lesson took or a slot would take, so the client
+    # compares them with bookablePracticeUnits instead of dividing minutes.
+    durationPracticeUnits = serializers.FloatField()
     # Lesson-only metadata. The window is the school's answer, so the client
     # reads these three instead of counting hours to the start on its own.
     isOwnLesson = serializers.BooleanField(required=False)

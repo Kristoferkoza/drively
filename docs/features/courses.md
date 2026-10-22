@@ -336,6 +336,14 @@ Przełożenie prowadzi na **ten sam ekran wolnych terminów**, co umawianie,
 ta sama lista, ta sama blokada wiersza po stronie serwera, inne tylko
 wywołanie. Osobny ekran powielałby całą resztę po to, żeby zmienić jeden adres.
 
+Ile godzin praktyki zajmuje termin, mówi backend: każda jazda i każdy wolny
+termin w kalendarzu kursanta niesie `durationPracticeUnits`, liczone tak samo
+jak przy rezerwacji. Przy przełożeniu web porównuje godziny wybranego terminu z
+`bookablePracticeUnits` powiększonym o godziny przekładanej jazdy, bo backend
+też oddaje je przed sprawdzeniem limitu; aplikacja nie dzieli minut przez
+długość jednostki. Komunikat o wykorzystanym limicie pojawia się, gdy do
+zarezerwowania została mniej niż godzina, czyli mniej niż najkrótszy termin.
+
 ## Co widzi szkola
 
 Szkola prowadzi kursy kursantow w panelu (**Kursanci**). Dla kazdego kursu ma

@@ -33,6 +33,7 @@ import { StudentNextFreeSlotNotice } from './StudentNextFreeSlotNotice';
 import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';
 import {
+    canReserveSlotForReschedule,
     getStudentScheduleCalendarEventDetails,
     studentCalendarLegendTones,
     toStudentScheduleCalendarEvents,
@@ -43,8 +44,6 @@ import type {
     StudentCalendarRange,
 } from './student-calendar-schemas';
 import { useBookableDayMarks } from './use-bookable-day-marks';
-
-const MINUTES_PER_PRACTICE_UNIT = 60;
 
 const initialLessonActionState: FormState = { success: false };
 
@@ -78,7 +77,7 @@ export const StudentCourseCalendar = ({
     // snapshot, not just the uuid: a reschedule usually crosses into another week.
     const [rescheduleTarget, setRescheduleTarget] = useState<{
         lessonUuid: string;
-        durationMinutes: number;
+        durationPracticeUnits: number;
         startsAt: Date;
         startTime: string;
     } | null>(null);
@@ -108,11 +107,6 @@ export const StudentCourseCalendar = ({
             router.refresh();
         },
     });
-    // The hours freed by the rescheduled lesson count toward the new slot -
-    // without it a learner who has used the full limit could not reschedule
-    // a lesson 1:1 (the backend does the same inside its transaction).
-    const rescheduledUnits =
-        (rescheduleTarget?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
     const legend = toLessonCalendarLegend(
         calendar.legend,
         studentCalendarLegendTones,
@@ -120,9 +114,8 @@ export const StudentCourseCalendar = ({
     const bookableSlotCount = events.filter(
         (event) => event.type === 'bookable_slot',
     ).length;
-    const smallestSlotUnits = 60 / MINUTES_PER_PRACTICE_UNIT;
-    const hasPracticeCapacity =
-        calendar.bookablePracticeUnits >= smallestSlotUnits;
+    // The shortest slot is one practice hour, so less than that books nothing.
+    const hasPracticeCapacity = calendar.bookablePracticeUnits >= 1;
     // No course-level assigned instructor means the backend has nobody's
     // availability to draw new bookable slots from, but the learner's own
     // already-scheduled lessons still render above.
@@ -149,7 +142,7 @@ export const StudentCourseCalendar = ({
                     onReschedule={() =>
                         setRescheduleTarget({
                             lessonUuid: event.uuid,
-                            durationMinutes: event.durationMinutes ?? 0,
+                            durationPracticeUnits: event.durationPracticeUnits,
                             startsAt: event.startsAt,
                             startTime: event.startTime,
                         })
@@ -165,18 +158,17 @@ export const StudentCourseCalendar = ({
         }
 
         if (rescheduleTarget) {
-            const requiredUnits =
-                (event.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
-            const canReserveForReschedule =
-                requiredUnits <=
-                calendar.bookablePracticeUnits + rescheduledUnits;
-
             return (
                 <StudentSlotRescheduleAction
                     courseUuid={courseUuid}
                     lessonUuid={rescheduleTarget.lessonUuid}
                     bookableSlotUuid={event.bookableSlotUuid}
-                    canReserve={canReserveForReschedule}
+                    canReserve={canReserveSlotForReschedule({
+                        slotUnits: event.durationPracticeUnits,
+                        bookableUnits: calendar.bookablePracticeUnits,
+                        rescheduledUnits:
+                            rescheduleTarget.durationPracticeUnits,
+                    })}
                     formAction={rescheduleFormAction}
                     pending={reschedulePending}
                 />

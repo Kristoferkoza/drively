@@ -13,6 +13,8 @@ const rawStudentCalendarEventSchema = z.object({
     type: studentCalendarEventTypeSchema,
     vehicleName: z.string().optional(),
     category: z.string().optional(),
+    // Both kinds: the practice hours the event takes, as the backend counts them.
+    durationPracticeUnits: z.number(),
     // Lesson-only metadata. The window is the backend's answer, carried here.
     isOwnLesson: z.boolean().optional(),
     canReschedule: z.boolean().optional(),

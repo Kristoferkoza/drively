@@ -13,11 +13,11 @@ import { TheoryPracticeSessionView } from '../components/TheoryPracticeSessionVi
 import { TheoryQuestionBadges } from '../components/TheoryQuestionBadges';
 import { useTheoryPracticeFlow } from '../hooks/use-theory-practice-flow';
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
-import type { PracticeAnswerResult } from '../lib/practice-answer-types';
 import type {
     QuickReviewAnswerKey,
     QuickReviewQuestion,
 } from '../lib/quick-review';
+import type { PracticeAnswerResult } from '../lib/schemas';
 import { submitQuickReviewAnswerAction } from './actions';
 
 interface QuickReviewQuizClientProps {

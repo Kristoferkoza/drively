@@ -1,7 +1,6 @@
-import type {
-    ExamQuestionPhase,
-    ExamQuestionState,
-} from './exam-session-types';
+import type { ExamQuestionState } from './schemas';
+
+export type ExamQuestionPhase = 'read' | 'answer' | 'expired';
 
 const SECOND_IN_MS = 1000;
 

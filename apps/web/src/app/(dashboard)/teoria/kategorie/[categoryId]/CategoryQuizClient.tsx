@@ -17,7 +17,7 @@ import type {
     TheoryCategoryQuestion,
 } from '../../lib/category-questions';
 import { getTheoryHrefWithLicenseCategory } from '../../lib/license-category-url';
-import type { PracticeAnswerResult } from '../../lib/practice-answer-types';
+import type { PracticeAnswerResult } from '../../lib/schemas';
 import { submitCategoryPracticeAnswerAction } from './actions';
 
 interface CategoryQuizClientProps {
@@ -28,18 +28,7 @@ interface CategoryQuizClientProps {
     nextCategory: { name: string; href: string } | null;
 }
 
-const getNextButtonLabel = (result: PracticeAnswerResult) =>
-    result.isCorrect ? (
-        <>
-            Następne pytanie
-            <ArrowRight className="size-4 shrink-0" />
-        </>
-    ) : (
-        <>
-            Spróbuj kolejnego
-            <RotateCcw className="size-4 shrink-0" />
-        </>
-    );
+const shouldRemoveQuestion = (result: PracticeAnswerResult) => result.isCorrect;
 
 export const CategoryQuizClient = ({
     categoryId,
@@ -54,10 +43,7 @@ export const CategoryQuizClient = ({
         PracticeAnswerResult
     >({
         initialQuestions,
-        mode: {
-            type: 'feedback',
-            shouldRemoveQuestion: (result) => result.isCorrect,
-        },
+        mode: { type: 'feedback', shouldRemoveQuestion },
         submitAnswer: (question, selectedAnswer) =>
             submitCategoryPracticeAnswerAction(
                 categoryId,
@@ -150,7 +136,7 @@ export const CategoryQuizClient = ({
             isPending={quiz.isPending}
             correctFeedbackTitle="Dobra odpowiedź. Pytanie jest zaliczone w tej sesji nauki."
             wrongFeedbackTitle="Jeszcze nie. To pytanie wróci na koniec kolejki i pojawi się w Twoich błędach."
-            nextButtonLabel={getNextButtonLabel}
+            shouldRemoveQuestion={shouldRemoveQuestion}
             secondaryAction={
                 <Button asChild variant="outline">
                     <Link

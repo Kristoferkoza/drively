@@ -34,7 +34,7 @@ const examQuestionPublicSchema = z.object({
     options: z.array(
         z.object({ key: theoryAnswerKeySchema, label: z.string() }),
     ),
-    media: theoryQuestionMediaSchema.optional(),
+    media: theoryQuestionMediaSchema.nullish(),
 });
 
 const examQuestionStateSchema = examQuestionPublicSchema.extend({
@@ -68,9 +68,7 @@ const examResultSchema = z.object({
 
 export const examSessionPayloadSchema = z.object({
     sessionId: z.string().min(1),
-    // Django sends a nullable category id and the route passes it straight
-    // through, so the value really can arrive as `null` even though the
-    // hand-written type said `string | undefined`.
+    // Django sends a nullable category id and the route passes it straight through.
     licenseCategory: z
         .string()
         .nullish()
@@ -87,3 +85,28 @@ export const examSessionPayloadSchema = z.object({
     reviewQuestions: z.array(examQuestionSchema).nullish(),
     result: examResultSchema.nullable(),
 });
+
+// The backend's verdict on one answer in category practice, quick review and the mistakes quiz.
+export const practiceAnswerResultSchema = z.object({
+    sourceQuestionId: z.string().min(1),
+    selectedAnswer: theoryAnswerKeySchema,
+    isCorrect: z.boolean(),
+    correctAnswer: theoryAnswerKeySchema,
+    explanation: z.string().nullable(),
+    answeredAt: z.string().min(1),
+    resolved: z.boolean(),
+});
+
+export type ExamScope = z.infer<typeof theoryQuestionScopeSchema>;
+export type ExamQuestionOption = z.infer<
+    typeof examQuestionPublicSchema
+>['options'][number];
+export type ExamQuestionState = z.infer<typeof examQuestionStateSchema>;
+export type ExamQuestion = z.infer<typeof examQuestionSchema>;
+export type ExamAnswerRecord = z.infer<typeof examAnswerRecordSchema>;
+export type ExamSessionPayload = z.infer<typeof examSessionPayloadSchema>;
+export type PracticeAnswerResult = z.infer<typeof practiceAnswerResultSchema>;
+
+export type SubmitPracticeAnswerState =
+    | { success: true; result: PracticeAnswerResult }
+    | { success: false; message: string };

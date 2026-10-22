@@ -1,40 +1,24 @@
 import { NextResponse } from 'next/server';
 
+import type { z } from 'zod';
+
 import type {
-    ExamAnswerKey,
-    ExamAnswerRecord,
-    ExamMedia,
     ExamQuestion,
     ExamQuestionOption,
-    ExamQuestionPublic,
-    ExamQuestionState,
     ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+    examSessionPayloadSchema,
+} from '@/app/(dashboard)/teoria/lib/schemas';
 import { parseApiErrorMessage } from '@/lib/api-errors';
-import { examAnswerRequestSchema } from '@/lib/theory/schemas';
+import {
+    examAnswerRequestSchema,
+    type TheoryAnswerKey,
+} from '@/lib/theory/schemas';
 
-type DjangoExamMedia = {
-    type: 'image' | 'video';
-    url?: string | null;
-    mimeType?: string | null;
-    title?: string | null;
-    alt?: string | null;
-};
-
-type DjangoQuestionOption = {
-    key: ExamAnswerKey;
-    label: string;
-};
-
-type DjangoQuestion = {
-    id: string;
-    sourceQuestionId?: string;
-    scope: 'basic' | 'specialist';
-    points: 1 | 2 | 3;
-    text: string;
-    options: DjangoQuestionOption[];
-    media?: DjangoExamMedia | null;
-    correctAnswer?: ExamAnswerKey;
+type DjangoQuestion = Pick<ExamQuestion, 'id' | 'scope' | 'points' | 'text'> & {
+    options: ExamQuestionOption[];
+    // Forwarded as Django sends it: the client's media schema normalises it.
+    media?: unknown;
+    correctAnswer?: TheoryAnswerKey;
     explanation?: string | null;
 };
 
@@ -47,26 +31,28 @@ type DjangoCurrentQuestion = DjangoQuestion & {
 
 type DjangoAnswerRecord = {
     questionId: string;
-    selectedAnswer: ExamAnswerKey | null;
+    selectedAnswer: TheoryAnswerKey | null;
     timedOut: boolean;
     isCorrect?: boolean;
     awardedPoints?: number;
 };
 
-type DjangoExamSessionPayload = {
-    sessionId: string;
-    licenseCategory?: string;
-    accelerated: boolean;
-    status: 'in-progress' | 'finished' | 'expired';
-    currentIndex: number;
-    totalQuestions: number;
+type DjangoExamSessionPayload = Pick<
+    ExamSessionPayload,
+    | 'sessionId'
+    | 'accelerated'
+    | 'status'
+    | 'currentIndex'
+    | 'totalQuestions'
+    | 'result'
+> & {
+    licenseCategory?: string | null;
     startedAt: string;
     serverNow?: string;
     globalDeadlineAt: string;
     currentQuestion: DjangoCurrentQuestion | null;
     answers: DjangoAnswerRecord[];
     reviewQuestions?: DjangoQuestion[] | null;
-    result: ExamSessionPayload['result'];
 };
 
 const parseDateMs = (value: string): number => {
@@ -74,49 +60,16 @@ const parseDateMs = (value: string): number => {
     return Number.isFinite(parsed) ? parsed : 0;
 };
 
-const normalizeString = (value: string | null | undefined): string => {
-    return value?.trim() || '';
-};
+const toExamQuestion = (question: DjangoQuestion) => ({
+    id: question.id,
+    scope: question.scope,
+    points: question.points,
+    text: question.text,
+    options: question.options.map(({ key, label }) => ({ key, label })),
+    media: question.media,
+});
 
-const toExamMedia = (media?: DjangoExamMedia | null): ExamMedia | undefined => {
-    if (!media) return undefined;
-
-    // `media.title` is the file name the importer keys on, so it is neither a
-    // caption nor a usable fallback for the alt text.
-    const alt = normalizeString(media.alt) || 'Materiał do pytania';
-
-    return {
-        type: media.type,
-        src: normalizeString(media.url) || undefined,
-        mimeType: normalizeString(media.mimeType) || undefined,
-        description: alt,
-        alt,
-    };
-};
-
-const toExamOptions = (
-    options: DjangoQuestionOption[],
-): ExamQuestionOption[] => {
-    return options.map((option) => ({
-        key: option.key,
-        label: option.label,
-    }));
-};
-
-const toExamQuestion = (question: DjangoQuestion): ExamQuestionPublic => {
-    return {
-        id: question.id,
-        scope: question.scope,
-        points: question.points,
-        text: question.text,
-        options: toExamOptions(question.options),
-        media: toExamMedia(question.media),
-    };
-};
-
-const toCurrentQuestion = (
-    question: DjangoCurrentQuestion | null,
-): ExamQuestionState | null => {
+const toCurrentQuestion = (question: DjangoCurrentQuestion | null) => {
     if (!question) return null;
 
     return {
@@ -128,7 +81,7 @@ const toCurrentQuestion = (
     };
 };
 
-const toReviewQuestion = (question: DjangoQuestion): ExamQuestion => {
+const toReviewQuestion = (question: DjangoQuestion) => {
     if (!question.correctAnswer) {
         throw new Error(
             `Review question ${question.id} has no correct answer.`,
@@ -138,23 +91,22 @@ const toReviewQuestion = (question: DjangoQuestion): ExamQuestion => {
     return {
         ...toExamQuestion(question),
         correctAnswer: question.correctAnswer,
-        explanation: normalizeString(question.explanation) || undefined,
+        explanation: question.explanation?.trim() || undefined,
     };
 };
 
-const toAnswerRecord = (answer: DjangoAnswerRecord): ExamAnswerRecord => {
-    return {
-        questionId: answer.questionId,
-        selectedAnswer: answer.selectedAnswer,
-        timedOut: answer.timedOut,
-        isCorrect: answer.isCorrect ?? false,
-        awardedPoints: answer.awardedPoints ?? 0,
-    };
-};
+const toAnswerRecord = (answer: DjangoAnswerRecord) => ({
+    questionId: answer.questionId,
+    selectedAnswer: answer.selectedAnswer,
+    timedOut: answer.timedOut,
+    isCorrect: answer.isCorrect ?? false,
+    awardedPoints: answer.awardedPoints ?? 0,
+});
 
+// The client parses this with the schema, so the route answers the schema's input.
 const toFrontendExamSessionPayload = (
     payload: DjangoExamSessionPayload,
-): ExamSessionPayload => {
+): z.input<typeof examSessionPayloadSchema> => {
     return {
         sessionId: payload.sessionId,
         licenseCategory: payload.licenseCategory,

@@ -17,6 +17,7 @@ import {
     getCourseExamKindLabel,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
+import { theoryExamFacts } from '@/lib/theory-exam-facts';
 
 import { ExamDialog } from './ExamDialog';
 
@@ -28,7 +29,8 @@ interface ExamColumnsParams {
 }
 
 const getExamResultLabel = (exam: CourseExam) => {
-    if (exam.theoryPoints !== null) return `${exam.theoryPoints}/74 pkt`;
+    if (exam.theoryPoints !== null)
+        return `${exam.theoryPoints}/${theoryExamFacts.maxScore} pkt`;
     if (exam.practicePassed === true) return 'Praktyka zdana';
     if (exam.practicePassed === false) return 'Praktyka niezdana';
     return '-';

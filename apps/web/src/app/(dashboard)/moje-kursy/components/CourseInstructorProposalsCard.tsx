@@ -127,18 +127,14 @@ export const CourseInstructorProposalsCard = ({
                                         courseUuid={courseUuid}
                                         entityFieldName="proposalUuid"
                                         entityUuid={proposal.uuid}
-                                        accepted
-                                        acceptLabel="Akceptuję zmianę"
-                                        declineLabel="Wolę poczekać"
+                                        direction="accept"
                                         action={respondAction}
                                     />
                                     <ProposalResponseForm
                                         courseUuid={courseUuid}
                                         entityFieldName="proposalUuid"
                                         entityUuid={proposal.uuid}
-                                        accepted={false}
-                                        acceptLabel="Akceptuję zmianę"
-                                        declineLabel="Wolę poczekać"
+                                        direction="decline"
                                         action={respondAction}
                                     />
                                 </div>

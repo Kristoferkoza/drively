@@ -7,7 +7,7 @@ import {
     getQuestionPhase,
     getQuestionRemainingMs,
 } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
-import type { ExamQuestionState } from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamQuestionState } from '@/app/(dashboard)/teoria/lib/schemas';
 
 const SECOND_IN_MS = 1000;
 const START_MS = 1_000_000;

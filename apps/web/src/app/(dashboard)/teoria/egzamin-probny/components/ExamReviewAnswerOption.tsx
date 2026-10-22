@@ -3,19 +3,17 @@ import { Check, X } from 'lucide-react';
 import { BgIcon } from '@/components/BgIcon';
 import { Badge } from '@/components/ui/badge';
 
-import type {
-    ExamAnswerKey,
-    ExamQuestionOption,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamQuestionOption } from '@/app/(dashboard)/teoria/lib/schemas';
 import { cn } from '@/lib/cn';
+import type { TheoryAnswerKey } from '@/lib/theory/schemas';
 
 import { AnswerOptionKey } from '../../components/AnswerOptionKey';
 import { getAnswerTitle } from '../lib/answer-labels';
 
 interface ExamReviewAnswerOptionProps {
     option: ExamQuestionOption;
-    selectedAnswer: ExamAnswerKey | null;
-    correctAnswer: ExamAnswerKey;
+    selectedAnswer: TheoryAnswerKey | null;
+    correctAnswer: TheoryAnswerKey;
 }
 
 export const ExamReviewAnswerOption = ({

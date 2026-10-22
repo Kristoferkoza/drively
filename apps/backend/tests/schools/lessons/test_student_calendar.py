@@ -124,12 +124,14 @@ def test_my_course_calendar_returns_lessons_and_bookable_slots():
     assert lesson_event["status"] == "scheduled"
     assert lesson_event["statusLabel"] == "Zaplanowana i potwierdzona"
     assert lesson_event["tone"] == "primary"
+    assert lesson_event["durationPracticeUnits"] == 1.0
 
     [slot_event] = _events_by_type(response, "bookable_slot")
     assert slot_event["bookableSlotUuid"] == str(bookable_slot.uuid)
     assert slot_event["vehicleUuid"] == str(vehicle.uuid)
     assert slot_event["vehicleName"] == "Toyota Yaris · WI 10001"
     assert slot_event["durationMinutes"] == 90
+    assert slot_event["durationPracticeUnits"] == 1.5
     assert slot_event["canReserve"] is True
     assert slot_event["isBlocking"] is False
 
@@ -263,6 +265,8 @@ def test_my_course_calendar_marks_slot_over_practice_capacity():
     assert response.data["bookablePracticeUnits"] == 1.0
     [slot_event] = _events_by_type(response, "bookable_slot")
     assert slot_event["bookableSlotUuid"] == str(bookable_slot.uuid)
+    # A 90-minute slot takes 1.5 units, over the one unit left.
+    assert slot_event["durationPracticeUnits"] == 1.5
     assert slot_event["canReserve"] is False
     assert slot_event["status"] == "over_capacity"
     assert slot_event["tone"] == "muted"

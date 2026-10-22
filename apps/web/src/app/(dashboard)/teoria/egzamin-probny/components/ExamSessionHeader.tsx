@@ -2,10 +2,8 @@ import { Clock3, Timer } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 
-import type {
-    ExamQuestionPhase,
-    ExamScope,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamQuestionPhase } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
+import type { ExamScope } from '@/app/(dashboard)/teoria/lib/schemas';
 import { safeGet } from '@/utils/safe-get';
 
 import { formatClock } from '../lib/utils';

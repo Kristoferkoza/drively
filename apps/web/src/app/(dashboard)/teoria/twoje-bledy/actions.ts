@@ -4,7 +4,7 @@ import { theoryApiPaths } from '@/server/api-paths/theory';
 
 import { submitPracticeAnswer } from '../lib/actions';
 import type { AnswerKey } from '../lib/mistakes';
-import type { SubmitPracticeAnswerState } from '../lib/practice-answer-types';
+import type { SubmitPracticeAnswerState } from '../lib/schemas';
 
 // The orchestration lives one file over, in `submitPracticeAnswer`, which
 // runs every practice answer through the mutation helper.

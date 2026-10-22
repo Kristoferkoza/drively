@@ -1,12 +1,12 @@
 import { Button } from '@/components/ui/button';
 
-import type { ExamAnswerKey } from '@/app/(dashboard)/teoria/lib/exam-session-types';
 import { cn } from '@/lib/cn';
+import type { TheoryAnswerKey } from '@/lib/theory/schemas';
 
 interface ExamQuestionActionsProps {
     canAnswer: boolean;
     submitting: boolean;
-    selectedAnswer: ExamAnswerKey | null;
+    selectedAnswer: TheoryAnswerKey | null;
     submitButtonLabel: string;
     className?: string;
     onClearAnswer: () => void;

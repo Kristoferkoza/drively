@@ -21,6 +21,7 @@ const normalizeMediaPayload = (value: unknown) => {
     return {
         ...media,
         src: normalizeString(media.src) ?? normalizeString(media.url),
+        mimeType: normalizeString(media.mimeType),
         description: normalizeString(media.description) ?? alt,
         alt,
     };

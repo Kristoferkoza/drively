@@ -33,6 +33,7 @@ export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
     bookableSlotUuid?: string;
     canReserve?: boolean;
     durationMinutes: number;
+    durationPracticeUnits: number;
     vehicleName?: string;
     isOwnLesson?: boolean;
     canReschedule?: boolean;
@@ -73,6 +74,20 @@ const formatLessonDuration = (minutes: number): string => {
     return formatPracticeHours(minutes / 60);
 };
 
+// The lesson being moved gives its hours back first, as the backend counts it
+// inside the reschedule; compared in hundredths, the precision units have.
+export const canReserveSlotForReschedule = ({
+    slotUnits,
+    bookableUnits,
+    rescheduledUnits,
+}: {
+    slotUnits: number;
+    bookableUnits: number;
+    rescheduledUnits: number;
+}): boolean =>
+    Math.round(slotUnits * 100) <=
+    Math.round((bookableUnits + rescheduledUnits) * 100);
+
 /** Maps the learner range read model onto the shared calendar event contract. */
 export const toStudentScheduleCalendarEvents = (
     events: readonly StudentCalendarEvent[],
@@ -86,6 +101,7 @@ export const toStudentScheduleCalendarEvents = (
         bookableSlotUuid: event.bookableSlotUuid,
         canReserve: event.canReserve,
         durationMinutes: event.durationMinutes,
+        durationPracticeUnits: event.durationPracticeUnits,
         vehicleName: event.vehicleName,
         isOwnLesson: event.isOwnLesson,
         canReschedule: event.canReschedule,

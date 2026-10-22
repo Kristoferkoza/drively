@@ -45,6 +45,7 @@ SHARED_FIELDS = [
             [
                 "vehicleName",
                 "category",
+                "durationPracticeUnits",
                 "isOwnLesson",
                 "proposalActionable",
                 "canReschedule",

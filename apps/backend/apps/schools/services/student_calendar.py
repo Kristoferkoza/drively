@@ -2,7 +2,6 @@ from datetime import datetime, timedelta
 
 from django.utils import timezone
 
-from apps.common.aware_datetimes import to_real_utc
 from apps.common.db_scope import set_current_user
 
 from ..date_windows import iter_dates
@@ -10,7 +9,10 @@ from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
 from .calendar import build_calendar_event, local_datetime
-from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT, get_bookable_course_practice_units
+from .lesson_practice_units import (
+    calculate_practice_units_from_time_range,
+    get_bookable_course_practice_units,
+)
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES, lesson_status_display
 from .lessons import expire_unconfirmed_lesson_proposals
 from .student_bookable_slots import (
@@ -39,11 +41,15 @@ def _vehicle_label(vehicle):
     return get_vehicle_display_name(vehicle)
 
 
+def _slot_practice_units(bookable_slot):
+    return calculate_practice_units_from_time_range(
+        local_datetime(bookable_slot.date, bookable_slot.starts_at),
+        local_datetime(bookable_slot.date, bookable_slot.ends_at),
+    )
+
+
 def _can_reserve_slot(bookable_slot, bookable_practice_units):
-    starts_at = local_datetime(bookable_slot.date, bookable_slot.starts_at)
-    ends_at = local_datetime(bookable_slot.date, bookable_slot.ends_at)
-    duration_minutes = int((to_real_utc(ends_at) - to_real_utc(starts_at)).total_seconds() // 60)
-    return duration_minutes / MINUTES_PER_PRACTICE_UNIT <= float(bookable_practice_units)
+    return _slot_practice_units(bookable_slot) <= bookable_practice_units
 
 
 def _build_student_lesson_event(lesson):
@@ -73,6 +79,7 @@ def _build_student_lesson_event(lesson):
         ),
         "vehicleName": vehicle_name,
         "category": lesson.category.code,
+        "durationPracticeUnits": float(lesson.practice_units),
         "isOwnLesson": True,
         "proposalActionable": status == DrivingLessonStatus.PROPOSED,
         **describe_student_lesson_changes(lesson),
@@ -87,7 +94,8 @@ def _build_student_bookable_slot_event(
 ):
     starts_at = local_datetime(bookable_slot.date, bookable_slot.starts_at)
     ends_at = local_datetime(bookable_slot.date, bookable_slot.ends_at)
-    can_reserve = _can_reserve_slot(bookable_slot, bookable_practice_units)
+    practice_units = _slot_practice_units(bookable_slot)
+    can_reserve = practice_units <= bookable_practice_units
     vehicle_name = _vehicle_label(vehicle)
     return {
         **build_calendar_event(
@@ -107,6 +115,7 @@ def _build_student_bookable_slot_event(
             is_blocking=False,
             source="bookable_slot",
         ),
+        "durationPracticeUnits": float(practice_units),
         "bookableSlotUuid": str(bookable_slot.uuid),
         "vehicleUuid": str(vehicle.uuid),
         "vehicleName": vehicle_name,

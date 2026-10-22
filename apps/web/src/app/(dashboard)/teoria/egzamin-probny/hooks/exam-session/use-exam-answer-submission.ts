@@ -2,10 +2,10 @@ import type { Dispatch, SetStateAction } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type {
-    ExamAnswerKey,
     ExamQuestionState,
     ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+} from '@/app/(dashboard)/teoria/lib/schemas';
+import type { TheoryAnswerKey } from '@/lib/theory/schemas';
 
 import type { ExamSessionApiClient } from '../../api/exam-session-client';
 
@@ -27,7 +27,7 @@ interface UseExamAnswerSubmissionOptions {
 
 interface SelectedAnswerState {
     questionId: string | null;
-    answer: ExamAnswerKey | null;
+    answer: TheoryAnswerKey | null;
 }
 
 export const useExamAnswerSubmission = ({
@@ -51,7 +51,7 @@ export const useExamAnswerSubmission = ({
             ? selectedAnswerState.answer
             : null;
     const setSelectedAnswer = useCallback(
-        (nextAnswer: SetStateAction<ExamAnswerKey | null>) => {
+        (nextAnswer: SetStateAction<TheoryAnswerKey | null>) => {
             setSelectedAnswerState((previousState) => {
                 const currentAnswer =
                     previousState.questionId === currentQuestionId

@@ -16,9 +16,7 @@ interface ProposalResponseFormProps {
     /** Hidden field the action reads the entity id from (lesson vs proposal). */
     entityFieldName: 'proposalUuid' | 'lessonUuid';
     entityUuid: string;
-    accepted: boolean;
-    acceptLabel: string;
-    declineLabel: string;
+    direction: 'accept' | 'decline';
     action: (prev: FormState, formData: FormData) => Promise<FormState>;
 }
 
@@ -30,11 +28,13 @@ const initialState: FormState = { success: false };
 const confirmations = {
     proposalUuid: {
         accept: {
+            label: 'Akceptuję zmianę',
             title: 'Zaakceptować zmianę instruktora?',
             description:
                 'Kurs przejmie zaproponowany instruktor, a szkoła dostanie Twoją odpowiedź. Kolejna zmiana będzie wymagała nowej propozycji.',
         },
         decline: {
+            label: 'Wolę poczekać',
             title: 'Zostać przy obecnym instruktorze?',
             description:
                 'Szkoła dostanie informację, że wolisz poczekać, a propozycja przestanie obowiązywać.',
@@ -42,11 +42,13 @@ const confirmations = {
     },
     lessonUuid: {
         accept: {
+            label: 'Potwierdź termin',
             title: 'Potwierdzić ten termin?',
             description:
                 'Jazda trafi do Twojego kalendarza, a instruktor zarezerwuje dla Ciebie ten czas. Odwołać możesz ją w terminie ustalonym przez szkołę; później godziny tej jazdy przepadają.',
         },
         decline: {
+            label: 'Odrzuć propozycję',
             title: 'Odrzucić proponowany termin?',
             description:
                 'Ten termin przepadnie, a szkoła będzie musiała zaproponować nowy.',
@@ -54,7 +56,10 @@ const confirmations = {
     },
 } satisfies Record<
     ProposalResponseFormProps['entityFieldName'],
-    Record<'accept' | 'decline', { title: string; description: string }>
+    Record<
+        ProposalResponseFormProps['direction'],
+        { label: string; title: string; description: string }
+    >
 >;
 
 /** The instructor-change and lesson-reschedule flows differed only in a field name and labels. */
@@ -62,9 +67,7 @@ export const ProposalResponseForm = ({
     courseUuid,
     entityFieldName,
     entityUuid,
-    accepted,
-    acceptLabel,
-    declineLabel,
+    direction,
     action,
 }: ProposalResponseFormProps) => {
     const router = useRouter();
@@ -74,8 +77,7 @@ export const ProposalResponseForm = ({
         onSuccess: () => router.refresh(),
     });
 
-    const direction = accepted ? 'accept' : 'decline';
-    const label = accepted ? acceptLabel : declineLabel;
+    const accepted = direction === 'accept';
     // eslint-disable-next-line security/detect-object-injection -- both keys are closed unions, not user input
     const confirmation = confirmations[entityFieldName][direction];
     // Both answers to one proposal sit side by side, so the id carries the
@@ -101,12 +103,12 @@ export const ProposalResponseForm = ({
                         loading={pending}
                         className="w-full"
                     >
-                        {label}
+                        {confirmation.label}
                     </Button>
                 }
                 title={confirmation.title}
                 description={confirmation.description}
-                confirmLabel={label}
+                confirmLabel={confirmation.label}
                 form={formId}
             />
         </form>

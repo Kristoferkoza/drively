@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
+    canReserveSlotForReschedule,
     getBookableDaysMonthRange,
     getNextFreeSlotSearchRange,
     getStudentScheduleCalendarEventDetails,
@@ -33,6 +34,7 @@ const makeSlotEvent = (
     bookableSlotUuid: 'slot-1',
     vehicleUuid: 'veh-1',
     durationMinutes: 90,
+    durationPracticeUnits: 1.5,
     canReserve: true,
     ...overrides,
 });
@@ -48,6 +50,7 @@ const makeLessonEvent = (
     startTime: '12:00',
     endTime: '13:00',
     durationMinutes: 60,
+    durationPracticeUnits: 1,
     title: 'Twoja jazda',
     subtitle: 'Adam Instruktor · Toyota Yaris · WI 10001',
     status: 'scheduled',
@@ -100,6 +103,7 @@ describe('toStudentScheduleCalendarEvents', () => {
         assert.ok(event);
 
         assert.equal(event.durationMinutes, 60);
+        assert.equal(event.durationPracticeUnits, 1);
         assert.equal(event.isOwnLesson, true);
     });
 
@@ -121,6 +125,39 @@ describe('toStudentScheduleCalendarEvents', () => {
             (detail) => detail.label === 'Długość jazdy',
         );
         assert.equal(length?.value, '2 godz.');
+    });
+});
+
+describe('canReserveSlotForReschedule', () => {
+    it('counts the hours of the lesson being moved back into the limit', () => {
+        assert.equal(
+            canReserveSlotForReschedule({
+                slotUnits: 1.5,
+                bookableUnits: 0,
+                rescheduledUnits: 1.5,
+            }),
+            true,
+        );
+        assert.equal(
+            canReserveSlotForReschedule({
+                slotUnits: 2,
+                bookableUnits: 0.25,
+                rescheduledUnits: 1.5,
+            }),
+            false,
+        );
+    });
+
+    it('lets a slot that equals the limit through despite float sums', () => {
+        // 0.7 + 0.1 is 0.7999999999999999 in floating point.
+        assert.equal(
+            canReserveSlotForReschedule({
+                slotUnits: 0.8,
+                bookableUnits: 0.7,
+                rescheduledUnits: 0.1,
+            }),
+            true,
+        );
     });
 });
 

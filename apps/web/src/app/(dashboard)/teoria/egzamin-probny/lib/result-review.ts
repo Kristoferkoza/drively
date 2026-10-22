@@ -1,9 +1,9 @@
 import type {
-    ExamAnswerKey,
     ExamAnswerRecord,
     ExamQuestion,
     ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+} from '@/app/(dashboard)/teoria/lib/schemas';
+import type { TheoryAnswerKey } from '@/lib/theory/schemas';
 
 export type QuestionReviewStatus =
     'correct' | 'incorrect' | 'unanswered' | 'timed-out';
@@ -12,7 +12,7 @@ export interface QuestionReviewItem {
     question: ExamQuestion;
     questionNumber: number;
     answer: ExamAnswerRecord | null;
-    selectedAnswer: ExamAnswerKey | null;
+    selectedAnswer: TheoryAnswerKey | null;
     awardedPoints: number;
     status: QuestionReviewStatus;
 }

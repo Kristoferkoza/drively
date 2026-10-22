@@ -13,9 +13,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 
-import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/schemas';
 import { cn } from '@/lib/cn';
 import { calculatePercent, formatPercent } from '@/lib/formatters/number';
+import { theoryExamFacts } from '@/lib/theory-exam-facts';
 
 interface ExamResultSummaryProps {
     session: ExamSessionPayload;
@@ -50,8 +51,8 @@ export const ExamResultSummary = ({
 }: ExamResultSummaryProps) => {
     const result = session.result;
     const score = result?.score ?? 0;
-    const maxScore = result?.maxScore ?? 74;
-    const passScore = result?.passScore ?? 68;
+    const maxScore = result?.maxScore ?? theoryExamFacts.maxScore;
+    const passScore = result?.passScore ?? theoryExamFacts.passScore;
     const correctAnswers = result?.correctAnswers ?? 0;
     const totalAnswers = result?.totalAnswers ?? session.totalQuestions;
     const passed = Boolean(result?.passed);

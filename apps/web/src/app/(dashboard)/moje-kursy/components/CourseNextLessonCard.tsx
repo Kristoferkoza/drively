@@ -135,9 +135,7 @@ export const CourseNextLessonCard = ({
                                     courseUuid={courseUuid}
                                     entityFieldName="lessonUuid"
                                     entityUuid={lesson.uuid}
-                                    accepted
-                                    acceptLabel="Potwierdź termin"
-                                    declineLabel="Odrzuć propozycję"
+                                    direction="accept"
                                     action={respondToLessonProposalAction}
                                 />
                             )}
@@ -146,9 +144,7 @@ export const CourseNextLessonCard = ({
                                     courseUuid={courseUuid}
                                     entityFieldName="lessonUuid"
                                     entityUuid={lesson.uuid}
-                                    accepted={false}
-                                    acceptLabel="Potwierdź termin"
-                                    declineLabel="Odrzuć propozycję"
+                                    direction="decline"
                                     action={respondToLessonProposalAction}
                                 />
                             )}

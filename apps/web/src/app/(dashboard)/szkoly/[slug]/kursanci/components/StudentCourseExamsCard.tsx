@@ -13,6 +13,7 @@ import {
     getCourseExamKindLabel,
     getCourseExamTypeLabel,
 } from '@/lib/status/exams';
+import { theoryExamFacts } from '@/lib/theory-exam-facts';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
 
@@ -45,7 +46,7 @@ export const StudentCourseExamsCard = ({
                                     'Bez terminu'
                                 )}
                                 {exam.theoryPoints !== null
-                                    ? ` · ${exam.theoryPoints}/74 pkt`
+                                    ? ` · ${exam.theoryPoints}/${theoryExamFacts.maxScore} pkt`
                                     : ''}
                             </div>
                             {exam.resultNote && (

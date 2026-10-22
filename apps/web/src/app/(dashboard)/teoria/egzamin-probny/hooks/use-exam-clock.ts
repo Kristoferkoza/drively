@@ -4,11 +4,11 @@ import {
     getQuestionPhase,
     getQuestionRemainingMs,
 } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
+import type { ExamQuestionPhase } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
 import type {
-    ExamQuestionPhase,
     ExamQuestionState,
     ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+} from '@/app/(dashboard)/teoria/lib/schemas';
 
 interface UseExamClockParams {
     session: ExamSessionPayload | null;

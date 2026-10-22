@@ -7,12 +7,17 @@ import { AlertCircle, Zap } from 'lucide-react';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import type { PaymentAccessSummary } from '@/lib/payments/schemas';
 import { theoryRoutes } from '@/lib/routes';
+import { theoryExamFacts } from '@/lib/theory-exam-facts';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { getTheoryHrefWithLicenseCategory } from '../lib/license-category-url';
 import type { InProgressExam } from '../lib/theory-summary';
 import { QuickModeCard } from './QuickModeCard';
 import { TheoryExamHeroCard } from './TheoryExamHeroCard';
+
+const QUESTION_FORMS = { one: 'pytanie', few: 'pytania', many: 'pytań' };
+
+const EXAM_FORMAT_LINE = `${formatCountPl(theoryExamFacts.totalQuestions, QUESTION_FORMS)} · ${theoryExamFacts.timeLimitMinutes} min · warunki WORD`;
 
 const LOCKED_DESCRIPTION = isModuleEnabled('marketplace')
     ? 'Dostępne po aktywacji subskrypcji teorii'
@@ -49,7 +54,7 @@ export const TheoryQuickModesSection = ({
                     inProgressExam
                         ? 'Egzamin trwa, wrócisz do tego samego pytania'
                         : canCreateExamSession
-                          ? '32 pytania · 25 min · warunki WORD'
+                          ? EXAM_FORMAT_LINE
                           : 'Darmowy limit na dziś został wykorzystany'
                 }
                 canStart={canCreateExamSession}
@@ -82,11 +87,7 @@ export const TheoryQuickModesSection = ({
                         !hasTheoryAccess
                             ? LOCKED_DESCRIPTION
                             : mistakesCount > 0
-                              ? `Powtórz ${formatCountPl(mistakesCount, {
-                                    one: 'pytanie',
-                                    few: 'pytania',
-                                    many: 'pytań',
-                                })}, w których wystąpił błąd`
+                              ? `Powtórz ${formatCountPl(mistakesCount, QUESTION_FORMS)}, w których wystąpił błąd`
                               : 'Brak błędów do powtórzenia'
                     }
                     icon={AlertCircle}

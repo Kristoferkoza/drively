@@ -5,12 +5,10 @@ import { StickyCTAWrapper } from '@/components/StickyCTAWrapper';
 import { Card, CardContent } from '@/components/ui/card';
 import { RadioGroup } from '@/components/ui/radio';
 
-import type {
-    ExamAnswerKey,
-    ExamQuestionPhase,
-    ExamQuestionState,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamQuestionPhase } from '@/app/(dashboard)/teoria/lib/exam-session-clock';
+import type { ExamQuestionState } from '@/app/(dashboard)/teoria/lib/schemas';
 import { cn } from '@/lib/cn';
+import type { TheoryAnswerKey } from '@/lib/theory/schemas';
 
 import { ExamAnswerOption } from './ExamAnswerOption';
 import { ExamQuestionActions } from './ExamQuestionActions';
@@ -20,11 +18,11 @@ interface ExamQuestionCardProps {
     header: ReactNode;
     question: ExamQuestionState;
     phase: ExamQuestionPhase;
-    selectedAnswer: ExamAnswerKey | null;
+    selectedAnswer: TheoryAnswerKey | null;
     canAnswer: boolean;
     submitting: boolean;
     error: string | null;
-    onSelectAnswer: (answer: ExamAnswerKey) => void;
+    onSelectAnswer: (answer: TheoryAnswerKey) => void;
     onClearAnswer: () => void;
     onSubmit: () => void;
 }
@@ -103,7 +101,7 @@ export const ExamQuestionCard = ({
                                 // '' keeps Radix controlled; undefined would keep the previous question's pick.
                                 value={selectedAnswer ?? ''}
                                 onValueChange={(value) =>
-                                    onSelectAnswer(value as ExamAnswerKey)
+                                    onSelectAnswer(value as TheoryAnswerKey)
                                 }
                                 disabled={!canAnswer}
                             >

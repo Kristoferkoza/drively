@@ -8,7 +8,7 @@ import { BgIcon } from '@/components/BgIcon';
 import { Heading } from '@/components/Heading';
 import { Card, CardContent } from '@/components/ui/card';
 
-import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/schemas';
 
 import { buildQuestionReviewItems } from '../lib/result-review';
 import { QuestionReviewEmptyState } from './QuestionReviewEmptyState';

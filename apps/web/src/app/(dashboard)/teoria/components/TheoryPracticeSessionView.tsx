@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, RotateCcw } from 'lucide-react';
 
 import { FieldErrorMessage } from '@/components/FieldErrorMessage';
 import { Button } from '@/components/ui/button';
@@ -46,7 +46,8 @@ interface TheoryPracticeSessionViewProps<
     wrongFeedbackTitle: string;
     submitButtonLabel?: string;
     pendingSubmitButtonLabel?: string;
-    nextButtonLabel?: ReactNode | ((result: TResult) => ReactNode);
+    /** The feedback mode's predicate: a question it keeps is retried, not left. */
+    shouldRemoveQuestion?: (result: TResult) => boolean;
     secondaryAction?: ReactNode;
     actionsClassName?: string;
     onSelectAnswer: (answer: TAnswer) => void;
@@ -56,17 +57,27 @@ interface TheoryPracticeSessionViewProps<
 
 const getNextButtonContent = <TResult,>(
     result: TResult,
-    nextButtonLabel?: ReactNode | ((result: TResult) => ReactNode),
+    shouldRemoveQuestion?: (result: TResult) => boolean,
 ) => {
-    if (typeof nextButtonLabel === 'function') return nextButtonLabel(result);
-
-    return (
-        nextButtonLabel ?? (
+    if (!shouldRemoveQuestion) {
+        return (
             <>
                 Dalej
                 <ArrowRight className="size-4 shrink-0" />
             </>
-        )
+        );
+    }
+
+    return shouldRemoveQuestion(result) ? (
+        <>
+            Następne pytanie
+            <ArrowRight className="size-4 shrink-0" />
+        </>
+    ) : (
+        <>
+            Spróbuj kolejnego
+            <RotateCcw className="size-4 shrink-0" />
+        </>
     );
 };
 
@@ -86,7 +97,7 @@ export const TheoryPracticeSessionView = <
     wrongFeedbackTitle,
     submitButtonLabel = 'Sprawdź odpowiedź',
     pendingSubmitButtonLabel = 'Sprawdzanie...',
-    nextButtonLabel,
+    shouldRemoveQuestion,
     secondaryAction,
     actionsClassName = 'justify-end gap-2',
     onSelectAnswer,
@@ -159,7 +170,7 @@ export const TheoryPracticeSessionView = <
                     </Button>
                 ) : (
                     <Button onClick={onNextQuestion}>
-                        {getNextButtonContent(result, nextButtonLabel)}
+                        {getNextButtonContent(result, shouldRemoveQuestion)}
                     </Button>
                 )}
 

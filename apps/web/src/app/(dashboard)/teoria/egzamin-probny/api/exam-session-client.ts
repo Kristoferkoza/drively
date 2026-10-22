@@ -1,15 +1,13 @@
-import type {
-    ExamAnswerKey,
-    ExamSessionPayload,
-} from '@/app/(dashboard)/teoria/lib/exam-session-types';
+import type { ExamSessionPayload } from '@/app/(dashboard)/teoria/lib/schemas';
 import { examSessionPayloadSchema } from '@/app/(dashboard)/teoria/lib/schemas';
 import { parseApiErrorMessage } from '@/lib/api-errors';
 import { webApiRoutes } from '@/lib/routes';
+import type { TheoryAnswerKey } from '@/lib/theory/schemas';
 
 interface SubmitExamAnswerParams {
     sessionId: string;
     questionId: string;
-    selectedAnswer: ExamAnswerKey | null;
+    selectedAnswer: TheoryAnswerKey | null;
 }
 
 export interface ExamSessionApiClient {
