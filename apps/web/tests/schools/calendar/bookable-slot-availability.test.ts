@@ -54,6 +54,29 @@ describe('bookable slot availability status', () => {
         assert.equal(status.kind, 'success');
     });
 
+    it('warns when only a school segment covers the range, as the backend refuses it', () => {
+        const status = getBookableSlotAvailabilityStatus({
+            calendarInstructorUuid: instructorUuid,
+            selectedInstructorUuid: instructorUuid,
+            date: '2026-06-23',
+            today: '2026-06-01',
+            startTime: '13:00',
+            endTime: '14:30',
+            calendarEvents: [
+                makeEvent({
+                    type: 'availability_segment',
+                    title: 'Godziny pracy szkoły',
+                    startTime: '08:00',
+                    endTime: '18:00',
+                    isBlocking: false,
+                    instructorUuid: null,
+                }),
+            ],
+        });
+
+        assert.equal(status.kind, 'warning');
+    });
+
     it('warns when a range is outside visible availability', () => {
         const status = getBookableSlotAvailabilityStatus({
             calendarInstructorUuid: instructorUuid,

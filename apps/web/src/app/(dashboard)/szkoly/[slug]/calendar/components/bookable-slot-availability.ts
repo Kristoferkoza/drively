@@ -2,6 +2,7 @@ import { formatIsoDate } from '@/lib/formatters/date';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
 import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
+import { isInstructorAvailabilityEvent } from '../lib/bookable-slot-draft-validation';
 
 export type BookableSlotAvailabilityStatusKind =
     'success' | 'warning' | 'destructive' | 'muted';
@@ -22,9 +23,6 @@ interface GetBookableSlotAvailabilityStatusInput {
     /** `YYYY-MM-DD` in the school's zone; defaults to now. */
     today?: string;
 }
-
-const isAvailabilitySegmentEvent = (event: SchoolCalendarEvent): boolean =>
-    event.type === 'availability_segment' && event.isBlocking === false;
 
 const formatEventRange = (
     event: Pick<SchoolCalendarEvent, 'startTime' | 'endTime'>,
@@ -135,8 +133,8 @@ export const getBookableSlotAvailabilityStatus = ({
         };
     }
 
-    const availabilityEvents = relevantEvents.filter(
-        isAvailabilitySegmentEvent,
+    const availabilityEvents = relevantEvents.filter((event) =>
+        isInstructorAvailabilityEvent(event, selectedInstructorUuid),
     );
 
     if (availabilityEvents.length === 0) {

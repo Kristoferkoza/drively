@@ -5,10 +5,12 @@ import { XIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 import { getScheduleCalendarLegendDotClassName } from '../styles';
+import type { ScheduleCalendarEventTone } from '../types';
 
 interface ScheduleCalendarLegendToggleButtonProps {
     type: string;
     label: string;
+    tone?: ScheduleCalendarEventTone;
     isHidden: boolean;
     onToggle: (type: string) => void;
 }
@@ -17,6 +19,7 @@ interface ScheduleCalendarLegendToggleButtonProps {
 export const ScheduleCalendarLegendToggleButton = ({
     type,
     label,
+    tone,
     isHidden,
     onToggle,
 }: ScheduleCalendarLegendToggleButtonProps) => (
@@ -42,7 +45,7 @@ export const ScheduleCalendarLegendToggleButton = ({
         <span
             className={cn(
                 'size-3 rounded-md transition',
-                getScheduleCalendarLegendDotClassName(type),
+                getScheduleCalendarLegendDotClassName(tone),
                 isHidden && 'opacity-50 grayscale',
             )}
             aria-hidden="true"

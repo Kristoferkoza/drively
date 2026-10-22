@@ -9,18 +9,16 @@ import {
 describe('bookable slot generation error helpers', () => {
     it('adds a refresh-preview hint for stale commit validation errors', () => {
         assert.equal(
-            getBookableSlotGenerationCommitErrorDescription(
-                'Jeden z terminów koliduje z już wystawionym wolnym terminem.',
-            ),
+            getBookableSlotGenerationCommitErrorDescription([
+                'slot_conflicts_with_slot',
+            ]),
             BOOKABLE_SLOT_GENERATION_STALE_PREVIEW_DESCRIPTION,
         );
     });
 
     it('keeps generic permission errors without a refresh-preview hint', () => {
         assert.equal(
-            getBookableSlotGenerationCommitErrorDescription(
-                'Możesz zarządzać tylko własnymi wolnymi terminami.',
-            ),
+            getBookableSlotGenerationCommitErrorDescription(['not_own_slots']),
             undefined,
         );
     });

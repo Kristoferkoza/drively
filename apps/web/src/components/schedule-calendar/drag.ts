@@ -51,12 +51,12 @@ export const isScheduleCalendarEventEditable = (
 const clamp = (value: number, min: number, max: number): number =>
     Math.max(min, Math.min(value, max));
 
-const buildDraft = (
-    event: ScheduleCalendarEvent,
+const buildDraft = <TEvent extends ScheduleCalendarEvent>(
+    event: TEvent,
     mode: 'move' | 'resize',
     startMinutes: number,
     endMinutes: number,
-): ScheduleCalendarEventDraft => ({
+): ScheduleCalendarEventDraft<TEvent> => ({
     event,
     mode,
     newStartTime: formatScheduleCalendarMinutes(startMinutes),
@@ -64,10 +64,10 @@ const buildDraft = (
 });
 
 /** Move: shift both ends by the snapped delta, clamped inside the day. */
-export const buildMoveDraft = (
-    event: ScheduleCalendarEvent,
+export const buildMoveDraft = <TEvent extends ScheduleCalendarEvent>(
+    event: TEvent,
     deltaPx: number,
-): ScheduleCalendarEventDraft => {
+): ScheduleCalendarEventDraft<TEvent> => {
     const startMinutes = parseScheduleTimeToMinutes(event.startTime);
     const endMinutes = parseScheduleTimeToMinutes(event.endTime);
     const duration = endMinutes - startMinutes;
@@ -83,11 +83,11 @@ export const buildMoveDraft = (
 };
 
 /** Resize: move one edge by the snapped delta, keeping a 30min minimum. */
-export const buildResizeDraft = (
-    event: ScheduleCalendarEvent,
+export const buildResizeDraft = <TEvent extends ScheduleCalendarEvent>(
+    event: TEvent,
     edge: 'start' | 'end',
     deltaPx: number,
-): ScheduleCalendarEventDraft => {
+): ScheduleCalendarEventDraft<TEvent> => {
     const startMinutes = parseScheduleTimeToMinutes(event.startTime);
     const endMinutes = parseScheduleTimeToMinutes(event.endTime);
     const rawDelta = snapMinutes(pixelsToMinutes(deltaPx));

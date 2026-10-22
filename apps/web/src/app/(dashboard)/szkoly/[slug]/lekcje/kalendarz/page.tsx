@@ -4,7 +4,7 @@ import { Heading } from '@/components/Heading';
 import { getScheduleCalendarWeek } from '@/components/schedule-calendar';
 import { Badge } from '@/components/ui/badge';
 
-import { lessonCalendarPatternLegend } from '@/lib/lesson/calendar-pattern';
+import { toLessonCalendarLegend } from '@/lib/calendar/event-adapter';
 import { privatePageMetadata } from '@/lib/seo/metadata';
 import { isForbidden } from '@/server';
 import { firstSearchParam } from '@/utils/first-search-param';
@@ -21,7 +21,10 @@ import {
     getSchoolCalendarRange,
     getSchoolLessonSchedulingOptions,
 } from '../../lib/api/school';
-import { withSchoolScheduleCalendarVisualRoles } from '../../lib/calendar-visual-role';
+import {
+    schoolCalendarLegendTones,
+    withSchoolScheduleCalendarVisualRoles,
+} from '../../lib/calendar-visual-role';
 import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 
@@ -132,12 +135,12 @@ const LessonCalendarPage = async ({
     const events = withSchoolScheduleCalendarVisualRoles(
         getInstructorCalendarEvents(calendar.events, selectedInstructorUuid),
     );
-    const legend = [
-        ...calendar.legend.filter((item) =>
+    const legend = toLessonCalendarLegend(
+        calendar.legend.filter((item) =>
             lessonCalendarLegendTypes.has(item.type),
         ),
-        ...lessonCalendarPatternLegend,
-    ];
+        schoolCalendarLegendTones,
+    );
     return (
         <div className="space-y-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">

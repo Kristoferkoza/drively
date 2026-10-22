@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     getPreferredLessonDurationLabel,
     isPreferredLessonDurationMinutes,
+    preferredLessonDurationFieldSchema,
     preferredLessonDurationOptions,
 } from '@/lib/lesson/preferred-lesson-duration';
 
@@ -22,5 +23,20 @@ describe('preferred lesson duration helpers', () => {
             { value: '120', label: '120 minut' },
         ]);
         assert.equal(getPreferredLessonDurationLabel(90), '90 minut');
+    });
+
+    it('accepts only the exact option text from a form', () => {
+        for (const value of ['60', '90', '120']) {
+            assert.equal(
+                preferredLessonDurationFieldSchema.safeParse(value).success,
+                true,
+            );
+        }
+        for (const value of ['090', ' 90', '90.0', '9e1', '0x5A', '45']) {
+            assert.equal(
+                preferredLessonDurationFieldSchema.safeParse(value).success,
+                false,
+            );
+        }
     });
 });

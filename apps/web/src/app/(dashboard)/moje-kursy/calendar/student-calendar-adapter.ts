@@ -3,6 +3,7 @@ import { addDays, endOfMonth, formatISO, max, startOfMonth } from 'date-fns';
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
+    ScheduleCalendarEventTone,
 } from '@/components/schedule-calendar';
 
 import {
@@ -16,6 +17,16 @@ import type {
     StudentCalendarEventType,
     StudentLessonCancellationCost,
 } from './student-calendar-schemas';
+
+export const studentCalendarLegendTones: ReadonlyMap<
+    string,
+    ScheduleCalendarEventTone
+> = new Map(
+    Object.entries({
+        lesson: 'primary',
+        bookable_slot: 'success',
+    } satisfies Record<StudentCalendarEventType, ScheduleCalendarEventTone>),
+);
 
 /** Adds only what the reservation action needs, so the shared calendar stays domain-agnostic. */
 export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {

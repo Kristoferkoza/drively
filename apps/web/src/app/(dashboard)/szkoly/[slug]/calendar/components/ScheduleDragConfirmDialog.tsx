@@ -24,8 +24,9 @@ import {
 } from '../../szkola/moj-grafik/components/date-exceptions/date-exception-planning';
 import { findDateExceptionBlocker } from '../lib/lesson-conflict-preview';
 import {
-    buildScheduleDragSubmission,
+    buildOneTimeScheduleDragSubmission,
     buildWeeklyAvailabilityFormData,
+    buildWeeklyScheduleDragSubmission,
 } from '../lib/schedule-drag';
 import { DragConfirmDialog } from './DragConfirmDialog';
 
@@ -61,20 +62,9 @@ export const ScheduleDragConfirmDialog = ({
         setPending(true);
         setActiveAction('weekly');
 
-        const submission = buildScheduleDragSubmission({
-            draft,
-            choice: 'weekly',
-            weeklyAvailability,
-        });
-
-        if (submission.kind !== 'weekly') {
-            stopPending();
-            return;
-        }
-
         const formData = buildWeeklyAvailabilityFormData(
             schoolSlug,
-            submission.weeklyAvailability,
+            buildWeeklyScheduleDragSubmission({ draft, weeklyAvailability }),
         );
         const state = await updateMyAvailabilityAction(
             { success: false },
@@ -99,19 +89,8 @@ export const ScheduleDragConfirmDialog = ({
         setPending(true);
         setActiveAction('oneTime');
 
-        const submission = buildScheduleDragSubmission({
-            draft,
-            choice: 'oneTime',
-            weeklyAvailability,
-        });
-
-        if (submission.kind !== 'exceptions') {
-            stopPending();
-            return;
-        }
-
         const newExceptions: EditableAvailabilityDateException[] =
-            submission.exceptions.map((payload) => ({
+            buildOneTimeScheduleDragSubmission({ draft }).map((payload) => ({
                 date: payload.date,
                 from: payload.from,
                 to: payload.to,

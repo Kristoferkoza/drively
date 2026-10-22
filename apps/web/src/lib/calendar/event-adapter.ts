@@ -1,6 +1,7 @@
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
+    ScheduleCalendarEventTone,
     ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
 
@@ -34,12 +35,16 @@ export const toScheduleCalendarEventBase = (
     pattern: getLessonCalendarEventPattern(event),
 });
 
-// The school lesson calendar deliberately does not use this: it filters its own
-// rows and attaches `eventTypes`, so one item can hide several technical types.
+// Each calendar names the tones of its own types, so the shared legend never learns them.
+// Only type, label and tone pass through; a row hiding several types (`eventTypes`) is built by hand.
 export const toLessonCalendarLegend = (
     legend: readonly { type: string; label: string }[],
+    tones: ReadonlyMap<string, ScheduleCalendarEventTone>,
 ): ScheduleCalendarLegendItem[] => [
-    ...legend.map((item) => ({ type: item.type, label: item.label })),
+    ...legend.map(({ type, label }) => {
+        const tone = tones.get(type);
+        return tone ? { type, label, tone } : { type, label };
+    }),
     ...lessonCalendarPatternLegend,
 ];
 

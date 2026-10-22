@@ -181,6 +181,11 @@ zaplanowanych lekcji i aktywnych propozycji. Aktywna propozycja lekcji blokuje
 termin, dopoki kursant jej nie zaakceptuje, nie odrzuci albo nie wygasnie ona 24
 godziny przed startem.
 
+Formularz wolnego terminu w kalendarzu panelu liczy jako dostępność tylko
+grafik wybranego instruktora. Same godziny pracy szkoły nie wystarczą, bo
+backend odrzuca termin spoza grafiku instruktora, więc taki zakres dostaje
+ostrzeżenie „Zakres poza dostępnością” jeszcze przed zapisem.
+
 ### Jazda po terminie, której szkoła jeszcze nie zamknęła
 
 Kalendarz kursanta (zarówno karta **Jazdy** w kursie, jak i zbiorczy

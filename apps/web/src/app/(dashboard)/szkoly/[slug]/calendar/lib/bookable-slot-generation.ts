@@ -1,8 +1,6 @@
 // A thin barrel: schemas, preview and drafts each live in their own module.
 
 export {
-    BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,
-    isGeneratedBookableSlotDuration,
     rawBookableSlotGenerationPreviewSchema,
     rawGeneratedBookableSlotCommitResponseSchema,
 } from './schemas';

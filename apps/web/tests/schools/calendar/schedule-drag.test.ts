@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { ScheduleCalendarEvent } from '@/components/schedule-calendar';
-
 import {
     buildDateExceptionEditSubmission,
-    buildScheduleDragSubmission,
+    buildOneTimeScheduleDragSubmission,
     buildWeeklyAvailabilityFormData,
+    buildWeeklyScheduleDragSubmission,
+    getDragFamily,
     isOwnDateExceptionEditable,
     isOwnWeeklyScheduleEditable,
 } from '@/app/(dashboard)/szkoly/[slug]/calendar/lib/schedule-drag';
+import type { SchoolCalendarEvent } from '@/app/(dashboard)/szkoly/[slug]/lib/schemas/calendar';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { WeeklyAvailability } from '@/lib/time';
 
@@ -28,18 +29,26 @@ const weekly = (): WeeklyAvailability => ({
 });
 
 const scheduleEvent = (
-    overrides: Partial<ScheduleCalendarEvent> = {},
-): ScheduleCalendarEvent => ({
+    overrides: Partial<SchoolCalendarEvent> = {},
+): SchoolCalendarEvent => ({
     uuid: 'slot-1',
     type: 'availability_segment',
     date: MONDAY,
     startsAt: new Date(`${MONDAY}T13:00:00`),
+    endsAt: new Date(`${MONDAY}T19:00:00`),
     startTime: '13:00',
     endTime: '19:00',
+    durationMinutes: 360,
     title: 'Dostępność',
+    subtitle: '',
+    status: 'available',
+    statusLabel: 'Dostępny',
     tone: 'success',
-    manageable: true,
+    note: '',
     isBlocking: false,
+    source: 'weekly_availability',
+    instructorUuid: '00000000-0000-4000-8000-000000000001',
+    instructorName: 'Adam Instruktor',
     ...overrides,
 });
 
@@ -112,54 +121,48 @@ describe('isOwnWeeklyScheduleEditable', () => {
         // schedule, even when its hours coincide with one of their weekly ranges.
         assert.equal(
             isOwnWeeklyScheduleEditable(
+                scheduleEvent({ instructorUuid: null }),
                 {
-                    ...scheduleEvent(),
-                    instructorUuid: null,
-                } as ScheduleCalendarEvent,
-                { selfScoped: true, weeklyAvailability: weekly() },
+                    selfScoped: true,
+                    weeklyAvailability: weekly(),
+                },
             ),
             false,
         );
     });
 });
 
-describe('buildScheduleDragSubmission', () => {
+describe('schedule drag submissions', () => {
     it('weekly choice replaces the matching weekday range (resize)', () => {
-        const result = buildScheduleDragSubmission({
+        const result = buildWeeklyScheduleDragSubmission({
             draft: {
                 event: scheduleEvent(),
                 mode: 'resize',
                 newStartTime: '13:00',
                 newEndTime: '20:00',
             },
-            choice: 'weekly',
             weeklyAvailability: weekly(),
         });
-        assert.equal(result.kind, 'weekly');
-        if (result.kind !== 'weekly') return;
-        assert.deepEqual(result.weeklyAvailability.MONDAY.ranges, [
+        assert.deepEqual(result.MONDAY.ranges, [
             { from: '13:00', to: '20:00' },
         ]);
         // other days untouched
-        assert.deepEqual(result.weeklyAvailability.WEDNESDAY.ranges, [
+        assert.deepEqual(result.WEDNESDAY.ranges, [
             { from: '09:00', to: '13:00' },
         ]);
     });
 
     it('weekly choice replaces the matching weekday range (move)', () => {
-        const result = buildScheduleDragSubmission({
+        const result = buildWeeklyScheduleDragSubmission({
             draft: {
                 event: scheduleEvent(),
                 mode: 'move',
                 newStartTime: '14:00',
                 newEndTime: '20:00',
             },
-            choice: 'weekly',
             weeklyAvailability: weekly(),
         });
-        assert.equal(result.kind, 'weekly');
-        if (result.kind !== 'weekly') return;
-        assert.deepEqual(result.weeklyAvailability.MONDAY.ranges, [
+        assert.deepEqual(result.MONDAY.ranges, [
             { from: '14:00', to: '20:00' },
         ]);
     });
@@ -168,19 +171,15 @@ describe('buildScheduleDragSubmission', () => {
     // part, disjoint by construction, so the backend's overlap validation accepts them.
 
     it('oneTime move closes the vacated part and opens the gained part (both disjoint)', () => {
-        const result = buildScheduleDragSubmission({
+        const result = buildOneTimeScheduleDragSubmission({
             draft: {
                 event: scheduleEvent(),
                 mode: 'move',
                 newStartTime: '14:00',
                 newEndTime: '20:00',
             },
-            choice: 'oneTime',
-            weeklyAvailability: weekly(),
         });
-        assert.equal(result.kind, 'exceptions');
-        if (result.kind !== 'exceptions') return;
-        assert.deepEqual(result.exceptions, [
+        assert.deepEqual(result, [
             {
                 date: MONDAY,
                 from: '13:00',
@@ -199,19 +198,15 @@ describe('buildScheduleDragSubmission', () => {
     });
 
     it('oneTime extend (13-19 → 13-20) only opens the gained tail', () => {
-        const result = buildScheduleDragSubmission({
+        const result = buildOneTimeScheduleDragSubmission({
             draft: {
                 event: scheduleEvent(),
                 mode: 'resize',
                 newStartTime: '13:00',
                 newEndTime: '20:00',
             },
-            choice: 'oneTime',
-            weeklyAvailability: weekly(),
         });
-        assert.equal(result.kind, 'exceptions');
-        if (result.kind !== 'exceptions') return;
-        assert.deepEqual(result.exceptions, [
+        assert.deepEqual(result, [
             {
                 date: MONDAY,
                 from: '19:00',
@@ -223,19 +218,15 @@ describe('buildScheduleDragSubmission', () => {
     });
 
     it('oneTime shrink (13-19 → 13-17) only closes the vacated tail', () => {
-        const result = buildScheduleDragSubmission({
+        const result = buildOneTimeScheduleDragSubmission({
             draft: {
                 event: scheduleEvent(),
                 mode: 'resize',
                 newStartTime: '13:00',
                 newEndTime: '17:00',
             },
-            choice: 'oneTime',
-            weeklyAvailability: weekly(),
         });
-        assert.equal(result.kind, 'exceptions');
-        if (result.kind !== 'exceptions') return;
-        assert.deepEqual(result.exceptions, [
+        assert.deepEqual(result, [
             {
                 date: MONDAY,
                 from: '17:00',
@@ -247,19 +238,15 @@ describe('buildScheduleDragSubmission', () => {
     });
 
     it('oneTime disjoint move closes the whole original and opens the whole new range', () => {
-        const result = buildScheduleDragSubmission({
+        const result = buildOneTimeScheduleDragSubmission({
             draft: {
                 event: scheduleEvent(),
                 mode: 'move',
                 newStartTime: '20:00',
                 newEndTime: '23:00',
             },
-            choice: 'oneTime',
-            weeklyAvailability: weekly(),
         });
-        assert.equal(result.kind, 'exceptions');
-        if (result.kind !== 'exceptions') return;
-        assert.deepEqual(result.exceptions, [
+        assert.deepEqual(result, [
             {
                 date: MONDAY,
                 from: '13:00',
@@ -279,21 +266,19 @@ describe('buildScheduleDragSubmission', () => {
 });
 
 const exceptionEvent = (
-    overrides: Partial<ScheduleCalendarEvent> = {},
-): ScheduleCalendarEvent =>
-    ({
-        ...scheduleEvent({
-            uuid: 'exc-1',
-            type: 'availability_segment',
-            startTime: '10:00',
-            endTime: '12:00',
-            title: 'Niedostępność instruktora',
-            note: 'Urlop',
-            isBlocking: true,
-            ...overrides,
-        }),
+    overrides: Partial<SchoolCalendarEvent> = {},
+): SchoolCalendarEvent =>
+    scheduleEvent({
+        uuid: 'exc-1',
+        type: 'availability_segment',
+        startTime: '10:00',
+        endTime: '12:00',
+        title: 'Niedostępność instruktora',
+        note: 'Urlop',
+        isBlocking: true,
         source: 'availability_exception',
-    }) as ScheduleCalendarEvent;
+        ...overrides,
+    });
 
 const loadedExceptions = (uuids: string[]): AvailabilityDateException[] =>
     uuids.map((uuid) => ({
@@ -434,5 +419,20 @@ describe('buildWeeklyAvailabilityFormData', () => {
         assert.equal(fd.get('MONDAY.ranges.0.to'), '19:00');
         assert.equal(fd.get('TUESDAY.enabled'), 'false');
         assert.equal(fd.get('WEDNESDAY.ranges.0.from'), '09:00');
+    });
+});
+
+describe('getDragFamily', () => {
+    it('sends each event to the confirmation of its own family', () => {
+        assert.equal(
+            getDragFamily({ type: 'lesson', source: 'lesson' }),
+            'lesson',
+        );
+        assert.equal(
+            getDragFamily({ type: 'bookable_slot', source: 'bookable_slot' }),
+            'bookableSlot',
+        );
+        assert.equal(getDragFamily(scheduleEvent()), 'weeklySchedule');
+        assert.equal(getDragFamily(exceptionEvent()), 'dateException');
     });
 });

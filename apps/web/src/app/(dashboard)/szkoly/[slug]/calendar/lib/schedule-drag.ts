@@ -1,7 +1,4 @@
-import type {
-    ScheduleCalendarEvent,
-    ScheduleCalendarEventDraft,
-} from '@/components/schedule-calendar';
+import type { ScheduleCalendarEventDraft } from '@/components/schedule-calendar';
 
 import type { AvailabilityDateException } from '@/lib/availability';
 import {
@@ -11,7 +8,7 @@ import {
     type WeeklyAvailability,
 } from '@/lib/time';
 
-export type ScheduleDragChoice = 'weekly' | 'oneTime';
+import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 
 interface ScheduleDateExceptionPayload {
     date: string;
@@ -21,9 +18,28 @@ interface ScheduleDateExceptionPayload {
     note: string;
 }
 
-export type ScheduleDragSubmission =
-    | { kind: 'weekly'; weeklyAvailability: WeeklyAvailability }
-    | { kind: 'exceptions'; exceptions: ScheduleDateExceptionPayload[] };
+export type ScheduleDragFamily =
+    'lesson' | 'bookableSlot' | 'weeklySchedule' | 'dateException';
+
+/** Which confirmation a dragged event goes to; an availability splits by where it was stored. */
+export const getDragFamily = (
+    event: Pick<SchoolCalendarEvent, 'type' | 'source'>,
+): ScheduleDragFamily => {
+    switch (event.type) {
+        case 'lesson':
+            return 'lesson';
+        case 'bookable_slot':
+            return 'bookableSlot';
+        case 'availability_segment':
+            return event.source === 'availability_exception'
+                ? 'dateException'
+                : 'weeklySchedule';
+        default: {
+            const _exhaustive: never = event.type;
+            return _exhaustive;
+        }
+    }
+};
 
 // new Date(`${date}T00:00:00`).getDay() => 0=Sunday..6=Saturday
 const JS_DAY_TO_WEEKDAY: readonly DayOfWeek[] = [
@@ -65,7 +81,15 @@ const subtractSpan = (a: TimeSpan, b: TimeSpan): TimeSpan[] => {
 
 /** True when this is the instructor's own weekly-derived availability block. */
 export const isOwnWeeklyScheduleEditable = (
-    event: ScheduleCalendarEvent,
+    event: Pick<
+        SchoolCalendarEvent,
+        | 'type'
+        | 'date'
+        | 'startTime'
+        | 'endTime'
+        | 'isBlocking'
+        | 'instructorUuid'
+    >,
     ctx: { selfScoped: boolean; weeklyAvailability: WeeklyAvailability | null },
 ): boolean => {
     if (
@@ -78,7 +102,7 @@ export const isOwnWeeklyScheduleEditable = (
         event.isBlocking !== false ||
         // A school-level segment (instructorUuid: null) is never this
         // instructor's own schedule, even when the hours coincide.
-        (event as { instructorUuid?: string | null }).instructorUuid === null
+        event.instructorUuid === null
     ) {
         return false;
     }
@@ -92,42 +116,38 @@ export const isOwnWeeklyScheduleEditable = (
     );
 };
 
-/** Maps a confirmed drag into the payload for the chosen persistence path. */
-export const buildScheduleDragSubmission = ({
+/** The weekly grid with the dragged weekday range replaced, for "every week". */
+export const buildWeeklyScheduleDragSubmission = ({
     draft,
-    choice,
     weeklyAvailability,
 }: {
     draft: ScheduleCalendarEventDraft;
-    choice: ScheduleDragChoice;
     weeklyAvailability: WeeklyAvailability;
-}): ScheduleDragSubmission => {
+}): WeeklyAvailability => {
     const { event, newStartTime, newEndTime } = draft;
+    const weekday = weekdayOf(event.date);
+    // eslint-disable-next-line security/detect-object-injection -- weekday is a typed DayOfWeek derived from the event date; not user-controlled
+    const day = weeklyAvailability[weekday];
+    const ranges = day.ranges.map((range) =>
+        range.from === event.startTime && range.to === event.endTime
+            ? { from: newStartTime, to: newEndTime }
+            : range,
+    );
+    return { ...weeklyAvailability, [weekday]: { ...day, ranges } };
+};
 
-    if (choice === 'weekly') {
-        const weekday = weekdayOf(event.date);
-        // eslint-disable-next-line security/detect-object-injection -- weekday is a typed DayOfWeek derived from the event date; not user-controlled
-        const day = weeklyAvailability[weekday];
-        const ranges = day.ranges.map((range) =>
-            range.from === event.startTime && range.to === event.endTime
-                ? { from: newStartTime, to: newEndTime }
-                : range,
-        );
-        return {
-            kind: 'weekly',
-            weeklyAvailability: {
-                ...weeklyAvailability,
-                [weekday]: { ...day, ranges },
-            },
-        };
-    }
-
-    // oneTime applies only the delta against the weekly base for this date, so
-    // the exceptions never overlap (the backend rejects overlapping ranges): the
-    // vacated part becomes a closure, the gained part an extra.
+// "This week only" sends just the delta against the weekly base for this date, so
+// the exceptions never overlap (the backend rejects overlapping ranges): the
+// vacated part becomes a closure, the gained part an extra.
+export const buildOneTimeScheduleDragSubmission = ({
+    draft,
+}: {
+    draft: ScheduleCalendarEventDraft;
+}): ScheduleDateExceptionPayload[] => {
+    const { event, newStartTime, newEndTime } = draft;
     const original: TimeSpan = { from: event.startTime, to: event.endTime };
     const next: TimeSpan = { from: newStartTime, to: newEndTime };
-    const exceptions: ScheduleDateExceptionPayload[] = [
+    return [
         ...subtractSpan(original, next).map((span) => ({
             date: event.date,
             from: span.from,
@@ -143,21 +163,23 @@ export const buildScheduleDragSubmission = ({
             note: '',
         })),
     ];
-    return { kind: 'exceptions', exceptions };
 };
 
 // One of the instructor's own date-exception blocks; a weekly-derived one goes
 // through `isOwnWeeklyScheduleEditable`. The match is against the loaded
 // exception, or dragging a narrowed fragment would delete the whole thing.
 export const isOwnDateExceptionEditable = (
-    event: ScheduleCalendarEvent,
+    event: Pick<
+        SchoolCalendarEvent,
+        'uuid' | 'type' | 'source' | 'startTime' | 'endTime'
+    >,
     ctx: {
         selfScoped: boolean;
         dateExceptions: AvailabilityDateException[];
     },
 ): boolean =>
     ctx.selfScoped &&
-    (event as { source?: string }).source === 'availability_exception' &&
+    event.source === 'availability_exception' &&
     event.type === 'availability_segment' &&
     ctx.dateExceptions.some(
         (exception) =>
@@ -172,7 +194,17 @@ export const isOwnDateExceptionEditable = (
  * count as a collision; only an own block (time off) still competes with a lesson.
  */
 export const toInstructorCalendarEvents = <
-    TEvent extends ScheduleCalendarEvent,
+    TEvent extends Pick<
+        SchoolCalendarEvent,
+        | 'uuid'
+        | 'type'
+        | 'date'
+        | 'startTime'
+        | 'endTime'
+        | 'isBlocking'
+        | 'source'
+        | 'instructorUuid'
+    >,
 >(
     events: readonly TEvent[],
     ctx: {

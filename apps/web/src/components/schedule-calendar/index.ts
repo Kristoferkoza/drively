@@ -16,6 +16,7 @@ export type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventDetail,
     ScheduleCalendarEventPattern,
+    ScheduleCalendarEventTone,
     ScheduleCalendarEventVisualRole,
     ScheduleCalendarEventDraft,
     ScheduleCalendarLegendItem,

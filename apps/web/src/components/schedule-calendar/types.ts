@@ -83,6 +83,8 @@ export interface ScheduleCalendarLegendItem {
     type: string;
     label: string;
     eventTypes?: readonly string[];
+    // The colour of the row's dot; a row without one gets the neutral dot.
+    tone?: ScheduleCalendarEventTone;
     // A read-only key for a texture rather than a filter: a status is not a
     // filterable event type, so this row hides nothing.
     pattern?: ScheduleCalendarEventPattern;
@@ -99,7 +101,7 @@ export interface ScheduleCalendarRenderOptions<
     isEventEditable?: (event: TEvent) => boolean;
     // Called on pointer-up. The calendar never persists: the page owns the
     // commit dialog, and this callback arms the pointer-capture layer.
-    onEventDraftChange?: (draft: ScheduleCalendarEventDraft) => void;
+    onEventDraftChange?: (draft: ScheduleCalendarEventDraft<TEvent>) => void;
 }
 
 // Days the date picker marks with a dot (`yyyy-MM-dd`), and what the mark means
@@ -111,8 +113,10 @@ export interface ScheduleCalendarDayMarks {
 }
 
 // Times are `HH:mm` on the event's own date.
-export interface ScheduleCalendarEventDraft {
-    event: ScheduleCalendarEvent;
+export interface ScheduleCalendarEventDraft<
+    TEvent extends ScheduleCalendarEvent = ScheduleCalendarEvent,
+> {
+    event: TEvent;
     mode: 'move' | 'resize';
     newStartTime: string;
     newEndTime: string;

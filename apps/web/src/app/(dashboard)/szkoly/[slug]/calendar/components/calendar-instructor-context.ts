@@ -1,3 +1,4 @@
+import { DEFAULT_PREFERRED_LESSON_DURATION_MINUTES } from '@/lib/lesson/preferred-lesson-duration';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import { schoolRoutes } from '@/lib/routes';
 
@@ -6,10 +7,6 @@ import type {
     SchoolCalendarEvent,
     SchoolCalendarInstructor,
 } from '../../lib/schemas/calendar';
-import {
-    BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,
-    isGeneratedBookableSlotDuration,
-} from '../lib/bookable-slot-generation';
 
 const getCalendarInstructor = (
     instructors: readonly SchoolCalendarInstructor[],
@@ -24,15 +21,12 @@ export const getCalendarInstructorName = (
 export const getCalendarInstructorPreferredLessonDuration = (
     instructors: readonly SchoolCalendarInstructor[],
     instructorUuid?: string,
-): string => {
-    const duration = getCalendarInstructor(
-        instructors,
-        instructorUuid,
-    )?.preferredLessonDurationMinutes;
-
-    if (isGeneratedBookableSlotDuration(duration)) return String(duration);
-    return String(BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION);
-};
+): string =>
+    String(
+        getCalendarInstructor(instructors, instructorUuid)
+            ?.preferredLessonDurationMinutes ??
+            DEFAULT_PREFERRED_LESSON_DURATION_MINUTES,
+    );
 
 export const getLessonSchedulingOptionsForCalendarInstructor = (
     options: LessonSchedulingOptions | null | undefined,

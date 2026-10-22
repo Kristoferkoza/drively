@@ -11,6 +11,7 @@ import {
     getGlobalCalendarDefaultHiddenTypes,
     getGlobalCalendarEventHref,
     getGlobalScheduleCalendarEventDetails,
+    globalCalendarLegendTones,
     toGlobalScheduleCalendarEvents,
     type GlobalScheduleCalendarEvent,
 } from './global-calendar-adapter';
@@ -34,7 +35,8 @@ export const GlobalUserCalendar = ({
         [calendar],
     );
     const legend = useMemo(
-        () => toLessonCalendarLegend(calendar.legend),
+        () =>
+            toLessonCalendarLegend(calendar.legend, globalCalendarLegendTones),
         [calendar],
     );
     const defaultHiddenTypes = useMemo(

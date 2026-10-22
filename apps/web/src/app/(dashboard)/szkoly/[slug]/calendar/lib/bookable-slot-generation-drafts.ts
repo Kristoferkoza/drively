@@ -1,17 +1,17 @@
 import { z } from 'zod';
 
 import {
+    DEFAULT_PREFERRED_LESSON_DURATION_MINUTES,
+    isPreferredLessonDurationMinutes,
+    type PreferredLessonDurationMinutes,
+} from '@/lib/lesson/preferred-lesson-duration';
+import {
     isTimeHHmm,
     normalizeTimeHHmmInput,
     timeToMinutes,
 } from '@/lib/time/utils';
 
-import {
-    BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION,
-    isGeneratedBookableSlotDuration,
-    type BookableSlotGenerationPreview,
-    type GeneratedBookableSlotDuration,
-} from './schemas';
+import type { BookableSlotGenerationPreview } from './schemas';
 
 export interface BookableSlotDraft {
     id: string;
@@ -40,10 +40,10 @@ export const dateSchema = z.iso.date();
 
 const getGeneratedBookableSlotDuration = (
     value: string | number,
-): GeneratedBookableSlotDuration => {
+): PreferredLessonDurationMinutes => {
     const duration = Number(value);
-    if (isGeneratedBookableSlotDuration(duration)) return duration;
-    return BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION;
+    if (isPreferredLessonDurationMinutes(duration)) return duration;
+    return DEFAULT_PREFERRED_LESSON_DURATION_MINUTES;
 };
 
 export const formatMinutesAsTime = (minutes: number) => {
@@ -201,7 +201,7 @@ export const calculateBookableSlotDraftEndTime = (
     if (!isTimeHHmm(normalizedStartTime)) return null;
 
     const durationMinutes = Number(durationMinutesValue);
-    if (!isGeneratedBookableSlotDuration(durationMinutes)) return null;
+    if (!isPreferredLessonDurationMinutes(durationMinutes)) return null;
 
     const endMinutes = timeToMinutes(normalizedStartTime) + durationMinutes;
     if (endMinutes > 24 * 60) return null;

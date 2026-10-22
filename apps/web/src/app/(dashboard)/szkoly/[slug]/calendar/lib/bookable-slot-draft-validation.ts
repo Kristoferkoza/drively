@@ -1,9 +1,14 @@
 import {
+    PREFERRED_LESSON_DURATION_CHOICES_LABEL,
+    isPreferredLessonDurationMinutes,
+} from '@/lib/lesson/preferred-lesson-duration';
+import {
     isTimeHHmm,
     normalizeTimeHHmmInput,
     timeToMinutes,
 } from '@/lib/time/utils';
 
+import type { SchoolCalendarEvent } from '../../lib/schemas/calendar';
 import {
     dateSchema,
     formatMinutesAsTime,
@@ -12,7 +17,6 @@ import {
     type BookableSlotDraft,
     type NormalizedTimeRange,
 } from './bookable-slot-generation-drafts';
-import { generatedBookableSlotDurationSchema } from './schemas';
 
 interface BookableSlotDraftValidationIssue {
     slotId?: string;
@@ -38,15 +42,6 @@ export interface BookableSlotDraftAvailabilityRange {
     endTime: string;
 }
 
-export interface BookableSlotDraftAvailabilityEvent {
-    type: string;
-    date: string;
-    startTime: string;
-    endTime: string;
-    instructorUuid: string | null;
-    isBlocking: boolean;
-}
-
 interface NormalizedDraftSlot {
     id: string;
     label: string;
@@ -62,19 +57,29 @@ const getDraftSlotLabel = (slot: BookableSlotDraft) =>
 
 const getNormalizedTime = (value: string) => normalizeTimeHHmmInput(value);
 
+// The backend books a slot only inside the instructor's own segments, so a school range does not count.
+export const isInstructorAvailabilityEvent = (
+    event: Pick<SchoolCalendarEvent, 'type' | 'isBlocking' | 'instructorUuid'>,
+    instructorUuid: string | undefined,
+): boolean =>
+    event.type === 'availability_segment' &&
+    !event.isBlocking &&
+    event.instructorUuid === instructorUuid;
+
 export const getBookableSlotDraftAvailabilityRangesFromEvents = (
-    events: readonly BookableSlotDraftAvailabilityEvent[],
+    events: readonly Pick<
+        SchoolCalendarEvent,
+        | 'type'
+        | 'date'
+        | 'startTime'
+        | 'endTime'
+        | 'instructorUuid'
+        | 'isBlocking'
+    >[],
     instructorUuid?: string,
 ): BookableSlotDraftAvailabilityRange[] =>
     events
-        .filter(
-            (event) =>
-                event.type === 'availability_segment' && !event.isBlocking,
-        )
-        .filter(
-            (event) =>
-                !instructorUuid || event.instructorUuid === instructorUuid,
-        )
+        .filter((event) => isInstructorAvailabilityEvent(event, instructorUuid))
         .map((event) => ({
             date: event.date,
             startTime: event.startTime,
@@ -107,12 +112,10 @@ const validateSingleDraftSlot = (
         hasError = true;
     }
 
-    if (
-        !generatedBookableSlotDurationSchema.safeParse(parsedDuration).success
-    ) {
+    if (!isPreferredLessonDurationMinutes(parsedDuration)) {
         issues.push({
             slotId: slot.id,
-            message: `Termin ${label} musi mieć długość 60, 90 albo 120 minut.`,
+            message: `Termin ${label} musi mieć długość ${PREFERRED_LESSON_DURATION_CHOICES_LABEL}.`,
         });
         hasError = true;
     }

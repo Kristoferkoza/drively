@@ -1,20 +1,16 @@
 import { z } from 'zod';
 
+import {
+    preferredLessonDurationFieldSchema,
+    preferredLessonDurationSchema,
+} from '@/lib/lesson/preferred-lesson-duration';
 import { isTimeHHmm, normalizeTimeHHmmInput } from '@/lib/time';
 import { timeHHmmSchema } from '@/lib/time/schemas';
-
-export const BOOKABLE_SLOT_GENERATION_DEFAULT_DURATION = 90;
-
-export const generatedBookableSlotDurationSchema = z.union([
-    z.literal(60),
-    z.literal(90),
-    z.literal(120),
-]);
 
 const rawGeneratedBookableSlotSchema = z.object({
     startTime: timeHHmmSchema,
     endTime: timeHHmmSchema,
-    durationMinutes: generatedBookableSlotDurationSchema,
+    durationMinutes: preferredLessonDurationSchema,
 });
 
 const rawBookableSlotGenerationRangeSchema = z.object({
@@ -72,7 +68,7 @@ export const rawBookableSlotGenerationPreviewSchema = z.object({
     instructorUuid: z.uuid(),
     dateFrom: z.iso.date(),
     dateTo: z.iso.date(),
-    preferredDurationMinutes: generatedBookableSlotDurationSchema,
+    preferredDurationMinutes: preferredLessonDurationSchema,
     replaceExistingFreeSlots: z.boolean(),
     existingSlotUuidsToDelete: z.array(z.uuid()),
     days: z.array(rawGeneratedBookableSlotDaySchema),
@@ -84,9 +80,6 @@ export const rawGeneratedBookableSlotCommitResponseSchema = z.object({
     deletedCount: z.number().int().nonnegative(),
 });
 
-export type GeneratedBookableSlotDuration = z.infer<
-    typeof generatedBookableSlotDurationSchema
->;
 export type BookableSlotGenerationRange = z.infer<
     typeof rawBookableSlotGenerationRangeSchema
 >;
@@ -119,11 +112,6 @@ export type GeneratedBookableSlotCommitResponse = z.infer<
     typeof rawGeneratedBookableSlotCommitResponseSchema
 >;
 
-export const isGeneratedBookableSlotDuration = (
-    value: unknown,
-): value is GeneratedBookableSlotDuration =>
-    generatedBookableSlotDurationSchema.safeParse(value).success;
-
 // The shared time schema preprocesses `unknown`; a form field starts from a string.
 const formTimeSchema = z
     .string()
@@ -137,7 +125,7 @@ export const bookableSlotsFormSchema = z
         date: z.string().min(1, 'Wybierz dzień.'),
         startTime: formTimeSchema,
         endTime: formTimeSchema,
-        durationMinutes: z.string().pipe(z.enum(['60', '90', '120'])),
+        durationMinutes: preferredLessonDurationFieldSchema,
         note: z.string(),
     })
     .refine((values) => values.endTime > values.startTime, {

@@ -6,7 +6,11 @@ import {
     rawAvailabilityChangePreviewSchema,
     type AvailabilityChangePreview,
 } from '@/lib/availability';
-import { isPreferredLessonDurationMinutes } from '@/lib/lesson/preferred-lesson-duration';
+import {
+    PREFERRED_LESSON_DURATION_CHOICES_LABEL,
+    isPreferredLessonDurationMinutes,
+    type PreferredLessonDurationMinutes,
+} from '@/lib/lesson/preferred-lesson-duration';
 import { schoolRoutes } from '@/lib/routes/schools';
 import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
@@ -29,7 +33,7 @@ type AvailabilityPreviewState =
 interface InstructorPreferredLessonDurationInput {
     schoolSlug: string;
     instructorUuid?: string;
-    preferredLessonDurationMinutes: 60 | 90 | 120;
+    preferredLessonDurationMinutes: PreferredLessonDurationMinutes;
 }
 
 const AVAILABILITY_PREVIEW_ERROR_MESSAGE =
@@ -83,8 +87,7 @@ const getInstructorPreferredLessonDurationInput = (
     if (!isPreferredLessonDurationMinutes(preferredLessonDurationMinutes)) {
         return {
             success: false,
-            message:
-                'Wybierz preferowaną długość zajęć: 60, 90 albo 120 minut.',
+            message: `Wybierz preferowaną długość zajęć: ${PREFERRED_LESSON_DURATION_CHOICES_LABEL}.`,
         };
     }
 

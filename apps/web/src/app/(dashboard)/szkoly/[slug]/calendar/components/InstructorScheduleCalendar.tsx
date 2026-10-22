@@ -6,7 +6,6 @@ import {
     SCHEDULE_CALENDAR_HIDDEN_LEGEND_TYPES_PARAM_NAME,
     ScheduleCalendar,
     isScheduleCalendarEventEditable,
-    type ScheduleCalendarEvent,
     type ScheduleCalendarEventDraft,
     type ScheduleCalendarLegendItem,
 } from '@/components/schedule-calendar';
@@ -21,9 +20,11 @@ import type {
 } from '../../lib/schemas/calendar';
 import { isBookableSlotEditable } from '../lib/bookable-slot-drag';
 import {
+    getDragFamily,
     isOwnDateExceptionEditable,
     isOwnWeeklyScheduleEditable,
     toInstructorCalendarEvents,
+    type ScheduleDragFamily,
 } from '../lib/schedule-drag';
 import { createBookableSlotCalendarRenderers } from './BookableSlotCalendarActions';
 import { BookableSlotDragConfirmDialog } from './BookableSlotDragConfirmDialog';
@@ -71,10 +72,11 @@ export const InstructorScheduleCalendar = ({
     weeklyAvailability,
     dateExceptions,
 }: InstructorScheduleCalendarProps) => {
-    const [draft, setDraft] = useState<ScheduleCalendarEventDraft | null>(null);
+    const [draft, setDraft] =
+        useState<ScheduleCalendarEventDraft<SchoolCalendarEvent> | null>(null);
 
     const isEventEditable = useCallback(
-        (event: ScheduleCalendarEvent) =>
+        (event: SchoolCalendarEvent) =>
             isScheduleCalendarEventEditable(event) ||
             isOwnWeeklyScheduleEditable(event, {
                 selfScoped,
@@ -111,26 +113,9 @@ export const InstructorScheduleCalendar = ({
             lessonSchedulingOptions,
         });
 
-    // The draft splits by event family and source: a slot, a lesson, an
-    // availability from the weekly schedule, or one from a day exception
-    // (`source == availability_exception`).
-    const draftEventSource = (draft?.event as { source?: string } | undefined)
-        ?.source;
-    const isAvailabilityDraft = draft?.event.type === 'availability_segment';
-    const bookableSlotDraft =
-        draft?.event.type === 'bookable_slot' ? draft : null;
-    const exceptionDraft =
-        isAvailabilityDraft && draftEventSource === 'availability_exception'
-            ? draft
-            : null;
-    const scheduleDraft =
-        isAvailabilityDraft && draftEventSource !== 'availability_exception'
-            ? draft
-            : null;
-    const lessonDraft =
-        draft && !isAvailabilityDraft && draft.event.type !== 'bookable_slot'
-            ? draft
-            : null;
+    const dragFamily = draft ? getDragFamily(draft.event) : null;
+    const draftFor = (family: ScheduleDragFamily) =>
+        dragFamily === family ? draft : null;
 
     return (
         <>
@@ -152,25 +137,25 @@ export const InstructorScheduleCalendar = ({
             />
             <LessonDragConfirmDialog
                 schoolSlug={schoolSlug}
-                draft={lessonDraft}
+                draft={draftFor('lesson')}
                 onClose={() => setDraft(null)}
             />
             <ScheduleDragConfirmDialog
                 schoolSlug={schoolSlug}
-                draft={scheduleDraft}
+                draft={draftFor('weeklySchedule')}
                 weeklyAvailability={weeklyAvailability}
                 dateExceptions={dateExceptions}
                 onClose={() => setDraft(null)}
             />
             <DateExceptionDragConfirmDialog
                 schoolSlug={schoolSlug}
-                draft={exceptionDraft}
+                draft={draftFor('dateException')}
                 dateExceptions={dateExceptions}
                 onClose={() => setDraft(null)}
             />
             <BookableSlotDragConfirmDialog
                 schoolSlug={schoolSlug}
-                draft={bookableSlotDraft}
+                draft={draftFor('bookableSlot')}
                 onClose={() => setDraft(null)}
             />
         </>

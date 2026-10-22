@@ -2,6 +2,7 @@ import {
     formatScheduleCalendarDateParam,
     type ScheduleCalendarEvent,
     type ScheduleCalendarEventDetail,
+    type ScheduleCalendarEventTone,
 } from '@/components/schedule-calendar';
 
 import {
@@ -19,6 +20,12 @@ import type {
 // `availability_segment` per range instead of competing raw records; this
 // aggregate view keeps it a quiet background layer the same way.
 const BACKGROUND_TYPES = new Set(['availability_segment']);
+
+// Only the availability layer has a legend colour; the role-split lesson and slot types keep the neutral dot.
+export const globalCalendarLegendTones: ReadonlyMap<
+    string,
+    ScheduleCalendarEventTone
+> = new Map([['availability_segment', 'secondary']]);
 
 export interface GlobalScheduleCalendarEvent extends ScheduleCalendarEvent {
     sourceContextKind: 'course' | 'school';

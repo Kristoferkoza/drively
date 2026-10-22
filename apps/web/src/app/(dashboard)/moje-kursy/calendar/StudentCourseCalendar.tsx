@@ -34,6 +34,7 @@ import { StudentSlotRescheduleAction } from './StudentSlotRescheduleAction';
 import { StudentSlotReserveAction } from './StudentSlotReserveAction';
 import {
     getStudentScheduleCalendarEventDetails,
+    studentCalendarLegendTones,
     toStudentScheduleCalendarEvents,
     type StudentScheduleCalendarEvent,
 } from './student-calendar-adapter';
@@ -112,7 +113,10 @@ export const StudentCourseCalendar = ({
     // a lesson 1:1 (the backend does the same inside its transaction).
     const rescheduledUnits =
         (rescheduleTarget?.durationMinutes ?? 0) / MINUTES_PER_PRACTICE_UNIT;
-    const legend = toLessonCalendarLegend(calendar.legend);
+    const legend = toLessonCalendarLegend(
+        calendar.legend,
+        studentCalendarLegendTones,
+    );
     const bookableSlotCount = events.filter(
         (event) => event.type === 'bookable_slot',
     ).length;

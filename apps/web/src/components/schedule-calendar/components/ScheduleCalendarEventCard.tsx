@@ -92,7 +92,7 @@ interface ScheduleCalendarEventCardProps<
     /** True when the staff viewer may drag or resize this event. */
     isEditable?: boolean;
     /** Called on pointer-up after a drag or resize completes. */
-    onDraftChange?: (draft: ScheduleCalendarEventDraft) => void;
+    onDraftChange?: (draft: ScheduleCalendarEventDraft<TEvent>) => void;
     /** Whether the view has an add action, so the card may name Alt+N. */
     canCreate?: boolean;
 }

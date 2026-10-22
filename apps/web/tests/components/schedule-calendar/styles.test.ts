@@ -9,6 +9,7 @@ import {
     getScheduleCalendarEventCollisionIndicatorClassName,
     getScheduleCalendarEventCollisionStyle,
     getScheduleCalendarEventPlacementClassName,
+    getScheduleCalendarLegendDotClassName,
 } from '@/components/schedule-calendar/styles';
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
 
@@ -133,6 +134,21 @@ describe('schedule calendar styles', () => {
 
         assert.match(className, /bg-black\/25/);
         assert.match(className, /text-white/);
+    });
+
+    it('colours a legend dot by its tone and leaves a row without one neutral', () => {
+        assert.equal(
+            getScheduleCalendarLegendDotClassName('primary'),
+            'bg-blue-600',
+        );
+        assert.match(
+            getScheduleCalendarLegendDotClassName('secondary'),
+            /bg-secondary\/10/,
+        );
+        assert.equal(
+            getScheduleCalendarLegendDotClassName(undefined),
+            'bg-muted',
+        );
     });
 
     it('keeps the sticky day header opaque', () => {

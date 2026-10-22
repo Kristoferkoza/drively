@@ -99,14 +99,17 @@ describe('toScheduleCalendarEventBase', () => {
 });
 
 describe('toLessonCalendarLegend', () => {
-    it('keeps only the filter fields and appends the texture key', () => {
-        const legend = toLessonCalendarLegend([
-            { type: 'lesson', label: 'Jazda' },
-            { type: 'bookable_slot', label: 'Wolny termin' },
-        ]);
+    it('keeps the filter fields, adds the caller tone and appends the texture key', () => {
+        const legend = toLessonCalendarLegend(
+            [
+                { type: 'lesson', label: 'Jazda' },
+                { type: 'bookable_slot', label: 'Wolny termin' },
+            ],
+            new Map([['lesson', 'primary']]),
+        );
 
         assert.deepEqual(legend, [
-            { type: 'lesson', label: 'Jazda' },
+            { type: 'lesson', label: 'Jazda', tone: 'primary' },
             { type: 'bookable_slot', label: 'Wolny termin' },
             { type: 'lesson_proposed', label: 'Propozycja', pattern: 'dashed' },
             {
@@ -122,7 +125,7 @@ describe('toLessonCalendarLegend', () => {
             { type: 'lesson', label: 'Jazda', defaultHidden: true },
         ];
 
-        const [item] = toLessonCalendarLegend(backendLegend);
+        const [item] = toLessonCalendarLegend(backendLegend, new Map());
 
         assert.deepEqual(item, { type: 'lesson', label: 'Jazda' });
     });

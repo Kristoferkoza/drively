@@ -47,6 +47,7 @@ export const ScheduleCalendarLegend = ({
                         key={item.type}
                         type={item.type}
                         label={item.label}
+                        tone={item.tone}
                         isHidden={hiddenTypeSet.has(item.type)}
                         onToggle={onToggleType}
                     />

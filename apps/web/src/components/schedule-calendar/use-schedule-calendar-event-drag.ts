@@ -13,9 +13,9 @@ const CLICK_DRAG_THRESHOLD_PX = 4;
 
 type DragKind = { mode: 'move' } | { mode: 'resize'; edge: 'start' | 'end' };
 
-interface UseEventDragArgs {
-    event: ScheduleCalendarEvent;
-    onDraftChange: (draft: ScheduleCalendarEventDraft) => void;
+interface UseEventDragArgs<TEvent extends ScheduleCalendarEvent> {
+    event: TEvent;
+    onDraftChange: (draft: ScheduleCalendarEventDraft<TEvent>) => void;
 }
 
 interface DragPreview {
@@ -23,10 +23,12 @@ interface DragPreview {
     kind: DragKind;
 }
 
-export const useScheduleCalendarEventDrag = ({
+export const useScheduleCalendarEventDrag = <
+    TEvent extends ScheduleCalendarEvent,
+>({
     event,
     onDraftChange,
-}: UseEventDragArgs) => {
+}: UseEventDragArgs<TEvent>) => {
     const [preview, setPreview] = useState<DragPreview | null>(null);
     const previewRef = useRef<DragPreview | null>(null);
     const originYRef = useRef(0);
@@ -37,7 +39,10 @@ export const useScheduleCalendarEventDrag = ({
     const activeRef = useRef(false);
 
     const buildDraft = useCallback(
-        (deltaPx: number, kind: DragKind): ScheduleCalendarEventDraft =>
+        (
+            deltaPx: number,
+            kind: DragKind,
+        ): ScheduleCalendarEventDraft<TEvent> =>
             kind.mode === 'move'
                 ? buildMoveDraft(event, deltaPx)
                 : buildResizeDraft(event, kind.edge, deltaPx),

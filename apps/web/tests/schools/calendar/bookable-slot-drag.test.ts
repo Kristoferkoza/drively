@@ -1,23 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import type { ScheduleCalendarEvent } from '@/components/schedule-calendar';
-
 import { isBookableSlotEditable } from '@/app/(dashboard)/szkoly/[slug]/calendar/lib/bookable-slot-drag';
+import type { SchoolCalendarEvent } from '@/app/(dashboard)/szkoly/[slug]/lib/schemas/calendar';
 
-const DAY = '2026-07-06';
+type SlotEvent = Pick<SchoolCalendarEvent, 'type' | 'status'>;
 
-const bookableSlotEvent = (
-    overrides: Partial<ScheduleCalendarEvent> = {},
-): ScheduleCalendarEvent => ({
-    uuid: 'slot-1',
+const bookableSlotEvent = (overrides: Partial<SlotEvent> = {}): SlotEvent => ({
     type: 'bookable_slot',
-    date: DAY,
-    startsAt: new Date(`${DAY}T08:00:00`),
-    startTime: '08:00',
-    endTime: '09:00',
-    title: 'Wolny termin do rezerwacji',
-    tone: 'success',
     status: 'active',
     ...overrides,
 });

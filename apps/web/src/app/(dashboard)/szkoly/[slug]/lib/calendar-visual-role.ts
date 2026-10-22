@@ -1,5 +1,6 @@
 import type {
     ScheduleCalendarEventPattern,
+    ScheduleCalendarEventTone,
     ScheduleCalendarEventVisualRole,
 } from '@/components/schedule-calendar';
 
@@ -37,6 +38,18 @@ export const getSchoolScheduleCalendarKindLabel = (
             ? 'Niedostępność'
             : 'Dostępność'
         : staticCalendarEventKindLabels[event.type];
+
+// An instructor's availability is the secondary wash; the school's own ranges are not in the legend.
+export const schoolCalendarLegendTones: ReadonlyMap<
+    string,
+    ScheduleCalendarEventTone
+> = new Map(
+    Object.entries({
+        lesson: 'primary',
+        bookable_slot: 'success',
+        availability_segment: 'secondary',
+    } satisfies Record<SchoolCalendarEvent['type'], ScheduleCalendarEventTone>),
+);
 
 // `instructorUuid: null` is how `availability_segment` marks a school-scoped
 // range, since the unified type no longer carries that distinction itself.

@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+import {
+    PREFERRED_LESSON_DURATION_CHOICES_LABEL,
+    isPreferredLessonDurationMinutes,
+    preferredLessonDurationSchema,
+} from '@/lib/lesson/preferred-lesson-duration';
 import { timeHHmmSchema } from '@/lib/time/schemas';
 
 import { validateBookableSlotDrafts } from './bookable-slot-generation';
@@ -69,11 +74,7 @@ const generatedBookableSlotCommitPayloadSchema = z.object({
                 date: z.iso.date(),
                 startTime: timeHHmmSchema,
                 endTime: timeHHmmSchema,
-                durationMinutes: z.union([
-                    z.literal(60),
-                    z.literal(90),
-                    z.literal(120),
-                ]),
+                durationMinutes: preferredLessonDurationSchema,
             }),
         )
         .min(1),
@@ -95,11 +96,6 @@ const parseBooleanString = (value: string) =>
 
 const parseDurationMinutes = (value: string) => Number(value);
 
-const validateDurationMinutes = (durationMinutes: number, message: string) => {
-    if ([60, 90, 120].includes(durationMinutes)) return null;
-    return { success: false as const, message };
-};
-
 export const parseCreateBookableSlotsInput = (
     formData: FormData,
 ):
@@ -120,11 +116,12 @@ export const parseCreateBookableSlotsInput = (
         };
     }
 
-    const durationError = validateDurationMinutes(
-        durationMinutes,
-        'Wybierz długość jazdy: 60, 90 albo 120 minut.',
-    );
-    if (durationError) return durationError;
+    if (!isPreferredLessonDurationMinutes(durationMinutes)) {
+        return {
+            success: false,
+            message: `Wybierz długość jazdy: ${PREFERRED_LESSON_DURATION_CHOICES_LABEL}.`,
+        };
+    }
 
     return {
         success: true,
@@ -221,11 +218,12 @@ export const parseGenerateBookableSlotsPreviewInput = (
         };
     }
 
-    const durationError = validateDurationMinutes(
-        durationMinutes,
-        'Wybierz preferowaną długość jazdy: 60, 90 albo 120 minut.',
-    );
-    if (durationError) return durationError;
+    if (!isPreferredLessonDurationMinutes(durationMinutes)) {
+        return {
+            success: false,
+            message: `Wybierz preferowaną długość jazdy: ${PREFERRED_LESSON_DURATION_CHOICES_LABEL}.`,
+        };
+    }
 
     return {
         success: true,

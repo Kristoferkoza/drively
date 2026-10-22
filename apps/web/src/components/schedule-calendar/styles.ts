@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
 
+import { safeGet } from '@/utils/safe-get';
+
 import type {
     ScheduleCalendarEvent,
     ScheduleCalendarEventPattern,
@@ -124,16 +126,17 @@ export const getScheduleCalendarEventCollisionIndicatorClassName = (
     event: ScheduleCalendarEvent,
 ): string => collisionIndicatorClasses[event.tone];
 
-/** Maps backend legend item types to the small visual dots shown in legends. */
-export const getScheduleCalendarLegendDotClassName = (type: string): string => {
-    switch (type) {
-        case 'lesson':
-            return 'bg-blue-600';
-        case 'bookable_slot':
-            return 'bg-green-600';
-        case 'availability_segment':
-            return 'bg-secondary/10 ring-1 ring-secondary/30';
-        default:
-            return 'bg-muted';
-    }
+// A solid dot for a card's tone; secondary is the wash an instructor's availability draws.
+const legendDotToneClasses: Record<ScheduleCalendarEventTone, string> = {
+    primary: 'bg-blue-600',
+    secondary: 'bg-secondary/10 ring-1 ring-secondary/30',
+    success: 'bg-green-600',
+    warning: 'bg-yellow-500',
+    destructive: 'bg-red-600',
+    info: 'bg-blue-600',
+    muted: 'bg-muted',
 };
+
+export const getScheduleCalendarLegendDotClassName = (
+    tone: ScheduleCalendarEventTone | undefined,
+): string => safeGet(legendDotToneClasses, tone) ?? 'bg-muted';

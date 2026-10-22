@@ -5,6 +5,7 @@ import { getScheduleCalendarEventCollisionLayouts } from '@/components/schedule-
 import type { ScheduleCalendarEvent } from '@/components/schedule-calendar/types';
 
 import { toInstructorCalendarEvents } from '@/app/(dashboard)/szkoly/[slug]/calendar/lib/schedule-drag';
+import type { SchoolCalendarEvent } from '@/app/(dashboard)/szkoly/[slug]/lib/schemas/calendar';
 import type { WeeklyAvailability } from '@/lib/time';
 
 const CLOSED = { enabled: false, ranges: [] };
@@ -21,11 +22,20 @@ const weekly: WeeklyAvailability = {
     SUNDAY: { ...CLOSED },
 };
 
+type InstructorCalendarEvent = ScheduleCalendarEvent &
+    Pick<
+        SchoolCalendarEvent,
+        'type' | 'isBlocking' | 'source' | 'instructorUuid'
+    >;
+
 const event = (
-    overrides: Partial<ScheduleCalendarEvent>,
-): ScheduleCalendarEvent => ({
+    overrides: Partial<InstructorCalendarEvent>,
+): InstructorCalendarEvent => ({
     uuid: 'event',
     type: 'lesson',
+    isBlocking: true,
+    source: 'lesson',
+    instructorUuid: '00000000-0000-4000-8000-000000000002',
     date: SATURDAY,
     startsAt: new Date(`${SATURDAY}T09:00:00`),
     startTime: '09:00',
@@ -44,13 +54,14 @@ const ownSchedule = event({
     tone: 'success',
     manageable: true,
     isBlocking: false,
+    source: 'weekly_availability',
     visualRole: 'background',
 });
 
 const lesson = (uuid: string, startTime: string, endTime: string) =>
     event({ uuid, startTime, endTime });
 
-const collisionsOf = (events: ScheduleCalendarEvent[]) =>
+const collisionsOf = (events: InstructorCalendarEvent[]) =>
     new Map(
         getScheduleCalendarEventCollisionLayouts(
             toInstructorCalendarEvents(events, {
@@ -94,7 +105,7 @@ describe("the instructor's own schedule in their calendar", () => {
                     startTime: '09:00',
                     endTime: '13:00',
                     isBlocking: true,
-                } as Partial<ScheduleCalendarEvent>),
+                }),
             ],
             {
                 selfScoped: true,

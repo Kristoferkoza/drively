@@ -1,11 +1,14 @@
-import { preferredLessonDurationOptions } from '@/lib/lesson/preferred-lesson-duration';
+import {
+    DEFAULT_PREFERRED_LESSON_DURATION_MINUTES,
+    isPreferredLessonDurationMinutes,
+    preferredLessonDurationOptions,
+} from '@/lib/lesson/preferred-lesson-duration';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time';
 
 export const bookableSlotDurationOptions = preferredLessonDurationOptions;
 
-const DEFAULT_BOOKABLE_SLOT_DURATION = '90';
-const availableDurationValues = new Set<string>(
-    bookableSlotDurationOptions.map((option) => option.value),
+const DEFAULT_BOOKABLE_SLOT_DURATION = String(
+    DEFAULT_PREFERRED_LESSON_DURATION_MINUTES,
 );
 
 export const getDefaultBookableSlotDuration = (
@@ -17,9 +20,8 @@ export const getDefaultBookableSlotDuration = (
     }
 
     const duration = timeToMinutes(endTime) - timeToMinutes(startTime);
-    const durationValue = String(duration);
 
-    return availableDurationValues.has(durationValue)
-        ? durationValue
+    return isPreferredLessonDurationMinutes(duration)
+        ? String(duration)
         : DEFAULT_BOOKABLE_SLOT_DURATION;
 };

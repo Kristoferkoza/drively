@@ -5,6 +5,7 @@ import {
     scheduleCalendarLegendItemShape,
 } from '@/lib/calendar/event-schema';
 import { licenseCategoryCodeSchema } from '@/lib/category';
+import { preferredLessonDurationSchema } from '@/lib/lesson/preferred-lesson-duration';
 
 const calendarEventTypeSchema = z.enum([
     'lesson',
@@ -12,18 +13,12 @@ const calendarEventTypeSchema = z.enum([
     'availability_segment',
 ]);
 
-const preferredLessonDurationMinutesSchema = z.union([
-    z.literal(60),
-    z.literal(90),
-    z.literal(120),
-]);
-
 const rawSchoolCalendarInstructorSchema = z.object({
     uuid: z.uuid(),
     name: z.string(),
     email: z.email(),
     categories: z.array(licenseCategoryCodeSchema),
-    preferredLessonDurationMinutes: preferredLessonDurationMinutesSchema,
+    preferredLessonDurationMinutes: preferredLessonDurationSchema,
     isCurrentUser: z.boolean(),
     // The backend decides who may generate, add, hide or move this instructor's slots.
     canManageSlots: z.boolean(),
@@ -47,7 +42,7 @@ const rawSchoolCalendarLegendItemSchema = z.object(
 
 export const rawSchoolCalendarInstructorPreferencesSchema = z.object({
     instructorUuid: z.uuid(),
-    preferredLessonDurationMinutes: preferredLessonDurationMinutesSchema,
+    preferredLessonDurationMinutes: preferredLessonDurationSchema,
 });
 
 export const rawSchoolCalendarRangeSchema = z.object({

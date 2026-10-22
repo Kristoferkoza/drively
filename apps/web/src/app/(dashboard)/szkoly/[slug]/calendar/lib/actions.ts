@@ -215,7 +215,7 @@ export const commitGeneratedBookableSlotsAction = createMutationAction<
             success: false,
             message: error.message,
             description: getBookableSlotGenerationCommitErrorDescription(
-                error.message,
+                error.codes,
             ),
         };
     },
