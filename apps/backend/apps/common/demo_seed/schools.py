@@ -31,6 +31,7 @@ from .branches import (
     create_demo_single_branch_school,
 )
 from .chat import create_demo_chat_messages
+from .constants import DEMO_MANAGED_SCHOOL_SLUG
 from .documents import accept_background_formalities, create_demo_readiness
 from .enrollments import close_demo_enrollments, create_demo_enrollments
 from .exams import create_demo_course_exams
@@ -43,14 +44,13 @@ from .notifications import (
 )
 from .payments import create_demo_payments
 from .presentation import DEFAULT_PRESENTATION_PROFILE
-from .registry import register
+from .registry import register, scenario_key_for_demo_school
 from .staff_personas import create_demo_staff_persona
 from .theory_sessions import create_demo_theory_sessions
 from .time_helpers import demo_datetime_at
 from .vehicles import create_demo_vehicle_operations
 
 DEMO_MANAGED_SCHOOL_NAME = "AUTOWERA"
-DEMO_MANAGED_SCHOOL_SLUG = "warszawa-autowera"
 DEMO_SECONDARY_SCHOOL_NAME = "OSK Bulwar"
 DEPRECATED_DEMO_SCHOOL_LOOKUPS = (
     {"name": "OSK AutoStart", "city": "Kraków"},
@@ -125,18 +125,7 @@ def get_demo_course_offers(
 
 def create_demo_school_data(
     *,
-    student,
-    enrolled,
-    paperwork,
-    exam_ready,
-    failed_exam,
-    passed,
-    owner,
-    manager,
-    instructor,
-    instructor_two_schools,
-    support,
-    candidate,
+    users,
     now,
     demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
     profile: dict = DEFAULT_PRESENTATION_PROFILE,
@@ -149,10 +138,8 @@ def create_demo_school_data(
         school=school,
         categories=profile["scenario_categories"],
     )
-    scenario_key = f"demo:school:{demo_school_slug}"
-    # A live demo gets what the default seed leaves rough; the default seed keeps
-    # its shape, which the tests and the browser suite read.
-    presentation = profile is not DEFAULT_PRESENTATION_PROFILE
+    scenario_key = scenario_key_for_demo_school(demo_school_slug)
+    presentation = profile["live"]
     notification_watermark = latest_notification_id()
     create_demo_vehicle_operations(
         school=school,
@@ -162,12 +149,7 @@ def create_demo_school_data(
     )
 
     enrollments = create_demo_enrollments(
-        student=student,
-        enrolled=enrolled,
-        paperwork=paperwork,
-        exam_ready=exam_ready,
-        failed_exam=failed_exam,
-        passed=passed,
+        users=users,
         school=school,
         offers=offers,
         now=now,
@@ -176,12 +158,7 @@ def create_demo_school_data(
         register(scenario_key, enrollment)
 
     memberships = create_demo_staff_memberships(
-        student=student,
-        owner=owner,
-        manager=manager,
-        instructor=instructor,
-        instructor_two_schools=instructor_two_schools,
-        support=support,
+        users=users,
         school=school,
         secondary_school=secondary_school,
         now=now,
@@ -200,20 +177,20 @@ def create_demo_school_data(
     create_demo_instructor_assignments(
         enrollments=enrollments,
         memberships=memberships,
-        changed_by=manager,
+        changed_by=users["manager"],
     )
     close_demo_enrollments(enrollments=enrollments, now=now)
     create_demo_instructor_assignment_proposals(
         enrollments=enrollments,
         memberships=memberships,
-        changed_by=manager,
+        changed_by=users["manager"],
         now=now,
         scenario_key=scenario_key,
     )
 
     create_demo_announcements(
         school=school,
-        author=manager,
+        author=users["manager"],
         now=now,
         scenario_key=scenario_key,
     )
@@ -221,14 +198,14 @@ def create_demo_school_data(
         school=school,
         branch=None,
         instructor=memberships["instructor"],
-        created_by=manager,
+        created_by=users["manager"],
         now=now,
         scenario_key=scenario_key,
         presentation=presentation,
     )
     create_demo_join_requests(
-        candidate=candidate,
-        passed=passed,
+        candidate=users["candidate"],
+        passed=users["passed"],
         school=school,
         scenario_key=scenario_key,
     )
@@ -240,7 +217,7 @@ def create_demo_school_data(
     )
     create_demo_readiness(
         enrollments=enrollments,
-        manager=manager,
+        manager=users["manager"],
         now=now,
         presentation=presentation,
     )
@@ -248,18 +225,18 @@ def create_demo_school_data(
     # 13:00 keeps every exam between 8:00 and 18:00 whatever hour the seed ran.
     create_demo_course_exams(
         enrollments=enrollments,
-        manager=manager,
+        manager=users["manager"],
         examiner=memberships["manager"],
         now=demo_datetime_at(now, days_offset=0, hour=13) if presentation else now,
     )
     # Both screens stay empty until a manager signs a certificate, and this goes
     # through the statutory gate rather than around it: a demo student who
     # stopped meeting the conditions stops getting one, which is worth noticing.
-    _issue_demo_completion_certificate(enrollments.get("passed_b"), manager)
+    _issue_demo_completion_certificate(enrollments.get("passed_b"), users["manager"])
     _grant_demo_school_theory_access(
         enrollment=enrollments["student_b"],
         school=school,
-        granted_by=manager,
+        granted_by=users["manager"],
         now=now,
     )
     create_demo_availability(
@@ -298,7 +275,7 @@ def create_demo_school_data(
     # background learners get their placeholders here once.
     ensure_school_course_documents(school)
     if presentation:
-        accept_background_formalities(school=school, verified_by=manager, now=now)
+        accept_background_formalities(school=school, verified_by=users["manager"], now=now)
     # Branch layout last: every branch-scoped resource already exists, so the
     # post-pass can place staff, vehicles, enrollments and lessons in one go.
     assign_demo_branch_scope(
@@ -308,14 +285,7 @@ def create_demo_school_data(
     create_demo_single_branch_school(school=secondary_school)
     create_demo_fresh_school(scenario_key=scenario_key)
     create_demo_notifications(
-        student=student,
-        enrolled=enrolled,
-        paperwork=paperwork,
-        passed=passed,
-        manager=manager,
-        instructor=instructor,
-        support=support,
-        candidate=candidate,
+        users=users,
         school=school,
         enrollments=enrollments,
         now=now,
@@ -445,12 +415,7 @@ def create_demo_limited_role_staff(*, school, scenario_key, specs):
 
 def create_demo_staff_memberships(
     *,
-    student,
-    owner,
-    manager,
-    instructor,
-    instructor_two_schools,
-    support,
+    users,
     school,
     secondary_school,
     now,
@@ -466,7 +431,7 @@ def create_demo_staff_memberships(
     # watching a demo reads a learner who manages it as a mistake.
     if not presentation:
         memberships["student"], _ = SchoolStaffMembership.objects.update_or_create(
-            user=student,
+            user=users["student"],
             school=school,
             defaults={
                 "instructor_record_number": record_numbers["student"],
@@ -479,7 +444,7 @@ def create_demo_staff_memberships(
             },
         )
     memberships["owner"], _ = SchoolStaffMembership.objects.update_or_create(
-        user=owner,
+        user=users["owner"],
         school=school,
         defaults={
             "instructor_record_number": record_numbers["owner"],
@@ -492,7 +457,7 @@ def create_demo_staff_memberships(
         },
     )
     memberships["manager"], _ = SchoolStaffMembership.objects.update_or_create(
-        user=manager,
+        user=users["manager"],
         school=school,
         defaults={
             "instructor_record_number": record_numbers["manager"],
@@ -505,7 +470,7 @@ def create_demo_staff_memberships(
         },
     )
     memberships["instructor"], _ = SchoolStaffMembership.objects.update_or_create(
-        user=instructor,
+        user=users["instructor"],
         school=school,
         defaults={
             "instructor_record_number": record_numbers["instructor"],
@@ -517,7 +482,7 @@ def create_demo_staff_memberships(
         },
     )
     memberships["instructor_two_schools"], _ = SchoolStaffMembership.objects.update_or_create(
-        user=instructor_two_schools,
+        user=users["instructor_two_schools"],
         school=school,
         defaults={
             "instructor_record_number": record_numbers["instructor_two_schools"],
@@ -530,7 +495,7 @@ def create_demo_staff_memberships(
     )
     memberships["instructor_two_schools_bulwar"], _ = (
         SchoolStaffMembership.objects.update_or_create(
-            user=instructor_two_schools,
+            user=users["instructor_two_schools"],
             school=secondary_school,
             defaults={
                 "instructor_record_number": "EWI-PD-0201",
@@ -543,7 +508,7 @@ def create_demo_staff_memberships(
         )
     )
     memberships["support"], _ = SchoolStaffMembership.objects.update_or_create(
-        user=support,
+        user=users["support"],
         school=school,
         defaults={
             "instructor_record_number": "",

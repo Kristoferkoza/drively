@@ -36,7 +36,7 @@ def create_background_archived_courses(
     offer,
     instructors: list[BackgroundInstructor],
     now,
-    scenario_key: str = "",
+    scenario_key: str,
     presentation: bool = False,
 ) -> None:
     # Past the running roster, so no archived learner shares a name with one.
@@ -99,7 +99,6 @@ def create_background_archived_courses(
             ),
             note="Szkolenie ukończone, kursant zdał egzamin państwowy.",
         )
-        if scenario_key:
-            register(scenario_key, user)
-            register(scenario_key, enrollment)
-            register(scenario_key, payment)
+        register(scenario_key, user)
+        register(scenario_key, enrollment)
+        register(scenario_key, payment)

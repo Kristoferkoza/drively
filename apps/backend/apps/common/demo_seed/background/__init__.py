@@ -14,7 +14,7 @@ def create_demo_background_operations(
     school,
     offer,
     now,
-    scenario_key: str = "",
+    scenario_key: str,
     plate_prefix: str = "WAB",
     presentation: bool = False,
 ) -> None:
@@ -54,6 +54,5 @@ def create_demo_background_operations(
     )
     if presentation:
         settle_background_documentation(school=school, now=now)
-    if scenario_key:
-        for vehicle in vehicles:
-            register(scenario_key, vehicle)
+    for vehicle in vehicles:
+        register(scenario_key, vehicle)

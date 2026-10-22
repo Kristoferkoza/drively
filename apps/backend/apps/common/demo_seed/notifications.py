@@ -40,9 +40,6 @@ def register_notifications_created_since(*, scenario_key: str, since_id: int) ->
 
     Domain services emit notifications as a side effect and no seed module owns them, so without this pass a data reset leaves them on the demo accounts it keeps; re-registering a row is an upsert.
     """
-    if not scenario_key:
-        return
-
     for notification in UserNotification.objects.filter(id__gt=since_id).prefetch_related(
         "deliveries"
     ):
@@ -53,25 +50,18 @@ def register_notifications_created_since(*, scenario_key: str, since_id: int) ->
 
 def create_demo_notifications(
     *,
-    student,
-    enrolled,
-    paperwork,
-    passed,
-    manager,
-    instructor,
-    support,
-    candidate,
+    users,
     school,
     enrollments,
     now,
-    scenario_key="",
+    scenario_key,
 ):
     # The links come from the builders the product's own notifications use, so a
     # demo notification lands where a real one would.
     student_course = enrollments["student_b"]
     notifications = [
         {
-            "user": student,
+            "user": users["student"],
             "type": UserNotificationType.LESSON_REMINDER,
             "title": "Nadchodząca jazda praktyczna",
             "message": f"Twoja kolejna jazda w {school.name} rozpocznie się za 3 dni.",
@@ -84,7 +74,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": student,
+            "user": users["student"],
             "type": UserNotificationType.LESSON_PROPOSED,
             "title": "Nowa propozycja terminu jazdy",
             "message": (
@@ -100,7 +90,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": student,
+            "user": users["student"],
             "type": UserNotificationType.ANNOUNCEMENT,
             "title": "Nowe ogłoszenie szkoły",
             "message": f"Nowe ogłoszenie w {school.name}: zmiana godzin pracy biura.",
@@ -113,7 +103,7 @@ def create_demo_notifications(
             "read_at": now - timedelta(hours=12),
         },
         {
-            "user": enrolled,
+            "user": users["enrolled"],
             "type": UserNotificationType.PAYMENT_DUE,
             "title": "Płatność wymaga uwagi",
             "message": f"Nie udało się zaksięgować płatności za kurs B w {school.name}.",
@@ -126,7 +116,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": paperwork,
+            "user": users["paperwork"],
             "type": UserNotificationType.INSTRUCTOR_PROPOSAL,
             "title": "Propozycja innego instruktora",
             "message": (
@@ -142,7 +132,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": manager,
+            "user": users["manager"],
             "type": UserNotificationType.NEW_STUDENT_ASSIGNED,
             "title": "Nowe zgłoszenia pracowników",
             "message": f"W panelu {school.name} czekają zgłoszenia kandydatów do zespołu.",
@@ -155,10 +145,10 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": instructor,
+            "user": users["instructor"],
             "type": UserNotificationType.LESSON_CONFIRMED,
             "title": "Potwierdzono jazdę z kursantem",
-            "message": f"Jazda jest w kalendarzu. Kursant: {student.get_full_name()}.",
+            "message": f"Jazda jest w kalendarzu. Kursant: {users['student'].get_full_name()}.",
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.MEDIUM,
             "school_name": school.name,
@@ -168,7 +158,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": support,
+            "user": users["support"],
             "type": UserNotificationType.DOCUMENT_READY,
             "title": "Dokument kursanta gotowy",
             "message": "Zaświadczenie dla kursanta jest gotowe do weryfikacji w biurze.",
@@ -181,7 +171,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": student,
+            "user": users["student"],
             "type": UserNotificationType.DRIVER_ZONE_SUBMISSION,
             "title": "Materiał w Strefie kierowcy opublikowany",
             "message": (
@@ -196,7 +186,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": enrolled,
+            "user": users["enrolled"],
             "type": UserNotificationType.DRIVER_ZONE_JOB_ALERT,
             "title": "Nowe oferty pracy w Strefie kierowcy",
             "message": ("Znaleźliśmy 2 nowe oferty pracy pasujące do alertu „Kat. B w Warszawie”."),
@@ -209,7 +199,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": passed,
+            "user": users["passed"],
             "type": UserNotificationType.DRIVER_ZONE_LEGAL_UPDATE,
             "title": "Ważna zmiana prawna w Strefie kierowcy",
             "message": (
@@ -224,7 +214,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": student,
+            "user": users["student"],
             "type": UserNotificationType.DRIVER_ZONE_WEEKLY_DIGEST,
             "title": "Tygodniowy przegląd Strefy kierowcy",
             "message": (
@@ -240,7 +230,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": enrolled,
+            "user": users["enrolled"],
             "type": UserNotificationType.DEADLINE_REMINDER,
             "title": "Przypomnienie: OC samochodu",
             "message": "Termin „OC samochodu” wypada za 10 dni.",
@@ -253,7 +243,7 @@ def create_demo_notifications(
             "read_at": None,
         },
         {
-            "user": candidate,
+            "user": users["candidate"],
             "type": UserNotificationType.SYSTEM,
             "title": "Zgłoszenie wysłane",
             "message": "Twoje zgłoszenie do szkoły jazdy czeka na decyzję kierownika.",
@@ -297,6 +287,5 @@ def create_demo_notifications(
                 "delivered_at": item["created_at"],
             },
         )
-        if scenario_key:
-            register(scenario_key, notification)
-            register(scenario_key, delivery)
+        register(scenario_key, notification)
+        register(scenario_key, delivery)

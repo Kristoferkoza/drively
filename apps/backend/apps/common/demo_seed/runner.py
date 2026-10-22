@@ -9,6 +9,7 @@ from apps.theory.constants import TOTAL_QUESTIONS
 from apps.theory.models import Question
 from apps.users.models import UserNotification, UserNotificationType
 
+from .constants import DEMO_MANAGED_SCHOOL_SLUG
 from .driver_zone import create_demo_driver_zone_posts
 from .driver_zone_exam_mistakes import create_demo_driver_zone_exam_mistakes
 from .driver_zone_glossary import create_demo_driver_zone_glossary_terms
@@ -18,9 +19,9 @@ from .payment_promotions import create_demo_promotion_codes
 from .payment_showcase import create_demo_payment_showcase
 from .presentation import DEFAULT_PRESENTATION_PROFILE
 from .presentation_school import ensure_presentation_school
+from .registry import scenario_key_for_demo_school
 from .school_service_showcase import create_demo_standalone_school_service_purchase
 from .schools import (
-    DEMO_MANAGED_SCHOOL_SLUG,
     create_demo_school_data,
     get_demo_course_offers,
     get_demo_managed_school,
@@ -88,7 +89,7 @@ def seed_demo_data(
     # A presentation school is not part of the public dataset, so the offers
     # command above does not build it. It is upserted here, after the reset that
     # would otherwise sweep it.
-    if profile is not DEFAULT_PRESENTATION_PROFILE:
+    if profile["live"]:
         ensure_presentation_school(profile)
 
     reset_demo_users()
@@ -100,18 +101,7 @@ def seed_demo_data(
 
     if with_synthetic_school_data:
         create_demo_school_data(
-            student=users["student"],
-            enrolled=users["enrolled"],
-            paperwork=users["paperwork"],
-            exam_ready=users["exam_ready"],
-            failed_exam=users["failed_exam"],
-            passed=users["passed"],
-            owner=users["owner"],
-            manager=users["manager"],
-            instructor=users["instructor"],
-            instructor_two_schools=users["instructor_two_schools"],
-            support=users["support"],
-            candidate=users["candidate"],
+            users=users,
             now=now,
             demo_school_slug=demo_school_slug,
             profile=profile,
@@ -132,7 +122,7 @@ def seed_demo_data(
         create_demo_synthetic_reviews(
             school=demo_school,
             categories=review_categories,
-            scenario_key=f"demo:school:{demo_school_slug}",
+            scenario_key=scenario_key_for_demo_school(demo_school_slug),
             now=now,
         )
 
@@ -151,7 +141,7 @@ def seed_demo_data(
         now=now,
     )
     create_demo_payment_showcase(users=users, now=now)
-    if profile is not DEFAULT_PRESENTATION_PROFILE:
+    if profile["live"]:
         # A pilot takes no payment online; the showcase's checkouts would read as the school's.
         UserNotification.objects.filter(
             user__in=users.values(),
@@ -164,9 +154,7 @@ def seed_demo_data(
         ).delete()
     # Attempts are whole days ago plus minutes; counted from yesterday 13:00 in a
     # presentation, they sit in office hours whatever hour the seed ran.
-    theory_now = now
-    if profile is not DEFAULT_PRESENTATION_PROFILE:
-        theory_now = demo_datetime_at(now, days_offset=-1, hour=13)
+    theory_now = demo_datetime_at(now, days_offset=-1, hour=13) if profile["live"] else now
     create_demo_theory_progress(users=users, questions=questions, now=theory_now)
 
     if with_admin:

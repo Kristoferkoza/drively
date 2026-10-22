@@ -8,13 +8,6 @@ def upsert_inactive_school_variants(
     school: DrivingSchool,
     categories: dict[str, LicenseCategory],
 ) -> None:
-    create_inactive_offer_variant(school, categories)
-
-
-def create_inactive_offer_variant(
-    school: DrivingSchool,
-    categories: dict[str, LicenseCategory],
-) -> None:
     if not school.is_active:
         return
 

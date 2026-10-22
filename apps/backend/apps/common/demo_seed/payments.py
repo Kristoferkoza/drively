@@ -242,7 +242,7 @@ def ensure_approved_demo_seller_account(school):
     return approve_school_seller_account(school)
 
 
-def create_demo_course_checkout_session(*, enrollment, payment, now, config, scenario_key=""):
+def create_demo_course_checkout_session(*, enrollment, payment, now, config, scenario_key):
     product = get_course_enrollment_product()
     if product is None:
         return None
@@ -317,8 +317,7 @@ def create_demo_course_checkout_session(*, enrollment, payment, now, config, sce
             },
         },
     )
-    if scenario_key:
-        register(scenario_key, checkout_session)
+    register(scenario_key, checkout_session)
     ensure_order_for_session(checkout_session)
 
     payment_transaction = None
@@ -357,7 +356,7 @@ def create_demo_course_checkout_session(*, enrollment, payment, now, config, sce
     return checkout_session
 
 
-def create_primary_course_checkout_session(*, enrollment, payment, now, scenario_key=""):
+def create_primary_course_checkout_session(*, enrollment, payment, now, scenario_key):
     if payment.status == CoursePaymentStatus.FAILED:
         return create_demo_course_checkout_session(
             enrollment=enrollment,
@@ -393,7 +392,7 @@ def create_primary_course_checkout_session(*, enrollment, payment, now, scenario
 
 
 def create_demo_course_operational_checkouts(
-    *, enrollments_by_email, payments_by_email, now, scenario_key=""
+    *, enrollments_by_email, payments_by_email, now, scenario_key
 ):
     retry_enrollment = enrollments_by_email.get(ENROLLED_USER_EMAIL)
     retry_payment = payments_by_email.get(ENROLLED_USER_EMAIL)
@@ -714,7 +713,7 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
         )
 
 
-def create_demo_provider_payouts(*, enrollments, now, scenario_key=""):
+def create_demo_provider_payouts(*, enrollments, now, scenario_key):
     seller_accounts = {
         ensure_approved_demo_seller_account(enrollment.school)
         for enrollment in enrollments
@@ -763,8 +762,7 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key=""):
                 },
             },
         )
-        if scenario_key:
-            register(scenario_key, paid_payout)
+        register(scenario_key, paid_payout)
 
         pending_sessions = PaymentCheckoutSession.objects.filter(
             seller_account=seller_account,
@@ -802,11 +800,10 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key=""):
                 "metadata": {"demoSeed": True, "coursePaymentSeed": True},
             },
         )
-        if scenario_key:
-            register(scenario_key, pending_payout)
+        register(scenario_key, pending_payout)
 
 
-def create_demo_payments(*, enrollments, now, scenario_key="", presentation=False):
+def create_demo_payments(*, enrollments, now, scenario_key, presentation=False):
     # A presentation's instalment course is paid at the office; a checkout
     # beside its plan counted the price twice.
     if presentation:
@@ -839,8 +836,7 @@ def create_demo_payments(*, enrollments, now, scenario_key="", presentation=Fals
                 "paid_at": paid_at,
             },
         )
-        if scenario_key:
-            register(scenario_key, payment)
+        register(scenario_key, payment)
         payments_by_email[enrollment.user.email] = payment
         enrollments_by_email[enrollment.user.email] = enrollment
         session = create_primary_course_checkout_session(

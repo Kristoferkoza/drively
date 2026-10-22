@@ -3,9 +3,8 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 
 from apps.common.demo_seed.background.constants import BACKGROUND_STUDENT_EMAIL_PREFIX
-from apps.common.demo_seed.constants import DEMO_EMAILS, PASSED_USER_EMAIL
+from apps.common.demo_seed.constants import DEMO_EMAILS, DEMO_MANAGED_SCHOOL_SLUG, PASSED_USER_EMAIL
 from apps.common.demo_seed.registry import count_scenario, iter_scenario_objects
-from apps.common.demo_seed.schools import DEMO_MANAGED_SCHOOL_SLUG
 from apps.common.demo_seed.synthetic_reviews import SYNTHETIC_REVIEW_COUNT
 from apps.schools.models import (
     CourseEnrollment,

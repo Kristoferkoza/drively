@@ -20,6 +20,10 @@ from ..staff_personas import DOCS_CLERK_WORK_PERMISSIONS, PRICING_CLERK_WORK_PER
 
 AUTOWERA_PRESENTATION: dict = {
     "key": "autowera",
+    # Not shown to a school: its school is in the public dataset, and the scenario
+    # keeps the shape the tests and the browser suite read rather than a live
+    # demo's polish.
+    "live": False,
     "school": AUTOWERA_SCHOOL,
     # Two extra Warsaw branches beyond the school's default one.
     "branches": (

@@ -166,7 +166,7 @@ def _create_student_enrollment(
 
 
 def create_background_people(
-    *, school, offer, now, scenario_key: str = "", varied: bool = False
+    *, school, offer, now, scenario_key: str, varied: bool = False
 ) -> list[BackgroundInstructor]:
     # Seeded demo data, not a secret.
     rng = random.Random(DEMO_BACKGROUND_RNG_SEED)  # noqa: S311
@@ -186,9 +186,8 @@ def create_background_people(
             user=user,
             index=instr_index,
         )
-        if scenario_key:
-            register(scenario_key, user)
-            register(scenario_key, membership)
+        register(scenario_key, user)
+        register(scenario_key, membership)
         instructors.append(
             BackgroundInstructor(
                 membership=membership,
@@ -223,9 +222,8 @@ def create_background_people(
             student_index=student_index,
             presentation=varied,
         )
-        if scenario_key:
-            register(scenario_key, user)
-            register(scenario_key, enrollment)
+        register(scenario_key, user)
+        register(scenario_key, enrollment)
         if not unassigned:
             # A student "waiting for an instructor" persona has no lessons yet.
             instructor.roster.append(BackgroundStudent(enrollment=enrollment, week_plan=week_plan))

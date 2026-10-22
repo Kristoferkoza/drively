@@ -4,7 +4,6 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.schools.services.seed_course_offers import (
-    SEED_REGISTRY_PREFIX,
     delete_deprecated_seed_schools,
     delete_seed_schools,
     seed_school_course_offer_dataset,
@@ -41,6 +40,3 @@ class Command(BaseCommand):
             )
         )
         self.stdout.write("Use --reset when you want to recreate the dataset from scratch.")
-
-
-__all__ = ["SEED_REGISTRY_PREFIX", "Command"]

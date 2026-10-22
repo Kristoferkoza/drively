@@ -123,6 +123,7 @@ LATARNIA_SCHOOL: dict = {
 
 LATARNIA_PRESENTATION: dict = {
     "key": "latarnia",
+    "live": True,
     "school": LATARNIA_SCHOOL,
     "branches": (),
     # Invented names for the shared demo accounts, keyed like `DEMO_USER_SPECS`;

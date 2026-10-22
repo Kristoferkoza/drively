@@ -86,22 +86,20 @@ def parse_time(value: str) -> time:
     return time.fromisoformat(value)
 
 
-def create_weekly_slots(
-    *, school, instructor, weekly_slots, note: str = "", scenario_key: str = ""
-):
-    for weekday, ranges in weekly_slots.items():
-        for starts_at, ends_at in ranges:
-            slot = InstructorAvailabilitySlot.objects.create(
-                school=school,
-                instructor=instructor,
-                weekday=weekday,
-                starts_at=parse_time(starts_at),
-                ends_at=parse_time(ends_at),
-                is_available=True,
-                note=note,
-            )
-            if scenario_key:
-                register(scenario_key, slot)
+def create_weekly_slots(*, school, instructor, weekly_slots, note: str = ""):
+    return [
+        InstructorAvailabilitySlot.objects.create(
+            school=school,
+            instructor=instructor,
+            weekday=weekday,
+            starts_at=parse_time(starts_at),
+            ends_at=parse_time(ends_at),
+            is_available=True,
+            note=note,
+        )
+        for weekday, ranges in weekly_slots.items()
+        for starts_at, ends_at in ranges
+    ]
 
 
 def create_date_exception(
@@ -113,9 +111,8 @@ def create_date_exception(
     ends_at: str,
     note: str,
     is_available: bool = False,
-    scenario_key: str = "",
 ):
-    slot = InstructorAvailabilitySlot.objects.create(
+    return InstructorAvailabilitySlot.objects.create(
         school=school,
         instructor=instructor,
         date=value,
@@ -124,8 +121,6 @@ def create_date_exception(
         is_available=is_available,
         note=note,
     )
-    if scenario_key:
-        register(scenario_key, slot)
 
 
 def create_bookable_slot(
@@ -215,7 +210,7 @@ def create_demo_slot_generator_showcase(*, school, memberships, now):
         )
 
 
-def create_demo_availability(*, school, memberships, now, scenario_key: str = ""):
+def create_demo_availability(*, school, memberships, now, scenario_key: str):
     InstructorAvailabilitySlot.objects.filter(school=school).delete()
     InstructorBookableLessonSlot.objects.filter(school=school).delete()
     InstructorAvailabilitySlot.objects.filter(
@@ -225,46 +220,46 @@ def create_demo_availability(*, school, memberships, now, scenario_key: str = ""
 
     # The slots are deleted and recreated on every call, so the registry rows of
     # a previous run are purged before the fresh ones are registered.
-    if scenario_key:
-        clear_scenario_model(scenario_key, InstructorAvailabilitySlot)
+    clear_scenario_model(scenario_key, InstructorAvailabilitySlot)
 
-    create_weekly_slots(
-        school=school,
-        instructor=None,
-        weekly_slots=SCHOOL_WEEKLY_SLOTS,
-        note="Godziny pracy biura i placu manewrowego.",
-        scenario_key=scenario_key,
-    )
-
-    create_date_exception(
-        school=school,
-        instructor=None,
-        value=(now + timedelta(days=10)).date(),
-        starts_at="08:00",
-        ends_at="18:00",
-        note="Zamknięte biuro: szkolenie zespołu.",
-        scenario_key=scenario_key,
-    )
-    create_date_exception(
-        school=school,
-        instructor=None,
-        value=get_demo_lesson_proposal_slot_date(now),
-        starts_at="18:00",
-        ends_at="20:00",
-        note="Termin na propozycję jazdy dla kursanta.",
-        is_available=True,
-        scenario_key=scenario_key,
-    )
-    create_date_exception(
-        school=school,
-        instructor=None,
-        value=get_demo_student_booking_slot_date(now),
-        starts_at="08:00",
-        ends_at="10:00",
-        note="Termin do samodzielnej rezerwacji przez kursanta.",
-        is_available=True,
-        scenario_key=scenario_key,
-    )
+    # Only the school's own hours enter the registry; the instructor slots below
+    # are swept by the deletes above on the next run.
+    school_slots = [
+        *create_weekly_slots(
+            school=school,
+            instructor=None,
+            weekly_slots=SCHOOL_WEEKLY_SLOTS,
+            note="Godziny pracy biura i placu manewrowego.",
+        ),
+        create_date_exception(
+            school=school,
+            instructor=None,
+            value=(now + timedelta(days=10)).date(),
+            starts_at="08:00",
+            ends_at="18:00",
+            note="Zamknięte biuro: szkolenie zespołu.",
+        ),
+        create_date_exception(
+            school=school,
+            instructor=None,
+            value=get_demo_lesson_proposal_slot_date(now),
+            starts_at="18:00",
+            ends_at="20:00",
+            note="Termin na propozycję jazdy dla kursanta.",
+            is_available=True,
+        ),
+        create_date_exception(
+            school=school,
+            instructor=None,
+            value=get_demo_student_booking_slot_date(now),
+            starts_at="08:00",
+            ends_at="10:00",
+            note="Termin do samodzielnej rezerwacji przez kursanta.",
+            is_available=True,
+        ),
+    ]
+    for slot in school_slots:
+        register(scenario_key, slot)
 
     for membership_key, weekly_slots in INSTRUCTOR_WEEKLY_SLOTS.items():
         # A presentation's learner has no school role, so no hours to keep.

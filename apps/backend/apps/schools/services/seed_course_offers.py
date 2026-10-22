@@ -77,17 +77,17 @@ def deprecated_seed_schools_queryset():
     )
 
 
-# Every model holding a ``PROTECT`` foreign key to ``Branch``, which a school
-# delete cascades to. ``tests/schools/test_seed_branch_protection.py`` compares
-# this tuple against Django's relation graph, so it cannot fall behind.
+# Every model with a ``PROTECT`` key to ``Branch``, in teardown order (orders and
+# vehicles before the enrollments they point at); test_seed_branch_protection.py
+# checks the tuple against Django's relation graph.
 BRANCH_PROTECTING_MODELS = (
-    CourseEnrollment,
     DrivingLesson,
-    OfficeTask,
     SchoolServiceOrder,
     SchoolVehicle,
-    StudentLead,
+    CourseEnrollment,
     TheorySession,
+    OfficeTask,
+    StudentLead,
 )
 
 
@@ -116,27 +116,11 @@ def delete_seed_school_operational_data(seed_schools) -> int:
     deleted, _ = DrivingHourBalance.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
 
-    deleted, _ = SchoolServiceOrder.objects.filter(school__in=seed_schools).delete()
-    deleted_count += deleted
-
-    deleted, _ = SchoolVehicle.objects.filter(school__in=seed_schools).delete()
-    deleted_count += deleted
-
     # Seeding runs outside any request, so the cross-school delete says so.
     with global_scope():
-        deleted, _ = CourseEnrollment.objects.filter(school__in=seed_schools).delete()
-    deleted_count += deleted
-
-    deleted, _ = TheorySession.objects.filter(school__in=seed_schools).delete()
-    deleted_count += deleted
-
-    # Both are made through the product rather than by the seed: a task the
-    # office opens and a lead that arrives from the school's public profile.
-    deleted, _ = OfficeTask.objects.filter(school__in=seed_schools).delete()
-    deleted_count += deleted
-
-    deleted, _ = StudentLead.objects.filter(school__in=seed_schools).delete()
-    deleted_count += deleted
+        for model in BRANCH_PROTECTING_MODELS:
+            deleted, _ = model.objects.filter(school__in=seed_schools).delete()
+            deleted_count += deleted
 
     deleted, _ = Branch.objects.filter(school__in=seed_schools).delete()
     deleted_count += deleted
@@ -221,7 +205,7 @@ def load_categories(profiles=SCHOOLS) -> dict[str, LicenseCategory]:
 
 
 def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str, Any]:
-    defaults = {
+    return {
         "name": school_data["name"],
         "slug": school_data["key"],
         "description": school_data["description"],
@@ -254,13 +238,6 @@ def get_school_upsert_defaults(school_data: dict[str, Any], *, now) -> dict[str,
         "data_verified_at": parse_date(school_data.get("data_verified_at") or ""),
         "is_active": school_data["is_active"],
     }
-    model_field_names = {field.name for field in DrivingSchool._meta.get_fields()}
-    if "cancellation_policy_hours" in model_field_names:
-        cancellation_policy_hours = school_data.get("cancellation_policy_hours")
-        defaults["cancellation_policy_hours"] = (
-            24 if cancellation_policy_hours is None else cancellation_policy_hours
-        )
-    return defaults
 
 
 def upsert_school(school_data: dict[str, Any], *, now):

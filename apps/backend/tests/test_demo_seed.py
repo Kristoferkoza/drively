@@ -28,6 +28,7 @@ from apps.common.demo_seed.constants import (
     ADMIN_USER_EMAIL,
     CANDIDATE_USER_EMAIL,
     DEMO_EMAILS,
+    DEMO_MANAGED_SCHOOL_SLUG,
     DEMO_PASSWORD,
     DEMO_USER_EMAIL,
     DEPRECATED_DEMO_EMAILS,
@@ -61,7 +62,6 @@ from apps.common.demo_seed.school_service_showcase import (
     create_demo_standalone_school_service_purchase,
 )
 from apps.common.demo_seed.schools import (
-    DEMO_MANAGED_SCHOOL_SLUG,
     DEMO_SECONDARY_SCHOOL_NAME,
     create_demo_school_data,
 )
@@ -247,21 +247,7 @@ def seed_demo_schools(users, now):
 
 
 def create_demo_school_data_for(users, now):
-    create_demo_school_data(
-        student=users["student"],
-        enrolled=users["enrolled"],
-        paperwork=users["paperwork"],
-        exam_ready=users["exam_ready"],
-        failed_exam=users["failed_exam"],
-        passed=users["passed"],
-        owner=users["owner"],
-        manager=users["manager"],
-        instructor=users["instructor"],
-        instructor_two_schools=users["instructor_two_schools"],
-        support=users["support"],
-        candidate=users["candidate"],
-        now=now,
-    )
+    create_demo_school_data(users=users, now=now)
 
 
 def get_managed_school():
@@ -1579,21 +1565,7 @@ def test_demo_school_data_is_idempotent_for_real_managed_school_records():
         ).count(),
     }
 
-    create_demo_school_data(
-        student=users["student"],
-        enrolled=users["enrolled"],
-        paperwork=users["paperwork"],
-        exam_ready=users["exam_ready"],
-        failed_exam=users["failed_exam"],
-        passed=users["passed"],
-        owner=users["owner"],
-        manager=users["manager"],
-        instructor=users["instructor"],
-        instructor_two_schools=users["instructor_two_schools"],
-        support=users["support"],
-        candidate=users["candidate"],
-        now=now,
-    )
+    create_demo_school_data(users=users, now=now)
 
     assert (
         SchoolStaffMembership.objects.filter(school=school).count() == first_counts["memberships"]
@@ -2278,21 +2250,7 @@ def test_full_seed_background_layer_is_deterministic():
 
     first = background_signature()
 
-    create_demo_school_data(
-        student=users["student"],
-        enrolled=users["enrolled"],
-        paperwork=users["paperwork"],
-        exam_ready=users["exam_ready"],
-        failed_exam=users["failed_exam"],
-        passed=users["passed"],
-        owner=users["owner"],
-        manager=users["manager"],
-        instructor=users["instructor"],
-        instructor_two_schools=users["instructor_two_schools"],
-        support=users["support"],
-        candidate=users["candidate"],
-        now=now,
-    )
+    create_demo_school_data(users=users, now=now)
 
     assert background_signature() == first
 

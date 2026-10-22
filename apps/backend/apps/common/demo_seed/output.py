@@ -10,30 +10,23 @@ from apps.schools.models import (
     SchoolStaffMembership,
 )
 
+from .background.constants import (
+    BACKGROUND_INSTRUCTOR_CATEGORIES,
+    BACKGROUND_INSTRUCTOR_EMAIL_PREFIX,
+    BACKGROUND_STUDENT_EMAIL_PREFIX,
+)
 from .constants import (
     ADMIN_USER_EMAIL,
-    CANDIDATE_USER_EMAIL,
+    DEMO_MANAGED_SCHOOL_SLUG,
     DEMO_PASSWORD,
     DEMO_USER_EMAIL,
-    ENROLLED_USER_EMAIL,
-    EXAM_READY_USER_EMAIL,
-    FAILED_EXAM_USER_EMAIL,
     FRESH_OWNER_USER_EMAIL,
-    INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL,
-    INSTRUCTOR_USER_EMAIL,
-    MANAGER_USER_EMAIL,
-    NEW_USER_EMAIL,
-    OWNER_USER_EMAIL,
-    PAPERWORK_USER_EMAIL,
-    PASSED_USER_EMAIL,
-    PAYMENTS_STAFF_USER_EMAIL,
-    RECONSENT_USER_EMAIL,
-    SUPPORT_USER_EMAIL,
-    THEORY_HEAVY_USER_EMAIL,
 )
-from .registry import count_scenario_by_model, live_scenario_ids
-from .reset import scenario_key_for_demo_school
-from .schools import DEMO_MANAGED_SCHOOL_SLUG
+from .fresh_school import DEMO_FRESH_SCHOOL_NAME
+from .registry import count_scenario_by_model, live_scenario_ids, scenario_key_for_demo_school
+from .schools import DEMO_SECONDARY_SCHOOL_NAME
+from .theory import THEORY_HEAVY_CORRECT_ANSWERS, THEORY_HEAVY_WRONG_ANSWERS
+from .users import DEMO_USER_SPECS
 
 
 def _synthetic_school_counts(scenario_key: str) -> list[tuple[str, int]]:
@@ -73,9 +66,8 @@ def write_demo_seed_summary(
     with_synthetic_reviews: bool = False,
     demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG,
 ):
-    # The summary names the school the run actually seeded. It used to say
-    # AUTOWERA whatever --demo-school or --presentation asked for, which reads
-    # as a summary of somebody else's database.
+    # The summary names the school the run seeded, whatever --demo-school or
+    # --presentation asked for.
     school_name = (
         DrivingSchool.objects.filter(slug=demo_school_slug).values_list("name", flat=True).first()
         or demo_school_slug
@@ -96,67 +88,16 @@ def write_demo_seed_summary(
             )
         )
     stdout.write("\nDemo users:")
-    stdout.write(
-        f"- {NEW_USER_EMAIL} / {DEMO_PASSWORD} - nowe konto bez kursu, postępu teorii i płatności"
-    )
-    stdout.write(
-        f"- {RECONSENT_USER_EMAIL} / {DEMO_PASSWORD} - konto z zaległą zgodą na nową politykę "
-        "prywatności, po zalogowaniu trafia na bramkę zgód"
-    )
-    stdout.write(
-        f"- {DEMO_USER_EMAIL} / {DEMO_PASSWORD} - historia egzaminów, "
-        "statystyki, aktywne błędy, propozycję jazdy, panel "
-        f"{school_name} i przykładowe powiązanie Google"
-    )
-    stdout.write(
-        f"- {THEORY_HEAVY_USER_EMAIL} / {DEMO_PASSWORD} - 1400 poprawnych "
-        "i 50 błędnych odpowiedzi w historii teorii"
-    )
-    stdout.write(
-        f"- {ENROLLED_USER_EMAIL} / {DEMO_PASSWORD} - pierwszy kurs kat. B, "
-        "pierwsza lekcja zaplanowana i płatność do ponowienia"
-    )
-    stdout.write(
-        f"- {PAPERWORK_USER_EMAIL} / {DEMO_PASSWORD} - kurs B automat "
-        "z dokumentami do poprawy i anulowanym terminem wewnętrznym"
-    )
-    stdout.write(
-        f"- {EXAM_READY_USER_EMAIL} / {DEMO_PASSWORD} - kursant po pełnym "
-        "programie jazd, z zaliczoną teorią WORD i zaplanowaną praktyką"
-    )
-    stdout.write(
-        f"- {FAILED_EXAM_USER_EMAIL} / {DEMO_PASSWORD} - kursant po nieudanym "
-        "egzaminie praktycznym WORD i z pakietem jazd doszkalających"
-    )
-    stdout.write(
-        f"- {PASSED_USER_EMAIL} / {DEMO_PASSWORD} - zakończony kurs kat. B, "
-        "zdane egzaminy WORD i zdane egzaminy próbne bez aktywnych błędów"
-    )
-    stdout.write(
-        f"- {OWNER_USER_EMAIL} / {DEMO_PASSWORD} - właścicielka {school_name} "
-        "z pełnym dostępem, jazdami i podglądem operacji"
-    )
-    stdout.write(
-        f"- {MANAGER_USER_EMAIL} / {DEMO_PASSWORD} - manager szkoły z pełnym dostępem do panelu"
-    )
-    stdout.write(
-        f"- {INSTRUCTOR_USER_EMAIL} / {DEMO_PASSWORD} - instruktor z lekcjami i kursantami"
-    )
-    stdout.write(
-        f"- {INSTRUCTOR_TWO_SCHOOLS_USER_EMAIL} / {DEMO_PASSWORD} - instruktor "
-        f"aktywny w {school_name} i OSK Bulwar"
-    )
-    stdout.write(
-        f"- {SUPPORT_USER_EMAIL} / {DEMO_PASSWORD} - pracownik biura z ograniczonymi uprawnieniami"
-    )
-    stdout.write(
-        f"- {PAYMENTS_STAFF_USER_EMAIL} / {DEMO_PASSWORD} - staff płatności "
-        "do reklamacji i ręcznych dostępów"
-    )
-    stdout.write(
-        f"- {CANDIDATE_USER_EMAIL} / {DEMO_PASSWORD} - konto z oczekującym "
-        "zgłoszeniem do szkoły i przykładowym powiązaniem Facebook"
-    )
+    placeholders = {
+        "school": school_name,
+        "secondary_school": DEMO_SECONDARY_SCHOOL_NAME,
+        "correct_answers": THEORY_HEAVY_CORRECT_ANSWERS,
+        "wrong_answers": THEORY_HEAVY_WRONG_ANSWERS,
+    }
+    for spec in DEMO_USER_SPECS:
+        # The specs mix value types, so mypy reads every value as `object`.
+        summary = str(spec["summary"]).format(**placeholders)
+        stdout.write(f"- {spec['email']} / {DEMO_PASSWORD} - {summary}")
     if with_admin:
         stdout.write(f"- {ADMIN_USER_EMAIL} / {DEMO_PASSWORD} - konto administratora Django")
     stdout.write(
@@ -164,7 +105,8 @@ def write_demo_seed_summary(
     )
     if with_synthetic_school_data:
         stdout.write(
-            f"\n{school_name} and OSK Bulwar were enriched with synthetic school workflow: "
+            f"\n{school_name} and {DEMO_SECONDARY_SCHOOL_NAME} were enriched with synthetic "
+            "school workflow: "
             "enrollments, staff, instructor assignments, lessons, documents, exams, "
             "announcements, join requests and vehicle operations."
         )
@@ -182,11 +124,12 @@ def write_demo_seed_summary(
             "on the running category B course."
         )
         stdout.write(
-            f"\nOSK Czysta Karta ({FRESH_OWNER_USER_EMAIL} / {DEMO_PASSWORD}) is a fresh "
+            f"\n{DEMO_FRESH_SCHOOL_NAME} ({FRESH_OWNER_USER_EMAIL} / {DEMO_PASSWORD}) is a fresh "
             "synthetic school with an owner and nothing else: every panel list is empty."
         )
         stdout.write(
-            f"\nBackground layer (bg-student-*/bg-instr-* w {school_name}) - stabilne "
+            f"\nBackground layer ({BACKGROUND_STUDENT_EMAIL_PREFIX}*/"
+            f"{BACKGROUND_INSTRUCTOR_EMAIL_PREFIX}* w {school_name}) - stabilne "
             "persony i stany dla list, filtrów i dashboardu (SEED-004/SEED-005):"
         )
         stdout.write(
@@ -202,9 +145,10 @@ def write_demo_seed_summary(
         stdout.write("- instruktor z małą dostępnością - pojedynczy, krótki termin w tygodniu")
         stdout.write("- instruktor mocno obłożony - niewiele terminów, niemal zawsze zajęte")
         stdout.write("- instruktor na urlopie - tygodniowy wyjątek niedostępności w grafiku")
+        categories = sorted({code for codes in BACKGROUND_INSTRUCTOR_CATEGORIES for code in codes})
         stdout.write(
-            "- zróżnicowane kategorie uprawnień instruktorów tła (m.in. A, A1, "
-            "A2, B, B+E, C, C+E, D) zamiast jednej wspólnej kategorii B"
+            f"- zróżnicowane kategorie uprawnień instruktorów tła (m.in. {', '.join(categories)}) "
+            "zamiast jednej wspólnej kategorii B"
         )
         scenario_key = scenario_key_for_demo_school(demo_school_slug)
         stdout.write(
@@ -221,7 +165,8 @@ def write_demo_seed_summary(
     else:
         stdout.write(
             f"\nReal-only run: no synthetic school workflow was added to {school_name} or "
-            "OSK Bulwar. Pass --with-synthetic-school-data to enrich them for demo."
+            f"{DEMO_SECONDARY_SCHOOL_NAME}. Pass --with-synthetic-school-data to enrich them "
+            "for demo."
         )
     if with_synthetic_reviews:
         review_count = count_scenario_by_model(
@@ -235,7 +180,7 @@ def write_demo_seed_summary(
         )
     if not with_synthetic_school_data and not with_synthetic_reviews:
         stdout.write(
-            "\n0 syntetycznych rekordów zostało dodanych. Realne szkoły (AUTOWERA, "
-            "OSK Bulwar) pozostają całkowicie nietknięte."
+            f"\n0 syntetycznych rekordów zostało dodanych. Realne szkoły ({school_name}, "
+            f"{DEMO_SECONDARY_SCHOOL_NAME}) pozostają całkowicie nietknięte."
         )
     stdout.write("\nRun again any time to reset demo users and their progress.")

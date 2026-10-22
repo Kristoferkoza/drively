@@ -126,6 +126,7 @@ HORYZONT_SCHOOL: dict = {
 
 HORYZONT_PRESENTATION: dict = {
     "key": "horyzont",
+    "live": True,
     "school": HORYZONT_SCHOOL,
     "branches": (
         {

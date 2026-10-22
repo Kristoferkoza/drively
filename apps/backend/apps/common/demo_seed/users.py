@@ -47,6 +47,8 @@ DEMO_SOCIAL_ACCOUNT_SPECS = {
 }
 
 
+# A `summary` names what the run gave the persona; its placeholders are filled by
+# `write_demo_seed_summary`.
 DEMO_USER_SPECS = (
     {
         "key": "new",
@@ -55,6 +57,7 @@ DEMO_USER_SPECS = (
         "last_name": "Nowa",
         "birth_date": date(2004, 4, 17),
         "phone": "+48 500 010 020",
+        "summary": "nowe konto bez kursu, postępu teorii i płatności",
     },
     {
         "key": "student",
@@ -63,6 +66,10 @@ DEMO_USER_SPECS = (
         "last_name": "Testowy",
         "birth_date": date(1997, 5, 12),
         "phone": "+48 500 100 200",
+        "summary": (
+            "historia egzaminów, statystyki, aktywne błędy, propozycję jazdy, panel "
+            "{school} i przykładowe powiązanie Google"
+        ),
     },
     {
         "key": "theory_heavy",
@@ -71,6 +78,7 @@ DEMO_USER_SPECS = (
         "last_name": "Teoretyczny",
         "birth_date": date(1999, 10, 3),
         "phone": "+48 500 210 220",
+        "summary": "{correct_answers} poprawnych i {wrong_answers} błędnych odpowiedzi w historii teorii",
     },
     {
         "key": "enrolled",
@@ -79,6 +87,7 @@ DEMO_USER_SPECS = (
         "last_name": "Zapisana",
         "birth_date": date(2001, 9, 21),
         "phone": "+48 500 300 400",
+        "summary": "pierwszy kurs kat. B, pierwsza lekcja zaplanowana i płatność do ponowienia",
     },
     {
         "key": "paperwork",
@@ -87,6 +96,7 @@ DEMO_USER_SPECS = (
         "last_name": "Dokumenty",
         "birth_date": date(2002, 1, 19),
         "phone": "+48 500 310 320",
+        "summary": "kurs B automat z dokumentami do poprawy i anulowanym terminem wewnętrznym",
     },
     {
         "key": "exam_ready",
@@ -95,6 +105,9 @@ DEMO_USER_SPECS = (
         "last_name": "Gotowy",
         "birth_date": date(1998, 12, 5),
         "phone": "+48 500 410 420",
+        "summary": (
+            "kursant po pełnym programie jazd, z zaliczoną teorią WORD i zaplanowaną praktyką"
+        ),
     },
     {
         "key": "failed_exam",
@@ -103,6 +116,9 @@ DEMO_USER_SPECS = (
         "last_name": "Poprawka",
         "birth_date": date(1995, 6, 24),
         "phone": "+48 500 430 440",
+        "summary": (
+            "kursant po nieudanym egzaminie praktycznym WORD i z pakietem jazd doszkalających"
+        ),
     },
     {
         "key": "passed",
@@ -111,6 +127,10 @@ DEMO_USER_SPECS = (
         "last_name": "Zdany",
         "birth_date": date(1994, 2, 8),
         "phone": "+48 500 500 600",
+        "summary": (
+            "zakończony kurs kat. B, zdane egzaminy WORD i zdane egzaminy próbne bez aktywnych "
+            "błędów"
+        ),
     },
     {
         "key": "owner",
@@ -119,6 +139,7 @@ DEMO_USER_SPECS = (
         "last_name": "Właścicielka",
         "birth_date": date(1986, 8, 13),
         "phone": "+48 501 010 020",
+        "summary": "właścicielka {school} z pełnym dostępem, jazdami i podglądem operacji",
     },
     {
         "key": "manager",
@@ -127,6 +148,7 @@ DEMO_USER_SPECS = (
         "last_name": "Manager",
         "birth_date": date(1988, 3, 14),
         "phone": "+48 501 100 200",
+        "summary": "manager szkoły z pełnym dostępem do panelu",
     },
     {
         "key": "instructor",
@@ -135,6 +157,7 @@ DEMO_USER_SPECS = (
         "last_name": "Instruktor",
         "birth_date": date(1985, 7, 9),
         "phone": "+48 501 300 400",
+        "summary": "instruktor z lekcjami i kursantami",
     },
     {
         "key": "instructor_two_schools",
@@ -143,6 +166,7 @@ DEMO_USER_SPECS = (
         "last_name": "Mobilny",
         "birth_date": date(1983, 4, 11),
         "phone": "+48 501 330 340",
+        "summary": "instruktor aktywny w {school} i {secondary_school}",
     },
     {
         "key": "support",
@@ -151,6 +175,7 @@ DEMO_USER_SPECS = (
         "last_name": "Biuro",
         "birth_date": date(1992, 11, 2),
         "phone": "+48 501 500 600",
+        "summary": "pracownik biura z ograniczonymi uprawnieniami",
     },
     {
         "key": "payments_staff",
@@ -159,6 +184,7 @@ DEMO_USER_SPECS = (
         "last_name": "Płatności",
         "birth_date": date(1990, 5, 28),
         "phone": "+48 501 550 560",
+        "summary": "staff płatności do reklamacji i ręcznych dostępów",
         "is_staff": True,
     },
     {
@@ -168,6 +194,9 @@ DEMO_USER_SPECS = (
         "last_name": "Kandydat",
         "birth_date": date(1996, 8, 18),
         "phone": "+48 501 700 800",
+        "summary": (
+            "konto z oczekującym zgłoszeniem do szkoły i przykładowym powiązaniem Facebook"
+        ),
     },
     {
         "key": "reconsent",
@@ -176,6 +205,10 @@ DEMO_USER_SPECS = (
         "last_name": "Zgodna",
         "birth_date": date(1991, 2, 11),
         "phone": "+48 501 900 100",
+        "summary": (
+            "konto z zaległą zgodą na nową politykę prywatności, po zalogowaniu trafia na "
+            "bramkę zgód"
+        ),
     },
 )
 

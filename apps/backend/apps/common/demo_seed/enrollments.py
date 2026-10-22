@@ -102,12 +102,7 @@ def create_enrollment(
 
 def create_demo_enrollments(
     *,
-    student,
-    enrolled,
-    paperwork,
-    exam_ready,
-    failed_exam,
-    passed,
+    users,
     school,
     offers,
     now,
@@ -144,7 +139,7 @@ def create_demo_enrollments(
     exam_ready_b_service_addons = []
 
     student_b_enrollment = create_enrollment(
-        user=student,
+        user=users["student"],
         school=school,
         offer=b_offer,
         variant=standard_b_variant,
@@ -162,7 +157,7 @@ def create_demo_enrollments(
         practice_done=12,
     )
     student_a_enrollment = create_enrollment(
-        user=student,
+        user=users["student"],
         school=school,
         offer=a_offer,
         variant=standard_a_variant,
@@ -187,7 +182,7 @@ def create_demo_enrollments(
         practice_done=3,
     )
     enrolled_b_enrollment = create_enrollment(
-        user=enrolled,
+        user=users["enrolled"],
         school=school,
         offer=b_offer,
         variant=standard_b_variant,
@@ -206,7 +201,7 @@ def create_demo_enrollments(
         practice_done=0,
     )
     paperwork_b_enrollment = create_enrollment(
-        user=paperwork,
+        user=users["paperwork"],
         school=school,
         offer=b_offer,
         variant=automatic_b_variant or standard_b_variant,
@@ -224,7 +219,7 @@ def create_demo_enrollments(
         practice_done=0,
     )
     exam_ready_b_enrollment = create_enrollment(
-        user=exam_ready,
+        user=users["exam_ready"],
         school=school,
         offer=b_offer,
         variant=express_b_variant or standard_b_variant,
@@ -244,7 +239,7 @@ def create_demo_enrollments(
         practice_done=30,
     )
     failed_exam_b_enrollment = create_enrollment(
-        user=failed_exam,
+        user=users["failed_exam"],
         school=school,
         offer=b_offer,
         variant=extended_b_variant or standard_b_variant,
@@ -264,7 +259,7 @@ def create_demo_enrollments(
         practice_done=34,
     )
     passed_b_enrollment = create_enrollment(
-        user=passed,
+        user=users["passed"],
         school=school,
         offer=b_offer,
         variant=standard_b_variant,

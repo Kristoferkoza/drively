@@ -7,7 +7,7 @@ from apps.common.demo_seed.background.constants import (
     BACKGROUND_STUDENT_COUNT_ENV,
     assert_background_roster_fits_names,
 )
-from apps.common.demo_seed.constants import ADMIN_USER_EMAIL
+from apps.common.demo_seed.constants import ADMIN_USER_EMAIL, DEMO_MANAGED_SCHOOL_SLUG
 from apps.common.demo_seed.presentation import (
     DEFAULT_PRESENTATION_PROFILE,
     PRESENTATION_PROFILES,
@@ -15,7 +15,6 @@ from apps.common.demo_seed.presentation import (
 )
 from apps.common.demo_seed.reset import reset_demo_school_data, write_demo_school_reset_summary
 from apps.common.demo_seed.runner import print_demo_seed_summary, seed_demo_data
-from apps.common.demo_seed.schools import DEMO_MANAGED_SCHOOL_SLUG
 
 
 class Command(BaseCommand):
@@ -141,9 +140,7 @@ class Command(BaseCommand):
         # A named school is asked for so somebody can be shown it working, and
         # that is the scenario. Choosing one without the other is a mistake this
         # would rather prevent than report.
-        with_synthetic_school_data = options["with_synthetic_school_data"] or (
-            profile is not DEFAULT_PRESENTATION_PROFILE
-        )
+        with_synthetic_school_data = options["with_synthetic_school_data"] or profile["live"]
 
         if options["reset_demo_school_data"]:
             deleted_count = reset_demo_school_data(demo_school_slug=demo_school_slug)

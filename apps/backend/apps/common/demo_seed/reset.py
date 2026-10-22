@@ -3,13 +3,9 @@
 Only rows registered through the seed registry are eligible for deletion, so a real school or offer is never touched.
 """
 
+from .constants import DEMO_MANAGED_SCHOOL_SLUG
 from .fresh_school import reset_demo_fresh_school
-from .registry import delete_scenario
-from .schools import DEMO_MANAGED_SCHOOL_SLUG
-
-
-def scenario_key_for_demo_school(demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG) -> str:
-    return f"demo:school:{demo_school_slug}"
+from .registry import delete_scenario, scenario_key_for_demo_school
 
 
 def reset_demo_school_data(*, demo_school_slug: str = DEMO_MANAGED_SCHOOL_SLUG) -> int:

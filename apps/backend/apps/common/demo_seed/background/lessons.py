@@ -45,7 +45,7 @@ _LOCKED_FRACTION = 0.2
 
 
 def create_background_lessons(
-    *, school, background_instructors, vehicles, now, scenario_key: str = "", presentation=False
+    *, school, background_instructors, vehicles, now, scenario_key: str, presentation=False
 ) -> list[DrivingLesson]:
     category_b = LicenseCategory.objects.get(code="B")
     # Seeded demo data, not a secret.
@@ -130,7 +130,7 @@ def _place_lesson(
     vehicles_by_id,
     rng,
     now,
-    scenario_key: str = "",
+    scenario_key: str,
 ):
     for slot_index in range(slot_index_start, len(day_slots)):
         start_time, end_time = day_slots[slot_index]
@@ -171,7 +171,7 @@ def _persist_lesson(
     status,
     topic,
     rng,
-    scenario_key: str = "",
+    scenario_key: str,
 ):
     completed = status == DrivingLessonStatus.COMPLETED
     cancelled = status == DrivingLessonStatus.CANCELLED
@@ -198,8 +198,7 @@ def _persist_lesson(
             "no_show_marked_at": starts_at + timedelta(minutes=15) if no_show else None,
         },
     )
-    if scenario_key:
-        register(scenario_key, lesson)
+    register(scenario_key, lesson)
     if completed:
         _apply_completion_documentation(lesson=lesson, rng=rng)
     return lesson

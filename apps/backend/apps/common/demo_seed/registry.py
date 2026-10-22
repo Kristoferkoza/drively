@@ -22,6 +22,10 @@ def register(scenario_key: str, obj, run_id: str = "") -> None:
     )
 
 
+def scenario_key_for_demo_school(demo_school_slug: str) -> str:
+    return f"demo:school:{demo_school_slug}"
+
+
 def count_scenario(scenario_key: str) -> int:
     """Return the number of *live* registered objects for `scenario_key`.
 

@@ -21,11 +21,10 @@ PRESENTATION_PROFILES = {
 
 DEFAULT_PRESENTATION_PROFILE = AUTOWERA_PRESENTATION
 
-# The schools a profile brings that the public dataset does not. Read by the
+# The schools a live profile brings that the public dataset does not. Read by the
 # offers seed so its reset does not sweep them as leftovers of an older run.
 PRESENTATION_ONLY_SCHOOLS = [
-    LATARNIA_PRESENTATION["school"],
-    HORYZONT_PRESENTATION["school"],
+    profile["school"] for profile in PRESENTATION_PROFILES.values() if profile["live"]
 ]
 
 

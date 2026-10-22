@@ -34,7 +34,7 @@ def _background_paid_at(now: Any, index: int):
     return now.replace(month=month, day=day, hour=12, minute=0, second=0, microsecond=0)
 
 
-def create_background_payments(*, school, now: Any, scenario_key: str = "") -> None:
+def create_background_payments(*, school, now: Any, scenario_key: str) -> None:
     enrollments = (
         CourseEnrollment.objects.filter(
             school=school,
@@ -61,5 +61,4 @@ def create_background_payments(*, school, now: Any, scenario_key: str = "") -> N
                 "paid_at": paid_at,
             },
         )
-        if scenario_key:
-            register(scenario_key, payment)
+        register(scenario_key, payment)

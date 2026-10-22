@@ -26,7 +26,7 @@ def background_leave_dates(now) -> set[date]:
 
 
 def create_background_availability(
-    *, school, background_instructors, now, scenario_key: str = ""
+    *, school, background_instructors, now, scenario_key: str
 ) -> None:
     memberships = [instr.membership for instr in background_instructors]
     # Delete-then-create scoped to background instructors keeps this idempotent
@@ -49,8 +49,7 @@ def create_background_availability(
                     is_available=True,
                     note="Podstawowy grafik pracy instruktora.",
                 )
-                if scenario_key:
-                    register(scenario_key, slot)
+                register(scenario_key, slot)
 
     _create_leave_absence(
         school=school,
@@ -65,12 +64,12 @@ def _create_leave_absence(*, school, instructor, now, scenario_key: str) -> None
     # availability.create_demo_availability ("Urlop instruktora..."): a
     # multi-day unavailable exception instead of a recurring weekly slot.
     for value in sorted(background_leave_dates(now)):
-        create_date_exception(
+        slot = create_date_exception(
             school=school,
             instructor=instructor.membership,
             value=value,
             starts_at="08:00",
             ends_at="18:00",
             note="Urlop instruktora, termin niedostępny do zapisów.",
-            scenario_key=scenario_key,
         )
+        register(scenario_key, slot)

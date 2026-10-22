@@ -43,6 +43,7 @@ from apps.schools.services.availability_slot_fields import is_lesson_within_avai
 pytestmark = pytest.mark.django_db
 
 MANAGED_SCHOOL = ("AUTOWERA", "Warszawa")
+SCENARIO_KEY = "demo:school:background-test"
 
 
 def _managed_school():
@@ -100,7 +101,9 @@ def test_create_background_people_builds_instructors_and_students():
     school = _managed_school()
     now = timezone.now()
 
-    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
+    instructors = create_background_people(
+        school=school, offer=_b_offer(school), now=now, scenario_key=SCENARIO_KEY
+    )
 
     assert len(instructors) == BACKGROUND_INSTRUCTOR_COUNT
 
@@ -137,7 +140,9 @@ def test_background_people_never_share_a_name():
     call_command("seed_school_course_offers", reset=True)
     school = _managed_school()
 
-    create_background_people(school=school, offer=_b_offer(school), now=timezone.now())
+    create_background_people(
+        school=school, offer=_b_offer(school), now=timezone.now(), scenario_key=SCENARIO_KEY
+    )
 
     # Every enrolment, not only the active ones: the students list shows the
     # suspended and the finished too, and a duplicate name is just as
@@ -180,11 +185,15 @@ def test_create_background_people_is_idempotent():
     school = _managed_school()
     now = timezone.now()
 
-    create_background_people(school=school, offer=_b_offer(school), now=now)
+    create_background_people(
+        school=school, offer=_b_offer(school), now=now, scenario_key=SCENARIO_KEY
+    )
     first_members = SchoolStaffMembership.objects.filter(school=school).count()
     first_enrollments = CourseEnrollment.objects.filter(school=school).count()
 
-    create_background_people(school=school, offer=_b_offer(school), now=now)
+    create_background_people(
+        school=school, offer=_b_offer(school), now=now, scenario_key=SCENARIO_KEY
+    )
     assert SchoolStaffMembership.objects.filter(school=school).count() == first_members
     assert CourseEnrollment.objects.filter(school=school).count() == first_enrollments
 
@@ -193,9 +202,13 @@ def test_create_background_availability_creates_weekly_slots():
     call_command("seed_school_course_offers", reset=True)
     school = _managed_school()
     now = timezone.now()
-    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
+    instructors = create_background_people(
+        school=school, offer=_b_offer(school), now=now, scenario_key=SCENARIO_KEY
+    )
 
-    create_background_availability(school=school, background_instructors=instructors, now=now)
+    create_background_availability(
+        school=school, background_instructors=instructors, now=now, scenario_key=SCENARIO_KEY
+    )
 
     for instr in instructors:
         weekday_count = len(instr.weekly_pattern)
@@ -213,12 +226,18 @@ def test_create_background_availability_is_idempotent():
     call_command("seed_school_course_offers", reset=True)
     school = _managed_school()
     now = timezone.now()
-    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
+    instructors = create_background_people(
+        school=school, offer=_b_offer(school), now=now, scenario_key=SCENARIO_KEY
+    )
 
-    create_background_availability(school=school, background_instructors=instructors, now=now)
+    create_background_availability(
+        school=school, background_instructors=instructors, now=now, scenario_key=SCENARIO_KEY
+    )
     memberships = [instr.membership for instr in instructors]
     first = InstructorAvailabilitySlot.objects.filter(instructor__in=memberships).count()
-    create_background_availability(school=school, background_instructors=instructors, now=now)
+    create_background_availability(
+        school=school, background_instructors=instructors, now=now, scenario_key=SCENARIO_KEY
+    )
     second = InstructorAvailabilitySlot.objects.filter(instructor__in=memberships).count()
 
     assert first == second
@@ -229,13 +248,18 @@ def _seed_background_layer():
     school = _managed_school()
     now = timezone.now()
     vehicles = create_background_fleet(school=school, now=now)
-    instructors = create_background_people(school=school, offer=_b_offer(school), now=now)
-    create_background_availability(school=school, background_instructors=instructors, now=now)
+    instructors = create_background_people(
+        school=school, offer=_b_offer(school), now=now, scenario_key=SCENARIO_KEY
+    )
+    create_background_availability(
+        school=school, background_instructors=instructors, now=now, scenario_key=SCENARIO_KEY
+    )
     lessons = create_background_lessons(
         school=school,
         background_instructors=instructors,
         vehicles=vehicles,
         now=now,
+        scenario_key=SCENARIO_KEY,
     )
     return school, now, instructors, lessons
 

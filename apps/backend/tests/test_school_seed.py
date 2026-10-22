@@ -6,9 +6,6 @@ from django.test import override_settings
 from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
-from apps.schools.management.commands.seed_school_course_offers import (
-    SEED_REGISTRY_PREFIX,
-)
 from apps.schools.models import (
     Branch,
     CourseEnrollment,
@@ -30,6 +27,7 @@ from apps.schools.models import (
 )
 from apps.schools.services.seed_course_offers import (
     SCHOOLS as SEEDED_SCHOOLS,
+    SEED_REGISTRY_PREFIX,
     delete_seed_schools,
 )
 from tests.helpers.schools import (

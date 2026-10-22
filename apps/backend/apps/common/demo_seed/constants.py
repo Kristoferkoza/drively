@@ -4,6 +4,9 @@ from apps.common.brand import DEMO_EMAIL_DOMAIN
 DEMO_PASSWORD = "StrongPass123!"  # noqa: S105
 DEMO_DOMAIN = DEMO_EMAIL_DOMAIN
 
+# The real Warsaw school from the public dataset that the default scenario runs on.
+DEMO_MANAGED_SCHOOL_SLUG = "warszawa-autowera"
+
 NEW_USER_EMAIL = f"new@{DEMO_DOMAIN}"
 DEMO_USER_EMAIL = f"student@{DEMO_DOMAIN}"
 THEORY_HEAVY_USER_EMAIL = f"theory-heavy@{DEMO_DOMAIN}"
