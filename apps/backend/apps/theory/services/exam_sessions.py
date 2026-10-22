@@ -5,9 +5,13 @@ from django.db import IntegrityError, transaction
 from django.db.models import Prefetch
 from django.utils import timezone
 
-from apps.payments.entitlements import user_has_theory_access
+from apps.payments.entitlements import (
+    get_theory_free_exam_attempts_remaining,
+    user_has_theory_access,
+)
 from apps.theory.constants import EXAM_TOTAL_SECONDS, MAX_SCORE, PASS_SCORE, TOTAL_QUESTIONS
 from apps.theory.exceptions import (
+    AcceleratedExamAccessRequiredError,
     FreeExamLimitReachedError,
     InvalidAnswerError,
     StaleQuestionError,
@@ -81,11 +85,17 @@ def create_exam_session(
     language: str | None = None,
     accelerated: bool = False,
 ) -> ExamSession:
+    has_access = user_has_theory_access(user)
+    if not has_access and get_theory_free_exam_attempts_remaining(user) == 0:
+        raise FreeExamLimitReachedError
+    if accelerated and not has_access:
+        raise AcceleratedExamAccessRequiredError
+    free_attempt = not has_access
+
     now = timezone.now()
     normalized_license_category = normalize_license_category_code(license_category_code)
     questions = get_active_questions_for_blueprint(normalized_license_category, language=language)
     stored_language = get_stored_language(language)
-    free_attempt = not user_has_theory_access(user)
 
     with transaction.atomic():
         try:
@@ -106,7 +116,7 @@ def create_exam_session(
                     language=stored_language,
                 )
         except IntegrityError as exc:
-            # A concurrent request took the day's free exam between the view's count and this insert.
+            # A concurrent request took the day's free exam between the count above and this insert.
             if free_attempt:
                 raise FreeExamLimitReachedError from exc
             raise
@@ -246,58 +256,75 @@ def get_current_session_question(session: ExamSession) -> ExamSessionQuestion | 
     return questions[session.current_index]
 
 
-def create_timeout_answer(session: ExamSession, session_question: ExamSessionQuestion, now):
-    ExamAnswer.objects.get_or_create(
+def build_exam_answer(
+    session: ExamSession,
+    session_question: ExamSessionQuestion,
+    *,
+    selected_answer: str | None,
+    answered_at,
+    timed_out: bool = False,
+) -> ExamAnswer:
+    """The unsaved answer, scored against the question snapshot the session holds."""
+    is_correct = (
+        selected_answer is not None and selected_answer == session_question.snapshot_correct_answer
+    )
+    return ExamAnswer(
         session=session,
         session_question=session_question,
-        defaults={
-            "selected_answer": None,
-            "is_correct": False,
-            "awarded_points": 0,
-            "timed_out": True,
-            "answered_at": now,
-        },
+        selected_answer=selected_answer,
+        is_correct=is_correct,
+        awarded_points=session_question.snapshot_points if is_correct else 0,
+        timed_out=timed_out,
+        answered_at=answered_at,
     )
 
 
 def mark_session_finished(session: ExamSession, *, status: str, now):
     session.status = status
     session.finished_at = session.finished_at or now
-    session.save(update_fields=("status", "finished_at", "updated_at"))
+    session.save(update_fields=("current_index", "status", "finished_at", "updated_at"))
+
+
+def advance_exam_session(session: ExamSession, *, next_started_at, now):
+    """Move past the current question; the next one starts at ``next_started_at`` unless the exam is over by then."""
+    session.current_index += 1
+    if session.current_index >= session.total_questions:
+        mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
+    elif next_started_at >= get_global_deadline_at(session):
+        mark_session_finished(session, status=ExamSessionStatus.EXPIRED, now=now)
+    else:
+        session.current_question_started_at = next_started_at
+        session.save(update_fields=("current_index", "current_question_started_at", "updated_at"))
 
 
 def sync_session_with_now(session: ExamSession, now=None) -> ExamSession:
+    """Time out every question the clock ran past; the caller holds the row lock."""
     now = now or timezone.now()
-    if session.status != ExamSessionStatus.IN_PROGRESS:
-        return session
-
-    global_deadline_at = get_global_deadline_at(session)
-
     while session.status == ExamSessionStatus.IN_PROGRESS:
         current_question = get_current_session_question(session)
         if current_question is None:
             mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
             break
 
-        effective_deadline_at = get_effective_question_deadline_at(session, current_question)
-        if now < effective_deadline_at:
+        deadline_at = get_effective_question_deadline_at(session, current_question)
+        if now < deadline_at:
             break
 
-        create_timeout_answer(session, current_question, now=effective_deadline_at)
-        session.current_index += 1
-
-        if session.current_index >= session.total_questions:
-            mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
-            break
-
-        if effective_deadline_at >= global_deadline_at:
-            mark_session_finished(session, status=ExamSessionStatus.EXPIRED, now=now)
-            break
-
-        session.current_question_started_at = effective_deadline_at
-        session.save(update_fields=("current_index", "current_question_started_at", "updated_at"))
+        # A plain insert: whatever answers a question moves the index past it under this lock.
+        build_exam_answer(
+            session, current_question, selected_answer=None, answered_at=deadline_at, timed_out=True
+        ).save()
+        advance_exam_session(session, next_started_at=deadline_at, now=now)
 
     return session
+
+
+def sync_exam_session(*, user=None, guest_key_hash: str | None = None, session_id) -> ExamSession:
+    """Bring the session up to the clock under its row lock, so no read has to write."""
+    with lock_exam_session(
+        user=user, guest_key_hash=guest_key_hash, session_id=session_id
+    ) as session:
+        return sync_session_with_now(session)
 
 
 def submit_exam_answer(
@@ -322,47 +349,20 @@ def submit_exam_answer(
             return session
 
         if str(current_question.id) != str(question_id):
-            sync_session_with_now(session, now=now)
             raise StaleQuestionError
 
-        effective_deadline_at = get_effective_question_deadline_at(session, current_question)
-        if now >= effective_deadline_at:
-            create_timeout_answer(session, current_question, now=effective_deadline_at)
-            session.current_index += 1
-            if session.current_index >= session.total_questions:
-                mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
-            else:
-                session.current_question_started_at = effective_deadline_at
-                session.save(
-                    update_fields=("current_index", "current_question_started_at", "updated_at")
-                )
-                sync_session_with_now(session, now=now)
-            return session
+        if now >= get_effective_question_deadline_at(session, current_question):
+            # Too late for this question, which times out with any the clock ran past since.
+            return sync_session_with_now(session, now=now)
 
         allowed_keys = {option["key"] for option in current_question.snapshot_options}
         if selected_answer is not None and selected_answer not in allowed_keys:
             raise InvalidAnswerError
 
-        is_correct = selected_answer == current_question.snapshot_correct_answer
-        ExamAnswer.objects.create(
-            session=session,
-            session_question=current_question,
-            selected_answer=selected_answer,
-            is_correct=is_correct,
-            awarded_points=current_question.snapshot_points if is_correct else 0,
-            timed_out=False,
-            answered_at=now,
-        )
-
-        session.current_index += 1
-        if session.current_index >= session.total_questions:
-            mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
-        else:
-            session.current_question_started_at = now
-            session.save(
-                update_fields=("current_index", "current_question_started_at", "updated_at")
-            )
-
+        build_exam_answer(
+            session, current_question, selected_answer=selected_answer, answered_at=now
+        ).save()
+        advance_exam_session(session, next_started_at=now, now=now)
         return session
 
 
@@ -377,22 +377,13 @@ def finish_exam_session(*, user=None, guest_key_hash: str | None = None, session
         existing_answer_question_ids = set(
             session.answers.values_list("session_question_id", flat=True)
         )
-        missing_answers = [
-            ExamAnswer(
-                session=session,
-                session_question=session_question,
-                selected_answer=None,
-                is_correct=False,
-                awarded_points=0,
-                timed_out=False,
-                answered_at=now,
-            )
-            for session_question in session.session_questions.all()
-            if session_question.id not in existing_answer_question_ids
-        ]
-        ExamAnswer.objects.bulk_create(missing_answers)
+        ExamAnswer.objects.bulk_create(
+            [
+                build_exam_answer(session, session_question, selected_answer=None, answered_at=now)
+                for session_question in session.session_questions.all()
+                if session_question.id not in existing_answer_question_ids
+            ]
+        )
         session.current_index = session.total_questions
-        session.status = ExamSessionStatus.FINISHED
-        session.finished_at = now
-        session.save(update_fields=("current_index", "status", "finished_at", "updated_at"))
+        mark_session_finished(session, status=ExamSessionStatus.FINISHED, now=now)
         return session

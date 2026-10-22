@@ -1,23 +1,16 @@
 from django.http import Http404
-from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.payments.entitlements import get_theory_access_status
-
-from ..exceptions import AcceleratedExamAccessRequiredError, FreeExamLimitReachedError
 from ..models import ExamSession, TranslationLanguage
 from ..response_serializers import (
     ExamAttemptSummarySerializer,
     ExamSessionSerializer,
     OfflineExamUploadResultSerializer,
 )
-from ..selectors import (
-    get_finished_exam_attempts,
-    get_user_exam_sessions,
-)
+from ..selectors import get_finished_exam_attempts
 from ..serializers import (
     CreateExamSessionSerializer,
     SubmitAnswerSerializer,
@@ -31,6 +24,7 @@ from ..services import (
     serialize_exam_attempt_summary,
     serialize_session_payload,
     submit_exam_answer,
+    sync_exam_session,
 )
 from .access import ensure_theory_paid_access, get_license_category_code
 
@@ -42,15 +36,8 @@ from .access import ensure_theory_paid_access, get_license_category_code
 class ExamSessionCreateView(APIView):
 
     def post(self, request):
-        access_status = get_theory_access_status(request.user)
-        if not access_status["canCreateExamSession"]:
-            raise FreeExamLimitReachedError
-
         serializer = CreateExamSessionSerializer(data=request.data or {})
         serializer.is_valid(raise_exception=True)
-        accelerated = serializer.validated_data["accelerated"]
-        if accelerated and not access_status["canUseAcceleratedExam"]:
-            raise AcceleratedExamAccessRequiredError
 
         raw_language = serializer.validated_data.get("language") or ""
         language = raw_language if raw_language in TranslationLanguage.values else None
@@ -58,7 +45,7 @@ class ExamSessionCreateView(APIView):
             request.user,
             license_category_code=serializer.validated_data["licenseCategory"],
             language=language,
-            accelerated=accelerated,
+            accelerated=serializer.validated_data["accelerated"],
         )
         return Response(serialize_session_payload(session), status=status.HTTP_201_CREATED)
 
@@ -67,10 +54,13 @@ class ExamSessionCreateView(APIView):
 class ExamSessionDetailView(APIView):
 
     def get(self, request, session_id):
-        session = get_object_or_404(
-            get_user_exam_sessions(request.user),
-            id=session_id,
-        )
+        try:
+            sync_exam_session(user=request.user, session_id=session_id)
+        except ExamSession.DoesNotExist as exc:
+            raise Http404 from exc
+
+        # Read after the sync's transaction, so the answers hold the timeouts it wrote.
+        session = get_session_for_user(user=request.user, session_id=session_id)
         return Response(serialize_session_payload(session))
 
 

@@ -4,6 +4,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.theory.exceptions import AcceleratedExamAccessRequiredError
 from apps.theory.models import ExamAnswer, ExamSession
 from apps.theory.services import create_exam_session, finish_exam_session, submit_exam_answer
 from tests.helpers.api import authenticated_client
@@ -110,7 +111,15 @@ def start_current_question(session, *, seconds_ago):
     return session.current_question_started_at
 
 
+def test_the_service_refuses_an_accelerated_exam_without_access(user, seeded_questions):
+    with pytest.raises(AcceleratedExamAccessRequiredError):
+        create_exam_session(user, accelerated=True)
+
+    assert not ExamSession.objects.filter(user=user).exists()
+
+
 def test_accelerated_basic_answer_counts_up_to_the_thirty_fifth_second(user, seeded_questions):
+    grant_theory_access(user)
     session = create_exam_session(user, accelerated=True)
     first = session.session_questions.all()[0]
     assert first.snapshot_scope == "basic"
@@ -129,6 +138,7 @@ def test_accelerated_basic_answer_counts_up_to_the_thirty_fifth_second(user, see
 
 
 def test_accelerated_basic_answer_sent_after_the_deadline_is_a_timeout(user, seeded_questions):
+    grant_theory_access(user)
     session = create_exam_session(user, accelerated=True)
     first = session.session_questions.all()[0]
     started_at = start_current_question(session, seconds_ago=35)

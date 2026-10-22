@@ -28,6 +28,7 @@ from ..services import (
     get_session_for_guest,
     serialize_session_payload,
     submit_exam_answer,
+    sync_exam_session,
 )
 
 GUEST_EXAM_COOKIE_PATH = "/"
@@ -131,13 +132,12 @@ class GuestExamSessionDetailView(APIView):
     def get(self, request, session_id):
         guest_key_hash = require_guest_exam_hash(request)
         try:
-            session = get_session_for_guest(
-                guest_key_hash=guest_key_hash,
-                session_id=session_id,
-            )
+            sync_exam_session(guest_key_hash=guest_key_hash, session_id=session_id)
         except ExamSession.DoesNotExist as exc:
             raise Http404 from exc
 
+        # Read after the sync's transaction, so the answers hold the timeouts it wrote.
+        session = get_session_for_guest(guest_key_hash=guest_key_hash, session_id=session_id)
         return Response(serialize_session_payload(session))
 
 

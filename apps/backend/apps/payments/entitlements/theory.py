@@ -14,9 +14,7 @@ from .queries import (
 
 
 def get_theory_free_exam_attempts_remaining(user, *, today=None) -> int:
-    if user_has_theory_access(user):
-        return 999
-
+    """The day's free exams left unused, whatever access the user holds; weighing access is the caller's."""
     from apps.theory.models import ExamSession
 
     current_day = today or timezone.localdate()

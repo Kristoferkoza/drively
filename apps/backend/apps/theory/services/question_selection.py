@@ -25,6 +25,7 @@ def normalize_license_category_code(license_category_code: str | None = None) ->
 
 
 def get_active_questions_for_license_category(license_category_code: str | None = None):
+    # Distinct because a question tied to several categories would come back once per match.
     return Question.objects.filter(
         is_active=True,
         license_categories__code=normalize_license_category_code(license_category_code),

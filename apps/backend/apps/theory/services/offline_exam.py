@@ -14,7 +14,7 @@ from apps.theory.models import (
     ExamSessionStatus,
     Question,
 )
-from apps.theory.services.exam_sessions import build_session_questions
+from apps.theory.services.exam_sessions import build_exam_answer, build_session_questions
 from apps.theory.services.question_selection import normalize_license_category_code
 
 
@@ -109,7 +109,17 @@ def record_offline_exam_session(
             ExamSessionQuestion.objects.bulk_create(session_questions)
             ExamAnswer.objects.bulk_create(
                 [
-                    _build_answer(session, session_question, answer, started, finished)
+                    # Graded against the snapshot this server just built from its own
+                    # question row, which is the whole point of taking answers rather than points.
+                    build_exam_answer(
+                        session,
+                        session_question,
+                        selected_answer=answer.get("selectedAnswer"),
+                        answered_at=min(
+                            max(answer.get("answeredAt") or finished, started), finished
+                        ),
+                        timed_out=bool(answer.get("timedOut")),
+                    )
                     for session_question, (answer, _) in zip(
                         session_questions, recorded, strict=True
                     )
@@ -136,29 +146,4 @@ def _as_repeat(session: ExamSession, answers: list[dict]) -> OfflineExamUpload:
         session=session,
         skipped=max(0, len(answers) - session.total_questions),
         created=False,
-    )
-
-
-def _build_answer(
-    session: ExamSession,
-    session_question: ExamSessionQuestion,
-    answer: dict,
-    started,
-    finished,
-) -> ExamAnswer:
-    selected_answer = answer.get("selectedAnswer")
-    # Graded against the snapshot this server just built from its own question
-    # row, which is the whole point of taking answers rather than points.
-    is_correct = (
-        selected_answer is not None and selected_answer == session_question.snapshot_correct_answer
-    )
-    answered_at = answer.get("answeredAt") or finished
-    return ExamAnswer(
-        session=session,
-        session_question=session_question,
-        selected_answer=selected_answer,
-        is_correct=is_correct,
-        awarded_points=session_question.snapshot_points if is_correct else 0,
-        timed_out=bool(answer.get("timedOut")),
-        answered_at=min(max(answered_at, started), finished),
     )

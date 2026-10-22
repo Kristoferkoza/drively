@@ -13,7 +13,6 @@ from .exam_sessions import (
     get_current_session_question,
     get_global_deadline_at,
     get_question_deadline_at,
-    sync_session_with_now,
 )
 
 
@@ -115,8 +114,6 @@ def serialize_question(
 
 def serialize_session_payload(session: ExamSession) -> dict[str, Any]:
     now = timezone.now()
-    sync_session_with_now(session, now=now)
-
     is_finished = session.status != ExamSessionStatus.IN_PROGRESS
     questions = list(session.session_questions.all())
     current_question = None

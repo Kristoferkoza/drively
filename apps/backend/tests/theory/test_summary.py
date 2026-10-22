@@ -1,16 +1,26 @@
 from datetime import timedelta
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from apps.theory.constants import TOTAL_QUESTIONS
-from apps.theory.models import ExamSession
+from apps.theory.models import (
+    ExamSession,
+    QuestionOption,
+    QuestionOptionTranslation,
+    QuestionTranslation,
+    TheoryPracticeAnswer,
+)
 from apps.theory.services import (
     create_exam_session,
     finish_exam_session,
     get_theory_summary,
     submit_exam_answer,
 )
+from apps.theory.services.answer_evaluation import get_latest_theory_mistake_events
+from apps.theory.services.progress import get_completed_question_ids_for_user
 from tests.helpers.schools import create_user
 
 pytestmark = pytest.mark.django_db
@@ -52,6 +62,30 @@ def test_theory_summary_counts_finished_exam_attempt(user, seeded_questions):
     assert summary["lastExamScore"] == first_question.snapshot_points
     assert summary["mistakesCount"] == TOTAL_QUESTIONS - 1
     assert summary["accuracy"] == round((1 / TOTAL_QUESTIONS) * 100)
+
+
+def test_theory_summary_loads_the_answer_events_once_without_question_details(
+    user, seeded_questions
+):
+    finish_exam_session(user=user, session_id=create_exam_session(user).id)
+    for question in seeded_questions[:3]:
+        TheoryPracticeAnswer.objects.create(
+            user=user, question=question, selected_answer="A", is_correct=False
+        )
+    practice_table = TheoryPracticeAnswer._meta.db_table
+    detail_tables = {
+        model._meta.db_table
+        for model in (QuestionOption, QuestionOptionTranslation, QuestionTranslation)
+    }
+
+    with CaptureQueriesContext(connection) as queries:
+        summary = get_theory_summary(user)
+
+    assert summary["answeredQuestions"] == len(get_completed_question_ids_for_user(user))
+    assert summary["mistakesCount"] == len(get_latest_theory_mistake_events(user, limit=None))
+    statements = [query["sql"] for query in queries.captured_queries]
+    assert sum(f'"{practice_table}"' in sql for sql in statements) == 1
+    assert not [sql for sql in statements if any(f'"{table}"' in sql for table in detail_tables)]
 
 
 def test_theory_summary_offers_the_running_exam_with_its_question_and_time(user, seeded_questions):

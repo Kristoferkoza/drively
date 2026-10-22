@@ -21,6 +21,7 @@ from apps.theory.services import (
     get_session_for_user,
     serialize_session_payload,
     submit_exam_answer,
+    sync_exam_session,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
@@ -100,13 +101,70 @@ def test_question_timeout_adds_timed_out_answer(user, seeded_questions):
     session.current_question_started_at = timezone.now() - timedelta(seconds=120)
     session.save(update_fields=("current_question_started_at", "updated_at"))
 
-    payload = serialize_session_payload(session)
+    sync_exam_session(user=user, session_id=session.id)
+    payload = serialize_session_payload(get_session_for_user(user=user, session_id=session.id))
 
     assert payload["currentIndex"] >= 1
+    assert payload["answers"][0]["timedOut"] is True
     timed_out_answer = ExamAnswer.objects.get(session=session, session_question=first_question)
     assert timed_out_answer.timed_out is True
     assert timed_out_answer.selected_answer is None
     assert timed_out_answer.awarded_points == 0
+
+
+def test_reading_a_session_past_its_deadline_writes_nothing(user, seeded_questions):
+    session = create_exam_session(user)
+    long_ago = timezone.now() - timedelta(seconds=session.total_seconds + 60)
+    ExamSession.objects.filter(pk=session.pk).update(
+        started_at=long_ago, current_question_started_at=long_ago
+    )
+
+    payload = serialize_session_payload(get_session_for_user(user=user, session_id=session.id))
+
+    assert payload["status"] == ExamSessionStatus.IN_PROGRESS
+    assert not ExamAnswer.objects.filter(session=session).exists()
+    assert ExamSession.objects.get(pk=session.pk).status == ExamSessionStatus.IN_PROGRESS
+
+
+def test_detail_lists_the_timeouts_its_read_records(user, seeded_questions):
+    session = create_exam_session(user)
+    first_question = session.session_questions.all()[0]
+    session.current_question_started_at = timezone.now() - timedelta(seconds=120)
+    session.save(update_fields=("current_question_started_at", "updated_at"))
+
+    response = authenticated_client(user).get(f"/api/v1/theory/exam-sessions/{session.id}/")
+
+    assert response.status_code == 200
+    assert response.data["currentIndex"] >= 1
+    assert response.data["answers"][0]["questionId"] == str(first_question.id)
+    assert response.data["answers"][0]["timedOut"] is True
+
+
+def test_an_answer_after_the_exam_deadline_times_out_only_the_question_shown(
+    user, seeded_questions
+):
+    session = create_exam_session(user)
+    first_question = session.session_questions.all()[0]
+    now = timezone.now()
+    # The question still has time of its own, the exam ran out ten seconds ago.
+    ExamSession.objects.filter(pk=session.pk).update(
+        started_at=now - timedelta(seconds=session.total_seconds + 10),
+        current_question_started_at=now - timedelta(seconds=20),
+    )
+
+    submit_exam_answer(
+        user=user,
+        session_id=session.id,
+        question_id=str(first_question.id),
+        selected_answer=first_question.snapshot_correct_answer,
+    )
+
+    session.refresh_from_db()
+    assert session.status == ExamSessionStatus.EXPIRED
+    assert session.current_index == 1
+    assert list(ExamAnswer.objects.filter(session=session).values_list("timed_out", flat=True)) == [
+        True
+    ]
 
 
 def test_exam_attempt_list_returns_compact_history(user, seeded_questions):
@@ -280,6 +338,22 @@ def test_guest_exam_flow_allows_create_answer_finish_with_cookie(seeded_question
     assert finish_response.data["result"] is not None
     assert finish_response.data["reviewQuestions"]
     assert "correctAnswer" in finish_response.data["reviewQuestions"][0]
+
+
+def test_guest_detail_lists_the_timeouts_its_read_records(seeded_questions):
+    client = APIClient()
+    session_id = client.post(
+        "/api/v1/theory/public/exam-sessions/", {"licenseCategory": "B"}, format="json"
+    ).data["sessionId"]
+    ExamSession.objects.filter(pk=session_id).update(
+        current_question_started_at=timezone.now() - timedelta(seconds=120)
+    )
+
+    response = client.get(f"/api/v1/theory/public/exam-sessions/{session_id}/")
+
+    assert response.status_code == 200
+    assert response.data["currentIndex"] >= 1
+    assert response.data["answers"][0]["timedOut"] is True
 
 
 def test_guest_exam_session_cannot_be_read_with_different_cookie(seeded_questions):

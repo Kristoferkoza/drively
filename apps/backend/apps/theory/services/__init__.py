@@ -17,6 +17,7 @@ from apps.theory.services.exam_sessions import (
     get_session_for_guest,
     get_session_for_user,
     submit_exam_answer,
+    sync_exam_session,
 )
 from apps.theory.services.offline_exam import (
     record_offline_exam_session,
@@ -60,4 +61,5 @@ __all__ = [
     "serialize_session_payload",
     "submit_exam_answer",
     "submit_theory_practice_answer",
+    "sync_exam_session",
 ]

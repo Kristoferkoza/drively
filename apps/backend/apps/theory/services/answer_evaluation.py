@@ -21,6 +21,7 @@ def get_latest_theory_answer_events(
     user,
     *,
     license_category_code: str | None = None,
+    with_question_details: bool = True,
 ) -> list[TheoryAnswerEvent]:
     normalized_license_category = normalize_license_category_code(license_category_code)
     # Withdrawn questions drop out here, off the mistakes list and out of the
@@ -33,11 +34,6 @@ def get_latest_theory_answer_events(
         )
         .exclude(session__status=ExamSessionStatus.IN_PROGRESS)
         .select_related("session_question", "session_question__question")
-        .prefetch_related(
-            "session_question__question__options",
-            "session_question__question__options__translations",
-            "session_question__question__translations",
-        )
         .order_by("-answered_at", "-pk")
     )
     practice_answers = (
@@ -47,14 +43,21 @@ def get_latest_theory_answer_events(
             question__license_categories__code=normalized_license_category,
         )
         .select_related("question")
-        .prefetch_related(
+        .distinct()
+        .order_by("-answered_at", "-pk")
+    )
+    # Options and translations only for a caller that renders the questions.
+    if with_question_details:
+        exam_answers = exam_answers.prefetch_related(
+            "session_question__question__options",
+            "session_question__question__options__translations",
+            "session_question__question__translations",
+        )
+        practice_answers = practice_answers.prefetch_related(
             "question__options",
             "question__options__translations",
             "question__translations",
         )
-        .distinct()
-        .order_by("-answered_at", "-pk")
-    )
 
     events: list[TheoryAnswerEvent] = [
         TheoryAnswerEvent(
@@ -92,13 +95,20 @@ def get_latest_theory_mistake_events(
     limit: int | None,
     license_category_code: str | None = None,
 ) -> list[TheoryAnswerEvent]:
+    return latest_mistakes_in(
+        get_latest_theory_answer_events(user, license_category_code=license_category_code),
+        limit=limit,
+    )
+
+
+def latest_mistakes_in(
+    events: list[TheoryAnswerEvent], *, limit: int | None
+) -> list[TheoryAnswerEvent]:
+    """The events, newest first, whose question was answered wrong the last time."""
     seen_source_ids: set[str] = set()
     mistakes: list[TheoryAnswerEvent] = []
 
-    for event in get_latest_theory_answer_events(
-        user,
-        license_category_code=license_category_code,
-    ):
+    for event in events:
         if event.source_id in seen_source_ids:
             continue
 

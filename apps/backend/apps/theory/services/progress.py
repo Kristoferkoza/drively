@@ -16,8 +16,10 @@ from apps.theory.models import (
 from apps.theory.services.answer_evaluation import (
     get_latest_theory_answer_events,
     get_latest_theory_mistake_events,
+    latest_mistakes_in,
 )
-from apps.theory.services.exam_sessions import get_global_deadline_at, sync_session_with_now
+from apps.theory.services.common import TheoryAnswerEvent
+from apps.theory.services.exam_sessions import get_global_deadline_at, sync_exam_session
 from apps.theory.services.question_selection import (
     get_active_questions_for_license_category,
     normalize_license_category_code,
@@ -54,12 +56,18 @@ def get_completed_question_ids_for_user(
     *,
     license_category_code: str | None = None,
 ) -> set[int]:
+    return completed_question_ids_in(
+        get_latest_theory_answer_events(
+            user, license_category_code=license_category_code, with_question_details=False
+        )
+    )
+
+
+def completed_question_ids_in(events: list[TheoryAnswerEvent]) -> set[int]:
+    """The questions whose newest answer among the events is correct."""
     latest_correctness_by_question_id: dict[int, bool] = {}
 
-    for event in get_latest_theory_answer_events(
-        user,
-        license_category_code=license_category_code,
-    ):
+    for event in events:
         question_id = event.question.id
         if question_id in latest_correctness_by_question_id:
             continue
@@ -133,19 +141,20 @@ def get_in_progress_exam(user, license_category_code: str) -> dict[str, Any] | N
 
     Synced first, because expiry is lazy: a session past its deadline reads in progress until somebody looks.
     """
-    session = (
+    session_id = (
         ExamSession.objects.filter(
             user=user,
             license_category_id=license_category_code,
             status=ExamSessionStatus.IN_PROGRESS,
         )
         .order_by("-started_at")
+        .values_list("id", flat=True)
         .first()
     )
-    if session is None:
+    if session_id is None:
         return None
+    session = sync_exam_session(user=user, session_id=session_id)
     now = timezone.now()
-    sync_session_with_now(session, now=now)
     if session.status != ExamSessionStatus.IN_PROGRESS:
         return None
     return {
@@ -172,6 +181,7 @@ def get_theory_summary(
     answer_events = get_latest_theory_answer_events(
         user,
         license_category_code=normalized_license_category,
+        with_question_details=False,
     )
     total_answers = len(answer_events)
     correct_answers = sum(1 for event in answer_events if event.is_correct)
@@ -183,22 +193,12 @@ def get_theory_summary(
     scores = list(scored_sessions.values_list("score", flat=True))
     last_session = scored_sessions.order_by("-started_at").first()
     active_questions = get_active_questions_for_license_category(normalized_license_category)
-    completed_question_ids = get_completed_question_ids_for_user(
-        user,
-        license_category_code=normalized_license_category,
-    )
 
     return {
         "totalQuestions": active_questions.count(),
-        "answeredQuestions": len(completed_question_ids),
+        "answeredQuestions": len(completed_question_ids_in(answer_events)),
         "accuracy": accuracy,
-        "mistakesCount": len(
-            get_latest_theory_mistake_events(
-                user,
-                limit=None,
-                license_category_code=normalized_license_category,
-            )
-        ),
+        "mistakesCount": len(latest_mistakes_in(answer_events, limit=None)),
         "examAttemptsCount": completed_sessions.count(),
         "bestExamScore": max(scores) if scores else None,
         "lastExamScore": last_session.score if last_session else None,

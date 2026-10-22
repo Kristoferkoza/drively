@@ -1,21 +1,14 @@
 """Read-only queries behind the theory endpoints."""
 
-from .models import ExamSession, Question
+from .models import ExamSession
+from .services.question_selection import get_active_questions_for_license_category
 
 
 def get_practice_questions(license_category_code: str):
-    """The active question bank for one licence category, ready to render.
+    """The active question bank for one licence category, ready to render."""
 
-    Distinct because a question can be tied to several categories, and the join would otherwise hand the same one back once per match.
-    """
-
-    return (
-        Question.objects.filter(
-            is_active=True,
-            license_categories__code=license_category_code,
-        )
-        .distinct()
-        .prefetch_related("options", "options__translations", "translations")
+    return get_active_questions_for_license_category(license_category_code).prefetch_related(
+        "options", "options__translations", "translations"
     )
 
 
