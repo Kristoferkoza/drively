@@ -9,7 +9,7 @@ from ..date_windows import iter_dates
 from ..models import DrivingLesson, DrivingLessonStatus
 from ..presenters.users import get_user_display_name
 from ..presenters.vehicles import get_vehicle_display_name
-from .calendar import _build_base_event, _local_datetime
+from .calendar import build_calendar_event, local_datetime
 from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT, get_bookable_course_practice_units
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES, lesson_status_display
 from .lessons import expire_unconfirmed_lesson_proposals
@@ -40,8 +40,8 @@ def _vehicle_label(vehicle):
 
 
 def _can_reserve_slot(bookable_slot, bookable_practice_units):
-    starts_at = _local_datetime(bookable_slot.date, bookable_slot.starts_at)
-    ends_at = _local_datetime(bookable_slot.date, bookable_slot.ends_at)
+    starts_at = local_datetime(bookable_slot.date, bookable_slot.starts_at)
+    ends_at = local_datetime(bookable_slot.date, bookable_slot.ends_at)
     duration_minutes = int((to_real_utc(ends_at) - to_real_utc(starts_at)).total_seconds() // 60)
     return duration_minutes / MINUTES_PER_PRACTICE_UNIT <= float(bookable_practice_units)
 
@@ -56,7 +56,7 @@ def _build_student_lesson_event(lesson):
     status = lesson.status
     display_status, status_label, tone = lesson_status_display(lesson)
     return {
-        **_build_base_event(
+        **build_calendar_event(
             event_type="lesson",
             uuid=str(lesson.uuid),
             title="Twoja jazda",
@@ -85,12 +85,12 @@ def _build_student_bookable_slot_event(
     *,
     bookable_practice_units,
 ):
-    starts_at = _local_datetime(bookable_slot.date, bookable_slot.starts_at)
-    ends_at = _local_datetime(bookable_slot.date, bookable_slot.ends_at)
+    starts_at = local_datetime(bookable_slot.date, bookable_slot.starts_at)
+    ends_at = local_datetime(bookable_slot.date, bookable_slot.ends_at)
     can_reserve = _can_reserve_slot(bookable_slot, bookable_practice_units)
     vehicle_name = _vehicle_label(vehicle)
     return {
-        **_build_base_event(
+        **build_calendar_event(
             event_type="bookable_slot",
             uuid=str(bookable_slot.uuid),
             title="Wolny termin",
@@ -179,8 +179,8 @@ def build_student_course_calendar_range(*, student_user, course_uuid, query):
 
     date_from = query["dateFrom"]
     date_to = query["dateTo"]
-    start_bound = _local_datetime(date_from, datetime.min.time())
-    end_bound = _local_datetime(date_to + timedelta(days=1), datetime.min.time())
+    start_bound = local_datetime(date_from, datetime.min.time())
+    end_bound = local_datetime(date_to + timedelta(days=1), datetime.min.time())
     bookable_practice_units = get_bookable_course_practice_units(enrollment)
 
     events = _build_student_lesson_events(enrollment, start_bound, end_bound)

@@ -18,7 +18,7 @@ from .lessons import can_complete_driving_lesson
 from .teaching_instructors import can_manage_instructor_slots
 
 
-def _local_datetime(day, value):
+def local_datetime(day, value):
     return timezone.make_aware(
         datetime.combine(day, value),
         timezone.get_current_timezone(),
@@ -41,7 +41,7 @@ def _format_instructor(instructor):
     return _format_user(instructor.user)
 
 
-def _build_base_event(
+def build_calendar_event(
     *,
     event_type,
     title,
@@ -110,7 +110,7 @@ def _build_lesson_event(lesson, membership, *, named=True):
     status = lesson.status
     display_status, status_label, tone = lesson_status_display(lesson)
     return {
-        **_build_base_event(
+        **build_calendar_event(
             event_type="lesson",
             uuid=str(lesson.uuid),
             title=student_name,
@@ -144,11 +144,11 @@ def _build_lesson_event(lesson, membership, *, named=True):
 
 
 def _build_bookable_slot_event(slot):
-    starts_at = _local_datetime(slot.date, slot.starts_at)
-    ends_at = _local_datetime(slot.date, slot.ends_at)
+    starts_at = local_datetime(slot.date, slot.starts_at)
+    ends_at = local_datetime(slot.date, slot.ends_at)
     status = "active" if slot.is_active else "hidden"
     status_label = "Dostępny dla kursantów" if slot.is_active else "Ukryty"
-    return _build_base_event(
+    return build_calendar_event(
         event_type="bookable_slot",
         uuid=str(slot.uuid),
         title="Wolny termin do rezerwacji",
@@ -207,9 +207,9 @@ def _build_availability_segment_event(segment):
     # `segment.slot` is the record precedence picked, while the boundaries come
     # from the resolved segment, which a partial override can make narrower.
     slot = segment.slot
-    starts_at = _local_datetime(segment.day, segment.starts_at)
-    ends_at = _local_datetime(segment.day, segment.ends_at)
-    return _build_base_event(
+    starts_at = local_datetime(segment.day, segment.starts_at)
+    ends_at = local_datetime(segment.day, segment.ends_at)
+    return build_calendar_event(
         event_type="availability_segment",
         uuid=str(slot.uuid),
         title=_availability_title(slot),
@@ -275,8 +275,8 @@ def build_school_calendar_range(
     if event_instructors is None:
         event_instructors = instructors
     instructor_ids = _selected_instructor_ids(event_instructors)
-    start_bound = _local_datetime(date_from, datetime.min.time())
-    end_bound = _local_datetime(date_to + timedelta(days=1), datetime.min.time())
+    start_bound = local_datetime(date_from, datetime.min.time())
+    end_bound = local_datetime(date_to + timedelta(days=1), datetime.min.time())
 
     events = []
 

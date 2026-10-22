@@ -72,6 +72,34 @@ def _lock_bookable_slot_instructor(instructor):
     SchoolStaffMembership.objects.select_for_update(of=("self",)).get(pk=instructor.pk)
 
 
+# The range forms answer on the start time; the generator answers on the whole batch.
+_RANGE_COLLISION_MESSAGES = {
+    "field": "startTime",
+    "lesson_message": "Ten zakres koliduje z zaplanowaną jazdą instruktora.",
+    "slot_message": "Ten zakres koliduje z już wystawionym wolnym terminem.",
+}
+
+
+def _reject_slot_collisions(
+    start_minutes,
+    end_minutes,
+    *,
+    available_ranges,
+    lesson_ranges,
+    slot_ranges,
+    field,
+    outside_message,
+    lesson_message,
+    slot_message,
+):
+    if not range_is_inside_ranges(start_minutes, end_minutes, available_ranges):
+        raise ValidationError({field: outside_message}, code="outside_instructor_availability")
+    if range_overlaps(start_minutes, end_minutes, lesson_ranges):
+        raise ValidationError({field: lesson_message}, code="slot_conflicts_with_lesson")
+    if range_overlaps(start_minutes, end_minutes, slot_ranges):
+        raise ValidationError({field: slot_message}, code="slot_conflicts_with_slot")
+
+
 @transaction.atomic
 def create_bookable_lesson_slots(*, school, membership, data):
     instructor = resolve_bookable_slot_instructor(membership, data.get("instructorUuid"))
@@ -84,38 +112,18 @@ def create_bookable_lesson_slots(*, school, membership, data):
         ends_at=data["endTime"],
         duration_minutes=duration_minutes,
     )
-    available_ranges = _get_available_ranges_for_slot_window(
-        school,
-        instructor,
-        date_value,
+    _reject_slot_collisions(
+        start_minutes,
+        end_minutes,
+        available_ranges=_get_available_ranges_for_slot_window(school, instructor, date_value),
+        lesson_ranges=_get_instructor_lesson_ranges_for_date(school, instructor, date_value),
+        slot_ranges=_get_active_bookable_slot_ranges_for_date(school, instructor, date_value),
+        outside_message=(
+            "Wybrany zakres musi mieścić się w dostępności instruktora. "
+            "Sprawdź grafik albo dodaj dodatkową dostępność."
+        ),
+        **_RANGE_COLLISION_MESSAGES,
     )
-    if not range_is_inside_ranges(start_minutes, end_minutes, available_ranges):
-        raise ValidationError(
-            {
-                "startTime": (
-                    "Wybrany zakres musi mieścić się w dostępności instruktora. "
-                    "Sprawdź grafik albo dodaj dodatkową dostępność."
-                )
-            },
-            code="outside_instructor_availability",
-        )
-
-    blocked_ranges = _get_instructor_lesson_ranges_for_date(school, instructor, date_value)
-    existing_slot_ranges = _get_active_bookable_slot_ranges_for_date(
-        school,
-        instructor,
-        date_value,
-    )
-    if range_overlaps(start_minutes, end_minutes, blocked_ranges):
-        raise ValidationError(
-            {"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."},
-            code="slot_conflicts_with_lesson",
-        )
-    if range_overlaps(start_minutes, end_minutes, existing_slot_ranges):
-        raise ValidationError(
-            {"startTime": "Ten zakres koliduje z już wystawionym wolnym terminem."},
-            code="slot_conflicts_with_slot",
-        )
 
     slots = []
     current = start_minutes
@@ -184,39 +192,20 @@ def commit_generated_bookable_lesson_slots(*, school, membership, data):
             ends_at=slot_payload["endTime"],
             duration_minutes=slot_payload["durationMinutes"],
         )
-        available_ranges = _get_available_ranges_for_slot_window(
-            school,
-            instructor,
-            date_value,
+        _reject_slot_collisions(
+            start_minutes,
+            end_minutes,
+            available_ranges=_get_available_ranges_for_slot_window(school, instructor, date_value),
+            lesson_ranges=lesson_ranges_by_date.get(date_value, []),
+            slot_ranges=active_existing_ranges_by_date.get(date_value, []),
+            field="slots",
+            outside_message=(
+                "Każdy wolny termin musi mieścić się w dostępności instruktora. "
+                "Odśwież podgląd generatora i spróbuj ponownie."
+            ),
+            lesson_message="Jeden z terminów koliduje z zaplanowaną jazdą.",
+            slot_message="Jeden z terminów koliduje z już wystawionym wolnym terminem.",
         )
-        if not range_is_inside_ranges(start_minutes, end_minutes, available_ranges):
-            raise ValidationError(
-                {
-                    "slots": (
-                        "Każdy wolny termin musi mieścić się w dostępności instruktora. "
-                        "Odśwież podgląd generatora i spróbuj ponownie."
-                    )
-                },
-                code="outside_instructor_availability",
-            )
-        if range_overlaps(
-            start_minutes,
-            end_minutes,
-            lesson_ranges_by_date.get(date_value, []),
-        ):
-            raise ValidationError(
-                {"slots": "Jeden z terminów koliduje z zaplanowaną jazdą."},
-                code="slot_conflicts_with_lesson",
-            )
-        if range_overlaps(
-            start_minutes,
-            end_minutes,
-            active_existing_ranges_by_date.get(date_value, []),
-        ):
-            raise ValidationError(
-                {"slots": "Jeden z terminów koliduje z już wystawionym wolnym terminem."},
-                code="slot_conflicts_with_slot",
-            )
         slots.append(
             InstructorBookableLessonSlot(
                 school=school,
@@ -281,33 +270,20 @@ def reschedule_bookable_lesson_slot(*, school, membership, slot_uuid, starts_at,
         duration_minutes=duration_minutes,
     )
 
-    available_ranges = _get_available_ranges_for_slot_window(school, slot.instructor, date_value)
-    if not range_is_inside_ranges(start_minutes, end_minutes, available_ranges):
-        raise ValidationError(
-            {
-                "startTime": (
-                    "Nowy zakres musi mieścić się w dostępności instruktora. "
-                    "Sprawdź grafik albo dodaj dodatkową dostępność."
-                )
-            },
-            code="outside_instructor_availability",
-        )
-
-    blocked_ranges = _get_instructor_lesson_ranges_for_date(school, slot.instructor, date_value)
-    if range_overlaps(start_minutes, end_minutes, blocked_ranges):
-        raise ValidationError(
-            {"startTime": "Ten zakres koliduje z zaplanowaną jazdą instruktora."},
-            code="slot_conflicts_with_lesson",
-        )
-
-    other_slot_ranges = _get_active_bookable_slot_ranges_for_date(
-        school, slot.instructor, date_value, excluding=slot
+    _reject_slot_collisions(
+        start_minutes,
+        end_minutes,
+        available_ranges=_get_available_ranges_for_slot_window(school, slot.instructor, date_value),
+        lesson_ranges=_get_instructor_lesson_ranges_for_date(school, slot.instructor, date_value),
+        slot_ranges=_get_active_bookable_slot_ranges_for_date(
+            school, slot.instructor, date_value, excluding=slot
+        ),
+        outside_message=(
+            "Nowy zakres musi mieścić się w dostępności instruktora. "
+            "Sprawdź grafik albo dodaj dodatkową dostępność."
+        ),
+        **_RANGE_COLLISION_MESSAGES,
     )
-    if range_overlaps(start_minutes, end_minutes, other_slot_ranges):
-        raise ValidationError(
-            {"startTime": "Ten zakres koliduje z już wystawionym wolnym terminem."},
-            code="slot_conflicts_with_slot",
-        )
 
     slot.starts_at = minutes_to_time(start_minutes)
     slot.ends_at = minutes_to_time(end_minutes)

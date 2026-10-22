@@ -4,14 +4,13 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from ..date_windows import iter_dates
-from ..models import InstructorAvailabilitySlot
 from ..permissions import has_any_school_permission
-from ..slot_rules import (  # re-exported: this module is the public door to slot generation
-    SLOT_DURATION_CHOICES as SLOT_GENERATION_DURATIONS,
-    SLOT_GENERATION_MAX_RANGE_DAYS,
-)
+from ..slot_rules import SLOT_DURATION_CHOICES, SLOT_GENERATION_MAX_RANGE_DAYS
 from .availability_conflicts import lessons_named_to
-from .availability_slot_fields import availability_ranges_for_date
+from .availability_slot_fields import (
+    availability_ranges_for_date,
+    get_instructor_availability_slots,
+)
 from .bookable_slot_diagnostics import (
     _availability_block_payloads_for_date,
     _build_preview_diagnostics,
@@ -20,10 +19,10 @@ from .bookable_slot_diagnostics import (
     _lesson_block_payloads_for_date,
 )
 from .lesson_slots import (
-    _get_scheduled_instructor_lessons,
-    _lesson_ranges_for_date,
+    get_scheduled_instructor_lessons,
+    lesson_ranges_for_date,
 )
-from .student_bookable_slots import _get_active_bookable_lesson_slots
+from .student_bookable_slots import get_active_bookable_lesson_slots
 from .teaching_instructors import CALENDAR_VIEW_OTHERS_PERMISSION_KEYS
 from .time_ranges import (
     minutes_to_time,
@@ -36,7 +35,7 @@ from .time_ranges import (
 def _lesson_ranges_by_date(lessons, date_from, date_to):
     ranges_by_date = {}
     for date_value in iter_dates(date_from, date_to):
-        ranges_by_date[date_value] = _lesson_ranges_for_date(lessons, date_value)
+        ranges_by_date[date_value] = lesson_ranges_for_date(lessons, date_value)
     return ranges_by_date
 
 
@@ -54,13 +53,13 @@ def _slot_ranges_by_date(slots):
 def _is_exactly_composable(total_minutes):
     if total_minutes == 0:
         return True
-    if total_minutes < min(SLOT_GENERATION_DURATIONS):
+    if total_minutes < min(SLOT_DURATION_CHOICES):
         return False
     reachable = {0}
     while True:
         next_reachable = set(reachable)
         for value in reachable:
-            for duration in SLOT_GENERATION_DURATIONS:
+            for duration in SLOT_DURATION_CHOICES:
                 candidate = value + duration
                 if candidate == total_minutes:
                     return True
@@ -77,7 +76,7 @@ def _pick_next_duration(remaining_minutes, preferred_duration_minutes):
     ):
         return preferred_duration_minutes
 
-    for duration in sorted(SLOT_GENERATION_DURATIONS, reverse=True):
+    for duration in sorted(SLOT_DURATION_CHOICES, reverse=True):
         if duration <= remaining_minutes and _is_exactly_composable(remaining_minutes - duration):
             return duration
     return None
@@ -93,10 +92,6 @@ def _split_range_into_generated_slots(range_start, range_end, preferred_duration
         slots.append((current, current + duration))
         current += duration
     return slots
-
-
-def _build_generated_slot_payload(start_minutes, end_minutes):
-    return _build_range_payload(start_minutes, end_minutes)
 
 
 def _slot_starts_in_future(slot, now):
@@ -142,7 +137,7 @@ def generate_instructor_bookable_slot_preview(
     replace_existing_free_slots=False,
     now=None,
 ):
-    if preferred_duration_minutes not in SLOT_GENERATION_DURATIONS:
+    if preferred_duration_minutes not in SLOT_DURATION_CHOICES:
         raise ValidationError(
             {
                 "preferredDurationMinutes": (
@@ -155,11 +150,9 @@ def generate_instructor_bookable_slot_preview(
     _validate_generation_date_range(date_from, date_to)
 
     now = now or timezone.now()
-    instructor_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
-    )
-    existing_slots = _get_active_bookable_lesson_slots(school, instructor, date_from, date_to)
-    scheduled_lessons = _get_scheduled_instructor_lessons(
+    instructor_slots = get_instructor_availability_slots(school, instructor)
+    existing_slots = get_active_bookable_lesson_slots(school, instructor, date_from, date_to)
+    scheduled_lessons = get_scheduled_instructor_lessons(
         school,
         instructor,
         date_from,
@@ -209,7 +202,7 @@ def generate_instructor_bookable_slot_preview(
                 )
                 if starts_at <= now:
                     continue
-                slots.append(_build_generated_slot_payload(start_minutes, end_minutes))
+                slots.append(_build_range_payload(start_minutes, end_minutes))
 
         days.append(
             {

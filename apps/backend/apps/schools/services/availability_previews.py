@@ -1,6 +1,5 @@
 from rest_framework.exceptions import ValidationError
 
-from ..models import InstructorAvailabilitySlot
 from ..presenters.dates import format_availability_time
 from .availability_conflicts import (
     _build_conflict_windows_for_validated_data,
@@ -10,12 +9,8 @@ from .availability_conflicts import (
     lessons_named_to,
 )
 from .availability_slot_fields import (
-    _slot_date,
-    _slot_ends_at,
-    _slot_is_available,
-    _slot_starts_at,
-    _slot_weekday,
     build_proposed_availability_slots,
+    get_instructor_availability_slots,
     validate_availability_slot_overlaps,
 )
 from .time_ranges import minutes_to_label, subtract_range, time_to_minutes
@@ -31,7 +26,7 @@ def _format_range(start, end):
 def build_extra_availability_overlap_previews(proposed_slots, validated_data):
     date_exceptions = validated_data.get("dateExceptions", [])
     weekly_available_slots = [
-        slot for slot in proposed_slots if _slot_date(slot) is None and _slot_is_available(slot)
+        slot for slot in proposed_slots if slot.date is None and slot.is_available
     ]
     previews = []
 
@@ -44,10 +39,10 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
         overlapping_slots = []
         overlapping_ranges = []
         for weekly_slot in weekly_available_slots:
-            if _slot_weekday(weekly_slot) != exception["date"].weekday():
+            if weekly_slot.weekday != exception["date"].weekday():
                 continue
-            weekly_start = time_to_minutes(_slot_starts_at(weekly_slot))
-            weekly_end = time_to_minutes(_slot_ends_at(weekly_slot))
+            weekly_start = time_to_minutes(weekly_slot.starts_at)
+            weekly_end = time_to_minutes(weekly_slot.ends_at)
             overlap_start = max(requested_start, weekly_start)
             overlap_end = min(requested_end, weekly_end)
             if overlap_start >= overlap_end:
@@ -68,8 +63,8 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
                 "requestedRange": _format_range(requested_start, requested_end),
                 "overlappingWeeklyRanges": [
                     {
-                        "from": format_availability_time(_slot_starts_at(slot)),
-                        "to": format_availability_time(_slot_ends_at(slot)),
+                        "from": format_availability_time(slot.starts_at),
+                        "to": format_availability_time(slot.ends_at),
                     }
                     for slot in overlapping_slots
                 ],
@@ -81,31 +76,30 @@ def build_extra_availability_overlap_previews(proposed_slots, validated_data):
     return previews
 
 
-def _get_current_availability_slots(school, instructor):
-    return list(
-        InstructorAvailabilitySlot.objects.filter(
-            school=school,
-            instructor=instructor,
-        )
+def _resolve_availability_change(school, instructor, validated_data):
+    current_slots = get_instructor_availability_slots(school, instructor)
+    proposed_slots = build_proposed_availability_slots(
+        school, instructor, validated_data, current_slots
     )
+    validate_availability_slot_overlaps(proposed_slots)
+    conflict_windows = _build_conflict_windows_for_validated_data(
+        validated_data, current_slots, proposed_slots
+    )
+    return current_slots, proposed_slots, conflict_windows
 
 
 def build_availability_change_preview(
     school, instructor, validated_data, *, viewer_membership=None, serialize_lesson=None
 ):
-    proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
-    validate_availability_slot_overlaps(proposed_slots)
-    conflict_windows = _build_conflict_windows_for_validated_data(
-        school,
-        instructor,
-        validated_data,
+    current_slots, proposed_slots, conflict_windows = _resolve_availability_change(
+        school, instructor, validated_data
     )
     conflicting_lessons = get_availability_conflicting_lessons(
         school,
         instructor,
         proposed_slots,
         conflict_windows,
-        previous_slots=_get_current_availability_slots(school, instructor),
+        previous_slots=current_slots,
     )
     named = lessons_named_to(conflicting_lessons, viewer_membership)
     lesson_payloads = [
@@ -130,14 +124,14 @@ def build_availability_change_preview(
 
 
 def _reject_conflicting_lessons(
-    school, instructor, proposed_slots, conflict_windows, viewer_membership
+    school, instructor, proposed_slots, conflict_windows, viewer_membership, *, previous_slots
 ):
     conflicting_lessons = get_availability_conflicting_lessons(
         school,
         instructor,
         proposed_slots,
         conflict_windows,
-        previous_slots=_get_current_availability_slots(school, instructor),
+        previous_slots=previous_slots,
     )
     if not conflicting_lessons:
         return
@@ -162,13 +156,16 @@ def _reject_conflicting_lessons(
 def validate_availability_change_conflicts(
     school, instructor, validated_data, *, viewer_membership=None
 ):
-    proposed_slots = build_proposed_availability_slots(school, instructor, validated_data)
-    validate_availability_slot_overlaps(proposed_slots)
-    conflict_windows = _build_conflict_windows_for_validated_data(
-        school,
-        instructor,
-        validated_data,
+    """The proposed slots once the change is cleared, the unsaved ones still to be created."""
+    current_slots, proposed_slots, conflict_windows = _resolve_availability_change(
+        school, instructor, validated_data
     )
     _reject_conflicting_lessons(
-        school, instructor, proposed_slots, conflict_windows, viewer_membership
+        school,
+        instructor,
+        proposed_slots,
+        conflict_windows,
+        viewer_membership,
+        previous_slots=current_slots,
     )
+    return proposed_slots

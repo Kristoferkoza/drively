@@ -73,7 +73,6 @@ def build_student_course_lesson_slot_response(*, student_user, course_uuid, quer
             date_from=query["dateFrom"],
             date_to=query["dateTo"],
             duration_minutes=query["durationMinutes"],
-            step_minutes=query["stepMinutes"],
         )
 
     return {

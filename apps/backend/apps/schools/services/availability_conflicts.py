@@ -1,17 +1,9 @@
 from django.utils import timezone
 
-from ..models import DrivingLesson, InstructorAvailabilitySlot
+from ..models import DrivingLesson
 from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_instructor_lesson_scope, get_driving_lesson_queryset
-from .availability_slot_fields import (
-    _build_exception_slot_dicts,
-    _slot_date,
-    _slot_ends_at,
-    _slot_is_available,
-    _slot_starts_at,
-    is_lesson_within_availability_slots,
-    normalize_local_time,
-)
+from .availability_slot_fields import is_lesson_within_availability_slots, normalize_local_time
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 
 OUT_OF_REACH_STUDENT = "kursant poza Twoim zasięgiem"
@@ -126,12 +118,7 @@ def _lesson_overlaps_conflict_windows(lesson, conflict_windows):
 
 
 def _date_exception_signature(slot):
-    return (
-        _slot_date(slot),
-        _slot_starts_at(slot),
-        _slot_ends_at(slot),
-        _slot_is_available(slot),
-    )
+    return (slot.date, slot.starts_at, slot.ends_at, slot.is_available)
 
 
 def _subtract_slot_signatures(left, right):
@@ -174,25 +161,15 @@ def _build_date_exception_conflict_windows(existing_slots, proposed_slots):
     return [_signature_to_conflict_window(signature) for signature in risky_signatures]
 
 
-def _build_conflict_windows_for_validated_data(school, instructor, validated_data):
+def _build_conflict_windows_for_validated_data(validated_data, current_slots, proposed_slots):
     if "weeklyAvailability" in validated_data:
         return None
     if "dateExceptions" not in validated_data:
         return []
-
-    existing_slots = list(
-        InstructorAvailabilitySlot.objects.filter(
-            school=school,
-            instructor=instructor,
-            date__isnull=False,
-        )
+    return _build_date_exception_conflict_windows(
+        [slot for slot in current_slots if slot.date is not None],
+        [slot for slot in proposed_slots if slot.date is not None],
     )
-    proposed_slots = _build_exception_slot_dicts(
-        school,
-        instructor,
-        validated_data["dateExceptions"],
-    )
-    return _build_date_exception_conflict_windows(existing_slots, proposed_slots)
 
 
 def _build_conflict_windows_for_created_date_exception(

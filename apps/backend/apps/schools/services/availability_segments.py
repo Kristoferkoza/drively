@@ -2,15 +2,6 @@ import itertools
 from dataclasses import dataclass
 from datetime import timedelta
 
-from .availability_slot_fields import (
-    _slot_date,
-    _slot_ends_at,
-    _slot_is_available,
-    _slot_starts_at,
-    _slot_uuid,
-    _slot_weekday,
-)
-
 
 @dataclass(frozen=True)
 class ResolvedAvailabilitySegment:
@@ -28,8 +19,8 @@ class ResolvedAvailabilitySegment:
 def _availability_segment_boundaries(day_slots):
     boundaries = set()
     for slot in day_slots:
-        boundaries.add(_slot_starts_at(slot))
-        boundaries.add(_slot_ends_at(slot))
+        boundaries.add(slot.starts_at)
+        boundaries.add(slot.ends_at)
     return sorted(boundaries)
 
 
@@ -37,28 +28,24 @@ def _resolve_availability_segment_slot(day_slots, segment_start, segment_end):
     # Precedence: an unavailable record always wins, a date exception overrides the
     # weekly schedule, and the weekly schedule is the fallback when nothing overrides it.
     for slot in day_slots:
+        if not slot.is_available and slot.starts_at < segment_end and slot.ends_at > segment_start:
+            return slot
+
+    for slot in day_slots:
         if (
-            not _slot_is_available(slot)
-            and _slot_starts_at(slot) < segment_end
-            and _slot_ends_at(slot) > segment_start
+            slot.is_available
+            and slot.date is not None
+            and slot.starts_at <= segment_start
+            and slot.ends_at >= segment_end
         ):
             return slot
 
     for slot in day_slots:
         if (
-            _slot_is_available(slot)
-            and _slot_date(slot) is not None
-            and _slot_starts_at(slot) <= segment_start
-            and _slot_ends_at(slot) >= segment_end
-        ):
-            return slot
-
-    for slot in day_slots:
-        if (
-            _slot_is_available(slot)
-            and _slot_date(slot) is None
-            and _slot_starts_at(slot) <= segment_start
-            and _slot_ends_at(slot) >= segment_end
+            slot.is_available
+            and slot.date is None
+            and slot.starts_at <= segment_start
+            and slot.ends_at >= segment_end
         ):
             return slot
 
@@ -70,7 +57,7 @@ def _slots_touching_day(slots, day):
     return [
         slot
         for slot in slots
-        if _slot_date(slot) == day or (_slot_date(slot) is None and _slot_weekday(slot) == weekday)
+        if slot.date == day or (slot.date is None and slot.weekday == weekday)
     ]
 
 
@@ -83,7 +70,7 @@ def _merge_adjacent_availability_segments(segments):
         if (
             previous is not None
             and previous.ends_at == segment.starts_at
-            and _slot_uuid(previous.slot) == _slot_uuid(segment.slot)
+            and previous.slot.uuid == segment.slot.uuid
         ):
             merged[-1] = ResolvedAvailabilitySegment(
                 day=segment.day,

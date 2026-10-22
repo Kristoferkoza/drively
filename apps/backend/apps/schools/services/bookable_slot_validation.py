@@ -4,17 +4,17 @@ from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from ..models import (
-    InstructorAvailabilitySlot,
-    InstructorBookableLessonSlot,
-)
+from ..models import InstructorBookableLessonSlot
 from ..slot_rules import SLOT_DURATION_CHOICES
-from .availability_slot_fields import availability_ranges_for_date
-from .lesson_slots import (
-    _get_scheduled_instructor_lessons,
-    _lesson_ranges_for_date,
+from .availability_slot_fields import (
+    availability_ranges_for_date,
+    get_instructor_availability_slots,
 )
-from .student_bookable_slots import _get_active_bookable_lesson_slots
+from .lesson_slots import (
+    get_scheduled_instructor_lessons,
+    lesson_ranges_for_date,
+)
+from .student_bookable_slots import get_active_bookable_lesson_slots
 from .time_ranges import (
     range_overlaps,
     time_to_minutes,
@@ -22,21 +22,20 @@ from .time_ranges import (
 
 
 def _get_available_ranges_for_slot_window(school, instructor, date_value):
-    instructor_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
+    return availability_ranges_for_date(
+        get_instructor_availability_slots(school, instructor), date_value
     )
-    return availability_ranges_for_date(instructor_slots, date_value)
 
 
 def _get_instructor_lesson_ranges_for_date(school, instructor, date_value):
-    lessons = _get_scheduled_instructor_lessons(school, instructor, date_value, date_value)
-    return _lesson_ranges_for_date(lessons, date_value)
+    lessons = get_scheduled_instructor_lessons(school, instructor, date_value, date_value)
+    return lesson_ranges_for_date(lessons, date_value)
 
 
 def _get_active_bookable_slot_ranges_for_date(school, instructor, date_value, *, excluding=None):
     return [
         (time_to_minutes(slot.starts_at), time_to_minutes(slot.ends_at))
-        for slot in _get_active_bookable_lesson_slots(school, instructor, date_value, date_value)
+        for slot in get_active_bookable_lesson_slots(school, instructor, date_value, date_value)
         if slot != excluding
     ]
 

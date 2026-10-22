@@ -5,19 +5,22 @@ from django.utils import timezone
 
 from ..date_windows import iter_dates
 from ..models import (
-    InstructorAvailabilitySlot,
     InstructorBookableLessonSlot,
+    SchoolVehicle,
+    SchoolVehicleStatus,
 )
-from .availability_slot_fields import availability_ranges_for_date
+from ..presenters.vehicles import get_vehicle_display_name
+from ..selectors.vehicles import exclude_vehicles_with_expired_documents
+from .availability_slot_fields import (
+    availability_ranges_for_date,
+    get_instructor_availability_slots,
+)
 from .lesson_slots import (
-    _build_slot_payload_with_vehicle,
-    _build_vehicle_ranges_by_date,
-    _find_available_vehicle,
-    _get_active_vehicles_for_category,
-    _get_scheduled_instructor_lessons,
-    _get_scheduled_lessons_for_vehicles,
-    _get_scheduled_student_lessons,
-    _lesson_ranges_for_date,
+    build_slot_payload,
+    get_scheduled_instructor_lessons,
+    get_scheduled_lessons_for_vehicles,
+    get_scheduled_student_lessons,
+    lesson_ranges_for_date,
 )
 from .time_ranges import (
     minutes_to_time,
@@ -27,7 +30,7 @@ from .time_ranges import (
 )
 
 
-def _get_active_bookable_lesson_slots(school, instructor, date_from, date_to):
+def get_active_bookable_lesson_slots(school, instructor, date_from, date_to):
     return list(
         InstructorBookableLessonSlot.objects.filter(
             school=school,
@@ -37,6 +40,65 @@ def _get_active_bookable_lesson_slots(school, instructor, date_from, date_to):
             is_active=True,
         ).order_by("date", "starts_at", "id")
     )
+
+
+def _get_active_vehicles_for_category(school, category):
+    # a vehicle whose inspection or OC insurance has already
+    # lapsed never shows up in this preview, so it cannot promise a slot the
+    # actual booking (which applies the same exclusion) then has to break.
+    return list(
+        exclude_vehicles_with_expired_documents(
+            SchoolVehicle.objects.filter(
+                school=school,
+                license_category=category,
+                is_active=True,
+                status=SchoolVehicleStatus.ACTIVE,
+            )
+        )
+        .select_related("license_category")
+        .order_by("brand", "model", "id")
+    )
+
+
+def _build_vehicle_ranges_by_date(lessons):
+    ranges = {}
+    for lesson in lessons:
+        local_start = timezone.localtime(lesson.starts_at)
+        local_end = timezone.localtime(lesson.ends_at)
+        if local_start.date() != local_end.date():
+            continue
+
+        key = (lesson.vehicle_id, local_start.date())
+        ranges.setdefault(key, []).append(
+            (time_to_minutes(local_start.time()), time_to_minutes(local_end.time()))
+        )
+    return ranges
+
+
+def _find_available_vehicle(vehicles, vehicle_ranges_by_date, date_value, start, end):
+    for vehicle in vehicles:
+        blocked_ranges = vehicle_ranges_by_date.get((vehicle.id, date_value), [])
+        if not range_overlaps(start, end, blocked_ranges):
+            return vehicle
+    return None
+
+
+def _build_slot_payload_with_vehicle(
+    date_value,
+    start_minutes,
+    end_minutes,
+    vehicle,
+    *,
+    bookable_slot=None,
+):
+    payload = {
+        **build_slot_payload(date_value, start_minutes, end_minutes),
+        "vehicleUuid": str(vehicle.uuid),
+        "vehicleName": get_vehicle_display_name(vehicle),
+    }
+    if bookable_slot is not None:
+        payload["bookableSlotUuid"] = str(bookable_slot.uuid)
+    return payload
 
 
 def resolve_student_bookable_slot_context(
@@ -53,28 +115,26 @@ def resolve_student_bookable_slot_context(
     The booking list and the calendar range resolve the same rows, so the loading lives here rather than twice.
     """
     vehicles = _get_active_vehicles_for_category(school, category)
-    instructor_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
-    )
-    bookable_slots = _get_active_bookable_lesson_slots(
+    instructor_slots = get_instructor_availability_slots(school, instructor)
+    bookable_slots = get_active_bookable_lesson_slots(
         school,
         instructor,
         date_from,
         date_to,
     )
-    scheduled_lessons = _get_scheduled_instructor_lessons(
+    scheduled_lessons = get_scheduled_instructor_lessons(
         school,
         instructor,
         date_from,
         date_to,
     )
-    scheduled_student_lessons = _get_scheduled_student_lessons(
+    scheduled_student_lessons = get_scheduled_student_lessons(
         school,
         student_user,
         date_from,
         date_to,
     )
-    scheduled_vehicle_lessons = _get_scheduled_lessons_for_vehicles(
+    scheduled_vehicle_lessons = get_scheduled_lessons_for_vehicles(
         school,
         vehicles,
         date_from,
@@ -109,8 +169,8 @@ def iter_student_bookable_slots_for_date(
         context.instructor_slots,
         date_value,
     )
-    blocked_ranges = _lesson_ranges_for_date(context.scheduled_lessons, date_value)
-    blocked_ranges += _lesson_ranges_for_date(
+    blocked_ranges = lesson_ranges_for_date(context.scheduled_lessons, date_value)
+    blocked_ranges += lesson_ranges_for_date(
         context.scheduled_student_lessons,
         date_value,
     )
@@ -148,7 +208,6 @@ def build_student_course_lesson_slot_days(
     date_from,
     date_to,
     duration_minutes,
-    step_minutes,
 ):
     context = resolve_student_bookable_slot_context(
         school=school,

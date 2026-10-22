@@ -9,6 +9,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
+from apps.schools.models import InstructorAvailabilitySlot
 from apps.schools.services.availability_segments import build_resolved_availability_segments
 from apps.schools.services.availability_slot_fields import (
     is_lesson_within_availability_slots,
@@ -21,25 +22,15 @@ def _aware(year, month, day, hour, minute=0):
 
 
 def _weekly_slot(weekday, start, end, *, is_available=True, uuid=None):
-    return {
-        "weekday": weekday,
-        "date": None,
-        "starts_at": start,
-        "ends_at": end,
-        "is_available": is_available,
-        "uuid": uuid,
-    }
+    return InstructorAvailabilitySlot(
+        weekday=weekday, starts_at=start, ends_at=end, is_available=is_available, uuid=uuid
+    )
 
 
 def _date_slot(date_value, start, end, *, is_available=True, uuid=None):
-    return {
-        "weekday": None,
-        "date": date_value,
-        "starts_at": start,
-        "ends_at": end,
-        "is_available": is_available,
-        "uuid": uuid,
-    }
+    return InstructorAvailabilitySlot(
+        date=date_value, starts_at=start, ends_at=end, is_available=is_available, uuid=uuid
+    )
 
 
 # --- is_lesson_within_availability_slots -------------------------------------
@@ -211,8 +202,8 @@ def test_full_day_unavailability_override_collapses_into_one_segment():
     assert segment.day == day
     assert segment.starts_at == time(0, 0)
     assert segment.ends_at == time(23, 59)
-    assert segment.slot["uuid"] == "exception-1"
-    assert segment.slot["is_available"] is False
+    assert segment.slot.uuid == "exception-1"
+    assert segment.slot.is_available is False
 
 
 def test_partial_unavailability_override_splits_into_three_segments():
@@ -222,14 +213,14 @@ def test_partial_unavailability_override_splits_into_three_segments():
 
     segments = build_resolved_availability_segments([weekly, exception], day, day)
 
-    assert [(segment.starts_at, segment.ends_at, segment.slot["uuid"]) for segment in segments] == [
+    assert [(segment.starts_at, segment.ends_at, segment.slot.uuid) for segment in segments] == [
         (time(8, 0), time(12, 0), "weekly-1"),
         (time(12, 0), time(13, 0), "exception-1"),
         (time(13, 0), time(16, 0), "weekly-1"),
     ]
-    assert segments[0].slot["is_available"] is True
-    assert segments[1].slot["is_available"] is False
-    assert segments[2].slot["is_available"] is True
+    assert segments[0].slot.is_available is True
+    assert segments[1].slot.is_available is False
+    assert segments[2].slot.is_available is True
 
 
 def test_extra_availability_exception_outside_weekly_schedule_resolves_alone():
@@ -244,8 +235,8 @@ def test_extra_availability_exception_outside_weekly_schedule_resolves_alone():
     assert len(segments) == 1
     assert segments[0].starts_at == time(10, 0)
     assert segments[0].ends_at == time(12, 0)
-    assert segments[0].slot["uuid"] == "exception-extra"
-    assert segments[0].slot["is_available"] is True
+    assert segments[0].slot.uuid == "exception-extra"
+    assert segments[0].slot.is_available is True
 
 
 def test_portion_of_day_with_no_record_stays_unrendered():
@@ -281,7 +272,7 @@ def test_adjacent_segments_from_different_records_are_not_merged():
 
     segments = build_resolved_availability_segments([morning, afternoon], day, day)
 
-    assert [segment.slot["uuid"] for segment in segments] == [
+    assert [segment.slot.uuid for segment in segments] == [
         "exception-a",
         "exception-b",
     ]

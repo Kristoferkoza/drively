@@ -12,7 +12,7 @@ from ..models import (
 )
 from ..permissions import has_school_permission
 from ..selectors.theory import get_enrollment_theory_sessions
-from .calendar import _build_base_event, _local_datetime, build_school_calendar_range
+from .calendar import build_calendar_event, build_school_calendar_range, local_datetime
 from .lesson_practice_units import get_bookable_course_practice_units
 from .student_calendar import (
     _build_student_bookable_slot_events,
@@ -87,7 +87,7 @@ def _build_student_theory_session_events(enrollment, start_bound, end_bound):
     for session in sessions:
         status, status_label, tone = _theory_session_status(session)
         events.append(
-            _build_base_event(
+            build_calendar_event(
                 event_type="student_theory_session",
                 uuid=str(session.uuid),
                 title="Zajęcia teoretyczne",
@@ -106,8 +106,8 @@ def _build_student_theory_session_events(enrollment, start_bound, end_bound):
 
 
 def _build_student_source_events(enrollment, date_from, date_to):
-    start_bound = _local_datetime(date_from, datetime.min.time())
-    end_bound = _local_datetime(date_to + timedelta(days=1), datetime.min.time())
+    start_bound = local_datetime(date_from, datetime.min.time())
+    end_bound = local_datetime(date_to + timedelta(days=1), datetime.min.time())
     events = _build_student_lesson_events(enrollment, start_bound, end_bound)
     events.extend(_build_student_theory_session_events(enrollment, start_bound, end_bound))
     # Bookable slots need an assigned, active instructor; skip when missing so a

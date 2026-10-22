@@ -12,19 +12,17 @@ from ..models import (
     CourseEnrollment,
     DrivingLesson,
     InstructorAvailabilitySlot,
-    SchoolVehicle,
-    SchoolVehicleStatus,
 )
-from ..presenters.vehicles import get_vehicle_display_name
-from ..selectors.vehicles import exclude_vehicles_with_expired_documents
-from .availability_slot_fields import availability_ranges_for_date
+from .availability_slot_fields import (
+    availability_ranges_for_date,
+    get_instructor_availability_slots,
+)
 from .lesson_daily_limit import get_daily_practice_room
 from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .time_ranges import (
     minutes_to_label,
     minutes_to_time,
-    range_overlaps,
     round_up_to_step,
     subtract_ranges,
     time_to_minutes,
@@ -33,7 +31,7 @@ from .time_ranges import (
 DAY_END_MINUTES = 24 * 60 - 1
 
 
-def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to, select_related=()):
+def get_scheduled_instructor_lessons(school, instructor, date_from, date_to, select_related=()):
     period_start, _ = get_local_day_bounds(date_from)
     _, period_end = get_local_day_bounds(date_to)
     lessons = DrivingLesson.objects.filter(
@@ -49,7 +47,7 @@ def _get_scheduled_instructor_lessons(school, instructor, date_from, date_to, se
     return list(lessons.order_by("starts_at", "id"))
 
 
-def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
+def get_scheduled_student_lessons(school, student_user, date_from, date_to):
     if student_user is None:
         return []
 
@@ -66,25 +64,7 @@ def _get_scheduled_student_lessons(school, student_user, date_from, date_to):
     )
 
 
-def _get_active_vehicles_for_category(school, category):
-    # a vehicle whose inspection or OC insurance has already
-    # lapsed never shows up in this preview, so it cannot promise a slot the
-    # actual booking (which applies the same exclusion) then has to break.
-    return list(
-        exclude_vehicles_with_expired_documents(
-            SchoolVehicle.objects.filter(
-                school=school,
-                license_category=category,
-                is_active=True,
-                status=SchoolVehicleStatus.ACTIVE,
-            )
-        )
-        .select_related("license_category")
-        .order_by("brand", "model", "id")
-    )
-
-
-def _get_scheduled_lessons_for_vehicles(school, vehicles, date_from, date_to):
+def get_scheduled_lessons_for_vehicles(school, vehicles, date_from, date_to):
     if not vehicles:
         return []
 
@@ -103,54 +83,13 @@ def _get_scheduled_lessons_for_vehicles(school, vehicles, date_from, date_to):
     )
 
 
-def _build_vehicle_ranges_by_date(lessons):
-    ranges = {}
-    for lesson in lessons:
-        local_start = timezone.localtime(lesson.starts_at)
-        local_end = timezone.localtime(lesson.ends_at)
-        if local_start.date() != local_end.date():
-            continue
-
-        key = (lesson.vehicle_id, local_start.date())
-        ranges.setdefault(key, []).append(
-            (time_to_minutes(local_start.time()), time_to_minutes(local_end.time()))
-        )
-    return ranges
-
-
-def _find_available_vehicle(vehicles, vehicle_ranges_by_date, date_value, start, end):
-    for vehicle in vehicles:
-        blocked_ranges = vehicle_ranges_by_date.get((vehicle.id, date_value), [])
-        if not range_overlaps(start, end, blocked_ranges):
-            return vehicle
-    return None
-
-
-def _build_slot_payload_with_vehicle(
-    date_value,
-    start_minutes,
-    end_minutes,
-    vehicle,
-    *,
-    bookable_slot=None,
-):
-    payload = {
-        **_build_slot_payload(date_value, start_minutes, end_minutes),
-        "vehicleUuid": str(vehicle.uuid),
-        "vehicleName": get_vehicle_display_name(vehicle),
-    }
-    if bookable_slot is not None:
-        payload["bookableSlotUuid"] = str(bookable_slot.uuid)
-    return payload
-
-
 def _get_scheduled_vehicle_lessons(school, vehicle, date_from, date_to):
     if vehicle is None:
         return []
-    return _get_scheduled_lessons_for_vehicles(school, [vehicle], date_from, date_to)
+    return get_scheduled_lessons_for_vehicles(school, [vehicle], date_from, date_to)
 
 
-def _lesson_ranges_for_date(lessons, date_value):
+def lesson_ranges_for_date(lessons, date_value):
     ranges = []
     for lesson in lessons:
         local_start = timezone.localtime(lesson.starts_at)
@@ -166,7 +105,7 @@ def _lesson_ranges_for_date(lessons, date_value):
     return ranges
 
 
-def _build_slot_payload(date_value, start_minutes, end_minutes):
+def build_slot_payload(date_value, start_minutes, end_minutes):
     starts_at = timezone.make_aware(datetime.combine(date_value, minutes_to_time(start_minutes)))
     ends_at = timezone.make_aware(datetime.combine(date_value, minutes_to_time(end_minutes)))
     return {
@@ -225,9 +164,7 @@ def build_instructor_lesson_slot_days(
     student_user=None,
     student_source=None,
 ):
-    instructor_slots = list(
-        InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor)
-    )
+    instructor_slots = get_instructor_availability_slots(school, instructor)
     # The school's own closures: a slot inside one would only earn a warning
     # at planning, so it is not offered at all.
     school_closures = list(
@@ -240,7 +177,7 @@ def build_instructor_lesson_slot_days(
         )
     )
     fits_daily_cap = _daily_room_check(school, student_user, student_source, duration_minutes)
-    scheduled_lessons = _get_scheduled_instructor_lessons(
+    scheduled_lessons = get_scheduled_instructor_lessons(
         school,
         instructor,
         date_from,
@@ -252,7 +189,7 @@ def build_instructor_lesson_slot_days(
         date_from,
         date_to,
     )
-    scheduled_student_lessons = _get_scheduled_student_lessons(
+    scheduled_student_lessons = get_scheduled_student_lessons(
         school,
         student_user,
         date_from,
@@ -263,12 +200,12 @@ def build_instructor_lesson_slot_days(
     days = []
     for date_value in iter_dates(date_from, date_to):
         available_ranges = availability_ranges_for_date(instructor_slots, date_value)
-        blocked_ranges = _lesson_ranges_for_date(scheduled_lessons, date_value)
-        blocked_ranges += _lesson_ranges_for_date(
+        blocked_ranges = lesson_ranges_for_date(scheduled_lessons, date_value)
+        blocked_ranges += lesson_ranges_for_date(
             scheduled_vehicle_lessons,
             date_value,
         )
-        blocked_ranges += _lesson_ranges_for_date(
+        blocked_ranges += lesson_ranges_for_date(
             scheduled_student_lessons,
             date_value,
         )
@@ -289,7 +226,7 @@ def build_instructor_lesson_slot_days(
                     datetime.combine(date_value, minutes_to_time(start))
                 )
                 if starts_at > now:
-                    slots.append(_build_slot_payload(date_value, start, end))
+                    slots.append(build_slot_payload(date_value, start, end))
                 start += step_minutes
 
         days.append(
