@@ -1,10 +1,7 @@
 from django.db.models import Q
 from django.utils import timezone
 
-from ..models import (
-    DrivingLesson,
-    SchoolStaffMembership,
-)
+from ..models import DrivingLesson
 from ..presenters.users import get_user_display_name
 from ..selectors.lessons import apply_instructor_lesson_scope
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
@@ -49,7 +46,7 @@ def _conflict_details_visible(lesson, viewer_membership):
 
     Office scope is per branch, so without this a member could force a conflict against another branch and read a name out of the error for a lesson they cannot open.
     """
-    if not isinstance(viewer_membership, SchoolStaffMembership):
+    if viewer_membership is None:
         return False
     return apply_instructor_lesson_scope(
         DrivingLesson.objects.filter(pk=lesson.pk), viewer_membership

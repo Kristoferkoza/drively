@@ -77,8 +77,9 @@ def test_resolve_scheduled_lesson_payload_rejects_past_by_default(
 
     with pytest.raises(ValidationError) as exc:
         resolve_scheduled_lesson_payload(
-            staff_membership,
+            staff_membership.school,
             _backdated_payload(enrollment, staff_membership, vehicle, starts_at, ends_at),
+            staff_viewer=staff_membership,
         )
 
     assert exc.value.get_codes() == ["lesson_must_be_in_future"]
@@ -91,8 +92,9 @@ def test_resolve_scheduled_lesson_payload_allows_past_when_opted_in(
     ends_at = starts_at + timedelta(minutes=90)
 
     payload = resolve_scheduled_lesson_payload(
-        staff_membership,
+        staff_membership.school,
         _backdated_payload(enrollment, staff_membership, vehicle, starts_at, ends_at),
+        staff_viewer=staff_membership,
         allow_backdated=True,
     )
 

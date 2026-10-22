@@ -17,7 +17,6 @@ from .lesson_documentation_reminders import send_documentation_reminder
 from .lesson_mutations import _get_school_lesson_for_update
 from .lessons import (
     can_complete_driving_lesson,
-    can_mark_driving_lesson_no_show,
     create_lesson_notification,
 )
 
@@ -92,7 +91,7 @@ def complete_school_driving_lesson(
 def mark_school_driving_lesson_no_show(*, membership, lesson_uuid, marked_by, note):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
     assert_enrollment_open(lesson.enrollment)
-    if not can_mark_driving_lesson_no_show(membership, lesson):
+    if not can_complete_driving_lesson(membership, lesson):
         raise PermissionDenied(
             "Nie masz uprawnień do oznaczenia nieobecności.", code="no_show_forbidden"
         )

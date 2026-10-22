@@ -18,6 +18,7 @@ from .lesson_conflicts import build_lesson_time_label
 from .lessons import (
     create_lesson_notification,
     create_staff_lesson_notification,
+    notify_student_lesson_rescheduled,
     update_enrollment_next_lesson,
 )
 from .student_lesson_booking import (
@@ -109,21 +110,7 @@ def _reactivate_booked_slot(lesson):
 
 
 def _cancel_lesson_as_student(lesson, *, student_user, reason, hours_forfeited=False):
-    lesson.status = DrivingLessonStatus.CANCELLED
-    lesson.cancellation_reason = reason
-    lesson.cancelled_by = student_user
-    lesson.cancelled_at = timezone.now()
-    lesson.hours_forfeited = hours_forfeited
-    lesson.save(
-        update_fields=[
-            "status",
-            "cancellation_reason",
-            "cancelled_by",
-            "cancelled_at",
-            "hours_forfeited",
-            "updated_at",
-        ]
-    )
+    lesson.cancel(reason=reason, cancelled_by=student_user, hours_forfeited=hours_forfeited)
     _reactivate_booked_slot(lesson)
 
 
@@ -225,15 +212,7 @@ def reschedule_student_course_lesson(*, student_user, course_uuid, lesson_uuid, 
         start_location_note=lesson.start_location_note,
         rescheduled_from=lesson,
     )
-    create_lesson_notification(
-        new_lesson,
-        UserNotificationType.LESSON_RESCHEDULED,
-        "Zmieniono termin jazdy",
-        (
-            f"Twoja jazda w {new_lesson.school.name} została przełożona "
-            f"na {build_lesson_time_label(new_lesson)}."
-        ),
-    )
+    notify_student_lesson_rescheduled(new_lesson)
     create_staff_lesson_notification(
         new_lesson,
         UserNotificationType.LESSON_RESCHEDULED,

@@ -1,5 +1,4 @@
 from datetime import datetime
-from types import SimpleNamespace
 
 from django.db import transaction
 from django.shortcuts import get_object_or_404
@@ -24,10 +23,10 @@ from ..presenters.users import get_user_display_name
 from ..selectors.vehicles import exclude_vehicles_with_expired_documents
 from .lesson_conflicts import build_lesson_time_label
 from .lesson_scheduling import resolve_scheduled_lesson_payload
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .lessons import (
     create_lesson_notification,
     create_staff_lesson_notification,
-    get_student_response_lesson_statuses,
     update_enrollment_next_lesson,
 )
 
@@ -101,7 +100,7 @@ def _get_student_booking_vehicle(
         conflict_exists = DrivingLesson.objects.filter(
             school=school,
             vehicle=vehicle,
-            status__in=get_student_response_lesson_statuses(),
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             starts_at__lt=ends_at,
             ends_at__gt=starts_at,
         ).exists()
@@ -166,7 +165,7 @@ def _book_student_slot(
         ends_at=ends_at,
     )
     payload = resolve_scheduled_lesson_payload(
-        SimpleNamespace(school=enrollment.school),
+        enrollment.school,
         {
             "enrollmentUuid": enrollment.uuid,
             "instructorUuid": instructor.user.uuid,
@@ -177,6 +176,7 @@ def _book_student_slot(
             "startLocation": start_location,
             "startLocationNote": start_location_note,
         },
+        staff_viewer=None,
     )
     lesson = DrivingLesson.objects.create(
         **payload, booked_slot=slot, rescheduled_from=rescheduled_from

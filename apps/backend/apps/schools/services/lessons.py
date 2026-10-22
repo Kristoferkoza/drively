@@ -19,11 +19,6 @@ from ..permissions import has_school_permission
 from ..presenters.users import get_user_display_name
 from .course_closure import is_enrollment_closed
 from .lesson_conflicts import build_lesson_time_label
-from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
-
-
-def get_student_response_lesson_statuses():
-    return ACTIVE_LESSON_PROPOSAL_STATUSES
 
 
 def validate_lesson_proposal_start(starts_at):
@@ -48,26 +43,10 @@ def can_complete_driving_lesson(membership, lesson):
     )
 
 
-def can_manage_driving_lesson(membership, lesson):
-    return has_school_permission(membership, "canManageLessons")
-
-
-def can_mark_driving_lesson_no_show(membership, lesson):
-    return can_complete_driving_lesson(membership, lesson)
-
-
 def update_enrollment_next_lesson(enrollment):
     if enrollment is None:
         return
-    next_lesson = (
-        enrollment.driving_lessons.filter(
-            status=DrivingLessonStatus.SCHEDULED,
-            starts_at__gt=timezone.now(),
-        )
-        .order_by("starts_at", "id")
-        .first()
-    )
-    enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
+    enrollment.next_lesson_at = enrollment.get_next_lesson_at(timezone.now())
     enrollment.save(update_fields=["next_lesson_at", "updated_at"])
 
 
@@ -175,6 +154,37 @@ def create_staff_lesson_notification(lesson, notification_type, title, message):
     )
 
 
+def notify_lesson_proposed(lesson):
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.LESSON_PROPOSED,
+        "Potwierdź termin jazdy",
+        (
+            f"{lesson.school.name} proponuje jazdę "
+            f"na {build_lesson_time_label(lesson)}. Potwierdź termin "
+            "najpóźniej 24 godziny przed startem."
+        ),
+    )
+    create_staff_lesson_notification(
+        lesson,
+        UserNotificationType.LESSON_PROPOSED,
+        "Wysłano propozycję jazdy",
+        ("Wysłano kursantowi propozycję jazdy na " f"{build_lesson_time_label(lesson)}."),
+    )
+
+
+def notify_student_lesson_rescheduled(lesson):
+    create_lesson_notification(
+        lesson,
+        UserNotificationType.LESSON_RESCHEDULED,
+        "Zmieniono termin jazdy",
+        (
+            f"Twoja jazda w {lesson.school.name} została przełożona "
+            f"na {build_lesson_time_label(lesson)}."
+        ),
+    )
+
+
 def respond_to_lesson_proposal(lesson, *, accepted, responded_by):
     if lesson.status != DrivingLessonStatus.PROPOSED:
         raise ValidationError(
@@ -212,19 +222,7 @@ def respond_to_lesson_proposal(lesson, *, accepted, responded_by):
         )
         return lesson
 
-    lesson.status = DrivingLessonStatus.CANCELLED
-    lesson.cancellation_reason = "Kursant odrzucił zaproponowany termin."
-    lesson.cancelled_by = responded_by
-    lesson.cancelled_at = now
-    lesson.save(
-        update_fields=[
-            "status",
-            "cancellation_reason",
-            "cancelled_by",
-            "cancelled_at",
-            "updated_at",
-        ]
-    )
+    lesson.cancel(reason="Kursant odrzucił zaproponowany termin.", cancelled_by=responded_by)
     update_enrollment_next_lesson(lesson.enrollment)
     create_lesson_notification(
         lesson,
@@ -253,11 +251,8 @@ def build_lesson_serializer_context(membership):
             membership,
             lesson,
         ),
-        "can_manage_lesson": lambda lesson: can_manage_driving_lesson(
-            membership,
-            lesson,
-        ),
-        "can_mark_no_show_lesson": lambda lesson: can_mark_driving_lesson_no_show(
+        "can_manage_lesson": lambda lesson: has_school_permission(membership, "canManageLessons"),
+        "can_mark_no_show_lesson": lambda lesson: can_complete_driving_lesson(
             membership,
             lesson,
         ),

@@ -8,7 +8,6 @@ from ...models import (
     LessonOfficialEntryStatus,
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
-    find_active_enrollment_for_balance,
 )
 from .audit import is_lesson_documentation_destroyed
 from .extractors import (
@@ -37,14 +36,7 @@ def ensure_lesson_completion_documentation(*, lesson, created_by=None):
         LessonOfficialEntry, "student_name_snapshot", _get_student_snapshot(lesson)
     )
     local_start = timezone.localtime(lesson.starts_at)
-    if lesson.enrollment_id:
-        enrollment = lesson.enrollment
-    elif lesson.driving_hour_balance_id:
-        enrollment = find_active_enrollment_for_balance(
-            lesson.driving_hour_balance, at=lesson.starts_at
-        )
-    else:
-        enrollment = None
+    enrollment = lesson.get_credited_enrollment()
 
     official_entry, _created = LessonOfficialEntry.objects.get_or_create(
         lesson=lesson,

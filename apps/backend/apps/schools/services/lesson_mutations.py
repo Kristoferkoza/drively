@@ -24,10 +24,11 @@ from .lesson_documentation import (
 )
 from .lesson_documentation_reminders import send_documentation_reminder
 from .lesson_scheduling import resolve_scheduled_lesson_payload
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .lessons import (
     create_lesson_notification,
-    create_staff_lesson_notification,
-    get_student_response_lesson_statuses,
+    notify_lesson_proposed,
+    notify_student_lesson_rescheduled,
     update_enrollment_next_lesson,
     validate_lesson_proposal_start,
 )
@@ -57,7 +58,9 @@ def _get_school_lesson_for_update(membership, lesson_uuid):
 def create_school_driving_lesson(*, membership, data):
     # The office may see who blocks a slot and book across branches, because a lesson belongs
     # where it is driven; extending another branch instructor's week is not allowed.
-    payload = resolve_scheduled_lesson_payload(membership, data, include_conflict_details=True)
+    payload = resolve_scheduled_lesson_payload(
+        membership.school, data, staff_viewer=membership, include_conflict_details=True
+    )
     # a closed course already has its register entry written; a
     # lesson added afterwards would make that entry wrong.
     assert_enrollment_open(payload.get("enrollment"))
@@ -79,22 +82,7 @@ def create_school_driving_lesson(*, membership, data):
             ),
         )
     else:
-        create_lesson_notification(
-            lesson,
-            UserNotificationType.LESSON_PROPOSED,
-            "Potwierdź termin jazdy",
-            (
-                f"{lesson.school.name} proponuje jazdę "
-                f"na {build_lesson_time_label(lesson)}. Potwierdź termin "
-                "najpóźniej 24 godziny przed startem."
-            ),
-        )
-        create_staff_lesson_notification(
-            lesson,
-            UserNotificationType.LESSON_PROPOSED,
-            "Wysłano propozycję jazdy",
-            ("Wysłano kursantowi propozycję jazdy na " f"{build_lesson_time_label(lesson)}."),
-        )
+        notify_lesson_proposed(lesson)
     return lesson
 
 
@@ -110,7 +98,9 @@ def record_backdated_school_driving_lesson(*, membership, data, recorded_by, com
             code="backdated_lesson_forbidden",
         )
 
-    payload = resolve_scheduled_lesson_payload(membership, data, allow_backdated=True)
+    payload = resolve_scheduled_lesson_payload(
+        membership.school, data, staff_viewer=membership, allow_backdated=True
+    )
     # `allow_backdated` removes the future-only bound rather than inverting
     # it, so this is the only place left refusing a future start here: without
     # it the endpoint would complete a drive that has not happened.
@@ -187,7 +177,7 @@ def _keeps_its_slot(lesson, payload):
 @transaction.atomic
 def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled_by):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
-    if lesson.status not in get_student_response_lesson_statuses():
+    if lesson.status not in ACTIVE_LESSON_PROPOSAL_STATUSES:
         raise ValidationError(
             "Można przełożyć tylko zaplanowaną lekcję albo aktywną propozycję.",
             code="lesson_not_reschedulable",
@@ -195,9 +185,10 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
 
     # The resolver checks availability on the instructor the lesson ends up with, within reach.
     payload = resolve_scheduled_lesson_payload(
-        membership,
+        membership.school,
         data,
         lesson=lesson,
+        staff_viewer=membership,
         include_conflict_details=True,
     )
 
@@ -217,19 +208,7 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
         lesson.save(update_fields=[*payload, "updated_at"])
         return lesson
 
-    lesson.status = DrivingLessonStatus.CANCELLED
-    lesson.cancellation_reason = "Lekcja przełożona na inny termin."
-    lesson.cancelled_by = cancelled_by
-    lesson.cancelled_at = timezone.now()
-    lesson.save(
-        update_fields=[
-            "status",
-            "cancellation_reason",
-            "cancelled_by",
-            "cancelled_at",
-            "updated_at",
-        ]
-    )
+    lesson.cancel(reason="Lekcja przełożona na inny termin.", cancelled_by=cancelled_by)
 
     new_lesson = DrivingLesson.objects.create(
         **payload,
@@ -242,57 +221,22 @@ def reschedule_school_driving_lesson(*, membership, lesson_uuid, data, cancelled
     ):
         update_enrollment_next_lesson(new_lesson.enrollment)
     if new_lesson.status == DrivingLessonStatus.PROPOSED:
-        create_lesson_notification(
-            new_lesson,
-            UserNotificationType.LESSON_PROPOSED,
-            "Potwierdź termin jazdy",
-            (
-                f"{new_lesson.school.name} proponuje jazdę "
-                f"na {build_lesson_time_label(new_lesson)}. Potwierdź termin "
-                "najpóźniej 24 godziny przed startem."
-            ),
-        )
-        create_staff_lesson_notification(
-            new_lesson,
-            UserNotificationType.LESSON_PROPOSED,
-            "Wysłano propozycję jazdy",
-            ("Wysłano kursantowi propozycję jazdy na " f"{build_lesson_time_label(new_lesson)}."),
-        )
+        notify_lesson_proposed(new_lesson)
     else:
-        create_lesson_notification(
-            new_lesson,
-            UserNotificationType.LESSON_RESCHEDULED,
-            "Zmieniono termin jazdy",
-            (
-                f"Twoja jazda w {new_lesson.school.name} została przełożona "
-                f"na {build_lesson_time_label(new_lesson)}."
-            ),
-        )
+        notify_student_lesson_rescheduled(new_lesson)
     return new_lesson
 
 
 @transaction.atomic
 def cancel_school_driving_lesson(*, membership, lesson_uuid, reason, cancelled_by):
     lesson = _get_school_lesson_for_update(membership, lesson_uuid)
-    if lesson.status not in get_student_response_lesson_statuses():
+    if lesson.status not in ACTIVE_LESSON_PROPOSAL_STATUSES:
         raise ValidationError(
             "Można odwołać tylko zaplanowaną lekcję albo aktywną propozycję.",
             code="lesson_not_cancellable",
         )
 
-    lesson.status = DrivingLessonStatus.CANCELLED
-    lesson.cancellation_reason = reason
-    lesson.cancelled_by = cancelled_by
-    lesson.cancelled_at = timezone.now()
-    lesson.save(
-        update_fields=[
-            "status",
-            "cancellation_reason",
-            "cancelled_by",
-            "cancelled_at",
-            "updated_at",
-        ]
-    )
+    lesson.cancel(reason=reason, cancelled_by=cancelled_by)
     update_enrollment_next_lesson(lesson.enrollment)
     create_lesson_notification(
         lesson,

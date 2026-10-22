@@ -275,19 +275,11 @@ def settle_background_documentation(*, school, now, keep_open: int = 6):
 def _refresh_enrollment_markers(instructor, now):
     for student in instructor.roster:
         enrollment = student.enrollment
-        next_lesson = (
-            enrollment.driving_lessons.filter(
-                status=DrivingLessonStatus.SCHEDULED,
-                starts_at__gt=now,
-            )
-            .order_by("starts_at")
-            .first()
-        )
         last_lesson = (
             enrollment.driving_lessons.filter(status=DrivingLessonStatus.COMPLETED)
             .order_by("-starts_at")
             .first()
         )
-        enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
+        enrollment.next_lesson_at = enrollment.get_next_lesson_at(now)
         enrollment.last_lesson_at = last_lesson.starts_at if last_lesson else None
         enrollment.save(update_fields=["next_lesson_at", "last_lesson_at", "updated_at"])

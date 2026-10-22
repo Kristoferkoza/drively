@@ -238,14 +238,9 @@ class DrivingLesson(UuidModel, TimeStampedModel):
             ]
         )
 
-        if self.enrollment_id:
-            self.update_enrollment_progress(now, enrollment=self.enrollment)
-        elif self.driving_hour_balance_id:
-            matched = find_active_enrollment_for_balance(
-                self.driving_hour_balance, at=self.starts_at
-            )
-            if matched:
-                self.update_enrollment_progress(now, enrollment=matched)
+        enrollment = self.get_credited_enrollment()
+        if enrollment is not None:
+            self.update_enrollment_progress(now, enrollment=enrollment)
         return True
 
     def mark_no_show(self, *, marked_by=None, note="") -> bool:
@@ -266,22 +261,35 @@ class DrivingLesson(UuidModel, TimeStampedModel):
             ]
         )
 
-        if self.enrollment_id:
-            self.update_next_lesson_after_non_completed_change()
+        enrollment = self.enrollment
+        if enrollment is not None:
+            enrollment.next_lesson_at = enrollment.get_next_lesson_at(timezone.now())
+            enrollment.save(update_fields=["next_lesson_at", "updated_at"])
         return True
 
-    def update_next_lesson_after_non_completed_change(self):
-        enrollment = self.enrollment
-        next_lesson = (
-            enrollment.driving_lessons.filter(
-                status=DrivingLessonStatus.SCHEDULED,
-                starts_at__gt=timezone.now(),
-            )
-            .order_by("starts_at")
-            .first()
+    def cancel(self, *, reason, cancelled_by=None, hours_forfeited=False):
+        self.status = DrivingLessonStatus.CANCELLED
+        self.cancellation_reason = reason
+        self.cancelled_by = cancelled_by
+        self.cancelled_at = timezone.now()
+        self.hours_forfeited = hours_forfeited
+        self.save(
+            update_fields=[
+                "status",
+                "cancellation_reason",
+                "cancelled_by",
+                "cancelled_at",
+                "hours_forfeited",
+                "updated_at",
+            ]
         )
-        enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
-        enrollment.save(update_fields=["next_lesson_at", "updated_at"])
+
+    def get_credited_enrollment(self):
+        if self.enrollment_id:
+            return self.enrollment
+        if self.driving_hour_balance_id:
+            return find_active_enrollment_for_balance(self.driving_hour_balance, at=self.starts_at)
+        return None
 
     def update_enrollment_progress(self, now, *, enrollment):
         """Credit this lesson's practice time to `enrollment`.
@@ -290,15 +298,7 @@ class DrivingLesson(UuidModel, TimeStampedModel):
         """
         enrollment.practice_done = enrollment.practice_done + self.practice_units
         enrollment.last_lesson_at = self.starts_at
-        next_lesson = (
-            enrollment.driving_lessons.filter(
-                status=DrivingLessonStatus.SCHEDULED,
-                starts_at__gt=now,
-            )
-            .order_by("starts_at")
-            .first()
-        )
-        enrollment.next_lesson_at = next_lesson.starts_at if next_lesson else None
+        enrollment.next_lesson_at = enrollment.get_next_lesson_at(now)
         enrollment.save(
             update_fields=[
                 "practice_done",
@@ -308,14 +308,56 @@ class DrivingLesson(UuidModel, TimeStampedModel):
             ]
         )
 
-    def release_enrollment_progress(self, units):
-        """The reverse: a lesson that credited this enrollment is corrected away, taking `units` back.
+    def correct_completed_status(self, status, *, corrected_by, note, entry_units):
+        """Turn a completed lesson into a cancellation or a no-show, handing back what `complete()` credited, locked.
 
-        Crediting is uncapped, so subtracting what the lesson holds now is exact, and the floor at zero guards a correction arriving after another write.
+        The course gets back `entry_units`, what the entry holds now, because approved corrections moved the counter by their deltas since `complete()` credited the lesson's units; the floor at zero guards a correction arriving after another write.
+        ponytail: a balance-sourced lesson may also have credited a matched enrolment, and only the balance half is released here.
         """
-        enrollment = self.enrollment
-        enrollment.practice_done = max(
-            Decimal("0.00"),
-            enrollment.practice_done - units,
+        if self.driving_hour_balance_id:
+            # The balance alone, in the refund unwind's order, and no joined order: a join is a
+            # snapshot from before the wait, and release_units must see a refund committed during it.
+            balance = DrivingHourBalance.objects.select_for_update(of=("self",)).get(
+                pk=self.driving_hour_balance_id
+            )
+            balance.release_units(self.practice_units)
+        elif self.enrollment_id:
+            # A freshly locked row, not the `select_related` cache, so the release
+            # saves under this transaction's lock rather than a read from before it.
+            enrollment = CourseEnrollment.objects.select_for_update(of=("self",)).get(
+                pk=self.enrollment_id,
+            )
+            enrollment.practice_done = max(Decimal("0.00"), enrollment.practice_done - entry_units)
+            enrollment.save(update_fields=["practice_done", "updated_at"])
+            self.enrollment = enrollment
+
+        now = timezone.now()
+        self.status = status
+        self.completed_by = None
+        self.completion_note = ""
+        self.completed_at = None
+        self.hours_forfeited = False
+        if status == DrivingLessonStatus.CANCELLED:
+            self.cancellation_reason = note
+            self.cancelled_by = corrected_by
+            self.cancelled_at = now
+        else:
+            self.no_show_note = note
+            self.no_show_marked_by = corrected_by
+            self.no_show_marked_at = now
+        self.save(
+            update_fields=[
+                "status",
+                "completed_by",
+                "completion_note",
+                "completed_at",
+                "hours_forfeited",
+                "cancellation_reason",
+                "cancelled_by",
+                "cancelled_at",
+                "no_show_note",
+                "no_show_marked_by",
+                "no_show_marked_at",
+                "updated_at",
+            ]
         )
-        enrollment.save(update_fields=["practice_done", "updated_at"])

@@ -7,6 +7,11 @@ paths:
 - Layers: `api` (views) → serializers → services/selectors → models. Domain
   logic lives in services, not in views; see
   `docs/development/architecture.md`.
+- **A state transition has one method on the model** (or one service function
+  when it needs a row lock) with one `update_fields` list, and the callers keep
+  the orchestration: the notification, the recount, the audit. Hand-written
+  copies drift: four lesson cancellations set the same fields, and only one of
+  them wrote `hours_forfeited`.
 - School panel permissions are built on `SchoolStaffMembership.permissions` and
   the centralised permission classes (`docs/development/permissions.md`). Use
   the existing membership helpers instead of writing your own conditions.

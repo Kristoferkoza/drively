@@ -11,7 +11,6 @@ from apps.users.models import UserNotificationType
 
 from ...models import (
     CourseEnrollment,
-    DrivingHourBalance,
     DrivingLessonStatus,
     LessonDocumentationAuditAction,
     LessonEntryAmendment,
@@ -244,28 +243,6 @@ def approve_lesson_entry_amendment(*, membership, lesson_uuid, amendment_uuid, d
     return amendment
 
 
-def _release_lesson_completion_credit(lesson, *, entry_units):
-    """Hand back whatever `complete()` credited, locked.
-
-    The course gets back `entry_units`, what the entry holds now, because approved corrections moved the counter by their deltas since `complete()` credited the lesson's units.
-    ponytail: a balance-sourced lesson may also have credited a matched enrolment, and only the balance half is released here.
-    """
-    if lesson.driving_hour_balance_id:
-        # The balance alone, in the refund unwind's order, and no joined order: a join is a
-        # snapshot from before the wait, and release_units must see a refund committed during it.
-        balance = DrivingHourBalance.objects.select_for_update(of=("self",)).get(
-            pk=lesson.driving_hour_balance_id
-        )
-        balance.release_units(lesson.practice_units)
-    elif lesson.enrollment_id:
-        # A freshly locked row, not the `select_related` cache, so the release
-        # saves under this transaction's lock rather than a read from before it.
-        lesson.enrollment = CourseEnrollment.objects.select_for_update(of=("self",)).get(
-            pk=lesson.enrollment_id,
-        )
-        lesson.release_enrollment_progress(entry_units)
-
-
 def _approve_lesson_status_amendment(*, lesson, amendment, membership, data, resolved_by):
     if _hash_old_value(lesson.status) != amendment.old_value_hash:
         raise ValidationError(
@@ -291,38 +268,15 @@ def _approve_lesson_status_amendment(*, lesson, amendment, membership, data, res
             code="unsupported_status_transition",
         )
 
-    now = timezone.now()
     try:
-        _release_lesson_completion_credit(
-            lesson, entry_units=amendment.official_entry.practice_units
+        lesson.correct_completed_status(
+            new_status,
+            corrected_by=resolved_by,
+            note=STATUS_AMENDMENT_LESSON_NOTE,
+            entry_units=amendment.official_entry.practice_units,
         )
     except DjangoValidationError as exc:
         raise ValidationError(exc.messages, code="model_validation") from exc
-    lesson.completed_by = None
-    lesson.completion_note = ""
-    lesson.completed_at = None
-    lesson.hours_forfeited = False
-    update_fields = {
-        "status",
-        "completed_by",
-        "completion_note",
-        "completed_at",
-        "hours_forfeited",
-        "updated_at",
-    }
-    if new_status == DrivingLessonStatus.CANCELLED:
-        lesson.status = DrivingLessonStatus.CANCELLED
-        lesson.cancellation_reason = STATUS_AMENDMENT_LESSON_NOTE
-        lesson.cancelled_by = resolved_by
-        lesson.cancelled_at = now
-        update_fields |= {"cancellation_reason", "cancelled_by", "cancelled_at"}
-    else:
-        lesson.status = DrivingLessonStatus.NO_SHOW
-        lesson.no_show_note = STATUS_AMENDMENT_LESSON_NOTE
-        lesson.no_show_marked_by = resolved_by
-        lesson.no_show_marked_at = now
-        update_fields |= {"no_show_note", "no_show_marked_by", "no_show_marked_at"}
-    lesson.save(update_fields=list(update_fields))
 
     _mark_amendment_resolved(
         amendment,

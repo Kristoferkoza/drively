@@ -96,8 +96,8 @@ def test_conflict_errors_name_the_blocking_lesson_when_details_are_included():
 
 
 def test_conflict_details_stay_bare_without_a_real_membership():
-    # `include_conflict_details=True` alone is not enough: without a real `viewer_membership`
-    # (the self-service call sites pass a `SimpleNamespace`) the message stays bare.
+    # `include_conflict_details=True` alone is not enough: without a `viewer_membership`
+    # (the learner's own booking passes none) the message stays bare.
     student, _instructor_user, school, enrollment, instructor, lesson = create_lesson_fixture()
 
     errors = get_lesson_conflict_errors(

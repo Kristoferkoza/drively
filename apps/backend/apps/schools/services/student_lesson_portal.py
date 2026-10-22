@@ -14,9 +14,9 @@ from .lesson_practice_units import (
     calculate_practice_units_from_time_range,
     get_bookable_course_practice_units,
 )
+from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .lessons import (
     expire_unconfirmed_lesson_proposals,
-    get_student_response_lesson_statuses,
     respond_to_lesson_proposal,
 )
 from .student_bookable_slots import build_student_course_lesson_slot_days
@@ -37,7 +37,7 @@ def get_student_upcoming_driving_lessons(*, student_user, limit):
         get_driving_lesson_queryset()
         .filter(
             Q(enrollment__user=student_user) | Q(driving_hour_balance__user=student_user),
-            status__in=get_student_response_lesson_statuses(),
+            status__in=ACTIVE_LESSON_PROPOSAL_STATUSES,
             ends_at__gte=timezone.now(),
         )
         .order_by("starts_at")[:limit]

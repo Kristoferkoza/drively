@@ -40,24 +40,15 @@ def get_schedule_payload_value(data, field_name, lesson, fallback):
     return None
 
 
-def _staff_viewer(membership):
-    """The membership whose reach narrows a lookup, or None for the learner.
-
-    The learner's own booking reaches the same resolver with a stand-in that carries the school and nothing else, and staff scope is not the question there: the course is their own and the instructor came off the slot they picked.
-    """
-
-    return membership if isinstance(membership, SchoolStaffMembership) else None
-
-
-def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_uuid, lesson=None):
-    school = membership.school
+def resolve_lesson_source(
+    *, school, staff_viewer, enrollment_uuid, driving_hour_balance_uuid, lesson=None
+):
     if bool(enrollment_uuid) == bool(driving_hour_balance_uuid):
         raise ValidationError(
             {"fields": "Wybierz dokładnie jeden typ źródła lekcji: kurs albo saldo godzin."},
             code="lesson_source_ambiguous",
         )
 
-    staff_viewer = _staff_viewer(membership)
     if enrollment_uuid:
         enrollments = CourseEnrollment.objects.filter(school=school)
         # Staff reach the courses the form offers; the course a lesson already
@@ -83,8 +74,8 @@ def resolve_lesson_source(*, membership, enrollment_uuid, driving_hour_balance_u
             )
         return enrollment, None, enrollment.user
 
-    # The learner's stand-in has no reach to narrow by; staff reach as far as
-    # the order the balance came from.
+    # The learner has no reach to narrow by; staff reach as far as the order
+    # the balance came from.
     balances = (
         get_active_school_hour_balances(school)
         if staff_viewer is None
@@ -127,14 +118,18 @@ def validate_lesson_category(*, category, enrollment, driving_hour_balance):
 
 
 def resolve_scheduled_lesson_payload(
-    membership,
+    school,
     data,
     lesson=None,
     *,
+    staff_viewer,
     include_conflict_details=False,
     allow_backdated=False,
 ):
-    school = membership.school
+    """Validate a lesson's slot and source into the fields it is created or moved with.
+
+    `staff_viewer` is the membership whose reach narrows the lookups, or None for the learner's own booking: the course is theirs and the instructor came off the slot they picked.
+    """
     enrollment_uuid = get_schedule_payload_value(
         data,
         "enrollmentUuid",
@@ -236,7 +231,8 @@ def resolve_scheduled_lesson_payload(
         )
 
     enrollment, driving_hour_balance, student_user = resolve_lesson_source(
-        membership=membership,
+        school=school,
+        staff_viewer=staff_viewer,
         enrollment_uuid=enrollment_uuid,
         driving_hour_balance_uuid=driving_hour_balance_uuid,
         lesson=lesson,
@@ -274,7 +270,6 @@ def resolve_scheduled_lesson_payload(
             code="instructor_category_mismatch",
         )
 
-    staff_viewer = _staff_viewer(membership)
     vehicles = (
         get_bookable_school_vehicles(school)
         if staff_viewer is None
@@ -359,7 +354,7 @@ def resolve_scheduled_lesson_payload(
         vehicle=vehicle,
         excluded_lesson=lesson,
         include_conflict_details=include_conflict_details,
-        viewer_membership=membership,
+        viewer_membership=staff_viewer,
     )
     if conflict_errors:
         raise ValidationError({"conflicts": conflict_errors}, code="lesson_conflict")

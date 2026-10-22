@@ -13,6 +13,7 @@ from .choices import (
     CourseEnrollmentSource,
     CourseEnrollmentStatus,
     CourseTheoryMode,
+    DrivingLessonStatus,
 )
 from .office_choices import DataSensitivity
 
@@ -220,6 +221,15 @@ class CourseEnrollment(UuidModel, TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.user} - kat. {self.category} ({self.status})"
+
+    def get_next_lesson_at(self, after):
+        # Read, not saved: each caller saves it beside the fields its own transition changes.
+        return (
+            self.driving_lessons.filter(status=DrivingLessonStatus.SCHEDULED, starts_at__gt=after)
+            .order_by("starts_at")
+            .values_list("starts_at", flat=True)
+            .first()
+        )
 
 
 class CourseRequirementStatus(TimeStampedModel):
