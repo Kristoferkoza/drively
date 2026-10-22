@@ -151,7 +151,6 @@ export const getSchoolLessons = async (
         {
             params: buildLessonParams(params),
             fallback: EMPTY_LESSONS_RESPONSE,
-            fallbackStatuses: [403, 404],
         },
     );
 };

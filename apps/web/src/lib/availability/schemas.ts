@@ -75,6 +75,10 @@ export type AvailabilityDateException = z.infer<
 export type AvailabilityChangePreview = z.infer<
     typeof availabilityChangePreviewSchema
 >;
+/** `codes` is the refusal's machine-readable twin, for branching on a backend rule. */
+export type AvailabilityPreviewResult =
+    | { success: true; preview: AvailabilityChangePreview }
+    | { success: false; message: string; codes?: string[] };
 export type InstructorAvailabilityProfile = z.infer<
     typeof instructorAvailabilityProfileSchema
 >;

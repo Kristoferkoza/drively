@@ -364,10 +364,10 @@ return query(paths.student.format({ schoolSlug, courseUuid }), schema, {
   nullableStatuses: [403, 404],
 });
 
-// intentional empty state (optional widget/list disappears)
+// intentional empty state (optional widget/list disappears); a 403 or 404
+// answers the fallback unless `fallbackStatuses` names other statuses
 return query(paths.memberships.format(), schema, {
   fallback: [],
-  fallbackStatuses: [403, 404],
 });
 
 // the screen is offered to the user but this resource may be refused:

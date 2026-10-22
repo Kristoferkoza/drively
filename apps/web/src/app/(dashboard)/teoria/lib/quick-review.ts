@@ -28,7 +28,6 @@ export const getQuickReviewQuestions = async (
         {
             params: { licenseCategory: licenseCategoryCode },
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };

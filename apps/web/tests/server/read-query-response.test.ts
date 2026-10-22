@@ -146,6 +146,22 @@ describe('readQueryResponse', () => {
         });
     });
 
+    it('answers the fallback for a 403 or a 404 when no statuses are named', async () => {
+        for (const status of [403, 404]) {
+            const answer = await readQueryResponse(
+                PATH,
+                jsonResponse(status, {}),
+                schema,
+                { fallback: { uuid: 'fallback' } },
+            );
+
+            assert.deepEqual(answer, {
+                kind: 'value',
+                value: { uuid: 'fallback' },
+            });
+        }
+    });
+
     it('skips a fallback status that has no fallback value', async () => {
         const answer = await readQueryResponse(
             PATH,

@@ -4,7 +4,6 @@ import { runMutationAction } from '@/lib/actions';
 import { parseApiErrorMessageFromUnknown } from '@/lib/api-errors';
 import {
     lessonDocumentationUpdatePayloadSchema,
-    lessonOfficialEntrySignaturePayloadSchema,
     type LessonDocumentation,
 } from '@/lib/lesson/schemas/documentation';
 import type { MutationResult } from '@/server/read-mutation';
@@ -27,9 +26,38 @@ const lessonDocumentationUpdateActionSchema =
         payload: lessonDocumentationUpdatePayloadSchema,
     });
 
-const lessonDocumentationSignatureActionSchema =
-    lessonDocumentationActionSchema.extend({
-        payload: lessonOfficialEntrySignaturePayloadSchema.optional(),
+// The four documentation writes differ only in the call they make and its wording.
+const runDocumentationMutation = (
+    logLabel: string,
+    mutate: () => Promise<MutationResult<'documentation', LessonDocumentation>>,
+    {
+        failureMessage,
+        successMessage,
+    }: { failureMessage: string; successMessage: string },
+) =>
+    runMutationAction<
+        MutationResult<'documentation', LessonDocumentation>,
+        LessonDocumentationMutationResult
+    >({
+        logLabel,
+        mutate,
+        isSuccess: (result) => Boolean(result.documentation),
+        failure: (result) => ({
+            success: false,
+            message: result.errorMessage ?? failureMessage,
+        }),
+        success: (result) => ({
+            success: true,
+            message: successMessage,
+            data: result.documentation as LessonDocumentation,
+        }),
+        catchError: async (error) => ({
+            success: false,
+            message: await parseApiErrorMessageFromUnknown(
+                error,
+                failureMessage,
+            ),
+        }),
     });
 
 export async function getLessonDocumentationAction(
@@ -83,43 +111,22 @@ export async function updateLessonDocumentationAction(
         };
     }
 
-    return runMutationAction<
-        MutationResult<'documentation', LessonDocumentation>,
-        LessonDocumentationMutationResult
-    >({
-        logLabel: 'updateLessonDocumentationAction',
-        mutate: () =>
-            updateSchoolLessonDocumentation(
-                parsed.data.schoolSlug,
-                parsed.data.lessonUuid,
-                parsed.data.payload,
-            ),
-        isSuccess: (result) => Boolean(result.documentation),
-        failure: (result) => ({
-            success: false,
-            message:
-                result.errorMessage ??
+    const { schoolSlug, lessonUuid, payload } = parsed.data;
+    return runDocumentationMutation(
+        'updateLessonDocumentationAction',
+        () => updateSchoolLessonDocumentation(schoolSlug, lessonUuid, payload),
+        {
+            failureMessage:
                 'Nie udało się zapisać dokumentacji lekcji. Spróbuj ponownie za chwilę.',
-        }),
-        success: (result) => ({
-            success: true,
-            message: 'Dokumentacja jazdy została zapisana.',
-            data: result.documentation as LessonDocumentation,
-        }),
-        catchError: async (error) => ({
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się zapisać dokumentacji lekcji. Spróbuj ponownie za chwilę.',
-            ),
-        }),
-    });
+            successMessage: 'Dokumentacja jazdy została zapisana.',
+        },
+    );
 }
 
 export async function signLessonDocumentationAsInstructorAction(
     input: unknown,
 ): Promise<LessonDocumentationMutationResult> {
-    const parsed = lessonDocumentationSignatureActionSchema.safeParse(input);
+    const parsed = lessonDocumentationActionSchema.safeParse(input);
     if (!parsed.success) {
         return {
             success: false,
@@ -128,45 +135,26 @@ export async function signLessonDocumentationAsInstructorAction(
         };
     }
 
-    return runMutationAction<
-        MutationResult<'documentation', LessonDocumentation>,
-        LessonDocumentationMutationResult
-    >({
-        logLabel: 'signLessonDocumentationAsInstructorAction',
-        mutate: () =>
-            signSchoolLessonDocumentationAsInstructor(
-                parsed.data.schoolSlug,
-                parsed.data.lessonUuid,
-                parsed.data.payload ?? {
-                    signatureMethod: 'session_confirmation',
-                },
-            ),
-        isSuccess: (result) => Boolean(result.documentation),
-        failure: (result) => ({
-            success: false,
-            message:
-                result.errorMessage ??
+    const { schoolSlug, lessonUuid } = parsed.data;
+    return runDocumentationMutation(
+        'signLessonDocumentationAsInstructorAction',
+        () =>
+            signSchoolLessonDocumentationAsInstructor(schoolSlug, lessonUuid, {
+                signatureMethod: 'session_confirmation',
+            }),
+        {
+            failureMessage:
                 'Nie udało się podpisać wpisu jako instruktor. Spróbuj ponownie za chwilę.',
-        }),
-        success: (result) => ({
-            success: true,
-            message: 'Wpis oficjalny został podpisany przez instruktora.',
-            data: result.documentation as LessonDocumentation,
-        }),
-        catchError: async (error) => ({
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się podpisać wpisu jako instruktor. Spróbuj ponownie za chwilę.',
-            ),
-        }),
-    });
+            successMessage:
+                'Wpis oficjalny został podpisany przez instruktora.',
+        },
+    );
 }
 
 export async function confirmLessonDocumentationStudentSignatureAction(
     input: unknown,
 ): Promise<LessonDocumentationMutationResult> {
-    const parsed = lessonDocumentationSignatureActionSchema.safeParse(input);
+    const parsed = lessonDocumentationActionSchema.safeParse(input);
     if (!parsed.success) {
         return {
             success: false,
@@ -175,37 +163,21 @@ export async function confirmLessonDocumentationStudentSignatureAction(
         };
     }
 
-    return runMutationAction<
-        MutationResult<'documentation', LessonDocumentation>,
-        LessonDocumentationMutationResult
-    >({
-        logLabel: 'confirmLessonDocumentationStudentSignatureAction',
-        mutate: () =>
+    const { schoolSlug, lessonUuid } = parsed.data;
+    return runDocumentationMutation(
+        'confirmLessonDocumentationStudentSignatureAction',
+        () =>
             confirmSchoolLessonDocumentationStudentSignature(
-                parsed.data.schoolSlug,
-                parsed.data.lessonUuid,
-                parsed.data.payload ?? { signatureMethod: 'paper' },
+                schoolSlug,
+                lessonUuid,
+                { signatureMethod: 'paper' },
             ),
-        isSuccess: (result) => Boolean(result.documentation),
-        failure: (result) => ({
-            success: false,
-            message:
-                result.errorMessage ??
+        {
+            failureMessage:
                 'Nie udało się potwierdzić podpisu kursanta. Spróbuj ponownie za chwilę.',
-        }),
-        success: (result) => ({
-            success: true,
-            message: 'Podpis kursanta został potwierdzony.',
-            data: result.documentation as LessonDocumentation,
-        }),
-        catchError: async (error) => ({
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się potwierdzić podpisu kursanta. Spróbuj ponownie za chwilę.',
-            ),
-        }),
-    });
+            successMessage: 'Podpis kursanta został potwierdzony.',
+        },
+    );
 }
 
 export async function lockLessonDocumentationAction(
@@ -220,34 +192,14 @@ export async function lockLessonDocumentationAction(
         };
     }
 
-    return runMutationAction<
-        MutationResult<'documentation', LessonDocumentation>,
-        LessonDocumentationMutationResult
-    >({
-        logLabel: 'lockLessonDocumentationAction',
-        mutate: () =>
-            lockSchoolLessonDocumentation(
-                parsed.data.schoolSlug,
-                parsed.data.lessonUuid,
-            ),
-        isSuccess: (result) => Boolean(result.documentation),
-        failure: (result) => ({
-            success: false,
-            message:
-                result.errorMessage ??
+    const { schoolSlug, lessonUuid } = parsed.data;
+    return runDocumentationMutation(
+        'lockLessonDocumentationAction',
+        () => lockSchoolLessonDocumentation(schoolSlug, lessonUuid),
+        {
+            failureMessage:
                 'Nie udało się zablokować wpisu oficjalnego. Spróbuj ponownie za chwilę.',
-        }),
-        success: (result) => ({
-            success: true,
-            message: 'Wpis oficjalny został zablokowany.',
-            data: result.documentation as LessonDocumentation,
-        }),
-        catchError: async (error) => ({
-            success: false,
-            message: await parseApiErrorMessageFromUnknown(
-                error,
-                'Nie udało się zablokować wpisu oficjalnego. Spróbuj ponownie za chwilę.',
-            ),
-        }),
-    });
+            successMessage: 'Wpis oficjalny został zablokowany.',
+        },
+    );
 }

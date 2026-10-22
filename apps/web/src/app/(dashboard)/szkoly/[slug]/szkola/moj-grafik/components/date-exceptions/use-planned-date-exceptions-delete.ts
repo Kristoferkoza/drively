@@ -15,6 +15,7 @@ import {
     buildDeleteFormData,
     getDeleteLabel,
 } from './planned-date-exception-labels';
+import type { AvailabilityPreviewAction } from './use-date-exception-preview';
 
 export const usePlannedDateExceptionsDelete = ({
     schoolSlug,
@@ -115,13 +116,6 @@ export const usePlannedDateExceptionsDelete = ({
         confirmDelete,
     };
 };
-
-type AvailabilityPreviewAction = (
-    formData: FormData,
-) => Promise<
-    | { success: true; preview: AvailabilityChangePreview }
-    | { success: false; message: string }
->;
 
 export interface PlannedDateExceptionsListProps {
     title: string;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps } from 'react';
 import Image from 'next/image';
 
 import { ImageIcon } from 'lucide-react';
@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card';
 
 import { cn } from '@/lib/cn';
 import { isModuleEnabled } from '@/lib/feature-flags';
+import type { MediaUploadLimit } from '@/lib/media-upload-limits';
 import { resolveMediaUrl } from '@/lib/media-url';
 
 import { ReadOnlyNotice } from '../../../shared/components/ReadOnlyNotice';
@@ -45,19 +46,7 @@ export const SchoolMediaSettingsSection = ({
 }: SchoolMediaSettingsSectionProps) => {
     const [coverImageUrl, setCoverImageUrl] = useState(settings.imageUrl);
     const [logoUrl, setLogoUrl] = useState(settings.logoUrl);
-    const [coverUploadLimit, setCoverUploadLimit] = useState(
-        settings.mediaLimits.coverImage,
-    );
-    const [logoUploadLimit, setLogoUploadLimit] = useState(
-        settings.mediaLimits.logo,
-    );
     const disabled = !canEdit;
-
-    const handleCoverUploaded = (imageUrl: string) =>
-        setCoverImageUrl(imageUrl);
-    const handleCoverDeleted = () => setCoverImageUrl('');
-    const handleLogoUploaded = (imageUrl: string) => setLogoUrl(imageUrl);
-    const handleLogoDeleted = () => setLogoUrl('');
 
     return (
         <Card>
@@ -78,40 +67,29 @@ export const SchoolMediaSettingsSection = ({
                                 ? 'Używane jako szeroki kadr w wyszukiwarce i na publicznym profilu szkoły. Najlepiej sprawdzi się zdjęcie placu, sali lub samochodu w proporcji 16:9.'
                                 : 'Szeroki kadr karty szkoły. Najlepiej sprawdzi się zdjęcie placu, sali lub samochodu w proporcji 16:9.'
                         }
-                    >
-                        <ImageUploadControl
-                            config={schoolCoverUploadConfig}
-                            currentUrl={coverImageUrl}
-                            previewAlt={`Zdjęcie szkoły ${settings.name}`}
-                            shape="wide"
-                            disabled={disabled}
-                            uploadLimit={coverUploadLimit}
-                            labels={{
-                                deleteButton: 'Usuń zdjęcie w tle',
-                                deleteConfirmTitle: 'Usunąć zdjęcie w tle?',
-                                dialogTitle: 'Dopasuj zdjęcie w tle szkoły',
-                                saveButton: 'Zapisz zdjęcie',
-                                emptyPreview: 'Brak zdjęcia w tle',
-                            }}
-                            uploadAction={(formData) =>
-                                uploadSchoolCoverImageAction(
-                                    schoolSlug,
-                                    formData,
-                                )
-                            }
-                            deleteAction={
-                                coverImageUrl
-                                    ? () =>
-                                          deleteSchoolCoverImageAction(
-                                              schoolSlug,
-                                          )
-                                    : undefined
-                            }
-                            onUploaded={handleCoverUploaded}
-                            onDeleted={handleCoverDeleted}
-                            onUploadLimitChange={setCoverUploadLimit}
-                        />
-                    </MediaUploadPanel>
+                        initialUploadLimit={settings.mediaLimits.coverImage}
+                        onUrlChange={setCoverImageUrl}
+                        config={schoolCoverUploadConfig}
+                        currentUrl={coverImageUrl}
+                        previewAlt={`Zdjęcie szkoły ${settings.name}`}
+                        shape="wide"
+                        disabled={disabled}
+                        labels={{
+                            deleteButton: 'Usuń zdjęcie w tle',
+                            deleteConfirmTitle: 'Usunąć zdjęcie w tle?',
+                            dialogTitle: 'Dopasuj zdjęcie w tle szkoły',
+                            saveButton: 'Zapisz zdjęcie',
+                            emptyPreview: 'Brak zdjęcia w tle',
+                        }}
+                        uploadAction={(formData) =>
+                            uploadSchoolCoverImageAction(schoolSlug, formData)
+                        }
+                        deleteAction={
+                            coverImageUrl
+                                ? () => deleteSchoolCoverImageAction(schoolSlug)
+                                : undefined
+                        }
+                    />
 
                     <MediaUploadPanel
                         title="Logo"
@@ -120,58 +98,69 @@ export const SchoolMediaSettingsSection = ({
                                 ? 'Kwadratowy znak szkoły pokazywany przy nazwie w wyszukiwarce i profilu publicznym. Jeśli nie dodasz logo, aplikacja pokaże inicjały szkoły.'
                                 : 'Kwadratowy znak szkoły pokazywany przy jej nazwie. Jeśli nie dodasz logo, w jego miejscu pojawią się inicjały szkoły.'
                         }
-                    >
-                        <ImageUploadControl
-                            config={schoolLogoUploadConfig}
-                            currentUrl={logoUrl}
-                            previewAlt={`Logo szkoły ${settings.name}`}
-                            shape="square"
-                            disabled={disabled}
-                            uploadLimit={logoUploadLimit}
-                            labels={{
-                                deleteButton: 'Usuń logo',
-                                deleteConfirmTitle: 'Usunąć logo szkoły?',
-                                dialogTitle: 'Dopasuj logo szkoły',
-                                saveButton: 'Zapisz logo',
-                                emptyPreview: 'Brak logo szkoły',
-                            }}
-                            uploadAction={(formData) =>
-                                uploadSchoolLogoAction(schoolSlug, formData)
-                            }
-                            deleteAction={
-                                logoUrl
-                                    ? () => deleteSchoolLogoAction(schoolSlug)
-                                    : undefined
-                            }
-                            onUploaded={handleLogoUploaded}
-                            onDeleted={handleLogoDeleted}
-                            onUploadLimitChange={setLogoUploadLimit}
-                        />
-                    </MediaUploadPanel>
+                        initialUploadLimit={settings.mediaLimits.logo}
+                        onUrlChange={setLogoUrl}
+                        config={schoolLogoUploadConfig}
+                        currentUrl={logoUrl}
+                        previewAlt={`Logo szkoły ${settings.name}`}
+                        shape="square"
+                        disabled={disabled}
+                        labels={{
+                            deleteButton: 'Usuń logo',
+                            deleteConfirmTitle: 'Usunąć logo szkoły?',
+                            dialogTitle: 'Dopasuj logo szkoły',
+                            saveButton: 'Zapisz logo',
+                            emptyPreview: 'Brak logo szkoły',
+                        }}
+                        uploadAction={(formData) =>
+                            uploadSchoolLogoAction(schoolSlug, formData)
+                        }
+                        deleteAction={
+                            logoUrl
+                                ? () => deleteSchoolLogoAction(schoolSlug)
+                                : undefined
+                        }
+                    />
                 </div>
             </CardContent>
         </Card>
     );
 };
 
-interface MediaUploadPanelProps {
+type MediaUploadPanelProps = Omit<
+    ComponentProps<typeof ImageUploadControl>,
+    'uploadLimit' | 'onUploadLimitChange' | 'onUploaded' | 'onDeleted'
+> & {
     title: string;
     description: string;
-    children: ReactNode;
-}
+    initialUploadLimit: MediaUploadLimit;
+    onUrlChange: (url: string) => void;
+};
 
+// The limit is the panel's own: ImageUploadControl reports it through
+// onUploadLimitChange on every success and error path.
 const MediaUploadPanel = ({
     title,
     description,
-    children,
+    initialUploadLimit,
+    onUrlChange,
+    ...controlProps
 }: MediaUploadPanelProps) => {
+    const [uploadLimit, setUploadLimit] = useState(initialUploadLimit);
+
     return (
         <section className="border-border space-y-4 rounded-md border p-4">
             <div className="space-y-1">
                 <Heading level={3}>{title}</Heading>
                 <p className="text-muted-foreground text-sm">{description}</p>
             </div>
-            {children}
+            <ImageUploadControl
+                {...controlProps}
+                uploadLimit={uploadLimit}
+                onUploadLimitChange={setUploadLimit}
+                onUploaded={onUrlChange}
+                onDeleted={() => onUrlChange('')}
+            />
         </section>
     );
 };

@@ -673,6 +673,39 @@ def test_overlapping_exceptions_in_one_request_name_the_day():
     assert "04.07.2026" in str(response.data["dateExceptions"])
 
 
+def test_preview_of_overlapping_exceptions_carries_the_overlap_code():
+    instructor_user = create_user("availability-overlap-preview@example.com")
+    school = create_school("OSK Nakładanie W Podglądzie")
+    create_membership(instructor_user, school, INSTRUCTOR_WORK_PERMISSIONS, categories=["B"])
+
+    response = authenticated_client(instructor_user).post(
+        f"/api/v1/schools/memberships/{school.uuid}/availability/me/preview/",
+        {
+            "dateExceptions": [
+                {
+                    "date": "2026-07-04",
+                    "from": "09:00",
+                    "to": "12:00",
+                    "isAvailable": True,
+                    "note": "Dyżur",
+                },
+                {
+                    "date": "2026-07-04",
+                    "from": "11:00",
+                    "to": "13:00",
+                    "isAvailable": True,
+                    "note": "Dodatkowy termin",
+                },
+            ]
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    # The web editor recognises this refusal by its code, never by its wording.
+    assert "availability_overlap" in str(response.data["codes"])
+
+
 def test_my_instructor_date_exception_can_be_deleted_without_replacing_others():
     from datetime import date, time
 

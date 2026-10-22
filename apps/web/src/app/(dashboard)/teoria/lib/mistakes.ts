@@ -23,6 +23,5 @@ export const getMistakeQuestions = async (
     return query(theoryApiPaths.mistakes.format(), mistakeQuestionListSchema, {
         params: { licenseCategory: licenseCategoryCode },
         fallback: [],
-        fallbackStatuses: [403, 404],
     });
 };

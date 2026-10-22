@@ -61,7 +61,6 @@ export const getMyServiceOrders = async (
         {
             params: buildMyServiceOrderParams(params),
             fallback: { orders: [], ordersTotalCount: 0 },
-            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -74,7 +73,6 @@ export const getMyDrivingHourBalances = async (): Promise<
         rawDrivingHourBalancesSchema,
         {
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };
@@ -82,7 +80,6 @@ export const getMyDrivingHourBalances = async (): Promise<
 export const getMyCourses = async (): Promise<MyCourse[]> => {
     return query(myCoursesApiPaths.list.format(), rawMyCoursesSchema, {
         fallback: [],
-        fallbackStatuses: [403, 404],
     });
 };
 

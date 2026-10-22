@@ -18,7 +18,6 @@ export const getSchoolBranches = async (
         schoolBranchesSchema,
         {
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 

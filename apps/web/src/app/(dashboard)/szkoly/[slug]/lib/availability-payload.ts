@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+
 import type { ValidationResult } from '@/lib/actions';
 import {
     getBooleanValue,
@@ -44,6 +46,25 @@ export type {
     AvailabilityDateExceptionCreateInput,
     AvailabilityDateExceptionDeleteInput,
     AvailabilityMutationInput,
+};
+
+const MISSING_SCHOOL_MESSAGE = 'Brakuje identyfikatora szkoły.';
+const INVALID_DATE_EXCEPTIONS_MESSAGE =
+    'Nieprawidłowy zakres wyjątków dostępności.';
+
+// The school is checked before the schema, so a form without one is not
+// reported as a bad range.
+const parseForSchool = <TData>(
+    schoolSlug: string,
+    parse: () => z.ZodSafeParseResult<TData>,
+    invalidMessage: string,
+): ValidationResult<TData> => {
+    if (!schoolSlug) return { success: false, message: MISSING_SCHOOL_MESSAGE };
+
+    const parsed = parse();
+    return parsed.success
+        ? { success: true, data: parsed.data }
+        : { success: false, message: invalidMessage };
 };
 
 const getTimeValue = (
@@ -118,31 +139,33 @@ const toDateExceptionsPayload = (
         note,
     }));
 
+const parseDateExceptions = (formData: FormData) => {
+    const input = buildDateExceptionsInput(formData);
+    return parseForSchool(
+        input.schoolSlug,
+        () => availabilityDateExceptionsFormSchema.safeParse(input),
+        INVALID_DATE_EXCEPTIONS_MESSAGE,
+    );
+};
+
 export const getWeeklyAvailabilityInput = (
     formData: FormData,
 ): ValidationResult<AvailabilityMutationInput> => {
     const input = buildWeeklyAvailabilityInput(formData);
-    if (!input.schoolSlug) {
-        return {
-            success: false,
-            message: 'Brakuje identyfikatora szkoły.',
-        };
-    }
-
-    const parsed = availabilityWeeklyFormSchema.safeParse(input);
-
-    if (!parsed.success) {
-        return {
-            success: false,
-            message: 'Nieprawidłowy zakres dostępności.',
-        };
-    }
+    const validation = parseForSchool(
+        input.schoolSlug,
+        () => availabilityWeeklyFormSchema.safeParse(input),
+        'Nieprawidłowy zakres dostępności.',
+    );
+    if (!validation.success) return validation;
 
     return {
         success: true,
         data: {
-            schoolSlug: parsed.data.schoolSlug,
-            payload: { weeklyAvailability: toWeeklyAvailability(parsed.data) },
+            schoolSlug: validation.data.schoolSlug,
+            payload: {
+                weeklyAvailability: toWeeklyAvailability(validation.data),
+            },
         },
     };
 };
@@ -150,28 +173,16 @@ export const getWeeklyAvailabilityInput = (
 export const getDateExceptionsAvailabilityInput = (
     formData: FormData,
 ): ValidationResult<AvailabilityMutationInput> => {
-    const input = buildDateExceptionsInput(formData);
-    if (!input.schoolSlug) {
-        return {
-            success: false,
-            message: 'Brakuje identyfikatora szkoły.',
-        };
-    }
-
-    const parsed = availabilityDateExceptionsFormSchema.safeParse(input);
-
-    if (!parsed.success) {
-        return {
-            success: false,
-            message: 'Nieprawidłowy zakres wyjątków dostępności.',
-        };
-    }
+    const validation = parseDateExceptions(formData);
+    if (!validation.success) return validation;
 
     return {
         success: true,
         data: {
-            schoolSlug: parsed.data.schoolSlug,
-            payload: { dateExceptions: toDateExceptionsPayload(parsed.data) },
+            schoolSlug: validation.data.schoolSlug,
+            payload: {
+                dateExceptions: toDateExceptionsPayload(validation.data),
+            },
         },
     };
 };
@@ -179,28 +190,17 @@ export const getDateExceptionsAvailabilityInput = (
 export const getCreateDateExceptionsInput = (
     formData: FormData,
 ): ValidationResult<AvailabilityDateExceptionCreateInput> => {
-    const input = buildDateExceptionsInput(formData);
-    if (!input.schoolSlug) {
-        return {
-            success: false,
-            message: 'Brakuje identyfikatora szkoły.',
-        };
-    }
-
-    const parsed = availabilityDateExceptionsFormSchema.safeParse(input);
-
-    if (!parsed.success || parsed.data.exceptions.length === 0) {
-        return {
-            success: false,
-            message: 'Nieprawidłowy zakres wyjątków dostępności.',
-        };
+    const validation = parseDateExceptions(formData);
+    if (!validation.success) return validation;
+    if (validation.data.exceptions.length === 0) {
+        return { success: false, message: INVALID_DATE_EXCEPTIONS_MESSAGE };
     }
 
     return {
         success: true,
         data: {
-            schoolSlug: parsed.data.schoolSlug,
-            exceptions: toDateExceptionsPayload(parsed.data),
+            schoolSlug: validation.data.schoolSlug,
+            exceptions: toDateExceptionsPayload(validation.data),
         },
     };
 };
@@ -215,12 +215,7 @@ export const getDeleteDateExceptionInput = (
         .map((value) => value.trim())
         .filter(Boolean);
 
-    if (!schoolSlug) {
-        return {
-            success: false,
-            message: 'Brakuje identyfikatora szkoły.',
-        };
-    }
+    if (!schoolSlug) return { success: false, message: MISSING_SCHOOL_MESSAGE };
 
     if (exceptionUuids.length === 0) {
         return {

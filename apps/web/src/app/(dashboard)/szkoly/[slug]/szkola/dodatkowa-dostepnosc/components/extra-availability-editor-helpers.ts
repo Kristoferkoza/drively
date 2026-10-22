@@ -12,13 +12,6 @@ import {
     getHoursBetween,
 } from '../../moj-grafik/components/date-exceptions/date-exception-planning';
 
-export type AvailabilityPreviewAction = (
-    formData: FormData,
-) => Promise<
-    | { success: true; preview: AvailabilityChangePreview }
-    | { success: false; message: string }
->;
-
 /** Narrower than `SchoolAvailability`, which also carries colleagues' names and emails. */
 export type SchoolWorkingHours = Pick<
     SchoolAvailability,
@@ -113,16 +106,14 @@ export const resolveExtraAvailabilityExceptions = ({
     };
 };
 
-export const getExtraAvailabilityErrorMessage = (message: string) => {
-    const normalizedMessage = message.toLowerCase();
-
-    if (
-        normalizedMessage.includes('nachodzi') ||
-        normalizedMessage.includes('nakłada') ||
-        normalizedMessage.includes('pokrywa')
-    ) {
-        return 'Wybrany termin pokrywa się z istniejącym wpisem. Zmień godziny albo usuń wcześniejszy wpis z listy.';
-    }
-
-    return message;
-};
+// The client checks the entries it holds; this is the backend refusing one it did not.
+export const getExtraAvailabilityErrorMessage = ({
+    message,
+    codes,
+}: {
+    message: string;
+    codes?: string[];
+}) =>
+    codes?.includes('availability_overlap')
+        ? 'Wybrany termin pokrywa się z istniejącym wpisem. Zmień godziny albo usuń wcześniejszy wpis z listy.'
+        : message;

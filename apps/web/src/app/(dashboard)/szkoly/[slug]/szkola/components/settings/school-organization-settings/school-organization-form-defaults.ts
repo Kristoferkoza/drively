@@ -5,7 +5,6 @@ export const getSchoolOrganizationDefaultValues = (
     organization: SchoolSettingsOrganization,
 ) => ({
     schoolSlug,
-    section: 'organization' as const,
     registryNumber: organization.registryNumber,
     registryAuthority: organization.registryAuthority,
 });

@@ -69,8 +69,9 @@ Use Playwright for meaningful user journeys, interaction regressions and accessi
   field instead of a toast, and no validation beyond the non-empty check the
   action answers, so the form helper would add a schema and a resolver for
   nothing. The second allowed shape is an editor that previews before it
-  commits: `VacationLeaveEditor` and `ExtraAvailabilityEditor` call a preview
-  action and gate the submit behind a confirmation dialog,
+  commits: `VacationLeaveEditor` and `ExtraAvailabilityEditor` run
+  `useDateExceptionPreview`, which calls a preview action and gates the submit
+  behind a confirmation dialog,
   `BookableSlotGenerationDialog` runs a second `useActionState` over a draft
   the user edits first, and `TheoryAttendanceSheet` names its fields
   `status:<uuid>` and `note:<uuid>` per row; the helper carries exactly one

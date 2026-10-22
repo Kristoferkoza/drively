@@ -112,7 +112,6 @@ export const getTheoryCategories = async (
         {
             params: { licenseCategory: licenseCategoryCode },
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 

@@ -3,13 +3,6 @@ import { schoolRoutes } from '@/lib/routes';
 import { describePermissionGrant } from '@/lib/work-permissions';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
-export type AvailabilityPreviewAction = (
-    formData: FormData,
-) => Promise<
-    | { success: true; preview: AvailabilityChangePreview }
-    | { success: false; message: string }
->;
-
 export interface VacationConfirmation {
     rangeLabel: string;
     calendarDaysCount: number;

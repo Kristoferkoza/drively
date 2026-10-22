@@ -15,10 +15,9 @@ import { useUnsavedChangesGuard } from '@/hooks/use-unsaved-changes-guard';
 import { ReadOnlyNotice } from '../../../shared/components/ReadOnlyNotice';
 import { getSettingsReadOnlyNotice } from '../../../shared/lib/empty-states';
 
-/** Every section posts to the same action, so each form carries the school and the section in its values. */
+/** Each section's action addresses the school it saves, so every form carries it in its values. */
 interface SchoolSettingsFormValues {
     schoolSlug: string;
-    section: string;
 }
 
 /** No heading of its own: the settings page above already names the section. A form

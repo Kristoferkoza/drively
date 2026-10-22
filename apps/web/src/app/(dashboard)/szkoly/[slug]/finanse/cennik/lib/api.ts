@@ -74,7 +74,6 @@ export const getSchoolCourseOffers = async (
         courseOffersSchema,
         {
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };

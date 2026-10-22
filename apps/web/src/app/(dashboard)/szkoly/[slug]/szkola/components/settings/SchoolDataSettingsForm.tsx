@@ -5,7 +5,7 @@ import { FormSection } from '@/components/form-controls';
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 
-import { updateSchoolSettingsAction } from '../../lib/settings/actions';
+import { updateSchoolDataAction } from '../../lib/settings/actions';
 import {
     schoolSettingsDataUpdateSchema,
     type SchoolSettingsData,
@@ -32,7 +32,7 @@ export const SchoolDataSettingsForm = ({
 }: SchoolDataSettingsFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
-            action: updateSchoolSettingsAction,
+            action: updateSchoolDataAction,
             schema: schoolSettingsDataUpdateSchema,
             defaultFormValues: getSchoolDataDefaultValues(schoolSlug, settings),
         });

@@ -86,6 +86,39 @@ export const revalidatePaths = (paths: string[]) => {
 
 export const responseSucceeded = (response: Response): boolean => response.ok;
 
+export const runMutationAction = async <
+    TResult,
+    TState extends FormState = FormState,
+>({
+    mutate,
+    isSuccess = hasMutationSucceeded,
+    revalidate,
+    success,
+    failure,
+    catchError,
+    errorMessage = UNEXPECTED_SERVER_ERROR,
+    logLabel = 'runMutationAction',
+}: RunMutationConfig<TResult, TState>): Promise<TState> => {
+    try {
+        const result = await mutate();
+        if (!isSuccess(result)) {
+            if (failure) return await failure(result);
+            return { success: false, message: errorMessage } as TState;
+        }
+
+        if (revalidate) {
+            revalidatePaths(revalidate(result));
+        }
+
+        return await success(result);
+    } catch (error) {
+        if (error instanceof SessionExpiredError) return redirectToLogin();
+        console.error(`[${logLabel}] API error:`, error);
+        if (catchError) return await catchError(error);
+        return { success: false, message: errorMessage } as TState;
+    }
+};
+
 export const createMutationAction = <
     TInput,
     TResult,
@@ -93,13 +126,13 @@ export const createMutationAction = <
 >({
     parse,
     mutate,
-    isSuccess = hasMutationSucceeded,
+    isSuccess,
     revalidate,
     success,
     failure,
     catchError,
     invalidMessage = INVALID_FORM_DATA_MESSAGE,
-    errorMessage = UNEXPECTED_SERVER_ERROR,
+    errorMessage,
     logLabel = 'createMutationAction',
 }: MutationActionConfig<TInput, TResult, TState>) => {
     return async (_prev: TState, formData: FormData): Promise<TState> => {
@@ -114,27 +147,18 @@ export const createMutationAction = <
             } as TState;
         }
 
-        try {
-            const result = await mutate(validation.data);
-            const context = { input: validation.data, result };
-
-            if (!isSuccess(result)) {
-                if (failure) return await failure(context);
-                return { success: false, message: errorMessage } as TState;
-            }
-
-            if (revalidate) {
-                revalidatePaths(revalidate(context));
-            }
-
-            return await success(context);
-        } catch (error) {
-            if (error instanceof SessionExpiredError) return redirectToLogin();
-            console.error(`[${logLabel}] API error:`, error);
-            if (catchError)
-                return await catchError({ input: validation.data, error });
-            return { success: false, message: errorMessage } as TState;
-        }
+        const input = validation.data;
+        return runMutationAction<TResult, TState>({
+            mutate: () => mutate(input),
+            isSuccess,
+            revalidate:
+                revalidate && ((result) => revalidate({ input, result })),
+            success: (result) => success({ input, result }),
+            failure: failure && ((result) => failure({ input, result })),
+            catchError: catchError && ((error) => catchError({ input, error })),
+            errorMessage,
+            logLabel,
+        });
     };
 };
 
@@ -172,36 +196,3 @@ export const createReportMutationAction = <TInput>({
         errorMessage,
         logLabel,
     });
-
-export const runMutationAction = async <
-    TResult,
-    TState extends FormState = FormState,
->({
-    mutate,
-    isSuccess = hasMutationSucceeded,
-    revalidate,
-    success,
-    failure,
-    catchError,
-    errorMessage = UNEXPECTED_SERVER_ERROR,
-    logLabel = 'runMutationAction',
-}: RunMutationConfig<TResult, TState>): Promise<TState> => {
-    try {
-        const result = await mutate();
-        if (!isSuccess(result)) {
-            if (failure) return await failure(result);
-            return { success: false, message: errorMessage } as TState;
-        }
-
-        if (revalidate) {
-            revalidatePaths(revalidate(result));
-        }
-
-        return await success(result);
-    } catch (error) {
-        if (error instanceof SessionExpiredError) return redirectToLogin();
-        console.error(`[${logLabel}] API error:`, error);
-        if (catchError) return await catchError(error);
-        return { success: false, message: errorMessage } as TState;
-    }
-};

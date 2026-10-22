@@ -23,7 +23,8 @@ interface BaseOptions<TFallback = never> {
     // to the login form above; a guard test keeps it out of both lists.
     nullableStatuses?: readonly number[];
     fallbackStatuses?: readonly number[];
-    // The value an expected empty state returns, such as `[]`.
+    // The value an expected empty state returns, such as `[]`; for a 403 or a 404
+    // unless `fallbackStatuses` names others.
     fallback?: TFallback;
 }
 

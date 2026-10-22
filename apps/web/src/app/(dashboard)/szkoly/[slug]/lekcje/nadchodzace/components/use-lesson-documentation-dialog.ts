@@ -214,7 +214,6 @@ export const useLessonDocumentationDialog = (
             signLessonDocumentationAsInstructorAction({
                 schoolSlug,
                 lessonUuid,
-                payload: { signatureMethod: 'session_confirmation' },
             }),
         );
     };
@@ -224,7 +223,6 @@ export const useLessonDocumentationDialog = (
             confirmLessonDocumentationStudentSignatureAction({
                 schoolSlug,
                 lessonUuid,
-                payload: { signatureMethod: 'paper' },
             }),
         );
     };

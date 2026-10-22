@@ -19,7 +19,6 @@ export const getSchoolMemberships = cache(
     async (): Promise<SchoolMemberships> =>
         query(schoolsApiPaths.memberships.format(), schoolMembershipsSchema, {
             fallback: [],
-            fallbackStatuses: [403, 404],
         }),
 );
 
@@ -33,7 +32,6 @@ export const getPendingJoinRequests =
             pendingJoinRequestsSchema,
             {
                 fallback: [],
-                fallbackStatuses: [403, 404],
             },
         );
     };

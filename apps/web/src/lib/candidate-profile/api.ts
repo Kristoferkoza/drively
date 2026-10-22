@@ -9,5 +9,4 @@ import { rawCandidateProfilesSchema, type CandidateProfile } from './schemas';
 export const getMyCandidateProfiles = async (): Promise<CandidateProfile[]> =>
     query(candidateProfileApiPaths.list.format(), rawCandidateProfilesSchema, {
         fallback: [],
-        fallbackStatuses: [403, 404],
     });

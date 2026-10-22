@@ -27,6 +27,7 @@ import {
 import {
     courseOfferFlagsFormSchema,
     courseOfferFormSchema,
+    courseOfferUpdateFormSchema,
     courseOfferVariantFormSchema,
     courseOfferVerificationFormSchema,
     type CourseOfferFlagsFormData,
@@ -49,42 +50,31 @@ const getCourseOfferScopeInput = (
         note: getStringValue(formData, `scopeItems.${index}.note`),
     }));
 
+const getCourseOfferFields = (formData: FormData) => ({
+    schoolSlug: getStringValue(formData, 'schoolSlug'),
+    offerUuid: getOptionalStringValue(formData, 'offerUuid'),
+    category: getStringValue(formData, 'category'),
+    name: getStringValue(formData, 'name'),
+    basePrice: getStringValue(formData, 'basePrice'),
+    theoryHours: getStringValue(formData, 'theoryHours'),
+    practiceHours: getStringValue(formData, 'practiceHours'),
+    seatCapacity: getStringValue(formData, 'seatCapacity'),
+    expectedUpdatedAt: getOptionalStringValue(formData, 'expectedUpdatedAt'),
+});
+
 const getCourseOfferFormInput = (
     formData: FormData,
 ): ValidationResult<CourseOfferFormData> =>
     toValidationResult(
-        courseOfferFormSchema.safeParse({
-            schoolSlug: getStringValue(formData, 'schoolSlug'),
-            offerUuid: getOptionalStringValue(formData, 'offerUuid'),
-            category: getStringValue(formData, 'category'),
-            name: getStringValue(formData, 'name'),
-            basePrice: getStringValue(formData, 'basePrice'),
-            theoryHours: getStringValue(formData, 'theoryHours'),
-            practiceHours: getStringValue(formData, 'practiceHours'),
-            seatCapacity: getStringValue(formData, 'seatCapacity'),
-            expectedUpdatedAt: getOptionalStringValue(
-                formData,
-                'expectedUpdatedAt',
-            ),
-        }),
+        courseOfferFormSchema.safeParse(getCourseOfferFields(formData)),
     );
 
 const getCourseOfferUpdateInput = (
     formData: FormData,
-): ValidationResult<CourseOfferFormData & { offerUuid: string }> => {
-    const validatedFields = getCourseOfferFormInput(formData);
-    if (!validatedFields.success || !validatedFields.data.offerUuid) {
-        return { success: false };
-    }
-
-    return {
-        success: true,
-        data: {
-            ...validatedFields.data,
-            offerUuid: validatedFields.data.offerUuid,
-        },
-    };
-};
+): ValidationResult<CourseOfferFormData & { offerUuid: string }> =>
+    toValidationResult(
+        courseOfferUpdateFormSchema.safeParse(getCourseOfferFields(formData)),
+    );
 
 const offerPageFormFields = (formData: FormData) => ({
     schoolSlug: getStringValue(formData, 'schoolSlug'),
@@ -108,7 +98,7 @@ const courseOfferRefused = (result: CourseOfferMutationResult): FormState => ({
     message: result.errorMessage ?? UNEXPECTED_SERVER_ERROR,
 });
 
-// What every write on an existing offer shares: its refusal, the paths it touches and its fallbacks.
+// What every offer write shares: its refusal, the paths it touches and its fallbacks.
 const offerWriteOptions = {
     isSuccess: courseOfferMutationSucceeded,
     failure: ({ result }: { result: CourseOfferMutationResult }) =>
@@ -116,7 +106,7 @@ const offerWriteOptions = {
     revalidate: ({
         input,
     }: {
-        input: { schoolSlug: string; offerUuid: string };
+        input: { schoolSlug: string; offerUuid?: string };
     }) => getPricingPaths(input.schoolSlug, input.offerUuid),
     invalidMessage: INVALID_DATA_MESSAGE,
     errorMessage: UNEXPECTED_SERVER_ERROR,
@@ -129,16 +119,12 @@ export const createCourseOffer = createMutationAction<
 >({
     parse: getCourseOfferFormInput,
     mutate: createCourseOfferService,
-    isSuccess: courseOfferMutationSucceeded,
-    failure: ({ result }) => courseOfferRefused(result),
-    revalidate: ({ input }) => getPricingPaths(input.schoolSlug),
+    ...offerWriteOptions,
     success: () => ({
         success: true,
         message:
             'Oferta kursu została dodana. Warianty i weryfikację ceny uzupełnisz na stronie oferty.',
     }),
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createCourseOffer',
 });
 

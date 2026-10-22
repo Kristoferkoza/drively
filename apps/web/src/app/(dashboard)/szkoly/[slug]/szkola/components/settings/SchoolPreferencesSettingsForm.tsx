@@ -6,7 +6,7 @@ import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { isModuleEnabled } from '@/lib/feature-flags';
 
-import { updateSchoolSettingsAction } from '../../lib/settings/actions';
+import { updateSchoolPreferencesAction } from '../../lib/settings/actions';
 import {
     schoolSettingsPreferencesUpdateSchema,
     type SchoolSettingsPreferences,
@@ -28,11 +28,10 @@ export const SchoolPreferencesSettingsForm = ({
 }: SchoolPreferencesSettingsFormProps) => {
     const { form, formRef, handleSubmit, state, pending } =
         useHookFormActionState({
-            action: updateSchoolSettingsAction,
+            action: updateSchoolPreferencesAction,
             schema: schoolSettingsPreferencesUpdateSchema,
             defaultFormValues: {
                 schoolSlug,
-                section: 'preferences',
                 isActive: preferences.isActive,
                 cancellationPolicyHours: String(
                     preferences.cancellationPolicyHours,

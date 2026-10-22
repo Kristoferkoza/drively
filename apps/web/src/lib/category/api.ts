@@ -12,7 +12,6 @@ export const getLicenseCategories = async (): Promise<LicenseCategory[]> => {
         rawLicenseCategoriesSchema,
         {
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };

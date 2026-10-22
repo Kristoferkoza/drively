@@ -12,6 +12,7 @@ import {
     getStringArrayValue,
     getStringValue,
 } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 import { schoolRoutes, searchRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
@@ -22,6 +23,7 @@ import {
 } from './api';
 import {
     schoolServiceFormSchema,
+    schoolServiceUpdateFormSchema,
     type SchoolServiceFormData,
     type SchoolServiceFormInput,
 } from './schemas';
@@ -41,66 +43,47 @@ const getServiceDiscountRulesInput = (
         unitPrice: getStringValue(formData, `${fieldName}.${index}.unitPrice`),
     }));
 
+const getServiceFields = (formData: FormData) => ({
+    schoolSlug: getStringValue(formData, 'schoolSlug'),
+    serviceUuid: getOptionalStringValue(formData, 'serviceUuid'),
+    name: getStringValue(formData, 'name'),
+    description: getStringValue(formData, 'description'),
+    serviceType: getStringValue(formData, 'serviceType'),
+    fulfillmentType: getStringValue(formData, 'fulfillmentType'),
+    categories: getStringArrayValue(formData, 'categories'),
+    courseAddonPrice: getStringValue(formData, 'courseAddonPrice'),
+    standalonePrice: getStringValue(formData, 'standalonePrice'),
+    unitLabel: getStringValue(formData, 'unitLabel'),
+    minQuantity: getStringValue(formData, 'minQuantity'),
+    maxQuantity: getStringValue(formData, 'maxQuantity'),
+    courseAddonDiscountRules: getServiceDiscountRulesInput(
+        formData,
+        'courseAddonDiscountRules',
+    ),
+    standaloneDiscountRules: getServiceDiscountRulesInput(
+        formData,
+        'standaloneDiscountRules',
+    ),
+    availableAsCourseAddon: getStringValue(formData, 'availableAsCourseAddon'),
+    availableStandalone: getStringValue(formData, 'availableStandalone'),
+    isActive: getStringValue(formData, 'isActive'),
+    sortOrder: getStringValue(formData, 'sortOrder'),
+    expectedUpdatedAt: getOptionalStringValue(formData, 'expectedUpdatedAt'),
+});
+
 const getServiceFormInput = (
     formData: FormData,
-): ValidationResult<SchoolServiceFormData> => {
-    const validatedFields = schoolServiceFormSchema.safeParse({
-        schoolSlug: getStringValue(formData, 'schoolSlug'),
-        serviceUuid: getOptionalStringValue(formData, 'serviceUuid'),
-        name: getStringValue(formData, 'name'),
-        description: getStringValue(formData, 'description'),
-        serviceType: getStringValue(formData, 'serviceType'),
-        fulfillmentType: getStringValue(formData, 'fulfillmentType'),
-        categories: getStringArrayValue(formData, 'categories'),
-        courseAddonPrice: getStringValue(formData, 'courseAddonPrice'),
-        standalonePrice: getStringValue(formData, 'standalonePrice'),
-        unitLabel: getStringValue(formData, 'unitLabel'),
-        minQuantity: getStringValue(formData, 'minQuantity'),
-        maxQuantity: getStringValue(formData, 'maxQuantity'),
-        courseAddonDiscountRules: getServiceDiscountRulesInput(
-            formData,
-            'courseAddonDiscountRules',
-        ),
-        standaloneDiscountRules: getServiceDiscountRulesInput(
-            formData,
-            'standaloneDiscountRules',
-        ),
-        availableAsCourseAddon: getStringValue(
-            formData,
-            'availableAsCourseAddon',
-        ),
-        availableStandalone: getStringValue(formData, 'availableStandalone'),
-        isActive: getStringValue(formData, 'isActive'),
-        sortOrder: getStringValue(formData, 'sortOrder'),
-        expectedUpdatedAt: getOptionalStringValue(
-            formData,
-            'expectedUpdatedAt',
-        ),
-    });
-
-    if (!validatedFields.success) {
-        return { success: false };
-    }
-
-    return { success: true, data: validatedFields.data };
-};
+): ValidationResult<SchoolServiceFormData> =>
+    toValidationResult(
+        schoolServiceFormSchema.safeParse(getServiceFields(formData)),
+    );
 
 const getServiceUpdateInput = (
     formData: FormData,
-): ValidationResult<SchoolServiceFormData & { serviceUuid: string }> => {
-    const validatedFields = getServiceFormInput(formData);
-    if (!validatedFields.success || !validatedFields.data.serviceUuid) {
-        return { success: false };
-    }
-
-    return {
-        success: true,
-        data: {
-            ...validatedFields.data,
-            serviceUuid: validatedFields.data.serviceUuid,
-        },
-    };
-};
+): ValidationResult<SchoolServiceFormData & { serviceUuid: string }> =>
+    toValidationResult(
+        schoolServiceUpdateFormSchema.safeParse(getServiceFields(formData)),
+    );
 
 const getServicePaths = (schoolSlug: string) => [
     schoolRoutes.dashboard.format({ schoolSlug }),
@@ -122,6 +105,17 @@ const schoolServiceRefused = (
     message: result.errorMessage ?? UNEXPECTED_SERVER_ERROR,
 });
 
+// What every service write shares: its refusal, the paths it touches and its fallbacks.
+const serviceWriteOptions = {
+    isSuccess: schoolServiceMutationSucceeded,
+    failure: ({ result }: { result: SchoolServiceMutationResult }) =>
+        schoolServiceRefused(result),
+    revalidate: ({ input }: { input: { schoolSlug: string } }) =>
+        getServicePaths(input.schoolSlug),
+    invalidMessage: INVALID_DATA_MESSAGE,
+    errorMessage: UNEXPECTED_SERVER_ERROR,
+};
+
 export const createSchoolService = createMutationAction<
     SchoolServiceFormData,
     SchoolServiceMutationResult,
@@ -129,12 +123,8 @@ export const createSchoolService = createMutationAction<
 >({
     parse: getServiceFormInput,
     mutate: createSchoolServiceService,
-    isSuccess: schoolServiceMutationSucceeded,
-    failure: ({ result }) => schoolServiceRefused(result),
-    revalidate: ({ input }) => getServicePaths(input.schoolSlug),
+    ...serviceWriteOptions,
     success: () => ({ success: true, message: 'Usługa została dodana.' }),
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'createSchoolService',
 });
 
@@ -145,15 +135,11 @@ export const updateSchoolService = createMutationAction<
 >({
     parse: getServiceUpdateInput,
     mutate: updateSchoolServiceService,
-    isSuccess: schoolServiceMutationSucceeded,
-    failure: ({ result }) => schoolServiceRefused(result),
-    revalidate: ({ input }) => getServicePaths(input.schoolSlug),
+    ...serviceWriteOptions,
     success: () => ({
         success: true,
         message: 'Usługa została zaktualizowana.',
     }),
-    invalidMessage: INVALID_DATA_MESSAGE,
-    errorMessage: UNEXPECTED_SERVER_ERROR,
     logLabel: 'updateSchoolService',
 });
 

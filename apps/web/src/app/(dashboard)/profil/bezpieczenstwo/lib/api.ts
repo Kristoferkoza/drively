@@ -10,6 +10,5 @@ const EMPTY_PROFILE_SECURITY: ProfileSecurityData = { loginHistory: [] };
 export const getProfileSecurity = async (): Promise<ProfileSecurityData> => {
     return query(authApiPaths.profileSecurity.format(), profileSecuritySchema, {
         fallback: EMPTY_PROFILE_SECURITY,
-        fallbackStatuses: [403, 404],
     });
 };

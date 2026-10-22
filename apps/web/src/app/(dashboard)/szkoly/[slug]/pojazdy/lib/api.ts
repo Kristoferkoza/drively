@@ -32,7 +32,7 @@ export const getSchoolVehicleSummary = async (
     query(
         schoolsApiPaths.membershipVehicleSummary.format({ schoolSlug }),
         schoolVehicleSummarySchema.nullable(),
-        { fallback: null, fallbackStatuses: [403, 404] },
+        { fallback: null },
     );
 
 export const getSchoolVehicles = async (
@@ -46,7 +46,6 @@ export const getSchoolVehicles = async (
         {
             params,
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };

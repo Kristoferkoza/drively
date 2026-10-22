@@ -1,33 +1,23 @@
-import {
-    startTransition,
-    useActionState,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { SubmitEvent } from 'react';
-import { useRouter } from 'next/navigation';
 
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { AvailabilityDateException } from '@/lib/availability';
 import { getSchoolHoursWarning } from '@/lib/availability';
 import type { TimeRange } from '@/lib/time';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
 import type { FormState } from '@/types/form-state';
 
-import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/date-exception-helpers';
 import {
-    buildDateExceptionsFormData,
     buildExtraAvailabilityDateException,
     getHoursBetween,
     getOverlappingDateExceptions,
-    mergeDateExceptions,
-    normalizeEditableDateExceptions,
     toPlannedDateExceptionSummary,
 } from '../../moj-grafik/components/date-exceptions/date-exception-planning';
+import {
+    useDateExceptionPreview,
+    type AvailabilityPreviewAction,
+} from '../../moj-grafik/components/date-exceptions/use-date-exception-preview';
 import type {
-    AvailabilityPreviewAction,
     ExtraAvailabilityConfirmation,
     ExtraAvailabilityExistingTermConflict,
     ExtraAvailabilityVacationConflict,
@@ -59,36 +49,47 @@ export const useExtraAvailabilityEditor = ({
     | 'createAction'
     | 'previewAction'
 >) => {
-    const router = useRouter();
-    const formRef = useRef<HTMLFormElement>(null);
-    const [state, formAction, pending] = useActionState(
-        createAction,
-        initialState,
-    );
     const [date, setDate] = useState('');
     const [from, setFrom] = useState('08:00');
     const [to, setTo] = useState('16:00');
     const [note, setNote] = useState('');
-    const [error, setError] = useState<string | null>(null);
     const [fieldError, setFieldError] = useState<{
         field: ExtraAvailabilityField;
         message: string;
     } | null>(null);
-    const [confirmation, setConfirmation] =
-        useState<ExtraAvailabilityConfirmation | null>(null);
-    const [previewPending, setPreviewPending] = useState(false);
-    const [pendingCreateExceptions, setPendingCreateExceptions] = useState<
-        EditableAvailabilityDateException[] | null
-    >(null);
     const [vacationConflict, setVacationConflict] =
         useState<ExtraAvailabilityVacationConflict | null>(null);
     const [existingTermConflict, setExistingTermConflict] =
         useState<ExtraAvailabilityExistingTermConflict | null>(null);
+    const {
+        formRef,
+        pending,
+        normalizedExceptions,
+        error,
+        setError,
+        confirmation,
+        previewPending,
+        hiddenExceptions,
+        runPreview,
+        openConfirmation,
+        handleConfirm,
+        closeConfirmation,
+    } = useDateExceptionPreview<ExtraAvailabilityConfirmation>({
+        schoolSlug,
+        exceptions,
+        createAction,
+        previewAction,
+        describeRefusal: getExtraAvailabilityErrorMessage,
+        onSaved: () => {
+            setDate('');
+            setFrom('08:00');
+            setTo('16:00');
+            setNote('');
+            setVacationConflict(null);
+            setExistingTermConflict(null);
+        },
+    });
 
-    const normalizedExceptions = useMemo(
-        () => normalizeEditableDateExceptions(exceptions),
-        [exceptions],
-    );
     const plannedExtraAvailability = useMemo(
         () =>
             toPlannedDateExceptionSummary(
@@ -98,7 +99,6 @@ export const useExtraAvailabilityEditor = ({
             ),
         [normalizedExceptions],
     );
-    const hiddenExceptions = pendingCreateExceptions ?? [];
 
     // A new object per refusal, so submitting the same mistake twice still moves focus to the field.
     // The day field's id names a group; its first date segment is what takes focus.
@@ -109,21 +109,6 @@ export const useExtraAvailabilityEditor = ({
             field?.querySelector<HTMLElement>('[role="spinbutton"]') ?? field
         )?.focus();
     }, [fieldError]);
-
-    useFormStateToast(state, {
-        onSuccess: () => {
-            setDate('');
-            setFrom('08:00');
-            setTo('16:00');
-            setNote('');
-            setError(null);
-            setConfirmation(null);
-            setPendingCreateExceptions(null);
-            setVacationConflict(null);
-            setExistingTermConflict(null);
-            router.refresh();
-        },
-    });
 
     const prepareSubmission = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -199,24 +184,12 @@ export const useExtraAvailabilityEditor = ({
             to,
             note,
         });
-        const nextExceptions = mergeDateExceptions(normalizedExceptions, [
-            extraAvailabilityException,
-        ]);
-
-        setPreviewPending(true);
-        const previewResult = await previewAction(
-            buildDateExceptionsFormData(schoolSlug, nextExceptions),
-        );
-        setPreviewPending(false);
-
-        if (previewResult.success === false) {
-            setError(getExtraAvailabilityErrorMessage(previewResult.message));
-            return;
-        }
+        const preview = await runPreview([extraAvailabilityException]);
+        if (!preview) return;
 
         const { exceptions: exceptionsToCreate, overlapPreview } =
             resolveExtraAvailabilityExceptions({
-                preview: previewResult.preview,
+                preview,
                 date,
                 from,
                 to,
@@ -239,31 +212,20 @@ export const useExtraAvailabilityEditor = ({
               })
             : null;
 
-        setPendingCreateExceptions(exceptionsToCreate);
-        setConfirmation({
-            date,
-            requestedFrom: from,
-            requestedTo: to,
-            requestedHours: getHoursBetween(from, to),
-            savedRanges,
-            savedHours: getSuggestedHours(savedRanges),
-            preview: previewResult.preview,
-            overlapPreview,
-            schoolHoursWarning,
-        });
-    };
-
-    const handleConfirm = () => {
-        if (!formRef.current || !pendingCreateExceptions?.length) return;
-
-        startTransition(() => {
-            formAction(new FormData(formRef.current!));
-        });
-    };
-
-    const closeConfirmation = () => {
-        setConfirmation(null);
-        setPendingCreateExceptions(null);
+        openConfirmation(
+            {
+                date,
+                requestedFrom: from,
+                requestedTo: to,
+                requestedHours: getHoursBetween(from, to),
+                savedRanges,
+                savedHours: getSuggestedHours(savedRanges),
+                preview,
+                overlapPreview,
+                schoolHoursWarning,
+            },
+            exceptionsToCreate,
+        );
     };
 
     const applySuggestedRange = (range: TimeRange) => {
@@ -318,7 +280,3 @@ export interface ExtraAvailabilityEditorProps {
     previewAction: AvailabilityPreviewAction;
     canManageLessons: boolean;
 }
-
-const initialState: FormState = {
-    success: false,
-};

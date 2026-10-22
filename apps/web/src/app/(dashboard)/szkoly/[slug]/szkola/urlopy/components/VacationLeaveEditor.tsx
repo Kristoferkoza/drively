@@ -1,15 +1,7 @@
 'use client';
 
-import {
-    startTransition,
-    useActionState,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { SubmitEvent } from 'react';
-import { useRouter } from 'next/navigation';
 
 import { CalendarOff } from 'lucide-react';
 
@@ -26,7 +18,6 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
-import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import type { AvailabilityDateException } from '@/lib/availability';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import type { WeeklyAvailability } from '@/lib/time';
@@ -35,22 +26,19 @@ import { formatDaysPl } from '@/utils/pluralize-pl';
 
 import { DateExceptionsHiddenFields } from '../../moj-grafik/components/date-exceptions/DateExceptionsHiddenFields';
 import { PlannedDateExceptionsList } from '../../moj-grafik/components/date-exceptions/PlannedDateExceptionsList';
-import type { EditableAvailabilityDateException } from '../../moj-grafik/components/date-exceptions/date-exception-helpers';
 import {
-    buildDateExceptionsFormData,
     buildVacationDateExceptions,
     getDateRange,
     getDateRangeLabel,
     getWorkingDatesInRange,
-    mergeDateExceptions,
-    normalizeEditableDateExceptions,
     toGroupedVacationDateExceptionSummary,
 } from '../../moj-grafik/components/date-exceptions/date-exception-planning';
+import {
+    useDateExceptionPreview,
+    type AvailabilityPreviewAction,
+} from '../../moj-grafik/components/date-exceptions/use-date-exception-preview';
 import { VacationLeaveConfirmationDialog } from './VacationLeaveConfirmationDialog';
-import type {
-    AvailabilityPreviewAction,
-    VacationConfirmation,
-} from './vacation-leave-editor-helpers';
+import type { VacationConfirmation } from './vacation-leave-editor-helpers';
 import { getVacationSummaryLabel } from './vacation-leave-editor-helpers';
 
 interface VacationLeaveEditorProps {
@@ -67,10 +55,6 @@ interface VacationLeaveEditorProps {
 const RANGE_ID = 'vacation-date-range';
 const RANGE_ERROR_ID = 'vacation-date-range-error';
 
-const initialState: FormState = {
-    success: false,
-};
-
 export const VacationLeaveEditor = ({
     schoolSlug,
     exceptions,
@@ -81,30 +65,37 @@ export const VacationLeaveEditor = ({
     previewAction,
     canManageLessons,
 }: VacationLeaveEditorProps) => {
-    const router = useRouter();
-    const formRef = useRef<HTMLFormElement>(null);
-    const [state, formAction, pending] = useActionState(
-        createAction,
-        initialState,
-    );
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
     const [note, setNote] = useState('');
-    const [error, setError] = useState<string | null>(null);
     const [rangeError, setRangeError] = useState<{ message: string } | null>(
         null,
     );
-    const [confirmation, setConfirmation] =
-        useState<VacationConfirmation | null>(null);
-    const [previewPending, setPreviewPending] = useState(false);
-    const [pendingCreateExceptions, setPendingCreateExceptions] = useState<
-        EditableAvailabilityDateException[] | null
-    >(null);
+    const {
+        formRef,
+        pending,
+        normalizedExceptions,
+        error,
+        setError,
+        confirmation,
+        previewPending,
+        hiddenExceptions,
+        runPreview,
+        openConfirmation,
+        handleConfirm,
+        closeConfirmation,
+    } = useDateExceptionPreview<VacationConfirmation>({
+        schoolSlug,
+        exceptions,
+        createAction,
+        previewAction,
+        onSaved: () => {
+            setStartDate('');
+            setEndDate('');
+            setNote('');
+        },
+    });
 
-    const normalizedExceptions = useMemo(
-        () => normalizeEditableDateExceptions(exceptions),
-        [exceptions],
-    );
     const plannedVacations = useMemo(
         () =>
             toGroupedVacationDateExceptionSummary(
@@ -114,7 +105,6 @@ export const VacationLeaveEditor = ({
             ),
         [normalizedExceptions],
     );
-    const hiddenExceptions = pendingCreateExceptions ?? [];
 
     const handleVacationRangeChange = (range: DateRangeValue) => {
         setStartDate(range.from ?? '');
@@ -126,18 +116,6 @@ export const VacationLeaveEditor = ({
     useEffect(() => {
         if (rangeError) document.getElementById(RANGE_ID)?.focus();
     }, [rangeError]);
-
-    useFormStateToast(state, {
-        onSuccess: () => {
-            setStartDate('');
-            setEndDate('');
-            setNote('');
-            setError(null);
-            setConfirmation(null);
-            setPendingCreateExceptions(null);
-            router.refresh();
-        },
-    });
 
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -162,47 +140,24 @@ export const VacationLeaveEditor = ({
             vacationDates,
             note,
         );
-        const nextExceptions = mergeDateExceptions(
-            normalizedExceptions,
-            vacationExceptions,
-        );
         const skippedWorkingDates = getWorkingDatesInRange(
             weeklyAvailability,
             vacationDates,
         );
 
-        setPreviewPending(true);
-        const previewResult = await previewAction(
-            buildDateExceptionsFormData(schoolSlug, nextExceptions),
+        const preview = await runPreview(vacationExceptions);
+        if (!preview) return;
+
+        openConfirmation(
+            {
+                rangeLabel: getDateRangeLabel(startDate, endDate),
+                calendarDaysCount: vacationDates.length,
+                skippedWorkingDaysCount: skippedWorkingDates.length,
+                skippedWorkingDates,
+                preview,
+            },
+            vacationExceptions,
         );
-        setPreviewPending(false);
-
-        if (previewResult.success === false) {
-            setError(previewResult.message);
-            return;
-        }
-
-        setPendingCreateExceptions(vacationExceptions);
-        setConfirmation({
-            rangeLabel: getDateRangeLabel(startDate, endDate),
-            calendarDaysCount: vacationDates.length,
-            skippedWorkingDaysCount: skippedWorkingDates.length,
-            skippedWorkingDates,
-            preview: previewResult.preview,
-        });
-    };
-
-    const handleConfirm = () => {
-        if (!formRef.current) return;
-
-        startTransition(() => {
-            formAction(new FormData(formRef.current!));
-        });
-    };
-
-    const closeConfirmation = () => {
-        setConfirmation(null);
-        setPendingCreateExceptions(null);
     };
 
     return (

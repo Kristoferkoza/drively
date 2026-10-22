@@ -141,6 +141,8 @@ tym wyprzedzeniu, bez widoczności w wyszukiwarce.
 
 ## Zapis z nieaktualnej strony
 
+Gdy zapis sekcji Dane, Organizacja albo Preferencje odrzuci walidacja serwera, komunikat podaje pierwszy niespełniony warunek (na przykład „Szerokość i długość geograficzna muszą być uzupełnione razem.”), a nie ogólną odmowę.
+
 Sekcje Dane, Organizacja i Preferencje zapamiętują, w jakim stanie wczytano stronę. Zapis odmawia z komunikatem „Ten wpis zmienił się, zanim zapisałeś swoje zmiany.”, jeśli w międzyczasie ktoś inny zmienił ustawienia szkoły. Każda sekcja wysyła wszystkie swoje pola, więc bez tej odmowy drugi administrator cofnąłby po cichu zmiany pierwszego. Po odmowie wystarczy odświeżyć stronę i zapisać jeszcze raz.
 
 Znacznik leży na całej szkole, więc odmowę wywoła też zapis innej sekcji, zmiana logo albo zdjęcia, wygenerowanie nowego kodu dołączenia i przełączenie dołączania przez kod, jeśli zrobił to ktoś inny po wczytaniu strony. Własne zapisy odświeżają stronę, więc kolejne zapisy z tej samej karty przechodzą. Aplikacja mobilna nie wysyła jeszcze znacznika, więc jej zapis działa jak dotąd.

@@ -27,7 +27,6 @@ export const getTheoryLicenseCategories = async (): Promise<
         theoryLicenseCategoryListSchema,
         {
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };

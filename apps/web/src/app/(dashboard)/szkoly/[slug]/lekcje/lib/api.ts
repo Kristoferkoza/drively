@@ -36,7 +36,6 @@ export const fetchOutstandingDocumentation = async (
                 offset: params.offset,
             },
             fallback: EMPTY_OUTSTANDING_RESPONSE,
-            fallbackStatuses: [403, 404],
         },
     );
 };

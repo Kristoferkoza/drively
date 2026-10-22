@@ -13,6 +13,9 @@ export const UNAUTHORIZED_STATUS = 401;
 
 const ERROR_PREVIEW_LENGTH = 500;
 
+// What a `fallback` absorbs unless the call names its own: a refused or absent list reads as empty.
+const EXPECTED_EMPTY_STATUSES: readonly number[] = [403, 404];
+
 interface ReadOptions<S extends z.ZodType, O> {
     nullableStatuses?: readonly number[];
     fallbackStatuses?: readonly number[];
@@ -38,7 +41,7 @@ export const readQueryResponse = async <S extends z.ZodType, O>(
     schema: S,
     {
         nullableStatuses = [],
-        fallbackStatuses = [],
+        fallbackStatuses = EXPECTED_EMPTY_STATUSES,
         forbiddenStatuses = [],
         fallback,
         select,

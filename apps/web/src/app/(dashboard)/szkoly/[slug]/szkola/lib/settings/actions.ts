@@ -1,12 +1,13 @@
 'use server';
 
 import {
+    createMutationAction,
     responseSucceeded,
     revalidatePaths,
     runMutationAction,
+    type ValidationResult,
 } from '@/lib/actions';
 import { parseApiErrorMessage, throwApiErrorResponse } from '@/lib/api-errors';
-import { getStringValue } from '@/lib/forms/form-data';
 import type {
     MediaUploadLimit,
     MediaUploadResult,
@@ -16,7 +17,13 @@ import { api } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/form-state';
 
-import { buildJoinCodeEnabledPayload, buildSettingsPayload } from './payload';
+import {
+    buildJoinCodeEnabledPayload,
+    parseSchoolDataUpdate,
+    parseSchoolOrganizationUpdate,
+    parseSchoolPreferencesUpdate,
+    type SchoolSettingsUpdate,
+} from './payload';
 import { rawSchoolSettingsSchema } from './schemas';
 
 const getSettingsPaths = (schoolSlug: string) => [
@@ -26,55 +33,62 @@ const getSettingsPaths = (schoolSlug: string) => [
     schoolRoutes.schoolPreferences.format({ schoolSlug }),
 ];
 
-export const updateSchoolSettingsAction = async (
-    _prev: FormState,
-    formData: FormData,
-): Promise<FormState> => {
-    const schoolSlug = getStringValue(formData, 'schoolSlug');
-    if (!schoolSlug) {
-        return {
-            success: false,
-            message: 'Brakuje identyfikatora szkoły.',
-        };
-    }
+const SETTINGS_SAVE_ERROR_MESSAGE = 'Nie udało się zapisać ustawień szkoły.';
 
-    const payload = buildSettingsPayload(formData);
-    if (Object.keys(payload).length === 0) {
-        return {
-            success: false,
-            message: 'Nie udało się rozpoznać zapisywanej sekcji ustawień.',
-        };
-    }
-
-    return runMutationAction({
-        mutate: () =>
+const saveSchoolSettings = (
+    parse: (formData: FormData) => ValidationResult<SchoolSettingsUpdate>,
+    logLabel: string,
+) =>
+    createMutationAction({
+        parse,
+        mutate: ({ schoolSlug, expectedUpdatedAt, changes }) =>
             api.patch(
                 schoolsApiPaths.membershipSettings.format({ schoolSlug }),
-                {
-                    ...payload,
-                    expectedUpdatedAt: getStringValue(
-                        formData,
-                        'expectedUpdatedAt',
-                    ),
-                },
+                { ...changes, expectedUpdatedAt },
             ),
         isSuccess: responseSucceeded,
-        failure: async (response) => ({
+        failure: async ({ result }) => ({
             success: false,
             message: await parseApiErrorMessage(
-                response,
-                'Nie udało się zapisać ustawień szkoły.',
+                result,
+                SETTINGS_SAVE_ERROR_MESSAGE,
             ),
         }),
-        revalidate: () => getSettingsPaths(schoolSlug),
+        revalidate: ({ input }) => getSettingsPaths(input.schoolSlug),
         success: () => ({
             success: true,
             message: 'Ustawienia szkoły zostały zapisane.',
         }),
-        errorMessage: 'Nie udało się zapisać ustawień szkoły.',
-        logLabel: 'updateSchoolSettingsAction',
+        errorMessage: SETTINGS_SAVE_ERROR_MESSAGE,
+        logLabel,
     });
-};
+
+export const updateSchoolDataAction = async (
+    prev: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    saveSchoolSettings(parseSchoolDataUpdate, 'updateSchoolDataAction')(
+        prev,
+        formData,
+    );
+
+export const updateSchoolOrganizationAction = async (
+    prev: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    saveSchoolSettings(
+        parseSchoolOrganizationUpdate,
+        'updateSchoolOrganizationAction',
+    )(prev, formData);
+
+export const updateSchoolPreferencesAction = async (
+    prev: FormState,
+    formData: FormData,
+): Promise<FormState> =>
+    saveSchoolSettings(
+        parseSchoolPreferencesUpdate,
+        'updateSchoolPreferencesAction',
+    )(prev, formData);
 
 // The search area still addresses a school by uuid, which panel routes no
 // longer carry. Only the list is revalidated by path; the school's
@@ -88,9 +102,18 @@ const revalidateSchoolMediaPaths = (schoolSlug: string) => {
     ]);
 };
 
-const parseSchoolSettingsResponse = async (response: Response) => {
+const sendSchoolMediaRequest = async (
+    schoolSlug: string,
+    request: () => Promise<Response>,
+    failureMessage: string,
+) => {
+    const response = await request();
+    if (!response.ok) await throwApiErrorResponse(response, failureMessage);
+
     const raw: unknown = await response.json();
-    return rawSchoolSettingsSchema.parse(raw);
+    const settings = rawSchoolSettingsSchema.parse(raw);
+    revalidateSchoolMediaPaths(schoolSlug);
+    return settings.data;
 };
 
 // The four media actions below throw rather than answer with a `FormState`,
@@ -99,86 +122,70 @@ export const uploadSchoolCoverImageAction = async (
     schoolSlug: string,
     formData: FormData,
 ): Promise<MediaUploadResult> => {
-    const response = await api.postForm(
-        schoolsApiPaths.membershipSettingsCoverImage.format({ schoolSlug }),
-        formData,
+    const settings = await sendSchoolMediaRequest(
+        schoolSlug,
+        () =>
+            api.postForm(
+                schoolsApiPaths.membershipSettingsCoverImage.format({
+                    schoolSlug,
+                }),
+                formData,
+            ),
+        'Nie udało się zaktualizować zdjęcia szkoły.',
     );
-
-    if (!response.ok) {
-        await throwApiErrorResponse(
-            response,
-            'Nie udało się zaktualizować zdjęcia szkoły.',
-        );
-    }
-
-    const settings = await parseSchoolSettingsResponse(response);
-    revalidateSchoolMediaPaths(schoolSlug);
     return {
-        imageUrl: settings.data.imageUrl,
-        uploadLimit: settings.data.mediaLimits.coverImage,
+        imageUrl: settings.imageUrl,
+        uploadLimit: settings.mediaLimits.coverImage,
     };
 };
 
 export const deleteSchoolCoverImageAction = async (
     schoolSlug: string,
 ): Promise<MediaUploadLimit | undefined> => {
-    const response = await api.del(
-        schoolsApiPaths.membershipSettingsCoverImage.format({ schoolSlug }),
+    const settings = await sendSchoolMediaRequest(
+        schoolSlug,
+        () =>
+            api.del(
+                schoolsApiPaths.membershipSettingsCoverImage.format({
+                    schoolSlug,
+                }),
+            ),
+        'Nie udało się usunąć zdjęcia szkoły.',
     );
-
-    if (!response.ok) {
-        await throwApiErrorResponse(
-            response,
-            'Nie udało się usunąć zdjęcia szkoły.',
-        );
-    }
-
-    const settings = await parseSchoolSettingsResponse(response);
-    revalidateSchoolMediaPaths(schoolSlug);
-    return settings.data.mediaLimits.coverImage;
+    return settings.mediaLimits.coverImage;
 };
 
 export const uploadSchoolLogoAction = async (
     schoolSlug: string,
     formData: FormData,
 ): Promise<MediaUploadResult> => {
-    const response = await api.postForm(
-        schoolsApiPaths.membershipSettingsLogo.format({ schoolSlug }),
-        formData,
+    const settings = await sendSchoolMediaRequest(
+        schoolSlug,
+        () =>
+            api.postForm(
+                schoolsApiPaths.membershipSettingsLogo.format({ schoolSlug }),
+                formData,
+            ),
+        'Nie udało się zaktualizować logo szkoły.',
     );
-
-    if (!response.ok) {
-        await throwApiErrorResponse(
-            response,
-            'Nie udało się zaktualizować logo szkoły.',
-        );
-    }
-
-    const settings = await parseSchoolSettingsResponse(response);
-    revalidateSchoolMediaPaths(schoolSlug);
     return {
-        imageUrl: settings.data.logoUrl,
-        uploadLimit: settings.data.mediaLimits.logo,
+        imageUrl: settings.logoUrl,
+        uploadLimit: settings.mediaLimits.logo,
     };
 };
 
 export const deleteSchoolLogoAction = async (
     schoolSlug: string,
 ): Promise<MediaUploadLimit | undefined> => {
-    const response = await api.del(
-        schoolsApiPaths.membershipSettingsLogo.format({ schoolSlug }),
+    const settings = await sendSchoolMediaRequest(
+        schoolSlug,
+        () =>
+            api.del(
+                schoolsApiPaths.membershipSettingsLogo.format({ schoolSlug }),
+            ),
+        'Nie udało się usunąć logo szkoły.',
     );
-
-    if (!response.ok) {
-        await throwApiErrorResponse(
-            response,
-            'Nie udało się usunąć logo szkoły.',
-        );
-    }
-
-    const settings = await parseSchoolSettingsResponse(response);
-    revalidateSchoolMediaPaths(schoolSlug);
-    return settings.data.mediaLimits.logo;
+    return settings.mediaLimits.logo;
 };
 
 // Rotation is its own action, not part of the settings save. Replacing

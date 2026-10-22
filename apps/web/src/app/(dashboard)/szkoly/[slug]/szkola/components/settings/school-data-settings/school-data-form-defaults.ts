@@ -5,7 +5,6 @@ export const getSchoolDataDefaultValues = (
     settings: SchoolSettingsData,
 ) => ({
     schoolSlug,
-    section: 'data' as const,
     name: settings.name,
     description: settings.description,
     city: settings.city,

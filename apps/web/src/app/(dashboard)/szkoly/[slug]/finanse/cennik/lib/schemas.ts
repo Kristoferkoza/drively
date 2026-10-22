@@ -139,6 +139,10 @@ export const courseOfferFormSchema = z.object({
     expectedUpdatedAt: z.string().optional(),
 });
 
+export const courseOfferUpdateFormSchema = courseOfferFormSchema.extend({
+    offerUuid: z.uuid(),
+});
+
 const offerPageFormFields = {
     schoolSlug: schoolSlugSchema,
     offerUuid: z.uuid(),

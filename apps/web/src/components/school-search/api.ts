@@ -35,7 +35,6 @@ export const getSchools = async (
     return query(path, rawSchoolsSchema, {
         params,
         fallback: EMPTY_DRIVING_SCHOOLS,
-        fallbackStatuses: [403, 404],
     });
 };
 

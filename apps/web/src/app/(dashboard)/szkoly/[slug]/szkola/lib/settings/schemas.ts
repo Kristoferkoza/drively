@@ -82,7 +82,6 @@ export type SchoolSettingsPreferences = SchoolSettings['preferences'];
 export const schoolSettingsDataUpdateSchema = z
     .object({
         schoolSlug: schoolSlugSchema,
-        section: z.literal('data'),
         name: requiredTrimmedString('Nazwa szkoły jest wymagana.'),
         description: z.string().trim(),
         city: requiredTrimmedString('Miasto jest wymagane.'),
@@ -111,7 +110,6 @@ export type SchoolSettingsDataUpdateInput = z.output<
 
 export const schoolSettingsOrganizationUpdateSchema = z.object({
     schoolSlug: schoolSlugSchema,
-    section: z.literal('organization'),
     registryNumber: z.string().trim(),
     registryAuthority: z.string().trim(),
 });
@@ -122,7 +120,6 @@ export type SchoolSettingsOrganizationUpdateInput = z.output<
 
 export const schoolSettingsPreferencesUpdateSchema = z.object({
     schoolSlug: schoolSlugSchema,
-    section: z.literal('preferences'),
     isActive: z.boolean(),
     cancellationPolicyHours: z
         .string()

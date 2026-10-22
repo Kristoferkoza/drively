@@ -85,7 +85,6 @@ export const getMyCourseLessonCards = async (
         rawMyCourseLessonCardsSchema,
         {
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };

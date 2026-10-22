@@ -50,7 +50,6 @@ export const getSchoolServices = async (
         schoolServicesSchema,
         {
             fallback: [],
-            fallbackStatuses: [403, 404],
         },
     );
 };

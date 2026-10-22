@@ -1,5 +1,9 @@
+import type { z } from 'zod';
+
+import type { ValidationResult } from '@/lib/actions';
 import { isModuleEnabled } from '@/lib/feature-flags';
 import { getBooleanValue, getStringValue } from '@/lib/forms/form-data';
+import { toValidationResult } from '@/lib/forms/to-validation-result';
 
 import {
     schoolSettingsDataUpdateSchema,
@@ -7,19 +11,42 @@ import {
     schoolSettingsPreferencesUpdateSchema,
 } from './schemas';
 
+const SETTINGS_INVALID_MESSAGE = 'Sprawdź dane w formularzu ustawień.';
+
+/** One section's save: the school it addresses, the version the form read, and the section's fields. */
+export interface SchoolSettingsUpdate {
+    schoolSlug: string;
+    expectedUpdatedAt: string;
+    changes: Record<string, unknown>;
+}
+
 const getCoordinateValue = (value: string): number | null => {
     return value === '' ? null : Number(value);
 };
 
-export const buildSettingsPayload = (
+const toSettingsUpdate = <TInput extends { schoolSlug: string }>(
     formData: FormData,
-): Record<string, unknown> => {
-    const section = getStringValue(formData, 'section');
+    parsed: z.ZodSafeParseResult<TInput>,
+    toChanges: (input: TInput) => Record<string, unknown>,
+): ValidationResult<SchoolSettingsUpdate> => {
+    const validation = toValidationResult(parsed, SETTINGS_INVALID_MESSAGE);
+    if (!validation.success) return validation;
 
-    if (section === 'data') {
-        const parsed = schoolSettingsDataUpdateSchema.safeParse({
+    return {
+        success: true,
+        data: {
+            schoolSlug: validation.data.schoolSlug,
+            expectedUpdatedAt: getStringValue(formData, 'expectedUpdatedAt'),
+            changes: toChanges(validation.data),
+        },
+    };
+};
+
+export const parseSchoolDataUpdate = (formData: FormData) =>
+    toSettingsUpdate(
+        formData,
+        schoolSettingsDataUpdateSchema.safeParse({
             schoolSlug: getStringValue(formData, 'schoolSlug'),
-            section,
             name: getStringValue(formData, 'name'),
             description: getStringValue(formData, 'description'),
             city: getStringValue(formData, 'city'),
@@ -31,74 +58,62 @@ export const buildSettingsPayload = (
             email: getStringValue(formData, 'email'),
             website: getStringValue(formData, 'website'),
             openingHours: getStringValue(formData, 'openingHours'),
-        });
-
-        if (!parsed.success) return {};
-
-        return {
+        }),
+        (input) => ({
             data: {
-                name: parsed.data.name,
-                description: parsed.data.description,
-                city: parsed.data.city,
-                street: parsed.data.street,
-                postalCode: parsed.data.postalCode,
-                latitude: getCoordinateValue(parsed.data.latitude),
-                longitude: getCoordinateValue(parsed.data.longitude),
-                phone: parsed.data.phone,
-                email: parsed.data.email,
-                website: parsed.data.website,
-                openingHours: parsed.data.openingHours,
+                name: input.name,
+                description: input.description,
+                city: input.city,
+                street: input.street,
+                postalCode: input.postalCode,
+                latitude: getCoordinateValue(input.latitude),
+                longitude: getCoordinateValue(input.longitude),
+                phone: input.phone,
+                email: input.email,
+                website: input.website,
+                openingHours: input.openingHours,
             },
-        };
-    }
+        }),
+    );
 
-    if (section === 'organization') {
-        const parsed = schoolSettingsOrganizationUpdateSchema.safeParse({
+export const parseSchoolOrganizationUpdate = (formData: FormData) =>
+    toSettingsUpdate(
+        formData,
+        schoolSettingsOrganizationUpdateSchema.safeParse({
             schoolSlug: getStringValue(formData, 'schoolSlug'),
-            section,
             registryNumber: getStringValue(formData, 'registryNumber'),
             registryAuthority: getStringValue(formData, 'registryAuthority'),
-        });
-
-        if (!parsed.success) return {};
-
-        return {
+        }),
+        (input) => ({
             organization: {
-                registryNumber: parsed.data.registryNumber,
-                registryAuthority: parsed.data.registryAuthority,
+                registryNumber: input.registryNumber,
+                registryAuthority: input.registryAuthority,
             },
-        };
-    }
+        }),
+    );
 
-    if (section === 'preferences') {
-        const parsed = schoolSettingsPreferencesUpdateSchema.safeParse({
+export const parseSchoolPreferencesUpdate = (formData: FormData) =>
+    toSettingsUpdate(
+        formData,
+        schoolSettingsPreferencesUpdateSchema.safeParse({
             schoolSlug: getStringValue(formData, 'schoolSlug'),
-            section,
             isActive: getBooleanValue(formData, 'isActive'),
             cancellationPolicyHours: getStringValue(
                 formData,
                 'cancellationPolicyHours',
             ),
-        });
-
-        if (!parsed.success) return {};
-
-        return {
+        }),
+        (input) => ({
             preferences: {
                 // The form does not show the switch while the search is off, so
                 // it sends nothing rather than a value nobody chose.
                 ...(isModuleEnabled('marketplace')
-                    ? { isActive: parsed.data.isActive }
+                    ? { isActive: input.isActive }
                     : {}),
-                cancellationPolicyHours: Number(
-                    parsed.data.cancellationPolicyHours,
-                ),
+                cancellationPolicyHours: Number(input.cancellationPolicyHours),
             },
-        };
-    }
-
-    return {};
-};
+        }),
+    );
 
 // The join switch saves on its own, so "Zapisz organizację" never sends it back.
 export const buildJoinCodeEnabledPayload = (enabled: boolean) => ({

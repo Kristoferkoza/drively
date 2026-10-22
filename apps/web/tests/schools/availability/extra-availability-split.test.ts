@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { resolveExtraAvailabilityExceptions } from '@/app/(dashboard)/szkoly/[slug]/szkola/dodatkowa-dostepnosc/components/extra-availability-editor-helpers';
+import {
+    getExtraAvailabilityErrorMessage,
+    resolveExtraAvailabilityExceptions,
+} from '@/app/(dashboard)/szkoly/[slug]/szkola/dodatkowa-dostepnosc/components/extra-availability-editor-helpers';
 import type { AvailabilityChangePreview } from '@/lib/availability';
 
 const requestedException = {
@@ -96,5 +99,27 @@ describe('extra availability split', () => {
 
         assert.equal(overlapPreview, undefined);
         assert.deepEqual(exceptions, [requestedException]);
+    });
+});
+
+describe('the preview refusal the extra availability editor shows', () => {
+    it('recognises an overlap by its code, whatever the wording', () => {
+        assert.equal(
+            getExtraAvailabilityErrorMessage({
+                message: 'Wyjątki dostępności z dnia 01.09.2026 kolidują.',
+                codes: ['availability_overlap'],
+            }),
+            'Wybrany termin pokrywa się z istniejącym wpisem. Zmień godziny albo usuń wcześniejszy wpis z listy.',
+        );
+    });
+
+    it('passes any other refusal through, even one that mentions overlapping', () => {
+        assert.equal(
+            getExtraAvailabilityErrorMessage({
+                message: 'Termin nachodzi na inny.',
+                codes: ['invalid_range'],
+            }),
+            'Termin nachodzi na inny.',
+        );
     });
 });

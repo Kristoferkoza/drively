@@ -1,6 +1,7 @@
 export type {
     AvailabilityChangePreview,
     AvailabilityDateException,
+    AvailabilityPreviewResult,
     InstructorAvailabilityProfile,
     SchoolAvailability,
 } from './schemas';
