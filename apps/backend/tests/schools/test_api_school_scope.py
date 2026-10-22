@@ -95,9 +95,6 @@ SCHOOL_WIDE_BY_DESIGN = {
     "serializers/enrollments/selection.py": {
         "CourseEnrollmentSelectionMixin._build_selected_service_addons": "the buyer has no membership, so the offer's own school is the only scope there is",
     },
-    "serializers/exams.py": {
-        "CourseExamWriteSerializer._resolve_examiner": "keyed to the examiner the sheet names, offered from the same population the write accepts",
-    },
     "serializers/membership.py": {
         "SchoolMembershipDetailSerializer.get_passRate": "the pass rate and the public reviews are published about the school, and a branch has none of its own",
         "SchoolMembershipDetailSerializer.get_rating": "the pass rate and the public reviews are published about the school, and a branch has none of its own",

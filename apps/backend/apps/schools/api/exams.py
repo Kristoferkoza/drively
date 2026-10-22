@@ -15,7 +15,7 @@ from ..selectors.exams import (
     apply_school_exam_filters,
     get_course_exam_counts,
     get_course_exam_queryset,
-    get_exam_examiner_options,
+    get_exam_examiners,
     get_exam_student_options,
     get_school_course_exam_queryset,
     order_course_exams,
@@ -39,8 +39,7 @@ from ..serializers.queries import (
     CourseExamListQuerySerializer,
     PracticalExamAttemptListQuerySerializer,
 )
-from ..services.exams import create_exam_notification, create_exam_reassignment_notifications
-from ..services.readiness import sync_readiness_from_exams
+from ..services.exams import save_course_exam
 from ..services.student_lesson_booking import get_user_active_course_or_404
 from .memberships import (
     get_school_exam_management_membership,
@@ -134,12 +133,12 @@ class SchoolCourseExamListCreateView(APIView):
         membership = get_school_exam_management_membership(request.user, school_uuid)
         serializer = CourseExamWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        exam = serializer.save(
+        exam = save_course_exam(
+            serializer.validated_data,
             user=request.user,
+            allowed_kind=CourseExamKind.INTERNAL,
             membership=membership,
-            allow_state=False,
         )
-        create_exam_notification(exam, created=True)
         response_serializer = CourseExamSerializer(exam)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -153,7 +152,7 @@ class SchoolCourseExamExaminerOptionsView(APIView):
 
     def get(self, request, school_uuid):
         membership = get_school_exam_management_membership(request.user, school_uuid)
-        options = get_exam_examiner_options(membership.school)
+        options = get_exam_examiners(membership.school)
         return Response(CourseExamExaminerOptionSerializer(options, many=True).data)
 
 
@@ -180,25 +179,14 @@ class SchoolCourseExamDetailView(APIView):
             get_school_course_exam_queryset(membership).select_for_update(of=("self",)),
             uuid=exam_uuid,
         )
-        old_status = exam.status
-        old_scheduled_at = exam.scheduled_at
-        old_enrollment = exam.enrollment
         serializer = _validated_exam_update(exam, request.data)
-        exam = serializer.save(
+        exam = save_course_exam(
+            serializer.validated_data,
             user=request.user,
+            allowed_kind=CourseExamKind.INTERNAL,
             membership=membership,
             instance=exam,
-            allow_state=False,
         )
-        if exam.enrollment_id != old_enrollment.id:
-            # The exam left the old enrolment, so its readiness flags drop a
-            # result that is no longer theirs; the sync below covers only the new one.
-            sync_readiness_from_exams(old_enrollment, updated_by=request.user)
-            create_exam_reassignment_notifications(exam, previous_enrollment=old_enrollment)
-        # Not `elif`: one request can reassign and change the result, and the
-        # new student deserves the result, not just the fact of an exam arriving.
-        if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
-            create_exam_notification(exam, created=False)
         response_serializer = CourseExamSerializer(exam)
         return Response(response_serializer.data)
 
@@ -235,12 +223,12 @@ class MyCourseExamListCreateView(APIView):
         payload.setdefault("examKind", CourseExamKind.STATE)
         serializer = CourseExamWriteSerializer(data=payload)
         serializer.is_valid(raise_exception=True)
-        exam = serializer.save(
+        exam = save_course_exam(
+            serializer.validated_data,
             user=request.user,
+            allowed_kind=CourseExamKind.STATE,
             enrollment=enrollment,
-            allow_internal=False,
         )
-        create_exam_notification(exam, created=True)
         response_serializer = CourseExamSerializer(exam)
         return Response(response_serializer.data, status=status.HTTP_201_CREATED)
 
@@ -262,18 +250,15 @@ class MyCourseExamDetailView(APIView):
             ),
             uuid=exam_uuid,
         )
-        old_status = exam.status
-        old_scheduled_at = exam.scheduled_at
         payload = {**request.data}
         payload.setdefault("examKind", CourseExamKind.STATE)
         serializer = _validated_exam_update(exam, payload)
-        exam = serializer.save(
+        exam = save_course_exam(
+            serializer.validated_data,
             user=request.user,
+            allowed_kind=CourseExamKind.STATE,
             enrollment=enrollment,
             instance=exam,
-            allow_internal=False,
         )
-        if exam.status != old_status or exam.scheduled_at != old_scheduled_at:
-            create_exam_notification(exam, created=False)
         response_serializer = CourseExamSerializer(exam)
         return Response(response_serializer.data)

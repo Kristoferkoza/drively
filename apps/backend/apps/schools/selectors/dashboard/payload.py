@@ -45,7 +45,6 @@ def _preview_and_count(queryset, limit=DASHBOARD_PREVIEW_LIMIT):
 
 def build_school_dashboard_payload(membership):
     school = membership.school
-    permissions = membership.permissions or {}
     # One instant for both lesson groups, so a lesson ending now lands in exactly one.
     now = timezone.now()
     upcoming, upcoming_count = _preview_and_count(
@@ -92,14 +91,14 @@ def build_school_dashboard_payload(membership):
         **count_school_operations_inbox(membership),
         "announcements": get_school_dashboard_announcements(school),
         "students": get_school_dashboard_students(membership),
-        "staff": get_school_dashboard_staff(school, permissions),
-        "vehicles": get_school_dashboard_vehicles(membership, permissions),
-        "finances": get_school_dashboard_finances(membership, permissions),
-        "reviews": get_school_dashboard_reviews(school, permissions),
-        "pricing": get_school_dashboard_pricing(school, permissions),
+        "staff": get_school_dashboard_staff(membership),
+        "vehicles": get_school_dashboard_vehicles(membership),
+        "finances": get_school_dashboard_finances(membership),
+        "reviews": get_school_dashboard_reviews(membership),
+        "pricing": get_school_dashboard_pricing(membership),
         "myAvailability": (
             build_weekly_availability(list(get_availability_slots(school, membership)))
-            if has_work_permission(permissions, "canTeachLessons")
+            if has_work_permission(membership.permissions or {}, "canTeachLessons")
             else empty_weekly_availability()
         ),
         "schoolAvailability": build_weekly_availability(list(get_availability_slots(school, None))),

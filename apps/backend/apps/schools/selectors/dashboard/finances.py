@@ -3,7 +3,6 @@
 from django.db.models import F, Q, Sum
 from django.utils import timezone
 
-from ...capabilities import permissions_have_capability
 from ...models import (
     COURSE_PAYMENT_PAID_STATUSES,
     CourseEnrollment,
@@ -14,15 +13,17 @@ from ...models import (
 from ...presenters.dates import MONTH_LABELS
 from ..analytics_scope import enrollment_reach
 from ..course_settlement import get_course_receipts, sum_receipts_by_month
+from .tile_gate import dashboard_tile
 
 
-def get_school_dashboard_finances(membership, permissions):
-    if not permissions_have_capability(permissions, "finances:view"):
-        return [
-            {"month": month, "fullMonth": full_month, "revenue": 0}
-            for month, full_month in MONTH_LABELS
-        ]
-
+@dashboard_tile(
+    "finances:view",
+    empty=[
+        {"month": month, "fullMonth": full_month, "revenue": 0}
+        for month, full_month in MONTH_LABELS
+    ],
+)
+def get_school_dashboard_finances(membership):
     year = timezone.localdate().year
     enrollments = (
         CourseEnrollment.objects.filter(id__in=enrollment_reach(membership))

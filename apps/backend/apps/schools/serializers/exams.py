@@ -1,24 +1,10 @@
-from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.date_fields import BoundedDateTimeField
 from apps.theory.constants import MAX_SCORE, PASS_SCORE
 
 from ..exam_rules import exam_result_can_be_recorded
-from ..models import (
-    CourseEnrollment,
-    CourseExam,
-    CourseExamKind,
-    CourseExamStatus,
-    CourseExamType,
-    SchoolStaffMembership,
-    SchoolStaffMembershipStatus,
-)
-from ..permission_key_sets import EXAM_MANAGE_PERMISSION_KEYS
-from ..permissions import has_any_school_permission
-from ..selectors.students import get_scoped_enrollment_ids
-from ..services.course_closure import assert_enrollment_open
-from ..services.readiness import sync_readiness_from_exam
+from ..models import CourseExamKind, CourseExamStatus, CourseExamType
 
 EXAM_TERM_REQUIRED = "Podaj termin egzaminu."
 
@@ -44,29 +30,14 @@ class CourseExamWriteSerializer(serializers.Serializer):
     courseScope = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
     default_error_messages = {
-        "enrollment_required": "Wybierz kursanta, którego dotyczy egzamin.",
-        "state_only": "Kursant może samodzielnie dodać tylko termin egzaminu WORD.",
-        "internal_only": "Pracownik szkoły może zarządzać tylko egzaminami wewnętrznymi.",
         "theory_points_only": "Punkty można uzupełnić tylko dla egzaminu teoretycznego.",
         "practice_result_only": "Wynik praktyczny można uzupełnić tylko dla egzaminu praktycznego.",
-        "school_mismatch": "Ten kurs nie należy do wybranej szkoły.",
         "state_practical_result_admin_only": (
             "Wynik egzaminu praktycznego WORD może być uzupełniony tylko w panelu administratora."
         ),
         "examiner_required": "Wybierz egzaminatora.",
         "examiner_internal_only": "Egzaminatora można przypisać tylko egzaminowi wewnętrznemu.",
         "course_scope_internal_only": "Zakres egzaminu można opisać tylko dla egzaminu wewnętrznego.",
-        "examiner_invalid": (
-            "Wybrany egzaminator nie jest aktywnym pracownikiem szkoły "
-            "uprawnionym do zarządzania egzaminami."
-        ),
-        "scheduled_before_course_start": (
-            "Termin egzaminu nie może być wcześniejszy niż data rozpoczęcia kursu."
-        ),
-        "scheduled_at_conflict": (
-            "Ten kursant ma już zaplanowany inny egzamin dokładnie na ten sam termin. "
-            "Zmień godzinę albo odwołaj wcześniejszy wpis."
-        ),
         "result_before_term": "Wynik można wpisać dopiero po terminie egzaminu.",
         # The state exam's pass mark, which the school's own theory exam follows.
         "theory_points_contradict_status": (
@@ -171,129 +142,6 @@ class CourseExamWriteSerializer(serializers.Serializer):
                 {"theoryPoints": self.error_messages["theory_points_contradict_status"]},
                 code="theory_points_contradict_status",
             )
-
-    def get_enrollment(self, *, membership=None, enrollment=None):
-        if enrollment is not None:
-            return enrollment
-        enrollment_uuid = self.validated_data.get("enrollmentUuid")
-        if enrollment_uuid is None:
-            self.fail("enrollment_required")
-        queryset = CourseEnrollment.objects.select_related("user", "school", "course_offer")
-        if membership is not None:
-            # The narrowing the exam list already applies, so read and write
-            # scope agree: `exams:manage` sits on branch-scoped members too, and
-            # school alone let them reassign an exam outside their own scope.
-            queryset = queryset.filter(
-                school=membership.school,
-                pk__in=get_scoped_enrollment_ids(membership),
-            )
-        try:
-            return queryset.get(uuid=enrollment_uuid)
-        except CourseEnrollment.DoesNotExist:
-            self.fail("school_mismatch")
-
-    def _validate_scheduled_at(self, enrollment, *, instance=None):
-        """`scheduledAt` sits inside the course and is unique per person.
-
-        Without the rule an exam could land before the course began, or twice on the same minute from a duplicate submission.
-        """
-        if "scheduledAt" not in self.validated_data:
-            return
-        scheduled_at = self.validated_data["scheduledAt"]
-        if scheduled_at is None:
-            return
-
-        if timezone.localtime(scheduled_at).date() < enrollment.started_at:
-            self.fail("scheduled_before_course_start")
-
-        conflicting_exams = CourseExam.objects.filter(
-            enrollment=enrollment,
-            scheduled_at=scheduled_at,
-        ).exclude(status=CourseExamStatus.CANCELLED)
-        if instance is not None:
-            conflicting_exams = conflicting_exams.exclude(pk=instance.pk)
-        if conflicting_exams.exists():
-            self.fail("scheduled_at_conflict")
-
-    def _resolve_examiner(self, school, *, instance=None):
-        if "examinerUuid" not in self.validated_data:
-            return None
-        examiner_uuid = self.validated_data["examinerUuid"]
-        if examiner_uuid is None:
-            return None
-        # An unchanged examiner is not re-validated against today's state: the
-        # form resubmits the whole exam, so treating it as newly chosen would
-        # lock every later edit once that person is deactivated.
-        if (
-            instance is not None
-            and instance.examiner_id
-            and instance.examiner.user.uuid == examiner_uuid
-        ):
-            return instance.examiner
-        membership = (
-            SchoolStaffMembership.objects.select_related("user")
-            .filter(
-                school=school,
-                user__uuid=examiner_uuid,
-                status=SchoolStaffMembershipStatus.ACTIVE,
-            )
-            .first()
-        )
-        if membership is None or not has_any_school_permission(
-            membership, EXAM_MANAGE_PERMISSION_KEYS
-        ):
-            self.fail("examiner_invalid")
-        return membership
-
-    def save(
-        self,
-        *,
-        user,
-        membership=None,
-        enrollment=None,
-        instance=None,
-        allow_internal=True,
-        allow_state=True,
-    ):
-        if not allow_internal and self.validated_data["examKind"] != CourseExamKind.STATE:
-            self.fail("state_only")
-        if not allow_state and self.validated_data["examKind"] == CourseExamKind.STATE:
-            self.fail("internal_only")
-
-        enrollment = self.get_enrollment(membership=membership, enrollment=enrollment)
-        if membership is not None and enrollment.school_id != membership.school_id:
-            self.fail("school_mismatch")
-
-        if instance is None:
-            assert_enrollment_open(enrollment)
-        self._validate_scheduled_at(enrollment, instance=instance)
-
-        payload = {
-            "enrollment": enrollment,
-            "school": enrollment.school,
-            "kind": self.validated_data["examKind"],
-            "type": self.validated_data["examType"],
-            "status": self.validated_data.get("status", CourseExamStatus.SCHEDULED),
-            "scheduled_at": self.validated_data.get("scheduledAt"),
-            "theory_points": self.validated_data.get("theoryPoints"),
-            "practice_passed": self.validated_data.get("practicePassed"),
-            "result_note": self.validated_data.get("resultNote", "").strip(),
-            "examiner": self._resolve_examiner(enrollment.school, instance=instance),
-            "course_scope": self.validated_data.get("courseScope", "").strip(),
-            "updated_by": user,
-        }
-
-        if instance is None:
-            payload["created_by"] = user
-            exam = CourseExam.objects.create(**payload)
-        else:
-            for field, value in payload.items():
-                setattr(instance, field, value)
-            instance.save()
-            exam = instance
-
-        sync_readiness_from_exam(exam, updated_by=user)
-        return exam
 
 
 class CourseExamUpdateSerializer(CourseExamWriteSerializer):

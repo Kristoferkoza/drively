@@ -1,30 +1,27 @@
 """Pricing-related dashboard selectors."""
 
-from django.db.models import Min
+from django.db.models import Count, Min, Q
 
-from ...capabilities import permissions_have_capability
 from ...models import SchoolCourseOffer
+from .tile_gate import dashboard_tile
 
 
-def get_school_dashboard_pricing(school, permissions):
-    if not permissions_have_capability(permissions, "pricing:view"):
-        return {
-            "totalOffersCount": 0,
-            "activeOffersCount": 0,
-            "activeCategoriesCount": 0,
-            "acceptingEnrollmentsCount": 0,
-            "lowestPrice": None,
-        }
-
-    offers = SchoolCourseOffer.objects.filter(school=school)
-    active_offers = offers.filter(is_active=True, category__is_active=True)
-
-    return {
-        "totalOffersCount": offers.count(),
-        "activeOffersCount": active_offers.count(),
-        "activeCategoriesCount": active_offers.values("category_id").distinct().count(),
-        "acceptingEnrollmentsCount": active_offers.filter(
-            accepts_enrollments=True,
-        ).count(),
-        "lowestPrice": active_offers.aggregate(lowest=Min("base_price"))["lowest"],
-    }
+@dashboard_tile(
+    "pricing:view",
+    empty={
+        "totalOffersCount": 0,
+        "activeOffersCount": 0,
+        "activeCategoriesCount": 0,
+        "acceptingEnrollmentsCount": 0,
+        "lowestPrice": None,
+    },
+)
+def get_school_dashboard_pricing(membership):
+    active = Q(is_active=True, category__is_active=True)
+    return SchoolCourseOffer.objects.filter(school=membership.school).aggregate(
+        totalOffersCount=Count("id"),
+        activeOffersCount=Count("id", filter=active),
+        activeCategoriesCount=Count("category_id", filter=active, distinct=True),
+        acceptingEnrollmentsCount=Count("id", filter=active & Q(accepts_enrollments=True)),
+        lowestPrice=Min("base_price", filter=active),
+    )

@@ -2,14 +2,15 @@
 
 from django.db.models import Avg, Count, Q
 
-from ...capabilities import permissions_have_capability
 from ...models import SchoolReview, SchoolReviewStatus
 from ...presenters.reviews import build_school_review_items
 from ..pass_rate import get_school_practical_exam_pass_rate
+from .tile_gate import dashboard_tile
 
 
-def empty_school_dashboard_reviews():
-    return {
+@dashboard_tile(
+    "reviews:view",
+    empty={
         "averageRating": 0,
         "passRate": 0,
         "allCount": 0,
@@ -17,13 +18,10 @@ def empty_school_dashboard_reviews():
         "pendingCount": 0,
         "hiddenCount": 0,
         "latestReviews": [],
-    }
-
-
-def get_school_dashboard_reviews(school, permissions):
-    if not permissions_have_capability(permissions, "reviews:view"):
-        return empty_school_dashboard_reviews()
-
+    },
+)
+def get_school_dashboard_reviews(membership):
+    school = membership.school
     reviews = (
         SchoolReview.objects.filter(school=school)
         .select_related("author", "category")

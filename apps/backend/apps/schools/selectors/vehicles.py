@@ -61,10 +61,10 @@ def get_scoped_fleet(membership):
     return _reachable_vehicles(membership).exclude(status=SchoolVehicleStatus.RETIRED)
 
 
-def count_scoped_fleet(membership) -> dict[str, int]:
+def count_scoped_fleet(membership, **extra_counts) -> dict[str, int]:
     """The one count of the cars ``membership`` reaches, read by the hub tile and the fleet report.
 
-    ``total`` is the fleet of ``get_scoped_fleet``; retired cars are counted apart and never in it.
+    ``total`` is the fleet of ``get_scoped_fleet``; retired cars are counted apart and never in it. ``extra_counts`` join the same query.
     """
 
     counts = _reachable_vehicles(membership).aggregate(
@@ -72,6 +72,7 @@ def count_scoped_fleet(membership) -> dict[str, int]:
         active=Count("id", filter=Q(status=SchoolVehicleStatus.ACTIVE)),
         in_service=Count("id", filter=Q(status=SchoolVehicleStatus.SERVICE)),
         retired=Count("id", filter=Q(status=SchoolVehicleStatus.RETIRED)),
+        **extra_counts,
     )
     return {key: value or 0 for key, value in counts.items()}
 

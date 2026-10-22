@@ -77,10 +77,7 @@ def _payment(enrollment, amount):
 
 
 def _revenue(membership):
-    return sum(
-        month["revenue"]
-        for month in get_school_dashboard_finances(membership, membership.permissions)
-    )
+    return sum(month["revenue"] for month in get_school_dashboard_finances(membership))
 
 
 def _step(payload, code):

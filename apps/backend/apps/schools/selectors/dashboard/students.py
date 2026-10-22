@@ -1,6 +1,6 @@
 """Student-related dashboard selectors."""
 
-from django.db.models import F
+from django.db.models import Count, F, Q
 from django.utils import timezone
 
 from ...capabilities import can_manage_student_assignments, has_any_capability, has_capability
@@ -9,22 +9,19 @@ from ...permissions import has_work_permission
 from ..enrollment_state import awaiting_first_lesson_q, waiting_for_instructor_q
 from ..student_instructor_queue import get_school_waiting_instructor_enrollments
 from ..students import apply_student_scope
+from .tile_gate import dashboard_tile
 
 
+@dashboard_tile(
+    "students:view",
+    empty={"activeStudents": 0, "newStudentsThisMonth": 0, "unassignedActiveStudents": 0},
+)
 def get_school_dashboard_students(membership):
     """The tile's numbers, narrowed the same way the module it links to is.
 
     ``apply_student_scope`` is the ladder the roster already climbs, so the tile and the list one click away cannot name two different numbers.
     """
-    if not has_capability(membership, "students:view"):
-        return {
-            "activeStudents": 0,
-            "newStudentsThisMonth": 0,
-            "unassignedActiveStudents": 0,
-        }
-
-    today = timezone.localdate()
-    month_start = today.replace(day=1)
+    month_start = timezone.localdate().replace(day=1)
     active_courses = apply_student_scope(
         CourseEnrollment.objects.filter(
             school=membership.school,
@@ -32,13 +29,11 @@ def get_school_dashboard_students(membership):
         ),
         membership,
     )
-    return {
-        "activeStudents": active_courses.count(),
-        "newStudentsThisMonth": active_courses.filter(
-            started_at__gte=month_start,
-        ).count(),
-        "unassignedActiveStudents": active_courses.filter(waiting_for_instructor_q()).count(),
-    }
+    return active_courses.aggregate(
+        activeStudents=Count("id"),
+        newStudentsThisMonth=Count("id", filter=Q(started_at__gte=month_start)),
+        unassignedActiveStudents=Count("id", filter=waiting_for_instructor_q()),
+    )
 
 
 # A tile's KPI must be the true size of the population its capped preview

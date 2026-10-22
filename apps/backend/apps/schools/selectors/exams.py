@@ -1,4 +1,4 @@
-from django.db.models import Case, F, Q, Value, When
+from django.db.models import Case, Count, F, Q, Value, When
 from django.utils import timezone
 
 from apps.common.search import filter_by_words
@@ -28,10 +28,10 @@ def get_course_exam_queryset():
     )
 
 
-def get_exam_examiner_options(school):
-    """Staff who may be named the examiner on an internal exam sheet.
+def get_exam_examiners(school, *, user_uuid=None):
+    """Staff who may be named the examiner on an internal exam sheet, or the one of them `user_uuid` names.
 
-    The same population the write endpoint accepts, rather than a wider "everyone on staff" list the sheet could not save.
+    The picker offers this list and the write accepts only a member of it, so neither can widen the other.
     """
     memberships = (
         SchoolStaffMembership.objects.filter(
@@ -40,6 +40,8 @@ def get_exam_examiner_options(school):
         .select_related("user")
         .order_by("user__last_name", "user__first_name", "user__email")
     )
+    if user_uuid is not None:
+        memberships = memberships.filter(user__uuid=user_uuid)
     return [
         membership
         for membership in memberships
@@ -145,16 +147,15 @@ def order_course_exams(queryset, sort_by):
 
 
 def get_course_exam_counts(queryset):
-    now = timezone.now()
-    scheduled_count = queryset.filter(status=CourseExamStatus.SCHEDULED).count()
-    passed_count = queryset.filter(status=CourseExamStatus.PASSED).count()
-    failed_count = queryset.filter(status=CourseExamStatus.FAILED).count()
-    # Scheduled with the date already behind it: the result is still to be entered.
-    to_settle_count = queryset.filter(
-        status=CourseExamStatus.SCHEDULED,
-        scheduled_at__lt=now,
-    ).count()
-    return scheduled_count, passed_count, failed_count, to_settle_count
+    scheduled = Q(status=CourseExamStatus.SCHEDULED)
+    counts = queryset.aggregate(
+        scheduled=Count("id", filter=scheduled),
+        passed=Count("id", filter=Q(status=CourseExamStatus.PASSED)),
+        failed=Count("id", filter=Q(status=CourseExamStatus.FAILED)),
+        # Scheduled with the date already behind it: the result is still to be entered.
+        to_settle=Count("id", filter=scheduled & Q(scheduled_at__lt=timezone.now())),
+    )
+    return counts["scheduled"], counts["passed"], counts["failed"], counts["to_settle"]
 
 
 def get_exam_for_sheet(*, for_update=False):

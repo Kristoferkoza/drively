@@ -2105,7 +2105,7 @@ def test_background_payments_produce_a_multi_month_revenue_trend(seeded_question
         school=school,
         user__email=OWNER_USER_EMAIL,
     )
-    finances = get_school_dashboard_finances(owner_membership, owner_membership.permissions)
+    finances = get_school_dashboard_finances(owner_membership)
     nonzero_months = [row for row in finances if row["revenue"] > 0]
     assert len(nonzero_months) >= min(3, now.month)
 

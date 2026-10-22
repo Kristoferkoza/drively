@@ -378,7 +378,7 @@ def test_the_hub_tile_the_fleet_report_and_the_utilisation_list_count_the_same_c
     _lesson(school, retired, hours=3)
 
     report = build_fleet_report(reader, today=TODAY)
-    tile = get_school_dashboard_vehicles(reader, OWNER_WORK_PERMISSIONS)
+    tile = get_school_dashboard_vehicles(reader)
 
     listed = len(report["vehicles"]) + len(report["idleVehicles"])
     assert tile["allCount"] == report["vehicleCount"] == listed == 2
@@ -409,7 +409,7 @@ def test_a_branch_reader_hub_tile_counts_only_the_cars_of_their_branches(school,
     )
     scoped.branches.set([here])
 
-    narrow = get_school_dashboard_vehicles(scoped, OWNER_WORK_PERMISSIONS)["allCount"]
-    wide = get_school_dashboard_vehicles(reader, OWNER_WORK_PERMISSIONS)["allCount"]
+    narrow = get_school_dashboard_vehicles(scoped)["allCount"]
+    wide = get_school_dashboard_vehicles(reader)["allCount"]
 
     assert (narrow, wide) == (1, 3)

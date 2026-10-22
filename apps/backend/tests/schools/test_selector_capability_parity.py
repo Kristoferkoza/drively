@@ -13,10 +13,7 @@ from apps.schools.permissions import (
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.dashboard.lessons import can_view_dashboard_lessons
 from apps.schools.selectors.dashboard.pricing import get_school_dashboard_pricing
-from apps.schools.selectors.dashboard.reviews import (
-    empty_school_dashboard_reviews,
-    get_school_dashboard_reviews,
-)
+from apps.schools.selectors.dashboard.reviews import get_school_dashboard_reviews
 from apps.schools.selectors.dashboard.staff import get_school_dashboard_staff
 from apps.schools.selectors.dashboard.students import get_school_dashboard_students
 from apps.schools.selectors.dashboard.vehicles import get_school_dashboard_vehicles
@@ -76,12 +73,12 @@ def test_dashboard_lessons_view_gate_matches_original_group(preset):
 
 def test_dict_dashboard_selectors_gate_closed_without_capability():
     """No capability returns the empty payload before any database access, so a capability keyed to
-    the wrong module would open the gate and hit the ``None`` school.
+    the wrong module would open the gate and reach for the school this stand-in has none of.
     """
-    empty = EMPTY_WORK_PERMISSIONS
-    assert all(row["revenue"] == 0 for row in get_school_dashboard_finances(None, empty))
-    assert get_school_dashboard_pricing(None, empty)["totalOffersCount"] == 0
-    assert get_school_dashboard_reviews(None, empty) == empty_school_dashboard_reviews()
-    assert get_school_dashboard_vehicles(None, empty)["allCount"] == 0
-    assert get_school_dashboard_staff(None, empty)["totalCount"] == 0
-    assert get_school_dashboard_students(_Membership(empty))["activeStudents"] == 0
+    empty = _Membership(EMPTY_WORK_PERMISSIONS)
+    assert all(row["revenue"] == 0 for row in get_school_dashboard_finances(empty))
+    assert get_school_dashboard_pricing(empty)["totalOffersCount"] == 0
+    assert get_school_dashboard_reviews(empty)["latestReviews"] == []
+    assert get_school_dashboard_vehicles(empty)["allCount"] == 0
+    assert get_school_dashboard_staff(empty)["totalCount"] == 0
+    assert get_school_dashboard_students(empty)["activeStudents"] == 0

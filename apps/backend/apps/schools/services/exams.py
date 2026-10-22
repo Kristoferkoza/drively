@@ -1,3 +1,6 @@
+from django.utils import timezone
+from rest_framework.exceptions import ValidationError
+
 from apps.common.panel_urls import student_course_exams_url
 from apps.users.models import (
     UserNotificationPriority,
@@ -6,8 +9,151 @@ from apps.users.models import (
 )
 from apps.users.services.notifications import create_user_notification
 
-from ..models import CourseExamStatus, CourseExamType
+from ..models import CourseEnrollment, CourseExam, CourseExamKind, CourseExamStatus, CourseExamType
 from ..presenters.exams import format_scheduled_at, get_exam_label_in_sentence
+from ..selectors.exams import get_exam_examiners
+from ..selectors.students import get_scoped_enrollment_ids
+from .course_closure import assert_enrollment_open
+from .readiness import sync_readiness_from_exam, sync_readiness_from_exams
+
+# These refusals run after the serializer and the view's stale check: raised from `validate()`,
+# DRF would key their `codes` by field and answer a stale write with 400 instead of 409.
+KIND_REFUSALS = {
+    CourseExamKind.STATE: (
+        "Kursant może samodzielnie dodać tylko termin egzaminu WORD.",
+        "state_only",
+    ),
+    CourseExamKind.INTERNAL: (
+        "Pracownik szkoły może zarządzać tylko egzaminami wewnętrznymi.",
+        "internal_only",
+    ),
+}
+
+
+def _resolve_exam_enrollment(data, *, membership, enrollment):
+    if enrollment is not None:
+        return enrollment
+    enrollment_uuid = data.get("enrollmentUuid")
+    if enrollment_uuid is None:
+        raise ValidationError(
+            "Wybierz kursanta, którego dotyczy egzamin.", code="enrollment_required"
+        )
+    try:
+        # The narrowing the exam list already applies, so read and write
+        # scope agree: `exams:manage` sits on branch-scoped members too, and
+        # school alone let them reassign an exam outside their own scope.
+        return CourseEnrollment.objects.select_related("user", "school", "course_offer").get(
+            school=membership.school,
+            pk__in=get_scoped_enrollment_ids(membership),
+            uuid=enrollment_uuid,
+        )
+    except CourseEnrollment.DoesNotExist:
+        raise ValidationError(
+            "Ten kurs nie należy do wybranej szkoły.", code="school_mismatch"
+        ) from None
+
+
+def _validate_exam_term(scheduled_at, enrollment, *, instance):
+    """`scheduledAt` sits inside the course and is unique per person.
+
+    Without the rule an exam could land before the course began, or twice on the same minute from a duplicate submission.
+    """
+    if scheduled_at is None:
+        return
+    if timezone.localtime(scheduled_at).date() < enrollment.started_at:
+        raise ValidationError(
+            "Termin egzaminu nie może być wcześniejszy niż data rozpoczęcia kursu.",
+            code="scheduled_before_course_start",
+        )
+    conflicting_exams = CourseExam.objects.filter(
+        enrollment=enrollment,
+        scheduled_at=scheduled_at,
+    ).exclude(status=CourseExamStatus.CANCELLED)
+    if instance is not None:
+        conflicting_exams = conflicting_exams.exclude(pk=instance.pk)
+    if conflicting_exams.exists():
+        raise ValidationError(
+            "Ten kursant ma już zaplanowany inny egzamin dokładnie na ten sam termin. "
+            "Zmień godzinę albo odwołaj wcześniejszy wpis.",
+            code="scheduled_at_conflict",
+        )
+
+
+def _resolve_examiner(examiner_uuid, school, *, instance):
+    if examiner_uuid is None:
+        return None
+    # An unchanged examiner is not re-validated against today's state: the
+    # form resubmits the whole exam, so treating it as newly chosen would
+    # lock every later edit once that person is deactivated.
+    if (
+        instance is not None
+        and instance.examiner_id
+        and instance.examiner.user.uuid == examiner_uuid
+    ):
+        return instance.examiner
+    examiners = get_exam_examiners(school, user_uuid=examiner_uuid)
+    if not examiners:
+        raise ValidationError(
+            "Wybrany egzaminator nie jest aktywnym pracownikiem szkoły "
+            "uprawnionym do zarządzania egzaminami.",
+            code="examiner_invalid",
+        )
+    return examiners[0]
+
+
+def save_course_exam(data, *, user, allowed_kind, membership=None, enrollment=None, instance=None):
+    """Record an exam from a validated request, for staff through `membership` or for a learner on `enrollment`.
+
+    Creates the exam or updates `instance`, keeps both enrolments' readiness in step and tells the learners what changed.
+    """
+    if data["examKind"] != allowed_kind:
+        message, code = KIND_REFUSALS[allowed_kind]
+        raise ValidationError(message, code=code)
+
+    enrollment = _resolve_exam_enrollment(data, membership=membership, enrollment=enrollment)
+    if instance is None:
+        assert_enrollment_open(enrollment)
+    _validate_exam_term(data.get("scheduledAt"), enrollment, instance=instance)
+
+    payload = {
+        "enrollment": enrollment,
+        "school": enrollment.school,
+        "kind": data["examKind"],
+        "type": data["examType"],
+        "status": data.get("status", CourseExamStatus.SCHEDULED),
+        "scheduled_at": data.get("scheduledAt"),
+        "theory_points": data.get("theoryPoints"),
+        "practice_passed": data.get("practicePassed"),
+        "result_note": data.get("resultNote", "").strip(),
+        "examiner": _resolve_examiner(
+            data.get("examinerUuid"), enrollment.school, instance=instance
+        ),
+        "course_scope": data.get("courseScope", "").strip(),
+        "updated_by": user,
+    }
+
+    if instance is None:
+        exam = CourseExam.objects.create(**payload, created_by=user)
+        sync_readiness_from_exam(exam, updated_by=user)
+        create_exam_notification(exam, created=True)
+        return exam
+
+    previous_enrollment = instance.enrollment
+    previous_status, previous_scheduled_at = instance.status, instance.scheduled_at
+    for field, value in payload.items():
+        setattr(instance, field, value)
+    instance.save()
+    sync_readiness_from_exam(instance, updated_by=user)
+    if instance.enrollment_id != previous_enrollment.id:
+        # The exam left the old enrolment, so its readiness flags drop a
+        # result that is no longer theirs; the sync above covers only the new one.
+        sync_readiness_from_exams(previous_enrollment, updated_by=user)
+        create_exam_reassignment_notifications(instance, previous_enrollment=previous_enrollment)
+    # Not `elif`: one request can reassign and change the result, and the
+    # new student deserves the result, not just the fact of an exam arriving.
+    if instance.status != previous_status or instance.scheduled_at != previous_scheduled_at:
+        create_exam_notification(instance, created=False)
+    return instance
 
 
 def _exam_reminders_enabled(user) -> bool:
