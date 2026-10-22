@@ -1,11 +1,9 @@
 import { z } from 'zod';
 
+import { hasEnoughPhoneDigits } from '@/lib/forms/phone-digits';
+
 // Four fields, and the shortness is the feature: a school gets exactly enough to
 // call back somebody it has no relationship with yet. The backend validates again.
-
-// A Polish domestic number. Loosely checked, like the B2B form: a learner with
-// a foreign number is still a learner.
-const MINIMUM_PHONE_DIGITS = 9;
 
 export const studentInquirySchema = z
     .object({
@@ -23,9 +21,7 @@ export const studentInquirySchema = z
         message: z.string().trim().max(1000),
     })
     .superRefine((data, ctx) => {
-        const hasEnoughPhoneDigits =
-            (data.phone.match(/\d/g) ?? []).length >= MINIMUM_PHONE_DIGITS;
-        if (hasEnoughPhoneDigits || data.email !== '') return;
+        if (hasEnoughPhoneDigits(data.phone) || data.email !== '') return;
 
         // Two different situations, two different messages:
         // leaving both fields empty needs a different answer than typing a

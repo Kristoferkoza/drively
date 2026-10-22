@@ -40,9 +40,6 @@ export const LegalDocument = ({
     return (
         <PublicSiteShell
             variant="legal"
-            showAuthActions={false}
-            showHomeAction
-            showThemeToggle
             mainClassName="scroll-smooth motion-reduce:scroll-auto"
         >
             <div className="mx-auto w-full max-w-6xl px-4 pb-4 sm:px-8 lg:px-10">

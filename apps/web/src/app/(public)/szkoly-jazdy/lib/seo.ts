@@ -21,6 +21,31 @@ export const buildBreadcrumbJsonLd = (items: BreadcrumbItem[]) => ({
     })),
 });
 
+interface BreadcrumbSchool {
+    name: string;
+    city: string;
+    citySlug: string;
+    slug: string;
+}
+
+/** The trail down to one school; the offer page appends its own crumb. */
+export const buildSchoolBreadcrumbItems = (
+    school: BreadcrumbSchool,
+): BreadcrumbItem[] => [
+    { name: 'Szkoły jazdy', path: publicRoutes.schoolsIndex.format() },
+    {
+        name: school.city,
+        path: publicRoutes.city.format({ citySlug: school.citySlug }),
+    },
+    {
+        name: school.name,
+        path: publicRoutes.school.format({
+            citySlug: school.citySlug,
+            schoolSlug: school.slug,
+        }),
+    },
+];
+
 interface ItemListSchool {
     name: string;
     path: string;

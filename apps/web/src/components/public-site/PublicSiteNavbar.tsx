@@ -18,9 +18,6 @@ export interface PublicSiteNavbarProps {
     items?: PublicSiteNavItem[];
     variant?: PublicSiteNavbarVariant;
     navLabel?: string;
-    showThemeToggle?: boolean;
-    showAuthActions?: boolean;
-    showHomeAction?: boolean;
 }
 
 const getHeaderPositionClassName = (variant: PublicSiteNavbarVariant) => {
@@ -37,9 +34,6 @@ export const PublicSiteNavbar = ({
     items = [],
     variant = 'public',
     navLabel = 'Nawigacja publiczna',
-    showThemeToggle = variant === 'public',
-    showAuthActions = true,
-    showHomeAction = false,
 }: PublicSiteNavbarProps) => (
     <header
         className={cn(
@@ -65,35 +59,25 @@ export const PublicSiteNavbar = ({
                     <PublicSiteMobileNav items={items} navLabel={navLabel} />
                 )}
 
-                {showThemeToggle && (
-                    <ThemeToggle
-                        compact
-                        className={
-                            // Only from sm: the compact toggle is already 44 px,
-                            // and this override took it back under a thumb.
-                            variant === 'landing' || variant === 'public'
-                                ? 'sm:size-9'
-                                : undefined
-                        }
-                    />
-                )}
+                <ThemeToggle
+                    compact
+                    className={
+                        // Only from sm: the compact toggle is already 44 px,
+                        // and this override took it back under a thumb.
+                        variant === 'legal' ? undefined : 'sm:size-9'
+                    }
+                />
 
-                {showHomeAction && (
+                {/* A legal document is read, not signed up from: it offers the way home instead. */}
+                {variant === 'legal' ? (
                     <Button asChild variant="ghost" size="xs">
                         <Link href={publicRoutes.home.format()}>
                             Strona główna
                         </Link>
                     </Button>
-                )}
-
-                {showAuthActions && (
+                ) : (
                     <PublicSiteAuthActions
-                        size={
-                            variant === 'landing' || variant === 'public'
-                                ? 'sm'
-                                : 'default'
-                        }
-                        variant={variant}
+                        longCtaFromXl={variant === 'landing'}
                     />
                 )}
             </div>

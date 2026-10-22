@@ -15,6 +15,7 @@ import { Spinner } from '@/components/ui/spinner';
 
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { BRAND_NAME } from '@/lib/brand';
+import { HoneypotField } from '@/lib/forms/HoneypotField';
 
 import { submitSchoolLead } from '../lib/actions';
 import {
@@ -80,19 +81,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
             >
                 <input type="hidden" name="source" value={source} />
 
-                {/* Bot honeypot, hidden from humans and from screen readers. */}
-                <div aria-hidden="true" className="hidden">
-                    <label htmlFor="lead-website">
-                        Nie wypełniaj tego pola
-                    </label>
-                    <input
-                        id="lead-website"
-                        name="website"
-                        type="text"
-                        tabIndex={-1}
-                        autoComplete="off"
-                    />
-                </div>
+                <HoneypotField id="lead-website" />
 
                 {state.message && <ErrorBox>{state.message}</ErrorBox>}
 

@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form } from '@/components/ui/form';
 
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
+import { HoneypotField } from '@/lib/forms/HoneypotField';
 import { useFunnelStep } from '@/lib/funnel/use-funnel-step';
 
 import { submitStudentInquiry } from './actions';
@@ -31,6 +32,29 @@ interface SchoolInquiryCardProps {
     courseOffer?: { uuid: string; name: string };
 }
 
+// A plain question to the school, or a place in the queue for the one offer the
+// card stands next to: same fields, the words of each mode kept together.
+const COPY = {
+    inquiry: (schoolName: string) => ({
+        title: 'Zapytaj o kurs',
+        successHeading: 'Zapytanie wysłane',
+        successDescription: `${schoolName} dostała Twoje pytanie i odezwie się na podany kontakt. Nie zapisaliśmy Cię na kurs, to było tylko pytanie.`,
+        formLabel: `Zapytanie do szkoły ${schoolName}`,
+        placeholder: 'Np. kiedy startuje najbliższy kurs wieczorowy?',
+        dataNote: `Telefon albo e-mail, wystarczy jedno, szkoła odpowie tym kanałem. Podane dane trafiają wyłącznie do szkoły ${schoolName} i służą wyłącznie odpowiedzi na to pytanie.`,
+        button: 'Wyślij zapytanie',
+    }),
+    waitingList: (schoolName: string, offerName: string) => ({
+        title: 'Zapisz się na listę oczekujących',
+        successHeading: 'Jesteś na liście',
+        successDescription: `${schoolName} odezwie się na podany kontakt, gdy zwolni się miejsce. Nie rezerwujemy miejsca i nie pobraliśmy żadnej opłaty.`,
+        formLabel: `Lista oczekujących: ${offerName}`,
+        placeholder: 'Np. mogę zacząć w każdym terminie.',
+        dataNote: `Telefon albo e-mail, wystarczy jedno, szkoła odpowie tym kanałem. Podane dane trafiają wyłącznie do szkoły ${schoolName} i służą wyłącznie powiadomieniu o wolnym miejscu.`,
+        button: 'Zapisz mnie na listę',
+    }),
+};
+
 /** For the learner who is not ready to buy: no account, no payment, four fields. */
 export const SchoolInquiryCard = ({
     schoolUuid,
@@ -38,10 +62,12 @@ export const SchoolInquiryCard = ({
     categories,
     courseOffer,
 }: SchoolInquiryCardProps) => {
-    const isWaitingList = courseOffer !== undefined;
+    const copy = courseOffer
+        ? COPY.waitingList(schoolName, courseOffer.name)
+        : COPY.inquiry(schoolName);
     const defaultCategory = resolveDefaultInquiryCategory(
         categories,
-        isWaitingList,
+        courseOffer !== undefined,
     );
     const { form, formRef, handleSubmit, pending, state } =
         useHookFormActionState({
@@ -76,11 +102,7 @@ export const SchoolInquiryCard = ({
     return (
         <Card className="h-fit">
             <CardHeader>
-                <CardTitle>
-                    {isWaitingList
-                        ? 'Zapisz się na listę oczekujących'
-                        : 'Zapytaj o kurs'}
-                </CardTitle>
+                <CardTitle>{copy.title}</CardTitle>
             </CardHeader>
             <CardContent>
                 {state.success ? (
@@ -89,15 +111,9 @@ export const SchoolInquiryCard = ({
                             aria-hidden="true"
                             className="text-primary mx-auto size-8"
                         />
-                        <p className="font-bold">
-                            {isWaitingList
-                                ? 'Jesteś na liście'
-                                : 'Zapytanie wysłane'}
-                        </p>
+                        <p className="font-bold">{copy.successHeading}</p>
                         <p className="text-muted-foreground text-sm">
-                            {isWaitingList
-                                ? `${schoolName} odezwie się na podany kontakt, gdy zwolni się miejsce. Nie rezerwujemy miejsca i nie pobraliśmy żadnej opłaty.`
-                                : `${schoolName} dostała Twoje pytanie i odezwie się na podany kontakt. Nie zapisaliśmy Cię na kurs, to było tylko pytanie.`}
+                            {copy.successDescription}
                         </p>
                     </div>
                 ) : (
@@ -107,11 +123,7 @@ export const SchoolInquiryCard = ({
                             onSubmit={handleSubmit}
                             ref={formRef}
                             className="space-y-4"
-                            aria-label={
-                                isWaitingList
-                                    ? `Lista oczekujących: ${courseOffer.name}`
-                                    : `Zapytanie do szkoły ${schoolName}`
-                            }
+                            aria-label={copy.formLabel}
                             noValidate
                         >
                             <input
@@ -127,19 +139,7 @@ export const SchoolInquiryCard = ({
                                 />
                             )}
 
-                            {/* Bot honeypot, hidden from humans and screen readers. */}
-                            <div aria-hidden="true" className="hidden">
-                                <label htmlFor="inquiry-website">
-                                    Nie wypełniaj tego pola
-                                </label>
-                                <input
-                                    id="inquiry-website"
-                                    name="website"
-                                    type="text"
-                                    tabIndex={-1}
-                                    autoComplete="off"
-                                />
-                            </div>
+                            <HoneypotField id="inquiry-website" />
 
                             {state.message && (
                                 <ErrorBox>{state.message}</ErrorBox>
@@ -155,7 +155,7 @@ export const SchoolInquiryCard = ({
                             {/* A queue entry is for one named offer, so the
                                 category is that offer's and asking again would
                                 only create a way for them to disagree. */}
-                            {isWaitingList ? (
+                            {courseOffer ? (
                                 <p className="text-muted-foreground text-sm">
                                     Kurs: {courseOffer.name}
                                 </p>
@@ -191,23 +191,12 @@ export const SchoolInquiryCard = ({
                                 control={form.control}
                                 name="message"
                                 label="Wiadomość"
-                                placeholder={
-                                    isWaitingList
-                                        ? 'Np. mogę zacząć w każdym terminie.'
-                                        : 'Np. kiedy startuje najbliższy kurs wieczorowy?'
-                                }
+                                placeholder={copy.placeholder}
                                 rows={3}
                             />
 
                             <p className="text-muted-foreground text-xs">
-                                Telefon albo e-mail, wystarczy jedno, szkoła
-                                odpowie tym kanałem. Podane dane trafiają
-                                wyłącznie do szkoły {schoolName} i służą
-                                wyłącznie{' '}
-                                {isWaitingList
-                                    ? 'powiadomieniu o wolnym miejscu'
-                                    : 'odpowiedzi na to pytanie'}
-                                .
+                                {copy.dataNote}
                             </p>
 
                             <Button
@@ -216,11 +205,7 @@ export const SchoolInquiryCard = ({
                                 loading={pending}
                                 className="w-full"
                             >
-                                {pending
-                                    ? 'Wysyłamy…'
-                                    : isWaitingList
-                                      ? 'Zapisz mnie na listę'
-                                      : 'Wyślij zapytanie'}
+                                {pending ? 'Wysyłamy…' : copy.button}
                             </Button>
                         </form>
                     </Form>

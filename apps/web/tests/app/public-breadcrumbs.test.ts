@@ -19,7 +19,7 @@ describe('public school tree renders its own breadcrumb path (QA-DESIGN-062)', (
 
             assert.match(
                 source,
-                /const breadcrumbItems = \[/,
+                /const breadcrumbItems = (\[|buildSchoolBreadcrumbItems\()/,
                 'no shared breadcrumbItems array',
             );
             assert.match(

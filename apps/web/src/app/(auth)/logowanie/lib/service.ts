@@ -4,9 +4,9 @@ import { redirect } from 'next/navigation';
 import { collectApiErrorCodes } from '@/lib/api-errors';
 import {
     clearRememberedNextPath,
-    rememberNextPath,
+    redirectToCheckEmail,
 } from '@/lib/auth/remembered-next-path';
-import { appendQueryString, authRoutes, dashboardRoutes } from '@/lib/routes';
+import { dashboardRoutes } from '@/lib/routes';
 import { readAuthTokens, requestAuthTokens, setAuthCookies } from '@/server';
 import { claimGuestTheoryExamSessions } from '@/server/guest-theory-exam';
 
@@ -78,14 +78,7 @@ export const loginService = async (
     ) {
         const data = await readJson(response);
         if (isEmailNotVerifiedResponse(data)) {
-            await rememberNextPath(nextPath);
-
-            const searchParams = new URLSearchParams({ email });
-            if (nextPath) searchParams.set('next', nextPath);
-
-            redirect(
-                appendQueryString(authRoutes.checkEmail.format(), searchParams),
-            );
+            await redirectToCheckEmail(email, nextPath);
         }
 
         throw new LoginUnauthorizedError(`${response.status}`);

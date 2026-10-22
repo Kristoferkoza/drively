@@ -1,8 +1,5 @@
-import { redirect } from 'next/navigation';
-
 import { parseApiErrorMessage } from '@/lib/api-errors';
-import { rememberNextPath } from '@/lib/auth/remembered-next-path';
-import { appendQueryString, authRoutes } from '@/lib/routes';
+import { redirectToCheckEmail } from '@/lib/auth/remembered-next-path';
 
 import { registerGateway } from './gateway';
 import type { RegisterApiPayload } from './schemas';
@@ -50,14 +47,7 @@ export const registerService = async (
     }
 
     if (response.status === 201) {
-        await rememberNextPath(nextPath);
-
-        const searchParams = new URLSearchParams({ email: payload.email });
-        if (nextPath) searchParams.set('next', nextPath);
-
-        redirect(
-            appendQueryString(authRoutes.checkEmail.format(), searchParams),
-        );
+        await redirectToCheckEmail(payload.email, nextPath);
     }
 
     // No account was created, so this is a "try again", not a "you did

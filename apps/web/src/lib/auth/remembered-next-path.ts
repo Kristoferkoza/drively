@@ -1,8 +1,10 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import { BRAND_SLUG } from '@/lib/brand';
+import { appendQueryString, authRoutes } from '@/lib/routes';
 
 import { authCookieOptions } from './cookies';
 import { sanitizeNextPath } from './next-path';
@@ -17,9 +19,7 @@ export const getRememberedNextPath = async (): Promise<string | null> => {
     return sanitizeNextPath(value);
 };
 
-export const rememberNextPath = async (
-    nextPath: string | null,
-): Promise<void> => {
+const rememberNextPath = async (nextPath: string | null): Promise<void> => {
     const sanitizedNextPath = sanitizeNextPath(nextPath);
     if (!sanitizedNextPath) return;
 
@@ -28,6 +28,20 @@ export const rememberNextPath = async (
         ...authCookieOptions,
         maxAge: REMEMBERED_NEXT_PATH_MAX_AGE_SECONDS,
     });
+};
+
+/** An account that has not confirmed its address yet, after sign-up or a refused sign-in. */
+export const redirectToCheckEmail = async (
+    email: string,
+    nextPath: string | null,
+): Promise<never> => {
+    const safeNextPath = sanitizeNextPath(nextPath);
+    await rememberNextPath(safeNextPath);
+
+    const searchParams = new URLSearchParams({ email });
+    if (safeNextPath) searchParams.set('next', safeNextPath);
+
+    redirect(appendQueryString(authRoutes.checkEmail.format(), searchParams));
 };
 
 export const clearRememberedNextPath = async (): Promise<void> => {

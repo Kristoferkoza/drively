@@ -12,6 +12,7 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getSchoolBySlug } from '../../lib/api';
 import {
     buildBreadcrumbJsonLd,
+    buildSchoolBreadcrumbItems,
     buildSchoolLocalBusinessJsonLd,
     buildSchoolMetaDescription,
 } from '../../lib/seo';
@@ -44,28 +45,14 @@ const PublicSchoolPage = async ({ params }: SchoolPageProps) => {
     const school = await getSchoolBySlug(slug);
     if (!school) notFound();
 
-    // Wrong citySlug in URL -> 308 to the canonical path (one version for Google)
-    if (school.citySlug !== citySlug) {
-        permanentRedirect(
-            publicRoutes.school.format({
-                citySlug: school.citySlug,
-                schoolSlug: school.slug,
-            }),
-        );
-    }
-
     const schoolPath = publicRoutes.school.format({
         citySlug: school.citySlug,
         schoolSlug: school.slug,
     });
-    const breadcrumbItems = [
-        { name: 'Szkoły jazdy', path: publicRoutes.schoolsIndex.format() },
-        {
-            name: school.city,
-            path: publicRoutes.city.format({ citySlug: school.citySlug }),
-        },
-        { name: school.name, path: schoolPath },
-    ];
+    // Wrong citySlug in URL -> 308 to the canonical path (one version for Google)
+    if (school.citySlug !== citySlug) permanentRedirect(schoolPath);
+
+    const breadcrumbItems = buildSchoolBreadcrumbItems(school);
 
     return (
         <div className="space-y-8">

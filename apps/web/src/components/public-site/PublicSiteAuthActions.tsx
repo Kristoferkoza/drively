@@ -11,19 +11,14 @@ import { useIsClient } from '@/hooks/use-is-client';
 import { hasSessionFlag } from '@/lib/auth/cookies';
 import { authRoutes, dashboardRoutes, publicRoutes } from '@/lib/routes';
 
-type PublicSiteAuthActionsVariant = 'landing' | 'public' | 'legal';
-
 // Prerendered pages: reading the session on the server would make every one
 // dynamic, so the flag cookie is read after hydration. Until then the visitor's
 // version renders, which is right for a crawler and for the common case.
 export const PublicSiteAuthActions = ({
-    size,
-    variant,
+    longCtaFromXl,
 }: {
-    size: 'xs' | 'sm' | 'default';
-    variant: PublicSiteAuthActionsVariant;
+    longCtaFromXl: boolean;
 }) => {
-    const buttonSize = size === 'default' ? undefined : size;
     const isClient = useIsClient();
     const signedIn = isClient && hasSessionFlag(document.cookie);
     // A school owner here is asked to leave a contact, not to open a learner account.
@@ -34,7 +29,7 @@ export const PublicSiteAuthActions = ({
         return (
             <Button
                 asChild
-                size={buttonSize}
+                size="sm"
                 icon={LayoutDashboard}
                 className="whitespace-nowrap"
             >
@@ -51,7 +46,7 @@ export const PublicSiteAuthActions = ({
             <Button
                 asChild
                 variant="ghost"
-                size={buttonSize}
+                size="sm"
                 className="hidden whitespace-nowrap sm:inline-flex"
             >
                 <Link href={authRoutes.login.format()}>Zaloguj się</Link>
@@ -63,11 +58,11 @@ export const PublicSiteAuthActions = ({
             {offersRegistration && (
                 <Button
                     asChild
-                    size={buttonSize}
+                    size="sm"
                     className="whitespace-nowrap max-sm:px-4"
                 >
                     <Link href={authRoutes.register.format()}>
-                        {variant === 'landing' ? (
+                        {longCtaFromXl ? (
                             <>
                                 {/* Full "darmowe" CTA only from xl; on mid widths the
                                 nav links plus the longer label would overflow the

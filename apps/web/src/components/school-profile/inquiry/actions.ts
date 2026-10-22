@@ -3,13 +3,12 @@
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { isHoneypotFilled } from '@/lib/forms/form-data';
+import { TOO_MANY_REQUESTS_STATUS } from '@/lib/rate-limit-copy';
 import { backendFetch } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import type { FormState } from '@/types/form-state';
 
 import { studentInquirySchema } from './schemas';
-
-const TOO_MANY_REQUESTS = 429;
 
 /** Send one learner inquiry to one school. */
 export const submitStudentInquiry = async (
@@ -66,7 +65,7 @@ export const submitStudentInquiry = async (
         failure: (response) => ({
             success: false,
             message:
-                response.status === TOO_MANY_REQUESTS
+                response.status === TOO_MANY_REQUESTS_STATUS
                     ? 'Za dużo zapytań z tego adresu. Spróbuj później.'
                     : UNEXPECTED_SERVER_ERROR,
         }),

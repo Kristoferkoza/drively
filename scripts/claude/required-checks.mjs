@@ -48,6 +48,7 @@ const GATES = {
     "node scripts/claude/validate-no-em-dash.mjs",
     "node scripts/claude/validate-agent-file-language.mjs",
     "node scripts/claude/validate-commission-rate.mjs",
+    "node scripts/claude/validate-legal-version-parity.mjs",
     "node scripts/claude/validate-dependency-audit.mjs",
     "node scripts/claude/validate-brand.mjs",
     "node scripts/claude/validate-code-duplication.mjs",
@@ -68,6 +69,7 @@ const GATES = {
   mobile: ["pnpm nx check mobile", "pnpm --dir apps/mobile test"],
   webTests: ["pnpm nx test web"],
   commission: ["node scripts/claude/validate-commission-rate.mjs"],
+  legalVersions: ["node scripts/claude/validate-legal-version-parity.mjs"],
   dependencyAudit: ["node scripts/claude/validate-dependency-audit.mjs"],
   duplication: ["node scripts/claude/validate-code-duplication.mjs"],
   fileLength: ["node scripts/claude/validate-file-length.mjs"],
@@ -88,6 +90,9 @@ const SEED_PATH = /apps\/backend\/apps\/common\/(demo_seed|management\/commands\
 // behind it, and the constant is what the code charges.
 const COMMISSION_SOURCE =
   /^(PRODUCT\.md|apps\/backend\/apps\/payments\/constants\.py|docs\/backlog\/finanse\/adr-2026-07-21-model-prowizji\.md)$/;
+// The backend's current legal versions and the numbers the web pages render beside the text.
+const LEGAL_VERSION_SOURCE =
+  /^apps\/(backend\/apps\/users\/legal\.py|web\/src\/app\/\(landing\)\/(regulamin|polityka-prywatnosci)\/lib\/content\.tsx)$/;
 // A dependency bump is when a fresh CVE most likely enters, so the audit fires on the files
 // that name versions, not only on scripts/claude/**.
 const DEPENDENCY_SOURCE = /^(package\.json|pnpm-lock\.yaml|apps\/backend\/requirements(-dev)?\.(txt|lock))$/;
@@ -146,6 +151,7 @@ export function requiredChecksForFiles(files) {
     // a Python constant, and the backend container cannot see two of the three.
     // Touching any of them has to run the check that compares them.
     if (COMMISSION_SOURCE.test(file)) add("commission");
+    if (LEGAL_VERSION_SOURCE.test(file)) add("legalVersions");
     if (DEPENDENCY_SOURCE.test(file)) add("dependencyAudit");
     if (ENV_DOCS_SOURCE.test(file)) add("envDocs");
     // A link breaks where the text is edited or where its target is deleted, both Markdown.

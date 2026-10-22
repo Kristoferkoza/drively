@@ -224,7 +224,10 @@ Wszystkie miejsca używają jednego przycisku wylogowania.
 Backend zapisuje **którą wersję** dokumentu konto zaakceptowało, a nie tylko
 kiedy (`L26-OPER-03`). Numery wersji żyją w jednym miejscu po stronie serwera
 (`apps/users/legal.py`) i to ich podniesienie uruchamia całą resztę: nie ma
-osobnego przełącznika do pamiętania.
+osobnego przełącznika do pamiętania. Strony regulaminu i polityki w webie
+pokazują ten sam numer przy treści (`termsMeta.version`,
+`privacyPolicyMeta.version`), więc wersję podnosi się w obu miejscach w jednej
+zmianie; `scripts/claude/validate-legal-version-parity.mjs` odrzuca rozjazd.
 
 Konto, które zaakceptowało starszą wersję, dostaje ją z powrotem do akceptacji.
 Odpowiedź `/api/v1/auth/me/` niesie `pendingLegalDocuments` z listą dokumentów,

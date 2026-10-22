@@ -6,8 +6,8 @@ Art. 7(1) GDPR asks the controller to demonstrate what was consented to and a ti
 TERMS_DOCUMENT = "terms"
 PRIVACY_DOCUMENT = "privacy"
 
-# Keep in step with the documents themselves: `termsMeta.version` in the web
-# terms page (`app/(landing)/regulamin/lib/content.tsx`) and its privacy twin.
+# The web pages render the same numbers beside the text (`termsMeta.version`,
+# `privacyPolicyMeta.version`); scripts/claude/validate-legal-version-parity.mjs fails on drift.
 CURRENT_TERMS_VERSION = "1.3"
 CURRENT_PRIVACY_VERSION = "1.2"
 

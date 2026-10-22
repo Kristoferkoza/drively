@@ -28,6 +28,17 @@ for (const file of ["apps/mobile/src/features/students/StudentPaperworkGroups.ts
 result = requiredChecksForFiles(["apps/mobile/src/features/feed/tasks.ts"]);
 check("a mobile file no web test reads keeps to the mobile gates", !("webTests" in result.gates), JSON.stringify(result.gates));
 
+for (const file of [
+  "apps/backend/apps/users/legal.py",
+  "apps/web/src/app/(landing)/regulamin/lib/content.tsx",
+  "apps/web/src/app/(landing)/polityka-prywatnosci/lib/content.tsx",
+]) {
+  result = requiredChecksForFiles([file]);
+  check(`${file} compares the legal versions`, "legalVersions" in result.gates, JSON.stringify(result.gates));
+}
+result = requiredChecksForFiles(["apps/web/src/app/(landing)/regulamin/page.tsx"]);
+check("a legal page without the version does not compare them", !("legalVersions" in result.gates));
+
 result = requiredChecksForFiles(["apps/backend/apps/schools/services/lessons.py"]);
 check("backend change requires fast lane", "backendFast" in result.gates && result.capabilities.includes("podman"));
 

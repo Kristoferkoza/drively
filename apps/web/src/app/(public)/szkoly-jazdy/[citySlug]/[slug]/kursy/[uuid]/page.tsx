@@ -14,7 +14,11 @@ import { publicRoutes, searchRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { getPublicCourseOffer, getSchoolBySlug } from '../../../../lib/api';
-import { buildBreadcrumbJsonLd, buildCourseJsonLd } from '../../../../lib/seo';
+import {
+    buildBreadcrumbJsonLd,
+    buildCourseJsonLd,
+    buildSchoolBreadcrumbItems,
+} from '../../../../lib/seo';
 import { PublicOfferDetails } from './components/PublicOfferDetails';
 import { PublicOfferEnrollmentCta } from './components/PublicOfferEnrollmentCta';
 import { PublicOfferPriceSummary } from './components/PublicOfferPriceSummary';
@@ -59,21 +63,13 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
     if (!data) notFound();
 
     const { school, offer } = data;
-    if (school.citySlug !== citySlug) {
-        permanentRedirect(
-            publicRoutes.courseOffer.format({
-                citySlug: school.citySlug,
-                schoolSlug: school.slug,
-                courseUuid: uuid,
-            }),
-        );
-    }
-
     const offerPath = publicRoutes.courseOffer.format({
         citySlug: school.citySlug,
         schoolSlug: school.slug,
         courseUuid: uuid,
     });
+    if (school.citySlug !== citySlug) permanentRedirect(offerPath);
+
     const saleBlockedReason = getCourseSaleBlockedReason(offer);
     const isSoldOut = offer.seatsLeft === 0;
     // Signing up returns to the panel offer, where the checkout lives. Enrolling needs an
@@ -82,18 +78,7 @@ const PublicOfferPage = async ({ params }: OfferPageProps) => {
         courseUuid: uuid,
     });
     const breadcrumbItems = [
-        { name: 'Szkoły jazdy', path: publicRoutes.schoolsIndex.format() },
-        {
-            name: school.city,
-            path: publicRoutes.city.format({ citySlug: school.citySlug }),
-        },
-        {
-            name: school.name,
-            path: publicRoutes.school.format({
-                citySlug: school.citySlug,
-                schoolSlug: school.slug,
-            }),
-        },
+        ...buildSchoolBreadcrumbItems(school),
         { name: offer.name, path: offerPath },
     ];
 

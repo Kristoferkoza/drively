@@ -3,6 +3,7 @@
 import { responseSucceeded, runMutationAction } from '@/lib/actions';
 import { INVALID_DATA_MESSAGE, UNEXPECTED_SERVER_ERROR } from '@/lib/errors';
 import { isHoneypotFilled } from '@/lib/forms/form-data';
+import { TOO_MANY_REQUESTS_STATUS } from '@/lib/rate-limit-copy';
 import type { FormState } from '@/types/form-state';
 
 import { schoolLeadGateway } from './gateway';
@@ -11,8 +12,6 @@ import {
     normalizeLeadSource,
     schoolLeadSchema,
 } from './schemas';
-
-const TOO_MANY_REQUESTS = 429;
 
 export const submitSchoolLead = async (
     _prev: FormState,
@@ -66,7 +65,7 @@ export const submitSchoolLead = async (
         failure: (response) => ({
             success: false,
             message:
-                response.status === TOO_MANY_REQUESTS
+                response.status === TOO_MANY_REQUESTS_STATUS
                     ? 'Za dużo zgłoszeń z tego adresu. Spróbuj później.'
                     : UNEXPECTED_SERVER_ERROR,
         }),

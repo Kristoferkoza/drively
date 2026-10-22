@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { hasEnoughPhoneDigits } from '@/lib/forms/phone-digits';
+
 // One schema validates the submission and describes the field options, so the
 // list cannot drift between the select and the validation. The backend validates
 // everything again: this is a convenience, not a gate.
@@ -47,11 +49,6 @@ const instructorCountValues = LEAD_INSTRUCTOR_COUNT_OPTIONS.map(
     (option) => option.value,
 ) as [string, ...string[]];
 
-// This is how many digits a Polish domestic number has. Loosely checked: a
-// school with an unusual number is still a school, and a form that rejects it
-// fails at its one job.
-const MINIMUM_PHONE_DIGITS = 9;
-
 export const schoolLeadSchema = z
     .object({
         schoolName: z.string().trim().min(2, 'Podaj nazwę szkoły.').max(200),
@@ -67,8 +64,7 @@ export const schoolLeadSchema = z
             .trim()
             .max(32)
             .refine(
-                (value) =>
-                    (value.match(/\d/g) ?? []).length >= MINIMUM_PHONE_DIGITS,
+                hasEnoughPhoneDigits,
                 'Podaj numer telefonu, na który możemy zadzwonić.',
             ),
         email: z.email('Podaj poprawny adres e-mail.').max(254),

@@ -30,7 +30,6 @@ const LandingPage = async () => {
             variant="landing"
             items={publicNavItems}
             navLabel="Nawigacja landing page"
-            showThemeToggle
         >
             <HeroSection />
             <HowItWorksSection />
