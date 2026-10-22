@@ -34,6 +34,7 @@ const buildDocumentation = (): LessonDocumentation =>
             uuid: '33333333-3333-4333-8333-333333333333',
             status: 'draft',
             statusLabel: 'Szkic',
+            isFrozen: false,
             lessonDate: '2026-06-29',
             startedAt: '2026-06-29T09:00:00+02:00',
             endedAt: '2026-06-29T10:30:00+02:00',

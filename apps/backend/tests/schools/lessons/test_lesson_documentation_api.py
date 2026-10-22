@@ -396,6 +396,9 @@ def test_instructor_can_sign_student_confirm_and_lock_own_official_entry():
 
     client = authenticated_client(instructor_user)
 
+    unsigned_response = client.get(_documentation_url(school, lesson))
+    assert unsigned_response.data["officialEntry"]["isFrozen"] is False
+
     instructor_response = client.post(
         _instructor_signature_url(school, lesson),
         {"signatureMethod": "session_confirmation"},
@@ -403,6 +406,8 @@ def test_instructor_can_sign_student_confirm_and_lock_own_official_entry():
     )
 
     assert instructor_response.status_code == 200
+    # One signature freezes the entry; the web reads this instead of the signature dates.
+    assert instructor_response.data["officialEntry"]["isFrozen"] is True
     assert instructor_response.data["officialEntry"]["instructorSignedAt"] is not None
     assert instructor_response.data["officialEntry"]["instructorSignatureMethod"] == (
         "SESSION_CONFIRMATION"

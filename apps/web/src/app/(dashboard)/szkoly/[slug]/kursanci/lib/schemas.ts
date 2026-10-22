@@ -6,6 +6,8 @@ import {
     instructorAssignmentProposalReasonSchema,
     instructorAssignmentProposalSchema,
     studentWaitEstimateSchema,
+    waitingInstructorActiveProposalSchema,
+    waitingInstructorFormalitiesSchema,
 } from '@/lib/instructor-assignment/schemas';
 import { drivingLessonSchema } from '@/lib/lesson/schemas';
 import { paginatedSchema } from '@/lib/pagination';
@@ -20,7 +22,6 @@ import {
     courseSettlementStateSchema,
     paymentStatusSchema,
 } from '@/lib/status/payments';
-import { formalitiesStatusSchema } from '@/lib/status/readiness';
 
 const courseProgressSectionSchema = z.object({
     done: z.number().min(0),
@@ -245,23 +246,6 @@ const schoolStudentsResponseSchema = paginatedSchema(
     activeCount: z.number().int().min(0),
     withoutInstructorCount: z.number().int().min(0),
     unpaidCount: z.number().int().min(0),
-});
-
-const waitingInstructorFormalitiesSchema = z.object({
-    status: formalitiesStatusSchema,
-    label: z.string(),
-    missingCount: z.number().int().min(0),
-    acceptedCount: z.number().int().min(0),
-    requiredCount: z.number().int().min(0),
-});
-
-const waitingInstructorActiveProposalSchema = z.object({
-    uuid: z.uuid(),
-    proposedInstructorName: z.string(),
-    reason: instructorAssignmentProposalReasonSchema,
-    reasonLabel: z.string(),
-    expiresAt: dateTimeSchema,
-    createdAt: dateTimeSchema,
 });
 
 const schoolWaitingInstructorStudentSchema = schoolStudentSchema.extend({

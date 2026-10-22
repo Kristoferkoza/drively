@@ -26,9 +26,10 @@ import type {
 
 import { getLessonAvailableSlotsAction } from '../../lib/actions/slots';
 import { parseLessonSourceKey } from '../../lib/lesson-source';
-import type {
-    LessonScheduleFormData,
-    LessonScheduleFormInput,
+import {
+    durationMinutesSchema,
+    type LessonScheduleFormData,
+    type LessonScheduleFormInput,
 } from '../../lib/schemas';
 
 type LessonScheduleForm = UseFormReturn<
@@ -87,13 +88,8 @@ const isUuidString = (value: unknown): value is string =>
     );
 
 const normalizeDuration = (value: unknown): number | null => {
-    const duration = typeof value === 'number' ? value : Number(value);
-
-    if (!Number.isInteger(duration) || duration < 30 || duration > 240) {
-        return null;
-    }
-
-    return duration;
+    const parsed = durationMinutesSchema.safeParse(value);
+    return parsed.success ? parsed.data : null;
 };
 
 export const LessonAvailableSlotsPicker = ({

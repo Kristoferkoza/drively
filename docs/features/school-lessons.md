@@ -525,6 +525,10 @@ Zamknięcie karty **blokuje wpis**. Od tego momentu poprawka wymaga korekty z
 uzasadnieniem, zatwierdzanej przez szkołę, i potwierdzenie mówi to przed
 kliknięciem.
 
+Już pierwszy podpis, instruktora albo kursanta, zamraża wpis: okno nie daje go
+edytować i proponuje korektę. O tym, czy wpis jest zamrożony, decyduje backend
+polem `isFrozen` wpisu oficjalnego; panel nie wylicza tego z dat podpisów.
+
 Zgłoszenie korekty wymaga osobnego uprawnienia, którego domyślnie nie mają ani
 instruktor, ani sekretariat, tylko właściciel szkoły. Ekran karty w aplikacji
 mobilnej nazywa to wprost temu, kto go nie ma: karta zamknięta mówi, do kogo

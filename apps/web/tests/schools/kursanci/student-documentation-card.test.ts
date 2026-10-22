@@ -13,8 +13,8 @@ const cardSource = readFileSync(
     'src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentDocumentationCard.tsx',
     'utf8',
 );
-const pageSource = readFileSync(
-    'src/app/(dashboard)/szkoly/[slug]/kursanci/[courseuuid]/StudentDetailsPageContent.tsx',
+const lessonsTabSource = readFileSync(
+    'src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentLessonsTab.tsx',
     'utf8',
 );
 
@@ -69,8 +69,8 @@ describe('training documentation card', () => {
         );
     });
 
-    it('the student page fetches the card alongside the rest of the data', () => {
-        assert.match(pageSource, /getSchoolEnrollmentDocumentationCard/);
-        assert.match(pageSource, /documentationCard=\{documentationCard\}/);
+    it('the lessons tab fetches the card it shows', () => {
+        assert.match(lessonsTabSource, /getSchoolEnrollmentDocumentationCard/);
+        assert.match(lessonsTabSource, /card=\{documentationCard\}/);
     });
 });

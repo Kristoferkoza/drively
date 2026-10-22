@@ -6,7 +6,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { getWaitEstimateVariant } from '@/lib/status/instructor-assignment';
 import { formatDaysPl } from '@/utils/pluralize-pl';
 
-import type { SchoolWaitingInstructorStudent } from '../../(students)/lib/schemas';
+import type { DashboardWaitingStudent } from '../../(students)/lib/schemas';
 import { OperationsQueueCard } from './OperationsQueueCard';
 import { QueueStudentRow } from './QueueStudentRow';
 
@@ -26,7 +26,7 @@ export const WaitingInstructorDashboardCard = ({
     marker,
 }: {
     schoolSlug: string;
-    students: SchoolWaitingInstructorStudent[];
+    students: DashboardWaitingStudent[];
     totalCount: number;
     /** Set on the standalone tab, where this card is the whole subject. */
     marker?: boolean;

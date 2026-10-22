@@ -11,6 +11,10 @@ import {
     getSchoolAvailability,
     getSchoolLessonAvailableSlots,
 } from '../../../lib/api/school';
+import { durationMinutesSchema } from '../schemas';
+
+// The grid of start times the picker offers, also when the search finds nothing.
+const SLOT_STEP_MINUTES = 30;
 
 const lessonAvailableSlotsActionSchema = z
     .object({
@@ -18,7 +22,7 @@ const lessonAvailableSlotsActionSchema = z
         instructorUuid: z.uuid(),
         lessonDate: z.iso.date(),
         dateTo: z.iso.date().optional(),
-        durationMinutes: z.coerce.number().int().min(30).max(240),
+        durationMinutes: durationMinutesSchema,
         vehicleUuid: z.uuid().optional(),
         enrollmentUuid: z.uuid().optional(),
         drivingHourBalanceUuid: z.uuid().optional(),
@@ -80,7 +84,7 @@ const buildEmptySlotsResponse = (
         dateFrom: input.lessonDate,
         dateTo,
         durationMinutes: input.durationMinutes,
-        stepMinutes: 30,
+        stepMinutes: SLOT_STEP_MINUTES,
         days: getIsoDateRange(input.lessonDate, dateTo).map((date) => ({
             date,
             weekday: getIsoWeekday(date),
@@ -111,7 +115,7 @@ export async function getLessonAvailableSlotsAction(
                 dateFrom: parsed.data.lessonDate,
                 dateTo: parsed.data.dateTo ?? parsed.data.lessonDate,
                 durationMinutes: parsed.data.durationMinutes,
-                stepMinutes: 30,
+                stepMinutes: SLOT_STEP_MINUTES,
                 vehicleUuid: parsed.data.vehicleUuid,
                 enrollmentUuid: parsed.data.enrollmentUuid,
                 drivingHourBalanceUuid: parsed.data.drivingHourBalanceUuid,

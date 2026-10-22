@@ -50,11 +50,18 @@ const lessonDateSchema = z
         error: 'Wybierz poprawną datę lekcji.',
     });
 
-const durationMinutesSchema = z.coerce
+// The free-slot search refuses any other length, so a lesson planned through it stays within the same range.
+export const LESSON_DURATION_MINUTES = { min: 30, max: 240 } as const;
+
+export const durationMinutesSchema = z.coerce
     .number()
     .int({ error: 'Długość jazdy musi być pełną liczbą minut.' })
-    .min(30, { error: 'Jazda musi trwać przynajmniej 30 minut.' })
-    .max(240, { error: 'Jazda może trwać maksymalnie 240 minut.' });
+    .min(LESSON_DURATION_MINUTES.min, {
+        error: `Jazda musi trwać przynajmniej ${LESSON_DURATION_MINUTES.min} minut.`,
+    })
+    .max(LESSON_DURATION_MINUTES.max, {
+        error: `Jazda może trwać maksymalnie ${LESSON_DURATION_MINUTES.max} minut.`,
+    });
 
 const booleanFormSchema = z.preprocess(
     (value) => value === true || value === 'true',

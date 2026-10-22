@@ -24,9 +24,10 @@ import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
 import { StudentNoAccountNotice } from '../../../kursanci/components/StudentNoAccountNotice';
 import { parseLessonSourceKey } from '../../lib/lesson-source';
-import type {
-    LessonScheduleFormData,
-    LessonScheduleFormInput,
+import {
+    LESSON_DURATION_MINUTES,
+    type LessonScheduleFormData,
+    type LessonScheduleFormInput,
 } from '../../lib/schemas';
 import { useSchoolHoursWarning } from '../../lib/use-school-hours-warning';
 import { LessonAvailableSlotsPicker } from './LessonAvailableSlotsPicker';
@@ -196,8 +197,8 @@ export const LessonScheduleFields = ({
                     name="durationMinutes"
                     label="Długość jazdy (min)"
                     type="number"
-                    min={30}
-                    max={240}
+                    min={LESSON_DURATION_MINUTES.min}
+                    max={LESSON_DURATION_MINUTES.max}
                     step={15}
                     required
                 />

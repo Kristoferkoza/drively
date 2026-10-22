@@ -8,10 +8,10 @@ import { weeklyAvailabilitySchema } from '@/lib/time';
 
 import { staffStatsSchema } from '../../(staff)/lib/schemas';
 import {
+    dashboardWaitingStudentSchema,
     firstLessonPlanningStudentSchema,
     instructorDashboardStudentSchema,
     pendingInstructorProposalSchema,
-    schoolWaitingInstructorStudentSchema,
     studentsCardStatsSchema,
 } from '../../(students)/lib/schemas';
 import { vehiclesPreviewStatsSchema } from '../../(vehicles)/lib/schemas';
@@ -48,7 +48,7 @@ const schoolDashboardSchema = z.object({
     pendingLessonsCount: z.int().nonnegative(),
     myPendingLessons: drivingLessonsSchema,
     myStudents: z.array(instructorDashboardStudentSchema),
-    studentsWaitingForInstructor: z.array(schoolWaitingInstructorStudentSchema),
+    studentsWaitingForInstructor: z.array(dashboardWaitingStudentSchema),
     studentsWaitingForInstructorCount: z.int().nonnegative(),
     studentsWithoutFirstLesson: z.array(firstLessonPlanningStudentSchema),
     studentsWithoutFirstLessonCount: z.int().nonnegative(),

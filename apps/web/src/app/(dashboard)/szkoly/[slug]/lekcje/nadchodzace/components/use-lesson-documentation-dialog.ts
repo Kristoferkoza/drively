@@ -49,11 +49,7 @@ export const useLessonDocumentationDialog = (
     const officialEntryEditable = Boolean(
         documentation?.officialEntry &&
         documentation.permissions.canEditOfficialEntry &&
-        !documentation.officialEntry.instructorSignedAt &&
-        !documentation.officialEntry.studentSignedAt &&
-        !documentation.officialEntry.lockedAt &&
-        documentation.officialEntry.status !== 'signed' &&
-        documentation.officialEntry.status !== 'locked',
+        !documentation.officialEntry.isFrozen,
     );
     // Only an edit that changed something is worth a question on close.
     const dirty = Boolean(

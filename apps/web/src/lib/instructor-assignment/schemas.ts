@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { dateTimeSchema } from '@/lib/schemas/transforms';
+import { formalitiesStatusSchema } from '@/lib/status/readiness';
 
 const instructorAssignmentProposalStatusSchema = z.enum([
     'PENDING',
@@ -54,4 +55,21 @@ export const studentWaitEstimateSchema = z.object({
     queuePosition: z.number().int().min(1).nullable(),
     waitingStudentsCount: z.number().int().min(0),
     instructorActiveStudentsCount: z.number().int().min(0).nullable(),
+});
+
+export const waitingInstructorFormalitiesSchema = z.object({
+    status: formalitiesStatusSchema,
+    label: z.string(),
+    missingCount: z.number().int().min(0),
+    acceptedCount: z.number().int().min(0),
+    requiredCount: z.number().int().min(0),
+});
+
+export const waitingInstructorActiveProposalSchema = z.object({
+    uuid: z.uuid(),
+    proposedInstructorName: z.string(),
+    reason: instructorAssignmentProposalReasonSchema,
+    reasonLabel: z.string(),
+    expiresAt: dateTimeSchema,
+    createdAt: dateTimeSchema,
 });

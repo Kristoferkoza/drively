@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState } from 'react';
+import { useActionState, useId } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { Banknote, CircleAlert, Trash2, Undo2, Wallet } from 'lucide-react';
@@ -37,61 +37,110 @@ import { StudentInstallmentDialog } from './StudentInstallmentDialog';
 
 const INITIAL_STATE: FormState = { success: false };
 
-/** The submit button is portalled outside the `<form>`, so it targets the form by id. */
-const ConfirmInstallmentAction = ({
-    formId,
-    formAction,
-    schoolSlug,
-    courseUuid,
-    installmentUuid,
-    pending,
-    icon: Icon,
-    label,
-    dialogTitle,
-    dialogDescription,
-    confirmLabel,
-    variant,
-}: {
-    formId: string;
-    formAction: (formData: FormData) => void;
-    schoolSlug: string;
-    courseUuid: string;
-    installmentUuid: string;
-    pending: boolean;
+type CourseInstallment = CourseInstallmentSummary['installments'][number];
+
+interface InstallmentActionConfig {
+    action: (prev: FormState, formData: FormData) => Promise<FormState>;
     icon: LucideIcon;
     label: string;
-    dialogTitle: string;
-    dialogDescription: string;
-    confirmLabel: string;
     /** `destructive` for undoing a payment or deleting an instalment; recording one stays default. */
-    variant?: 'default' | 'destructive';
-}) => (
-    <form id={formId} action={formAction}>
-        <input type="hidden" name="schoolSlug" value={schoolSlug} />
-        <input type="hidden" name="courseUuid" value={courseUuid} />
-        <input type="hidden" name="installmentUuid" value={installmentUuid} />
+    variant: 'default' | 'destructive';
+    confirmLabel: string;
+    getCopy: (installment: CourseInstallment) => {
+        title: string;
+        description: string;
+    };
+}
 
-        <ConfirmDialog
-            variant={variant}
-            trigger={
-                <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    icon={Icon}
-                    disabled={pending}
-                >
-                    {pending && <Spinner />}
-                    {label}
-                </Button>
-            }
-            title={dialogTitle}
-            description={dialogDescription}
-            confirmLabel={confirmLabel}
-            form={formId}
-        />
-    </form>
-);
+const UNMARK_INSTALLMENT_PAYMENT: InstallmentActionConfig = {
+    action: unmarkStudentInstallmentPaid,
+    icon: Undo2,
+    label: 'Cofnij wpłatę',
+    variant: 'destructive',
+    confirmLabel: 'Cofnij wpłatę',
+    getCopy: () => ({
+        title: 'Cofnąć odnotowaną wpłatę?',
+        description:
+            'Rata znów będzie nieopłacona. Poprawiaj to tylko wtedy, gdy wpłata została odnotowana przez pomyłkę.',
+    }),
+};
+
+const DELETE_INSTALLMENT: InstallmentActionConfig = {
+    action: deleteStudentInstallment,
+    icon: Trash2,
+    label: 'Usuń',
+    variant: 'destructive',
+    confirmLabel: 'Usuń ratę',
+    getCopy: () => ({
+        title: 'Usunąć ratę z harmonogramu?',
+        description:
+            'Tej operacji nie można cofnąć. Rata zniknie z harmonogramu i z wydruku umowy.',
+    }),
+};
+
+// Money, so it asks first, like undoing a payment does.
+const RECORD_INSTALLMENT_PAYMENT: InstallmentActionConfig = {
+    action: markStudentInstallmentPaid,
+    icon: Banknote,
+    label: 'Odnotuj wpłatę',
+    variant: 'default',
+    confirmLabel: 'Odnotuj wpłatę',
+    getCopy: getRecordPaymentCopy,
+};
+
+/** The submit button is portalled outside the `<form>`, so it targets the form by id. */
+const ConfirmInstallmentAction = ({
+    config,
+    installment,
+    schoolSlug,
+    courseUuid,
+}: {
+    config: InstallmentActionConfig;
+    installment: CourseInstallment;
+    schoolSlug: string;
+    courseUuid: string;
+}) => {
+    const router = useRouter();
+    const formId = useId();
+    const [state, formAction, pending] = useActionState(
+        config.action,
+        INITIAL_STATE,
+    );
+    useFormStateToast(state, { onSuccess: () => router.refresh() });
+    const copy = config.getCopy(installment);
+
+    return (
+        <form id={formId} action={formAction}>
+            <input type="hidden" name="schoolSlug" value={schoolSlug} />
+            <input type="hidden" name="courseUuid" value={courseUuid} />
+            <input
+                type="hidden"
+                name="installmentUuid"
+                value={installment.uuid}
+            />
+
+            <ConfirmDialog
+                variant={config.variant}
+                trigger={
+                    <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        icon={config.icon}
+                        disabled={pending}
+                    >
+                        {pending && <Spinner />}
+                        {config.label}
+                    </Button>
+                }
+                title={copy.title}
+                description={copy.description}
+                confirmLabel={config.confirmLabel}
+                form={formId}
+            />
+        </form>
+    );
+};
 
 /** An overdue instalment never blocks anything: the school decides whether to keep teaching. */
 export const StudentInstallmentsCard = ({
@@ -105,24 +154,6 @@ export const StudentInstallmentsCard = ({
     courseUuid: string;
     canManage: boolean;
 }) => {
-    const router = useRouter();
-    const [payState, payAction, paying] = useActionState(
-        markStudentInstallmentPaid,
-        INITIAL_STATE,
-    );
-    const [unmarkState, unmarkAction, unmarking] = useActionState(
-        unmarkStudentInstallmentPaid,
-        INITIAL_STATE,
-    );
-    const [deleteState, deleteAction, deleting] = useActionState(
-        deleteStudentInstallment,
-        INITIAL_STATE,
-    );
-
-    useFormStateToast(payState, { onSuccess: () => router.refresh() });
-    useFormStateToast(unmarkState, { onSuccess: () => router.refresh() });
-    useFormStateToast(deleteState, { onSuccess: () => router.refresh() });
-
     if (!summary) return null;
 
     return (
@@ -221,20 +252,12 @@ export const StudentInstallmentsCard = ({
                                         </Badge>
                                         {canManage && (
                                             <ConfirmInstallmentAction
-                                                formId={`unmark-installment-${installment.uuid}`}
-                                                formAction={unmarkAction}
+                                                config={
+                                                    UNMARK_INSTALLMENT_PAYMENT
+                                                }
+                                                installment={installment}
                                                 schoolSlug={schoolSlug}
                                                 courseUuid={courseUuid}
-                                                installmentUuid={
-                                                    installment.uuid
-                                                }
-                                                pending={unmarking}
-                                                icon={Undo2}
-                                                label="Cofnij wpłatę"
-                                                dialogTitle="Cofnąć odnotowaną wpłatę?"
-                                                dialogDescription="Rata znów będzie nieopłacona. Poprawiaj to tylko wtedy, gdy wpłata została odnotowana przez pomyłkę."
-                                                confirmLabel="Cofnij wpłatę"
-                                                variant="destructive"
                                             />
                                         )}
                                     </div>
@@ -253,44 +276,18 @@ export const StudentInstallmentsCard = ({
                                                     installment={installment}
                                                 />
                                                 <ConfirmInstallmentAction
-                                                    formId={`delete-installment-${installment.uuid}`}
-                                                    formAction={deleteAction}
+                                                    config={DELETE_INSTALLMENT}
+                                                    installment={installment}
                                                     schoolSlug={schoolSlug}
                                                     courseUuid={courseUuid}
-                                                    installmentUuid={
-                                                        installment.uuid
-                                                    }
-                                                    pending={deleting}
-                                                    icon={Trash2}
-                                                    label="Usuń"
-                                                    dialogTitle="Usunąć ratę z harmonogramu?"
-                                                    dialogDescription="Tej operacji nie można cofnąć. Rata zniknie z harmonogramu i z wydruku umowy."
-                                                    confirmLabel="Usuń ratę"
-                                                    variant="destructive"
                                                 />
-                                                {/* Money, so it asks first, like undoing a payment does. */}
                                                 <ConfirmInstallmentAction
-                                                    formId={`pay-installment-${installment.uuid}`}
-                                                    formAction={payAction}
+                                                    config={
+                                                        RECORD_INSTALLMENT_PAYMENT
+                                                    }
+                                                    installment={installment}
                                                     schoolSlug={schoolSlug}
                                                     courseUuid={courseUuid}
-                                                    installmentUuid={
-                                                        installment.uuid
-                                                    }
-                                                    pending={paying}
-                                                    icon={Banknote}
-                                                    label="Odnotuj wpłatę"
-                                                    dialogTitle={
-                                                        getRecordPaymentCopy(
-                                                            installment,
-                                                        ).title
-                                                    }
-                                                    dialogDescription={
-                                                        getRecordPaymentCopy(
-                                                            installment,
-                                                        ).description
-                                                    }
-                                                    confirmLabel="Odnotuj wpłatę"
                                                 />
                                             </>
                                         )}

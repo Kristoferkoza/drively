@@ -14,7 +14,6 @@ import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { LessonDocumentationAmendmentForm } from './LessonDocumentationAmendmentForm';
 import { LessonDocumentationAmendmentList } from './LessonDocumentationAmendmentList';
-import { canRequestAmendmentForEntry } from './lesson-documentation-amendment-fields';
 import { Section } from './lesson-documentation-fields';
 
 export const LessonDocumentationAmendmentsPanel = ({
@@ -49,8 +48,7 @@ export const LessonDocumentationAmendmentsPanel = ({
     // the backend offers a target, even on an entry nobody has signed yet.
     const hasStatusOption = (amendments?.statusOptions ?? []).length > 0;
     const formEnabled =
-        canRequest &&
-        (canRequestAmendmentForEntry(officialEntry) || hasStatusOption);
+        canRequest && (Boolean(officialEntry?.isFrozen) || hasStatusOption);
 
     return (
         <Section

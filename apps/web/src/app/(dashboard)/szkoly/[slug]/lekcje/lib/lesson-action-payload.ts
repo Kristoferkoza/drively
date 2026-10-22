@@ -19,7 +19,7 @@ import {
     type LessonScheduleFormData,
 } from './schemas';
 
-interface LessonPayload {
+interface LessonPayloadBase {
     enrollmentUuid?: string;
     drivingHourBalanceUuid?: string;
     instructorUuid: string;
@@ -30,8 +30,16 @@ interface LessonPayload {
     topic: string;
     startLocation: string;
     startLocationNote: string;
-    requiresStudentConfirmation?: boolean;
     extendAvailability?: boolean;
+}
+
+interface LessonPayload extends LessonPayloadBase {
+    requiresStudentConfirmation?: boolean;
+}
+
+// A backdated lesson carries a completion note and never a confirmation request.
+interface BackdatedLessonPayload extends LessonPayloadBase {
+    completionNote: string;
 }
 
 export interface LessonMutationInput {
@@ -50,9 +58,7 @@ const buildValidationFailure = <TInput>(
 ): ValidationResult<TInput> => ({
     success: false,
     message: INVALID_LESSON_FORM_MESSAGE,
-    ...(hasFieldErrors(fieldErrors)
-        ? { fieldErrors: fieldErrors as Record<string, string> }
-        : {}),
+    ...(hasFieldErrors(fieldErrors) ? { fieldErrors } : {}),
 });
 
 const getScheduleValidationFailure = <TInput>(
@@ -94,7 +100,7 @@ const getBaseScheduleFormInput = (formData: FormData) => ({
 
 const buildBasePayload = (
     input: LessonScheduleFormData | BackdatedLessonScheduleFormData,
-) => {
+): LessonPayloadBase | null => {
     const dateTimes = buildLessonDateTimeRange(input);
     if (!dateTimes) return null;
 
@@ -130,58 +136,23 @@ const getLessonScheduleFormInput = (formData: FormData) => {
     };
 };
 
-const buildLessonPayload = (
-    input: LessonScheduleFormData,
-): LessonPayload | null => {
-    const base = buildBasePayload(input);
-    return base
-        ? {
-              ...base,
-              requiresStudentConfirmation: input.requiresStudentConfirmation,
-          }
-        : null;
-};
-
-export const getCreateLessonInput = (
-    formData: FormData,
-): ValidationResult<LessonMutationInput> => {
-    const parsed = lessonScheduleSchema.safeParse(
-        getLessonScheduleFormInput(formData),
-    );
+// Every lesson form parses alike; only the schema and the fields its payload adds differ.
+const toLessonInput = <
+    TData extends LessonScheduleFormData | BackdatedLessonScheduleFormData,
+    TExtra,
+>(
+    parsed: z.ZodSafeParseResult<TData>,
+    getExtraPayload: (data: TData) => TExtra,
+): ValidationResult<{
+    schoolSlug: string;
+    payload: LessonPayloadBase & TExtra;
+}> => {
     if (!parsed.success) {
         return getScheduleValidationFailure(parsed.error);
     }
 
-    const payload = buildLessonPayload(parsed.data);
-    if (!payload) {
-        return buildValidationFailure({
-            lessonSourceKey: 'Wybierz poprawnego kursanta albo saldo godzin.',
-        });
-    }
-
-    return {
-        success: true,
-        data: { schoolSlug: parsed.data.schoolSlug, payload },
-    };
-};
-
-export const getRescheduleLessonInput = (
-    formData: FormData,
-): ValidationResult<LessonRescheduleInput> => {
-    const parsed = lessonScheduleSchema.safeParse(
-        getLessonScheduleFormInput(formData),
-    );
-    if (!parsed.success) {
-        return getScheduleValidationFailure(parsed.error);
-    }
-    if (!parsed.data.lessonUuid) {
-        return buildValidationFailure({
-            lessonUuid: 'Nie można ustalić lekcji do przełożenia.',
-        });
-    }
-
-    const payload = buildLessonPayload(parsed.data);
-    if (!payload) {
+    const base = buildBasePayload(parsed.data);
+    if (!base) {
         return buildValidationFailure({
             lessonSourceKey: 'Wybierz poprawnego kursanta albo saldo godzin.',
         });
@@ -191,67 +162,61 @@ export const getRescheduleLessonInput = (
         success: true,
         data: {
             schoolSlug: parsed.data.schoolSlug,
-            lessonUuid: parsed.data.lessonUuid,
-            payload,
+            payload: { ...base, ...getExtraPayload(parsed.data) },
         },
     };
 };
 
-interface BackdatedLessonPayload {
-    enrollmentUuid?: string;
-    drivingHourBalanceUuid?: string;
-    instructorUuid: string;
-    vehicleUuid: string;
-    category: string;
-    startsAt: string;
-    endsAt: string;
-    topic: string;
-    startLocation: string;
-    startLocationNote: string;
-    completionNote: string;
-    extendAvailability?: boolean;
-}
+const getConfirmationPayload = ({
+    requiresStudentConfirmation,
+}: LessonScheduleFormData) => ({ requiresStudentConfirmation });
+
+export const getCreateLessonInput = (
+    formData: FormData,
+): ValidationResult<LessonMutationInput> =>
+    toLessonInput(
+        lessonScheduleSchema.safeParse(getLessonScheduleFormInput(formData)),
+        getConfirmationPayload,
+    );
+
+export const getRescheduleLessonInput = (
+    formData: FormData,
+): ValidationResult<LessonRescheduleInput> => {
+    const parsed = lessonScheduleSchema.safeParse(
+        getLessonScheduleFormInput(formData),
+    );
+    const result = toLessonInput(parsed, getConfirmationPayload);
+    if (!result.success) return result;
+
+    const lessonUuid = parsed.data?.lessonUuid;
+    if (!lessonUuid) {
+        return buildValidationFailure({
+            lessonUuid: 'Nie można ustalić lekcji do przełożenia.',
+        });
+    }
+
+    return { success: true, data: { ...result.data, lessonUuid } };
+};
 
 export interface BackdatedLessonMutationInput {
     schoolSlug: string;
     payload: BackdatedLessonPayload;
 }
 
-// A backdated lesson carries a completion note and never a confirmation request.
 const getBackdatedLessonScheduleFormInput = (formData: FormData) => ({
     ...getBaseScheduleFormInput(formData),
     completionNote: getStringValue(formData, 'completionNote'),
 });
 
-const buildBackdatedLessonPayload = (
-    input: BackdatedLessonScheduleFormData,
-): BackdatedLessonPayload | null => {
-    const base = buildBasePayload(input);
-    return base ? { ...base, completionNote: input.completionNote } : null;
-};
-
 export const getCreateBackdatedLessonInput = (
     formData: FormData,
-): ValidationResult<BackdatedLessonMutationInput> => {
-    const parsed = backdatedLessonScheduleSchema.safeParse(
-        getBackdatedLessonScheduleFormInput(formData),
+): ValidationResult<BackdatedLessonMutationInput> =>
+    toLessonInput(
+        backdatedLessonScheduleSchema.safeParse(
+            getBackdatedLessonScheduleFormInput(formData),
+        ),
+        ({ completionNote }) => ({ completionNote }),
     );
-    if (!parsed.success) {
-        return getScheduleValidationFailure(parsed.error);
-    }
-
-    const payload = buildBackdatedLessonPayload(parsed.data);
-    if (!payload) {
-        return buildValidationFailure({
-            lessonSourceKey: 'Wybierz poprawnego kursanta albo saldo godzin.',
-        });
-    }
-
-    return {
-        success: true,
-        data: { schoolSlug: parsed.data.schoolSlug, payload },
-    };
-};
 
 export const getCancelLessonInput = (
     formData: FormData,

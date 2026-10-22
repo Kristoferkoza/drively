@@ -55,15 +55,9 @@ export const LessonActionsMenu = ({
     const triggerRef = useRef<HTMLButtonElement>(null);
     const returnHref = useLessonReturnHref();
 
-    const canManagePlannedLesson =
-        lesson.status === 'scheduled' || lesson.status === 'proposed';
-    const canReschedule =
-        canManagePlannedLesson &&
-        lesson.canReschedule &&
-        Boolean(schedulingOptions);
-    const canCancel = canManagePlannedLesson && lesson.canCancel;
-    const canMarkNoShow = lesson.status === 'scheduled' && lesson.canMarkNoShow;
-    const canComplete = lesson.status === 'scheduled' && lesson.canComplete;
+    // The can* flags already carry the status the backend accepts the action in.
+    const canReschedule = lesson.canReschedule && Boolean(schedulingOptions);
+    const { canCancel, canMarkNoShow, canComplete } = lesson;
     const canViewDocumentation = lesson.status === 'completed';
     const hasPlanActions = canComplete || canReschedule || canViewDocumentation;
     const hasUndoActions = canCancel || canMarkNoShow;

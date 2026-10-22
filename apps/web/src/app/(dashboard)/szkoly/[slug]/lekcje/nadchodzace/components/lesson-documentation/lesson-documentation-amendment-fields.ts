@@ -1,6 +1,5 @@
 import type { BadgeVariant } from '@/components/ui/badge';
 
-import type { LessonOfficialEntry } from '@/lib/lesson/schemas/documentation';
 import type {
     LessonEntryAmendmentFieldName,
     LessonEntryAmendmentStatus,
@@ -106,17 +105,4 @@ export const getAmendmentStatusVariant = (
         case 'rejected':
             return 'destructive';
     }
-};
-
-export const canRequestAmendmentForEntry = (
-    entry: LessonOfficialEntry | null,
-): boolean => {
-    if (!entry) return false;
-    return Boolean(
-        entry.lockedAt ||
-        entry.status === 'locked' ||
-        entry.status === 'signed' ||
-        entry.instructorSignedAt ||
-        entry.studentSignedAt,
-    );
 };

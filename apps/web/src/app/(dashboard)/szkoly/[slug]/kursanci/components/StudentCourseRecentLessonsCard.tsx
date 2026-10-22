@@ -16,14 +16,13 @@ import { buildCourseEnrollmentLessonSourceKey } from '../../lekcje/lib/lesson-so
 import { LessonScheduleDialog } from '../../lekcje/nadchodzace/components/LessonScheduleDialog';
 import { getCourseLessonsEmptyDescription } from '../../shared/lib/empty-states';
 import type { SchoolStudentDetail } from '../lib/schemas';
-import type { CourseInstallmentSummary } from '../lib/schemas/installment';
 
 interface StudentCourseRecentLessonsCardProps {
     schoolSlug: string;
     student: SchoolStudentDetail;
-    schedulingOptions?: LessonSchedulingOptions | null;
-    installments?: CourseInstallmentSummary | null;
-    openSchedulingOnMount?: boolean;
+    schedulingOptions: LessonSchedulingOptions | null;
+    overdueInstallmentAmount: number;
+    openSchedulingOnMount: boolean;
     canManageLessons: boolean;
     canInviteStudents: boolean;
 }
@@ -50,28 +49,25 @@ const buildStudentSchedulingOptions = (
         },
     ],
     drivingHourBalances: [],
-    instructors: options.instructors.filter((instructor) =>
-        instructor.categories.includes(student.category),
-    ),
-    vehicles: options.vehicles.filter(
-        (vehicle) => vehicle.category === student.category,
-    ),
+    // Fetched for this course's category, so the backend already narrowed both lists.
+    instructors: options.instructors,
+    vehicles: options.vehicles,
 });
 
 export const StudentCourseRecentLessonsCard = ({
     schoolSlug,
     student,
     schedulingOptions,
-    installments = null,
+    overdueInstallmentAmount,
     canManageLessons,
     canInviteStudents,
-    openSchedulingOnMount = false,
+    openSchedulingOnMount,
 }: StudentCourseRecentLessonsCardProps) => {
     const studentSchedulingOptions = schedulingOptions
         ? buildStudentSchedulingOptions(
               student,
               schedulingOptions,
-              installments?.overdueAmount ?? 0,
+              overdueInstallmentAmount,
           )
         : null;
     const canScheduleLesson =

@@ -5,27 +5,31 @@ import {
 } from '@/lib/api-errors';
 import type { FormState } from '@/types/form-state';
 
-export interface LessonFieldErrors {
-    schoolSlug?: string;
-    lessonUuid?: string;
-    lessonSourceKey?: string;
-    enrollmentUuid?: string;
-    drivingHourBalanceUuid?: string;
-    instructorUuid?: string;
-    vehicleUuid?: string;
-    category?: string;
-    lessonDate?: string;
-    startTime?: string;
-    startsAt?: string;
-    durationMinutes?: string;
-    endsAt?: string;
-    practiceUnits?: string;
-    topic?: string;
-    startLocation?: string;
-    startLocationNote?: string;
-    requiresStudentConfirmation?: string;
-    completionNote?: string;
-}
+export const lessonFieldErrorKeys = [
+    'schoolSlug',
+    'lessonUuid',
+    'lessonSourceKey',
+    'enrollmentUuid',
+    'drivingHourBalanceUuid',
+    'instructorUuid',
+    'vehicleUuid',
+    'category',
+    'lessonDate',
+    'startTime',
+    'startsAt',
+    'durationMinutes',
+    'endsAt',
+    'practiceUnits',
+    'topic',
+    'startLocation',
+    'startLocationNote',
+    'requiresStudentConfirmation',
+    'completionNote',
+] as const;
+
+type LessonFieldName = (typeof lessonFieldErrorKeys)[number];
+
+export type LessonFieldErrors = Partial<Record<LessonFieldName, string>>;
 
 export interface LessonFormState extends FormState {
     fieldErrors?: LessonFieldErrors;
@@ -33,45 +37,23 @@ export interface LessonFormState extends FormState {
     needsAvailability?: boolean;
 }
 
-type LessonFieldName = keyof LessonFieldErrors;
+const toSnakeCase = (name: string): string =>
+    name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
+// The backend names a field in camelCase, in snake_case or after its relation.
 const LESSON_FIELD_MAP: Record<string, LessonFieldName> = {
-    lessonSourceKey: 'lessonSourceKey',
-    schoolSlug: 'schoolSlug',
-    lessonUuid: 'lessonUuid',
-    enrollmentUuid: 'enrollmentUuid',
+    ...Object.fromEntries(
+        lessonFieldErrorKeys.flatMap((name): [string, LessonFieldName][] => [
+            [name, name],
+            [toSnakeCase(name), name],
+        ]),
+    ),
     enrollment: 'enrollmentUuid',
-    drivingHourBalanceUuid: 'drivingHourBalanceUuid',
     driving_hour_balance: 'drivingHourBalanceUuid',
-    driving_hour_balance_uuid: 'drivingHourBalanceUuid',
-    instructorUuid: 'instructorUuid',
     instructor: 'instructorUuid',
-    vehicleUuid: 'vehicleUuid',
     vehicle: 'vehicleUuid',
-    category: 'category',
-    lessonDate: 'lessonDate',
-    lesson_date: 'lessonDate',
-    startTime: 'startTime',
-    start_time: 'startTime',
-    durationMinutes: 'durationMinutes',
-    duration_minutes: 'durationMinutes',
-    startsAt: 'startsAt',
-    starts_at: 'startsAt',
     start: 'startsAt',
-    endsAt: 'endsAt',
-    ends_at: 'endsAt',
     end: 'endsAt',
-    practiceUnits: 'practiceUnits',
-    practice_units: 'practiceUnits',
-    topic: 'topic',
-    startLocation: 'startLocation',
-    start_location: 'startLocation',
-    startLocationNote: 'startLocationNote',
-    start_location_note: 'startLocationNote',
-    requiresStudentConfirmation: 'requiresStudentConfirmation',
-    requires_student_confirmation: 'requiresStudentConfirmation',
-    completionNote: 'completionNote',
-    completion_note: 'completionNote',
 };
 
 // Where a field error lands in the scheduling form: the backend's time and
@@ -93,7 +75,7 @@ const SCHEDULE_FORM_FIELDS = {
     topic: 'topic',
     startLocation: 'startLocation',
     startLocationNote: 'startLocationNote',
-} as const;
+} as const satisfies Partial<Record<LessonFieldName, string>>;
 
 export const LESSON_SCHEDULE_FORM_FIELDS = {
     ...SCHEDULE_FORM_FIELDS,
@@ -105,28 +87,6 @@ export const BACKDATED_LESSON_FORM_FIELDS = {
     ...SCHEDULE_FORM_FIELDS,
     completionNote: 'completionNote',
 } as const;
-
-export const lessonFieldErrorKeys = [
-    'schoolSlug',
-    'lessonUuid',
-    'lessonSourceKey',
-    'enrollmentUuid',
-    'drivingHourBalanceUuid',
-    'instructorUuid',
-    'vehicleUuid',
-    'category',
-    'lessonDate',
-    'startTime',
-    'startsAt',
-    'durationMinutes',
-    'endsAt',
-    'practiceUnits',
-    'topic',
-    'startLocation',
-    'startLocationNote',
-    'requiresStudentConfirmation',
-    'completionNote',
-] as const satisfies readonly LessonFieldName[];
 
 const hasAvailabilityCode = (body: unknown): boolean =>
     collectApiErrorCodes(body).includes('outside_instructor_availability');

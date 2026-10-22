@@ -97,6 +97,8 @@ export const lessonOfficialEntrySchema = z.object({
     uuid: z.uuid(),
     status: lessonOfficialEntryStatusSchema,
     statusLabel: z.string().min(1),
+    // Signed by either side or locked: changed only through an amendment.
+    isFrozen: z.boolean(),
     lessonDate: dateSchema,
     startedAt: dateTimeSchema,
     endedAt: dateTimeSchema,

@@ -15,7 +15,7 @@ const cardSource = readFileSync(
     'utf8',
 );
 const staffCallSiteSource = readFileSync(
-    'src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentCourseDetails.tsx',
+    'src/app/(dashboard)/szkoly/[slug]/kursanci/components/StudentFormalitiesTab.tsx',
     'utf8',
 );
 const learnerCallSiteSource = readFileSync(

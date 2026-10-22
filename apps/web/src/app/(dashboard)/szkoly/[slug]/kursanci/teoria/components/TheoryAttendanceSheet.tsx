@@ -204,138 +204,136 @@ export const TheoryAttendanceSheet = ({
                 )}
 
                 <ul className="space-y-2">
-                    {detail.candidates.map((candidate) => (
-                        <li
-                            key={candidate.enrollmentUuid}
-                            // Hidden, never unmounted: every row carries its own
-                            // status and note as hidden inputs, and a row taken out
-                            // of the DOM would take its mark out of the submission.
-                            className={cn(
-                                'bg-card rounded-lg border p-3',
-                                !visibleUuids.has(candidate.enrollmentUuid) &&
-                                    'hidden',
-                            )}
-                        >
-                            <input
-                                type="hidden"
-                                name="enrollmentUuid"
-                                value={candidate.enrollmentUuid}
-                            />
-                            <input
-                                type="hidden"
-                                name={`status:${candidate.enrollmentUuid}`}
-                                value={
-                                    statuses[candidate.enrollmentUuid] ??
-                                    'UNMARKED'
-                                }
-                            />
-                            <input
-                                type="hidden"
-                                name={`note:${candidate.enrollmentUuid}`}
-                                value={
-                                    // Kept in state so the text survives toggling,
-                                    // but submitted only while a reason applies: a
-                                    // student back to present carries no old note.
-                                    NOTE_ELIGIBLE_STATUSES.has(
-                                        statuses[candidate.enrollmentUuid] ??
-                                            'UNMARKED',
-                                    )
-                                        ? (notes[candidate.enrollmentUuid] ??
-                                          '')
-                                        : ''
-                                }
-                            />
-                            <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                <legend className="sr-only">
-                                    Obecność: {candidate.fullName}
-                                </legend>
-                                <div className="min-w-0">
-                                    <p className="truncate text-sm font-bold">
-                                        {candidate.fullName}
-                                    </p>
-                                    <p className="text-muted-foreground text-xs">
-                                        Kategoria {candidate.category}
-                                    </p>
-                                </div>
-                                <div
-                                    className="flex flex-wrap gap-1"
-                                    role="radiogroup"
-                                    aria-label={`Obecność: ${candidate.fullName}`}
-                                >
-                                    {STATUS_OPTIONS.map((option) => {
-                                        const active =
-                                            (statuses[
-                                                candidate.enrollmentUuid
-                                            ] ?? UNMARKED) === option;
-                                        return (
-                                            <Button
-                                                key={option}
-                                                type="button"
-                                                size="sm"
-                                                // A row nobody touched stays neutral: only
-                                                // a chosen answer is filled.
-                                                variant={
-                                                    active &&
-                                                    option !== UNMARKED
-                                                        ? 'default'
-                                                        : 'outline'
-                                                }
-                                                className={cn(
-                                                    active &&
-                                                        option === UNMARKED &&
-                                                        'text-muted-foreground border-dashed',
-                                                )}
-                                                role="radio"
-                                                aria-checked={active}
-                                                disabled={!detail.canManage}
-                                                onClick={() =>
-                                                    setStatuses((current) => ({
-                                                        ...current,
-                                                        [candidate.enrollmentUuid]:
-                                                            option,
-                                                    }))
-                                                }
-                                            >
-                                                {safeGet(
-                                                    STATUS_LABELS,
-                                                    option,
-                                                ) ?? option}
-                                            </Button>
-                                        );
-                                    })}
-                                </div>
-                            </fieldset>
-                            {NOTE_ELIGIBLE_STATUSES.has(
-                                statuses[candidate.enrollmentUuid] ??
-                                    'UNMARKED',
-                            ) && (
-                                <div className="mt-2 space-y-1">
-                                    <Label
-                                        htmlFor={`note-${candidate.enrollmentUuid}`}
-                                        className="text-xs"
+                    {detail.candidates.map((candidate) => {
+                        const status =
+                            statuses[candidate.enrollmentUuid] ?? UNMARKED;
+                        // Kept in state so the text survives toggling, but shown and submitted
+                        // only while a reason applies: a student back to present has no old note.
+                        const takesNote = NOTE_ELIGIBLE_STATUSES.has(status);
+                        return (
+                            <li
+                                key={candidate.enrollmentUuid}
+                                // Hidden, never unmounted: every row carries its own
+                                // status and note as hidden inputs, and a row taken out
+                                // of the DOM would take its mark out of the submission.
+                                className={cn(
+                                    'bg-card rounded-lg border p-3',
+                                    !visibleUuids.has(
+                                        candidate.enrollmentUuid,
+                                    ) && 'hidden',
+                                )}
+                            >
+                                <input
+                                    type="hidden"
+                                    name="enrollmentUuid"
+                                    value={candidate.enrollmentUuid}
+                                />
+                                <input
+                                    type="hidden"
+                                    name={`status:${candidate.enrollmentUuid}`}
+                                    value={status}
+                                />
+                                <input
+                                    type="hidden"
+                                    name={`note:${candidate.enrollmentUuid}`}
+                                    value={
+                                        takesNote
+                                            ? (notes[
+                                                  candidate.enrollmentUuid
+                                              ] ?? '')
+                                            : ''
+                                    }
+                                />
+                                <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                                    <legend className="sr-only">
+                                        Obecność: {candidate.fullName}
+                                    </legend>
+                                    <div className="min-w-0">
+                                        <p className="truncate text-sm font-bold">
+                                            {candidate.fullName}
+                                        </p>
+                                        <p className="text-muted-foreground text-xs">
+                                            Kategoria {candidate.category}
+                                        </p>
+                                    </div>
+                                    <div
+                                        className="flex flex-wrap gap-1"
+                                        role="radiogroup"
+                                        aria-label={`Obecność: ${candidate.fullName}`}
                                     >
-                                        Powód (opcjonalnie)
-                                    </Label>
-                                    <Input
-                                        id={`note-${candidate.enrollmentUuid}`}
-                                        value={
-                                            notes[candidate.enrollmentUuid] ??
-                                            ''
-                                        }
-                                        onChange={(event) =>
-                                            setNotes((current) => ({
-                                                ...current,
-                                                [candidate.enrollmentUuid]:
-                                                    event.target.value,
-                                            }))
-                                        }
-                                        placeholder="Krótki opis, bez podawania danych wrażliwych"
-                                        disabled={!detail.canManage}
-                                    />
-                                </div>
-                            )}
-                        </li>
-                    ))}
+                                        {STATUS_OPTIONS.map((option) => {
+                                            const active = status === option;
+                                            return (
+                                                <Button
+                                                    key={option}
+                                                    type="button"
+                                                    size="sm"
+                                                    // A row nobody touched stays neutral: only
+                                                    // a chosen answer is filled.
+                                                    variant={
+                                                        active &&
+                                                        option !== UNMARKED
+                                                            ? 'default'
+                                                            : 'outline'
+                                                    }
+                                                    className={cn(
+                                                        active &&
+                                                            option ===
+                                                                UNMARKED &&
+                                                            'text-muted-foreground border-dashed',
+                                                    )}
+                                                    role="radio"
+                                                    aria-checked={active}
+                                                    disabled={!detail.canManage}
+                                                    onClick={() =>
+                                                        setStatuses(
+                                                            (current) => ({
+                                                                ...current,
+                                                                [candidate.enrollmentUuid]:
+                                                                    option,
+                                                            }),
+                                                        )
+                                                    }
+                                                >
+                                                    {safeGet(
+                                                        STATUS_LABELS,
+                                                        option,
+                                                    ) ?? option}
+                                                </Button>
+                                            );
+                                        })}
+                                    </div>
+                                </fieldset>
+                                {takesNote && (
+                                    <div className="mt-2 space-y-1">
+                                        <Label
+                                            htmlFor={`note-${candidate.enrollmentUuid}`}
+                                            className="text-xs"
+                                        >
+                                            Powód (opcjonalnie)
+                                        </Label>
+                                        <Input
+                                            id={`note-${candidate.enrollmentUuid}`}
+                                            value={
+                                                notes[
+                                                    candidate.enrollmentUuid
+                                                ] ?? ''
+                                            }
+                                            onChange={(event) =>
+                                                setNotes((current) => ({
+                                                    ...current,
+                                                    [candidate.enrollmentUuid]:
+                                                        event.target.value,
+                                                }))
+                                            }
+                                            placeholder="Krótki opis, bez podawania danych wrażliwych"
+                                            disabled={!detail.canManage}
+                                        />
+                                    </div>
+                                )}
+                            </li>
+                        );
+                    })}
                 </ul>
 
                 {archivedEntries.length > 0 && (

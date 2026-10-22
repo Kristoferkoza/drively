@@ -221,6 +221,10 @@ zakladki:
 - **Formalnosci** - checklista gotowosci, dokumenty, platnosci i egzaminy kursanta.
 - **Historia** - os czasu kursu zbudowana ze zdarzen kursu, platnosci, instruktora, dokumentow, jazd i egzaminow.
 
+Każda zakładka pobiera tylko to, co pokazuje: wspólne są dane kursanta i karta u
+góry, a na przykład raty, dokumentacja szkolenia i opcje planowania jazd są
+pobierane dopiero na zakładce, która ich używa.
+
 Ryzyka sa tylko podgladem wyliczonym z danych kursu - nie sa osobna lista zadan.
 Zamknięty kurs nie przyjmuje nowych jazd, egzaminów ani przypisań, więc nie
 dostaje ryzyk, które by je podsuwały („Brak aktywności w jazdach”, „Brak
@@ -526,7 +530,9 @@ a jeśli kursant za nie płaci, także kwotę w pełnych złotych i termin raty.
 
 Z zakladki **Lekcje** pracownik, ktory moze zarzadzac jazdami, otwiera to samo okno
 planowania co w module lekcji, ale juz zawezone do biezacego kursu i kategorii, z
-instruktorem ustawionym domyslnie na obecnie przypisanego. Przy planowaniu lub
+instruktorem ustawionym domyslnie na obecnie przypisanego. Instruktorów i pojazdy
+tej kategorii zawęża backend (parametr `category` opcji planowania), a karta nie
+filtruje ich drugi raz. Przy planowaniu lub
 przekladaniu jazdy mozna ustawic **temat** jazdy oraz miejsce i notatke o miejscu
 startu. Ostatnie i najblizsze jazdy pokazuja etykiete tematu, a zakonczone jazdy -
 notatke po jezdzie.

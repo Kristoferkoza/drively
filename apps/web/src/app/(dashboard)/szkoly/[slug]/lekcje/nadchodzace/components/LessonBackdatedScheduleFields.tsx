@@ -18,9 +18,10 @@ import { TimeInput } from '@/components/inputs/TimeInput';
 import type { LessonSchedulingOptions } from '@/lib/lesson/schemas';
 import { drivingLessonTopicOptions } from '@/lib/lesson/topics';
 
-import type {
-    BackdatedLessonScheduleFormData,
-    BackdatedLessonScheduleFormInput,
+import {
+    LESSON_DURATION_MINUTES,
+    type BackdatedLessonScheduleFormData,
+    type BackdatedLessonScheduleFormInput,
 } from '../../lib/schemas';
 import { MissingInstructorHint } from './MissingInstructorHint';
 import { getLessonSourceCategory } from './lesson-schedule-defaults';
@@ -187,8 +188,8 @@ export const LessonBackdatedScheduleFields = ({
                     name="durationMinutes"
                     label="Długość jazdy (min)"
                     type="number"
-                    min={30}
-                    max={240}
+                    min={LESSON_DURATION_MINUTES.min}
+                    max={LESSON_DURATION_MINUTES.max}
                     step={15}
                     required
                 />
