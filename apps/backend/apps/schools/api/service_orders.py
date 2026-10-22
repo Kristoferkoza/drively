@@ -10,6 +10,8 @@ from apps.common.query_serializers import read_query
 from ..selectors.service_orders import (
     awaiting_fulfillment_q,
     filter_service_orders,
+    get_school_service_order_details,
+    get_school_service_orders,
     get_user_driving_hour_balances,
     get_user_service_order_details,
     get_user_service_orders,
@@ -23,7 +25,6 @@ from ..serializers.service_orders import (
     SchoolServiceOrderFulfillmentUpdateSerializer,
     SchoolServiceOrderManagementSerializer,
 )
-from ..services.service_orders import get_school_service_orders
 from .memberships import (
     get_school_finance_management_membership,
     get_school_finance_membership,
@@ -90,9 +91,7 @@ class SchoolServiceOrderListView(APIView):
     def get_queryset(self, membership):
         self.query = read_query(ServiceOrderListQuerySerializer, self.request)
         queryset = order_school_service_orders(
-            get_school_service_orders(membership).select_related(
-                "user", "school", "service", "driving_hour_balance"
-            ),
+            get_school_service_order_details(membership),
             self.query.get("sortBy"),
         )
         return filter_service_orders(
@@ -139,12 +138,7 @@ class SchoolServiceOrderListView(APIView):
 class SchoolServiceOrderDetailView(APIView):
 
     def get_object(self, membership, order_uuid, *, lock=False):
-        queryset = get_school_service_orders(membership).select_related(
-            "user",
-            "school",
-            "service",
-            "driving_hour_balance",
-        )
+        queryset = get_school_service_order_details(membership)
         if lock:
             queryset = queryset.select_for_update(of=("self",))
         return get_object_or_404(queryset, uuid=order_uuid)

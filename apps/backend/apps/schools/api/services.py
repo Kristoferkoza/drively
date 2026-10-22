@@ -15,6 +15,7 @@ from ..serializers.services import (
     SchoolServiceManagementSerializer,
     SchoolServiceWriteSerializer,
 )
+from ..services.school_services import deactivate_school_service
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
 
@@ -93,8 +94,7 @@ class SchoolServiceDetailView(APIView):
             lock_school_service(membership.school),
             uuid=service_uuid,
         )
-        service.is_active = False
-        service.save(update_fields=("is_active", "updated_at"))
+        deactivate_school_service(service)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -108,8 +108,7 @@ class SchoolServiceDeactivateView(APIView):
             lock_school_service(membership.school),
             uuid=service_uuid,
         )
-        service.is_active = False
-        service.save(update_fields=("is_active", "updated_at"))
+        deactivate_school_service(service)
         response_serializer = SchoolServiceManagementSerializer(
             get_written_school_service(service.pk)
         )

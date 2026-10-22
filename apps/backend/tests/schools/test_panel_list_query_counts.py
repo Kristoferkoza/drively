@@ -761,6 +761,33 @@ def test_service_orders_list_does_not_query_per_order(panel):
     )
 
 
+def _add_services(school, count, offset=0):
+    """Services each sold in two categories, the relation the catalogue lists."""
+    for index in range(offset, offset + count):
+        service = SchoolService.objects.create(
+            school=school,
+            name=f"Usługa katalogu {index}",
+            standalone_price=20000,
+        )
+        service.categories.add(
+            get_category(_OFFER_CATEGORY_CODES[index % len(_OFFER_CATEGORY_CODES)]),
+            get_category("B"),
+        )
+
+
+def test_services_catalogue_does_not_query_per_service(panel):
+    """Not paged, so every service the school sells is served in one response."""
+    school = panel["school"]
+    _add_services(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/services/",
+        lambda: _add_services(school, BASE_ROWS, offset=BASE_ROWS),
+        "katalog usług",
+    )
+
+
 def _add_office_tasks(school, count, offset=0):
     """Open tasks each naming an assignee and a student, the two joins the list reads."""
     assignees = list(SchoolStaffMembership.objects.filter(school=school).order_by("id"))

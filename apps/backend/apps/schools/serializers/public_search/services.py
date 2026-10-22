@@ -75,10 +75,9 @@ class PublicSchoolServiceSerializer(serializers.ModelSerializer):
         )
 
     def get_usesStudentPricing(self, service) -> bool:
-        return (
-            self._purchase_context() == SchoolServicePurchaseContext.STANDALONE
-            and self.context.get("has_school_course") is True
-            and service.uses_student_standalone_pricing()
+        return service.applies_student_pricing(
+            self._purchase_context(),
+            has_school_course=self.context.get("has_school_course") is True,
         )
 
     def _purchase_context(self):

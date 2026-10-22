@@ -8,7 +8,6 @@ from django.utils import timezone
 from ..capabilities import has_capability
 from ..models import CourseEnrollment, CourseInstallment, OperationsInboxEventType
 from ..presenters.users import get_user_display_name
-from ..services.service_orders import get_school_service_orders
 from .analytics_scope import enrollment_reach
 from .course_settlement import get_course_settlement
 from .installments import installment_is_overdue, overdue_installment_q
@@ -19,7 +18,7 @@ from .operations_inbox_items import (
     bucket_for_due_at,
     handling_due_at,
 )
-from .service_orders import awaiting_fulfillment_q
+from .service_orders import awaiting_fulfillment_q, get_school_service_orders
 from .staff import get_pending_school_join_requests
 
 

@@ -50,12 +50,7 @@ class DrivingHourBalanceSerializer(serializers.ModelSerializer):
     def get_category(self, balance) -> str | None:
         if balance.category_id:
             return balance.category.code
-        codes = list(
-            balance.service.categories.order_by("display_order", "code").values_list(
-                "code",
-                flat=True,
-            )
-        )
+        codes = [category.code for category in balance.service.categories.all()]
         return codes[0] if len(codes) == 1 else None
 
     def get_status(self, balance) -> str:

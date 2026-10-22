@@ -332,3 +332,87 @@ def test_school_service_keeps_standalone_price_when_course_addon_is_free():
         )
         == 260
     )
+
+
+INVALID_SERVICE_WRITES = [
+    (
+        {"availableAsCourseAddon": False, "availableStandalone": False},
+        {"nonFieldErrors": ["purchase_context_required"]},
+    ),
+    (
+        {"standalonePrice": 300, "minQuantity": 5, "maxQuantity": 2},
+        {"maxQuantity": ["max_below_min_quantity"]},
+    ),
+    (
+        {"availableStandalone": True, "standalonePrice": 0},
+        {"standalonePrice": ["price_invalid"]},
+    ),
+    (
+        {
+            "standalonePrice": 300,
+            "courseAddonPrice": 250,
+            "availableAsCourseAddon": True,
+            "maxQuantity": 5,
+            "courseAddonDiscountRules": [{"minQuantity": 10, "unitPrice": 200}],
+        },
+        {"courseAddonDiscountRules": ["service_field_invalid"]},
+    ),
+    (
+        {"standalonePrice": 300, "maxQuantity": 10, "standaloneDiscountRules": {}},
+        {"standaloneDiscountRules": ["service_field_invalid"]},
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("payload", "codes"),
+    INVALID_SERVICE_WRITES,
+    ids=["no-context", "max-below-min", "free-standalone", "addon-rule", "rules-not-a-list"],
+)
+def test_school_service_create_refusal_names_the_field_and_its_code(payload, codes):
+    manager = create_user("services-refusal@example.com")
+    school = create_school("OSK Odmowy Usług")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+
+    response = authenticated_client(manager).post(
+        f"/api/v1/schools/memberships/{school.uuid}/services/",
+        {"name": "Usługa z błędem", **payload},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == codes
+    assert set(response.data) == {"codes", *codes}
+
+
+@pytest.mark.parametrize(
+    ("payload", "codes"),
+    [
+        ({"maxQuantity": 3}, {"standaloneDiscountRules": ["service_field_invalid"]}),
+        ({"availableStandalone": False}, {"nonFieldErrors": ["purchase_context_required"]}),
+    ],
+    ids=["rules-above-new-max", "last-context-off"],
+)
+def test_school_service_partial_update_is_judged_with_the_stored_fields(payload, codes):
+    manager = create_user("services-partial-refusal@example.com")
+    school = create_school("OSK Częściowa Edycja Usług")
+    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    service = SchoolService.objects.create(
+        school=school,
+        name="Jazdy z progiem",
+        standalone_price=200,
+        max_quantity=10,
+        standalone_discount_rules=[{"minQuantity": 5, "unitPrice": 180}],
+    )
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/services/{service.uuid}/",
+        payload,
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == codes
+    service.refresh_from_db()
+    assert service.max_quantity == 10
+    assert service.available_standalone is True

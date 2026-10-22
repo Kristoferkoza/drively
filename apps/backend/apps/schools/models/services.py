@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
@@ -86,43 +86,57 @@ class SchoolService(UuidModel, TimeStampedModel):
 
     def clean(self) -> None:
         super().clean()
+        # Each code is the one the panel's write endpoint answers with.
         errors = {}
         if self.max_quantity < self.min_quantity:
-            errors["max_quantity"] = "Maksymalna ilość nie może być mniejsza od minimalnej."
+            errors["max_quantity"] = ValidationError(
+                "Maksymalna ilość nie może być mniejsza od minimalnej.",
+                code="max_below_min_quantity",
+            )
         if not self.available_as_course_addon and not self.available_standalone:
-            errors["__all__"] = (
-                "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup."
+            errors[NON_FIELD_ERRORS] = ValidationError(
+                "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup.",
+                code="purchase_context_required",
             )
-        if self.course_addon_price < 0:
-            errors["course_addon_price"] = "Cena dodatku do kursu nie może być ujemna."
         if self.available_standalone and self.standalone_price <= 0:
-            errors["standalone_price"] = (
-                "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży."
+            errors["standalone_price"] = ValidationError(
+                "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży.",
+                code="price_invalid",
             )
 
-        addon_rules, addon_rules_error = normalize_school_service_discount_rules(
-            self.course_addon_discount_rules or [],
-            self.max_quantity,
-        )
-        if addon_rules_error:
-            errors["course_addon_discount_rules"] = addon_rules_error
-        else:
-            self.course_addon_discount_rules = addon_rules
-
-        standalone_rules, standalone_rules_error = normalize_school_service_discount_rules(
-            self.standalone_discount_rules or [],
-            self.max_quantity,
-        )
-        if standalone_rules_error:
-            errors["standalone_discount_rules"] = standalone_rules_error
-        else:
-            self.standalone_discount_rules = standalone_rules
+        # A rule list the request sent as `{}` or `0` is refused, not read as empty.
+        for field in ("course_addon_discount_rules", "standalone_discount_rules"):
+            rules, error = normalize_school_service_discount_rules(
+                getattr(self, field), self.max_quantity
+            )
+            if error:
+                errors[field] = ValidationError(error, code="service_field_invalid")
+            else:
+                setattr(self, field, rules)
 
         if errors:
             raise ValidationError(errors, code="service_invalid")
 
-    def uses_student_standalone_pricing(self) -> bool:
-        return self.available_as_course_addon and self.course_addon_price > 0
+    def applies_student_pricing(
+        self,
+        purchase_context: SchoolServicePurchaseContext | str,
+        *,
+        has_school_course: bool = False,
+    ) -> bool:
+        """A standalone purchase by someone already training here, priced as the course add-on."""
+        return (
+            purchase_context == SchoolServicePurchaseContext.STANDALONE
+            and has_school_course
+            and self.available_as_course_addon
+            and self.course_addon_price > 0
+        )
+
+    def _addon_pricing_applies(
+        self, purchase_context: SchoolServicePurchaseContext | str, has_school_course: bool
+    ) -> bool:
+        return purchase_context == SchoolServicePurchaseContext.COURSE_ADDON or (
+            self.applies_student_pricing(purchase_context, has_school_course=has_school_course)
+        )
 
     def get_base_price_for_context(
         self,
@@ -130,12 +144,7 @@ class SchoolService(UuidModel, TimeStampedModel):
         *,
         has_school_course: bool = False,
     ) -> int:
-        context = (
-            purchase_context.value if hasattr(purchase_context, "value") else str(purchase_context)
-        )
-        if context == SchoolServicePurchaseContext.COURSE_ADDON:
-            return self.course_addon_price
-        if has_school_course and self.uses_student_standalone_pricing():
+        if self._addon_pricing_applies(purchase_context, has_school_course):
             return self.course_addon_price
         return self.standalone_price
 
@@ -145,12 +154,7 @@ class SchoolService(UuidModel, TimeStampedModel):
         *,
         has_school_course: bool = False,
     ) -> list[dict]:
-        context = (
-            purchase_context.value if hasattr(purchase_context, "value") else str(purchase_context)
-        )
-        if context == SchoolServicePurchaseContext.COURSE_ADDON:
-            return self.course_addon_discount_rules or []
-        if has_school_course and self.uses_student_standalone_pricing():
+        if self._addon_pricing_applies(purchase_context, has_school_course):
             return self.course_addon_discount_rules or []
         return self.standalone_discount_rules or []
 

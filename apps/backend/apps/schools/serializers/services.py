@@ -1,12 +1,44 @@
+import copy
+
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError as DjangoValidationError
 from rest_framework import serializers
+from rest_framework.fields import get_error_detail
+from rest_framework.settings import api_settings
 
 from apps.common.column_ceilings import INTEGER_CEILING
 from apps.common.date_fields import BoundedDateTimeField
 from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.licensing.models import LicenseCategory
-from apps.schools.service_pricing import normalize_school_service_discount_rules
 
 from ..models import SchoolService, SchoolServiceFulfillmentType, SchoolServiceType
+
+# The write body's keys and the model fields they set.
+_MODEL_FIELDS = {
+    "name": "name",
+    "description": "description",
+    "serviceType": "service_type",
+    "fulfillmentType": "fulfillment_type",
+    "courseAddonPrice": "course_addon_price",
+    "standalonePrice": "standalone_price",
+    "unitLabel": "unit_label",
+    "minQuantity": "min_quantity",
+    "maxQuantity": "max_quantity",
+    "courseAddonDiscountRules": "course_addon_discount_rules",
+    "standaloneDiscountRules": "standalone_discount_rules",
+    "availableAsCourseAddon": "available_as_course_addon",
+    "availableStandalone": "available_standalone",
+    "isActive": "is_active",
+    "sortOrder": "sort_order",
+}
+_API_KEYS = {model_field: key for key, model_field in _MODEL_FIELDS.items()} | {
+    NON_FIELD_ERRORS: api_settings.NON_FIELD_ERRORS_KEY
+}
+
+
+def _apply_fields(service, validated_data):
+    for input_key, model_field in _MODEL_FIELDS.items():
+        if input_key in validated_data:
+            setattr(service, model_field, validated_data[input_key])
 
 
 class SchoolServiceManagementSerializer(serializers.ModelSerializer):
@@ -55,9 +87,7 @@ class SchoolServiceManagementSerializer(serializers.ModelSerializer):
         )
 
     def get_categories(self, service) -> list[str]:
-        return list(
-            service.categories.order_by("display_order", "code").values_list("code", flat=True)
-        )
+        return [category.code for category in service.categories.all()]
 
 
 class SchoolServiceWriteSerializer(serializers.Serializer):
@@ -128,75 +158,17 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
             attrs.get("expectedUpdatedAt"), self.instance.updated_at
         ):
             raise StaleWrite
-        instance = self.instance
-        min_quantity = attrs.get(
-            "minQuantity",
-            instance.min_quantity if instance is not None else 1,
-        )
-        max_quantity = attrs.get(
-            "maxQuantity",
-            instance.max_quantity if instance is not None else 1,
-        )
-        if max_quantity < min_quantity:
+        # The model's clean is the rule, run on a copy that a refusal leaves behind.
+        candidate = copy.copy(self.instance) if self.instance is not None else SchoolService()
+        _apply_fields(candidate, attrs)
+        try:
+            candidate.clean()
+        except DjangoValidationError as exc:
+            # Each entry keeps the code the model gave it; this one only fills a gap.
             raise serializers.ValidationError(
-                {"maxQuantity": "Maksymalna ilość nie może być mniejsza od minimalnej."},
-                code="max_below_min_quantity",
-            )
-
-        available_as_course_addon = attrs.get(
-            "availableAsCourseAddon",
-            instance.available_as_course_addon if instance is not None else False,
-        )
-        available_standalone = attrs.get(
-            "availableStandalone",
-            instance.available_standalone if instance is not None else True,
-        )
-        if not available_as_course_addon and not available_standalone:
-            raise serializers.ValidationError(
-                "Usługa musi być dostępna jako dodatek do kursu albo jako osobny zakup.",
-                code="purchase_context_required",
-            )
-
-        course_addon_price = attrs.get(
-            "courseAddonPrice",
-            instance.course_addon_price if instance is not None else 0,
-        )
-        standalone_price = attrs.get(
-            "standalonePrice",
-            instance.standalone_price if instance is not None else 0,
-        )
-        price_errors = {}
-        if course_addon_price < 0:
-            price_errors["courseAddonPrice"] = "Cena dodatku do kursu nie może być ujemna."
-        if available_standalone and standalone_price <= 0:
-            price_errors["standalonePrice"] = (
-                "Cena osobnego zakupu musi być dodatnia dla aktywnego kontekstu sprzedaży."
-            )
-        if price_errors:
-            raise serializers.ValidationError(price_errors, code="price_invalid")
-
-        course_addon_discount_rules = attrs.get(
-            "courseAddonDiscountRules",
-            instance.course_addon_discount_rules if instance is not None else [],
-        )
-        standalone_discount_rules = attrs.get(
-            "standaloneDiscountRules",
-            instance.standalone_discount_rules if instance is not None else [],
-        )
-        normalized_course_addon_discount_rules = self._validate_discount_rules(
-            course_addon_discount_rules,
-            max_quantity,
-            field_name="courseAddonDiscountRules",
-        )
-        normalized_standalone_discount_rules = self._validate_discount_rules(
-            standalone_discount_rules,
-            max_quantity,
-            field_name="standaloneDiscountRules",
-        )
-        if "courseAddonDiscountRules" in attrs:
-            attrs["courseAddonDiscountRules"] = normalized_course_addon_discount_rules
-        if "standaloneDiscountRules" in attrs:
-            attrs["standaloneDiscountRules"] = normalized_standalone_discount_rules
+                {_API_KEYS[field]: details for field, details in get_error_detail(exc).items()},
+                code="service_invalid",
+            ) from exc
 
         self._validate_unique_name(attrs)
         return attrs
@@ -217,42 +189,10 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
                 {"name": "Usługa o tej nazwie już istnieje."}, code="service_name_taken"
             )
 
-    @staticmethod
-    def _validate_discount_rules(discount_rules, max_quantity, *, field_name: str):
-        normalized_rules, error = normalize_school_service_discount_rules(
-            discount_rules,
-            max_quantity,
-        )
-        if error:
-            raise serializers.ValidationError({field_name: error}, code="service_field_invalid")
-        return normalized_rules
-
-    def _apply_fields(self, service, validated_data):
-        field_map = {
-            "name": "name",
-            "description": "description",
-            "serviceType": "service_type",
-            "fulfillmentType": "fulfillment_type",
-            "courseAddonPrice": "course_addon_price",
-            "standalonePrice": "standalone_price",
-            "unitLabel": "unit_label",
-            "minQuantity": "min_quantity",
-            "maxQuantity": "max_quantity",
-            "courseAddonDiscountRules": "course_addon_discount_rules",
-            "standaloneDiscountRules": "standalone_discount_rules",
-            "availableAsCourseAddon": "available_as_course_addon",
-            "availableStandalone": "available_standalone",
-            "isActive": "is_active",
-            "sortOrder": "sort_order",
-        }
-        for input_key, model_field in field_map.items():
-            if input_key in validated_data:
-                setattr(service, model_field, validated_data[input_key])
-
     def create(self, validated_data):
         categories = validated_data.pop("categories", [])
         service = SchoolService(school=self.context["school"])
-        self._apply_fields(service, validated_data)
+        _apply_fields(service, validated_data)
         service.full_clean()
         service.save()
         service.categories.set(categories)
@@ -260,7 +200,7 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
 
     def update(self, instance, validated_data):
         categories = validated_data.pop("categories", None)
-        self._apply_fields(instance, validated_data)
+        _apply_fields(instance, validated_data)
         instance.full_clean()
         instance.save()
         if categories is not None:

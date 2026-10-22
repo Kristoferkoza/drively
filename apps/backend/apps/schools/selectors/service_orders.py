@@ -115,6 +115,20 @@ def order_school_service_orders(orders, sort_by):
     return orders.order_by(expression.asc(), "pk")
 
 
+def get_school_service_orders(membership):
+    """The orders ``membership`` may read and fulfil."""
+    return apply_branch_scope_or_unfiled(
+        SchoolServiceOrder.objects.filter(school=membership.school), membership
+    )
+
+
+def get_school_service_order_details(membership):
+    """The orders ``membership`` may read, with everything the list and the single-order route name."""
+    return get_school_service_orders(membership).select_related(
+        "user", "school", "service", "driving_hour_balance"
+    )
+
+
 def get_user_service_order_details(user):
     """One order of one person, with everything its detail response names."""
 

@@ -16,6 +16,7 @@ from ..serializers.pricing import (
     SchoolCourseOfferManagementSerializer,
     SchoolCourseOfferWriteSerializer,
 )
+from ..services.course_offers import deactivate_course_offer
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
 
@@ -92,9 +93,7 @@ class SchoolCourseOfferDetailView(APIView):
             lock_school_course_offer(membership.school),
             uuid=offer_uuid,
         )
-        offer.is_active = False
-        offer.accepts_enrollments = False
-        offer.save(update_fields=("is_active", "accepts_enrollments", "updated_at"))
+        deactivate_course_offer(offer)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
@@ -108,9 +107,7 @@ class SchoolCourseOfferDeactivateView(APIView):
             lock_school_course_offer(membership.school),
             uuid=offer_uuid,
         )
-        offer.is_active = False
-        offer.accepts_enrollments = False
-        offer.save(update_fields=("is_active", "accepts_enrollments", "updated_at"))
+        deactivate_course_offer(offer)
         response_serializer = SchoolCourseOfferManagementSerializer(
             get_written_course_offer(offer.pk)
         )
