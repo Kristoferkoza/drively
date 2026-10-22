@@ -55,7 +55,9 @@ szumem.
 - **sortowanie**: ocena, cena, zdawalnosc albo odleglosc (odleglosc tylko przy wlaczonej lokalizacji).
 
 Podstawowe kontrolki (nazwa, kategoria, wariant, sortowanie) sa zawsze widoczne;
-reszta filtrow chowa sie w wysuwanym panelu. Aktywne filtry pokazuja sie jako
+reszta filtrow chowa sie w wysuwanym panelu. Przycisk panelu liczy kazdy
+wlaczony filtr z panelu (takze tryb teorii, date startu i weekendy), a
+lokalizacje jako jeden. Aktywne filtry pokazuja sie jako
 klikalne chipy z opcja usuniecia, jest tez "Wyczysc wszystkie filtry".
 
 ## Wyniki

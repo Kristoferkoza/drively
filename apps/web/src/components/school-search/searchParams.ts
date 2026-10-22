@@ -39,7 +39,7 @@ export const schoolSearchQueryParsers = {
     strona: parseAsIndex.withDefault(0),
 };
 
-export type SchoolSearchQueryState = Values<typeof schoolSearchQueryParsers>;
+type SchoolSearchQueryState = Values<typeof schoolSearchQueryParsers>;
 export type SetSchoolSearchQueryState = SetValues<
     typeof schoolSearchQueryParsers
 >;
@@ -50,30 +50,6 @@ export type SchoolSearchQueryPatch = Partial<{
 type SchoolSearchFilterKey = keyof SchoolSearchFilters;
 type SchoolSearchBooleanFilterKey =
     'dostepneTeraz' | 'raty' | 'tylkoZweryfikowane' | 'weekend';
-
-export const getSchoolSearchFilters = (
-    queryState: SchoolSearchQueryState,
-): SchoolSearchFilters => ({
-    nazwa: queryState.nazwa,
-    kategoria: queryState.kategoria,
-    trybKursu: queryState.trybKursu,
-    sortowanie: queryState.sortowanie,
-    miasto: queryState.miasto,
-    szerokosc: queryState.szerokosc,
-    dlugosc: queryState.dlugosc,
-    promienKm: queryState.promienKm,
-    cenaOd: queryState.cenaOd,
-    cenaDo: queryState.cenaDo,
-    raty: queryState.raty,
-    minOcena: queryState.minOcena,
-    minZdawalnosc: queryState.minZdawalnosc,
-    minGodzinPraktyki: queryState.minGodzinPraktyki,
-    tylkoZweryfikowane: queryState.tylkoZweryfikowane,
-    dostepneTeraz: queryState.dostepneTeraz,
-    trybTeorii: queryState.trybTeorii,
-    startDo: queryState.startDo,
-    weekend: queryState.weekend,
-});
 
 export const updateSchoolSearchFilters = (
     setFilters: SetSchoolSearchQueryState,

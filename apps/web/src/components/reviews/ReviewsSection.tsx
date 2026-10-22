@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { SearchX, Star } from 'lucide-react';
-import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { parseAsIndex, useQueryStates } from 'nuqs';
 
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { ReportContentDialog } from '@/components/moderation/ReportContentDialog';
@@ -25,6 +25,7 @@ import {
     ReviewsRatingChart,
     type ReviewsRatingSummary,
 } from './ReviewsRatingChart';
+import { REVIEW_FILTERS_RESET, reviewFilterParsers } from './searchParams';
 
 const REPORT_REVIEW_DESCRIPTION = [
     'Opisz, dlaczego ta opinia narusza zasady.',
@@ -57,10 +58,8 @@ interface ReviewsSectionProps<TReview extends SectionReview> {
     empty: { description: string; filteredDescription: string };
     /** The moderation status, for the school that moderates its reviews. */
     showStatus?: boolean;
-    /** Offered on a filtered empty list; sorting only orders, so it stays. */
-    filterReset?: Partial<
-        Record<'szukaj' | 'ocena' | 'kategoria' | 'strona', null>
-    >;
+    /** Offers `REVIEW_FILTERS_RESET` on a filtered empty list. */
+    offerFilterReset?: boolean;
 }
 
 export const ReviewsSection = <TReview extends SectionReview>({
@@ -72,16 +71,11 @@ export const ReviewsSection = <TReview extends SectionReview>({
     chart,
     empty,
     showStatus = false,
-    filterReset,
+    offerFilterReset = false,
 }: ReviewsSectionProps<TReview>) => {
     const [pending, startTransition] = useTransition();
     const [, setFilters] = useQueryStates(
-        {
-            szukaj: parseAsString,
-            ocena: parseAsString,
-            kategoria: parseAsString,
-            strona: parseAsIndex,
-        },
+        { ...reviewFilterParsers, strona: parseAsIndex.withDefault(0) },
         { shallow: false, startTransition },
     );
 
@@ -148,10 +142,12 @@ export const ReviewsSection = <TReview extends SectionReview>({
                                         : empty.description
                                 }
                                 action={
-                                    hasActiveFilters && filterReset ? (
+                                    hasActiveFilters && offerFilterReset ? (
                                         <EmptyStateAction
                                             onClick={() =>
-                                                void setFilters(filterReset)
+                                                void setFilters(
+                                                    REVIEW_FILTERS_RESET,
+                                                )
                                             }
                                         >
                                             Wyczyść filtry

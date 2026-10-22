@@ -3,6 +3,7 @@ import type { SearchParams } from 'nuqs/server';
 import { DashboardHeader } from '@/components/DashboardHeader';
 import { EmptyState, EmptyStateAction } from '@/components/EmptyState';
 import { ReviewsSection } from '@/components/reviews/ReviewsSection';
+import { REVIEW_FILTER_KEYS } from '@/components/reviews/searchParams';
 import {
     getPublicSchoolReviews,
     getSchoolDetails,
@@ -10,9 +11,9 @@ import {
 
 import { searchRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { safeGet } from '@/utils/safe-get';
 
 import { PublicReviewsFilters } from './components/PublicReviewsFilters';
-import { PUBLIC_REVIEW_FILTERS_RESET } from './lib/constants';
 import { loadPublicReviewListSearchParams } from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
@@ -28,11 +29,11 @@ const PublicSchoolReviewsPage = async ({
     params,
     searchParams,
 }: PublicSchoolReviewsPageProps) => {
-    const [{ uuid }, { szukaj, ocena, kategoria, sortowanie, limit, offset }] =
-        await Promise.all([
-            params,
-            loadPublicReviewListSearchParams(searchParams),
-        ]);
+    const [{ uuid }, query] = await Promise.all([
+        params,
+        loadPublicReviewListSearchParams(searchParams),
+    ]);
+    const { szukaj, ocena, kategoria, sortowanie, limit, offset } = query;
 
     const [school, reviews] = await Promise.all([
         getSchoolDetails(uuid),
@@ -86,11 +87,10 @@ const PublicSchoolReviewsPage = async ({
                     filteredDescription:
                         'Żadna opinia nie pasuje do wybranych filtrów.',
                 }}
-                filterReset={PUBLIC_REVIEW_FILTERS_RESET}
-                // `sortowanie` reorders, it never removes a row, and it always
-                // carries a value, so counting it would mark every visit as
-                // filtered.
-                hasActiveFilters={Boolean(szukaj || ocena || kategoria)}
+                offerFilterReset
+                hasActiveFilters={REVIEW_FILTER_KEYS.some((key) =>
+                    Boolean(safeGet(query, key)),
+                )}
             />
         </div>
     );

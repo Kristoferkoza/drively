@@ -8,7 +8,10 @@ import type {
     SchoolSearchFilterState,
     SchoolSearchFlags,
 } from '@/components/school-search/filter-types';
-import { getActiveSchoolFilters } from '@/components/school-search/filters/active-filters';
+import {
+    countActiveAdvancedFilters,
+    getActiveSchoolFilters,
+} from '@/components/school-search/filters/active-filters';
 import { cityToLocationPatch } from '@/components/school-search/location/patches';
 import { useSchoolSearchLocation } from '@/components/school-search/location/use-device-location';
 import {
@@ -20,7 +23,6 @@ import {
     DEFAULT_SCHOOL_SEARCH_SORTING,
     createBooleanFilterSetter,
     createStringFilterSetter,
-    getSchoolSearchFilters,
     schoolSearchQueryParsers,
     updateSchoolSearchFilters,
 } from '@/components/school-search/searchParams';
@@ -42,18 +44,12 @@ export const useSchoolSearchFilters = ({
         startTransition,
     });
 
-    const filters = getSchoolSearchFilters(queryState);
+    const { strona: _strona, ...filters } = queryState;
     const {
-        cenaDo,
-        cenaOd,
         dostepneTeraz,
         kategoria,
         szerokosc,
         dlugosc,
-        miasto,
-        minGodzinPraktyki,
-        minOcena,
-        minZdawalnosc,
         promienKm,
         raty,
         sortowanie,
@@ -153,22 +149,9 @@ export const useSchoolSearchFilters = ({
         disabled: !category.eligibility.canStartCourse,
     }));
 
-    const activeAdvancedFiltersCount = [
-        miasto,
-        flags.hasLocationFilter ? 'location' : '',
-        cenaOd,
-        cenaDo,
-        flags.hasInstallmentsFilter ? 'installments' : '',
-        minOcena,
-        minZdawalnosc,
-        minGodzinPraktyki,
-        flags.hasVerifiedFilter ? 'verified' : '',
-        flags.hasAvailableNowFilter ? 'available' : '',
-    ].filter(Boolean).length;
-
     return {
         actions,
-        activeAdvancedFiltersCount,
+        activeAdvancedFiltersCount: countActiveAdvancedFilters(filters, flags),
         activeFilters: getActiveSchoolFilters({
             actions,
             filters,

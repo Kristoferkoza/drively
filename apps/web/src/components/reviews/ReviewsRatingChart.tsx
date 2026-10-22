@@ -2,7 +2,7 @@
 
 import type { ComponentProps, TransitionStartFunction } from 'react';
 
-import { parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { parseAsIndex, useQueryStates } from 'nuqs';
 
 import { setNullableFilter } from '@/components/entity/filters';
 
@@ -10,6 +10,7 @@ import { formatRating } from '@/lib/formatters/number';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import { RatingDistributionChart } from './RatingDistributionChart';
+import { reviewFilterParsers } from './searchParams';
 
 export interface ReviewsRatingSummary {
     averageRating: number;
@@ -35,7 +36,7 @@ export const ReviewsRatingChart = ({
 }: ReviewsRatingChartProps) => {
     const [{ ocena }, setFilters] = useQueryStates(
         {
-            ocena: parseAsString.withDefault(''),
+            ocena: reviewFilterParsers.ocena,
             strona: parseAsIndex.withDefault(0),
         },
         {

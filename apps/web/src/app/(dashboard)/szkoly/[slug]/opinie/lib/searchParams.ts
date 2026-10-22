@@ -1,11 +1,10 @@
 import { parseAsString } from 'nuqs/server';
 
+import { reviewListParsers } from '@/components/reviews/searchParams';
+
 import { createPaginationLoader } from '@/lib/pagination';
 
 export const loadReviewListSearchParams = createPaginationLoader({
-    szukaj: parseAsString.withDefault(''),
+    ...reviewListParsers,
     status: parseAsString.withDefault(''),
-    ocena: parseAsString.withDefault(''),
-    kategoria: parseAsString.withDefault(''),
-    sortowanie: parseAsString.withDefault('date-desc'),
 });

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { getLicenseCategories } from '@/lib/category/api';
 import { schoolRoutes } from '@/lib/routes';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { safeGet } from '@/utils/safe-get';
 
 import { getSchoolCourseOffers } from '../finanse/cennik/lib/api';
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
@@ -17,7 +18,10 @@ import { StudentsList } from './components/StudentsList';
 import { StudentsSummaryCards } from './components/StudentsSummaryCards';
 import { getSchoolStudents } from './lib/api/students';
 import { toReceivablesBucket } from './lib/constants';
-import { loadSchoolStudentsSearchParams } from './lib/searchParams';
+import {
+    STUDENT_SHEET_FILTER_KEYS,
+    loadSchoolStudentsSearchParams,
+} from './lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Kursanci szkoły',
@@ -31,6 +35,7 @@ const StudentsPage = async ({
     searchParams: Promise<SearchParams>;
 }) => {
     const { slug } = await params;
+    const query = await loadSchoolStudentsSearchParams(searchParams);
     const {
         szukaj,
         kategoria,
@@ -43,7 +48,7 @@ const StudentsPage = async ({
         sortowanie,
         limit,
         offset,
-    } = await loadSchoolStudentsSearchParams(searchParams);
+    } = query;
 
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['students:view'],
@@ -139,16 +144,12 @@ const StudentsPage = async ({
                 role={access}
                 // Sorting is not on this list: it reorders rows, it never
                 // removes one, so an empty list can never be its fault.
-                filtered={Boolean(
-                    szukaj ||
-                    kategoria ||
-                    status ||
-                    instruktor ||
-                    platnosc ||
-                    postep ||
-                    etap ||
-                    naleznosci,
-                )}
+                filtered={
+                    Boolean(szukaj || kategoria) ||
+                    STUDENT_SHEET_FILTER_KEYS.some((key) =>
+                        Boolean(safeGet(query, key)),
+                    )
+                }
             />
         </StudentsAreaShell>
     );

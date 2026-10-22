@@ -20,6 +20,27 @@ interface GetActiveSchoolFiltersParams {
     selectedCategoryLabel?: string;
 }
 
+// The advanced sheet's badge; a location is one filter, however many keys carry it.
+export const countActiveAdvancedFilters = (
+    filters: SchoolSearchFilters,
+    flags: SchoolSearchFlags,
+) =>
+    [
+        filters.miasto,
+        flags.hasLocationFilter,
+        filters.cenaOd,
+        filters.cenaDo,
+        flags.hasInstallmentsFilter,
+        filters.minOcena,
+        filters.minZdawalnosc,
+        filters.minGodzinPraktyki,
+        flags.hasVerifiedFilter,
+        flags.hasAvailableNowFilter,
+        flags.hasTheoryModeFilter,
+        filters.startDo,
+        flags.hasWeekendFilter,
+    ].filter(Boolean).length;
+
 export const getActiveSchoolFilters = ({
     actions,
     filters,

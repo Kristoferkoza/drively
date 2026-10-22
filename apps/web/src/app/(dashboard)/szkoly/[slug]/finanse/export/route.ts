@@ -2,21 +2,20 @@ import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
 import { getSchoolFinancesCsv } from '../lib/api';
+import {
+    loadFinanceExportSearchParams,
+    toFinanceApiParams,
+} from '../lib/searchParams';
 
 export async function GET(
     request: NextRequest,
     { params }: { params: Promise<{ slug: string }> },
 ) {
     const { slug } = await params;
-    const searchParams = request.nextUrl.searchParams;
-    const response = await getSchoolFinancesCsv(slug, {
-        search: searchParams.get('szukaj') || '',
-        category: searchParams.get('kategoria') || '',
-        status: searchParams.get('status') || '',
-        dateFrom: searchParams.get('od') || '',
-        dateTo: searchParams.get('do') || '',
-        sortBy: searchParams.get('sortowanie') || '',
-    });
+    const response = await getSchoolFinancesCsv(
+        slug,
+        toFinanceApiParams(loadFinanceExportSearchParams(request.nextUrl)),
+    );
 
     if (!response.ok) {
         return new NextResponse(null, { status: response.status });

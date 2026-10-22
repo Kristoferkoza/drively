@@ -2,26 +2,14 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import {
-    debounce,
-    parseAsIndex,
-    parseAsString,
-    useQueryStates,
-    type ParserMap,
-} from 'nuqs';
+import { debounce, parseAsIndex, useQueryStates, type ParserMap } from 'nuqs';
 
 import {
     createFilterValueSetter,
     createNullableFilterSetter,
 } from '@/components/entity/filters';
 
-const reviewFilterParsers = {
-    szukaj: parseAsString.withDefault(''),
-    ocena: parseAsString.withDefault(''),
-    kategoria: parseAsString.withDefault(''),
-    sortowanie: parseAsString.withDefault('date-desc'),
-    strona: parseAsIndex.withDefault(0),
-};
+import { reviewListParsers } from './searchParams';
 
 // The school panel adds its moderation `status`; the public profile has none.
 export const useReviewFilters = <Extra extends ParserMap>(
@@ -29,7 +17,11 @@ export const useReviewFilters = <Extra extends ParserMap>(
     extraParsers: Extra = {} as Extra,
 ) => {
     const [filters, setFilters] = useQueryStates(
-        { ...reviewFilterParsers, ...extraParsers },
+        {
+            ...reviewListParsers,
+            strona: parseAsIndex.withDefault(0),
+            ...extraParsers,
+        },
         {
             shallow: false,
             limitUrlUpdates: debounce(200),

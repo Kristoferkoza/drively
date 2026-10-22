@@ -2,7 +2,7 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { debounce, parseAsIndex, useQueryStates } from 'nuqs';
 
 import { DatePicker } from '@/components/date-picker';
 import {
@@ -24,6 +24,7 @@ import {
 } from '@/lib/category';
 
 import { financeStatusOptions } from '../lib/constants';
+import { financeFilterParsers } from '../lib/searchParams';
 import { financePaymentColumns } from './columns';
 
 const sortOptions = getSortOptions(financePaymentColumns);
@@ -39,14 +40,7 @@ export const FinanceFilters = ({
 }: FinanceFiltersProps) => {
     const categoryOptions = getLicenseCategoryCodeOptions(categories);
     const [filters, setFilters] = useQueryStates(
-        {
-            szukaj: parseAsString.withDefault(''),
-            kategoria: parseAsString.withDefault(''),
-            status: parseAsString.withDefault(''),
-            od: parseAsString.withDefault(''),
-            do: parseAsString.withDefault(''),
-            strona: parseAsIndex.withDefault(0),
-        },
+        { ...financeFilterParsers, strona: parseAsIndex.withDefault(0) },
         {
             shallow: false,
             limitUrlUpdates: debounce(200),

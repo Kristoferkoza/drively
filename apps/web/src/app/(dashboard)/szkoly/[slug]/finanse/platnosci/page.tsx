@@ -2,6 +2,7 @@ import type { SearchParams } from 'nuqs/server';
 
 import { getLicenseCategories } from '@/lib/category/api';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { safeGet } from '@/utils/safe-get';
 
 import {
     getSchoolAccessOrForbidden,
@@ -10,8 +11,12 @@ import {
 import { SchoolAreaForbidden } from '../../shared/components/SchoolAreaForbidden';
 import { FinancePaymentsPanel } from '../components/FinancePaymentsPanel';
 import { getSchoolFinances } from '../lib/api';
-import { buildFinanceExportHref } from '../lib/export-href';
-import { loadSchoolFinancesSearchParams } from '../lib/searchParams';
+import {
+    FINANCE_FILTER_KEYS,
+    buildFinanceExportHref,
+    loadSchoolFinancesSearchParams,
+    toFinanceApiParams,
+} from '../lib/searchParams';
 
 export const metadata = privatePageMetadata(
     'Płatności szkoły',
@@ -27,16 +32,6 @@ const FinancePaymentsPage = async ({
     const { slug } = await params;
     const parsedSearchParams =
         await loadSchoolFinancesSearchParams(searchParams);
-    const {
-        szukaj,
-        kategoria,
-        status,
-        od,
-        do: dateTo,
-        sortowanie,
-        limit,
-        offset,
-    } = parsedSearchParams;
 
     const access = await getSchoolAccessOrForbidden(slug, {
         requireCapabilitiesAny: ['finances:view'],
@@ -54,14 +49,9 @@ const FinancePaymentsPage = async ({
 
     const [finances, categories] = await Promise.all([
         getSchoolFinances(slug, {
-            search: szukaj,
-            category: kategoria,
-            status,
-            dateFrom: od,
-            dateTo,
-            sortBy: sortowanie,
-            limit,
-            offset,
+            ...toFinanceApiParams(parsedSearchParams),
+            limit: parsedSearchParams.limit,
+            offset: parsedSearchParams.offset,
         }),
         getLicenseCategories(),
     ]);
@@ -73,8 +63,8 @@ const FinancePaymentsPage = async ({
                 paymentsTotalCount={finances.paymentsTotalCount}
                 categories={categories}
                 exportHref={buildFinanceExportHref(slug, parsedSearchParams)}
-                hasActiveFilters={Boolean(
-                    szukaj || kategoria || status || od || dateTo,
+                hasActiveFilters={FINANCE_FILTER_KEYS.some((key) =>
+                    Boolean(safeGet(parsedSearchParams, key)),
                 )}
             />
         </>

@@ -2,7 +2,7 @@
 
 import type { TransitionStartFunction } from 'react';
 
-import { debounce, parseAsIndex, parseAsString, useQueryStates } from 'nuqs';
+import { debounce, parseAsIndex, useQueryStates } from 'nuqs';
 
 import {
     EntitySearchFilters,
@@ -15,6 +15,7 @@ import {
     getLicenseCategoryShortOptions,
     type LicenseCategory,
 } from '@/lib/category';
+import { safeGet } from '@/utils/safe-get';
 
 import {
     studentInstructorOptions,
@@ -25,6 +26,10 @@ import {
     studentStageOptions,
     studentStatusOptions,
 } from '../lib/constants';
+import {
+    STUDENT_SHEET_FILTER_KEYS,
+    studentListParsers,
+} from '../lib/searchParams';
 
 interface StudentListFiltersProps {
     startTransition: TransitionStartFunction;
@@ -37,34 +42,21 @@ export const StudentListFilters = ({
 }: StudentListFiltersProps) => {
     const categoryOptions = getLicenseCategoryShortOptions(categories);
 
-    const [
-        {
-            szukaj,
-            kategoria,
-            sortowanie,
-            status,
-            instruktor,
-            platnosc,
-            postep,
-            etap,
-            naleznosci,
-        },
-        setFilters,
-    ] = useQueryStates(
-        {
-            szukaj: parseAsString.withDefault(''),
-            kategoria: parseAsString.withDefault(''),
-            sortowanie: parseAsString.withDefault('name-asc'),
-            status: parseAsString.withDefault(''),
-            instruktor: parseAsString.withDefault(''),
-            platnosc: parseAsString.withDefault(''),
-            postep: parseAsString.withDefault(''),
-            etap: parseAsString.withDefault(''),
-            naleznosci: parseAsString.withDefault(''),
-            strona: parseAsIndex.withDefault(0),
-        },
+    const [filters, setFilters] = useQueryStates(
+        { ...studentListParsers, strona: parseAsIndex.withDefault(0) },
         { shallow: false, startTransition, limitUrlUpdates: debounce(200) },
     );
+    const {
+        szukaj,
+        kategoria,
+        sortowanie,
+        status,
+        instruktor,
+        platnosc,
+        postep,
+        etap,
+        naleznosci,
+    } = filters;
 
     const setSearch = createFilterValueSetter(setFilters, 'szukaj');
     const setCategory = createFilterValueSetter(setFilters, 'kategoria');
@@ -78,23 +70,14 @@ export const StudentListFilters = ({
     const setStage = createFilterValueSetter(setFilters, 'etap');
     const setReceivables = createFilterValueSetter(setFilters, 'naleznosci');
 
-    const activeFiltersCount = [
-        status,
-        instruktor,
-        platnosc,
-        postep,
-        etap,
-        naleznosci,
-    ].filter(Boolean).length;
+    const activeFiltersCount = STUDENT_SHEET_FILTER_KEYS.filter((key) =>
+        Boolean(safeGet(filters, key)),
+    ).length;
 
-    const clearSheetFilters = createClearFiltersHandler(setFilters, {
-        status: '',
-        instruktor: '',
-        platnosc: '',
-        postep: '',
-        etap: '',
-        naleznosci: '',
-    });
+    const clearSheetFilters = createClearFiltersHandler(
+        setFilters,
+        Object.fromEntries(STUDENT_SHEET_FILTER_KEYS.map((key) => [key, null])),
+    );
 
     return (
         <EntitySearchFilters
