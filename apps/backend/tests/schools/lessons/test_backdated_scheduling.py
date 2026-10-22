@@ -6,7 +6,7 @@ from datetime import date, datetime, time as dtime, timedelta
 import pytest
 from django.utils import timezone
 
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -42,7 +42,7 @@ def test_backdated_lesson_can_be_recorded_by_manager():
     school = create_school("OSK Zapis Wsteczny")
     create_weekly_availability(school)
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,
@@ -103,7 +103,7 @@ def test_backdated_lesson_rejects_future_starts_at():
     school = create_school("OSK Zapis Wsteczny Przyszlosc")
     create_weekly_availability(school)
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,

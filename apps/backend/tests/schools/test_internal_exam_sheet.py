@@ -12,7 +12,7 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -32,7 +32,7 @@ def _setup(status=CourseExamStatus.PASSED, kind=CourseExamKind.INTERNAL):
     manager = create_membership(
         manager_user,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     enrollment = create_enrollment(
         user=create_user(f"sheet-student-{school.pk}@example.com", last_name="Kursant"),

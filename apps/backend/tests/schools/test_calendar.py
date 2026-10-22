@@ -13,8 +13,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -47,7 +47,7 @@ def _create_calendar_fixture():
         last_name="Nowak",
     )
     school = create_school("OSK Kalendarz")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,
@@ -704,7 +704,7 @@ def test_branch_scoped_office_cannot_reschedule_another_branchs_bookable_slot():
 def test_calendar_range_rejects_too_long_period():
     manager = create_user("calendar-range-manager@example.com")
     school = create_school("OSK Długi Kalendarz")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     date_from = timezone.localdate()
     client = authenticated_client(manager)
 
@@ -1144,7 +1144,7 @@ def test_school_calendar_offers_completion_only_to_who_may_close_the_lesson():
     day = _move_into_the_past(lesson)
     as_manager = _lesson_event(authenticated_client(manager), school, instructor, day)
     SchoolStaffMembership.objects.filter(user=manager, school=school).update(
-        permissions={**MANAGER_WORK_PERMISSIONS, "canManageLessons": False},
+        permissions={**OWNER_WORK_PERMISSIONS, "canManageLessons": False},
     )
     as_viewer = _lesson_event(authenticated_client(manager), school, instructor, day)
 

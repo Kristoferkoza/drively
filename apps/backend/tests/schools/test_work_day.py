@@ -5,7 +5,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import DrivingLessonStatus
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.dashboard.lessons import get_instructor_today_lessons
 from apps.schools.selectors.work_day import documentation_backlog, work_day_for
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
@@ -208,7 +208,7 @@ def test_documentation_backlog_counts_outstanding_and_late_entries_in_the_member
     mine = _instructor_at(school, "work-day-docs-mine@example.com")
     theirs = _instructor_at(school, "work-day-docs-theirs@example.com")
     manager = create_membership(
-        create_user("work-day-docs-manager@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("work-day-docs-manager@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     # Past the school's 72-hour reminder threshold, and one well inside it.
     _documented_lesson(mine, ended_hours_ago=200)

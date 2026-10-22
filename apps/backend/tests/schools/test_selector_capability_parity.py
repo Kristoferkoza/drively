@@ -8,7 +8,7 @@ from apps.schools import permission_key_sets as keys, permissions as perms
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.dashboard.lessons import can_view_dashboard_lessons
@@ -27,7 +27,7 @@ from apps.schools.selectors.operations_inbox_lessons import (
     _has_school_lesson_permission,
 )
 
-_PRESETS = [EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS]
+_PRESETS = [EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS]
 
 
 class _Membership:

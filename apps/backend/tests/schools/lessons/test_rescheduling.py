@@ -6,7 +6,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.serializers.student_practice_balance import build_school_student_practice_balance
 from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
@@ -26,7 +26,7 @@ pytestmark = pytest.mark.django_db
 def test_school_lesson_reschedule_returns_structured_conflicts():
     student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-conflict-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     second_student = create_user("lesson-reschedule-conflict-student@example.com")
     second_enrollment = create_enrollment(
         user=second_student,
@@ -87,7 +87,7 @@ def test_school_lesson_reschedule_returns_structured_conflicts():
 def test_school_lesson_can_be_rescheduled_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-reschedule-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     # Another hour of the same day: a date helper can land on the lesson's own day.
     starts_at = lesson.starts_at + timedelta(hours=2)
 
@@ -120,7 +120,7 @@ def test_school_lesson_can_be_rescheduled_by_manager():
 def test_a_location_only_change_edits_the_lesson_in_place_without_a_moved_notice():
     student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-edit-in-place-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).patch(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/",
@@ -142,7 +142,7 @@ def test_a_location_only_change_edits_the_lesson_in_place_without_a_moved_notice
 def test_a_lesson_moved_to_another_term_is_not_counted_as_cancelled():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-moved-not-cancelled-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     starts_at = lesson.starts_at + timedelta(hours=2)
 
     response = authenticated_client(manager).patch(

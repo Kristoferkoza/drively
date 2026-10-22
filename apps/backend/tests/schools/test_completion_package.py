@@ -20,7 +20,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.completion_package import _pkk_returned_at
 from tests.helpers.api import authenticated_client
@@ -76,7 +76,7 @@ def _entry(response, key):
 
 def test_the_package_lists_what_is_ready_and_why_the_rest_is_not():
     school = create_school("OSK Pakiet")
-    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
 
     response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -92,7 +92,7 @@ def test_the_package_lists_what_is_ready_and_why_the_rest_is_not():
 
 def test_the_package_reports_the_closing_date_of_the_course():
     school = create_school("OSK Pakiet Zamkniety")
-    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     closed_at = timezone.now()
     enrollment = _enrollment(school, "closed", closed_at=closed_at)
 
@@ -108,7 +108,7 @@ def test_money_stays_out_of_the_package_for_whoever_cannot_see_finances():
     enrollment = _enrollment(school, "money")
     CourseInstallment.objects.create(enrollment=enrollment, amount=1000, due_on=date(2026, 3, 1))
 
-    manager_client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager_client, _ = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     instructor_client, _ = _client(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
 
     manager = manager_client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -123,7 +123,7 @@ def test_money_stays_out_of_the_package_for_whoever_cannot_see_finances():
 
 def test_the_package_counts_what_is_ready():
     school = create_school("OSK Pakiet Licznik")
-    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "count")
 
     response = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -136,7 +136,7 @@ def test_the_package_counts_what_is_ready():
 def test_the_package_remembers_the_pkk_has_to_go_back():
     """The profile is a physical thing the office returns."""
     school = create_school("OSK Pakiet PKK")
-    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "pkk")
     CourseRequirementStatus.objects.create(enrollment=enrollment)
 
@@ -149,7 +149,7 @@ def test_the_package_remembers_the_pkk_has_to_go_back():
 
 def test_a_returned_pkk_is_marked_done():
     school = create_school("OSK Pakiet PKK Zwrocony")
-    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "pkk-done")
     profile = CandidateProfile.objects.create(
         user=enrollment.user,
@@ -188,7 +188,7 @@ def test_a_course_of_another_school_has_no_package():
     school = create_school("OSK Pakiet Własna")
     other = create_school("OSK Pakiet Obca")
     foreign = _enrollment(other, "foreign")
-    client, _ = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "manager", OWNER_WORK_PERMISSIONS)
 
     through_own_school = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=foreign.uuid))
     through_its_school = client.get(PACKAGE_URL.format(uuid=other.uuid, enrollment=foreign.uuid))
@@ -202,7 +202,7 @@ def test_the_training_record_counts_only_once_its_documentation_is_complete():
     lesson.start_location = "Plac manewrowy przy szkole"
     lesson.save(update_fields=["start_location"])
     _make_ready(school, instructor, lesson.vehicle)
-    client, membership = _client(school, "records", MANAGER_WORK_PERMISSIONS)
+    client, membership = _client(school, "records", OWNER_WORK_PERMISSIONS)
     url = PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
 
     draft = client.get(url)
@@ -217,7 +217,7 @@ def test_the_training_record_counts_only_once_its_documentation_is_complete():
 
 def test_an_internal_exam_sheet_counts_only_once_the_exam_has_a_result():
     school = create_school("OSK Pakiet Egzamin")
-    client, _ = _client(school, "exam", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "exam", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "exam")
     url = PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
     scheduled_at = timezone.now()
@@ -252,7 +252,7 @@ def test_an_internal_exam_sheet_counts_only_once_the_exam_has_a_result():
 def test_the_settlement_owes_what_the_instalment_and_finance_views_owe():
     """A paid deposit and an unscheduled part of the price are owed in all three places."""
     school = create_school("OSK Pakiet Zaliczka")
-    client, _ = _client(school, "deposit", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "deposit", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "deposit", total_price=4200)
     CourseInstallment.objects.create(
         enrollment=enrollment, amount=1000, due_on=date(2026, 3, 1), paid_at=timezone.now()

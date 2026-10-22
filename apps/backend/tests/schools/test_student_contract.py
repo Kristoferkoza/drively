@@ -11,7 +11,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -57,7 +57,7 @@ def _enrollment(school, slug):
 
 def test_the_contract_states_the_parties_the_course_and_the_price():
     school = create_school("OSK Umowa")
-    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "a")
 
     response = client.get(CONTRACT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -76,7 +76,7 @@ def test_the_contract_states_the_parties_the_course_and_the_price():
 
 def test_the_payment_terms_come_from_the_agreed_instalments():
     school = create_school("OSK Umowa Raty")
-    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "b")
     CourseInstallment.objects.create(
         enrollment=enrollment, amount=1200, due_on=date(2026, 2, 1), note="Zaliczka"
@@ -94,7 +94,7 @@ def test_the_payment_terms_come_from_the_agreed_instalments():
 def test_without_a_schedule_the_contract_stays_silent_about_instalments():
     """Inventing terms nobody agreed to would be worse than saying nothing."""
     school = create_school("OSK Umowa Bez Rat")
-    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "c")
 
     response = client.get(CONTRACT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -117,7 +117,7 @@ def test_the_contract_informs_about_data_processing_instead_of_asking_consent():
     suggest an erasure right that art. 17 ust. 3 lit. b rules out.
     """
     school = create_school("OSK Umowa RODO")
-    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "e")
 
     response = client.get(CONTRACT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))

@@ -9,7 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembership
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.availability_conflicts import (
     OUT_OF_REACH_STUDENT,
     OUT_OF_REACH_STUDENT_NAME,
@@ -46,7 +46,7 @@ def _reader(school, scope, *, branch=None):
     membership = create_membership(
         create_user(f"availability-{scope.lower()}@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=scope,
     )
     if branch is not None:

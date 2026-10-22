@@ -9,7 +9,7 @@ import pytest
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import LessonEntryAmendmentStatus
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.course_closure import close_course_enrollment
 from apps.schools.services.lesson_documentation import (
     approve_lesson_entry_amendment,
@@ -82,7 +82,7 @@ def test_approved_correction_moves_practice_done_by_the_signed_delta():
     assert enrollment.practice_done == Decimal("7.00")  # 5 seeded + 2 credited
 
     manager = create_user("practice-units-delta-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = _request_and_approve_practice_units(
         membership=manager_membership,
         lesson=lesson,
@@ -104,7 +104,7 @@ def test_approved_correction_is_not_clamped_to_practice_required():
     _complete_and_sign(lesson, instructor_user)  # practice_done -> 7.00, practice_required=30
 
     manager = create_user("practice-units-no-clamp-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _request_and_approve_practice_units(
         membership=manager_membership,
         lesson=lesson,
@@ -175,7 +175,7 @@ def test_practice_done_synced_at_stays_none_for_other_field_corrections():
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_and_sign(lesson, instructor_user)
     manager = create_user("practice-units-other-field-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,
@@ -204,7 +204,7 @@ def test_rejecting_a_practice_units_amendment_does_not_change_practice_done():
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_and_sign(lesson, instructor_user)
     manager = create_user("practice-units-reject-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,
@@ -239,7 +239,7 @@ def test_a_closed_course_refuses_a_practice_units_amendment_request():
     close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=instructor_user)
 
     manager = create_user("practice-units-closed-request-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     with pytest.raises(ValidationError, match="Kurs jest zamknięty"):
         request_lesson_entry_amendment(
@@ -260,7 +260,7 @@ def test_a_closed_course_refuses_a_practice_units_amendment_approval_after_closi
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_and_sign(lesson, instructor_user)
     manager = create_user("practice-units-closed-approve-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,

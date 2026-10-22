@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.schools.models import (
     DrivingLessonStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.schools import (
     create_driving_lesson,
     create_enrollment,
@@ -67,7 +67,7 @@ def staff_membership(school, instructor_user):
     membership = create_membership(
         instructor_user,
         school,
-        INSTRUCTOR_WORK_PERMISSIONS | MANAGER_WORK_PERMISSIONS,
+        INSTRUCTOR_WORK_PERMISSIONS | OWNER_WORK_PERMISSIONS,
         categories=["B"],
     )
     create_weekly_availability(school, membership)

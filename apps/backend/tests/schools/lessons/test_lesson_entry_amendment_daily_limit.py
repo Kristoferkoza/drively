@@ -14,7 +14,7 @@ from apps.schools.models import (
     LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import (
     approve_lesson_entry_amendment,
     ensure_lesson_completion_documentation,
@@ -97,7 +97,7 @@ def _approval_metadata(lesson):
 
 def _manager_for(school, email):
     manager = create_user(email)
-    return manager, create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    return manager, create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
 
 def test_paper_hours_on_the_course_counter_keep_the_larger_cap():

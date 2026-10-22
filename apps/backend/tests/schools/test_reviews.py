@@ -9,7 +9,7 @@ from apps.schools.models import (
     SchoolReview,
     SchoolReviewStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -27,7 +27,7 @@ def test_school_reviews_list_supports_filters_summary_and_pagination():
     school = create_school("OSK Opinie")
     category_b = get_category("B")
     category_a = get_category("A")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     hidden_review = SchoolReview.objects.create(
         school=school,
         author_name="Ukryty kursant",
@@ -108,7 +108,7 @@ def test_school_reviews_are_read_only_for_school_staff():
         date=date(2026, 4, 1),
         comment="Szkoła nie powinna moderować tej opinii.",
     )
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.patch(

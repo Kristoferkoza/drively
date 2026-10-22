@@ -14,7 +14,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.branch_scope import apply_branch_scope
 from apps.schools.services.branches import ensure_default_branch
@@ -59,7 +59,7 @@ def _office_scoped_to(school, branch, email):
     membership = create_membership(
         create_user(email),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set([branch])

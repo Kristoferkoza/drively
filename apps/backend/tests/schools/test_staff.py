@@ -9,7 +9,6 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
     OWNER_WORK_PERMISSIONS,
 )
@@ -36,7 +35,7 @@ def test_school_staff_list_returns_staff_members_and_pending_count():
     )
     candidate = create_user("staff-candidate@example.com")
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         instructor,
         school,
@@ -73,7 +72,7 @@ def test_school_staff_list_supports_search_filters_and_pagination():
         last_name="Szkoły",
     )
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         instructor,
         school,
@@ -122,7 +121,7 @@ def test_school_staff_list_inactive_status_filter_finds_suspended_and_revoked_me
         last_name="Osoba",
     )
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         suspended,
         school,
@@ -330,7 +329,7 @@ def test_pending_staff_requests_can_be_listed_and_approved_by_manager():
     manager = create_user("manager@example.com")
     candidate = create_user("candidate@example.com")
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     join_request = SchoolStaffJoinRequest.objects.create(
         user=candidate,
         school=school,
@@ -367,7 +366,7 @@ def test_approving_join_request_does_not_reactivate_revoked_membership():
     manager = create_user("revoked-manager@example.com")
     candidate = create_user("revoked-candidate@example.com")
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     revoked_membership = create_membership(
         candidate,
         school,
@@ -409,7 +408,7 @@ def test_pending_staff_request_can_be_rejected_by_manager():
     manager = create_user("reject-manager@example.com")
     candidate = create_user("reject-candidate@example.com")
     school = create_school()
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     join_request = SchoolStaffJoinRequest.objects.create(
         user=candidate,
         school=school,

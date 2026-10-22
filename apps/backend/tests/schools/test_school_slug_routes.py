@@ -4,7 +4,7 @@ and neither reaches a school the user is not a member of.
 
 import pytest
 
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -18,7 +18,7 @@ pytestmark = pytest.mark.django_db
 def _member(email="slug-routes@example.com", school_name="OSK Łódź Centrum"):
     user = create_user(email)
     school = create_school(school_name)
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS, categories=["B"])
+    create_membership(user, school, OWNER_WORK_PERMISSIONS, categories=["B"])
     client = authenticated_client(user)
     return client, school
 

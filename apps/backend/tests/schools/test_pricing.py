@@ -1,7 +1,7 @@
 import pytest
 
 from apps.schools.models import SchoolCourseOffer
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -40,7 +40,7 @@ def test_school_course_offer_crud_requires_management_permission():
     manager = create_user("pricing-manager@example.com")
     viewer = create_user("pricing-viewer@example.com")
     school = create_school("OSK CRUD Cennika")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(viewer, school, {"canViewPricing": True})
 
     client = authenticated_client(viewer)
@@ -96,7 +96,7 @@ def test_each_part_of_an_offer_saves_without_touching_the_others():
     """The offer page saves sales flags, variants and price scope as separate forms."""
     manager = create_user("pricing-parts@example.com")
     school = create_school("OSK Czesci Oferty")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     created = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/course-offers/",
@@ -159,7 +159,7 @@ def test_an_offer_is_not_saved_without_a_name():
     """A blank name on an edit would rename a live course to nothing."""
     manager = create_user("pricing-name-manager@example.com")
     school = create_school("OSK Nazwa Oferty")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     url = f"/api/v1/schools/memberships/{school.uuid}/course-offers/"
     offer = {"category": "B", "basePrice": 3300, "theoryHours": 30, "practiceHours": 30}
@@ -181,7 +181,7 @@ def test_an_offer_is_not_saved_without_a_name():
 def _pricing_manager(slug):
     manager = create_user(f"pricing-{slug}@example.com")
     school = create_school(f"OSK {slug}")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     return (
         authenticated_client(manager),
         f"/api/v1/schools/memberships/{school.uuid}/course-offers/",
@@ -239,7 +239,7 @@ def _offer_with_two_variants(slug):
 
     manager = create_user(f"variants-{slug}@example.com")
     school = create_school(f"OSK Warianty {slug}")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     offer = SchoolCourseOffer.objects.create(
         school=school, category=get_category("B"), name="Kurs B", base_price=3200
     )
@@ -307,7 +307,7 @@ def test_a_variant_is_written_only_by_its_own_schools_pricing_managers():
     create_membership(viewer, school, {"canViewPricing": True})
     stranger = create_user("variants-stranger@example.com")
     other_school = create_school("OSK Obca")
-    create_membership(stranger, other_school, MANAGER_WORK_PERMISSIONS)
+    create_membership(stranger, other_school, OWNER_WORK_PERMISSIONS)
     foreign = base.replace(str(school.uuid), str(other_school.uuid))
 
     refused = [

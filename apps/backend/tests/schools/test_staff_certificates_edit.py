@@ -7,14 +7,14 @@ import datetime
 import pytest
 from rest_framework.test import APIClient
 
-from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
 
 pytestmark = pytest.mark.django_db
 
 
-def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
+def _setup(admin_permissions=OWNER_WORK_PERMISSIONS):
     school = create_school()
     admin = create_user("certificates-admin@example.com")
     colleague = create_user("certificates-colleague@example.com")

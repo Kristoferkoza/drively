@@ -13,7 +13,7 @@ from apps.schools.models import (
     SchoolServiceFulfillmentType,
     SchoolServiceType,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -48,7 +48,7 @@ def create_standalone_balance_fixture(quantity=4):
     school = create_selling_school("OSK Salda Godzin")
     create_weekly_availability(school)
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,

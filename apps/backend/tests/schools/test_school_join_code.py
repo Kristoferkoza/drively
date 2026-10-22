@@ -13,7 +13,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -33,7 +33,7 @@ REVOKED_MEMBERSHIP_MESSAGE = (
 )
 
 
-def _manager_client(school, permissions=MANAGER_WORK_PERMISSIONS):
+def _manager_client(school, permissions=OWNER_WORK_PERMISSIONS):
     manager = create_user("join-code-manager@example.com")
     create_membership(manager, school, permissions)
     return authenticated_client(manager)

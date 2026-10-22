@@ -13,7 +13,7 @@ from apps.schools.models import (
     LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import (
     ensure_lesson_completion_documentation,
     update_lesson_documentation,
@@ -66,7 +66,7 @@ def _update_metadata(lesson):
 
 def _manager_for(school, email):
     manager = create_user(email)
-    return manager, create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    return manager, create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
 
 def test_raising_practice_units_over_the_cap_is_saved_and_recorded():

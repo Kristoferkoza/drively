@@ -10,7 +10,7 @@ from django.utils.functional import Promise
 from rest_framework import exceptions, fields, relations, serializers, validators
 
 from apps.schools.models import SchoolCourseOffer
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user, get_category
 
@@ -75,7 +75,7 @@ def school():
 
 @pytest.fixture
 def client(school):
-    office = create_membership(create_user("biuro@example.com"), school, MANAGER_WORK_PERMISSIONS)
+    office = create_membership(create_user("biuro@example.com"), school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(office.user)
 
 

@@ -22,8 +22,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.course_closure import close_course_enrollment
 from apps.users.services.anonymization import anonymize_user
@@ -85,7 +85,7 @@ def _enrollment(school, slug="a", *, instructor=None, internal_exam_passed=True)
 
 def test_the_manager_closes_a_finished_course_and_the_hours_are_snapshotted():
     school = create_school("OSK Zamkniecie")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
 
     response = _client(manager).post(
@@ -108,7 +108,7 @@ def test_closing_snapshots_the_combined_course_and_package_hours():
     also credit `practice_done`, so the frozen closing snapshot must carry
     the combined total, not just the hours booked against the course plan."""
     school = create_school("OSK Zamkniecie Pakiet")
-    manager = _staff(school, "manager-pakiet", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager-pakiet", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "pakiet")
     enrollment.practice_done = Decimal("40.00")  # 30h z planu + 10h z pakietu
     enrollment.save(update_fields=["practice_done"])
@@ -128,8 +128,8 @@ def test_closing_snapshots_the_ordinal_name_and_instructor_too():
     """Not only the hours freeze at closing, so does the rest of
     what the register prints for the entry."""
     school = create_school("OSK Zamkniecie Migawka")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
-    instructor = _staff(school, "instructor", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
+    instructor = _staff(school, "instructor", OWNER_WORK_PERMISSIONS)
     instructor.instructor_record_number = "EWI-1234"
     instructor.save(update_fields=["instructor_record_number"])
     enrollment = _enrollment(school, instructor=instructor)
@@ -156,7 +156,7 @@ def test_closing_leaves_an_already_anonymised_identity_untouched():
     name and birth date that erasure left on the enrollment with the live
     account it deliberately cleared."""
     school = create_school("OSK Zamkniecie Po Anonimizacji")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     student = create_user(
         "closure-student-anon@example.com",
         first_name="Ola",
@@ -201,7 +201,7 @@ def test_closing_leaves_an_already_anonymised_identity_untouched():
 def test_an_interrupted_course_is_closed_the_same_way():
     """§ 17 treats interruption as the same event with different consequences."""
     school = create_school("OSK Przerwanie")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
 
     response = _client(manager).post(
@@ -219,7 +219,7 @@ def test_an_interrupted_course_is_closed_the_same_way():
 def test_completing_refuses_a_course_with_unmet_conditions_and_names_them():
     """The register entry would read "ukończone" for good, so it waits for the same conditions as the certificate."""
     school = create_school("OSK Zamkniecie Braki")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, internal_exam_passed=False)
 
     response = _client(manager).post(
@@ -237,7 +237,7 @@ def test_completing_refuses_a_course_with_unmet_conditions_and_names_them():
 
 def test_interrupting_is_allowed_whatever_the_conditions():
     school = create_school("OSK Przerwanie Braki")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, internal_exam_passed=False)
 
     response = _client(manager).post(
@@ -265,7 +265,7 @@ def _lesson_on(enrollment, instructor, starts_at, status=DrivingLessonStatus.SCH
 def test_closing_refuses_a_course_with_a_lesson_still_ahead_and_names_it():
     """A closed course cannot settle its lessons, so the office cancels them first."""
     school = create_school("OSK Zamkniecie Jazda")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
     starts_at = timezone.now() + timedelta(days=3)
     _lesson_on(enrollment, manager, starts_at)
@@ -285,7 +285,7 @@ def test_closing_refuses_a_course_with_a_lesson_still_ahead_and_names_it():
 
 def test_a_cancelled_or_an_unsettled_past_lesson_does_not_hold_the_closure_up():
     school = create_school("OSK Zamkniecie Bez Przyszlych")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
     _lesson_on(
         enrollment,
@@ -302,7 +302,7 @@ def test_a_cancelled_or_an_unsettled_past_lesson_does_not_hold_the_closure_up():
 
 def test_a_long_list_of_lessons_ahead_is_cut_to_the_first_five():
     school = create_school("OSK Zamkniecie Wiele Jazd")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
     for day in range(1, 8):
         _lesson_on(enrollment, manager, timezone.now() + timedelta(days=day))
@@ -317,7 +317,7 @@ def test_a_long_list_of_lessons_ahead_is_cut_to_the_first_five():
 
 def test_the_service_refuses_completion_with_the_missing_conditions():
     school = create_school("OSK Zamkniecie Serwis")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, internal_exam_passed=False)
     enrollment.practice_done = Decimal("12.00")
     enrollment.save(update_fields=["practice_done"])
@@ -338,7 +338,7 @@ def test_a_course_is_closed_only_once():
     """Reopening would falsify a register entry that has already been made; a
     course that resumes is a new enrollment."""
     school = create_school("OSK Zamkniecie Dwukrotne")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
     url = CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid)
     client = _client(manager)
@@ -419,8 +419,8 @@ def test_a_closed_course_refuses_new_lessons():
     """The register entry is already written; a lesson added afterwards would
     make it wrong."""
     school = create_school("OSK Zamkniecie Jazdy")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
-    instructor = _staff(school, "instructor", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
+    instructor = _staff(school, "instructor", OWNER_WORK_PERMISSIONS)
     create_weekly_availability(school, instructor)
     enrollment = _enrollment(school, instructor=instructor)
     vehicle = create_vehicle(school, get_category("B"))
@@ -451,7 +451,7 @@ def test_a_closed_course_refuses_new_lessons():
 
 def test_an_installment_on_a_closed_course_is_refused_without_naming_lessons():
     school = create_school("OSK Zamkniecie Raty")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
     close_course_enrollment(
         enrollment, reason=CourseClosureReason.COMPLETED, closed_by=manager.user
@@ -500,7 +500,7 @@ def test_a_lesson_booked_before_closing_cannot_be_settled_after_it(action, body)
 
 def test_the_state_lists_the_available_reasons_for_the_panel():
     school = create_school("OSK Zamkniecie Powody")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
 
     response = _client(manager).get(
@@ -515,7 +515,7 @@ def test_the_state_lists_the_available_reasons_for_the_panel():
 def test_closing_refuses_a_course_with_an_internal_exam_still_ahead_and_names_it():
     """A closed course cannot take the exam's result, so the office cancels it first."""
     school = create_school("OSK Zamkniecie Egzamin")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
     scheduled_at = timezone.now() + timedelta(days=3)
     CourseExam.objects.create(

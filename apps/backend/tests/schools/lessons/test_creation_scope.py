@@ -12,7 +12,7 @@ from rest_framework.exceptions import ValidationError
 from apps.schools.models import Branch, InstructorAvailabilitySlot, SchoolStaffDataScope
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.lesson_mutations import (
     create_school_driving_lesson,
@@ -66,7 +66,7 @@ def branch_office(school, own_branch):
     membership = create_membership(
         create_user("branch-office@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.add(own_branch)
@@ -148,7 +148,7 @@ def test_their_own_office_may_extend_it(school, other_branch, other_branch_instr
     their_office = create_membership(
         create_user("their-office@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     their_office.branches.add(other_branch)

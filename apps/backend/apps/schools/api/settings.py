@@ -10,11 +10,10 @@ from apps.common.image_uploads import (
     SCHOOL_COVER_UPLOAD,
     SCHOOL_LOGO_UPLOAD,
     ImageUploadSpec,
-    delete_owned_media_url,
-    save_normalized_image,
-    validate_content_length,
+    replace_owned_image,
+    save_uploaded_image,
 )
-from apps.common.throttling import MediaUploadThrottled
+from apps.common.media_limits import MediaUploadThrottled
 
 from ..selectors.branches import lock_school_settings
 from ..serializers.settings import (
@@ -136,13 +135,7 @@ class SchoolMediaUploadView(APIView):
             lock_school_settings(),
             pk=membership.school_id,
         )
-        validate_content_length(request, self.media_spec.max_file_size + 64 * 1024)
-        media_url = save_normalized_image(
-            request,
-            request.FILES.get("image"),
-            owner_uuid=school.uuid,
-            spec=self.media_spec,
-        )
+        media_url = save_uploaded_image(request, owner_uuid=school.uuid, spec=self.media_spec)
         return self._set_media(request, school, media_url)
 
     @transaction.atomic
@@ -155,11 +148,12 @@ class SchoolMediaUploadView(APIView):
         return self._set_media(request, school, "")
 
     def _set_media(self, request, school, media_url):
-        previous_url = getattr(school, self.model_field)
-        setattr(school, self.model_field, media_url)
-        school.save(update_fields=[self.model_field, "updated_at"])
-        delete_owned_media_url(
-            previous_url, allowed_folder=self.media_spec.folder, owner_uuid=school.uuid
+        replace_owned_image(
+            school,
+            self.model_field,
+            media_url,
+            spec=self.media_spec,
+            extra_update_fields=("updated_at",),
         )
         return Response(
             SchoolSettingsSerializer(

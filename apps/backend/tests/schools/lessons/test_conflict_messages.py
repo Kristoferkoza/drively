@@ -6,7 +6,7 @@ branches: `viewer_membership` limits the detail to lessons the member could open
 import pytest
 
 from apps.schools.models import Branch, SchoolStaffDataScope
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OFFICE_WORK_PERMISSIONS
+from apps.schools.permissions import OFFICE_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_conflicts import (
     build_lesson_time_label,
     get_lesson_conflict_errors,
@@ -18,7 +18,7 @@ pytestmark = pytest.mark.django_db
 
 def _manager(school):
     return create_membership(
-        create_user("conflict-manager@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("conflict-manager@example.com"), school, OWNER_WORK_PERMISSIONS
     )
 
 

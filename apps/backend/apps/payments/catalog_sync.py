@@ -1,11 +1,10 @@
 from decimal import Decimal
 
 from .catalog import (
-    get_catalog_items,
-    get_commission_policy_items,
-    get_provider_fee_policy_items,
+    DEFAULT_COMMISSION_POLICIES,
+    DEFAULT_PAYMENT_CATALOG,
+    DEFAULT_PROVIDER_FEE_POLICIES,
 )
-from .choices import PaymentProvider
 from .exceptions import PaymentCheckoutError
 from .models import (
     PaymentCommissionPolicy,
@@ -15,7 +14,7 @@ from .models import (
 )
 
 
-def _sync_fee_policies(model, items, *, with_provider):
+def _sync_fee_policies(model, items):
     for item in items:
         defaults = {
             "name": item["name"],
@@ -31,25 +30,23 @@ def _sync_fee_policies(model, items, *, with_provider):
             "is_active": item.get("is_active", True),
             "metadata": item.get("metadata", {}),
         }
-        if with_provider:
-            defaults["provider"] = item.get("provider", PaymentProvider.DEMO)
+        if "provider" in item:
+            defaults["provider"] = item["provider"]
         model.objects.update_or_create(code=item["code"], defaults=defaults)
 
 
 def sync_commission_policies():
-    _sync_fee_policies(PaymentCommissionPolicy, get_commission_policy_items(), with_provider=False)
+    _sync_fee_policies(PaymentCommissionPolicy, DEFAULT_COMMISSION_POLICIES)
 
 
 def sync_provider_fee_policies():
-    _sync_fee_policies(
-        PaymentProviderFeePolicy, get_provider_fee_policy_items(), with_provider=True
-    )
+    _sync_fee_policies(PaymentProviderFeePolicy, DEFAULT_PROVIDER_FEE_POLICIES)
 
 
 def sync_payment_catalog():
     sync_commission_policies()
     sync_provider_fee_policies()
-    for item in get_catalog_items():
+    for item in DEFAULT_PAYMENT_CATALOG:
         product, _created = PaymentProduct.objects.update_or_create(
             code=item["code"],
             defaults={

@@ -6,7 +6,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import DrivingLessonStatus
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -30,7 +30,7 @@ def test_upcoming_lessons_come_first_nearest_first_and_the_reader_sees_their_own
         create_user("lessons-order-colleague@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
     )
     manager = create_user("lessons-order-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user("lessons-order-learner@example.com"),
         school=school,

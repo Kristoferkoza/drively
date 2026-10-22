@@ -90,15 +90,6 @@ def test_a_declared_implication_reaches_outside_the_group_that_grants_it():
         assert group_of_key[entry["when"]] != entry["group"], entry
 
 
-def test_implications_resolve_against_a_permission_map():
-    none_held = perms.resolve_work_permission_implications({})
-    assert none_held == []
-
-    teaching = perms.resolve_work_permission_implications({"canTeachLessons": True})
-    assert {entry["group"] for entry in teaching} == {"lesson_documentation", "students"}
-    assert all(entry["via"] == "Prowadzenie zajęć" for entry in teaching)
-
-
 # Frozen on purpose: a key added to a gate group gets everything the group opens,
 # so changing this dict is allowed, changing it without noticing is not.
 _GATE_GROUPS = {

@@ -4,7 +4,7 @@ undoing it; one token on the school row covers all three sections.
 
 import pytest
 
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
 
@@ -14,7 +14,7 @@ pytestmark = pytest.mark.django_db
 def _settings_setup():
     school = create_school("OSK Stale settings")
     manager = create_user("stale-settings-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     url = f"/api/v1/schools/memberships/{school.uuid}/settings/"
     return authenticated_client(manager), url, school
 

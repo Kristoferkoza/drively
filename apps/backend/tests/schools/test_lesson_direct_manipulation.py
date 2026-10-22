@@ -283,7 +283,7 @@ def test_reschedule_to_another_instructor_extends_the_new_instructors_week_only(
     school, scheduled_lesson, outside_availability_range
 ):
     from apps.schools.models import SchoolStaffDataScope
-    from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+    from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
     from tests.helpers.schools import (
         create_membership,
         create_user,
@@ -301,7 +301,7 @@ def test_reschedule_to_another_instructor_extends_the_new_instructors_week_only(
     office = create_membership(
         create_user("reschedule-office@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
     starts_at, ends_at = outside_availability_range

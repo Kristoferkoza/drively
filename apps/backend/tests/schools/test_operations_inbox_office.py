@@ -16,7 +16,7 @@ from apps.schools.models import (
     SchoolServiceOrderStatus,
     SchoolServiceType,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.operations_inbox import PROVIDERS
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -74,7 +74,7 @@ def _inbox_items(client, school, event_type):
 def test_a_paid_undelivered_service_waits_in_the_inbox_and_on_the_orders_tab():
     school = create_school("OSK Usługi w skrzynce")
     owner = create_user("inbox-office-owner@example.com")
-    create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     buyer = create_user("inbox-office-buyer@example.com", first_name="Ola", last_name="Kupująca")
     waiting = _paid_order(
         school,
@@ -131,7 +131,7 @@ def test_the_service_item_needs_the_finances_view():
 def test_a_join_request_notifies_who_decides_once_and_waits_in_their_inbox():
     school = create_school("OSK Prośby w skrzynce")
     owner = create_user("inbox-office-decider@example.com")
-    create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         create_user("inbox-office-colleague@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
     )
@@ -194,7 +194,7 @@ def test_an_overdue_instalment_puts_the_course_in_the_inbox_with_its_overdue_amo
 
     school = create_school("OSK Zaległe raty")
     owner = create_user("inbox-office-payments@example.com")
-    create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     late = _course_with_installments(
         school,
         "inbox-late-payer@example.com",
@@ -233,7 +233,7 @@ def test_the_overdue_payment_item_needs_the_finances_view():
         create_user("inbox-payments-instructor@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
     )
     manager = create_membership(
-        create_user("inbox-payments-manager@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("inbox-payments-manager@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     permission_check, _provider = PROVIDERS[OperationsInboxEventType.PAYMENT_OVERDUE]
 

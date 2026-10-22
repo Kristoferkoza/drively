@@ -11,7 +11,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import DrivingLessonStatus
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_daily_limit import (
     format_hours_with_unit_pl,
     get_daily_practice_limit,
@@ -151,7 +151,7 @@ def _past_weekday_at_ten(days_ago=3):
 
 def _create_office_user(school):
     office_user = create_user("daily-limit-office@example.com")
-    return office_user, create_membership(office_user, school, MANAGER_WORK_PERMISSIONS)
+    return office_user, create_membership(office_user, school, OWNER_WORK_PERMISSIONS)
 
 
 def test_fourth_hour_of_category_b_on_one_day_is_rejected_naming_the_regulation(
@@ -283,7 +283,7 @@ def test_heavy_category_allows_four_hours_a_day_after_the_introductory_phase(sch
     instructor = create_membership(
         instructor_user,
         school,
-        INSTRUCTOR_WORK_PERMISSIONS | MANAGER_WORK_PERMISSIONS,
+        INSTRUCTOR_WORK_PERMISSIONS | OWNER_WORK_PERMISSIONS,
         categories=["C"],
     )
     create_weekly_availability(school, instructor)

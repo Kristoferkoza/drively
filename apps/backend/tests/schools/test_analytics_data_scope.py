@@ -19,7 +19,7 @@ from apps.schools.models import (
     SchoolStaffDataScope,
     StudentLead,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.analytics import build_school_analytics
 from apps.schools.selectors.dashboard.finances import get_school_dashboard_finances
 from apps.schools.selectors.receivables_aging import build_receivables_aging
@@ -172,7 +172,7 @@ def test_the_discovery_funnel_refuses_a_narrowed_reader_rather_than_misreporting
     scoped = create_membership(
         create_user("funnel-branch@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     scoped.branches.set([here])
@@ -190,7 +190,7 @@ def test_the_discovery_funnel_still_answers_a_school_wide_reader(two_branches):
     school_wide = create_membership(
         create_user("funnel-wide@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
 

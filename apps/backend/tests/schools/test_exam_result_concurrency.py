@@ -15,7 +15,7 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
@@ -33,10 +33,10 @@ pytestmark = [
 def test_two_concurrent_exam_result_writes_yield_exactly_one_conflict():
     school = create_school("OSK Wyscig Egzaminow")
     office_a = create_membership(
-        create_user("race-office-a@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("race-office-a@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     office_b = create_membership(
-        create_user("race-office-b@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("race-office-b@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     student = create_user("race-exam-student@example.com")
     enrollment = create_enrollment(

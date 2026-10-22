@@ -7,8 +7,8 @@ import pytest
 from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembership
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.staff import apply_staff_scope
 from tests.helpers.api import authenticated_client
@@ -49,12 +49,12 @@ def _school_with_team():
     school = create_school("OSK Scope Kadry")
     instructor_a = _member(school, "a", INSTRUCTOR_WITH_STAFF_VIEW)
     instructor_b = _member(school, "b", INSTRUCTOR_WITH_STAFF_VIEW)
-    # Without `canTeachLessons`, which `MANAGER_WORK_PERMISSIONS` includes, so this fixture is not
+    # Without `canTeachLessons`, which `OWNER_WORK_PERMISSIONS` includes, so this fixture is not
     # an instructor: workload rows follow that key.
     manager = _member(
         school,
         "manager",
-        {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False},
+        {**OWNER_WORK_PERMISSIONS, "canTeachLessons": False},
     )
     return school, instructor_a, instructor_b, manager
 

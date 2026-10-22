@@ -8,7 +8,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import LessonEntryAmendmentStatus
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import (
     approve_lesson_entry_amendment,
     ensure_lesson_completion_documentation,
@@ -65,7 +65,7 @@ def _correct(*, membership, lesson, field_name, new_value, resolved_by):
 
 def _manager_for(school, address):
     manager = create_user(address)
-    return manager, create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    return manager, create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
 
 def _place_just_after_midnight(lesson, official_entry):

@@ -147,9 +147,6 @@ OWNER_WORK_PERMISSIONS = {
     ),
 }
 
-# Kept as the name the codebase already uses for full access.
-MANAGER_WORK_PERMISSIONS = OWNER_WORK_PERMISSIONS
-
 # Presets are application-layer sugar: applying one writes permissions, and
 # those stay editable key by key afterwards. A preset is never stored as a
 # "role", nothing reads back which preset was used, because the permissions
@@ -302,22 +299,6 @@ WORK_PERMISSION_IMPLICATIONS = (
         "label": "Pełna dokumentacja jazd całej szkoły",
     },
 )
-
-
-def resolve_work_permission_implications(
-    permissions: Mapping[str, Any] | None,
-) -> list[dict[str, str]]:
-    """Return the implications a permission map currently triggers."""
-    resolved = normalize_work_permissions(permissions)
-    return [
-        {
-            "group": entry["group"],
-            "label": entry["label"],
-            "via": WORK_PERMISSION_LABELS[entry["when"]],
-        }
-        for entry in WORK_PERMISSION_IMPLICATIONS
-        if resolved[entry["when"]]
-    ]
 
 
 def has_work_permission(

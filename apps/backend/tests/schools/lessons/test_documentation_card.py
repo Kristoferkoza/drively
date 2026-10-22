@@ -16,7 +16,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.lesson_documentation import (
     approve_lesson_entry_amendment,
@@ -119,7 +119,7 @@ def _two_hour_lesson_fixture():
 
 def _authorized_manager_client(school):
     manager = create_user(f"doc-card-manager-{school.pk}@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     return client, manager
 
@@ -401,7 +401,7 @@ def test_card_reconciled_is_true_when_the_entry_sum_matches_practice_done():
     enrollment.practice_done = Decimal("0.00")
     enrollment.save(update_fields=["practice_done"])
     manager = create_user("doc-card-reconciled-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     lesson.complete(completed_by=manager, completion_note="Test.")
     ensure_lesson_completion_documentation(lesson=lesson, created_by=manager)
     client = authenticated_client(manager)
@@ -422,7 +422,7 @@ def test_card_reconciled_is_false_when_a_completed_lesson_has_no_official_entry(
     enrollment.practice_done = Decimal("0.00")
     enrollment.save(update_fields=["practice_done"])
     manager = create_user("doc-card-not-reconciled-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     lesson.complete(completed_by=manager, completion_note="Test.")
     client = authenticated_client(manager)
 
@@ -437,7 +437,7 @@ def test_card_reconciled_is_false_when_a_completed_lesson_has_no_official_entry(
 def test_card_denies_user_without_lesson_documentation_permission():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("doc-card-setup-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete(lesson, manager)
 
     office_user = create_user("doc-card-no-permission@example.com")
@@ -509,7 +509,7 @@ def test_card_shows_whole_course_to_instructor_who_teaches_any_lesson():
     # entries included: it is a course-wide export-readiness view.
     _student, teaching_user, school, enrollment, _teacher, lesson = create_lesson_fixture()
     manager = create_user("doc-card-whole-course-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete(lesson, manager, sign=True)  # lesson taught by the fixture instructor
 
     other_instructor = create_membership(
@@ -580,7 +580,7 @@ def test_card_excludes_cancelled_expired_and_no_show_lessons_even_with_stray_ent
 def test_card_returns_404_for_enrollment_from_another_school():
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("doc-card-owner-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete(lesson, manager)
 
     (
@@ -592,7 +592,7 @@ def test_card_returns_404_for_enrollment_from_another_school():
         _other_lesson,
     ) = _create_other_school_fixture()
     outsider = create_user("doc-card-outsider-manager@example.com")
-    create_membership(outsider, other_school, MANAGER_WORK_PERMISSIONS)
+    create_membership(outsider, other_school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(outsider)
     response = client.get(_card_url(other_school, enrollment))

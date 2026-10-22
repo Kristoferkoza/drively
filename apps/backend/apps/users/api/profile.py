@@ -11,15 +11,11 @@ from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
 from apps.common.image_uploads import (
     PROFILE_AVATAR_UPLOAD,
-    delete_owned_media_url,
-    save_normalized_image,
-    validate_content_length,
+    replace_owned_image,
+    save_uploaded_image,
 )
-from apps.common.throttling import (
-    AtomicScopedRateThrottle,
-    MediaUploadThrottled,
-    UserScopedRateThrottle,
-)
+from apps.common.media_limits import MediaUploadThrottled
+from apps.common.throttling import AtomicScopedRateThrottle, UserScopedRateThrottle
 from apps.users.exceptions import InvalidRefreshToken
 from apps.users.selectors.accounts import get_recent_login_events
 from apps.users.serializers.api_responses import (
@@ -73,32 +69,14 @@ class ProfileAvatarView(APIView):
         raise MediaUploadThrottled(self.throttle_message, wait)
 
     def post(self, request):
-        validate_content_length(request, PROFILE_AVATAR_UPLOAD.max_file_size + 64 * 1024)
-        previous_avatar_url = request.user.avatar_url
-        avatar_url = save_normalized_image(
-            request,
-            request.FILES.get("image"),
-            owner_uuid=request.user.uuid,
-            spec=PROFILE_AVATAR_UPLOAD,
+        avatar_url = save_uploaded_image(
+            request, owner_uuid=request.user.uuid, spec=PROFILE_AVATAR_UPLOAD
         )
-        request.user.avatar_url = avatar_url
-        request.user.save(update_fields=["avatar_url"])
-        delete_owned_media_url(
-            previous_avatar_url,
-            allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
-            owner_uuid=request.user.uuid,
-        )
+        replace_owned_image(request.user, "avatar_url", avatar_url, spec=PROFILE_AVATAR_UPLOAD)
         return Response(UserSerializer(request.user).data)
 
     def delete(self, request):
-        previous_avatar_url = request.user.avatar_url
-        request.user.avatar_url = ""
-        request.user.save(update_fields=["avatar_url"])
-        delete_owned_media_url(
-            previous_avatar_url,
-            allowed_folder=PROFILE_AVATAR_UPLOAD.folder,
-            owner_uuid=request.user.uuid,
-        )
+        replace_owned_image(request.user, "avatar_url", "", spec=PROFILE_AVATAR_UPLOAD)
         return Response(UserSerializer(request.user).data)
 
 

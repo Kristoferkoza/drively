@@ -5,8 +5,8 @@ import pytest
 from apps.schools.models import Branch, SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
@@ -25,7 +25,7 @@ PERMISSIONS = {"permissions": OFFICE_WORK_PERMISSIONS}
 def _setup():
     school = create_school()
     admin = create_user("stale-card-admin@example.com")
-    create_membership(admin, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(admin, school, OWNER_WORK_PERMISSIONS)
     # School-wide, or granting office keys trips the scope contradiction check first.
     target = create_membership(
         create_user("stale-card-colleague@example.com"),

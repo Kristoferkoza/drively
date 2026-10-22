@@ -9,7 +9,7 @@ from datetime import date
 import pytest
 
 from apps.schools.models import SchoolStaffDataScope
-from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -66,7 +66,7 @@ def test_finance_only_member_exports_money_without_the_address_book(school_with_
 
 
 def test_office_standing_exports_the_personal_columns_too(school_with_student):
-    csv_text = _export(school_with_student, MANAGER_WORK_PERMISSIONS, "export-manager@example.com")
+    csv_text = _export(school_with_student, OWNER_WORK_PERMISSIONS, "export-manager@example.com")
 
     assert "Lena" in csv_text
     assert "export-student@example.com" in csv_text
@@ -91,7 +91,7 @@ def test_finance_export_neutralizes_a_formula_in_a_student_name(school_with_stud
         total_price=100000,
     )
 
-    csv_text = _export(school_with_student, MANAGER_WORK_PERMISSIONS, "export-mgr2@example.com")
+    csv_text = _export(school_with_student, OWNER_WORK_PERMISSIONS, "export-mgr2@example.com")
 
     rows = list(csv.reader(io.StringIO(csv_text)))
     name_cell = next(row[0] for row in rows[1:] if "HYPERLINK" in row[0])

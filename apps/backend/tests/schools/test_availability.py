@@ -5,7 +5,7 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import InstructorAvailabilitySlot
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.availability import (
     create_availability_date_exception,
     replace_availability_slots,
@@ -181,7 +181,7 @@ def test_manager_can_update_instructor_availability():
     manager = create_user("availability-manager@example.com")
     instructor_user = create_user("availability-managed-instructor@example.com")
     school = create_school("OSK Dostępność Kadry")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,
@@ -229,7 +229,7 @@ def test_school_date_exception_cannot_conflict_with_scheduled_lesson():
 
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("availability-school-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.patch(
@@ -266,7 +266,7 @@ def test_a_school_closure_reaches_a_lesson_after_sixteen_only_when_it_covers_the
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _move_lesson_to_date(lesson, lesson.starts_at.date(), start=time(16, 15))
     manager = create_user("availability-closure-evening@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).patch(
         f"/api/v1/schools/memberships/{school.uuid}/availability/",

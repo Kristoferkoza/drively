@@ -7,7 +7,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.django_db
 def test_school_lesson_can_be_cancelled_by_manager():
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-cancel-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.post(
@@ -52,7 +52,7 @@ def test_school_lesson_completion_updates_enrollment_progress():
         starts_at=get_past_lesson_start()
     )
     manager = create_user("lesson-complete-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -91,7 +91,7 @@ def test_school_lesson_completion_does_not_cap_practice_done_at_the_plan():
     enrollment.practice_done = enrollment.practice_required
     enrollment.save(update_fields=["practice_done"])
     manager = create_user("lesson-complete-over-plan-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -110,7 +110,7 @@ def test_school_lesson_can_be_marked_as_no_show_by_manager():
         starts_at=get_past_lesson_start()
     )
     manager = create_user("lesson-noshow-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -141,7 +141,7 @@ def test_school_lesson_can_be_marked_as_no_show_by_manager():
 def test_no_show_lesson_cannot_be_completed_later():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-noshow-complete-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     lesson.status = DrivingLessonStatus.NO_SHOW
     lesson.no_show_marked_by = instructor_user
     lesson.save(update_fields=["status", "no_show_marked_by", "updated_at"])
@@ -163,7 +163,7 @@ def test_school_lesson_cannot_be_completed_before_it_starts():
     student practice hours for a drive that had not happened yet."""
     student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-complete-early-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -190,7 +190,7 @@ def test_school_lesson_cannot_be_marked_no_show_before_it_starts():
     `complete` because it is a separate service function with its own check."""
     _student, _instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-noshow-early-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(

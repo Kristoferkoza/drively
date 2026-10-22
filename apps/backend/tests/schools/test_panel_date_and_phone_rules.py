@@ -11,7 +11,7 @@ from apps.common.date_fields import (
     BoundedDateTimeField,
 )
 from apps.schools.models import SchoolCourseOffer
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.serializers.students import SchoolStudentEnrollmentCreateSerializer
 from apps.schools.serializers.vehicles import SchoolVehicleWriteSerializer
 from tests.helpers.api import authenticated_client
@@ -57,7 +57,7 @@ def school():
 
 @pytest.fixture
 def client(school):
-    office = create_membership(create_user("biuro@example.com"), school, MANAGER_WORK_PERMISSIONS)
+    office = create_membership(create_user("biuro@example.com"), school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(office.user)
 
 

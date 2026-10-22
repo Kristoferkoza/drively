@@ -18,8 +18,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
@@ -53,7 +53,7 @@ def _office(school, email="office@example.com", permissions=None):
     return create_membership(
         create_user(email),
         school,
-        permissions if permissions is not None else MANAGER_WORK_PERMISSIONS,
+        permissions if permissions is not None else OWNER_WORK_PERMISSIONS,
     )
 
 

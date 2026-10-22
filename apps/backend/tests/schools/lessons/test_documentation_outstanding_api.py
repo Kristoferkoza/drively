@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import LessonOfficialEntryStatus
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -108,7 +108,7 @@ def test_outstanding_endpoint_lists_unsigned_entries():
     create_weekly_availability(school)
 
     manager = create_user("outstanding-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     now = timezone.now()
     _make_completed_entry(
@@ -132,7 +132,7 @@ def test_outstanding_endpoint_instructor_filter_returns_only_matching_entries():
     create_weekly_availability(school)
 
     manager = create_user("outstanding-filter-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     entry_a = _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
     _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
@@ -153,7 +153,7 @@ def test_outstanding_endpoint_invalid_instructor_uuid_returns_400():
     create_weekly_availability(school)
 
     manager = create_user("outstanding-baduuid-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"instructor": "not-a-uuid"})
@@ -211,7 +211,7 @@ def test_outstanding_list_manager_sees_every_instructor():
     _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
     _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
     manager = create_user("outstanding-scope-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school))
@@ -228,7 +228,7 @@ def test_outstanding_payload_carries_enrollment_uuid_for_student_card_link():
     entry = _make_completed_entry(school, status=LessonOfficialEntryStatus.COMPLETED)
 
     manager = create_user("outstanding-enrollment-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school))
@@ -254,7 +254,7 @@ def test_outstanding_due_level_filter_returns_only_matching_entries():
     )
 
     manager = create_user("outstanding-due-filter-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"dueLevel": "manager_escalation"})
@@ -268,7 +268,7 @@ def test_outstanding_invalid_due_level_returns_400():
     school = create_school("OSK Outstanding Due Invalid")
     create_weekly_availability(school)
     manager = create_user("outstanding-due-invalid-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     resp = client.get(_outstanding_url(school), {"dueLevel": "nonsense"})
@@ -280,7 +280,7 @@ def test_a_card_the_instructor_signed_waits_for_the_learner_on_the_list():
     school = create_school("OSK Czeka Na Kursanta")
     create_weekly_availability(school)
     manager = create_user("outstanding-waiting-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     now = timezone.now()
     signed = _make_completed_entry(school, ended_at=now - timedelta(hours=80))
     signed.instructor_signed_at = now - timedelta(hours=79)
@@ -312,7 +312,7 @@ def test_the_all_overdue_filter_lists_exactly_what_the_work_day_counts_as_late()
     school = create_school("OSK Wszystkie Po Terminie")
     create_weekly_availability(school)
     manager = create_user("outstanding-all-overdue-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     now = timezone.now()
     past_reminder = now - timedelta(hours=80)
     past_escalation = now - timedelta(days=30)

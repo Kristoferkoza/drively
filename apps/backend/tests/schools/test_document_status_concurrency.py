@@ -14,7 +14,7 @@ from apps.schools.models import (
     CourseDocumentStatus,
     CourseDocumentType,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
@@ -32,10 +32,10 @@ pytestmark = [
 def test_two_concurrent_document_reviews_leave_one_coherent_state():
     school = create_school("OSK Wyscig Dokumentow")
     office_a = create_membership(
-        create_user("race-document-a@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("race-document-a@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     office_b = create_membership(
-        create_user("race-document-b@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("race-document-b@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     enrollment = create_enrollment(
         user=create_user("race-document-student@example.com"),

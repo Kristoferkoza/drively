@@ -17,7 +17,7 @@ from apps.schools.models import (
     FunnelEventType,
     SchoolCourseOffer,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.funnel_events import record_funnel_event
 from apps.schools.services.funnel_retention import (
     FUNNEL_EVENT_RETENTION_DAYS,
@@ -83,7 +83,7 @@ def _steps(response):
 class TestReport:
     def test_the_school_sees_its_four_steps(self):
         school = create_school("OSK Lejek Cztery")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         _record(school, FunnelEventType.SCHOOL_LISTED, "sesja-widziana-01")
         _record(school, FunnelEventType.SCHOOL_LISTED, "sesja-widziana-02")
         _record(school, FunnelEventType.SCHOOL_OPENED, "sesja-widziana-01")
@@ -103,7 +103,7 @@ class TestReport:
     def test_a_step_counts_people_not_page_views(self):
         # The same visitor reloading a profile is one person who opened it.
         school = create_school("OSK Lejek Odswiezanie")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         for minute in range(3):
             record_funnel_event(
                 event_type=FunnelEventType.SCHOOL_OPENED,
@@ -121,7 +121,7 @@ class TestReport:
         # "Half the people who opened the offer paid" is actionable; the same
         # number against the top of the funnel hides which step leaks.
         school = create_school("OSK Lejek Konwersja")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         for index in range(4):
             _record(school, FunnelEventType.SCHOOL_LISTED, f"sesja-lejek-{index}")
         _record(school, FunnelEventType.SCHOOL_OPENED, "sesja-lejek-0")
@@ -136,7 +136,7 @@ class TestReport:
         # Nobody reached the step above, so there is no share to state - and a
         # zero would claim a measured failure where nothing was attempted.
         school = create_school("OSK Lejek Pusty Krok")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         _record(school, FunnelEventType.SCHOOL_OPENED, "sesja-bez-wynikow")
 
         response = client.get(FUNNEL_URL.format(uuid=school.uuid))
@@ -146,7 +146,7 @@ class TestReport:
 
     def test_nothing_recorded_is_told_apart_from_nobody_came(self):
         school = create_school("OSK Lejek Niemierzony")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
 
         response = client.get(FUNNEL_URL.format(uuid=school.uuid))
 
@@ -156,7 +156,7 @@ class TestReport:
         # Somebody the school entered itself never walked this path; counting
         # them would turn the conversion rate into fiction.
         school = create_school("OSK Lejek Reczny")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         enrollment = _enroll_from_marketplace(school, "reczny@example.com")
         enrollment.source = CourseEnrollmentSource.SCHOOL_DIRECT
         enrollment.save(update_fields=["source"])
@@ -167,7 +167,7 @@ class TestReport:
 
     def test_the_window_only_counts_what_falls_inside_it(self):
         school = create_school("OSK Lejek Okno")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         record_funnel_event(
             event_type=FunnelEventType.SCHOOL_OPENED,
             session_key="sesja-dawna",
@@ -185,7 +185,7 @@ class TestIsolation:
     def test_a_school_never_sees_another_school_funnel(self):
         school = create_school("OSK Lejek Nasz")
         other = create_school("OSK Lejek Sasiada")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         _record(other, FunnelEventType.SCHOOL_OPENED, "sesja-u-sasiada")
 
         response = client.get(FUNNEL_URL.format(uuid=school.uuid))
@@ -196,7 +196,7 @@ class TestIsolation:
         # The ruling is that there is none: with a dozen schools in a city an
         # average is reversible to a single competitor.
         school = create_school("OSK Lejek Bez Benchmarku")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
 
         response = client.get(FUNNEL_URL.format(uuid=school.uuid))
 

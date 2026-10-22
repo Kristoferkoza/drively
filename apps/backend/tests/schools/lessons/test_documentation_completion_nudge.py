@@ -4,7 +4,7 @@ from apps.schools.models import (
     LessonDocumentationReminder,
     LessonDocumentationReminderLevel,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
@@ -22,7 +22,7 @@ def test_completion_creates_instructor_nudge():
         starts_at=get_past_lesson_start()
     )
     manager = create_user("nudge-completion-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.post(

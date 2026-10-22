@@ -22,7 +22,7 @@ from apps.schools.models import (
     CourseEnrollmentStatus,
     CourseRequirementStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.course_closure import close_course_enrollment
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -46,7 +46,7 @@ CLOSURE_URL = "/api/v1/schools/memberships/{school}/students/{course}/closure/"
 def _course(slug, *, closed=True):
     school = create_school(f"OSK PKK {slug}")
     manager = create_user(f"pkk-closed-{slug}-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user(f"pkk-closed-{slug}@example.com", first_name="Ola", last_name="Z"),
         school=school,

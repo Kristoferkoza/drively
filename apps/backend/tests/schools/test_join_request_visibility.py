@@ -8,7 +8,7 @@ from apps.schools.models import (
     SchoolStaffJoinRequest,
     SchoolStaffJoinRequestStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.users.models import (
     UserNotification,
     UserNotificationStatus,
@@ -22,7 +22,7 @@ pytestmark = pytest.mark.django_db
 
 def _manager_client(school):
     manager = create_user("join-visibility-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(manager)
 
 

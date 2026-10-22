@@ -12,7 +12,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
@@ -20,7 +20,7 @@ from tests.helpers.schools import create_membership, create_school, create_user
 pytestmark = pytest.mark.django_db
 
 
-def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
+def _setup(admin_permissions=OWNER_WORK_PERMISSIONS):
     school = create_school()
     admin = create_user("status-admin@example.com")
     colleague = create_user("status-colleague@example.com")
@@ -177,7 +177,7 @@ def test_the_last_full_access_member_cannot_be_suspended_or_revoked(to_status):
     school = create_school()
     owner = create_user("owner-039-status@example.com")
     secretary = create_user("secretary-039-status@example.com")
-    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    owner_membership = create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         secretary,
         school,
@@ -204,8 +204,8 @@ def test_a_full_access_member_can_be_suspended_when_another_one_remains():
     owner = create_user("owner-039-status-b@example.com")
     manager = create_user("manager-039-status-b@example.com")
     secretary = create_user("secretary-039-status-b@example.com")
-    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    owner_membership = create_membership(owner, school, OWNER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         secretary,
         school,
@@ -232,11 +232,11 @@ def test_a_suspended_full_access_member_does_not_block_suspending_the_active_one
     owner = create_user("owner-039-status-c@example.com")
     suspended_owner = create_user("suspended-039-status-c@example.com")
     secretary = create_user("secretary-039-status-c@example.com")
-    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    owner_membership = create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         suspended_owner,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
     create_membership(

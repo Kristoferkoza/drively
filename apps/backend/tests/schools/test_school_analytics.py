@@ -16,7 +16,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -57,7 +57,7 @@ def _enrollment(school, slug, *, practice_done="0.00"):
 def test_enrolments_are_counted_per_month_for_this_school_only():
     school = create_school("OSK Analityka")
     other = create_school("OSK Analityka Obca")
-    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     _enrollment(school, "a")
     _enrollment(other, "b")
 
@@ -70,7 +70,7 @@ def test_enrolments_are_counted_per_month_for_this_school_only():
 
 def test_the_monthly_series_spans_twelve_months_with_zeros_and_nothing_from_the_future():
     school = create_school("OSK Analityka Okno")
-    client = _client(school, "window", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "window", OWNER_WORK_PERMISSIONS)
     _enrollment(school, "recent")
     future = _enrollment(school, "future")
     future.started_at = date(9999, 12, 31)
@@ -89,7 +89,7 @@ def test_the_monthly_series_spans_twelve_months_with_zeros_and_nothing_from_the_
 
 def test_progress_bands_place_a_student_where_they_actually_are():
     school = create_school("OSK Analityka Postep")
-    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     _enrollment(school, "c", practice_done="20.00")  # 66% -> 51-75%
 
     response = client.get(ANALYTICS_URL.format(uuid=school.uuid))
@@ -101,7 +101,7 @@ def test_progress_bands_place_a_student_where_they_actually_are():
 
 def test_money_is_visible_to_finance_roles():
     school = create_school("OSK Analityka Finanse")
-    client = _client(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client = _client(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "d")
     CourseInstallment.objects.create(
         enrollment=enrollment,

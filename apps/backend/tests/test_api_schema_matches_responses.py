@@ -15,7 +15,7 @@ from rest_framework.test import APIClient
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import DrivingSchool, SchoolCourseOffer
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_user
 from tests.schools.lessons.test_student_calendar import (
@@ -184,7 +184,7 @@ def _panel_and_learner():
         _create_student_calendar_fixture()
     )
     manager = create_user("schema-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     slot_date = get_next_available_lesson_start(days_ahead=2).date()
     create_driving_lesson(
         enrollment=enrollment,

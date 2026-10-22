@@ -4,7 +4,7 @@ save is refused instead of undoing it.
 
 import pytest
 
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -31,7 +31,7 @@ OFFER = {
 def _manager(slug):
     manager = create_user(f"stale-{slug}@example.com")
     school = create_school(f"OSK Stale {slug}")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(manager), f"/api/v1/schools/memberships/{school.uuid}", school
 
 

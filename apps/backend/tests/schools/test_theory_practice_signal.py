@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.schools.models import (
     CourseRequirementStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.theory.models import ExamSession, ExamSessionStatus, LicenseCategory
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -29,7 +29,7 @@ def _manager_client(school, slug):
     membership = create_membership(
         create_user(f"practice-{slug}-{school.pk}@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     return authenticated_client(membership.user)
 

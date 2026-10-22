@@ -9,7 +9,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -44,7 +44,7 @@ def enroll(school, email, **overrides):
 
 def manager_client(school, email="counts-manager@example.com"):
     manager = create_user(email)
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(manager)
 
 

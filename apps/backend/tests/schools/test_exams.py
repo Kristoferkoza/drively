@@ -13,7 +13,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.users.models import UserNotification, UserNotificationPreferences, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -30,7 +30,7 @@ def test_school_course_exams_can_be_managed_and_sync_readiness():
     manager = create_user("exam-manager@example.com")
     student = create_user("exam-student@example.com", first_name="Jan", last_name="Egzamin")
     school = create_school("OSK Egzaminy")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -89,7 +89,7 @@ def test_a_student_who_turned_off_exam_reminders_gets_no_exam_notification():
     student = create_user("exam-reminders-student@example.com")
     UserNotificationPreferences.objects.create(user=student, exam_reminders=False)
     school = create_school("OSK Bez Przypomnien")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -128,7 +128,7 @@ def test_exam_result_notification_names_the_date_and_theory_points():
     manager = create_user("exam-result-manager@example.com")
     student = create_user("exam-result-student@example.com")
     school = create_school("OSK Wyniki")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -172,7 +172,7 @@ def test_exam_result_notification_for_practical_omits_points_but_keeps_date():
     manager = create_user("exam-result-practical-manager@example.com")
     student = create_user("exam-result-practical-student@example.com")
     school = create_school("OSK Wyniki Praktyczne")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -215,7 +215,7 @@ def test_two_exam_results_for_the_same_student_produce_distinguishable_notificat
     manager = create_user("exam-result-two-manager@example.com")
     student = create_user("exam-result-two-student@example.com")
     school = create_school("OSK Dwa Podejscia")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -269,7 +269,7 @@ def test_school_staff_can_not_manage_state_exams():
     manager = create_user("word-school-manager@example.com")
     student = create_user("word-school-student@example.com")
     school = create_school("OSK Bez WORD")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -522,7 +522,7 @@ def test_practical_exam_attempts_summary_uses_state_practical_results_only():
     manager = create_user("attempt-manager@example.com")
     student = create_user("attempt-student@example.com", first_name="Anna", last_name="WORD")
     school = create_school("OSK Zdawalnosc")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -588,7 +588,7 @@ def test_state_practical_exam_result_can_not_be_set_through_school_or_student_ap
     manager = create_user("word-result-manager@example.com")
     student = create_user("word-result-student@example.com")
     school = create_school("OSK Wynik WORD")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -768,7 +768,7 @@ def test_school_can_correct_a_misassigned_internal_exam_by_reassigning_it():
         "reassign-right@example.com", first_name="Karol", last_name="Kursant"
     )
     school = create_school("OSK Korekta")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     wrong_enrollment = create_enrollment(
         user=wrong_student,
         school=school,
@@ -931,7 +931,7 @@ def test_reassigning_an_internal_exam_to_another_school_is_rejected():
     outsider = create_user("reassign-cross-school-outsider@example.com")
     school = create_school("OSK Korekta Obca A")
     other_school = create_school("OSK Korekta Obca B")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -980,7 +980,7 @@ def test_office_can_record_the_examiner_and_the_scope_of_an_internal_exam():
     )
     student = create_user("examiner-record-student@example.com")
     school = create_school("OSK Egzaminator")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     examiner_membership = create_membership(examiner_user, school, INSTRUCTOR_WORK_PERMISSIONS)
     examiner_membership.permissions = {**examiner_membership.permissions, "canManageExams": True}
     examiner_membership.save(update_fields=["permissions"])
@@ -1031,7 +1031,7 @@ def test_examiner_must_belong_to_the_same_school():
     student = create_user("examiner-cross-school-student@example.com")
     school = create_school("OSK Egzaminator Wlasna")
     other_school = create_school("OSK Egzaminator Obca")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         outside_examiner,
         other_school,
@@ -1070,7 +1070,7 @@ def test_examiner_must_have_exam_management_permission():
     plain_instructor = create_user("examiner-no-permission-instructor@example.com")
     student = create_user("examiner-no-permission-student@example.com")
     school = create_school("OSK Egzaminator Bez Uprawnien")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(plain_instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
@@ -1137,7 +1137,7 @@ def test_examiner_and_scope_can_not_be_changed_after_the_sheet_is_signed():
     other_examiner = create_user("examiner-locked-other@example.com")
     student = create_user("examiner-locked-student@example.com")
     school = create_school("OSK Egzaminator Podpisany")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     original_membership = create_membership(
         original_examiner, school, {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True}
     )
@@ -1189,7 +1189,7 @@ def test_examiner_options_lists_only_staff_who_can_manage_exams():
         "examiner-options-eligible@example.com", first_name="Ala", last_name="Uprawniona"
     )
     school = create_school("OSK Lista Egzaminatorow")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(plain_instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
     create_membership(
         exam_manager_instructor,
@@ -1212,7 +1212,7 @@ def test_student_options_list_every_active_learner_not_just_the_first_page():
     not name the hundred and first on an exam at all."""
     manager = create_user("student-options-manager@example.com")
     school = create_school("OSK Setka Kursantow")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     for index in range(101):
         create_enrollment(
             user=create_user(f"student-options-{index}@example.com"),
@@ -1266,7 +1266,7 @@ def test_editing_an_unrelated_field_keeps_a_now_ineligible_recorded_examiner():
     )
     student = create_user("examiner-stale-student@example.com")
     school = create_school("OSK Egzaminator Nieaktualny")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     examiner_membership = create_membership(
         examiner_user, school, {**INSTRUCTOR_WORK_PERMISSIONS, "canManageExams": True}
     )
@@ -1323,7 +1323,7 @@ def test_a_signed_internal_exam_sheet_can_not_be_reassigned():
     signed_student = create_user("reassign-signed-student@example.com")
     other_student = create_user("reassign-signed-other@example.com")
     school = create_school("OSK Podpisany Arkusz")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     signed_enrollment = create_enrollment(
         user=signed_student,
         school=school,
@@ -1373,7 +1373,7 @@ def test_school_office_can_not_schedule_an_internal_exam_before_the_course_start
     manager = create_user("before-start-manager@example.com")
     student = create_user("before-start-student@example.com")
     school = create_school("OSK Przed Startem")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1438,7 +1438,7 @@ def test_school_office_can_not_schedule_two_exams_for_the_same_student_at_the_sa
     manager = create_user("collision-manager@example.com")
     student = create_user("collision-student@example.com")
     school = create_school("OSK Kolizja Terminow")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1496,7 +1496,7 @@ def test_a_cancelled_exam_does_not_block_a_new_one_at_the_same_minute():
     manager = create_user("cancelled-slot-manager@example.com")
     student = create_user("cancelled-slot-student@example.com")
     school = create_school("OSK Odwolany Termin")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1542,7 +1542,7 @@ def test_editing_an_exam_can_keep_its_own_unchanged_scheduled_at():
     manager = create_user("self-conflict-manager@example.com")
     student = create_user("self-conflict-student@example.com")
     school = create_school("OSK Wlasny Termin")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1583,7 +1583,7 @@ def test_a_stale_expected_updated_at_is_rejected_instead_of_silently_overwriting
     manager = create_user("exam-race-manager@example.com")
     student = create_user("exam-race-student@example.com")
     school = create_school("OSK Wyscig Wynikow")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1645,7 +1645,7 @@ def test_expected_updated_at_survives_the_millisecond_precision_a_js_date_keeps(
     manager = create_user("exam-precision-manager@example.com")
     student = create_user("exam-precision-student@example.com")
     school = create_school("OSK Precyzja Czasu")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1780,7 +1780,7 @@ def _exam_term_setup(slug):
     manager = create_user(f"{slug}-manager@example.com")
     student = create_user(f"{slug}-student@example.com")
     school = create_school(f"OSK {slug}")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -1910,7 +1910,7 @@ def test_an_internal_exam_is_not_saved_without_an_examiner():
 def test_a_closed_course_takes_no_new_exam():
     manager = create_user("exam-closed-manager@example.com")
     school = create_school("OSK Egzamin Zamkniety")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user("exam-closed-student@example.com"),
         school=school,

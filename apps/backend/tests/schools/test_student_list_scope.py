@@ -14,8 +14,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -129,7 +129,7 @@ def test_manager_and_office_see_the_whole_roster():
     instructor_a = _instructor(school, "a")
     _enrollment(school, "a", "Kowalski", instructor=instructor_a)
     _enrollment(school, "waiting", "Czekajaca")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     office = _staff(school, "office", OFFICE_WORK_PERMISSIONS)
 
     for membership in (manager, office):
@@ -224,7 +224,7 @@ def test_a_lesson_nobody_settled_stops_being_the_next_one():
     show as the next one; it belongs to the "do uzupełnienia" queue.
     """
     school = create_school("OSK Przeterminowana")
-    manager = _staff(school, "manager-stale", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager-stale", OWNER_WORK_PERMISSIONS)
     past = _enrollment(school, "stale", "Zalegly")
     past.next_lesson_at = timezone.now() - timedelta(days=3)
     past.save(update_fields=["next_lesson_at"])

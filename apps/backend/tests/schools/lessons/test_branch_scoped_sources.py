@@ -8,7 +8,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import Branch, DrivingHourBalance, DrivingLesson, SchoolStaffDataScope
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -45,7 +45,7 @@ def sources():
     office = create_membership(
         create_user("wola-office@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     office.branches.add(wola)

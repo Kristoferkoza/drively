@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -40,7 +40,7 @@ def _manager(school, email="lesson-detail-manager@example.com"):
     return create_membership(
         create_user(email),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
 
 

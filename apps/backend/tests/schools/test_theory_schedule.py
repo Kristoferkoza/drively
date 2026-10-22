@@ -12,7 +12,7 @@ from apps.schools.models import (
     TheoryAttendanceStatus,
     TheorySession,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.theory import THEORY_COUNTER_SOURCE_LABEL
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -29,7 +29,7 @@ SCHEDULE_URL = "/api/v1/schools/memberships/{uuid}/students/{enrollment}/theory-
 
 def _manager_client(school):
     user = create_user(f"schedule-manager-{school.pk}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(user, school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

@@ -17,7 +17,7 @@ from apps.schools.models import (
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_mutations import (
     record_backdated_school_driving_lesson,
     reschedule_school_driving_lesson,
@@ -40,7 +40,7 @@ def office_membership(school):
     with the instructor one last, which turns that key off.
     """
     office_user = create_user("backdated-office@example.com")
-    return create_membership(office_user, school, MANAGER_WORK_PERMISSIONS)
+    return create_membership(office_user, school, OWNER_WORK_PERMISSIONS)
 
 
 def _past_weekday_lesson_start(days_ago=3):

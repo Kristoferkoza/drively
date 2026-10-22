@@ -54,13 +54,12 @@ SCHOOL_COVER_UPLOAD = ImageUploadSpec(
 )
 
 
-def validate_content_length(
-    request, limit: int, *, field: str = "image", code: str = "image_too_large"
-) -> None:
-    """Refuse an oversized upload from the header, before the body is parsed to a temporary file.
+# Room for the multipart boundary and part headers around the file itself.
+MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
-    The field and the code are the caller's, because the same guard now answers for a document scan and for an image.
-    """
+
+def validate_content_length(request, limit: int) -> None:
+    """Refuse an oversized upload from the header, before the body is parsed to a temporary file."""
 
     raw_length = request.META.get("CONTENT_LENGTH")
     if not raw_length:
@@ -71,8 +70,8 @@ def validate_content_length(
         return
     if content_length > limit:
         raise serializers.ValidationError(
-            {field: f"Plik jest za duży. Maksymalny rozmiar to {format_bytes(limit)}."},
-            code=code,
+            {"image": f"Plik jest za duży. Maksymalny rozmiar to {format_bytes(limit)}."},
+            code="image_too_large",
         )
 
 
@@ -164,14 +163,26 @@ def normalize_uploaded_image(uploaded_file, spec: ImageUploadSpec) -> ContentFil
     return ContentFile(output_bytes)
 
 
-def save_normalized_image(request, uploaded_file, *, owner_uuid, spec: ImageUploadSpec) -> str:
-    content = normalize_uploaded_image(uploaded_file, spec)
+def save_uploaded_image(request, *, owner_uuid, spec: ImageUploadSpec) -> str:
+    """Store the request's `image` normalised to `spec` and answer its public URL."""
+    validate_content_length(request, spec.max_file_size + MULTIPART_OVERHEAD_BYTES)
+    content = normalize_uploaded_image(request.FILES.get("image"), spec)
     token = secrets.token_urlsafe(12)
     storage_path = str(
         PurePosixPath(spec.folder) / str(owner_uuid) / f"{token}-{spec.width}x{spec.height}.webp"
     )
     saved_path = default_storage.save(storage_path, content)
     return build_public_media_url(request, saved_path)
+
+
+def replace_owned_image(
+    owner, field: str, url: str, *, spec: ImageUploadSpec, extra_update_fields=()
+) -> None:
+    """Point `owner.<field>` at `url` (empty to remove it) and delete the file it named before."""
+    previous_url = getattr(owner, field)
+    setattr(owner, field, url)
+    owner.save(update_fields=[field, *extra_update_fields])
+    delete_owned_media_url(previous_url, allowed_folder=spec.folder, owner_uuid=owner.uuid)
 
 
 def delete_owned_media_url(value: str, *, allowed_folder: str, owner_uuid) -> None:

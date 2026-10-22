@@ -9,7 +9,7 @@ from apps.schools.capabilities import _capability_keys, has_capability
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 
 # Capability the panel gate now enforces -> the permission-key group it replaced.
@@ -57,7 +57,7 @@ def test_gate_capabilities_resolve_to_original_permission_groups():
 
 @pytest.mark.parametrize(
     "preset",
-    [EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS],
+    [EMPTY_WORK_PERMISSIONS, INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS],
 )
 def test_has_capability_matches_group_check_for_every_gate(preset):
     """Runtime parity: for real presets, the capability check agrees with the

@@ -14,8 +14,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.lessons import apply_instructor_lesson_scope
 from tests.helpers.api import authenticated_client
@@ -73,7 +73,7 @@ def _manager(school):
     return create_membership(
         create_user("manager@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
 
 

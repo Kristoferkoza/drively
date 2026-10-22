@@ -19,7 +19,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
     StudentLead,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -38,7 +38,7 @@ def _panel_client(school):
     membership = create_membership(
         create_user(f"szkolenie-{school.pk}@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     return authenticated_client(membership.user)
 

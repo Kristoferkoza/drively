@@ -1,7 +1,7 @@
 import pytest
 
 from apps.schools.models import Branch, SchoolStaffDataScope, SchoolVehicle
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.branch_scope import apply_branch_scope
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
@@ -29,7 +29,7 @@ def _branch_limited_membership(school, branches, email):
     membership = create_membership(
         create_user(email),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set(branches)
@@ -106,7 +106,7 @@ def test_a_school_wide_member_sees_whole_school_vehicles():
     _vehicle(school, default_branch, "KR A")
     _vehicle(school, other_branch, "KR B")
     member = create_user("regression-manager@example.com")
-    create_membership(member, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(member, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(member)
     response = client.get(f"/api/v1/schools/memberships/{school.uuid}/vehicles/")
@@ -161,7 +161,7 @@ def test_created_vehicle_defaults_to_school_default_branch_for_unposted_creator(
     school = create_school("OSK Create default")
     default_branch = ensure_default_branch(school)
     member = create_user("all-creator@example.com")
-    create_membership(member, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(member, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(member)
     create = client.post(

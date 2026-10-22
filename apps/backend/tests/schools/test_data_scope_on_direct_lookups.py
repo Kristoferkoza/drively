@@ -16,7 +16,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -61,7 +61,7 @@ def _branch_admin(school, branch):
     """Full permissions, reach limited to one branch: the branch manager."""
     return _member(
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         scope=SchoolStaffDataScope.BRANCHES,
         branches=[branch],
     )

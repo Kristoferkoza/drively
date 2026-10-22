@@ -12,7 +12,7 @@ from apps.schools.models import (
     FunnelEvent,
     SchoolCourseOffer,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -91,7 +91,7 @@ def read_report(school):
     membership = create_membership(
         create_user(f"lejek-{school.pk}@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     client = authenticated_client(membership.user)
     response = client.get(REPORT_URL.format(uuid=school.uuid))

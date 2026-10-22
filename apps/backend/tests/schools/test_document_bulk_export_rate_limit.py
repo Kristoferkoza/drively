@@ -6,7 +6,7 @@ because DRF reads ``THROTTLE_RATES`` at import time.
 import pytest
 from django.core.cache import cache
 
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
 from tests.helpers.throttling import throttle_rate
@@ -17,7 +17,7 @@ _low_rate = throttle_rate("document_bulk_export")
 
 
 def _office(school, email):
-    return create_membership(create_user(email), school, MANAGER_WORK_PERMISSIONS)
+    return create_membership(create_user(email), school, OWNER_WORK_PERMISSIONS)
 
 
 def _url(school):

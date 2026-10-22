@@ -5,7 +5,7 @@ these pin the door and the two things it must refuse.
 import pytest
 
 from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembership
-from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -17,7 +17,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def _setup(permissions=MANAGER_WORK_PERMISSIONS):
+def _setup(permissions=OWNER_WORK_PERMISSIONS):
     school = create_school()
     ensure_default_branch(school)
     manager = create_user("branch-manager@example.com")

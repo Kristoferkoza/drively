@@ -14,7 +14,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
     SchoolCourseOffer,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.roster_import import apply_student_import, plan_student_import
 from apps.schools.services.student_enrollment import create_school_student_enrollment
@@ -41,7 +41,7 @@ BARE_SET = {
 def _school_with_manager(name):
     school = create_school(name)
     user = create_user(f"placeholders-{school.pk}@example.com")
-    membership = create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+    membership = create_membership(user, school, OWNER_WORK_PERMISSIONS)
     return school, membership, authenticated_client(user)
 
 

@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 
 from apps.schools.models import Branch, SchoolStaffDataScope
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
@@ -47,7 +47,7 @@ def _school_with_instructors(name):
 def test_a_branch_office_is_offered_and_may_assign_only_instructors_within_its_reach():
     school, home, enrollment, instructors = _school_with_instructors("OSK Przypisanie w Oddziale")
     office = _staff(
-        school, "office", MANAGER_WORK_PERMISSIONS, [home], data_scope=SchoolStaffDataScope.BRANCHES
+        school, "office", OWNER_WORK_PERMISSIONS, [home], data_scope=SchoolStaffDataScope.BRANCHES
     )
     client = authenticated_client(office.user)
     urls = {"school": school.uuid, "enrollment": enrollment.uuid}
@@ -97,7 +97,7 @@ def test_a_branch_office_is_offered_and_may_assign_only_instructors_within_its_r
 def test_assigning_across_branches_stays_with_the_whole_school_reach():
     school, _, enrollment, instructors = _school_with_instructors("OSK Przypisanie w Szkole")
     owner = _staff(
-        school, "owner", MANAGER_WORK_PERMISSIONS, [], data_scope=SchoolStaffDataScope.SCHOOL
+        school, "owner", OWNER_WORK_PERMISSIONS, [], data_scope=SchoolStaffDataScope.SCHOOL
     )
     client = authenticated_client(owner.user)
     urls = {"school": school.uuid, "enrollment": enrollment.uuid}

@@ -8,8 +8,8 @@ from apps.schools.models import SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
@@ -17,7 +17,7 @@ from tests.helpers.schools import create_membership, create_school, create_user
 pytestmark = pytest.mark.django_db
 
 
-def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
+def _setup(admin_permissions=OWNER_WORK_PERMISSIONS):
     school = create_school()
     admin = create_user("audit-admin@example.com")
     colleague = create_user("audit-colleague@example.com")

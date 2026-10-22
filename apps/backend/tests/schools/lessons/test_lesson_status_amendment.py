@@ -21,7 +21,7 @@ from apps.schools.models import (
     SchoolServiceOrder,
     SchoolServiceOrderStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.lesson_documentation import outstanding_official_entries
 from apps.schools.services.course_closure import close_course_enrollment
 from apps.schools.services.lesson_documentation import (
@@ -74,7 +74,7 @@ def test_status_amendment_can_be_requested_for_an_unsigned_entry():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-request-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).post(
         _amendments_url(school, lesson),
@@ -94,7 +94,7 @@ def test_status_amendment_can_be_requested_for_an_unsigned_entry():
 def test_status_amendment_cannot_be_requested_for_a_scheduled_lesson():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("status-amend-scheduled-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     with pytest.raises(ValidationError, match="nie jest korygowalny"):
         request_lesson_entry_amendment(
@@ -109,7 +109,7 @@ def test_status_amendment_offers_only_cancelled_and_no_show_from_completed():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-options-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).get(_amendments_url(school, lesson))
 
@@ -128,7 +128,7 @@ def test_only_status_is_offered_for_an_unsigned_entry():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-unsigned-fields-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).get(_amendments_url(school, lesson))
 
@@ -139,7 +139,7 @@ def test_only_status_is_offered_for_an_unsigned_entry():
 def test_status_is_not_offered_for_a_scheduled_lesson():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("status-amend-none-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).get(_amendments_url(school, lesson))
 
@@ -155,7 +155,7 @@ def test_correcting_to_cancelled_releases_enrollment_hours():
     assert enrollment.practice_done == Decimal("7.00")  # 5 seeded + 2 credited
 
     manager = create_user("status-amend-cancel-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,
@@ -194,7 +194,7 @@ def test_correcting_to_no_show_also_releases_hours():
     _complete_via_service(lesson, instructor_user)
 
     manager = create_user("status-amend-noshow-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,
@@ -447,7 +447,7 @@ def test_a_closed_course_refuses_a_status_amendment_request():
     close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=instructor_user)
 
     manager = create_user("status-amend-closed-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     with pytest.raises(ValidationError, match="Kurs jest zamknięty"):
         request_lesson_entry_amendment(
@@ -462,7 +462,7 @@ def test_approval_is_refused_when_the_status_changed_since_the_request():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-race-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,
@@ -489,7 +489,7 @@ def test_a_second_pending_status_amendment_is_refused():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     _complete_via_service(lesson, instructor_user)
     manager = create_user("status-amend-dup-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,
@@ -518,7 +518,7 @@ def test_a_lesson_corrected_away_from_completed_leaves_the_outstanding_queue():
     assert outstanding_official_entries().filter(lesson=lesson).exists()
 
     manager = create_user("status-amend-queue-manager@example.com")
-    manager_membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    manager_membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = request_lesson_entry_amendment(
         membership=manager_membership,
         lesson_uuid=lesson.uuid,

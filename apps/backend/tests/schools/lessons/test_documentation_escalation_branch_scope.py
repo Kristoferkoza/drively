@@ -11,7 +11,7 @@ from apps.schools.models import (
     SchoolStaffDataScope,
     SchoolStaffMembership,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from apps.schools.services.lesson_documentation_reminders import escalation_recipients
 from tests.helpers.schools import create_user
@@ -26,7 +26,7 @@ def _office(school, email, *, scope, branches=()):
     membership = SchoolStaffMembership.objects.create(
         user=create_user(email),
         school=school,
-        permissions=MANAGER_WORK_PERMISSIONS,
+        permissions=OWNER_WORK_PERMISSIONS,
         data_scope=scope,
     )
     membership.branches.set(branches)

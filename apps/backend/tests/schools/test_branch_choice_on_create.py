@@ -12,7 +12,7 @@ from apps.schools.models import (
     SchoolStaffDataScope,
     TheorySession,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user, get_category
@@ -37,7 +37,7 @@ def _office(school, branches, slug):
     membership = create_membership(
         create_user(f"choice-{slug}-{school.pk}@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set(branches)

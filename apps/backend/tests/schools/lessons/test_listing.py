@@ -7,7 +7,7 @@ from apps.schools.models import (
     DrivingLessonTopic,
     SchoolVehicleStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -309,7 +309,7 @@ def test_school_lessons_can_be_filtered_by_instructor():
         school, enrollment, lesson, "lessons-filter-colleague@example.com"
     )
     manager = create_user("lessons-filter-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",
@@ -343,7 +343,7 @@ def test_school_lessons_instructor_filter_from_another_school_returns_nothing():
     stranger = create_user("lessons-filter-stranger@example.com")
     create_membership(stranger, other_school, INSTRUCTOR_WORK_PERMISSIONS)
     manager = create_user("lessons-filter-other-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).get(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/",

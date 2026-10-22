@@ -14,7 +14,7 @@ from apps.schools.models import (
     TheoryAttendanceStatus,
     TheorySession,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.readiness import sync_required_course_documents
 from tests.helpers.api import authenticated_client
@@ -203,7 +203,7 @@ def test_staff_can_update_course_readiness():
     manager = create_user("readiness-manager@example.com")
     student = create_user("readiness-managed-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness Staff")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -252,7 +252,7 @@ def test_my_course_readiness_hides_the_staff_only_checklist_note():
     manager = create_user("readiness-note-manager@example.com")
     student = create_user("readiness-note-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness Note")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -288,7 +288,7 @@ def test_art23a_exemption_makes_the_practical_exam_ready_without_an_internal_the
     manager = create_user("readiness-23a-manager@example.com")
     student = create_user("readiness-23a-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school("OSK Readiness 23a")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,
@@ -369,7 +369,7 @@ def _managed_enrollment(prefix: str):
     manager = create_user(f"{prefix}-manager@example.com")
     student = create_user(f"{prefix}-student@example.com", birth_date=date(1998, 1, 1))
     school = create_school(f"OSK {prefix}")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=student,
         school=school,

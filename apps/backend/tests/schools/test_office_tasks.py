@@ -15,7 +15,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -43,7 +43,7 @@ def _client(school, slug, permissions):
 
 def test_the_office_creates_a_task_and_sees_it_open():
     school = create_school("OSK Zadania")
-    client, _ = _client(school, "office", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "office", OWNER_WORK_PERMISSIONS)
 
     response = client.post(
         TASKS_URL.format(uuid=school.uuid),
@@ -59,7 +59,7 @@ def test_the_office_creates_a_task_and_sees_it_open():
 def test_a_task_can_point_at_a_student_of_this_school_only():
     school = create_school("OSK Zadania Kursant")
     other = create_school("OSK Zadania Obca")
-    client, _ = _client(school, "office", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "office", OWNER_WORK_PERMISSIONS)
     foreign = create_enrollment(
         user=create_user(f"task-foreign-{other.pk}@example.com"),
         school=other,
@@ -80,7 +80,7 @@ def test_a_task_can_point_at_a_student_of_this_school_only():
 
 def test_closing_a_task_takes_it_off_the_list_and_reopening_brings_it_back():
     school = create_school("OSK Zadania Zamkniecie")
-    client, _membership = _client(school, "office", MANAGER_WORK_PERMISSIONS)
+    client, _membership = _client(school, "office", OWNER_WORK_PERMISSIONS)
     task = OfficeTask.objects.create(school=school, title="Zadzwonić do WORD")
 
     closed = client.patch(
@@ -103,7 +103,7 @@ def test_closing_a_task_takes_it_off_the_list_and_reopening_brings_it_back():
 
 def test_an_overdue_task_is_marked():
     school = create_school("OSK Zadania Termin")
-    client, _ = _client(school, "office", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "office", OWNER_WORK_PERMISSIONS)
     OfficeTask.objects.create(
         school=school,
         title="Wysłać zgłoszenie",
@@ -128,7 +128,7 @@ def test_an_instructor_does_not_reach_the_office_task_list():
 def test_tasks_never_cross_schools():
     school = create_school("OSK Zadania Nasze")
     other = create_school("OSK Zadania Cudze")
-    client, _ = _client(school, "office", MANAGER_WORK_PERMISSIONS)
+    client, _ = _client(school, "office", OWNER_WORK_PERMISSIONS)
     OfficeTask.objects.create(school=other, title="Cudze zadanie")
 
     response = client.get(TASKS_URL.format(uuid=school.uuid))

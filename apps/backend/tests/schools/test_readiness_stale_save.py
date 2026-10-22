@@ -10,7 +10,7 @@ from apps.schools.models import (
     CourseExamType,
     CourseRequirementStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.readiness import sync_readiness_from_exams
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -26,7 +26,7 @@ pytestmark = pytest.mark.django_db
 def _checklist(prefix):
     manager = create_user(f"{prefix}-manager@example.com")
     school = create_school(f"OSK {prefix}")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user(f"{prefix}-student@example.com", birth_date=date(1998, 1, 1)),
         school=school,

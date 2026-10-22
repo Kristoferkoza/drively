@@ -20,8 +20,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.dashboard.instructor_proposals import (
     get_pending_instructor_assignment_proposals,
@@ -50,7 +50,7 @@ def _two_branch_school():
     manager = create_membership(
         create_user("inbox-scope-manager@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
     cases = {}

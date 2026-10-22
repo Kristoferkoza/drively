@@ -13,7 +13,7 @@ from apps.common.brand import EVENTS_LOGGER, REQUEST_LOGGER
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -56,7 +56,7 @@ def test_the_archive_holds_no_course_of_another_school():
     school = create_school("OSK Bezpieczny Eksport A")
     other_school = create_school("OSK Bezpieczny Eksport B")
     manager = create_membership(
-        create_user("security-manager-a@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("security-manager-a@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     ours = {_closed_course(school, "a1").uuid, _closed_course(school, "a2").uuid}
     _closed_course(other_school, "b1")
@@ -72,8 +72,8 @@ def test_one_person_on_two_schools_gets_only_the_school_they_asked_for():
     school = create_school("OSK Dwie Szkoly A")
     other_school = create_school("OSK Dwie Szkoly B")
     user = create_user("security-both@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
-    create_membership(user, other_school, MANAGER_WORK_PERMISSIONS)
+    create_membership(user, school, OWNER_WORK_PERMISSIONS)
+    create_membership(user, other_school, OWNER_WORK_PERMISSIONS)
     ours = _closed_course(school, "mine")
     theirs = _closed_course(other_school, "theirs")
 
@@ -88,7 +88,7 @@ def test_one_person_on_two_schools_gets_only_the_school_they_asked_for():
 def test_an_instructor_gets_a_narrower_archive_than_the_owner():
     school = create_school("OSK Role Eksport")
     owner = create_membership(
-        create_user("security-owner@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("security-owner@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     instructor = create_membership(
         create_user("security-instructor@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
@@ -122,7 +122,7 @@ def test_without_students_view_the_answer_is_a_refusal_not_an_empty_archive():
 def test_the_download_writes_no_learner_name_to_the_logs(caplog):
     school = create_school("OSK Logi Eksport")
     manager = create_membership(
-        create_user("security-logs@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("security-logs@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     enrollment = _closed_course(school, "logged", first_name="Zenobiusz")
 
@@ -152,7 +152,7 @@ def test_an_instructor_download_carries_no_settlement_even_as_a_missing_entry():
     """The download returns unavailable documents too, so the scope is the list itself."""
     school = create_school("OSK Rozliczenie Eksport")
     owner = create_membership(
-        create_user("security-settlement-owner@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("security-settlement-owner@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     instructor = create_membership(
         create_user("security-settlement-instructor@example.com"),

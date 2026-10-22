@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.schools.models import CourseEnrollment
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.document_bulk_export import (
     MAX_COURSES_PER_DOWNLOAD,
@@ -59,7 +59,7 @@ def _closed_enrollment(school, slug="a", *, days_ago=1, instructor=None):
 
 def test_only_closed_courses_are_selected_by_default():
     school = create_school("OSK Eksport Zamkniete")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     _closed_enrollment(school, "closed")
     create_enrollment(
         user=create_user(f"bulk-open-{school.pk}@example.com"),
@@ -81,7 +81,7 @@ def test_ready_only_skips_a_course_without_its_certificate_and_says_why():
     issued is left out with the package's own sentence, not silently.
     """
     school = create_school("OSK Eksport Pominiete")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _closed_enrollment(school, "no-certificate")
 
     response = _client(manager).get(EXPORT_URL.format(uuid=school.uuid), {"readyOnly": "true"})
@@ -97,7 +97,7 @@ def test_ready_only_skips_a_course_without_its_certificate_and_says_why():
 def test_without_ready_only_the_same_course_is_exported_rather_than_skipped():
     """The readiness rule is a filter, not a policy the export imposes."""
     school = create_school("OSK Eksport Bez Filtra")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     _closed_enrollment(school, "no-certificate")
 
     response = _client(manager).get(EXPORT_URL.format(uuid=school.uuid))
@@ -110,7 +110,7 @@ def test_without_ready_only_the_same_course_is_exported_rather_than_skipped():
 def test_the_preview_counts_exactly_what_the_export_produces():
     """A preview that counted differently would be worse than no preview."""
     school = create_school("OSK Eksport Podglad")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     _closed_enrollment(school, "one")
     _closed_enrollment(school, "two")
 
@@ -128,7 +128,7 @@ def test_the_preview_counts_exactly_what_the_export_produces():
 def test_the_export_does_not_widen_the_permissions_of_the_single_course_view():
     """Whoever cannot see finances does not get a settlement by exporting."""
     school = create_school("OSK Eksport Uprawnienia")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     instructor = _membership(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
     _closed_enrollment(school, "shared", instructor=instructor)
 
@@ -163,7 +163,7 @@ def test_an_instructor_exports_their_own_courses_and_nobody_elses():
 
 def test_the_period_filter_is_read_and_narrows_the_selection():
     school = create_school("OSK Eksport Okres")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     _closed_enrollment(school, "recent", days_ago=2)
     _closed_enrollment(school, "old", days_ago=200)
 
@@ -179,7 +179,7 @@ def test_the_period_filter_is_read_and_narrows_the_selection():
 
 def test_a_reversed_period_is_rejected_instead_of_returning_nothing():
     school = create_school("OSK Eksport Zakres Odwrotny")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     today = timezone.localdate()
 
     response = _client(manager).get(
@@ -192,7 +192,7 @@ def test_a_reversed_period_is_rejected_instead_of_returning_nothing():
 
 def test_the_ceiling_answers_with_the_count_instead_of_a_truncated_export():
     school = create_school("OSK Eksport Sufit")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     CourseEnrollment.objects.bulk_create(
         CourseEnrollment(
             user=create_user(f"bulk-many-{index}-{school.pk}@example.com"),
@@ -241,7 +241,7 @@ def _closed_enrollments(school, count):
 
 def test_the_download_hands_over_the_documents_the_preview_counted():
     school = create_school("OSK Pobranie Komplet")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     _closed_enrollment(school, "one")
     _closed_enrollment(school, "two")
 
@@ -265,7 +265,7 @@ def test_the_download_hands_over_the_documents_the_preview_counted():
 
 def test_the_preview_names_the_download_ceiling_before_anyone_asks():
     school = create_school("OSK Pobranie Sufit Znany")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
 
     response = _client(manager).get(EXPORT_URL.format(uuid=school.uuid), {"preview": "true"})
 
@@ -274,7 +274,7 @@ def test_the_preview_names_the_download_ceiling_before_anyone_asks():
 
 def test_above_the_download_ceiling_the_answer_says_to_narrow_the_dates():
     school = create_school("OSK Pobranie Sufit")
-    manager = _membership(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _membership(school, "manager", OWNER_WORK_PERMISSIONS)
     _closed_enrollments(school, MAX_COURSES_PER_DOWNLOAD + 1)
 
     preview = _client(manager).get(EXPORT_URL.format(uuid=school.uuid), {"preview": "true"})
@@ -308,7 +308,7 @@ def test_an_instructor_downloads_their_own_courses_and_nobody_elses():
 def test_a_member_of_another_school_downloads_nothing_from_this_one():
     school = create_school("OSK Pobranie Swoja")
     stranger_school = create_school("OSK Pobranie Obca")
-    stranger = _membership(stranger_school, "stranger", MANAGER_WORK_PERMISSIONS)
+    stranger = _membership(stranger_school, "stranger", OWNER_WORK_PERMISSIONS)
     _closed_enrollment(school, "private")
 
     response = _client(stranger).get(DOWNLOAD_URL.format(uuid=school.uuid))

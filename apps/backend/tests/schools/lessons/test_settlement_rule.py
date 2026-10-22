@@ -4,7 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import DrivingLessonStatus
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -26,7 +26,7 @@ def test_one_settlement_rule_feeds_the_queue_the_inbox_and_the_learner():
         user=student, school=school, started_at=timezone.localdate() - timedelta(days=30)
     )
     manager = create_user("settlement-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         create_user("settlement-instructor@example.com"), school, INSTRUCTOR_WORK_PERMISSIONS
     )
@@ -93,7 +93,7 @@ def test_a_lesson_that_just_ended_moves_from_today_to_settlement_on_the_dashboar
         started_at=timezone.localdate() - timedelta(days=30),
     )
     manager = create_user("settlement-dash-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         create_user("settlement-dash-instructor@example.com"),
         school,
@@ -164,7 +164,7 @@ def test_the_dashboard_counts_every_lesson_to_settle_not_only_the_preview():
 def test_the_settlement_queue_takes_the_lessons_list_scope_for_each_role():
     school = create_school("OSK Rozliczenie Zakres")
     owner = create_user("settlement-scope-owner@example.com")
-    create_membership(owner, school, {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False})
+    create_membership(owner, school, {**OWNER_WORK_PERMISSIONS, "canTeachLessons": False})
     instructor = create_membership(
         create_user("settlement-scope-instructor@example.com"),
         school,

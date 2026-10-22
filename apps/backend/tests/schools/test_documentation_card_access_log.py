@@ -12,7 +12,7 @@ from apps.schools.models import (
     LessonDocumentationAuditAction,
     LessonDocumentationAuditLog,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import (
     get_lesson_documentation_audit_log_queryset,
     purge_lesson_documentation,
@@ -90,7 +90,7 @@ def test_another_schools_course_is_not_found_and_leaves_no_event():
     _student, _instructor_user, _school, enrollment, _instructor, _lesson = create_lesson_fixture()
     other_school = create_school("OSK Cudza Karta")
     other_manager = create_membership(
-        create_user("card-log-other-manager@example.com"), other_school, MANAGER_WORK_PERMISSIONS
+        create_user("card-log-other-manager@example.com"), other_school, OWNER_WORK_PERMISSIONS
     )
 
     response = authenticated_client(other_manager.user).get(_card_url(other_school, enrollment))
@@ -102,7 +102,7 @@ def test_another_schools_course_is_not_found_and_leaves_no_event():
 def test_the_per_lesson_log_does_not_list_card_reads():
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_membership(
-        create_user("card-log-manager@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("card-log-manager@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     authenticated_client(instructor_user).get(_card_url(school, enrollment))
 

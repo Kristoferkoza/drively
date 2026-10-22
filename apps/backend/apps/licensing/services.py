@@ -136,55 +136,27 @@ def resolve_required_age(
     return category.min_age_years, notes
 
 
-def build_eligibility(
+@dataclass(frozen=True)
+class _AgeRule:
+    status: str
+    eligible_from: date | None
+    license_age_date: date | None
+    can_start_course: bool
+    can_obtain_license: bool
+    requires_guardian_consent: bool
+    # A category still to be held before the licence, which does not block the course.
+    deferred_existing_category: str | None = None
+
+
+def _age_rule(
     category: LicenseCategory,
     birth_date: date | None,
-    *,
+    required_age_years: int,
     today: date,
-    existing_license: ExistingLicenseInfo | None = None,
-) -> dict:
-    required_age_years, legal_notes = resolve_required_age(category, existing_license, today)
-
-    if category.legal_note:
-        legal_notes.append(category.legal_note)
-    if category.underage_restriction_note:
-        legal_notes.append(category.underage_restriction_note)
-    if category.professional_qualification_note:
-        legal_notes.append(category.professional_qualification_note)
-    legal_notes.append(
-        "Kurs i egzamin można rozpocząć najwcześniej 3 miesiące przed osiągnięciem wymaganego wieku."
-    )
-
-    required_documents = [
-        "wniosek o wydanie prawa jazdy",
-        "orzeczenie lekarskie",
-        "aktualne zdjęcie",
-        "dowód osobisty albo paszport",
-        "numer PKK",
-    ]
-
-    if category.requires_psychological_certificate:
-        required_documents.append("orzeczenie psychologiczne")
-    if category.requires_existing_license_category:
-        required_documents.append(
-            f"kopia dotychczasowego prawa jazdy kat. {category.requires_existing_license_category}"
-        )
-
+    existing_license: ExistingLicenseInfo | None,
+) -> _AgeRule:
     if birth_date is None:
-        return {
-            "status": "MISSING_BIRTH_DATE",
-            "minAgeYears": required_age_years,
-            "eligibleFrom": None,
-            "licenseAgeDate": None,
-            "canStartCourse": False,
-            "canObtainLicense": False,
-            "requiresGuardianConsent": False,
-            "requiresMedicalCertificate": category.requires_medical_certificate,
-            "requiresPsychologicalCertificate": category.requires_psychological_certificate,
-            "requiresExistingLicenseCategory": category.requires_existing_license_category or None,
-            "requiredDocuments": required_documents,
-            "legalNotes": legal_notes,
-        }
+        return _AgeRule("MISSING_BIRTH_DATE", None, None, False, False, False)
 
     license_age_date = add_years(birth_date, required_age_years)
     eligible_from = subtract_months(license_age_date, category.course_start_offset_months)
@@ -202,37 +174,92 @@ def build_eligibility(
         status = "CAN_START_COURSE"
 
     required_existing_category = category.requires_existing_license_category
-    required_existing_years = category.existing_license_min_years
     missing_existing_license = required_existing_category and not has_existing_license_for_years(
         existing_license,
         required_existing_category,
-        required_existing_years,
+        category.existing_license_min_years,
         today,
     )
+    deferred_existing_category = None
     if missing_existing_license:
         can_obtain_license = False
         if can_start_course_before_existing_license(category):
             if status == "CAN_OBTAIN_LICENSE":
                 status = "CAN_START_COURSE"
-            legal_notes.append(
-                f"Kat. {required_existing_category} będzie wymagana przed uzyskaniem uprawnień, "
-                "ale nie blokuje rozpoczęcia szkolenia w tej kategorii."
-            )
+            deferred_existing_category = required_existing_category
         else:
             status = "REQUIRES_EXISTING_LICENSE"
             can_start_course = False
 
+    return _AgeRule(
+        status,
+        eligible_from,
+        license_age_date,
+        can_start_course,
+        can_obtain_license,
+        requires_guardian_consent,
+        deferred_existing_category,
+    )
+
+
+def _required_documents(category: LicenseCategory) -> list[str]:
+    documents = [
+        "wniosek o wydanie prawa jazdy",
+        "orzeczenie lekarskie",
+        "aktualne zdjęcie",
+        "dowód osobisty albo paszport",
+        "numer PKK",
+    ]
+    if category.requires_psychological_certificate:
+        documents.append("orzeczenie psychologiczne")
+    if category.requires_existing_license_category:
+        documents.append(
+            f"kopia dotychczasowego prawa jazdy kat. {category.requires_existing_license_category}"
+        )
+    return documents
+
+
+def _legal_notes(
+    category: LicenseCategory, age_notes: list[str], deferred_existing_category: str | None
+) -> list[str]:
+    category_notes = (
+        category.legal_note,
+        category.underage_restriction_note,
+        category.professional_qualification_note,
+    )
+    notes = [
+        *age_notes,
+        *filter(None, category_notes),
+        "Kurs i egzamin można rozpocząć najwcześniej 3 miesiące przed osiągnięciem wymaganego wieku.",
+    ]
+    if deferred_existing_category:
+        notes.append(
+            f"Kat. {deferred_existing_category} będzie wymagana przed uzyskaniem uprawnień, "
+            "ale nie blokuje rozpoczęcia szkolenia w tej kategorii."
+        )
+    return notes
+
+
+def build_eligibility(
+    category: LicenseCategory,
+    birth_date: date | None,
+    *,
+    today: date,
+    existing_license: ExistingLicenseInfo | None = None,
+) -> dict:
+    required_age_years, age_notes = resolve_required_age(category, existing_license, today)
+    rule = _age_rule(category, birth_date, required_age_years, today, existing_license)
     return {
-        "status": status,
+        "status": rule.status,
         "minAgeYears": required_age_years,
-        "eligibleFrom": eligible_from,
-        "licenseAgeDate": license_age_date,
-        "canStartCourse": can_start_course,
-        "canObtainLicense": can_obtain_license,
-        "requiresGuardianConsent": requires_guardian_consent,
+        "eligibleFrom": rule.eligible_from,
+        "licenseAgeDate": rule.license_age_date,
+        "canStartCourse": rule.can_start_course,
+        "canObtainLicense": rule.can_obtain_license,
+        "requiresGuardianConsent": rule.requires_guardian_consent,
         "requiresMedicalCertificate": category.requires_medical_certificate,
         "requiresPsychologicalCertificate": category.requires_psychological_certificate,
-        "requiresExistingLicenseCategory": required_existing_category or None,
-        "requiredDocuments": required_documents,
-        "legalNotes": legal_notes,
+        "requiresExistingLicenseCategory": category.requires_existing_license_category or None,
+        "requiredDocuments": _required_documents(category),
+        "legalNotes": _legal_notes(category, age_notes, rule.deferred_existing_category),
     }

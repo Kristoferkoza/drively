@@ -17,7 +17,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -163,7 +163,7 @@ class TestIntake:
 class TestPanel:
     def test_the_front_desk_sees_new_inquiries(self):
         school = create_school("OSK Zapytania Panel")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
 
         response = client.get(PANEL_URL.format(uuid=school.uuid))
@@ -184,7 +184,7 @@ class TestPanel:
     def test_inquiries_never_cross_schools(self):
         school = create_school("OSK Zapytania Nasze")
         other = create_school("OSK Zapytania Cudze")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=other.uuid), _inquiry(), format="json")
 
         response = client.get(PANEL_URL.format(uuid=school.uuid))
@@ -194,7 +194,7 @@ class TestPanel:
     def test_a_foreign_inquiry_cannot_be_touched(self):
         school = create_school("OSK Zapytania Obce")
         other = create_school("OSK Zapytania Sasiad")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=other.uuid), _inquiry(), format="json")
         foreign = StudentLead.objects.get()
 
@@ -208,7 +208,7 @@ class TestPanel:
 
     def test_marking_contacted_records_who_and_when(self):
         school = create_school("OSK Zapytania Kontakt")
-        client, membership = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, membership = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
         lead = StudentLead.objects.get()
 
@@ -227,7 +227,7 @@ class TestPanel:
         # A "handled by" left behind on a row that is new again would be a
         # false answer to the only question the stamp exists for.
         school = create_school("OSK Zapytania Powrot")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
         lead = StudentLead.objects.get()
         client.patch(
@@ -250,7 +250,7 @@ class TestPanel:
         # Deletion on request is independent of the 24-month
         # retention job, so this must work the moment the inquiry exists.
         school = create_school("OSK Zapytania Usun")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
         lead = StudentLead.objects.get()
 
@@ -261,7 +261,7 @@ class TestPanel:
 
     def test_a_deleted_inquiry_is_gone_from_both_views(self):
         school = create_school("OSK Zapytania Usun Widoki")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
         lead = StudentLead.objects.get()
         client.patch(
@@ -292,7 +292,7 @@ class TestPanel:
     def test_a_foreign_inquiry_cannot_be_deleted(self):
         school = create_school("OSK Zapytania Usun Obce")
         other = create_school("OSK Zapytania Usun Sasiad")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=other.uuid), _inquiry(), format="json")
         foreign = StudentLead.objects.get()
 
@@ -313,7 +313,7 @@ class TestPanel:
 
     def test_a_closed_inquiry_leaves_the_queue_but_stays_readable(self):
         school = create_school("OSK Zapytania Zamkniete")
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
         lead = StudentLead.objects.get()
         closed = client.patch(
@@ -444,7 +444,7 @@ class TestSeatQueue:
         # asked today is still the warm one.
         school = create_school("OSK Kolejka Porzadek")
         offer = self._full_offer(school)
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
 
         for name in ("Pierwsza", "Druga"):
             APIClient().post(
@@ -472,7 +472,7 @@ class TestSeatQueue:
     def test_the_panel_names_the_offer_somebody_waits_for(self):
         school = create_school("OSK Kolejka Nazwa")
         offer = self._full_offer(school)
-        client, _ = _panel_client(school, "office", MANAGER_WORK_PERMISSIONS)
+        client, _ = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
         APIClient().post(
             PUBLIC_URL.format(uuid=school.uuid),
             {

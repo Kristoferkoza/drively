@@ -175,15 +175,3 @@ DEFAULT_PAYMENT_CATALOG = [
         "prices": [],
     },
 ]
-
-
-def get_catalog_items():
-    return DEFAULT_PAYMENT_CATALOG
-
-
-def get_commission_policy_items():
-    return DEFAULT_COMMISSION_POLICIES
-
-
-def get_provider_fee_policy_items():
-    return DEFAULT_PROVIDER_FEE_POLICIES

@@ -122,11 +122,7 @@ def build_source_structure(synthetic_ids=None):
     }
 
 
-def find_cancel_and_rebook(
-    reference_date,
-    synthetic_ids=None,
-    window_days=DEFAULT_REBOOK_WINDOW_DAYS,
-):
+def find_cancel_and_rebook(synthetic_ids=None, window_days=DEFAULT_REBOOK_WINDOW_DAYS):
     """A 14-day withdrawal followed by the same person rebooking direct.
 
     A succeeded refund unwinds the marketplace sale, so the same buyer reappearing as SCHOOL_DIRECT within ``window_days`` is the commission-free rebook. ponytail: naive per-refund scan, batch the offer and rebook lookups if refund volume grows.
@@ -275,7 +271,7 @@ def build_leakage_report(reference_date):
         synthetic_ids = _synthetic_enrollment_ids()
         return {
             "sourceStructure": build_source_structure(synthetic_ids),
-            "cancelAndRebook": find_cancel_and_rebook(reference_date, synthetic_ids),
+            "cancelAndRebook": find_cancel_and_rebook(synthetic_ids),
             "panelOnlySchools": find_panel_only_schools(reference_date, synthetic_ids),
             "waitingMetrics": WAITING_METRICS,
         }

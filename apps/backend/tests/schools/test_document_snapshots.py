@@ -9,7 +9,7 @@ import pytest
 from apps.schools.models import (
     GeneratedDocumentSnapshot,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.document_snapshots import (
     build_document_history,
     payload_hash,
@@ -40,7 +40,7 @@ def _user(school):
     return create_membership(
         create_user(f"snapshot-manager-{school.pk}@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     ).user
 
 

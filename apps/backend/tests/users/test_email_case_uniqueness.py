@@ -15,7 +15,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.schools.models import SchoolCourseOffer
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, get_category
 from tests.helpers.users import create_user
@@ -44,7 +44,7 @@ def test_a_learner_added_from_the_panel_signs_in_whatever_the_letter_case():
         theory_hours=30,
         practice_hours=30,
     )
-    office = create_membership(create_user("office@example.com"), school, MANAGER_WORK_PERMISSIONS)
+    office = create_membership(create_user("office@example.com"), school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(office.user).post(
         reverse("school-student-enrollment-create", args=[school.uuid]),

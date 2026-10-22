@@ -15,8 +15,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.instructor_proposals import create_instructor_assignment_proposal
@@ -471,7 +471,7 @@ def create_demo_staff_memberships(
             defaults={
                 "instructor_record_number": record_numbers["student"],
                 "categories": management_categories,
-                "permissions": MANAGER_WORK_PERMISSIONS,
+                "permissions": OWNER_WORK_PERMISSIONS,
                 "data_scope": SchoolStaffDataScope.SCHOOL,
                 "preferred_lesson_duration_minutes": 90,
                 "next_lesson_at": demo_datetime_at(now, days_offset=0, hour=17),
@@ -484,7 +484,7 @@ def create_demo_staff_memberships(
         defaults={
             "instructor_record_number": record_numbers["owner"],
             "categories": management_categories,
-            "permissions": MANAGER_WORK_PERMISSIONS,
+            "permissions": OWNER_WORK_PERMISSIONS,
             "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 120,
             "next_lesson_at": demo_datetime_at(now, days_offset=1, hour=10),
@@ -497,7 +497,7 @@ def create_demo_staff_memberships(
         defaults={
             "instructor_record_number": record_numbers["manager"],
             "categories": management_categories,
-            "permissions": MANAGER_WORK_PERMISSIONS,
+            "permissions": OWNER_WORK_PERMISSIONS,
             "data_scope": SchoolStaffDataScope.SCHOOL,
             "preferred_lesson_duration_minutes": 60,
             "next_lesson_at": demo_datetime_at(now, days_offset=2, hour=13, minute=30),

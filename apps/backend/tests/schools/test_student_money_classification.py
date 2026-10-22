@@ -11,7 +11,7 @@ from django.utils import timezone
 from apps.schools.models import CourseEnrollment, CoursePayment
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -77,7 +77,7 @@ def test_instructor_sees_the_roster_but_not_the_money(school_with_paid_student):
 
 
 def test_finance_capability_still_sees_the_money(school_with_paid_student):
-    item = _roster(school_with_paid_student, MANAGER_WORK_PERMISSIONS, "money-manager@example.com")
+    item = _roster(school_with_paid_student, OWNER_WORK_PERMISSIONS, "money-manager@example.com")
 
     assert item["totalPrice"] == AMOUNT
     assert item["payment"]["amount"] == AMOUNT
@@ -115,8 +115,8 @@ def test_the_payment_ledger_tells_withheld_apart_from_unpaid(school_with_paid_st
     )
     assert withheld["payments"] is None
 
-    visible = _detail(school, MANAGER_WORK_PERMISSIONS, "ledger-manager@example.com", paid)
+    visible = _detail(school, OWNER_WORK_PERMISSIONS, "ledger-manager@example.com", paid)
     assert [row["amount"] for row in visible["payments"]] == [AMOUNT]
 
-    empty = _detail(school, MANAGER_WORK_PERMISSIONS, "ledger-manager-2@example.com", unpaid)
+    empty = _detail(school, OWNER_WORK_PERMISSIONS, "ledger-manager-2@example.com", unpaid)
     assert empty["payments"] == []

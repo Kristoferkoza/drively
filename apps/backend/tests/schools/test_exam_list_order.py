@@ -11,7 +11,7 @@ from apps.schools.models import (
     CourseExamStatus,
     CourseExamType,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
@@ -32,7 +32,7 @@ def _exam(school, enrollment, *, status, days_from_now):
 def test_the_list_opens_on_the_scheduled_then_the_newest_results():
     school = create_school("OSK Kolejność egzaminów")
     manager = create_user("exam-order-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user("exam-order-learner@example.com"),
         school=school,

@@ -8,7 +8,7 @@ from django.urls import reverse
 from apps.schools.models import Branch, SchoolStaffDataScope, SchoolStaffMembershipStatus
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
@@ -44,7 +44,7 @@ def test_the_queue_header_stays_inside_the_readers_branch():
     reader = create_membership(
         create_user("queue-scope-reader@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     reader.branches.add(here)
@@ -65,7 +65,7 @@ def test_the_queue_header_stays_inside_the_readers_branch():
 def test_a_suspended_instructor_has_no_queue():
     school = create_school("OSK Zawieszony Instruktor")
     reader = create_membership(
-        create_user("queue-suspended-reader@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("queue-suspended-reader@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     suspended = _instructor(school, "queue-suspended@example.com")
     assert _queue(reader, school, suspended).status_code == 200

@@ -1,6 +1,6 @@
 import pytest
 
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
 
@@ -17,7 +17,7 @@ def _delete_account(user):
 def test_the_last_full_access_member_cannot_delete_their_account():
     school = create_school("OSK Ostatni Wlasciciel")
     owner = create_user("last-owner@example.com")
-    create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     instructor = create_user("last-owner-instructor@example.com")
     create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
 
@@ -35,8 +35,8 @@ def test_the_last_full_access_member_cannot_delete_their_account():
 def test_a_full_access_member_deletes_their_account_when_another_one_remains():
     school = create_school("OSK Dwoch Wlascicieli")
     owner = create_user("co-owner-a@example.com")
-    create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
-    create_membership(create_user("co-owner-b@example.com"), school, MANAGER_WORK_PERMISSIONS)
+    create_membership(owner, school, OWNER_WORK_PERMISSIONS)
+    create_membership(create_user("co-owner-b@example.com"), school, OWNER_WORK_PERMISSIONS)
     instructor = create_user("co-owner-instructor@example.com")
     create_membership(instructor, school, INSTRUCTOR_WORK_PERMISSIONS)
 
@@ -53,8 +53,8 @@ def test_a_deleted_account_does_not_count_as_the_other_full_access_holder():
     school = create_school("OSK Po Usunieciu")
     first_owner = create_user("deleted-co-owner-a@example.com")
     second_owner = create_user("deleted-co-owner-b@example.com")
-    create_membership(first_owner, school, MANAGER_WORK_PERMISSIONS)
-    create_membership(second_owner, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(first_owner, school, OWNER_WORK_PERMISSIONS)
+    create_membership(second_owner, school, OWNER_WORK_PERMISSIONS)
 
     first = _delete_account(first_owner)
     second = _delete_account(second_owner)

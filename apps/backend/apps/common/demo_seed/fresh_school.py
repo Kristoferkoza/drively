@@ -17,7 +17,7 @@ from apps.schools.models import (
     SchoolStaffMembership,
     SchoolVehicle,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 
 from .constants import FRESH_OWNER_USER_EMAIL
@@ -35,7 +35,7 @@ FRESH_OWNER = {
     "phone": "+48 501 670 680",
     "instructor_record_number": "",
     "categories": [],
-    "permissions": MANAGER_WORK_PERMISSIONS,
+    "permissions": OWNER_WORK_PERMISSIONS,
     "data_scope": SchoolStaffDataScope.SCHOOL,
 }
 

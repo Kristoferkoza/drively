@@ -13,7 +13,7 @@ from apps.common.date_fields import (
     BoundedDateTimeField,
 )
 from apps.schools.models import SchoolStaffDataScope
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user as create_staff_user
 from tests.helpers.users import create_user
@@ -100,7 +100,7 @@ def test_the_school_calendar_refuses_a_range_ending_at_the_end_of_time():
     manager = create_staff_user("kalendarz-szkoly@example.com")
     school = create_school("OSK Koniec Czasu")
     create_membership(
-        manager, school, MANAGER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.SCHOOL
+        manager, school, OWNER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.SCHOOL
     )
 
     response = authenticated_client(manager).get(

@@ -8,7 +8,7 @@ from apps.schools.models import (
     InstructorAvailabilitySlot,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -55,12 +55,12 @@ def _make_instructor(school, *, active_students_count=3, categories=None):
 
 def _make_manager(school):
     manager = create_user("workload-manager@example.com")
-    # Without `canTeachLessons`, which `MANAGER_WORK_PERMISSIONS` includes, so the manager is not an
+    # Without `canTeachLessons`, which `OWNER_WORK_PERMISSIONS` includes, so the manager is not an
     # instructor and stays out of the workload rows this file asserts.
     create_membership(
         manager,
         school,
-        {**MANAGER_WORK_PERMISSIONS, "canTeachLessons": False},
+        {**OWNER_WORK_PERMISSIONS, "canTeachLessons": False},
     )
     return manager
 

@@ -17,7 +17,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -85,7 +85,7 @@ def test_the_requested_period_is_read_and_not_silently_replaced_by_the_default()
     than the default and holds a lesson it would drop.
     """
     school = create_school("OSK Rozliczenia Okres")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     instructor = _staff(
         school, "instructor", INSTRUCTOR_WORK_PERMISSIONS, first_name="Ewa", last_name="Stara"
     )
@@ -104,7 +104,7 @@ def test_the_requested_period_is_read_and_not_silently_replaced_by_the_default()
 
 def test_hours_and_amount_are_reported_for_a_finance_role():
     school = create_school("OSK Rozliczenia")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     instructor = _staff(
         school, "instructor", INSTRUCTOR_WORK_PERMISSIONS, first_name="Jan", last_name="Nowak"
     )
@@ -126,7 +126,7 @@ def test_hours_and_amount_are_reported_for_a_finance_role():
 def test_a_missing_rate_reports_hours_and_says_the_rate_is_missing():
     """A zero would read like 'we owe nothing', which is a different claim."""
     school = create_school("OSK Rozliczenia Bez Stawki")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
     _completed_lesson(school, instructor, hours=3, slug="b")
 
@@ -157,7 +157,7 @@ def _rated_instructor(school, slug, rate):
 def test_the_total_adds_only_priced_rows_and_says_how_many_it_left_out(rates, total, missing):
     """Without any rate the total is unknown, not zero, and a partial one says so."""
     school = create_school("OSK Rozliczenia Suma")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     for index, rate in enumerate(rates):
         _rated_instructor(school, f"sum-{index}", rate)
 
@@ -274,7 +274,7 @@ def test_a_finance_reader_without_manage_cannot_set_a_rate():
 
 def test_only_lessons_that_happened_are_counted():
     school = create_school("OSK Rozliczenia Odwolane")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
     cancelled = _completed_lesson(school, instructor, hours=2, slug="d")
     cancelled.status = DrivingLessonStatus.CANCELLED
@@ -287,7 +287,7 @@ def test_only_lessons_that_happened_are_counted():
 
 def test_the_manager_agrees_a_rate():
     school = create_school("OSK Rozliczenia Zapis")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     instructor = _staff(school, "instructor", INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _client(manager).post(

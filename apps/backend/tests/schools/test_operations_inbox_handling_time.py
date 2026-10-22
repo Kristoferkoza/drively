@@ -14,7 +14,7 @@ from apps.schools.models import (
     SchoolStaffJoinRequest,
     SchoolStaffMembershipStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.operations_inbox import PROVIDERS
 from apps.schools.selectors.operations_inbox_items import HANDLING_TIME
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
@@ -28,7 +28,7 @@ ASSIGNED_AT = datetime(2026, 3, 2, 9, 30, tzinfo=UTC)
 
 def _manager(school):
     user = create_user(f"handling-manager-{school.pk}@example.com")
-    return create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+    return create_membership(user, school, OWNER_WORK_PERMISSIONS)
 
 
 def _student_without_first_lesson():

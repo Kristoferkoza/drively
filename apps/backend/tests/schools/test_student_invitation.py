@@ -12,7 +12,7 @@ from rest_framework.test import APIClient
 from apps.schools.models import CourseEnrollmentStatus
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.student_enrollment import ensure_learner_account
 from tests.helpers.api import authenticated_client
@@ -40,7 +40,7 @@ def _office(school, email="office@example.com", permissions=None):
     return create_membership(
         create_user(email),
         school,
-        permissions if permissions is not None else MANAGER_WORK_PERMISSIONS,
+        permissions if permissions is not None else OWNER_WORK_PERMISSIONS,
     )
 
 

@@ -9,7 +9,7 @@ from apps.schools.models import SchoolStaffDataScope
 from apps.schools.modules import SCHOOL_MODULE_KEYS, resolve_school_modules
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.serializers.membership import (
     SchoolMembershipDetailSerializer,
@@ -24,7 +24,7 @@ from tests.helpers.schools import (
 
 @pytest.mark.django_db
 def test_membership_serializer_emits_resolved_authorization():
-    membership = _membership(MANAGER_WORK_PERMISSIONS)
+    membership = _membership(OWNER_WORK_PERMISSIONS)
     data = SchoolMembershipSerializer(membership).data
 
     # Additive: the raw permissions dict is still emitted unchanged.
@@ -35,7 +35,7 @@ def test_membership_serializer_emits_resolved_authorization():
     assert "roleAttributes" not in data
     assert data["dataScope"] == SchoolStaffDataScope.SCHOOL
     # capabilities is exactly the resolver output, parity with the schema.
-    assert data["capabilities"] == resolve_capabilities(MANAGER_WORK_PERMISSIONS)
+    assert data["capabilities"] == resolve_capabilities(OWNER_WORK_PERMISSIONS)
     assert data["capabilities"]["modules"]["lessons"]["view"] is True
 
 
@@ -57,9 +57,9 @@ def test_membership_serializer_emits_the_module_registry():
         The clients keep no module list of their own, so this is the whole contract
     , order included, because the tile order is the registry's answer.
     """
-    manager = SchoolMembershipSerializer(_membership(MANAGER_WORK_PERMISSIONS)).data
+    manager = SchoolMembershipSerializer(_membership(OWNER_WORK_PERMISSIONS)).data
 
-    assert manager["modules"] == resolve_school_modules(MANAGER_WORK_PERMISSIONS)
+    assert manager["modules"] == resolve_school_modules(OWNER_WORK_PERMISSIONS)
     assert [module["key"] for module in manager["modules"]] == list(SCHOOL_MODULE_KEYS)
 
     instructor = SchoolMembershipSerializer(
@@ -91,7 +91,7 @@ def test_a_school_without_an_e_mail_still_serialises(settings):
     `apps/web/tests/schools/school-details-contract.test.ts`.
     """
 
-    membership = _membership(MANAGER_WORK_PERMISSIONS, email="blank-school@example.com")
+    membership = _membership(OWNER_WORK_PERMISSIONS, email="blank-school@example.com")
     membership.school.email = ""
     membership.school.save(update_fields=["email"])
 

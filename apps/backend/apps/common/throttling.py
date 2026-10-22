@@ -5,11 +5,9 @@ DRF reads a list of timestamps and writes it back, so concurrent requests overwr
 
 import math
 import time
-from datetime import UTC, datetime
 
 from django.core.cache import caches
 from django.core.cache.backends.base import InvalidCacheBackendError
-from rest_framework.exceptions import APIException
 from rest_framework.settings import api_settings
 from rest_framework.throttling import (
     AnonRateThrottle,
@@ -96,31 +94,8 @@ def parse_throttle_rate(rate):
     return num_requests, duration
 
 
-def build_available_media_limit():
-    return {
-        "available": True,
-        "retryAfterSeconds": None,
-        "availableAt": None,
-    }
-
-
-def build_locked_media_limit(wait):
-    retry_after_seconds = max(1, math.ceil(wait)) if wait is not None else None
-    available_at = None
-    if retry_after_seconds is not None:
-        available_at = datetime.fromtimestamp(
-            time.time() + retry_after_seconds,
-            tz=UTC,
-        ).isoformat()
-    return {
-        "available": False,
-        "retryAfterSeconds": retry_after_seconds,
-        "availableAt": available_at,
-    }
-
-
-def get_throttle_status(scope, ident):
-    """Return whether a scoped throttle is currently available for an identity.
+def get_scope_wait(scope, ident):
+    """Seconds until `ident` may spend `scope` again, or `None` while it still may.
 
     Reads the counter without touching it, because the profile screen asks on every render and an answer that spent a request would be a limit enforcing itself.
     """
@@ -128,26 +103,15 @@ def get_throttle_status(scope, ident):
     rate = api_settings.DEFAULT_THROTTLE_RATES.get(scope)
     num_requests, duration = parse_throttle_rate(rate)
     if not num_requests or not duration:
-        return build_available_media_limit()
+        return None
 
     now = time.time()
     base_key = SimpleRateThrottle.cache_format % {"scope": scope, "ident": ident}
     used = get_throttle_cache().get(window_cache_key(base_key, now, duration), 0)
 
     if used < num_requests:
-        return build_available_media_limit()
-
-    available_at_timestamp = window_start(now, duration) + duration
-    retry_after_seconds = max(1, math.ceil(available_at_timestamp - now))
-    available_at = datetime.fromtimestamp(
-        available_at_timestamp,
-        tz=UTC,
-    ).isoformat()
-    return {
-        "available": False,
-        "retryAfterSeconds": retry_after_seconds,
-        "availableAt": available_at,
-    }
+        return None
+    return window_start(now, duration) + duration - now
 
 
 def body_string(request, field):
@@ -167,19 +131,7 @@ class AtomicRateThrottleMixin:
     Mixed into `SimpleRateThrottle` subclasses so only the counting changes and DRF keeps its rate parsing and `get_cache_key`.
     """
 
-    # The view attribute naming the scope, for a throttle that learns it per request.
-    view_scope_attr: str | None = None
-
     def allow_request(self, request, view):
-        if self.view_scope_attr is not None:
-            # The rate waits for the request and resolves here rather than through
-            # DRF, which would call `SimpleRateThrottle.allow_request` and put the
-            # timestamp list back.
-            self.scope = getattr(view, self.view_scope_attr, None)
-            self.rate = self.get_rate() if self.scope else None
-            if self.rate is not None:
-                self.num_requests, self.duration = parse_throttle_rate(self.rate)
-
         if self.rate is None:
             return True
 
@@ -207,20 +159,6 @@ class AtomicRateThrottleMixin:
         return max(1, math.ceil(self.window_ends_at - time.time()))
 
 
-class MediaUploadThrottled(APIException):
-    """429 response with a user-friendly detail and machine-readable retry time."""
-
-    status_code = 429
-    default_code = "throttled"
-
-    def __init__(self, detail, wait=None):
-        self.wait = max(1, math.ceil(wait)) if wait is not None else None
-        self.detail = {
-            "detail": detail,
-            "mediaLimit": build_locked_media_limit(self.wait),
-        }
-
-
 class AtomicAnonRateThrottle(AtomicRateThrottleMixin, AnonRateThrottle):
     """The `anon` scope, counted atomically."""
 
@@ -235,21 +173,17 @@ class AtomicScopedRateThrottle(AtomicRateThrottleMixin, ScopedRateThrottle):
     Replaces DRF's own everywhere: the tight per-action scopes are what a burst aims at, and the tighter the limit the larger the share one burst could take.
     """
 
-    view_scope_attr = "throttle_scope"
+    def allow_request(self, request, view):
+        # The rate is resolved from the view here rather than through DRF's
+        # `allow_request`, which would put the timestamp list back.
+        self.scope = getattr(view, self.scope_attr, None)
+        self.rate = self.get_rate() if self.scope else None
+        if self.rate is not None:
+            self.num_requests, self.duration = parse_throttle_rate(self.rate)
+        return super().allow_request(request, view)
 
 
-class ViewScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
-    """Rate throttle that resolves its scope from the view at request time."""
-
-    view_scope_attr = "throttle_scope"
-
-    def __init__(self):
-        # These throttles switch scope per HTTP method in `get_throttles()`, so
-        # the rate waits for the concrete view instance.
-        pass
-
-
-class UserScopedRateThrottle(ViewScopedRateThrottle):
+class UserScopedRateThrottle(AtomicScopedRateThrottle):
     """Rate-limit an authenticated user's action by DRF throttle scope."""
 
     def get_cache_key(self, request, view):

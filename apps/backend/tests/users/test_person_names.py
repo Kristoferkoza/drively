@@ -3,7 +3,7 @@
 import pytest
 from django.urls import reverse
 
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.serializers.student_leads import StudentLeadCreateSerializer
 from apps.schools.serializers.students import SchoolStudentEnrollmentCreateSerializer
 from apps.users.serializers.auth import RegisterSerializer
@@ -57,7 +57,7 @@ def test_a_name_with_letters_from_any_alphabet_passes():
 
 def test_the_panel_refuses_a_learner_name_that_reverses_the_list():
     school = create_school("OSK Nazwiska")
-    office = create_membership(create_user("biuro@example.com"), school, MANAGER_WORK_PERMISSIONS)
+    office = create_membership(create_user("biuro@example.com"), school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(office.user).post(
         reverse("school-student-enrollment-create", args=[school.uuid]),

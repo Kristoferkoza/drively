@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from apps.schools.models import CourseDocument, CourseDocumentStatus, CourseDocumentType
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -24,7 +24,7 @@ pytestmark = pytest.mark.django_db
 def _document_setup():
     school = create_school("OSK Stale document")
     manager = create_user("stale-document-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user("stale-document-student@example.com"),
         school=school,
@@ -42,7 +42,7 @@ def _document_setup():
 def _record_setup():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("stale-record-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     lesson.status = "COMPLETED"
     lesson.completion_note = "Martwe pole do powtórzenia."
     lesson.completed_by = manager

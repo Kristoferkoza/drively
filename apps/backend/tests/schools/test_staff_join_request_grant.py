@@ -13,8 +13,8 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -26,7 +26,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def _setup(approver_permissions=MANAGER_WORK_PERMISSIONS):
+def _setup(approver_permissions=OWNER_WORK_PERMISSIONS):
     school = create_school()
     approver = create_user("grant-approver@example.com")
     candidate = create_user("grant-candidate@example.com")
@@ -73,7 +73,7 @@ def test_an_unknown_preset_is_rejected():
     [
         ("INSTRUCTOR", INSTRUCTOR_WORK_PERMISSIONS),
         ("OFFICE", OFFICE_WORK_PERMISSIONS),
-        ("OWNER", MANAGER_WORK_PERMISSIONS),
+        ("OWNER", OWNER_WORK_PERMISSIONS),
     ],
 )
 def test_the_granted_permissions_are_the_chosen_preset(preset, expected):
@@ -148,7 +148,7 @@ def test_reapproving_a_suspended_full_access_member_is_refused_without_a_backup(
     create_membership(
         candidate,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
     join_request = SchoolStaffJoinRequest.objects.create(user=candidate, school=school)
@@ -159,7 +159,7 @@ def test_reapproving_a_suspended_full_access_member_is_refused_without_a_backup(
     assert response.status_code == 403
     membership = SchoolStaffMembership.objects.get(user=candidate, school=school)
     assert membership.status == SchoolStaffMembershipStatus.SUSPENDED
-    assert membership.permissions == MANAGER_WORK_PERMISSIONS
+    assert membership.permissions == OWNER_WORK_PERMISSIONS
     join_request.refresh_from_db()
     assert join_request.status == SchoolStaffJoinRequestStatus.PENDING
 
@@ -172,7 +172,7 @@ def test_a_pending_membership_reaches_nothing():
     create_membership(
         user,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.PENDING,
     )
 

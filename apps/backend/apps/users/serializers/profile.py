@@ -1,7 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
-from apps.common.throttling import get_throttle_status
+from apps.common.media_limits import get_media_limit
 from apps.driver_zone.permissions import IsDriverZoneModerator
 from apps.users.legal import CURRENT_VERSIONS, get_pending_legal_documents
 from apps.users.models import UserLoginEvent
@@ -108,7 +108,7 @@ class UserSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.DictField())
     def get_mediaLimits(self, user):
         return {
-            "avatar": get_throttle_status("profile_avatar_upload", user.pk),
+            "avatar": get_media_limit("profile_avatar_upload", user.pk),
         }
 
     def validate_birthDate(self, value):

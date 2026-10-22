@@ -16,7 +16,7 @@ from apps.schools.models import (
     DrivingLesson,
     DrivingLessonStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_mutations import create_school_driving_lesson
 from apps.schools.services.student_lesson_booking import reserve_student_course_lesson
 from tests.helpers.schools import (
@@ -63,7 +63,7 @@ def test_concurrent_lesson_creation_for_same_instructor_slot_yields_one_conflict
     manager = create_membership(
         create_user("race-manager@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     instructor = create_membership(
         create_user("race-instructor@example.com"),
@@ -168,7 +168,7 @@ def test_concurrent_lesson_creation_for_same_vehicle_yields_one_conflict():
     manager = create_membership(
         create_user("vehicle-race-manager@example.com"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     instructor_1 = create_membership(
         create_user("vehicle-race-instructor-1@example.com"),

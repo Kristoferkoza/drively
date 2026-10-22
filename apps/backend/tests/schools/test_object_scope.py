@@ -11,7 +11,7 @@ from apps.schools.models import Branch, DrivingLesson, SchoolStaffDataScope
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.object_scope import (
     instructor_within_branch_scope,
@@ -86,7 +86,7 @@ def _scoped(school, membership):
 def test_manager_sees_the_whole_school(school):
     manager = _membership(
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         email="scope-manager@example.com",
         scope=SchoolStaffDataScope.SCHOOL,
     )
@@ -206,7 +206,7 @@ def test_reach_comes_from_the_stored_scope_not_from_the_permission_map(school):
     """
     manager = _membership(
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         email="scope-derived@example.com",
         scope=SchoolStaffDataScope.SCHOOL,
     )
@@ -315,7 +315,7 @@ def test_manager_reaches_every_instructor_branches_aside(school):
     branch = Branch.objects.create(school=school, name="Mokotów")
     manager = _membership(
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         email="calscope-manager@example.com",
         scope=SchoolStaffDataScope.SCHOOL,
     )

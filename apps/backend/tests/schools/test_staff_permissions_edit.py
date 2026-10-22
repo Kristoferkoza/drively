@@ -13,8 +13,8 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
     normalize_work_permissions,
 )
 from tests.helpers.api import authenticated_client
@@ -27,7 +27,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def _setup(admin_permissions=MANAGER_WORK_PERMISSIONS):
+def _setup(admin_permissions=OWNER_WORK_PERMISSIONS):
     school = create_school()
     admin = create_user("permissions-admin@example.com")
     colleague = create_user("permissions-colleague@example.com")
@@ -130,12 +130,12 @@ def test_the_two_new_statutory_permissions_are_editable_like_any_other():
 
 
 def test_nobody_grants_the_new_statutory_permissions_they_do_not_hold():
-    without_operations = {**MANAGER_WORK_PERMISSIONS, "canManageSchoolOperations": False}
+    without_operations = {**OWNER_WORK_PERMISSIONS, "canManageSchoolOperations": False}
     client, school, _, target = _setup(admin_permissions=without_operations)
 
     response = client.patch(
         _url(school, target),
-        {"permissions": MANAGER_WORK_PERMISSIONS},
+        {"permissions": OWNER_WORK_PERMISSIONS},
         format="json",
     )
 
@@ -176,13 +176,13 @@ def test_nobody_grants_a_permission_they_do_not_hold():
     Without it a secretariat with permission administration could promote a
     colleague past themselves and work through that account.
     """
-    without_money = {**MANAGER_WORK_PERMISSIONS, "canViewFinances": False}
+    without_money = {**OWNER_WORK_PERMISSIONS, "canViewFinances": False}
     without_money["canManageFinances"] = False
     client, school, _, target = _setup(admin_permissions=without_money)
 
     response = client.patch(
         _url(school, target),
-        {"permissions": MANAGER_WORK_PERMISSIONS},
+        {"permissions": OWNER_WORK_PERMISSIONS},
         format="json",
     )
 
@@ -197,14 +197,14 @@ def test_escalation_denial_names_the_permission_as_the_toggle_screen_does():
     must share one label, or the person asked to request the missing
     permission cannot find its name on the list."""
     without_documentation = {
-        **MANAGER_WORK_PERMISSIONS,
+        **OWNER_WORK_PERMISSIONS,
         "canEditLessonDocumentation": False,
     }
     client, school, _, target = _setup(admin_permissions=without_documentation)
 
     response = client.patch(
         _url(school, target),
-        {"permissions": MANAGER_WORK_PERMISSIONS},
+        {"permissions": OWNER_WORK_PERMISSIONS},
         format="json",
     )
 
@@ -228,7 +228,7 @@ def test_an_admin_cannot_edit_their_own_permissions():
 
     assert response.status_code == 403
     admin_membership.refresh_from_db()
-    assert admin_membership.permissions == MANAGER_WORK_PERMISSIONS
+    assert admin_membership.permissions == OWNER_WORK_PERMISSIONS
 
 
 def test_a_membership_from_another_school_is_not_reachable():
@@ -292,7 +292,7 @@ def test_a_preset_revokes_just_like_an_explicit_map():
     # The preset is the whole map, so switching a manager down to an instructor
     # has to take the manager's keys away rather than leave them standing.
     client, school, _, target = _setup()
-    target.permissions = MANAGER_WORK_PERMISSIONS
+    target.permissions = OWNER_WORK_PERMISSIONS
     target.save(update_fields=["permissions"])
 
     response = client.patch(
@@ -352,7 +352,7 @@ def test_the_last_full_access_member_cannot_be_stripped_to_nothing():
     school = create_school()
     owner = create_user("owner-039@example.com")
     secretary = create_user("secretary-039@example.com")
-    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    owner_membership = create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         secretary,
         school,
@@ -373,7 +373,7 @@ def test_the_last_full_access_member_cannot_be_stripped_to_nothing():
     assert response.status_code == 403
     assert response.data["codes"] == "last_full_access_removal"
     owner_membership.refresh_from_db()
-    assert owner_membership.permissions == MANAGER_WORK_PERMISSIONS
+    assert owner_membership.permissions == OWNER_WORK_PERMISSIONS
 
 
 def test_a_full_access_member_can_be_edited_down_when_another_one_remains():
@@ -383,8 +383,8 @@ def test_a_full_access_member_can_be_edited_down_when_another_one_remains():
     owner = create_user("owner-039b@example.com")
     manager = create_user("manager-039b@example.com")
     secretary = create_user("secretary-039b@example.com")
-    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    owner_membership = create_membership(owner, school, OWNER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         secretary,
         school,
@@ -414,11 +414,11 @@ def test_a_suspended_full_access_member_does_not_count_as_the_last_one():
     owner = create_user("owner-039c@example.com")
     suspended_owner = create_user("suspended-039c@example.com")
     secretary = create_user("secretary-039c@example.com")
-    owner_membership = create_membership(owner, school, MANAGER_WORK_PERMISSIONS)
+    owner_membership = create_membership(owner, school, OWNER_WORK_PERMISSIONS)
     create_membership(
         suspended_owner,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
     create_membership(
@@ -440,4 +440,4 @@ def test_a_suspended_full_access_member_does_not_count_as_the_last_one():
 
     assert response.status_code == 403
     owner_membership.refresh_from_db()
-    assert owner_membership.permissions == MANAGER_WORK_PERMISSIONS
+    assert owner_membership.permissions == OWNER_WORK_PERMISSIONS

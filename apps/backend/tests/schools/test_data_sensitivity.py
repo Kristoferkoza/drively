@@ -12,7 +12,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.sensitivity import (
     can_read_sensitivity,
@@ -50,7 +50,7 @@ def test_operational_and_public_add_no_second_gate():
 def test_financial_needs_the_finance_capability():
     """Operational access to a school never implies access to its money."""
     instructor = _membership(INSTRUCTOR_WORK_PERMISSIONS)
-    manager = _membership(MANAGER_WORK_PERMISSIONS)
+    manager = _membership(OWNER_WORK_PERMISSIONS)
 
     assert not can_read_sensitivity(instructor, DataSensitivity.FINANCIAL)
     assert can_read_sensitivity(manager, DataSensitivity.FINANCIAL)
@@ -61,7 +61,7 @@ def test_personal_needs_the_owning_modules_view_capability():
     so asking without naming a module answers no.
     """
     office = _membership({**EMPTY_WORK_PERMISSIONS, "canManageStudents": True})
-    owner = _membership(MANAGER_WORK_PERMISSIONS)
+    owner = _membership(OWNER_WORK_PERMISSIONS)
 
     assert not hasattr(office, "is_office")
     assert not can_read_sensitivity(office, DataSensitivity.PERSONAL)
@@ -71,7 +71,7 @@ def test_personal_needs_the_owning_modules_view_capability():
 
 def test_personal_is_open_through_the_owning_modules_view_capability():
     """Someone who administers documents reads their personal data."""
-    manager = _membership(MANAGER_WORK_PERMISSIONS)
+    manager = _membership(OWNER_WORK_PERMISSIONS)
 
     assert can_read_sensitivity(manager, DataSensitivity.PERSONAL, module="documents")
 
@@ -102,7 +102,7 @@ def test_personal_without_a_named_module_falls_back_to_standing_alone():
 
 
 def test_policy_fails_closed_on_a_missing_subject_or_unknown_level():
-    manager = _membership(MANAGER_WORK_PERMISSIONS)
+    manager = _membership(OWNER_WORK_PERMISSIONS)
 
     assert not can_read_sensitivity(None, DataSensitivity.PUBLIC)
     assert not can_read_sensitivity(manager, "TOP_SECRET")

@@ -25,7 +25,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.operations_inbox import PROVIDERS
 from apps.schools.selectors.operations_inbox_items import bucket_for_due_at
@@ -50,7 +50,7 @@ def _make_manager(school):
     return manager, create_membership(
         manager,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
 
 
@@ -694,7 +694,7 @@ def test_operations_inbox_excludes_inactive_membership():
     membership = create_membership(
         user,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         status=SchoolStaffMembershipStatus.SUSPENDED,
     )
     client = authenticated_client(user)
@@ -1207,7 +1207,7 @@ def test_vehicle_documents_are_scoped_like_the_fleet_list():
     membership = create_membership(
         branch_manager,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     membership.branches.set([here])

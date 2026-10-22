@@ -4,7 +4,7 @@ import pytest
 from django.urls import reverse
 
 from apps.schools.models import SchoolCourseOffer
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user, get_category
 
@@ -86,7 +86,7 @@ def _hourly_rate(school):
 def test_a_price_past_the_column_is_refused_at_its_field(request_for, field):
     school = create_school(f"OSK Sufit {field}")
     manager = create_membership(
-        create_user(f"sufit-{field.lower()}@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user(f"sufit-{field.lower()}@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     url, payload = request_for(school)
 

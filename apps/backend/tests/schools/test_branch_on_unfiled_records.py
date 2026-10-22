@@ -15,7 +15,7 @@ from apps.schools.models import (
     SchoolVehicle,
     StudentLead,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.branches import ensure_default_branch
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_selling_school, create_user
@@ -47,7 +47,7 @@ def _member(
     school,
     slug,
     branches,
-    permissions=MANAGER_WORK_PERMISSIONS,
+    permissions=OWNER_WORK_PERMISSIONS,
     *,
     scope=SchoolStaffDataScope.BRANCHES,
 ):

@@ -11,7 +11,7 @@ from apps.schools.models import (
     DrivingLessonStatus,
     SchoolStaffMembership,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.presenters.users import get_user_display_name
 from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.schools.services.lessons import expire_unconfirmed_lesson_proposals
@@ -47,7 +47,7 @@ def _create_lesson_proposal_fixture():
     school = create_school("OSK Propozycje Jazd")
     create_weekly_availability(school)
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,

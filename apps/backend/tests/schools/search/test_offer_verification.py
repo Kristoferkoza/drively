@@ -12,7 +12,7 @@ from apps.schools.models import (
     SchoolCourseOffer,
     SchoolCourseOfferScope,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.offer_verification import is_offer_comparable, verify_offer
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -53,7 +53,7 @@ def _offer_url(school, offer=None):
 
 def _manager_client(school, email):
     user = create_user(email)
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(user, school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

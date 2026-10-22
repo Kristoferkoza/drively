@@ -1,4 +1,4 @@
-from apps.common.throttling import ViewScopedRateThrottle
+from apps.common.throttling import AtomicScopedRateThrottle
 
 from .selectors.common import get_school_id_for_reference
 
@@ -11,7 +11,7 @@ def build_school_media_throttle_ident(user_pk, school_pk):
     return f"{user_pk}:{school_pk}"
 
 
-class SchoolUserScopedRateThrottle(ViewScopedRateThrottle):
+class SchoolUserScopedRateThrottle(AtomicScopedRateThrottle):
     """Rate-limit school media mutations per authenticated user and school."""
 
     def get_cache_key(self, request, view):

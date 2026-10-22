@@ -14,7 +14,7 @@ from apps.schools.models import (
     CourseExamType,
     SchoolStaffDataScope,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -62,7 +62,7 @@ def _state_exam(enrollment, *, status, scheduled_at=None):
 
 def _manager_client(school):
     user = create_user(f"passrate-manager-{school.pk}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(user, school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

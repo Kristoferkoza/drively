@@ -20,7 +20,7 @@ from apps.schools.models import (
     SchoolServiceType,
     SchoolVehicleStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -39,7 +39,7 @@ def _panel(school, *parts):
 
 
 def _manager_client(school, email):
-    return _role_client(school, email, MANAGER_WORK_PERMISSIONS)
+    return _role_client(school, email, OWNER_WORK_PERMISSIONS)
 
 
 def _role_client(school, email, permissions):
@@ -57,7 +57,7 @@ _OFFICE_WORK_PERMISSIONS = {
     "canManageLessons": True,
 }
 _READ_ROLES = [
-    ("manager", MANAGER_WORK_PERMISSIONS),
+    ("manager", OWNER_WORK_PERMISSIONS),
     ("instructor", INSTRUCTOR_WORK_PERMISSIONS),
     ("office", _OFFICE_WORK_PERMISSIONS),
 ]

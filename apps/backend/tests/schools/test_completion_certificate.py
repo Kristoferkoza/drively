@@ -20,8 +20,8 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.selectors.theory import THEORY_COUNTER_SOURCE_LABEL
 from apps.schools.services.completion_certificates import evaluate_completion_eligibility
@@ -94,7 +94,7 @@ def _issue(client, school, enrollment):
 def test_manager_issues_a_certificate_when_every_condition_is_met():
     school = create_school("OSK Zaświadczenia")
     enrollment = _enrollment(school)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     response = _issue(client, school, enrollment)
 
@@ -122,7 +122,7 @@ def test_manager_issues_a_certificate_when_every_condition_is_met():
 def test_each_unmet_condition_refuses_and_leaves_a_trace(case, overrides, missing_key):
     school = create_school(f"OSK Odmowa {case}")
     enrollment = _enrollment(school, slug=case, **overrides)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     response = _issue(client, school, enrollment)
 
@@ -140,7 +140,7 @@ def test_certificate_snapshot_reports_practice_hours_above_the_plan():
     enrollment = _enrollment(
         school, slug="pakiet", practice_done="40.00", practice_required="30.00"
     )
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-pakiet")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-pakiet")
 
     response = _issue(client, school, enrollment)
 
@@ -153,7 +153,7 @@ def test_a_theory_attendance_of_exactly_80_percent_is_enough():
     """The act says "co najmniej 80%", so the boundary belongs inside the gate."""
     school = create_school("OSK Próg")
     enrollment = _enrollment(school, theory_done=24, theory_required=30)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     response = _issue(client, school, enrollment)
 
@@ -187,7 +187,7 @@ def test_two_recorded_theory_classes_do_not_satisfy_the_threshold_against_the_pl
     school = create_school("OSK Dwa Zajecia")
     enrollment = _enrollment(school, theory_done=0, theory_required=30)
     _mark_theory_attendance(school, enrollment, present_sessions=2)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     response = _issue(client, school, enrollment)
 
@@ -204,7 +204,7 @@ def test_theory_attendance_reaching_80_percent_of_the_plan_is_enough():
     school = create_school("OSK Realizacja Planu")
     enrollment = _enrollment(school, theory_done=0, theory_required=30)
     _mark_theory_attendance(school, enrollment, present_sessions=8)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-plan")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-plan")
 
     response = _issue(client, school, enrollment)
 
@@ -217,7 +217,7 @@ def test_without_an_attendance_register_the_certificate_names_the_school_counter
     issued snapshot and the print say so instead of standing alone."""
     school = create_school("OSK Licznik")
     enrollment = _enrollment(school, slug="licznik")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-licznik")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-licznik")
 
     evaluation = evaluate_completion_eligibility(enrollment)
     response = _issue(client, school, enrollment)
@@ -234,7 +234,7 @@ def test_with_an_attendance_register_the_certificate_needs_no_source_label():
     school = create_school("OSK Lista Obecnosci")
     enrollment = _enrollment(school, slug="lista", theory_done=0)
     _mark_theory_attendance(school, enrollment, present_sessions=10)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-lista")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-lista")
 
     _issue(client, school, enrollment)
     document = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -247,7 +247,7 @@ def test_a_certificate_issued_before_the_label_still_names_its_source():
     """The print reads the frozen class count, so an older snapshot needs no backfill."""
     school = create_school("OSK Stara Migawka")
     enrollment = _enrollment(school, slug="stara")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-stara")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-stara")
     _issue(client, school, enrollment)
     certificate = TrainingCompletionCertificate.objects.get(enrollment=enrollment)
     certificate.requirements_snapshot.pop("theorySourceLabel")
@@ -264,7 +264,7 @@ def test_the_certificate_states_first_aid_hours_beside_theory():
     enrollment.first_aid_done = 4
     enrollment.first_aid_required = 4
     enrollment.save(update_fields=["first_aid_done", "first_aid_required"])
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-pomoc")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-pomoc")
 
     response = _issue(client, school, enrollment)
     document = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -281,7 +281,7 @@ def test_a_certificate_issued_before_first_aid_hours_prints_none():
     """A frozen snapshot is not backfilled, so the print leaves first aid out."""
     school = create_school("OSK Stara Pomoc")
     enrollment = _enrollment(school, slug="stara-pomoc")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-stara-pomoc")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-stara-pomoc")
     _issue(client, school, enrollment)
     certificate = TrainingCompletionCertificate.objects.get(enrollment=enrollment)
     certificate.requirements_snapshot.pop("firstAidDone")
@@ -299,7 +299,7 @@ def test_a_school_cannot_waive_the_internal_exam_through_its_own_checklist():
     enrollment = _enrollment(school, internal_theory=False, internal_practical=False)
     enrollment.requirement_status.internal_exam_required = False
     enrollment.requirement_status.save(update_fields=["internal_exam_required"])
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     response = _issue(client, school, enrollment)
 
@@ -310,7 +310,7 @@ def test_a_school_cannot_waive_the_internal_exam_through_its_own_checklist():
 def test_the_certificate_is_issued_once():
     school = create_school("OSK Duplikat")
     enrollment = _enrollment(school)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     first = _issue(client, school, enrollment)
     second = _issue(client, school, enrollment)
@@ -324,7 +324,7 @@ def test_numbers_run_in_sequence_within_the_school_and_year():
     school = create_school("OSK Numeracja")
     first_enrollment = _enrollment(school, slug="a")
     second_enrollment = _enrollment(school, slug="b")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     first = _issue(client, school, first_enrollment)
     second = _issue(client, school, second_enrollment)
@@ -398,7 +398,7 @@ def test_an_instructor_cannot_reach_another_instructors_student():
 def test_the_state_lists_every_statutory_condition():
     school = create_school("OSK Stan Przesłanek")
     enrollment = _enrollment(school, theory_done=10, theory_required=30)
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager")
 
     response = client.get(CERTIFICATE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
 
@@ -426,7 +426,7 @@ def test_art23a_exemption_issues_a_certificate_without_theory_attendance_or_inte
         internal_theory=False,
         theory_passed_in_word=True,
     )
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-23a")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-23a")
 
     response = _issue(client, school, enrollment)
 
@@ -449,7 +449,7 @@ def test_art23a_exemption_still_requires_the_internal_practical_exam():
         internal_practical=False,
         theory_passed_in_word=True,
     )
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "manager-23a-praktyka")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "manager-23a-praktyka")
 
     response = _issue(client, school, enrollment)
 
@@ -461,7 +461,7 @@ def test_art23a_exemption_still_requires_the_internal_practical_exam():
 def test_the_printable_document_states_what_the_certificate_has_to_say():
     """Slice 2/2: art. 27 recognises only the printed certificate."""
     school = create_school("OSK Zaswiadczenie Wydruk")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "wydruk-manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "wydruk-manager")
     enrollment = _enrollment(school, slug="wydruk")
     _issue(client, school, enrollment)
 
@@ -479,7 +479,7 @@ def test_the_printable_document_states_what_the_certificate_has_to_say():
 def test_there_is_no_document_before_the_manager_signs_one():
     """An unsigned lookalike would be a certificate to whoever receives it."""
     school = create_school("OSK Zaswiadczenie Niewydane")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "niewydane-manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "niewydane-manager")
     enrollment = _enrollment(school, slug="niewydane")
 
     response = client.get(DOCUMENT_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
@@ -490,7 +490,7 @@ def test_there_is_no_document_before_the_manager_signs_one():
 def test_a_reprint_states_what_the_certificate_said_at_issue():
     """The same number and date must not print a later rename or edit."""
     school = create_school("OSK Zaswiadczenie Zamrozone")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "zamrozone-manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "zamrozone-manager")
     enrollment = _enrollment(school, slug="zamrozone")
     student = enrollment.user
     student.birth_date = date(2005, 3, 1)
@@ -523,7 +523,7 @@ def test_a_reprint_states_what_the_certificate_said_at_issue():
 def test_a_certificate_issued_after_the_account_was_deleted_prints_the_real_identity():
     """The owner's call: the sheet keeps the person, as the register does."""
     school = create_school("OSK Zaswiadczenie Usuniete")
-    client = _staff_client(school, MANAGER_WORK_PERMISSIONS, "usuniete-manager")
+    client = _staff_client(school, OWNER_WORK_PERMISSIONS, "usuniete-manager")
     enrollment = _enrollment(school, slug="usuniete")
     student = enrollment.user
     student.birth_date = date(2005, 3, 1)

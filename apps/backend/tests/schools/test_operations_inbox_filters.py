@@ -12,7 +12,7 @@ from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     LessonOfficialEntryStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -29,7 +29,7 @@ INBOX_URL = "/api/v1/schools/memberships/{uuid}/operations/inbox/"
 
 def _manager_client(school):
     user = create_user(f"inbox-filter-manager-{school.pk}@example.com")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(user, school, OWNER_WORK_PERMISSIONS)
     return authenticated_client(user)
 
 

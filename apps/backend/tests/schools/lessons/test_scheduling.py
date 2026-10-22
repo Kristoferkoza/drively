@@ -8,7 +8,7 @@ from apps.schools.models import (
     DrivingLessonTopic,
     InstructorAvailabilitySlot,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_conflicts import build_lesson_time_label
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
@@ -34,7 +34,7 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
     school = create_school("OSK Urlopy")
     create_weekly_availability(school)
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,
@@ -91,7 +91,7 @@ def test_school_lesson_can_be_scheduled_by_manager():
     school = create_school("OSK Planowanie Lekcji")
     create_weekly_availability(school)
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,
@@ -153,7 +153,7 @@ def test_school_lesson_schedule_allows_manager_to_pick_expired_vehicle():
     school = create_school("OSK Auto Po Terminie")
     create_weekly_availability(school)
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,
@@ -199,7 +199,7 @@ def test_school_lesson_schedule_allows_manager_to_pick_expired_vehicle():
 def test_school_lesson_schedule_blocks_student_conflict():
     student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-conflict-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     category = get_category("B")
     second_instructor = create_membership(
         create_user("lesson-conflict-instructor@example.com"),
@@ -252,7 +252,7 @@ def test_school_lesson_options_can_be_filtered_by_category():
     school = create_school("OSK Opcje Lekcji")
     category_b = get_category("B")
     category_a = get_category("A")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor_b = create_membership(
         create_user("lesson-options-b-instructor@example.com"),
         school,
@@ -327,7 +327,7 @@ def test_school_lesson_options_tell_two_enrolments_of_one_student_apart():
     manager = create_user("lesson-options-twice-manager@example.com")
     school = create_school("OSK Dwa Zapisy")
     get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     student = create_user("lesson-options-twice-student@example.com")
     for started_at in (date(2026, 2, 14), date(2025, 3, 4)):
         create_enrollment(
@@ -366,7 +366,7 @@ def test_school_lesson_options_carry_expired_vehicle_documents():
     manager = create_user("lesson-vehicle-expiry-manager@example.com")
     school = create_school("OSK Terminy Pojazdow")
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     today = timezone.localdate()
     expired_vehicle = create_vehicle(
         school,
@@ -408,7 +408,7 @@ def test_school_lesson_options_carry_overdue_installment_amount():
     manager = create_user("lesson-overdue-manager@example.com")
     school = create_school("OSK Zaleglosci")
     get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     student = create_user("lesson-overdue-student@example.com")
     enrollment = create_enrollment(
         user=student,
@@ -455,7 +455,7 @@ def test_scheduling_options_mark_a_learner_who_never_signed_in():
     whether anybody can give it."""
     school = create_school("OSK Opcje Bez Konta")
     manager = create_user("lesson-options-no-account-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS, categories=["B"])
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS, categories=["B"])
     learner = create_user("lesson-options-no-account@example.com", email_verified_at=None)
     learner.set_unusable_password()
     learner.save(update_fields=["password"])
@@ -478,7 +478,7 @@ def test_school_lesson_can_be_scheduled_outside_school_hours():
     # School hours 08:00-18:00, instructor available wider 06:00-22:00.
     create_weekly_availability(school, start=time(8, 0), end=time(18, 0))
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,

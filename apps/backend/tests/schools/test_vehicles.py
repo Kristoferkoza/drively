@@ -1,7 +1,7 @@
 import pytest
 
 from apps.schools.models import Branch, SchoolStaffDataScope, SchoolVehicle, SchoolVehicleStatus
-from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -18,7 +18,7 @@ def test_school_vehicles_can_be_managed_by_manager():
     manager = create_user("vehicles-manager@example.com")
     school = create_school("OSK Flota")
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
 
@@ -73,7 +73,7 @@ def test_school_vehicle_deactivate_retires_vehicle():
     manager = create_user("vehicles-retire-manager@example.com")
     school = create_school("OSK Wycofanie")
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     vehicle = create_vehicle(
         school,
         category,
@@ -99,7 +99,7 @@ def test_the_fleet_lists_cars_in_use_before_the_garage_and_the_retired():
     manager = create_user("vehicles-order-manager@example.com")
     school = create_school("OSK Kolejność")
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     for brand, status in (
         ("Audi", SchoolVehicleStatus.RETIRED),
         ("BMW", SchoolVehicleStatus.SERVICE),
@@ -121,7 +121,7 @@ def test_a_vehicle_is_not_saved_without_a_registration_number():
     manager = create_user("vehicles-plate-manager@example.com")
     school = create_school("OSK Flota Numer")
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     url = f"/api/v1/schools/memberships/{school.uuid}/vehicles/"
     car = {"brand": "Toyota", "model": "Yaris", "year": 2025, "licenseCategory": category.code}
@@ -143,7 +143,7 @@ def test_a_vehicle_is_not_saved_without_a_registration_number():
 def test_the_vehicle_summary_counts_the_fleet_and_the_retired_cars_apart():
     manager = create_user("vehicles-summary-manager@example.com")
     school = create_school("OSK Flota Sumy")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     category = get_category("B")
     create_vehicle(school, category, status=SchoolVehicleStatus.ACTIVE)
     create_vehicle(school, category, status=SchoolVehicleStatus.SERVICE)
@@ -178,7 +178,7 @@ def test_the_vehicle_summary_is_refused_without_the_vehicle_view():
 def test_the_vehicle_summary_is_refused_to_someone_outside_the_school():
     stranger = create_user("vehicles-summary-stranger@example.com")
     school = create_school("OSK Flota Obca")
-    create_membership(stranger, create_school("OSK Własna"), MANAGER_WORK_PERMISSIONS)
+    create_membership(stranger, create_school("OSK Własna"), OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(stranger).get(
         f"/api/v1/schools/memberships/{school.uuid}/vehicles/summary/"
@@ -197,7 +197,7 @@ def test_the_vehicle_summary_counts_only_the_cars_of_a_branch_readers_branches()
     create_vehicle(school, category, branch=elsewhere)
     reader = create_user("vehicles-summary-branch@example.com")
     membership = create_membership(
-        reader, school, MANAGER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.BRANCHES
+        reader, school, OWNER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.BRANCHES
     )
     membership.branches.set([here])
 

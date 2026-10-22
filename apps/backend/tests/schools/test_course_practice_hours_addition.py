@@ -10,7 +10,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from apps.schools.models import CourseInstallment, CoursePracticeHoursAddition
-from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import EMPTY_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.course_settlement import get_course_settlement
 from apps.schools.serializers.student_timeline import build_school_student_timeline
 from apps.schools.services.lesson_practice_units import validate_course_practice_capacity
@@ -26,7 +26,7 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def _setup(permissions=MANAGER_WORK_PERMISSIONS, **course):
+def _setup(permissions=OWNER_WORK_PERMISSIONS, **course):
     school = create_school()
     office = create_user("hours-office@example.com")
     learner = create_user("hours-learner@example.com")

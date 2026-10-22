@@ -12,8 +12,8 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -81,7 +81,7 @@ def test_the_office_agrees_an_instalment_and_the_summary_adds_up():
 def test_an_overdue_instalment_is_reported_but_never_blocks_scheduling():
     """The owner's decision: warn, do not refuse to teach."""
     school = create_school("OSK Raty Zalegle")
-    client, _ = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "overdue")
     CourseInstallment.objects.create(
         enrollment=enrollment,
@@ -99,7 +99,7 @@ def test_an_overdue_instalment_is_reported_but_never_blocks_scheduling():
 
 def test_an_instalment_due_later_is_not_overdue():
     school = create_school("OSK Raty Przyszle")
-    client, _ = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "future")
     CourseInstallment.objects.create(
         enrollment=enrollment,
@@ -158,7 +158,7 @@ def test_an_instructor_cannot_agree_an_instalment():
 def test_a_closed_course_takes_no_new_instalments():
     """History stays; nothing new is agreed on a course that ended."""
     school = create_school("OSK Raty Zamkniety")
-    client, _ = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    client, _ = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school, "closed")
     enrollment.closed_at = timezone.now()
     enrollment.save(update_fields=["closed_at"])

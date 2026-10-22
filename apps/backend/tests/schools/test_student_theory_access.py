@@ -18,7 +18,7 @@ from apps.payments.models import PaymentEntitlement
 from apps.schools.models import CourseEnrollmentStatus
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
@@ -42,7 +42,7 @@ def _office(school, email="office@example.com", permissions=None):
     return create_membership(
         create_user(email),
         school,
-        permissions if permissions is not None else MANAGER_WORK_PERMISSIONS,
+        permissions if permissions is not None else OWNER_WORK_PERMISSIONS,
     )
 
 

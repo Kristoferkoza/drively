@@ -9,7 +9,7 @@ import pytest
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import DrivingLesson, DrivingLessonStatus, LessonOfficialEntry
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.lesson_documentation import (
     approve_lesson_entry_amendment,
     request_lesson_entry_amendment,
@@ -28,7 +28,7 @@ def _signed_lesson(email):
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture()
     official_entry = _complete_and_sign(lesson, instructor_user)
     manager = create_user(email)
-    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     return lesson, official_entry, enrollment, manager, membership
 
 

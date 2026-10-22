@@ -8,7 +8,7 @@ from apps.schools.models import (
     InstructorAssignmentProposal,
     InstructorAssignmentProposalStatus,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.schools.selectors.dashboard.instructor_proposals import (
     get_pending_instructor_assignment_proposals,
 )
@@ -50,7 +50,7 @@ def test_a_proposal_past_its_deadline_is_active_nowhere_before_the_sweep():
     """No view has swept it to EXPIRED yet, so each read has to check the deadline itself."""
     school = create_school("OSK Propozycja Po Terminie")
     manager = create_user("proposal-rule-manager@example.com")
-    office = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    office = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         create_user("proposal-rule-instructor@example.com"),
         school,

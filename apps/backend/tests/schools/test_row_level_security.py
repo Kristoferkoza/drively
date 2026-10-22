@@ -26,7 +26,7 @@ from apps.schools.models import (
     CourseDocumentType,
     StudentLead,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -104,7 +104,7 @@ class World:
 
     def manager_client(self, school, email):
         user = create_user(email)
-        create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+        create_membership(user, school, OWNER_WORK_PERMISSIONS)
         return authenticated_client(user)
 
     def student_client(self):

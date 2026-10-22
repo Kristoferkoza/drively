@@ -18,7 +18,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.completion_certificates import evaluate_completion_eligibility
 from tests.helpers.api import authenticated_client
@@ -90,7 +90,7 @@ def _create_payload(**overrides):
 
 def test_the_office_schedules_a_class_with_its_place_and_hours():
     school = create_school("OSK Teoria")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
 
     response = _client(manager).post(
         SESSIONS_URL.format(uuid=school.uuid), _create_payload(), format="json"
@@ -104,7 +104,7 @@ def test_the_office_schedules_a_class_with_its_place_and_hours():
 
 def test_a_class_cannot_end_before_it_starts():
     school = create_school("OSK Teoria Czas")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     starts_at = timezone.now() + timedelta(days=2)
 
     response = _client(manager).post(
@@ -122,7 +122,7 @@ def test_a_class_cannot_end_before_it_starts():
 
 def test_marking_attendance_records_present_and_absent():
     school = create_school("OSK Obecnosci")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     session = _session(school)
     present = _enrollment(school, "a", "Obecny")
     absent = _enrollment(school, "b", "Nieobecny")
@@ -151,7 +151,7 @@ def test_the_sheet_refuses_a_learner_of_another_branch():
     school = create_school("OSK Obecnosci Oddzialy")
     home = Branch.objects.create(school=school, name="Wschód")
     other = Branch.objects.create(school=school, name="Zachód")
-    manager = _staff(school, "manager-oddzial", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager-oddzial", OWNER_WORK_PERMISSIONS)
     session = _session(school)
     session.branch = home
     session.save(update_fields=["branch"])
@@ -172,7 +172,7 @@ def test_the_sheet_refuses_a_learner_of_another_branch():
 
 def test_the_sheet_refuses_a_learner_whose_course_is_closed():
     school = create_school("OSK Obecnosci Wycofany")
-    manager = _staff(school, "manager-wycofany", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager-wycofany", OWNER_WORK_PERMISSIONS)
     session = _session(school)
     withdrawn = _enrollment(school, "wycofany")
     withdrawn.status = "INACTIVE"
@@ -192,7 +192,7 @@ def test_an_unknown_enrollment_is_refused_rather_than_dropped():
     """It used to be skipped: the call answered 200 and the sheet came back
     without the name the caller believed they had saved."""
     school = create_school("OSK Obecnosci Nieznany")
-    manager = _staff(school, "manager-nieznany", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager-nieznany", OWNER_WORK_PERMISSIONS)
     session = _session(school)
     present = _enrollment(school, "obecny-znany")
 
@@ -234,7 +234,7 @@ def test_saving_keeps_a_record_of_a_learner_the_sheet_never_offered():
     school = create_school("OSK Obecnosci Zachowane")
     home = Branch.objects.create(school=school, name="Wschód")
     other = Branch.objects.create(school=school, name="Zachód")
-    manager = _staff(school, "manager-zachowane", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager-zachowane", OWNER_WORK_PERMISSIONS)
     session = _session(school)
     session.branch = home
     session.save(update_fields=["branch"])
@@ -265,7 +265,7 @@ def test_saving_the_sheet_again_replaces_it():
     """The saved list is the list the school sees: an enrollment dropped from
     the payload loses its record instead of lingering."""
     school = create_school("OSK Obecnosci Ponownie")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     session = _session(school)
     first = _enrollment(school, "a")
     second = _enrollment(school, "b")
@@ -353,7 +353,7 @@ def test_a_branch_scoped_member_still_misses_a_class_of_another_branch():
     office = _staff(
         school,
         "biuro-oddzial",
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
         data_scope=SchoolStaffDataScope.BRANCHES,
     )
     office.branches.set([home])
@@ -453,7 +453,7 @@ def test_an_instructor_with_no_classes_assigned_gets_a_scoped_empty_flag():
 
 def test_the_office_sees_every_class_and_its_turnout():
     school = create_school("OSK Teoria Biuro")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     session = _session(school)
     TheoryAttendance.objects.create(
         session=session,
@@ -471,7 +471,7 @@ def test_the_office_sees_every_class_and_its_turnout():
 
 def test_the_list_tells_a_class_to_come_from_one_open_for_its_attendance():
     school = create_school("OSK Teoria Termin")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     _session(school, topic="Odbyte")
     _session(school, topic="Przyszłe", starts_in=timedelta(days=2))
 
@@ -486,7 +486,7 @@ def test_the_list_stays_ordered_newest_class_first_once_attendance_is_annotated(
     selector orders explicitly; classes are inserted scrambled, as PostgreSQL keeps no insert order.
     """
     school = create_school("OSK Teoria Porzadek")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     offsets = [10, 60, 1, 45, 5]
     sessions = []
     for offset in offsets:
@@ -531,7 +531,7 @@ def test_the_office_names_who_will_teach_the_class():
     """The field the panel never sent. Naming the instructor at
     creation is what puts the class on that instructor's own scoped view."""
     school = create_school("OSK Teoria Prowadzacy")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _client(manager).post(
@@ -551,7 +551,7 @@ def test_a_lapsed_membership_cannot_be_pinned_as_the_instructor():
     """Write side must agree with the picker: a membership the options list
     would never offer cannot be named through a raw request either."""
     school = create_school("OSK Teoria Odwolany Zapis")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     gone = _staff(
         school,
         "gone-writer",
@@ -571,7 +571,7 @@ def test_a_lapsed_membership_cannot_be_pinned_as_the_instructor():
 
 def test_the_office_sees_every_active_staff_member_as_a_possible_instructor():
     school = create_school("OSK Teoria Opcje")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     lecturer = _staff(school, "lect", INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _client(manager).get(INSTRUCTOR_OPTIONS_URL.format(uuid=school.uuid))
@@ -583,7 +583,7 @@ def test_the_office_sees_every_active_staff_member_as_a_possible_instructor():
 
 def test_instructor_options_exclude_a_membership_that_has_lapsed():
     school = create_school("OSK Teoria Odwolany")
-    manager = _staff(school, "manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     _staff(
         school,
         "gone",
@@ -631,7 +631,7 @@ def test_one_attended_class_does_not_complete_theory_attendance():
     """One class of one is 100% of the classes held but 2 of the 30 planned hours,
     and the item prints the certificate's percent."""
     school = create_school("OSK Teoria Jedne Zajecia")
-    manager = _staff(school, "one-class-manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "one-class-manager", OWNER_WORK_PERMISSIONS)
     student = _enrollment(school, "one-class")
     _attend(school, student, classes=1)
 
@@ -645,7 +645,7 @@ def test_one_attended_class_does_not_complete_theory_attendance():
 
 def test_theory_attendance_completes_at_80_percent_of_the_planned_hours():
     school = create_school("OSK Teoria Osiemdziesiat")
-    manager = _staff(school, "eighty-manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "eighty-manager", OWNER_WORK_PERMISSIONS)
     student = _enrollment(school, "eighty")
     _attend(school, student, classes=13, present=12)
 
@@ -657,7 +657,7 @@ def test_theory_attendance_completes_at_80_percent_of_the_planned_hours():
 
 def test_attendance_for_a_class_that_has_not_started_is_refused():
     school = create_school("OSK Teoria Przyszle Zajecia")
-    manager = _staff(school, "future-manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "future-manager", OWNER_WORK_PERMISSIONS)
     session = _session(school, starts_in=timedelta(days=1))
     student = _enrollment(school, "future")
 
@@ -675,7 +675,7 @@ def test_attendance_for_a_class_that_has_not_started_is_refused():
 
 def test_attendance_can_be_marked_once_the_class_has_started():
     school = create_school("OSK Teoria Trwajace Zajecia")
-    manager = _staff(school, "started-manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "started-manager", OWNER_WORK_PERMISSIONS)
     session = _session(school, starts_in=-timedelta(minutes=10))
     student = _enrollment(school, "started")
 
@@ -694,7 +694,7 @@ def test_a_course_without_recorded_classes_reports_no_data_not_not_required():
     not NOT_REQUIRED, which an inapplicable item uses.
     """
     school = create_school("OSK Teoria Bez Zajec")
-    manager = _staff(school, "empty-manager", MANAGER_WORK_PERMISSIONS)
+    manager = _staff(school, "empty-manager", OWNER_WORK_PERMISSIONS)
     student = _enrollment(school, "empty")
     CourseRequirementStatus.objects.create(enrollment=student, internal_exam_required=False)
 

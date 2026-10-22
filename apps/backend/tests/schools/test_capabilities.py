@@ -12,7 +12,7 @@ from apps.schools.capabilities import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
     WORK_PERMISSION_KEYS,
 )
 
@@ -42,7 +42,7 @@ def test_manage_implies_view_for_every_module():
 
 
 def test_manager_preset_grants_every_module_view_and_core_manage():
-    caps = resolve_capabilities(MANAGER_WORK_PERMISSIONS)
+    caps = resolve_capabilities(OWNER_WORK_PERMISSIONS)
     assert all(module["view"] for module in caps["modules"].values())
     for name in ("students", "finances", "settings", "vehicles", "staff", "lessons"):
         assert caps["modules"][name]["manage"] is True

@@ -6,7 +6,7 @@ from django.utils import timezone
 from apps.schools.models import (
     InstructorAvailabilitySlot,
 )
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_driving_lesson,
@@ -30,7 +30,7 @@ def _create_slot_fixture():
     school = create_school("OSK Sloty Lekcji")
     create_weekly_availability(school, start=time(9, 0), end=time(14, 0))
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,
@@ -289,7 +289,7 @@ def test_school_lesson_available_slots_ignore_school_hours():
     # School hours 09:00-14:00, instructor available wider 09:00-18:00.
     create_weekly_availability(school, start=time(9, 0), end=time(14, 0))
     category = get_category("B")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     instructor = create_membership(
         instructor_user,
         school,

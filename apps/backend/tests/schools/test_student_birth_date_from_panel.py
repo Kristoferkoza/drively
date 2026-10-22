@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.schools.models import CourseDocument, CourseDocumentType, SchoolCourseOffer
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -26,7 +26,7 @@ def _born_years_ago(years):
     return date(today.year - years, today.month, min(today.day, 28))
 
 
-def _office_and_offer(name, permissions=MANAGER_WORK_PERMISSIONS):
+def _office_and_offer(name, permissions=OWNER_WORK_PERMISSIONS):
     school = create_school(name)
     office = create_membership(
         create_user(f"office-{school.uuid.hex[:8]}@example.com"), school, permissions

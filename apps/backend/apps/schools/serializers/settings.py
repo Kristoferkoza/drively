@@ -2,8 +2,8 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.common.date_fields import BoundedDateTimeField
+from apps.common.media_limits import build_available_media_limit, get_media_limit
 from apps.common.postal_code import postal_code_validator
-from apps.common.throttling import get_throttle_status
 
 from ..models import DrivingSchool, SchoolStaffMembershipStatus
 from ..throttling import build_school_media_throttle_ident
@@ -43,22 +43,14 @@ class SchoolSettingsDataSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         if not request or not request.user or not request.user.is_authenticated:
             return {
-                "coverImage": {
-                    "available": True,
-                    "retryAfterSeconds": None,
-                    "availableAt": None,
-                },
-                "logo": {
-                    "available": True,
-                    "retryAfterSeconds": None,
-                    "availableAt": None,
-                },
+                "coverImage": build_available_media_limit(),
+                "logo": build_available_media_limit(),
             }
 
         ident = build_school_media_throttle_ident(request.user.pk, school.pk)
         return {
-            "coverImage": get_throttle_status("school_cover_upload", ident),
-            "logo": get_throttle_status("school_logo_upload", ident),
+            "coverImage": get_media_limit("school_cover_upload", ident),
+            "logo": get_media_limit("school_logo_upload", ident),
         }
 
 

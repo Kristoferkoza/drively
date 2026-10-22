@@ -6,7 +6,7 @@ from apps.schools.models import (
     LessonTeachingNote,
     LessonTeachingNoteVisibility,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_lesson_fixture,
@@ -28,7 +28,7 @@ def test_completion_creates_structured_lesson_documentation():
     lesson.vehicle.save(update_fields=["registration_number"])
 
     manager = create_user("lesson-docs-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -65,7 +65,7 @@ def test_lesson_official_entry_can_be_locked_once():
         starts_at=get_past_lesson_start()
     )
     manager = create_user("lesson-docs-lock-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     response = client.post(
         f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/complete/",

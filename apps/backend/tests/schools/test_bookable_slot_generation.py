@@ -10,7 +10,7 @@ from apps.schools.models import (
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.bookable_slot_generation import (
     generate_instructor_bookable_slot_preview,
@@ -512,7 +512,7 @@ def test_bookable_slot_generation_preview_api_returns_preview_without_saving_slo
         instructor_end=time(12, 0),
     )
     manager = create_user("slot-generator-preview-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -967,7 +967,7 @@ def test_manager_can_update_instructor_bookable_slot_generation_preferences():
         weekday=target_date.weekday(),
     )
     manager = create_user("slot-generator-preferences-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.patch(

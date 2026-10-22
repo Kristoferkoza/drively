@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import CourseEnrollment, SchoolCourseOffer
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services import student_enrollment
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user
@@ -44,7 +44,7 @@ def test_two_concurrent_enrolments_of_one_new_email_give_one_course_and_a_polish
     )
     school = create_school("OSK Równoległy Zapis")
     office = create_user("parallel-office@example.com")
-    create_membership(office, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(office, school, OWNER_WORK_PERMISSIONS)
     offer = SchoolCourseOffer.objects.create(
         school=school,
         category=category,

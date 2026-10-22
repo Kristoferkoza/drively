@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from apps.schools.models import CourseDocument, CourseDocumentStatus, CourseDocumentType
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_enrollment, create_membership, create_school, create_user
 
@@ -24,7 +24,7 @@ STATUSES = (
 def test_the_counters_add_up_and_a_tile_state_filters_the_list():
     school = create_school("OSK Liczniki dokumentów")
     manager = create_user("doc-counts-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     types = list(CourseDocumentType.values)
     for index, status in enumerate(STATUSES):
         enrollment = create_enrollment(

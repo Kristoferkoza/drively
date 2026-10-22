@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from apps.common.search import filter_by_words
-from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from apps.users.models import User
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -64,7 +64,7 @@ def test_a_blank_query_filters_nothing():
 def test_the_student_list_finds_a_full_name_as_it_finds_the_surname():
     school = create_school("OSK Szukanie Kursanci")
     manager = create_membership(
-        create_user("search-manager@example.com"), school, MANAGER_WORK_PERMISSIONS
+        create_user("search-manager@example.com"), school, OWNER_WORK_PERMISSIONS
     )
     for slug, first_name, last_name in (
         ("a", "Anna", "Nowak"),
@@ -96,7 +96,7 @@ def test_the_staff_list_finds_a_full_name_as_it_finds_the_surname():
     manager = create_membership(
         create_user("search-owner@example.com", first_name="Ewa", last_name="Szef"),
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     for slug, first_name, last_name in (("a", "Jan", "Lis"), ("b", "Jan", "Wilk")):
         create_membership(

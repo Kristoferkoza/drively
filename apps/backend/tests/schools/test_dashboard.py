@@ -22,7 +22,6 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
     OWNER_WORK_PERMISSIONS,
 )
@@ -106,7 +105,7 @@ def test_school_dashboard_returns_card_data_for_manager():
     membership = create_membership(
         manager,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     create_enrollment(
         user=student,
@@ -248,7 +247,7 @@ def test_school_dashboard_returns_tomorrow_lessons_for_school_team():
     membership = create_membership(
         manager,
         school,
-        MANAGER_WORK_PERMISSIONS,
+        OWNER_WORK_PERMISSIONS,
     )
     enrollment = create_enrollment(
         user=student,
@@ -506,7 +505,7 @@ def test_school_dashboard_returns_students_waiting_for_instructor():
         last_name="Alternatywny",
     )
     school = create_school("OSK Kolejka Dashboard")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     preferred_membership = create_membership(
         preferred_instructor,
         school,
@@ -572,7 +571,7 @@ def test_dashboard_waiting_count_is_the_real_total_not_the_capped_preview():
     # a count stalled at 6 would hide the backlog.
     manager = create_user("waiting-count-manager@example.com")
     school = create_school("OSK Kolejka Licznik")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     for index in range(7):
         student = create_user(f"waiting-count-student-{index}@example.com")
         create_enrollment(
@@ -616,7 +615,7 @@ def test_school_dashboard_returns_students_without_first_lesson():
         INSTRUCTOR_WORK_PERMISSIONS,
         categories=["B"],
     )
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     missing_first_lesson = create_enrollment(
         user=student,
         school=school,
@@ -854,7 +853,7 @@ def test_school_dashboard_returns_pending_instructor_proposals():
     accepted_student = create_user("proposal-accepted-student@example.com")
     expired_student = create_user("proposal-expired-student@example.com")
     school = create_school("OSK Propozycji")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     current_membership = create_membership(
         current_instructor,
         school,
@@ -1182,7 +1181,7 @@ def test_school_dashboard_requires_school_membership():
 def test_school_dashboard_includes_announcement_preview():
     user = create_user("dashboard-ann@example.com")
     school = create_school("OSK Dashboard Ogłoszeń")
-    create_membership(user, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(user, school, OWNER_WORK_PERMISSIONS)
     SchoolAnnouncement.objects.create(
         school=school,
         author=user,
@@ -1308,7 +1307,7 @@ def test_the_operations_tile_counts_what_the_inbox_holds_and_nothing_for_a_reade
 def test_the_vehicles_tile_counts_cars_whose_papers_need_a_look():
     manager = create_user("tile-fleet-papers@example.com")
     school = create_school("OSK Kafel Terminy")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     category = get_category("B")
     today = timezone.localdate()
     far = today + timedelta(days=200)

@@ -16,7 +16,7 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
+    OWNER_WORK_PERMISSIONS,
 )
 from apps.schools.services.lesson_documentation import (
     ensure_lesson_completion_documentation,
@@ -90,7 +90,7 @@ def _amendment_reject_url(school, lesson, amendment):
 def test_manager_can_read_lesson_documentation_without_extra_pii():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -115,7 +115,7 @@ def test_lesson_documentation_reflects_lesson_start_location():
     lesson.start_location = "WORD Warszawa Bemowo"
     lesson.save(update_fields=["start_location"])
     manager = create_user("lesson-doc-api-start-location-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -128,7 +128,7 @@ def test_lesson_documentation_reflects_lesson_start_location():
 def test_office_staff_can_read_official_entry_without_teaching_note():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-office-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-office@example.com")
@@ -156,7 +156,7 @@ def test_office_staff_can_read_official_entry_without_teaching_note():
 def test_instructor_can_read_own_lesson_documentation_and_teaching_note():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-instructor-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
     note = LessonTeachingNote.objects.get(lesson=lesson)
     note.visibility = LessonTeachingNoteVisibility.STAFF_ONLY
@@ -177,7 +177,7 @@ def test_instructor_can_read_own_lesson_documentation_and_teaching_note():
 def test_instructor_cannot_read_other_instructors_lesson_documentation():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-other-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     other_instructor_user = create_user("lesson-doc-api-other-instructor@example.com")
@@ -197,7 +197,7 @@ def test_instructor_cannot_read_other_instructors_lesson_documentation():
 def test_manager_can_update_lesson_documentation_draft_fields():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -239,7 +239,7 @@ def test_manager_can_update_lesson_documentation_draft_fields():
 def test_instructor_can_update_own_lesson_documentation_notes():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-instructor-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(instructor_user)
@@ -269,7 +269,7 @@ def test_instructor_can_update_own_lesson_documentation_notes():
 def test_office_staff_cannot_update_teaching_note_without_permission():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-office-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-update-office@example.com")
@@ -296,7 +296,7 @@ def test_office_staff_cannot_update_teaching_note_without_permission():
 def test_signed_official_entry_cannot_be_updated():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-signed-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, manager)
     official_entry.instructor_signed_at = lesson.ends_at
     official_entry.save(update_fields=["instructor_signed_at", "updated_at"])
@@ -315,7 +315,7 @@ def test_signed_official_entry_cannot_be_updated():
 def test_locked_official_entry_cannot_be_updated():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-locked-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, manager)
     official_entry.lock(locked_by=manager)
 
@@ -333,7 +333,7 @@ def test_locked_official_entry_cannot_be_updated():
 def test_official_entry_update_validates_end_after_start():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-update-validation-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -439,7 +439,7 @@ def test_manager_cannot_sign_as_instructor_but_records_the_paper_signature_and_l
     _prepare_signable_lesson_documentation(lesson, instructor)
     _complete_lesson_with_documentation(lesson, instructor_user)
     manager_user = create_user("lesson-doc-api-sign-manager@example.com")
-    create_membership(manager_user, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager_user, school, OWNER_WORK_PERMISSIONS)
     manager = authenticated_client(manager_user)
 
     permissions = manager.get(_documentation_url(school, lesson)).data["permissions"]
@@ -492,7 +492,7 @@ def test_office_staff_cannot_sign_lesson_documentation_without_sign_permission()
     _student, _instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
     _prepare_signable_lesson_documentation(lesson, instructor)
     manager = create_user("lesson-doc-api-sign-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-sign-office@example.com")
@@ -530,7 +530,7 @@ def test_official_entry_cannot_be_locked_before_both_signatures():
 def test_reading_lesson_documentation_creates_metadata_only_audit_log():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-read-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -558,7 +558,7 @@ def test_reading_lesson_documentation_creates_metadata_only_audit_log():
 def test_lesson_documentation_update_audit_log_stores_changed_fields_not_values():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-update-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -608,7 +608,7 @@ def test_signature_and_lock_actions_create_audit_log_entries():
 def test_manager_can_list_lesson_documentation_audit_log():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-list-manager@example.com")
-    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     official_entry, teaching_note = _complete_lesson_with_documentation(lesson, manager)
     LessonDocumentationAuditLog.objects.create(
         school=school,
@@ -634,7 +634,7 @@ def test_manager_can_list_lesson_documentation_audit_log():
 def test_audit_log_shows_labels_of_official_entry_and_teaching_note_fields():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-labels-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
     client = authenticated_client(manager)
     client.patch(
@@ -656,7 +656,7 @@ def test_audit_log_shows_labels_of_official_entry_and_teaching_note_fields():
 def test_audit_log_labels_the_corrected_field_and_hides_technical_values():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-unknown-manager@example.com")
-    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     official_entry, teaching_note = _complete_lesson_with_documentation(lesson, manager)
     metadata_by_field = {
         "officialTopic": {
@@ -730,7 +730,7 @@ def test_manager_can_export_official_lesson_documentation_payload():
         resolved_at=lesson.ends_at,
     )
     manager = create_user("lesson-doc-api-export-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     client = authenticated_client(manager)
     response = client.get(_export_url(school, lesson))
@@ -767,7 +767,7 @@ def test_manager_can_export_official_lesson_documentation_payload():
 def test_office_staff_without_export_permission_cannot_export_documentation():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-export-office-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-export-office@example.com")
@@ -789,7 +789,7 @@ def test_office_staff_without_export_permission_cannot_export_documentation():
 def test_office_staff_with_export_permission_can_export_official_entry_only():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-export-permission-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-export-permission-office@example.com")
@@ -816,7 +816,7 @@ def test_office_staff_with_export_permission_can_export_official_entry_only():
 def test_office_staff_without_audit_permission_cannot_list_audit_log():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-office-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     office_user = create_user("lesson-doc-api-audit-office@example.com")
@@ -844,7 +844,7 @@ def test_manager_can_request_amendment_for_locked_official_entry():
     _sign_and_lock(client, school, lesson)
 
     manager = create_user("lesson-doc-api-amendment-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
     response = client.post(
         _amendments_url(school, lesson),
@@ -882,7 +882,7 @@ def test_manager_can_request_amendment_for_locked_official_entry():
 def test_amendment_cannot_be_requested_for_unfrozen_official_entry():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-amendment-draft-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
 
     client = authenticated_client(manager)
@@ -920,7 +920,7 @@ def test_amendment_request_refuses_a_value_the_direct_edit_refuses(field_name, n
         update_fields=["instructor_signed_at", "student_signed_at", "status", "updated_at"]
     )
     manager = create_user(f"lesson-doc-api-amendment-request-range-{field_name}@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).post(
         _amendments_url(school, lesson),
@@ -998,7 +998,7 @@ def test_manager_can_list_lesson_entry_amendments():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-list-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1046,7 +1046,7 @@ def test_manager_can_approve_lesson_entry_amendment():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-approve-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1111,7 +1111,7 @@ def test_approval_refuses_a_stored_value_outside_the_entry_range(
     official_entry.refresh_from_db()
     value_before = getattr(official_entry, model_field)
     manager = create_user(f"lesson-doc-api-amendment-range-{model_field}@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1156,7 +1156,7 @@ def test_manager_can_reject_lesson_entry_amendment_without_changing_entry():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-reject-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1197,7 +1197,7 @@ def test_approved_amendment_cannot_be_resolved_again():
     _prepare_signable_lesson_documentation(lesson, instructor)
     official_entry, _teaching_note = _complete_lesson_with_documentation(lesson, instructor_user)
     manager = create_user("lesson-doc-api-amendment-repeat-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1241,7 +1241,7 @@ def test_amendment_approval_detects_stale_official_entry_value():
         ]
     )
     manager = create_user("lesson-doc-api-amendment-stale-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     amendment = LessonEntryAmendment.objects.create(
         official_entry=official_entry,
         school=school,
@@ -1272,7 +1272,7 @@ def _documented_lesson(slug, *, starts_at=None):
         starts_at=starts_at
     )
     manager = create_user(f"lesson-doc-{slug}@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     return school, lesson, manager
 
 
@@ -1352,7 +1352,7 @@ def test_the_documentation_payload_says_who_may_open_the_history(permissions, ma
     """The dialog names its link from this flag, so it must match what the history answers."""
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-flag-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     _complete_lesson_with_documentation(lesson, manager)
     office_user = create_user("lesson-doc-api-audit-flag-office@example.com")
     create_membership(
@@ -1391,7 +1391,7 @@ def _audit_entries(school, lesson, membership, actions):
 def test_audit_log_collapses_consecutive_views_by_one_actor():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-collapse-manager@example.com")
-    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     viewed = LessonDocumentationAuditAction.VIEWED
     updated = LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED
     _audit_entries(
@@ -1419,7 +1419,7 @@ def test_audit_log_collapses_consecutive_views_by_one_actor():
 def test_audit_log_keeps_views_by_different_actors_apart():
     _student, instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-apart-manager@example.com")
-    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     viewed = LessonDocumentationAuditAction.VIEWED
     _audit_entries(
         school,
@@ -1437,7 +1437,7 @@ def test_audit_log_keeps_views_by_different_actors_apart():
 def test_audit_log_pages_the_collapsed_list():
     _student, _instructor_user, school, _enrollment, _instructor, lesson = create_lesson_fixture()
     manager = create_user("lesson-doc-api-audit-page-manager@example.com")
-    membership = create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     viewed = LessonDocumentationAuditAction.VIEWED
     updated = LessonDocumentationAuditAction.OFFICIAL_ENTRY_UPDATED
     _audit_entries(school, lesson, membership, [(manager, updated)] + [(manager, viewed)] * 4)

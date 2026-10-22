@@ -17,7 +17,6 @@ from apps.schools.models import (
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
     INSTRUCTOR_WORK_PERMISSIONS,
-    MANAGER_WORK_PERMISSIONS,
     OFFICE_WORK_PERMISSIONS,
     OWNER_WORK_PERMISSIONS,
 )
@@ -78,7 +77,7 @@ def test_the_rule_names_the_keys_that_read_the_whole_school():
 
 def test_the_card_refuses_own_scope_next_to_a_whole_school_key():
     school = create_school("OSK Sprzeczność")
-    admin = _member(school, MANAGER_WORK_PERMISSIONS)
+    admin = _member(school, OWNER_WORK_PERMISSIONS)
     target = _member(school, INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _card(
@@ -101,7 +100,7 @@ def test_the_refusal_reads_the_half_the_request_leaves_alone():
     """Either half alone can create the pair, so each is judged against the
     stored other half."""
     school = create_school("OSK Sprzeczność Połówki")
-    admin = _member(school, MANAGER_WORK_PERMISSIONS)
+    admin = _member(school, OWNER_WORK_PERMISSIONS)
     instructor = _member(school, INSTRUCTOR_WORK_PERMISSIONS)
     office = _member(school, OFFICE_WORK_PERMISSIONS)
     assert instructor.data_scope == SchoolStaffDataScope.OWN
@@ -125,7 +124,7 @@ def test_the_refusal_reads_the_half_the_request_leaves_alone():
 
 def test_the_instructor_preset_is_the_own_scope_pair_that_works():
     school = create_school("OSK Sprzeczność Instruktor")
-    admin = _member(school, MANAGER_WORK_PERMISSIONS)
+    admin = _member(school, OWNER_WORK_PERMISSIONS)
     target = _member(school, OFFICE_WORK_PERMISSIONS)
 
     response = _card(
@@ -140,7 +139,7 @@ def test_the_instructor_preset_is_the_own_scope_pair_that_works():
 
 def test_documentation_keys_contradict_own_scope_only_for_somebody_who_teaches_nothing():
     school = create_school("OSK Sprzeczność Dokumentacja")
-    admin = _member(school, MANAGER_WORK_PERMISSIONS)
+    admin = _member(school, OWNER_WORK_PERMISSIONS)
     target = _member(school, INSTRUCTOR_WORK_PERMISSIONS)
     clerk = {
         **EMPTY_WORK_PERMISSIONS,
@@ -169,7 +168,7 @@ def test_documentation_keys_contradict_own_scope_only_for_somebody_who_teaches_n
 
 def test_a_wider_scope_takes_the_same_keys():
     school = create_school("OSK Sprzeczność Szkoła")
-    admin = _member(school, MANAGER_WORK_PERMISSIONS)
+    admin = _member(school, OWNER_WORK_PERMISSIONS)
     target = _member(school, INSTRUCTOR_WORK_PERMISSIONS)
 
     response = _card(
@@ -200,7 +199,7 @@ def _approve(school, approver, preset):
 
 def test_an_instructor_preset_lands_with_own_rows():
     school = create_school("OSK Zatwierdzenie Instruktor")
-    approver = _member(school, MANAGER_WORK_PERMISSIONS)
+    approver = _member(school, OWNER_WORK_PERMISSIONS)
 
     response, membership = _approve(school, approver, "INSTRUCTOR")
 
@@ -212,10 +211,8 @@ def test_an_instructor_preset_lands_with_own_rows():
 def test_an_office_preset_lands_with_the_approvers_reach():
     school = create_school("OSK Zatwierdzenie Sekretariat")
     branch = Branch.objects.create(school=school, name="Mokotów")
-    school_wide = _member(school, MANAGER_WORK_PERMISSIONS)
-    branch_admin = _member(
-        school, MANAGER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.BRANCHES
-    )
+    school_wide = _member(school, OWNER_WORK_PERMISSIONS)
+    branch_admin = _member(school, OWNER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.BRANCHES)
     branch_admin.branches.set([branch])
 
     by_school_wide, from_school_wide = _approve(school, school_wide, "OFFICE")
@@ -233,7 +230,7 @@ def test_an_office_preset_lands_with_the_approvers_reach():
 def test_an_approver_scoped_to_own_rows_cannot_hand_out_an_office_preset():
     school = create_school("OSK Zatwierdzenie Własne")
     # Written before the rule: a membership the card would refuse today.
-    approver = _member(school, MANAGER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.OWN)
+    approver = _member(school, OWNER_WORK_PERMISSIONS, data_scope=SchoolStaffDataScope.OWN)
 
     response, membership = _approve(school, approver, "OFFICE")
 

@@ -10,7 +10,7 @@ from apps.schools.models import (
     CourseEnrollment,
     CourseEnrollmentStatus,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -27,7 +27,7 @@ DOCUMENT_URL = "/api/v1/schools/memberships/{school}/documents/{document}/"
 def _document(slug, document_type=CourseDocumentType.PKK):
     school = create_school(f"OSK PKK format {slug}")
     manager = create_user(f"pkk-format-{slug}-manager@example.com")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user(f"pkk-format-{slug}@example.com"),
         school=school,

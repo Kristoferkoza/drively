@@ -6,7 +6,7 @@ from apps.schools.models import (
     SchoolServicePurchaseContext,
     SchoolServiceType,
 )
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_membership,
@@ -62,7 +62,7 @@ def test_school_service_crud_requires_management_permission():
     manager = create_user("services-manager@example.com")
     viewer = create_user("services-viewer@example.com")
     school = create_school("OSK Usługi CRUD")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     create_membership(viewer, school, {"canViewPricing": True})
 
     client = authenticated_client(viewer)
@@ -132,7 +132,7 @@ def test_school_service_crud_requires_management_permission():
 def test_school_service_validation_rejects_hidden_or_inconsistent_service():
     manager = create_user("services-validation@example.com")
     school = create_school("OSK Walidacja Usług")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     hidden_response = client.post(
@@ -236,7 +236,7 @@ def test_school_service_validation_rejects_hidden_or_inconsistent_service():
 def test_school_service_discount_rules_are_saved_in_deterministic_order():
     manager = create_user("services-discounts-order@example.com")
     school = create_school("OSK Kolejność Rabatów")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     client = authenticated_client(manager)
 
     response = client.post(
@@ -372,7 +372,7 @@ INVALID_SERVICE_WRITES = [
 def test_school_service_create_refusal_names_the_field_and_its_code(payload, codes):
     manager = create_user("services-refusal@example.com")
     school = create_school("OSK Odmowy Usług")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
 
     response = authenticated_client(manager).post(
         f"/api/v1/schools/memberships/{school.uuid}/services/",
@@ -396,7 +396,7 @@ def test_school_service_create_refusal_names_the_field_and_its_code(payload, cod
 def test_school_service_partial_update_is_judged_with_the_stored_fields(payload, codes):
     manager = create_user("services-partial-refusal@example.com")
     school = create_school("OSK Częściowa Edycja Usług")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     service = SchoolService.objects.create(
         school=school,
         name="Jazdy z progiem",

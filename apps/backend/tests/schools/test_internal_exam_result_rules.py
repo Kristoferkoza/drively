@@ -4,7 +4,7 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import CourseExam, CourseExamStatus
-from apps.schools.permissions import MANAGER_WORK_PERMISSIONS
+from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     create_enrollment,
@@ -19,7 +19,7 @@ pytestmark = pytest.mark.django_db
 def _internal_exam_office(prefix):
     manager = create_user(f"{prefix}-manager@example.com")
     school = create_school(f"OSK {prefix}")
-    create_membership(manager, school, MANAGER_WORK_PERMISSIONS)
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
     enrollment = create_enrollment(
         user=create_user(f"{prefix}-student@example.com"),
         school=school,

@@ -26,11 +26,9 @@ def test_a_length_that_is_not_a_number_is_left_to_the_serializer():
     validate_content_length(_request("dziesięć"), LIMIT)
 
 
-def test_a_length_above_the_limit_is_refused_with_the_caller_s_field_and_code():
+def test_a_length_above_the_limit_is_refused_on_the_image_field():
     with pytest.raises(serializers.ValidationError) as refusal:
-        validate_content_length(
-            _request(str(LIMIT + 1)), LIMIT, field="file", code="file_too_large"
-        )
+        validate_content_length(_request(str(LIMIT + 1)), LIMIT)
 
-    assert refusal.value.get_codes() == {"file": "file_too_large"}
-    assert "10" in str(refusal.value.detail["file"])
+    assert refusal.value.get_codes() == {"image": "image_too_large"}
+    assert "10" in str(refusal.value.detail["image"])
