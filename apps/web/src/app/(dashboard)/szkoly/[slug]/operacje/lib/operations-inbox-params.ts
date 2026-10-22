@@ -2,9 +2,10 @@ import type { QueryParams } from '@/server';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 import {
-    OPERATIONS_INBOX_BUCKET_ORDER,
     OPERATIONS_INBOX_EVENT_TYPES,
-} from './schemas';
+    getOperationsInboxEvent,
+} from './operations-inbox-events';
+import { OPERATIONS_INBOX_BUCKET_ORDER } from './schemas';
 import type { OperationsInboxItem } from './schemas';
 
 export interface OperationsInboxParams {
@@ -97,9 +98,7 @@ export const getOperationsInboxPeopleLabels = (
           (vehicle.registrationNumber ? ` (${vehicle.registrationNumber})` : '')
         : null;
     const instructorRole =
-        item.eventType === 'STUDENT_WAITING_FOR_INSTRUCTOR'
-            ? 'Preferowany'
-            : 'Instruktor';
+        getOperationsInboxEvent(item.eventType).instructorLabel ?? 'Instruktor';
     // Despite its name, the owner's `membershipUuid` is the user's uuid, as the person's `uuid` is.
     const ownerIsInstructor =
         owner !== null &&

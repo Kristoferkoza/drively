@@ -132,6 +132,34 @@ export const getSellerOnboardingLabel = (status: string): string => {
     return safeGet(SELLER_ONBOARDING_STATUS, status) ?? 'status nieznany';
 };
 
+const SELLER_ACCOUNT_STATUS: Record<string, string> = {
+    ACTIVE: 'Aktywne',
+    NEEDS_VERIFICATION: 'Wymaga weryfikacji',
+    DISABLED: 'Wyłączone',
+};
+
+// The backend sends an empty status for a school with no seller account.
+export const getSellerAccountStatusLabel = (status: string): string => {
+    if (!status) return 'Brak konta';
+
+    return safeGet(SELLER_ACCOUNT_STATUS, status) ?? 'Status nieznany';
+};
+
+const PAYOUT_STATUS: Record<string, StatusPresentation> = {
+    DRAFT: { label: 'W przygotowaniu', variant: 'default' },
+    // Counted in the scheduled tile; the pending one is the net amount no payout covers yet.
+    PENDING: { label: 'Zaplanowana', variant: 'pending' },
+    PAID: { label: 'Wypłacona', variant: 'success' },
+    FAILED: { label: 'Odrzucona', variant: 'destructive' },
+    CANCELLED: { label: 'Anulowana', variant: 'default' },
+};
+
+export const getPayoutStatusLabel = (status: string): string =>
+    safeGet(PAYOUT_STATUS, status)?.label ?? 'Status nieznany';
+
+export const getPayoutStatusVariant = (status: string): BadgeVariant =>
+    safeGet(PAYOUT_STATUS, status)?.variant ?? 'default';
+
 const PAYMENT_PROVIDER: Record<string, string> = {
     DEMO: 'środowisko demonstracyjne',
     PRZELEWY24: 'Przelewy24',

@@ -1,10 +1,8 @@
 import { z } from 'zod';
 
 import { createRawSchema, schoolSlugSchema } from '@/lib/schemas/transforms';
-import {
-    serviceOrderBaseSchema,
-    serviceOrderFulfillmentStatusSchema,
-} from '@/lib/school-services/service-orders';
+import { serviceOrderBaseSchema } from '@/lib/school-services/service-orders';
+import { serviceOrderFulfillmentStatusSchema } from '@/lib/status/service-orders';
 
 const schoolServiceOrderSchema = serviceOrderBaseSchema.extend({
     userUuid: z.uuid(),

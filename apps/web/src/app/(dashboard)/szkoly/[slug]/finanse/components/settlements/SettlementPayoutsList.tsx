@@ -4,12 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
+import {
+    getPayoutStatusLabel,
+    getPayoutStatusVariant,
+} from '@/lib/status/payments';
 
 import type { FinancePayout } from '../../lib/schemas';
-import {
-    getFinancePayoutStatusLabel,
-    getFinancePayoutStatusVariant,
-} from '../../lib/settlement-labels';
 
 interface SettlementPayoutsListProps {
     payouts: FinancePayout[];
@@ -44,13 +44,11 @@ export const SettlementPayoutsList = ({
                                         })}
                                     </Heading>
                                     <Badge
-                                        variant={getFinancePayoutStatusVariant(
+                                        variant={getPayoutStatusVariant(
                                             payout.status,
                                         )}
                                     >
-                                        {getFinancePayoutStatusLabel(
-                                            payout.status,
-                                        )}
+                                        {getPayoutStatusLabel(payout.status)}
                                     </Badge>
                                 </div>
                                 <p className="text-muted-foreground text-sm">

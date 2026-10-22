@@ -3,6 +3,8 @@ import { describe, it } from 'node:test';
 
 import {
     getPaymentProviderLabel,
+    getPayoutStatusLabel,
+    getSellerAccountStatusLabel,
     getSellerOnboardingLabel,
 } from '@/lib/status/payments';
 
@@ -32,6 +34,30 @@ describe('seller onboarding status', () => {
     it('reads an absent status as absent, never as confirmed', () => {
         assert.equal(getSellerOnboardingLabel(''), 'brak potwierdzenia');
         assert.notEqual(getSellerOnboardingLabel(''), 'zakończona');
+    });
+});
+
+describe('seller account and payout status', () => {
+    for (const [enumName, label] of [
+        ['PaymentSellerAccountStatus', getSellerAccountStatusLabel],
+        ['PaymentPayoutStatus', getPayoutStatusLabel],
+    ] as const) {
+        it(`names every ${enumName} value the backend can send`, () => {
+            const members = membersOf(enumName);
+            assert.ok(members.length >= 3, `only found ${members.join(', ')}`);
+
+            for (const member of members) {
+                assert.notEqual(
+                    label(member),
+                    'Status nieznany',
+                    `${member} has no Polish name`,
+                );
+            }
+        });
+    }
+
+    it('names a school without a seller account', () => {
+        assert.equal(getSellerAccountStatusLabel(''), 'Brak konta');
     });
 });
 

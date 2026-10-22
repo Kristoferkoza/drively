@@ -7,7 +7,7 @@ import {
     getServiceOrderStatusVariant,
     type ServiceOrderFulfillmentStatus,
     type ServiceOrderStatus,
-} from '@/lib/school-services/service-orders';
+} from '@/lib/status/service-orders';
 
 interface MyServiceOrderPaymentStatusBadgeProps {
     status: ServiceOrderStatus;

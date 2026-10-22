@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { getFinancePayoutStatusLabel } from '@/app/(dashboard)/szkoly/[slug]/finanse/lib/settlement-labels';
+import { getPayoutStatusLabel } from '@/lib/status/payments';
 
 // Literal path relative to the runner's cwd (`apps/web`).
 const FINANCE_DIR = 'src/app/(dashboard)/szkoly/[slug]/finanse';
@@ -33,6 +33,6 @@ describe('"oczekujące" on the finance screens', () => {
     });
 
     it('calls a scheduled payout what the tile it is counted in calls it', () => {
-        assert.equal(getFinancePayoutStatusLabel('PENDING'), 'Zaplanowana');
+        assert.equal(getPayoutStatusLabel('PENDING'), 'Zaplanowana');
     });
 });

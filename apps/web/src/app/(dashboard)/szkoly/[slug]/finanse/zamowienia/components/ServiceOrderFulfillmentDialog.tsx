@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 
 import { useDialogForm } from '@/hooks/use-dialog-form';
-import { serviceOrderFulfillmentStatusOptions } from '@/lib/school-services/service-orders';
+import { serviceOrderFulfillmentStatusOptions } from '@/lib/status/service-orders';
 
 import { updateSchoolServiceOrderFulfillment } from '../lib/actions';
 import {

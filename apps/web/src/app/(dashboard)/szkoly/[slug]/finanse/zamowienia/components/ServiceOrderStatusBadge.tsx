@@ -3,13 +3,13 @@ import { Badge } from '@/components/ui/badge';
 import type {
     ServiceOrderFulfillmentStatus,
     ServiceOrderStatus,
-} from '@/lib/school-services/service-orders';
+} from '@/lib/status/service-orders';
 import {
     getServiceOrderFulfillmentStatusLabel,
     getServiceOrderFulfillmentStatusVariant,
     getServiceOrderStatusLabel,
     getServiceOrderStatusVariant,
-} from '@/lib/school-services/service-orders';
+} from '@/lib/status/service-orders';
 
 interface ServiceOrderPaymentStatusBadgeProps {
     status: ServiceOrderStatus;

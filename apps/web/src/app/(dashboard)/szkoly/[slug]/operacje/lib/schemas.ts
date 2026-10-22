@@ -1,13 +1,8 @@
 import { z } from 'zod';
 
 import { paginatedSchema } from '@/lib/pagination';
-import { appendQueryString, schoolRoutes } from '@/lib/routes';
 import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
 import { safeGet } from '@/utils/safe-get';
-
-import { STUDENT_INSTALLMENTS_ANCHOR } from '../../kursanci/lib/constants';
-import { getSettlementLessonPath } from '../../lekcje/lib/settlement-lesson';
-import { getVehicleEditPath } from '../../pojazdy/lib/searchParams';
 
 const operationsInboxPersonSchema = z.object({
     uuid: z.string(),
@@ -82,124 +77,6 @@ export type OperationsInboxItem = z.infer<typeof operationsInboxItemSchema>;
 export type OperationsInboxResponse = z.infer<
     typeof operationsInboxResponseSchema
 >;
-
-// The row carries one call to action and it names the effect, not the
-// destination ("Udokumentuj jazdę", never "Zobacz szczegóły") - design mockup
-// 03-skrzynka.
-const OPERATIONS_INBOX_ACTION_LABELS: Record<string, string> = {
-    LESSON_DOCUMENTATION_MISSING: 'Udokumentuj jazdę',
-    LESSON_SIGNATURE_MISSING: 'Uzupełnij podpis',
-    LESSON_AMENDMENT_PENDING: 'Rozpatrz korektę',
-    // The learner decides; the office can only follow it up or withdraw it.
-    INSTRUCTOR_PROPOSAL_PENDING: 'Zobacz propozycję',
-    LESSON_REQUIRES_SETTLEMENT: 'Potwierdź jazdę',
-    EXAM_UPCOMING: 'Zobacz egzamin',
-    // Also a missing inspection or OC date, so it names the dates, not a renewal.
-    VEHICLE_DOCUMENT_EXPIRING: 'Uzupełnij terminy pojazdu',
-    STUDENT_WAITING_FOR_INSTRUCTOR: 'Przypisz instruktora',
-    STUDENT_WITHOUT_FIRST_LESSON: 'Zaplanuj pierwszą jazdę',
-    STAFF_CERTIFICATE_EXPIRING: 'Odnów uprawnienia',
-    STUDENT_MEDICAL_CERTIFICATE_EXPIRING: 'Uzupełnij orzeczenie',
-    SERVICE_ORDER_AWAITING_FULFILLMENT: 'Zrealizuj usługę',
-    STAFF_JOIN_REQUEST_PENDING: 'Rozpatrz prośbę',
-    PAYMENT_OVERDUE: 'Odnotuj wpłatę',
-};
-
-// Every kind the inbox produces, so a hand-edited filter never reaches the backend's 400.
-export const OPERATIONS_INBOX_EVENT_TYPES = Object.keys(
-    OPERATIONS_INBOX_ACTION_LABELS,
-);
-
-const FALLBACK_ACTION_LABEL = 'Zajmij się sprawą';
-
-export const getOperationsInboxActionLabel = (eventType: string): string =>
-    safeGet(OPERATIONS_INBOX_ACTION_LABELS, eventType) ?? FALLBACK_ACTION_LABEL;
-
-// A missing signature opens the documentation of the row's lesson; a missing
-// documentation lands in the documentation centre. An unknown type gets no
-// link rather than a guessed route.
-export const getOperationsInboxItemHref = (
-    item: Pick<
-        OperationsInboxItem,
-        'eventType' | 'subjectUuid' | 'lessonUuid' | 'student'
-    >,
-    schoolSlug: string,
-): string | null => {
-    switch (item.eventType) {
-        case 'STAFF_CERTIFICATE_EXPIRING':
-            return schoolRoutes.staffMember.format({
-                schoolSlug,
-                staffUuid: item.subjectUuid,
-            });
-        case 'STUDENT_WAITING_FOR_INSTRUCTOR':
-            return schoolRoutes.studentsWaitingInstructor.format({
-                schoolSlug,
-            });
-        case 'STUDENT_WITHOUT_FIRST_LESSON':
-            return schoolRoutes.studentTab.format({
-                schoolSlug,
-                courseUuid: item.subjectUuid,
-                tab: 'lekcje',
-            });
-        case 'LESSON_SIGNATURE_MISSING':
-            if (item.lessonUuid) {
-                return schoolRoutes.lessonDocumentation.format({
-                    schoolSlug,
-                    lessonUuid: item.lessonUuid,
-                });
-            }
-            return schoolRoutes.lessonTab.format({
-                schoolSlug,
-                tab: 'do-uzupelnienia',
-            });
-        case 'LESSON_DOCUMENTATION_MISSING':
-            return schoolRoutes.lessonTab.format({
-                schoolSlug,
-                tab: 'do-uzupelnienia',
-            });
-        // The subject is the lesson, whose documentation holds the decision.
-        case 'LESSON_AMENDMENT_PENDING':
-            return schoolRoutes.lessonDocumentation.format({
-                schoolSlug,
-                lessonUuid: item.subjectUuid,
-            });
-        case 'LESSON_REQUIRES_SETTLEMENT':
-            return getSettlementLessonPath(schoolSlug, item.subjectUuid);
-        case 'INSTRUCTOR_PROPOSAL_PENDING':
-            return schoolRoutes.operationsTab.format({
-                schoolSlug,
-                tab: 'propozycje',
-            });
-        case 'EXAM_UPCOMING':
-            return schoolRoutes.exams.format({ schoolSlug });
-        case 'VEHICLE_DOCUMENT_EXPIRING':
-            return getVehicleEditPath(schoolSlug, item.subjectUuid);
-        // The orders list has no single-order route, so it opens on the buyer's orders.
-        case 'SERVICE_ORDER_AWAITING_FULFILLMENT':
-            return appendQueryString(
-                schoolRoutes.serviceOrders.format({ schoolSlug }),
-                new URLSearchParams(
-                    item.student ? { szukaj: item.student.name } : {},
-                ),
-            );
-        case 'STAFF_JOIN_REQUEST_PENDING':
-            return schoolRoutes.staffRequests.format({ schoolSlug });
-        case 'STUDENT_MEDICAL_CERTIFICATE_EXPIRING':
-            return schoolRoutes.studentTab.format({
-                schoolSlug,
-                courseUuid: item.subjectUuid,
-                tab: 'formalnosci',
-            });
-        case 'PAYMENT_OVERDUE':
-            return `${schoolRoutes.studentTab.format({
-                schoolSlug,
-                courseUuid: item.subjectUuid,
-                tab: 'formalnosci',
-            })}#${STUDENT_INSTALLMENTS_ANCHOR}`;
-        default:
-            return null;
-    }
-};
 
 export const OPERATIONS_INBOX_BUCKET_ORDER: readonly string[] = [
     'OVERDUE',

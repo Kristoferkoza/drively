@@ -10,32 +10,23 @@ import {
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { useHookFormActionState } from '@/hooks/use-hook-form-action-state';
 import { isModuleEnabled } from '@/lib/feature-flags';
+import { safeGet } from '@/utils/safe-get';
 
 import { updateCourseOfferVerification } from '../lib/actions';
 import {
+    COURSE_OFFER_PRICE_SOURCES,
+    COURSE_OFFER_PRICE_SOURCE_LABELS,
+    COURSE_OFFER_SCOPE_ITEMS,
+    COURSE_OFFER_SCOPE_LABELS,
     courseOfferVerificationFormSchema,
     type CourseOfferVerificationFormInput,
 } from '../lib/schemas';
 import { CourseOfferSectionForm } from './CourseOfferSectionForm';
 
-const PRICE_SOURCE_OPTIONS = [
-    { value: 'SCHOOL_PANEL', label: 'Podane w panelu' },
-    { value: 'PRICE_LIST', label: 'Z cennika szkoły' },
-    { value: 'PHONE_CONFIRMED', label: 'Potwierdzone telefonicznie' },
-    { value: 'IMPORTED', label: 'Z importu danych' },
-];
-
-// Mirrors `CourseOfferScopeItem` and must keep the same order as
-// `COURSE_OFFER_SCOPE_ITEMS`, because the form index pairs a row with its hidden
-// `item` input.
-const SCOPE_FIELDS = [
-    { item: 'INTERNAL_EXAM', label: 'Egzamin wewnętrzny' },
-    { item: 'LEARNING_MATERIALS', label: 'Materiały do nauki' },
-    { item: 'MEDICAL_EXAM', label: 'Badanie lekarskie' },
-    { item: 'STATE_EXAM_FEE', label: 'Opłata za egzamin państwowy' },
-    { item: 'WORD_ROUTES', label: 'Jazdy po trasach egzaminacyjnych' },
-    { item: 'CAR_PICKUP', label: 'Podstawianie auta pod wskazany adres' },
-] as const;
+const PRICE_SOURCE_OPTIONS = COURSE_OFFER_PRICE_SOURCES.map((value) => ({
+    value,
+    label: safeGet(COURSE_OFFER_PRICE_SOURCE_LABELS, value) ?? value,
+}));
 
 interface CourseOfferVerificationFormProps {
     defaultFormValues: CourseOfferVerificationFormInput;
@@ -109,41 +100,46 @@ export const CourseOfferVerificationForm = ({
                         wykluczona.
                     </p>
 
-                    {SCOPE_FIELDS.map(({ item, label }, index) => (
-                        <div key={item} className="space-y-2 border-t pt-3">
-                            <div className="grid items-center gap-2 sm:grid-cols-[1fr_auto_auto]">
-                                <span className="text-sm">{label}</span>
-                                <input
-                                    type="hidden"
-                                    name={`scopeItems.${index}.item`}
-                                    value={item}
-                                />
-                                <CheckboxFormField
+                    {COURSE_OFFER_SCOPE_ITEMS.map((item, index) => {
+                        const label =
+                            safeGet(COURSE_OFFER_SCOPE_LABELS, item) ?? item;
+
+                        return (
+                            <div key={item} className="space-y-2 border-t pt-3">
+                                <div className="grid items-center gap-2 sm:grid-cols-[1fr_auto_auto]">
+                                    <span className="text-sm">{label}</span>
+                                    <input
+                                        type="hidden"
+                                        name={`scopeItems.${index}.item`}
+                                        value={item}
+                                    />
+                                    <CheckboxFormField
+                                        control={form.control}
+                                        name={`scopeItems.${index}.answered`}
+                                        label="Odpowiadam"
+                                        className="items-center p-2"
+                                        checkboxClassName="mt-0"
+                                        contentClassName="space-y-0"
+                                    />
+                                    <CheckboxFormField
+                                        control={form.control}
+                                        name={`scopeItems.${index}.isIncluded`}
+                                        label="W cenie"
+                                        className="items-center p-2"
+                                        checkboxClassName="mt-0"
+                                        contentClassName="space-y-0"
+                                    />
+                                </div>
+                                <InputFormField
                                     control={form.control}
-                                    name={`scopeItems.${index}.answered`}
-                                    label="Odpowiadam"
-                                    className="items-center p-2"
-                                    checkboxClassName="mt-0"
-                                    contentClassName="space-y-0"
-                                />
-                                <CheckboxFormField
-                                    control={form.control}
-                                    name={`scopeItems.${index}.isIncluded`}
-                                    label="W cenie"
-                                    className="items-center p-2"
-                                    checkboxClassName="mt-0"
-                                    contentClassName="space-y-0"
+                                    name={`scopeItems.${index}.note`}
+                                    label={`Uwaga do: ${label}`}
+                                    showLabel={false}
+                                    placeholder="Uwaga (opcjonalnie)"
                                 />
                             </div>
-                            <InputFormField
-                                control={form.control}
-                                name={`scopeItems.${index}.note`}
-                                label={`Uwaga do: ${label}`}
-                                showLabel={false}
-                                placeholder="Uwaga (opcjonalnie)"
-                            />
-                        </div>
-                    ))}
+                        );
+                    })}
                 </fieldset>
             </div>
         </CourseOfferSectionForm>

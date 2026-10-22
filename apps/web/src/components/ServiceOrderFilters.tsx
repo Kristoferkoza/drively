@@ -19,11 +19,13 @@ import {
     serviceOrderPeriodParsers,
 } from '@/lib/school-services/searchParams';
 import {
-    serviceOrderFulfillmentStatusOptions,
     serviceOrderFulfillmentTypeOptions,
     serviceOrderServiceTypeOptions,
-    serviceOrderStatusOptions,
 } from '@/lib/school-services/service-orders';
+import {
+    serviceOrderFulfillmentStatusOptions,
+    serviceOrderStatusOptions,
+} from '@/lib/status/service-orders';
 
 // Student orders and the school order list query the same model, so they share
 // these controls and differ only in what the search box invites.

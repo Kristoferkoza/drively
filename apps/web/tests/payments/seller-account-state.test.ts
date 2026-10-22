@@ -10,7 +10,6 @@ const account = (overrides: Partial<SellerAccount> = {}): SellerAccount => ({
     status: 'NEEDS_VERIFICATION',
     statusLabel: 'Wymaga weryfikacji',
     onboardingStatus: 'NOT_STARTED',
-    onboardingLabel: 'Nie rozpoczęto',
     canSell: false,
     taxId: '',
     registryId: '',

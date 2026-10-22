@@ -276,8 +276,8 @@ per route.
   section into view once it lands in the column: a page streamed after its
   `loading.tsx` skeleton outran the browser's own jump, which a reload skipped.
 - Copy: finance/settlement views use business labels (`wyplaty`,
-  `konto rozliczeniowe`, `srodki szkoly`), not operator internals; shared
-  labels in `finanse/lib/settlement-labels.ts`.
+  `konto rozliczeniowe`, `srodki szkoly`), not operator internals; seller
+  account, onboarding and payout labels in `src/lib/status/payments.ts`.
 - Glossary, one name per state (the owner's decision of 2026-10-08), guarded by
   `tests/ui-copy-glossary.test.ts`:
   - headings, tabs, tiles and column headers say "jazda"/"jazdy", never

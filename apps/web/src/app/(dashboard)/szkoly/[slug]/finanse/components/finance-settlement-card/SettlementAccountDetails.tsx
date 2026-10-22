@@ -3,13 +3,13 @@ import { Badge } from '@/components/ui/badge';
 import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
+import {
+    getPayoutStatusLabel,
+    getSellerAccountStatusLabel,
+    getSellerOnboardingLabel,
+} from '@/lib/status/payments';
 
 import type { FinanceSettlement } from '../../lib/schemas';
-import {
-    getFinanceOnboardingStatusLabel,
-    getFinancePayoutStatusLabel,
-    getFinanceSellerStatusLabel,
-} from '../../lib/settlement-labels';
 import { SettlementInfoItem } from './SettlementInfoItem';
 
 interface SettlementAccountDetailsProps {
@@ -20,6 +20,8 @@ export const SettlementAccountDetails = ({
     settlement,
 }: SettlementAccountDetailsProps) => {
     const lastPayout = settlement.lastProviderPayout;
+    // The settlements page reads this label mid-sentence, so it is lower case.
+    const onboarding = getSellerOnboardingLabel(settlement.onboardingStatus);
 
     return (
         <div className="border-t pt-4">
@@ -33,7 +35,7 @@ export const SettlementAccountDetails = ({
                     </p>
                 </div>
                 <Badge className="w-fit" showIcon={false}>
-                    {getFinanceSellerStatusLabel(settlement.sellerStatus)}
+                    {getSellerAccountStatusLabel(settlement.sellerStatus)}
                 </Badge>
             </div>
             <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-6">
@@ -62,16 +64,16 @@ export const SettlementAccountDetails = ({
                     })}
                 />
                 <SettlementInfoItem
-                    label="Onboarding"
-                    value={getFinanceOnboardingStatusLabel(
-                        settlement.onboardingStatus,
-                    )}
+                    label="Weryfikacja konta"
+                    value={
+                        onboarding.charAt(0).toUpperCase() + onboarding.slice(1)
+                    }
                 />
                 <SettlementInfoItem
                     label="Ostatnia wypłata"
                     value={
                         lastPayout
-                            ? `${getFinancePayoutStatusLabel(
+                            ? `${getPayoutStatusLabel(
                                   lastPayout.status,
                               )} · ${formatDate(lastPayout.paidAt)}`
                             : 'Brak wypłat'

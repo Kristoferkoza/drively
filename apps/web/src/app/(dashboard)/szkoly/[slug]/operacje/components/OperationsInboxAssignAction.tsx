@@ -15,6 +15,7 @@ import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
 import { updateStudentInstructor } from '../../kursanci/lib/actions/instructor';
+import type { OperationsInboxQuickAction } from '../lib/operations-inbox-events';
 import type { OperationsInboxItem } from '../lib/schemas';
 
 const INITIAL_STATE: FormState = { success: false };
@@ -25,9 +26,11 @@ const INITIAL_STATE: FormState = { success: false };
 export const OperationsInboxAssignAction = ({
     item,
     schoolSlug,
+    quickAction,
 }: {
     item: OperationsInboxItem;
     schoolSlug: string;
+    quickAction: OperationsInboxQuickAction;
 }) => {
     const router = useRouter();
     const [state, formAction, pending] = useActionState(
@@ -46,7 +49,7 @@ export const OperationsInboxAssignAction = ({
     // Scheduling a lesson is a date, a vehicle and an instructor, not a
     // single click. The quick action opens the planning dialog directly
     // instead of pretending the decision can be made for the office.
-    if (item.eventType === 'STUDENT_WITHOUT_FIRST_LESSON') {
+    if (quickAction === 'plan-first-lesson') {
         return (
             <Button asChild size="sm" icon={CalendarPlus}>
                 <Link

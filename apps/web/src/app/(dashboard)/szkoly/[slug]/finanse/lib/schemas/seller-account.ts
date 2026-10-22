@@ -4,7 +4,6 @@ export const rawSellerAccountSchema = z.object({
     status: z.string(),
     statusLabel: z.string(),
     onboardingStatus: z.string(),
-    onboardingLabel: z.string(),
     canSell: z.boolean(),
     taxId: z.string(),
     registryId: z.string(),

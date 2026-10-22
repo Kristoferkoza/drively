@@ -33,12 +33,34 @@ export const COURSE_OFFER_SCOPE_ITEMS = [
     'CAR_PICKUP',
 ] as const;
 
-const COURSE_OFFER_PRICE_SOURCES = [
+export const COURSE_OFFER_SCOPE_LABELS: Record<
+    (typeof COURSE_OFFER_SCOPE_ITEMS)[number],
+    string
+> = {
+    INTERNAL_EXAM: 'Egzamin wewnętrzny',
+    LEARNING_MATERIALS: 'Materiały do nauki',
+    MEDICAL_EXAM: 'Badanie lekarskie',
+    STATE_EXAM_FEE: 'Opłata za egzamin państwowy',
+    WORD_ROUTES: 'Jazdy po trasach egzaminacyjnych',
+    CAR_PICKUP: 'Podstawianie auta pod wskazany adres',
+};
+
+export const COURSE_OFFER_PRICE_SOURCES = [
     'SCHOOL_PANEL',
     'PRICE_LIST',
     'PHONE_CONFIRMED',
     'IMPORTED',
 ] as const;
+
+export const COURSE_OFFER_PRICE_SOURCE_LABELS: Record<
+    (typeof COURSE_OFFER_PRICE_SOURCES)[number],
+    string
+> = {
+    SCHOOL_PANEL: 'Podane w panelu',
+    PRICE_LIST: 'Z cennika szkoły',
+    PHONE_CONFIRMED: 'Potwierdzone telefonicznie',
+    IMPORTED: 'Z importu danych',
+};
 
 const courseOfferScopeSchema = z.object({
     uuid: z.uuid(),
@@ -142,13 +164,10 @@ export const courseOfferVerificationFormSchema = z.object({
     priceSource: z
         .string()
         .trim()
-        .refine(
-            (value) =>
-                value === '' ||
-                (COURSE_OFFER_PRICE_SOURCES as readonly string[]).includes(
-                    value,
-                ),
-            { message: 'Wybierz źródło ceny z listy.' },
+        .pipe(
+            z.union([z.enum(COURSE_OFFER_PRICE_SOURCES), z.literal('')], {
+                message: 'Wybierz źródło ceny z listy.',
+            }),
         )
         .default(''),
     nextCourseStart: z.string().trim().default(''),
