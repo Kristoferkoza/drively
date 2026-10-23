@@ -64,10 +64,11 @@ offers per school for a profile.
 
 The rule is enforced by the file itself: its last two tests walk the URL
 conf, take every panel view that reads `limit` and `offset` through a
-`PagedQuerySerializer`, and fail when one has neither a guard in the file nor a
-reason in `UNGUARDED_BY_DESIGN`, or when a reason names a list that is guarded
-or gone. The two unpaged boards (office tasks and inquiries) are guarded too,
-but the check cannot find an unpaged list on its own.
+`PagedQuerySerializer` or whose `get` serializes a whole collection with
+`many=True`, and fail when one has neither a guard in the file nor a reason in
+`UNGUARDED_BY_DESIGN`, or when a reason names a list that is guarded or gone.
+A list a view assembles another way (the office boards, the availability
+roster, the training register) escapes the check and is added by hand.
 
 A duration is a property of the machine. A timing assertion in the ordinary test
 lane fails for reasons unrelated to the change under review, and a gate that

@@ -52,6 +52,7 @@ SCHOOL_WIDE_BY_DESIGN = {
     },
     "api/branches.py": {
         "SchoolBranchDetailView.get": "the school's own branch structure, which a narrower reach cannot weaken",
+        "_reread": "a branch the caller just wrote, read back the way the list reads it",
     },
     "api/exams.py": {
         "SchoolCourseExamExaminerOptionsView.get": "the same population the write accepts, so the picker offers nothing the sheet would refuse",

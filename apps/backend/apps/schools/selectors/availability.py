@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 
@@ -20,7 +22,12 @@ def get_availability_slots(school, instructor):
 
 
 def build_instructor_availability_profile(instructor):
-    slots = list(get_availability_slots(instructor.school, instructor))
+    return _availability_profile(
+        instructor, list(get_availability_slots(instructor.school, instructor))
+    )
+
+
+def _availability_profile(instructor, slots):
     return {
         "uuid": instructor.user.uuid,
         "name": get_user_display_name(instructor.user),
@@ -37,12 +44,21 @@ def build_school_availability_payload(membership):
     A membership rather than a school, because the instructor list is a staff list and follows the roster's narrowing.
     """
     school_slots = list(get_availability_slots(membership.school, None))
-    instructors = apply_staff_scope(get_school_teaching_instructors(membership.school), membership)
+    instructors = list(
+        apply_staff_scope(get_school_teaching_instructors(membership.school), membership)
+    )
+    # Every instructor's hours in one query, not one per row of the roster.
+    slots_by_instructor = defaultdict(list)
+    for slot in InstructorAvailabilitySlot.objects.filter(
+        school=membership.school, instructor__in=instructors
+    ).order_by("date", "weekday", "starts_at"):
+        slots_by_instructor[slot.instructor_id].append(slot)
     return {
         "schoolAvailability": build_weekly_availability(school_slots),
         "schoolDateExceptions": build_date_exceptions(school_slots),
         "instructors": [
-            build_instructor_availability_profile(instructor) for instructor in instructors
+            _availability_profile(instructor, slots_by_instructor[instructor.pk])
+            for instructor in instructors
         ],
     }
 

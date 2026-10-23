@@ -81,14 +81,16 @@ def active_course_offers():
 
 
 def get_school_course_offers(school):
-    """The price list as the panel shows it, in the order it reads."""
+    """The price list as the panel shows it, in the order it reads, seats counted once for all."""
 
-    return (
+    offers = list(
         SchoolCourseOffer.objects.filter(school=school)
         .select_related("category", "verified_by")
         .prefetch_related("variants", "scope_items")
         .order_by("category__display_order", "category__code", "base_price")
     )
+    attach_taken_seats(offers)
+    return offers
 
 
 def get_school_course_offer(school):

@@ -27,6 +27,11 @@ def _branch_queryset(school):
     return get_school_branches(school)
 
 
+def _reread(membership, branch):
+    # A written row carries no staff count; the response reads it the way the list does.
+    return get_school_branches(membership.school).get(pk=branch.pk)
+
+
 @extend_schema_view(
     get=extend_schema(responses=SchoolBranchSerializer(many=True)),
     post=extend_schema(
@@ -54,7 +59,7 @@ class SchoolBranchListCreateView(APIView):
 
         branch = create_school_branch(membership.school, payload.validated_data)
         return Response(
-            SchoolBranchSerializer(branch).data,
+            SchoolBranchSerializer(_reread(membership, branch)).data,
             status=status.HTTP_201_CREATED,
         )
 
@@ -92,7 +97,7 @@ class SchoolBranchDetailView(APIView):
         payload.is_valid(raise_exception=True)
         payload.save()
 
-        return Response(SchoolBranchSerializer(branch).data)
+        return Response(SchoolBranchSerializer(_reread(membership, branch)).data)
 
     @transaction.atomic
     def delete(self, request, school_uuid, branch_uuid):
@@ -116,4 +121,4 @@ class SchoolBranchDetailView(APIView):
 
         branch.is_active = False
         branch.save(update_fields=["is_active", "updated_at"])
-        return Response(SchoolBranchSerializer(branch).data)
+        return Response(SchoolBranchSerializer(_reread(membership, branch)).data)

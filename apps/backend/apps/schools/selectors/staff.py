@@ -132,7 +132,7 @@ def get_staff_list_page(membership, query):
 
     # Who was assigned to the branch, not who can reach it: a school-wide
     # membership reaches every branch and would staff them all. Same
-    # reading as `SchoolBranchSerializer.staffCount`.
+    # reading as the staff count `get_school_branches` annotates.
     branch_uuid = query.get("branch")
     if branch_uuid is not None:
         staff_memberships = staff_memberships.filter(

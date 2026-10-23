@@ -1,10 +1,24 @@
-from ..models import Branch, DrivingSchool
+from django.db.models import Count, Q
+
+from ..models import Branch, DrivingSchool, SchoolStaffDataScope
 
 
 def get_school_branches(school):
-    """The school's own structure, default first and then by name."""
+    """The school's own structure, default first and then by name, with its posted staff counted.
 
-    return Branch.objects.filter(school=school).order_by("-is_default", "name")
+    Posted means pinned to the branch: a school-wide membership reaches every branch and would staff them all.
+    """
+
+    return (
+        Branch.objects.filter(school=school)
+        .annotate(
+            staff_count=Count(
+                "staff_memberships",
+                filter=Q(staff_memberships__data_scope=SchoolStaffDataScope.BRANCHES),
+            )
+        )
+        .order_by("-is_default", "name")
+    )
 
 
 def lock_school_branch():

@@ -1,6 +1,6 @@
 """The panel lists guarded against N+1 without a fixed query budget: each request is served
 over a small and a doubled dataset and the counts must match. Failures name the endpoint and
-both counts, and the last two tests keep every paged panel list in this file or excused.
+both counts; the last two tests keep every panel list, paged or whole, guarded or excused.
 """
 
 import inspect
@@ -37,6 +37,7 @@ from apps.schools.models import (
     CourseRequirementStatus,
     DrivingLessonStatus,
     OfficeTask,
+    SchoolAnnouncement,
     SchoolCourseOffer,
     SchoolReview,
     SchoolReviewStatus,
@@ -45,6 +46,8 @@ from apps.schools.models import (
     SchoolServiceOrder,
     SchoolServiceOrderStatus,
     SchoolServiceType,
+    SchoolStaffDataScope,
+    SchoolStaffJoinRequest,
     SchoolStaffMembership,
     SchoolVehicle,
     StudentLead,
@@ -54,6 +57,8 @@ from apps.schools.models import (
     TheorySession,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.services.branches import ensure_default_branch
+from apps.schools.services.course_chat import send_course_chat_message
 from apps.schools.services.documents import ensure_school_course_documents
 from apps.schools.services.lesson_documentation import ensure_lesson_completion_documentation
 from tests.helpers.api import authenticated_client
@@ -855,7 +860,159 @@ def test_student_leads_board_does_not_query_per_inquiry(panel):
     )
 
 
-# Every paged panel list has a guard in this file or a reason here, so a new list
+def _add_announcements(school, count, offset=0):
+    """Announcements each by their own author, the join the board reads."""
+    for index in range(offset, offset + count):
+        SchoolAnnouncement.objects.create(
+            school=school,
+            title=f"Ogłoszenie {index}",
+            content="Treść",
+            author=create_user(f"author-{index}@example.com", first_name=f"Autor{index}"),
+        )
+
+
+def test_announcements_board_does_not_query_per_announcement(panel):
+    school = panel["school"]
+    _add_announcements(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/announcements/",
+        lambda: _add_announcements(school, BASE_ROWS, offset=BASE_ROWS),
+        "ogłoszenia",
+    )
+
+
+def _add_branches(school, count, offset=0):
+    """Branches each with one member posted to them, the count every row carries."""
+    for index in range(offset, offset + count):
+        branch = Branch.objects.create(school=school, name=f"Oddział {index}")
+        member = create_membership(
+            create_user(f"branch-staff-{index}@example.com"),
+            school,
+            INSTRUCTOR_WORK_PERMISSIONS,
+            data_scope=SchoolStaffDataScope.BRANCHES,
+        )
+        member.branches.add(branch)
+
+
+def test_branches_list_does_not_query_per_branch(panel):
+    school = panel["school"]
+    # Created up front: the list repairs a missing default on its first read, which would hide growth.
+    ensure_default_branch(school)
+    _add_branches(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/branches/",
+        lambda: _add_branches(school, BASE_ROWS, offset=BASE_ROWS),
+        "oddziały",
+    )
+
+
+def _add_chat_threads(school, count, offset=0):
+    """Learners who each wrote to the school, one thread per course."""
+    _add_students(school, count, offset=offset)
+    for enrollment in CourseEnrollment.objects.filter(school=school).order_by("id")[offset:]:
+        send_course_chat_message(enrollment=enrollment, sender=enrollment.user, body="Dzień dobry")
+
+
+def test_chat_threads_do_not_query_per_thread(panel):
+    school = panel["school"]
+    _add_chat_threads(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/chat/threads/",
+        lambda: _add_chat_threads(school, BASE_ROWS, offset=BASE_ROWS),
+        "wątki czatu",
+    )
+
+
+def test_course_offers_do_not_query_per_offer(panel):
+    """Every offer carries its taken seats, counted once for the whole price list."""
+    school = panel["school"]
+    _add_offers(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/course-offers/",
+        lambda: _add_offers(school, BASE_ROWS, offset=BASE_ROWS),
+        "cennik kursów",
+    )
+
+
+@pytest.mark.parametrize(
+    ("url", "label"),
+    [
+        ("/api/v1/schools/memberships/{slug}/exams/examiner-options/", "egzaminatorzy"),
+        ("/api/v1/schools/memberships/{slug}/theory-sessions/instructors/", "prowadzący teorię"),
+        ("/api/v1/schools/memberships/{slug}/availability/", "dostępność instruktorów"),
+    ],
+    ids=["examiners", "theory-instructors", "availability"],
+)
+def test_staff_lists_do_not_query_per_member(panel, url, label):
+    school = panel["school"]
+    _add_staff(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        url.format(slug=school.slug),
+        lambda: _add_staff(school, BASE_ROWS, offset=BASE_ROWS),
+        label,
+    )
+
+
+def test_exam_learner_picker_does_not_query_per_learner(panel):
+    school = panel["school"]
+    _add_students(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/exams/student-options/",
+        lambda: _add_students(school, BASE_ROWS, offset=BASE_ROWS),
+        "kursanci do wyboru na egzamin",
+    )
+
+
+def _add_join_requests(school, count, offset=0):
+    for index in range(offset, offset + count):
+        SchoolStaffJoinRequest.objects.create(
+            school=school,
+            user=create_user(f"joiner-{index}@example.com", first_name=f"Chetny{index}"),
+        )
+
+
+def test_join_requests_do_not_query_per_request(panel):
+    school = panel["school"]
+    _add_join_requests(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/join-requests/",
+        lambda: _add_join_requests(school, BASE_ROWS, offset=BASE_ROWS),
+        "prośby o dołączenie",
+    )
+
+
+def _add_vehicles(school, count):
+    for _ in range(count):
+        create_vehicle(school, get_category("B"))
+
+
+def test_fleet_list_does_not_query_per_vehicle(panel):
+    school = panel["school"]
+    _add_vehicles(school, BASE_ROWS)
+
+    _assert_no_growth(
+        panel["client"],
+        f"/api/v1/schools/memberships/{school.slug}/vehicles/",
+        lambda: _add_vehicles(school, BASE_ROWS),
+        "flota",
+    )
+
+
+# Every panel list has a guard in this file or a reason here, so a new list
 # cannot ship unguarded by omission. Keys are routes after the school segment.
 UNGUARDED_BY_DESIGN = {
     "finances/export/": "a file download built by the selector the finances guard covers",
@@ -895,11 +1052,19 @@ def _reads_a_page(view_class):
     )
 
 
-def _paged_panel_routes():
+def _serves_rows(view_class):
+    """A GET serializing a whole collection itself, which no page bounds."""
+    get = getattr(view_class, "get", None)
+    return get is not None and "many=True" in inspect.getsource(get)
+
+
+def _listed_panel_routes():
     return {
         _placeholders(route[len(PANEL_PREFIX) :])
         for route, view_class in _walk(get_resolver().url_patterns)
-        if view_class and route.startswith(PANEL_PREFIX) and _reads_a_page(view_class)
+        if view_class
+        and route.startswith(PANEL_PREFIX)
+        and (_reads_a_page(view_class) or _serves_rows(view_class))
     }
 
 
@@ -911,18 +1076,18 @@ def _guarded_routes():
     }
 
 
-def test_every_paged_panel_list_is_guarded_or_excused():
-    paged = _paged_panel_routes()
-    # A detector that stopped matching would pass forever, so it must find a known list.
-    assert "students/" in paged, sorted(paged)
+def test_every_panel_list_is_guarded_or_excused():
+    listed = _listed_panel_routes()
+    # A detector that stopped matching would pass forever, so it must find one list of each kind.
+    assert {"students/", "vehicles/"} <= listed, sorted(listed)
 
-    unguarded = paged - _guarded_routes() - set(UNGUARDED_BY_DESIGN)
+    unguarded = listed - _guarded_routes() - set(UNGUARDED_BY_DESIGN)
     assert not unguarded, (
-        f"Paged panel lists with no query-count guard: {sorted(unguarded)}. Add a guard "
+        f"Panel lists with no query-count guard: {sorted(unguarded)}. Add a guard "
         "to this file in the same change, or a reason to UNGUARDED_BY_DESIGN."
     )
 
 
 def test_every_excuse_names_a_list_that_is_still_unguarded():
-    stale = set(UNGUARDED_BY_DESIGN) - (_paged_panel_routes() - _guarded_routes())
+    stale = set(UNGUARDED_BY_DESIGN) - (_listed_panel_routes() - _guarded_routes())
     assert not stale, f"Drop these from UNGUARDED_BY_DESIGN, they are guarded or gone: {stale}"

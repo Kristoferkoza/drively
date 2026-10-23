@@ -4,14 +4,15 @@ from rest_framework import serializers
 
 from apps.common.postal_code import postal_code_validator
 
-from ..models import Branch, SchoolStaffDataScope
+from ..models import Branch
 
 
 class SchoolBranchSerializer(serializers.ModelSerializer):
     postalCode = serializers.CharField(source="postal_code")
     isDefault = serializers.BooleanField(source="is_default")
     isActive = serializers.BooleanField(source="is_active")
-    staffCount = serializers.SerializerMethodField()
+    # Annotated by `get_school_branches`, so a branch is serialized only as that selector reads it.
+    staffCount = serializers.IntegerField(source="staff_count", read_only=True)
 
     class Meta:
         model = Branch
@@ -25,13 +26,6 @@ class SchoolBranchSerializer(serializers.ModelSerializer):
             "isActive",
             "staffCount",
         )
-
-    def get_staffCount(self, branch) -> int:
-        """How many memberships are pinned to this branch.
-
-        School-wide memberships reach every branch, so counting them would make each one look staffed by people never posted to it.
-        """
-        return branch.staff_memberships.filter(data_scope=SchoolStaffDataScope.BRANCHES).count()
 
 
 class SchoolBranchWriteSerializer(serializers.ModelSerializer):
