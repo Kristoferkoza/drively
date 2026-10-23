@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 
 import type { DriverZonePost } from '../../lib/schemas';
-import { getDriverZoneKindBadgeVariant } from '../../lib/utils';
+import { getDriverZoneSectionByKind } from '../../lib/utils';
 import { getDriverZonePostCardStatusBadge } from './post-card-status-badge';
 
 interface DriverZonePostCardBadgesProps {
@@ -23,7 +23,7 @@ export const DriverZonePostCardBadges = ({
                 <Badge variant={statusBadge.variant}>{statusBadge.label}</Badge>
             )}
 
-            <Badge variant={getDriverZoneKindBadgeVariant(post.kind)}>
+            <Badge variant={getDriverZoneSectionByKind(post.kind).badgeVariant}>
                 {post.kindLabel}
             </Badge>
         </div>

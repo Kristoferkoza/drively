@@ -1,26 +1,24 @@
 import type { DriverZonePostFilterOptions } from '../../lib/schemas';
 import { DriverZoneFilterSelect } from './DriverZoneFilterSelect';
+import { driverZoneSortOptions } from './options';
 import type {
-    DriverZoneFilterActions,
+    DriverZoneFilterSetterFor,
     DriverZoneFilterValues,
     DriverZoneFilterVisibility,
-    DriverZoneSortOptions,
 } from './types';
 
 interface DriverZoneInlineFiltersProps {
     filterOptions: DriverZonePostFilterOptions;
     values: DriverZoneFilterValues;
-    actions: DriverZoneFilterActions;
+    setFilter: DriverZoneFilterSetterFor;
     visibility: DriverZoneFilterVisibility;
-    sortOptions: DriverZoneSortOptions;
 }
 
 export const DriverZoneInlineFilters = ({
     filterOptions,
     values,
-    actions,
+    setFilter,
     visibility,
-    sortOptions,
 }: DriverZoneInlineFiltersProps) => {
     return (
         <>
@@ -31,7 +29,7 @@ export const DriverZoneInlineFilters = ({
                         placeholder="Kategoria"
                         options={filterOptions.licenseCategories}
                         value={values.kategoria}
-                        onValueChange={actions.onLicenseCategoryChange}
+                        onValueChange={setFilter('kategoria')}
                         variant="inline"
                         containerClassName="hidden lg:block"
                     />
@@ -41,7 +39,7 @@ export const DriverZoneInlineFilters = ({
                         placeholder="Typ materiału"
                         options={filterOptions.materialTypes}
                         value={values.typMaterialu}
-                        onValueChange={actions.onMaterialTypeChange}
+                        onValueChange={setFilter('typMaterialu')}
                         variant="inline"
                         containerClassName="hidden lg:block"
                     />
@@ -55,7 +53,7 @@ export const DriverZoneInlineFilters = ({
                         placeholder="Kategoria"
                         options={filterOptions.licenseCategories}
                         value={values.kategoria}
-                        onValueChange={actions.onLicenseCategoryChange}
+                        onValueChange={setFilter('kategoria')}
                         variant="inline"
                         containerClassName="hidden lg:block"
                     />
@@ -65,7 +63,7 @@ export const DriverZoneInlineFilters = ({
                         placeholder="Zakres"
                         options={filterOptions.legalScopes}
                         value={values.zakres}
-                        onValueChange={actions.onLegalScopeChange}
+                        onValueChange={setFilter('zakres')}
                         variant="inline"
                         containerClassName="hidden lg:block"
                     />
@@ -75,9 +73,9 @@ export const DriverZoneInlineFilters = ({
             <DriverZoneFilterSelect
                 label="Sortowanie"
                 placeholder="Sortuj"
-                options={sortOptions}
+                options={driverZoneSortOptions}
                 value={values.sortowanie}
-                onValueChange={actions.onSortChange}
+                onValueChange={setFilter('sortowanie')}
                 showClearOption={false}
                 variant="inline"
                 containerClassName="lg:max-w-56"

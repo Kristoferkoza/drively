@@ -16,16 +16,13 @@ import type {
 } from '../lib/schemas';
 import { DriverZoneInlineFilters } from './filters/DriverZoneInlineFilters';
 import { DriverZoneSheetFilters } from './filters/DriverZoneSheetFilters';
-import { getActiveSheetFiltersCount } from './filters/helpers';
 import {
-    getDriverZoneFilterVisibility,
-    getDriverZoneSortOptions,
-} from './filters/options';
+    getActiveSheetFiltersCount,
+    getSheetFiltersClearPatch,
+} from './filters/helpers';
+import { getDriverZoneFilterVisibility } from './filters/options';
 import { driverZoneQueryParsers } from './filters/query-state';
-import type {
-    DriverZoneFilterActions,
-    DriverZoneFilterValues,
-} from './filters/types';
+import type { DriverZoneFilterValues } from './filters/types';
 
 interface DriverZoneFiltersProps {
     kind: DriverZonePostKind;
@@ -43,147 +40,15 @@ export const DriverZoneFilters = ({
         limitUrlUpdates: debounce(300),
     });
 
-    const {
-        szukaj,
-        kategoria,
-        aktualnoscTresci,
-        tag,
-        miasto,
-        typMaterialu,
-        tematNauki,
-        etapKursu,
-        poziomMaterialu,
-        czasMaterialu,
-        statusAutora,
-        dataPublikacji,
-        dataObowiazywania,
-        dataWeryfikacji,
-        zakres,
-        poziomWplywu,
-        alerty,
-        sortowanie,
-    } = queryValues;
-
-    const values: DriverZoneFilterValues = {
-        kategoria,
-        aktualnoscTresci,
-        tag,
-        miasto,
-        typMaterialu,
-        tematNauki,
-        etapKursu,
-        poziomMaterialu,
-        czasMaterialu,
-        statusAutora,
-        dataPublikacji,
-        dataObowiazywania,
-        dataWeryfikacji,
-        zakres,
-        poziomWplywu,
-        alerty,
-        sortowanie,
-    };
+    const { szukaj, strona: _page, ...values } = queryValues;
 
     const setSearch = createFilterValueSetter(setFilters, 'szukaj');
+    const setFilter = (key: keyof DriverZoneFilterValues) =>
+        createFilterValueSetter(setFilters, key);
     const visibility = getDriverZoneFilterVisibility(kind);
-    const sortOptions = getDriverZoneSortOptions(kind);
-    const actions: DriverZoneFilterActions = {
-        onLicenseCategoryChange: createFilterValueSetter(
-            setFilters,
-            'kategoria',
-        ),
-        onContentFreshnessStatusChange: createFilterValueSetter(
-            setFilters,
-            'aktualnoscTresci',
-        ),
-        onTagChange: createFilterValueSetter(setFilters, 'tag'),
-        onCityChange: createFilterValueSetter(setFilters, 'miasto'),
-        onMaterialTypeChange: createFilterValueSetter(
-            setFilters,
-            'typMaterialu',
-        ),
-        onLearningCategoryChange: createFilterValueSetter(
-            setFilters,
-            'tematNauki',
-        ),
-        onCourseStageChange: createFilterValueSetter(setFilters, 'etapKursu'),
-        onMaterialDifficultyLevelChange: createFilterValueSetter(
-            setFilters,
-            'poziomMaterialu',
-        ),
-        onMaterialDurationRangeChange: createFilterValueSetter(
-            setFilters,
-            'czasMaterialu',
-        ),
-        onAuthorVerificationStatusChange: createFilterValueSetter(
-            setFilters,
-            'statusAutora',
-        ),
-        onPublishedAtRangeChange: createFilterValueSetter(
-            setFilters,
-            'dataPublikacji',
-        ),
-        onEffectiveFromRangeChange: createFilterValueSetter(
-            setFilters,
-            'dataObowiazywania',
-        ),
-        onLastVerifiedAtRangeChange: createFilterValueSetter(
-            setFilters,
-            'dataWeryfikacji',
-        ),
-        onLegalScopeChange: createFilterValueSetter(setFilters, 'zakres'),
-        onLegalImpactLevelChange: createFilterValueSetter(
-            setFilters,
-            'poziomWplywu',
-        ),
-        onLegalAlertOnlyChange: createFilterValueSetter(setFilters, 'alerty'),
-        onSortChange: createFilterValueSetter(setFilters, 'sortowanie'),
-    };
-
-    const activeSheetFiltersCount = getActiveSheetFiltersCount(
-        values,
-        visibility,
-    );
 
     const clearSheetFilters = () => {
-        if (visibility.showMaterialFilters) {
-            setFiltersWithPageReset(setFilters, {
-                kategoria: '',
-                typMaterialu: '',
-                aktualnoscTresci: '',
-                tag: '',
-                miasto: '',
-                tematNauki: '',
-                etapKursu: '',
-                poziomMaterialu: '',
-                czasMaterialu: '',
-                statusAutora: '',
-            });
-            return;
-        }
-
-        if (visibility.showLegalUpdateFilters) {
-            setFiltersWithPageReset(setFilters, {
-                kategoria: '',
-                zakres: '',
-                aktualnoscTresci: '',
-                tag: '',
-                miasto: '',
-                poziomWplywu: '',
-                dataPublikacji: '',
-                dataObowiazywania: '',
-                dataWeryfikacji: '',
-                alerty: '',
-            });
-            return;
-        }
-
-        setFiltersWithPageReset(setFilters, {
-            kategoria: '',
-            aktualnoscTresci: '',
-            tag: '',
-            miasto: '',
-        });
+        setFiltersWithPageReset(setFilters, getSheetFiltersClearPatch(kind));
     };
 
     return (
@@ -195,23 +60,22 @@ export const DriverZoneFilters = ({
                 searchValue={szukaj}
                 onSearchChange={setSearch}
                 onSearchClear={() => setSearch(null)}
-                activeFiltersCount={activeSheetFiltersCount}
+                activeFiltersCount={getActiveSheetFiltersCount(values, kind)}
                 onClearSheetFilters={clearSheetFilters}
                 sheetFilters={
                     <DriverZoneSheetFilters
+                        kind={kind}
                         filterOptions={filterOptions}
                         values={values}
-                        actions={actions}
-                        visibility={visibility}
+                        setFilter={setFilter}
                     />
                 }
             >
                 <DriverZoneInlineFilters
                     filterOptions={filterOptions}
                     values={values}
-                    actions={actions}
+                    setFilter={setFilter}
                     visibility={visibility}
-                    sortOptions={sortOptions}
                 />
             </EntitySearchFilters>
         </div>

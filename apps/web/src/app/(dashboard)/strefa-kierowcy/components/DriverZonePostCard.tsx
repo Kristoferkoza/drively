@@ -3,10 +3,7 @@ import { Heading } from '@/components/Heading';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 import type { DriverZonePost } from '../lib/schemas';
-import {
-    getDriverZoneKindIcon,
-    getDriverZonePostDetailsHref,
-} from '../lib/utils';
+import { getDriverZoneSectionByKind } from '../lib/utils';
 import { DriverZonePostCardActions } from './post-card/DriverZonePostCardActions';
 import { DriverZonePostCardBadges } from './post-card/DriverZonePostCardBadges';
 import { DriverZonePostCardMetaList } from './post-card/DriverZonePostCardMetaList';
@@ -16,8 +13,9 @@ interface DriverZonePostCardProps {
 }
 
 export const DriverZonePostCard = ({ post }: DriverZonePostCardProps) => {
-    const Icon = getDriverZoneKindIcon(post.kind);
-    const detailsHref = getDriverZonePostDetailsHref(post);
+    const section = getDriverZoneSectionByKind(post.kind);
+    const Icon = section.icon;
+    const detailsHref = section.detailsHref(post.uuid);
 
     return (
         <Card className="h-full">

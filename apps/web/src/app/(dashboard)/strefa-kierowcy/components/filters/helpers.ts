@@ -1,42 +1,21 @@
-import type {
-    DriverZoneFilterValues,
-    DriverZoneFilterVisibility,
-} from './types';
+import { safeGet } from '@/utils/safe-get';
+
+import type { DriverZonePostKind } from '../../lib/schemas';
+import { SHEET_FILTER_FIELDS } from './options';
+import type { DriverZoneFilterValues } from './types';
+
+export const getSheetFilterFields = (kind: DriverZonePostKind) =>
+    safeGet(SHEET_FILTER_FIELDS, kind) ?? [];
+
+const getSheetFilterKeys = (kind: DriverZonePostKind) =>
+    getSheetFilterFields(kind).map((field) => field.key);
 
 export const getActiveSheetFiltersCount = (
     values: DriverZoneFilterValues,
-    visibility: DriverZoneFilterVisibility,
-) => {
-    const commonFilters = [values.aktualnoscTresci, values.tag];
+    kind: DriverZonePostKind,
+) => getSheetFilterKeys(kind).filter((key) => safeGet(values, key)).length;
 
-    if (visibility.showMaterialFilters) {
-        return [
-            values.kategoria,
-            values.typMaterialu,
-            ...commonFilters,
-            values.miasto,
-            values.tematNauki,
-            values.etapKursu,
-            values.poziomMaterialu,
-            values.czasMaterialu,
-            values.statusAutora,
-        ].filter(Boolean).length;
-    }
-
-    if (visibility.showLegalUpdateFilters) {
-        return [
-            values.kategoria,
-            values.zakres,
-            ...commonFilters,
-            values.miasto,
-            values.poziomWplywu,
-            values.alerty,
-            values.dataPublikacji,
-            values.dataObowiazywania,
-            values.dataWeryfikacji,
-        ].filter(Boolean).length;
-    }
-
-    return [values.kategoria, ...commonFilters, values.miasto].filter(Boolean)
-        .length;
-};
+export const getSheetFiltersClearPatch = (
+    kind: DriverZonePostKind,
+): Partial<DriverZoneFilterValues> =>
+    Object.fromEntries(getSheetFilterKeys(kind).map((key) => [key, '']));

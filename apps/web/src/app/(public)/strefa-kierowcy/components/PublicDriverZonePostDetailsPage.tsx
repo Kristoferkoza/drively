@@ -1,15 +1,10 @@
 import { notFound } from 'next/navigation';
 
 import { DriverZonePostDetails } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZonePostDetails';
-import { getDriverZonePost } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import type { DriverZonePostKind } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
-import {
-    getDriverZonePostDetailsHref,
-    getDriverZoneSectionByKind,
-} from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
-import { getCurrentUserOptional } from '@/server/auth/user';
+import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 
-import { getPublicDriverZonePost } from '../lib/api';
+import { getDriverZonePostForReader } from '../lib/reader-posts';
 import { PublicGuideHeader } from './PublicGuideHeader';
 
 interface PublicDriverZonePostDetailsPageProps {
@@ -24,12 +19,7 @@ export const PublicDriverZonePostDetailsPage = async ({
     postUuid,
 }: PublicDriverZonePostDetailsPageProps) => {
     const section = getDriverZoneSectionByKind(kind);
-    // `publicQuery` never sends cookies, which is what keeps the guest read ISR
-    // cacheable, so a signed-in reader read through it always looks like a guest.
-    const viewer = await getCurrentUserOptional();
-    const post = viewer
-        ? await getDriverZonePost(postUuid)
-        : await getPublicDriverZonePost(postUuid);
+    const post = await getDriverZonePostForReader(postUuid);
 
     if (!post || post.kind !== kind) notFound();
 
@@ -43,7 +33,7 @@ export const PublicDriverZonePostDetailsPage = async ({
 
             <DriverZonePostDetails
                 post={post}
-                detailsHref={getDriverZonePostDetailsHref(post)}
+                detailsHref={section.detailsHref(post.uuid)}
             />
         </div>
     );

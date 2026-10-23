@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import {
     PROBATION_LAW_START,
     getProbationSchedule,
+    getProbationScheduleRows,
 } from '@/app/(dashboard)/strefa-kierowcy/po-zdaniu/okres-probny/lib/probation-schedule';
 
 const base = {
@@ -208,5 +209,89 @@ describe('getProbationSchedule', () => {
         if (result.status === 'COVERED') {
             assert.equal(result.probationEnd, '2032-01-10');
         }
+    });
+});
+
+describe('getProbationScheduleRows', () => {
+    const rowsFor = (input: typeof base) =>
+        getProbationScheduleRows(
+            getProbationSchedule(input),
+            input.hasTemporaryELicense,
+        );
+
+    it('returns no rows unless the schedule is covered', () => {
+        assert.deepEqual(rowsFor(base), []);
+        assert.deepEqual(rowsFor({ ...base, startDate: '2026-09-03' }), []);
+    });
+
+    it('orders the rows by date when the 18th birthday falls after the points window', () => {
+        const rows = rowsFor({
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
+            isB17: true,
+            birthDate: '2010-09-01',
+        });
+
+        assert.deepEqual(
+            rows.map((row) => [row.date, row.label]),
+            [
+                ['2027-07-01', 'Start okresu próbnego'],
+                ['2028-01-01', 'Koniec obowiązku pasażera-opiekuna (B17)'],
+                ['2028-07-01', 'Koniec surowego okna punktowego'],
+                [
+                    '2028-09-01',
+                    '18. urodziny - koniec ograniczenia terytorialnego (B17)',
+                ],
+                ['2030-07-01', 'Koniec okresu próbnego'],
+            ],
+        );
+    });
+
+    it('adds both B17 rows and says the 20th birthday shortened the period', () => {
+        const rows = rowsFor({
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
+            isB17: true,
+            birthDate: '2010-06-15',
+        });
+
+        assert.deepEqual(
+            rows.map((row) => row.date),
+            [
+                '2027-07-01',
+                '2028-01-01',
+                '2028-06-15',
+                '2028-07-01',
+                '2030-06-15',
+            ],
+        );
+        assert.equal(rows.at(-1)?.description, 'skrócony przez 20. urodziny');
+    });
+
+    it('asks for the birth date on a B17 licence without one', () => {
+        const rows = rowsFor({
+            startDate: '2027-07-01',
+            hasTemporaryELicense: false,
+            isB17: true,
+            birthDate: '',
+        });
+
+        assert.equal(rows.length, 3);
+        assert.ok(rows.every((row) => !row.label.includes('B17')));
+        assert.equal(
+            rows.at(-1)?.description,
+            'przy B17 podaj datę urodzenia, bo 20. urodziny mogą skrócić ten termin',
+        );
+    });
+
+    it('counts from the exam day for a temporary e-licence', () => {
+        const [start, points] = rowsFor({
+            ...base,
+            startDate: '2026-10-15',
+            hasTemporaryELicense: true,
+        });
+
+        assert.match(start?.description ?? '', /mObywatelu/);
+        assert.match(points?.description ?? '', /liczony tu od dnia egzaminu/);
     });
 });

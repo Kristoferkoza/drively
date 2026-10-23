@@ -1,6 +1,7 @@
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 
 import type { DriverZoneReminder } from '../schemas';
+import { isPassedStatePracticalExam } from './state-exam';
 
 // Every date the learner has to keep, on one axis. The state exam carries a
 // second line nobody else states: the last day the date can be cancelled without
@@ -124,11 +125,7 @@ export const getTemporaryLicenceWindow = (
     now: Date,
 ): TemporaryLicenceWindow | null => {
     const passed = (course?.exams ?? []).find(
-        (exam) =>
-            exam.examKind === 'STATE' &&
-            exam.examType === 'PRACTICAL' &&
-            exam.status === 'PASSED' &&
-            exam.scheduledAt !== null,
+        (exam) => isPassedStatePracticalExam(exam) && exam.scheduledAt !== null,
     );
 
     if (!passed?.scheduledAt) return null;

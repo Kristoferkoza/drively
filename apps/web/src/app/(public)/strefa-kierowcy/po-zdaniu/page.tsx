@@ -7,14 +7,12 @@ import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
-import { getDriverZonePosts } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
-import { getCurrentUserOptional } from '@/server/auth/user';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import { GuideLegalUpdatesSection } from '../components/guide-sections';
-import { getPublicDriverZonePosts } from '../lib/api';
+import { getDriverZonePostsForReader } from '../lib/reader-posts';
 import { AfterPassingMaterialsSections } from './components/AfterPassingMaterialsSections';
 import { FreshDriverGlossarySection } from './components/FreshDriverGlossarySection';
 import {
@@ -30,13 +28,7 @@ export const metadata: Metadata = publicPageMetadata({
 });
 
 const DriverZoneAfterPassingPage = async () => {
-    // Same class as the other public driver-zone guides,
-    // found while fixing them (not in the card's own file list).
-    // `GuideLegalUpdatesSection` renders cards with save/complete buttons.
-    const viewer = await getCurrentUserOptional();
-    const legalUpdates = await (
-        viewer ? getDriverZonePosts : getPublicDriverZonePosts
-    )({
+    const legalUpdates = await getDriverZonePostsForReader({
         kind: 'LEGAL_UPDATE',
         tag: 'po-egzaminie',
         sort: 'NEWEST',

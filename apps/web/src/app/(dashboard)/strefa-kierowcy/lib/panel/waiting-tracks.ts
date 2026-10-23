@@ -1,6 +1,7 @@
 import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
+import { isDocumentWaitingForSchool } from './course-document';
 import { hasPassedStatePracticalExam } from './state-exam';
 import { WAITING_WINDOWS, type WaitingWindow } from './waiting-copy';
 
@@ -70,12 +71,7 @@ export const getDriverZoneWaitingTracks = ({
     const tracks: DriverZoneWaitingTrack[] = [];
 
     for (const document of readiness?.documents ?? []) {
-        // Delivered and not yet judged: the learner has nothing left to do here.
-        const isWaitingForSchool =
-            (document.status === 'RECEIVED' || document.status === 'PENDING') &&
-            document.verifiedAt === null;
-
-        if (!isWaitingForSchool) continue;
+        if (!isDocumentWaitingForSchool(document)) continue;
 
         tracks.push(
             buildTrack(

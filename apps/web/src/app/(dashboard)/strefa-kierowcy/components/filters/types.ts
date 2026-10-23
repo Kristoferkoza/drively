@@ -1,6 +1,5 @@
 import type { inferParserType } from 'nuqs/server';
 
-import type { DriverZoneFilterOption } from '../../lib/schemas';
 import type { driverZoneFilterParsers } from '../../lib/searchParams';
 
 export type DriverZoneFilterSetter = (value: string | null) => void;
@@ -11,29 +10,11 @@ export type DriverZoneFilterValues = Omit<
     'szukaj'
 >;
 
-export interface DriverZoneFilterActions {
-    onLicenseCategoryChange: DriverZoneFilterSetter;
-    onContentFreshnessStatusChange: DriverZoneFilterSetter;
-    onTagChange: DriverZoneFilterSetter;
-    onCityChange: DriverZoneFilterSetter;
-    onMaterialTypeChange: DriverZoneFilterSetter;
-    onLearningCategoryChange: DriverZoneFilterSetter;
-    onCourseStageChange: DriverZoneFilterSetter;
-    onMaterialDifficultyLevelChange: DriverZoneFilterSetter;
-    onMaterialDurationRangeChange: DriverZoneFilterSetter;
-    onAuthorVerificationStatusChange: DriverZoneFilterSetter;
-    onPublishedAtRangeChange: DriverZoneFilterSetter;
-    onEffectiveFromRangeChange: DriverZoneFilterSetter;
-    onLastVerifiedAtRangeChange: DriverZoneFilterSetter;
-    onLegalScopeChange: DriverZoneFilterSetter;
-    onLegalImpactLevelChange: DriverZoneFilterSetter;
-    onLegalAlertOnlyChange: DriverZoneFilterSetter;
-    onSortChange: DriverZoneFilterSetter;
-}
+export type DriverZoneFilterSetterFor = (
+    key: keyof DriverZoneFilterValues,
+) => DriverZoneFilterSetter;
 
 export interface DriverZoneFilterVisibility {
     showMaterialFilters: boolean;
     showLegalUpdateFilters: boolean;
 }
-
-export type DriverZoneSortOptions = readonly DriverZoneFilterOption[];

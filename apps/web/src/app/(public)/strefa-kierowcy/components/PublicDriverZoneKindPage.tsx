@@ -16,7 +16,6 @@ import {
 } from '@/app/(dashboard)/strefa-kierowcy/components/list-page/driver-zone-kind-page-params';
 import {
     getCompletedDriverZoneMaterials,
-    getDriverZonePosts,
     getSavedDriverZoneMaterials,
 } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import type { DriverZonePostKind } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
@@ -24,10 +23,8 @@ import { loadDriverZoneSearchParams } from '@/app/(dashboard)/strefa-kierowcy/li
 import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 import { getCurrentUserOptional } from '@/server/auth/user';
 
-import {
-    getPublicDriverZonePostFilterOptions,
-    getPublicDriverZonePosts,
-} from '../lib/api';
+import { getPublicDriverZonePostFilterOptions } from '../lib/api';
+import { getDriverZonePostsForReader } from '../lib/reader-posts';
 import { PublicGuideHeader } from './PublicGuideHeader';
 import { personalListLoginRedirectHref } from './personal-list-redirect';
 
@@ -71,9 +68,6 @@ export const PublicDriverZoneKindPage = async ({
         offset: listSearchParams.offset,
     };
 
-    // The catalogue renders the same save buttons as the personal lists, so a
-    // signed-in reader needs it fetched through the authenticated client, or every
-    // card lies about being unsaved.
     const catalogueRequestParams = buildDriverZoneListRequestParams(
         section.kind,
         listSearchParams,
@@ -83,9 +77,7 @@ export const PublicDriverZoneKindPage = async ({
             ? getSavedDriverZoneMaterials(pagination)
             : activeList === 'completed'
               ? getCompletedDriverZoneMaterials(pagination)
-              : viewer
-                ? getDriverZonePosts(catalogueRequestParams)
-                : getPublicDriverZonePosts(catalogueRequestParams),
+              : getDriverZonePostsForReader(catalogueRequestParams),
         getPublicDriverZonePostFilterOptions(section.kind),
     ]);
 

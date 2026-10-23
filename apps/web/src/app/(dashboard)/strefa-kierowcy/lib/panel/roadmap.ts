@@ -2,6 +2,7 @@ import type { MyCourse } from '@/app/(dashboard)/moje-kursy/lib/schemas';
 import type { CourseReadiness } from '@/lib/course-readiness/schemas';
 
 import { learnerJourneySteps } from '../../components/learner-journey/learner-journey-static-data';
+import { isDocumentWaitingForSchool } from './course-document';
 import { hasPassedStatePracticalExam } from './state-exam';
 
 // A status comes from `readiness`, never from the index of the active step. The
@@ -55,17 +56,11 @@ const getFormalitiesStatus = (
         return { status: 'IN_PROGRESS', reason: '' };
     }
 
-    if (required.every((document) => document.status === 'ACCEPTED')) {
+    if (required.every((document) => document.state === 'ACCEPTED')) {
         return { status: 'DONE', reason: '' };
     }
 
-    // The office records the paperwork as received or awaiting a check; there is
-    // no stored file left to infer that from.
-    const waitsForSchool = required.some(
-        (document) =>
-            (document.status === 'RECEIVED' || document.status === 'PENDING') &&
-            document.verifiedAt === null,
-    );
+    const waitsForSchool = required.some(isDocumentWaitingForSchool);
 
     return {
         status: waitsForSchool ? 'WAITING_SCHOOL' : 'IN_PROGRESS',

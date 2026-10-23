@@ -20,6 +20,9 @@ const DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION: DriverZoneSectionDefinition = {
     emptyTitle: 'Brak opublikowanych materiałów',
     emptyDescription:
         'Po akceptacji przez moderację nowe materiały edukacyjne pojawią się w tej sekcji.',
+    badgeVariant: 'default',
+    detailsHref: (postUuid) =>
+        driverZoneRoutes.educationalMaterialDetails.format({ postUuid }),
 };
 
 const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
@@ -34,8 +37,12 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     actionLabel: 'Przejdź do aktualności',
     emptyTitle: 'Brak aktualności prawnych',
     emptyDescription: `Nowe komunikaty pojawią się tutaj po publikacji przez administrację ${BRAND_NAME}.`,
+    badgeVariant: 'pending',
+    detailsHref: (postUuid) =>
+        driverZoneRoutes.legalUpdateDetails.format({ postUuid }),
 };
 
+// Everything that differs by post kind lives in these two definitions.
 export const getDriverZoneSectionByKind = (
     kind: DriverZonePostKind,
 ): DriverZoneSectionDefinition => {

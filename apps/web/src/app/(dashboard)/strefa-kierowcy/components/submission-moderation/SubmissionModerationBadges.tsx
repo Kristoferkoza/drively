@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 
 import type { DriverZoneModerationSubmission } from '../../lib/schemas';
-import { getDriverZoneKindBadgeVariant } from '../../lib/utils';
+import { getDriverZoneSectionByKind } from '../../lib/utils';
 import { getSubmissionStatusBadgeVariant } from './helpers';
 
 interface SubmissionModerationBadgesProps {
@@ -12,7 +12,7 @@ export const SubmissionModerationBadges = ({
     post,
 }: SubmissionModerationBadgesProps) => (
     <div className="flex flex-wrap items-center gap-2">
-        <Badge variant={getDriverZoneKindBadgeVariant(post.kind)}>
+        <Badge variant={getDriverZoneSectionByKind(post.kind).badgeVariant}>
             {post.kindLabel}
         </Badge>
         <Badge variant={getSubmissionStatusBadgeVariant(post.status)}>

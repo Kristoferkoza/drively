@@ -20,7 +20,10 @@ import { Form } from '@/components/ui/form';
 
 import { formatDate } from '@/lib/formatters/date';
 
-import { getProbationSchedule } from '../lib/probation-schedule';
+import {
+    getProbationSchedule,
+    getProbationScheduleRows,
+} from '../lib/probation-schedule';
 import { probationCalculatorParams } from '../lib/searchParams';
 
 const calculatorSchema = z
@@ -47,12 +50,6 @@ const calculatorSchema = z
     });
 
 type CalculatorFormValues = z.infer<typeof calculatorSchema>;
-
-interface ScheduleRow {
-    label: string;
-    date: string;
-    description: string;
-}
 
 export const ProbationScheduleCalculator = () => {
     const [params, setParams] = useQueryStates(probationCalculatorParams);
@@ -98,59 +95,7 @@ export const ProbationScheduleCalculator = () => {
 
     const todayIso = formatISO(new Date(), { representation: 'date' });
 
-    const rows: ScheduleRow[] =
-        schedule.status === 'COVERED'
-            ? [
-                  {
-                      label: 'Start okresu próbnego',
-                      date: schedule.probationStart,
-                      description: hasTemporaryELicense
-                          ? 'dzień zdania egzaminu państwowego (tymczasowe prawo jazdy w mObywatelu)'
-                          : 'dzień wydania prawa jazdy',
-                  },
-                  ...(schedule.b17ChaperoneRequirementEnd
-                      ? [
-                            {
-                                label: 'Koniec obowiązku pasażera-opiekuna (B17)',
-                                date: schedule.b17ChaperoneRequirementEnd,
-                                description:
-                                    '6 miesięcy od uzyskania prawa jazdy: z przodu musi siedzieć pasażer spełniający warunki opiekuna (art. 8a ust. 1 pkt 2 i ust. 2)',
-                            },
-                        ]
-                      : []),
-                  ...(schedule.b17TerritorialRestrictionEnd
-                      ? [
-                            {
-                                label: '18. urodziny - koniec ograniczenia terytorialnego (B17)',
-                                date: schedule.b17TerritorialRestrictionEnd,
-                                description:
-                                    'do tego dnia jazda tylko na terytorium Polski (art. 8a ust. 1 pkt 1)',
-                            },
-                        ]
-                      : []),
-                  {
-                      label: 'Koniec surowego okna punktowego',
-                      date: schedule.pointsWindowEnd,
-                      description: schedule.pointsWindowApproximated
-                          ? 'pierwszy rok od wydania dokumentu, powyżej 20 punktów oznacza cofnięcie uprawnień - liczony tu od dnia egzaminu, bo dokument jeszcze nie ma daty wydania; po odbiorze dokumentu sprawdź go ponownie'
-                          : 'pierwszy rok od wydania: powyżej 20 punktów oznacza cofnięcie uprawnień',
-                  },
-                  {
-                      label: 'Koniec okresu próbnego',
-                      date: schedule.probationEnd,
-                      description: schedule.endCappedByBirthday
-                          ? 'skrócony przez 20. urodziny'
-                          : schedule.b17WithoutBirthDate
-                            ? 'przy B17 podaj datę urodzenia, bo 20. urodziny mogą skrócić ten termin'
-                            : 'jeśli nic go nie przedłuży',
-                  },
-              ]
-            : [];
-
-    // Validation sets no age threshold, so the 18th birthday can fall after the
-    // points window and the build order does not guarantee chronology. ISO dates
-    // compare lexicographically in chronological order.
-    rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    const rows = getProbationScheduleRows(schedule, hasTemporaryELicense);
 
     return (
         <Card>

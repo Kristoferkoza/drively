@@ -15,6 +15,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument =>
         uuid: '11111111-1111-4111-8111-111111111111',
         typeLabel: 'Orzeczenie lekarskie',
         status: 'RECEIVED',
+        state: 'DELIVERED',
         required: true,
         verifiedAt: null,
         updatedAt: new Date('2026-08-13T10:00:00Z'),
@@ -91,6 +92,7 @@ describe('getDriverZoneWaitingTracks', () => {
                 documents: [
                     document({
                         status: 'ACCEPTED',
+                        state: 'ACCEPTED',
                         verifiedAt: new Date('2026-08-12T10:00:00Z'),
                     }),
                 ],

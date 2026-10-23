@@ -13,6 +13,7 @@ const document = (overrides: Partial<CourseDocument> = {}): CourseDocument =>
         uuid: '11111111-1111-4111-8111-111111111111',
         typeLabel: 'Orzeczenie lekarskie',
         status: 'MISSING',
+        state: 'MISSING',
         required: true,
         verifiedAt: null,
         ...overrides,
@@ -68,7 +69,9 @@ describe('getDriverZoneRoadmap', () => {
     it('marks formalities done when every required document is accepted', () => {
         const rows = getDriverZoneRoadmap({
             readiness: readiness({
-                documents: [document({ status: 'ACCEPTED' })],
+                documents: [
+                    document({ status: 'ACCEPTED', state: 'ACCEPTED' }),
+                ],
             }),
             course: course(),
         });
@@ -79,7 +82,9 @@ describe('getDriverZoneRoadmap', () => {
     it('says the school has the case while a document waits for a verdict', () => {
         const rows = getDriverZoneRoadmap({
             readiness: readiness({
-                documents: [document({ status: 'RECEIVED' })],
+                documents: [
+                    document({ status: 'RECEIVED', state: 'DELIVERED' }),
+                ],
             }),
             course: course(),
         });

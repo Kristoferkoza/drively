@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 
-import { getDriverZonePosts } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
-import { getCurrentUserOptional } from '@/server/auth/user';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import {
@@ -15,6 +13,7 @@ import {
     getPublicDriverZoneGlossaryTerms,
     getPublicDriverZonePosts,
 } from '../lib/api';
+import { getDriverZonePostsForReader } from '../lib/reader-posts';
 import { FormalityContentSections } from './components/FormalityContentSections';
 import { FormalityGlossarySection } from './components/FormalityGlossarySection';
 import { FormalitySummarySection } from './components/FormalitySummarySection';
@@ -30,11 +29,7 @@ export const metadata: Metadata = publicPageMetadata({
 const DriverZoneFormalitiesPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
     const legalSection = getDriverZoneSectionByKind('LEGAL_UPDATE');
-    // formalChecklists, pkkUpdates and resultUpdates feed
-    // cards with personal save/complete buttons; formalLegalUpdates only
-    // feeds a count and stays on the cacheable public client.
-    const viewer = await getCurrentUserOptional();
-    const getMaterials = viewer ? getDriverZonePosts : getPublicDriverZonePosts;
+    // `formalLegalUpdates` only feeds a count, so it stays on the cacheable public client.
     const [
         formalLegalUpdates,
         formalChecklists,
@@ -49,7 +44,7 @@ const DriverZoneFormalitiesPage = async () => {
             limit: 3,
             offset: 0,
         }),
-        getMaterials({
+        getDriverZonePostsForReader({
             kind: 'EDUCATIONAL_MATERIAL',
             tag: 'formalnosci',
             materialType: 'CHECKLIST',
@@ -57,14 +52,14 @@ const DriverZoneFormalitiesPage = async () => {
             limit: 3,
             offset: 0,
         }),
-        getMaterials({
+        getDriverZonePostsForReader({
             kind: 'LEGAL_UPDATE',
             tag: 'pkk',
             sort: 'NEWEST',
             limit: 2,
             offset: 0,
         }),
-        getMaterials({
+        getDriverZonePostsForReader({
             kind: 'LEGAL_UPDATE',
             tag: 'po-egzaminie',
             sort: 'NEWEST',

@@ -1,11 +1,9 @@
 import type { Metadata } from 'next';
 
-import { getDriverZonePosts } from '@/app/(dashboard)/strefa-kierowcy/lib/api';
 import { getDriverZoneSectionByKind } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
 import { dedupeDriverZonePostsAcrossSections } from '@/app/(dashboard)/strefa-kierowcy/lib/utils/dedupe-posts';
 import { driverZoneRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
-import { getCurrentUserOptional } from '@/server/auth/user';
 
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 import {
@@ -17,6 +15,7 @@ import {
     getPublicDriverZoneExamMistakes,
     getPublicDriverZonePosts,
 } from '../lib/api';
+import { getDriverZonePostsForReader } from '../lib/reader-posts';
 import { ExamMaterialsSections } from './components/ExamMaterialsSections';
 import { ExamMistakesSection } from './components/ExamMistakesSection';
 import { ExamSummarySection } from './components/ExamSummarySection';
@@ -35,11 +34,7 @@ export const metadata: Metadata = publicPageMetadata({
 
 const DriverZoneExamPage = async () => {
     const materialSection = getDriverZoneSectionByKind('EDUCATIONAL_MATERIAL');
-    // The four fetches below feed cards with personal save buttons, so a signed-in
-    // reader needs them through the authenticated client. `allExamMaterials` only
-    // feeds a count, so it stays on the cacheable public client.
-    const viewer = await getCurrentUserOptional();
-    const getMaterials = viewer ? getDriverZonePosts : getPublicDriverZonePosts;
+    // `allExamMaterials` only feeds a count, so it stays on the cacheable public client.
     const [
         allExamMaterials,
         theoryMaterials,
@@ -54,21 +49,21 @@ const DriverZoneExamPage = async () => {
             limit: 1,
             offset: 0,
         }),
-        getMaterials({
+        getDriverZonePostsForReader({
             kind: 'EDUCATIONAL_MATERIAL',
             learningCategory: 'THEORY_EXAM',
             sort: 'FEATURED',
             limit: 6,
             offset: 0,
         }),
-        getMaterials({
+        getDriverZonePostsForReader({
             kind: 'EDUCATIONAL_MATERIAL',
             learningCategory: 'PRACTICAL_EXAM',
             sort: 'FEATURED',
             limit: 6,
             offset: 0,
         }),
-        getMaterials({
+        getDriverZonePostsForReader({
             kind: 'EDUCATIONAL_MATERIAL',
             materialType: 'CHECKLIST',
             courseStage: 'BEFORE_STATE_EXAM',
@@ -76,7 +71,7 @@ const DriverZoneExamPage = async () => {
             limit: 6,
             offset: 0,
         }),
-        getMaterials({
+        getDriverZonePostsForReader({
             kind: 'LEGAL_UPDATE',
             legalImpactLevel: 'IMPORTANT_FOR_LEARNERS',
             sort: 'NEWEST',
