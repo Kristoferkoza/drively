@@ -89,11 +89,15 @@ const financeSettlementSchema = z.object({
     grossAmount: z.number().int().min(0),
     platformFeeAmount: z.number().int().min(0),
     providerFeeAmount: z.number().int().min(0),
-    sellerAmount: z.number().int().min(0),
-    providerNetAmount: z.number().int().min(0),
+    // Signed: a refund that keeps the commission can take more than the sale left the school.
+    sellerAmount: z.number().int(),
+    providerNetAmount: z.number().int(),
     providerPaidAmount: z.number().int().min(0),
     providerScheduledAmount: z.number().int().min(0),
+    operatorDifferenceAmount: z.number().int(),
+    refundedAfterPayoutAmount: z.number().int().min(0),
     providerPendingAmount: z.number().int().min(0),
+    owedToPlatformAmount: z.number().int().min(0),
     lastProviderPayout: financePayoutSchema.nullable(),
 });
 

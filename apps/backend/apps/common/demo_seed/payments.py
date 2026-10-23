@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.payments.billing_documents import issue_demo_billing_document_for_session
@@ -39,6 +40,7 @@ from apps.payments.seller_accounts import (
     approve_school_seller_account,
     ensure_school_seller_account,
 )
+from apps.payments.settlements import get_payout_coverage, link_payout_checkout_sessions
 from apps.schools.models import CoursePayment, CoursePaymentStatus
 from apps.schools.services.payments import sync_course_payment_refund_state
 
@@ -721,20 +723,10 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key):
     }
 
     for seller_account in seller_accounts:
-        paid_sessions = PaymentCheckoutSession.objects.filter(
+        if not PaymentCheckoutSession.objects.filter(
             seller_account=seller_account,
             status=CheckoutSessionStatus.SUCCEEDED,
-        )
-        succeeded_refunds = PaymentRefund.objects.filter(
-            seller_account=seller_account,
-            status=PaymentRefundStatus.SUCCEEDED,
-        )
-        gross_amount = sum(session.amount for session in paid_sessions)
-        platform_fee_amount = sum(session.platform_fee_amount for session in paid_sessions)
-        provider_fee_amount = sum(session.provider_fee_amount for session in paid_sessions)
-        seller_amount = sum(session.seller_amount for session in paid_sessions)
-        refunded_seller_amount = sum(refund.seller_amount for refund in succeeded_refunds)
-        if seller_amount <= 0:
+        ).exists():
             continue
 
         paid_payout, _created = PaymentPayout.objects.update_or_create(
@@ -743,55 +735,22 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key):
             period_end=(now - timedelta(days=1)).date(),
             defaults={
                 "status": PaymentPayoutStatus.PAID,
-                "gross_amount": gross_amount,
-                "platform_fee_amount": platform_fee_amount,
-                "provider_fee_amount": provider_fee_amount,
-                "seller_amount": seller_amount,
-                "payout_amount": max(
-                    0,
-                    seller_amount - refunded_seller_amount - provider_fee_amount - 1200,
-                ),
                 "currency": seller_account.currency,
                 "payout_reference": f"DEMO-PROVIDER-PAYOUT-{seller_account.source_id[:8]}",
                 "paid_at": now - timedelta(days=1),
                 "notes": "Rozliczenie pokazowe na potrzeby prezentacji finansów szkoły.",
-                "metadata": {
-                    "demoSeed": True,
-                    "coursePaymentSeed": True,
-                    "refundedSellerAmount": refunded_seller_amount,
-                },
+                "metadata": {"demoSeed": True, "coursePaymentSeed": True},
             },
         )
+        settle_demo_payout(paid_payout)
         register(scenario_key, paid_payout)
 
-        pending_sessions = PaymentCheckoutSession.objects.filter(
-            seller_account=seller_account,
-            status__in=(CheckoutSessionStatus.PENDING, CheckoutSessionStatus.REQUIRES_ACTION),
-        )
-        pending_gross_amount = sum(session.amount for session in pending_sessions)
-        if pending_gross_amount <= 0:
-            continue
-        pending_platform_fee_amount = sum(
-            session.platform_fee_amount for session in pending_sessions
-        )
-        pending_provider_fee_amount = sum(
-            session.provider_fee_amount for session in pending_sessions
-        )
-        pending_seller_amount = sum(session.seller_amount for session in pending_sessions)
         pending_payout, _created = PaymentPayout.objects.update_or_create(
             seller_account=seller_account,
             period_start=now.date(),
             period_end=(now + timedelta(days=14)).date(),
             defaults={
                 "status": PaymentPayoutStatus.PENDING,
-                "gross_amount": pending_gross_amount,
-                "platform_fee_amount": pending_platform_fee_amount,
-                "provider_fee_amount": pending_provider_fee_amount,
-                "seller_amount": pending_seller_amount,
-                "payout_amount": max(
-                    0,
-                    pending_seller_amount - pending_provider_fee_amount,
-                ),
                 "currency": seller_account.currency,
                 "payout_reference": f"DEMO-PROVIDER-PAYOUT-PENDING-{seller_account.source_id[:8]}",
                 "scheduled_at": now + timedelta(days=3),
@@ -800,7 +759,24 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key):
                 "metadata": {"demoSeed": True, "coursePaymentSeed": True},
             },
         )
+        settle_demo_payout(pending_payout)
         register(scenario_key, pending_payout)
+
+
+def settle_demo_payout(payout):
+    """Bind a demo payout to its period's sales and take its amounts from them, like a report."""
+    link_payout_checkout_sessions(payout)
+    sales = payout.checkout_sessions.all()
+    totals = sales.aggregate(
+        gross_amount=Sum("amount"),
+        platform_fee_amount=Sum("platform_fee_amount"),
+        provider_fee_amount=Sum("provider_fee_amount"),
+        seller_amount=Sum("seller_amount"),
+    )
+    for field, value in totals.items():
+        setattr(payout, field, value or 0)
+    payout.payout_amount = max(0, get_payout_coverage(sales)["covered_amount"])
+    payout.save(update_fields=[*totals, "payout_amount", "updated_at"])
 
 
 def create_demo_payments(*, enrollments, now, scenario_key, presentation=False):

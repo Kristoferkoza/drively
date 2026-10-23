@@ -87,11 +87,16 @@ class SchoolFinanceSettlementSerializer(serializers.Serializer):
     grossAmount = serializers.IntegerField(min_value=0)
     platformFeeAmount = serializers.IntegerField(min_value=0)
     providerFeeAmount = serializers.IntegerField(min_value=0)
-    sellerAmount = serializers.IntegerField(min_value=0)
-    providerNetAmount = serializers.IntegerField(min_value=0)
+    # Signed: a refund that keeps the commission can take more than the sale left the school.
+    sellerAmount = serializers.IntegerField()
+    providerNetAmount = serializers.IntegerField()
     providerPaidAmount = serializers.IntegerField(min_value=0)
     providerScheduledAmount = serializers.IntegerField(min_value=0)
+    # The operator's report minus the net of the sales its payouts settle, either sign.
+    operatorDifferenceAmount = serializers.IntegerField()
+    refundedAfterPayoutAmount = serializers.IntegerField(min_value=0)
     providerPendingAmount = serializers.IntegerField(min_value=0)
+    owedToPlatformAmount = serializers.IntegerField(min_value=0)
     lastProviderPayout = SchoolFinancePayoutSerializer(allow_null=True)
 
 

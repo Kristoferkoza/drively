@@ -92,6 +92,14 @@ class PaymentCheckoutSession(UuidModel, TimeStampedModel):
         null=True,
         blank=True,
     )
+    # The provider payout that settled this sale, chosen by the operator from its report.
+    payout = models.ForeignKey(
+        "PaymentPayout",
+        related_name="checkout_sessions",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
     platform_commission_rate = models.DecimalField(max_digits=5, decimal_places=2)
     # What was bought, copied like the amount: the operator may edit the product's type
     # and access mode and the price's duration while a payment is still being confirmed.

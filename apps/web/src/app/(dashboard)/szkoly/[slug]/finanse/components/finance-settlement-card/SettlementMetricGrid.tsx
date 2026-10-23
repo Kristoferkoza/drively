@@ -1,7 +1,15 @@
-import { Banknote, CheckCircle2, Clock3, Landmark } from 'lucide-react';
+import {
+    Banknote,
+    CheckCircle2,
+    Clock3,
+    Landmark,
+    RotateCcw,
+    Scale,
+} from 'lucide-react';
 
 import { MetricTile } from '@/components/metrics';
 
+import { BRAND_NAME } from '@/lib/brand';
 import { formatMoney } from '@/lib/formatters/money';
 
 import type { FinanceSettlement } from '../../lib/schemas';
@@ -22,6 +30,14 @@ export const SettlementMetricGrid = ({
             value={formatMoney(settlement.providerPendingAmount, {
                 currency: settlement.currency,
             })}
+            helper={
+                settlement.refundedAfterPayoutAmount > 0
+                    ? `Po odjęciu zwrotów transakcji już wypłaconych: ${formatMoney(
+                          settlement.refundedAfterPayoutAmount,
+                          { currency: settlement.currency },
+                      )}`
+                    : undefined
+            }
         />
         <MetricTile
             variant="bordered"
@@ -41,6 +57,30 @@ export const SettlementMetricGrid = ({
                 currency: settlement.currency,
             })}
         />
+        {settlement.operatorDifferenceAmount !== 0 ? (
+            <MetricTile
+                variant="bordered"
+                icon={Scale}
+                label="Różnica z raportem operatora"
+                valueClassName="text-2xl font-bold"
+                value={formatMoney(settlement.operatorDifferenceAmount, {
+                    currency: settlement.currency,
+                })}
+                helper="Transakcje objęte wypłatami minus kwoty wypłat z raportu operatora."
+            />
+        ) : null}
+        {settlement.owedToPlatformAmount > 0 ? (
+            <MetricTile
+                variant="bordered"
+                icon={RotateCcw}
+                label={`Do zwrotu na rzecz ${BRAND_NAME}`}
+                valueClassName="text-2xl font-bold"
+                value={formatMoney(settlement.owedToPlatformAmount, {
+                    currency: settlement.currency,
+                })}
+                helper="Zwroty przewyższyły wpływy, które czekają na wypłatę."
+            />
+        ) : null}
         <MetricTile
             variant="bordered"
             icon={Banknote}

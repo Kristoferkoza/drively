@@ -57,7 +57,9 @@ def get_seller_account_by_uuid(uuid):
 def get_all_payouts():
     """Every payout, named by the account it settles."""
 
-    return PaymentPayout.objects.select_related("seller_account")
+    return PaymentPayout.objects.select_related("seller_account").prefetch_related(
+        "checkout_sessions"
+    )
 
 
 def get_all_commission_policies():

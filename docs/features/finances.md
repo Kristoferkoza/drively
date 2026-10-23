@@ -117,13 +117,30 @@ i pojedyncze transakcje rozliczeniowe.
 
 Każda kwota wypłat ma jedną nazwę na obu ekranach finansów:
 
-- **Oczekujące** - część należna szkole (po prowizji i koszcie obsługi), której
-  nie objęła jeszcze żadna wypłata. Tylko ta kwota nosi to słowo.
+- **Oczekujące** - część należna szkole (po prowizji i koszcie obsługi) ze
+  sprzedaży, których nie objęła jeszcze żadna zaplanowana ani wypłacona wypłata.
+  Zwrot transakcji, którą wypłata już objęła, a który przyszedł po końcu okresu
+  tej wypłaty, pomniejsza tę kwotę i jest podany pod nią. Tylko ta kwota nosi to
+  słowo.
 - **Zaplanowane** - wypłaty ze statusem „Zaplanowana”, czyli zlecone i czekające
   na przelew.
 - **Wypłacone** - wypłaty ze statusem „Wypłacona”.
+- **Różnica z raportem operatora** - transakcje objęte zaplanowanymi i
+  wypłaconymi wypłatami (po zwrotach z ich okresu) minus kwoty tych wypłat z
+  raportu operatora. Kafel pojawia się tylko, gdy różnica nie jest zerowa, także
+  ujemna, gdy wypłata nie wskazuje żadnej transakcji.
+- **Do zwrotu na rzecz Drively** - kwota, o którą zwroty transakcji już
+  wypłaconych przewyższyły oczekujące wpływy. Zawsze dodatnia, kafel pojawia się
+  tylko, gdy nie jest zerowa.
 - **Rozliczenia w toku** (podsumowanie dla całej szkoły) - wypłaty w przygotowaniu i
   zaplanowane razem: pieniądze, których szkoła jeszcze nie ma.
+
+Kafle sumują się do sprzedaży brutto: prowizja Drively, koszt obsługi płatności,
+wypłacone, zaplanowane, różnica z raportem operatora i oczekujące, minus kwota
+do zwrotu na rzecz Drively. Kwoty „Po prowizji Drively” i „Po kosztach obsługi
+płatności” mogą być ujemne: zwrot, w którym szkoła oddaje kursantowi więcej, niż
+dostała ze sprzedaży (na przykład gdy prowizja zostaje przy późnej rezygnacji),
+odejmuje się od nich w całości.
 
 Kwoty i liczby wypłat w danym statusie liczy jedna funkcja backendu
 (`get_seller_payout_totals`), z której korzystają karta rozliczeń i podsumowanie
@@ -161,9 +178,13 @@ potwierdzenia. Zwykła edycja konta nie ustawi statusu aktywnego, a konto
 utworzone poza tą ścieżką startuje jako wymagające weryfikacji. Konto
 po utworzeniu nie zmienia właściciela (typu i źródła), a zmiana operatora albo
 konta u operatora, czyli celu, na który trafiają pieniądze, zabiera akceptację
-tak samo jak ponowne wysłanie danych. Wypłata oznaczona jako wypłacona nie
-zmienia już kwot, konta, okresu, daty wypłaty ani statusu; można jej tylko
-dopisać notatkę. Każdy zapis operatora na koncie i na wypłacie zostawia zdarzenie
+tak samo jak ponowne wysłanie danych. Wypłata wskazuje sprzedaże, które
+rozlicza (`checkoutSessionUuids`): operator wybiera je z raportu, a nowa wypłata
+bez listy bierze opłacone sprzedaże swojego okresu, których nie rozlicza inna
+zaplanowana ani wypłacona wypłata. Sprzedaż należy do jednej takiej wypłaty
+naraz; wypłata w przygotowaniu, nieudana albo anulowana nie rozlicza niczego.
+Wypłata oznaczona jako wypłacona nie zmienia już kwot, konta, okresu, daty
+wypłaty, statusu ani transakcji; można jej tylko dopisać notatkę. Każdy zapis operatora na koncie i na wypłacie zostawia zdarzenie
 z autorem, czasem i tym, co się zmieniło, a panel administracyjny Django pokazuje
 konta i wypłaty tylko do odczytu, żeby nie dało się tego obejść. Tych zdarzeń, jak
 każdego zapisu platformy (dostawca `MANUAL`), nie da się w nim zmienić ani usunąć.

@@ -4,8 +4,10 @@ from rest_framework import serializers
 from apps.common.column_ceilings import INTEGER_CEILING
 from apps.payments.admin_api import filter_queryset_by_param, paginated_list_response
 from apps.payments.choices import PaymentPayoutStatus, PaymentProviderEventType
+from apps.payments.events import field_changes
 from apps.payments.models import PaymentPayout
 from apps.payments.selectors.catalog import get_all_payouts, get_seller_account_by_uuid
+from apps.payments.settlements import link_payout_checkout_sessions
 
 from ..serializers.queries import PayoutListQuerySerializer
 from .admin_base import (
@@ -30,6 +32,11 @@ class PaymentAdminPayoutSerializer(serializers.ModelSerializer):
     payoutReference = serializers.CharField(source="payout_reference", allow_blank=True)
     scheduledAt = serializers.DateTimeField(source="scheduled_at", allow_null=True)
     paidAt = serializers.DateTimeField(source="paid_at", allow_null=True)
+    checkoutSessionUuids = serializers.ManyRelatedField(
+        child_relation=serializers.SlugRelatedField(slug_field="uuid", read_only=True),
+        source="checkout_sessions",
+        read_only=True,
+    )
     createdAt = serializers.DateTimeField(source="created_at")
     updatedAt = serializers.DateTimeField(source="updated_at")
 
@@ -53,6 +60,7 @@ class PaymentAdminPayoutSerializer(serializers.ModelSerializer):
             "payoutReference",
             "scheduledAt",
             "paidAt",
+            "checkoutSessionUuids",
             "notes",
             "metadata",
             "createdAt",
@@ -112,6 +120,10 @@ class PaymentAdminPayoutWriteSerializer(OperatorAuditMixin, serializers.ModelSer
     )
     scheduledAt = serializers.DateTimeField(source="scheduled_at", allow_null=True, required=False)
     paidAt = serializers.DateTimeField(source="paid_at", allow_null=True, required=False)
+    # The sales the operator's report settles; left out, a new payout takes its period's sales.
+    checkoutSessionUuids = serializers.ListField(
+        child=serializers.UUIDField(), required=False, write_only=True
+    )
 
     class Meta:
         model = PaymentPayout
@@ -129,6 +141,7 @@ class PaymentAdminPayoutWriteSerializer(OperatorAuditMixin, serializers.ModelSer
             "payoutReference",
             "scheduledAt",
             "paidAt",
+            "checkoutSessionUuids",
             "notes",
             "metadata",
         )
@@ -149,6 +162,14 @@ class PaymentAdminPayoutWriteSerializer(OperatorAuditMixin, serializers.ModelSer
         seller_account_uuid = attrs.pop("sellerAccountUuid", None)
         if seller_account_uuid:
             attrs["seller_account"] = get_seller_account_by_uuid(seller_account_uuid)
+        self.checkout_session_uuids = attrs.pop("checkoutSessionUuids", None)
+        # A payout moved to another seller cannot keep the previous seller's sales.
+        self.relinks_checkout_sessions = (
+            self.instance is None
+            or self.checkout_session_uuids is not None
+            or attrs.get("seller_account", self.instance.seller_account)
+            != self.instance.seller_account
+        )
         period_start = attrs.get("period_start")
         period_end = attrs.get("period_end")
         if self.instance is not None:
@@ -163,12 +184,32 @@ class PaymentAdminPayoutWriteSerializer(OperatorAuditMixin, serializers.ModelSer
                         },
                         code="payout_paid_is_final",
                     )
+            if self.checkout_session_uuids is not None and set(self.checkout_session_uuids) != set(
+                self.instance.checkout_sessions.values_list("uuid", flat=True)
+            ):
+                raise serializers.ValidationError(
+                    {
+                        "checkoutSessionUuids": "Wypłacona wypłata nie zmienia już swoich transakcji."
+                    },
+                    code="payout_paid_is_final",
+                )
         if period_start and period_end and period_end < period_start:
             raise serializers.ValidationError(
                 {"periodEnd": "Koniec okresu nie może być wcześniejszy niż początek."},
                 code="period_end_before_start",
             )
         return attrs
+
+    def write_related(self, instance) -> dict:
+        if not self.relinks_checkout_sessions:
+            return {}
+        before = sorted(
+            str(uuid) for uuid in instance.checkout_sessions.values_list("uuid", flat=True)
+        )
+        after = link_payout_checkout_sessions(instance, self.checkout_session_uuids)
+        return field_changes(
+            before={"checkoutSessionUuids": before}, after={"checkoutSessionUuids": after}
+        )
 
 
 @extend_schema_view(

@@ -103,6 +103,7 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentTransaction,
 )
+from apps.payments.settlements import get_payout_coverage
 from apps.schools.models import (
     Branch,
     CourseChatMessage,
@@ -1023,6 +1024,17 @@ def test_demo_school_data_seeds_course_payment_scenarios():
             status=PaymentPayoutStatus.PENDING,
         ).count()
         == 1
+    )
+    # The paid payout is the operator's report for the sales of its period, so it differs by nothing.
+    paid_payout = PaymentPayout.objects.get(
+        seller_account__source_id=str(school.uuid),
+        metadata__coursePaymentSeed=True,
+        status=PaymentPayoutStatus.PAID,
+    )
+    assert paid_payout.checkout_sessions.exists()
+    assert (
+        paid_payout.payout_amount
+        == get_payout_coverage(paid_payout.checkout_sessions.all())["covered_amount"]
     )
 
 

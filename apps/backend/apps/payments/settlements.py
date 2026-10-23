@@ -1,8 +1,12 @@
 from django.db import models
+from rest_framework import serializers
 
 from .choices import CheckoutSessionStatus, PaymentPayoutStatus, PaymentRefundStatus
-from .models import PaymentCheckoutSession, PaymentPayout, PaymentRefund
+from .models import PaymentCheckoutSession, PaymentPayout, PaymentRefund, PaymentSellerAccount
 from .refunds import get_refunded_amount_for_session
+
+# A draft, a failed or a cancelled payout settles nothing, so its sales stay pending.
+LIVE_PAYOUT_STATUSES = (PaymentPayoutStatus.PENDING, PaymentPayoutStatus.PAID)
 
 
 def get_succeeded_checkout_sessions_for_seller(seller_account):
@@ -55,6 +59,67 @@ def get_seller_payout_totals(seller_account, *statuses: str) -> dict:
     return {"amount": totals["amount"] or 0, "count": totals["count"]}
 
 
+def _net_amount(rows) -> int:
+    totals = rows.aggregate(
+        seller_amount=models.Sum("seller_amount"),
+        provider_fee_amount=models.Sum("provider_fee_amount"),
+    )
+    return (totals["seller_amount"] or 0) - (totals["provider_fee_amount"] or 0)
+
+
+def get_payout_coverage(covered_sales) -> dict:
+    """The net of sales bound to payouts, as each payout period's operator report counts it."""
+    covered_refunds = PaymentRefund.objects.filter(
+        checkout_session__in=covered_sales,
+        status=PaymentRefundStatus.SUCCEEDED,
+    )
+    # The report of a period nets the refunds made by its end; a later or undated one is the
+    # school's debt.
+    refunded_after_payout = _net_amount(
+        covered_refunds.filter(
+            models.Q(processed_at__isnull=True)
+            | models.Q(processed_at__date__gt=models.F("checkout_session__payout__period_end"))
+        )
+    )
+    return {
+        "covered_amount": (
+            _net_amount(covered_sales) - _net_amount(covered_refunds) + refunded_after_payout
+        ),
+        "refunded_after_payout_amount": refunded_after_payout,
+    }
+
+
+def link_payout_checkout_sessions(payout, checkout_session_uuids=None) -> list[str]:
+    """Bind the sales a payout settles: the listed ones, or the seller's free sales of its period."""
+    # A sale's lock would not cover the payout joined to it, so two payouts claim one at a time.
+    PaymentSellerAccount.objects.select_for_update().filter(pk=payout.seller_account_id).first()
+    available = get_succeeded_checkout_sessions_for_seller(payout.seller_account).filter(
+        models.Q(payout=payout) | ~models.Q(payout__status__in=LIVE_PAYOUT_STATUSES)
+    )
+    if checkout_session_uuids is None:
+        chosen = available.filter(
+            completed_at__date__gte=payout.period_start,
+            completed_at__date__lte=payout.period_end,
+        )
+    else:
+        chosen = available.filter(uuid__in=checkout_session_uuids)
+    sessions = list(chosen)
+    if checkout_session_uuids is not None and len(sessions) != len(set(checkout_session_uuids)):
+        raise serializers.ValidationError(
+            {
+                "checkoutSessionUuids": [
+                    "Wypłata obejmuje tylko opłacone sprzedaże swojego konta, "
+                    "których nie rozlicza już inna wypłata."
+                ]
+            },
+            code="payout_transactions_invalid",
+        )
+    session_ids = [session.pk for session in sessions]
+    payout.checkout_sessions.exclude(pk__in=session_ids).update(payout=None)
+    PaymentCheckoutSession.objects.filter(pk__in=session_ids).update(payout=payout)
+    return sorted(str(session.uuid) for session in sessions)
+
+
 def build_empty_seller_settlement_summary() -> dict:
     return {
         "sellerAccountUuid": None,
@@ -73,7 +138,10 @@ def build_empty_seller_settlement_summary() -> dict:
         "providerNetAmount": 0,
         "providerPaidAmount": 0,
         "providerScheduledAmount": 0,
+        "operatorDifferenceAmount": 0,
+        "refundedAfterPayoutAmount": 0,
         "providerPendingAmount": 0,
+        "owedToPlatformAmount": 0,
         "lastProviderPayout": None,
     }
 
@@ -91,7 +159,15 @@ def build_seller_settlement_summary(seller_account) -> dict:
     )["amount"]
     seller_amount = checkout_totals["seller_amount"] or 0
     provider_fee_amount = checkout_totals["provider_fee_amount"] or 0
-    provider_net_amount = max(0, seller_amount - provider_fee_amount)
+    # Signed: a refund that keeps the commission can cost the school more than the sale earned.
+    provider_net_amount = seller_amount - provider_fee_amount
+    coverage = get_payout_coverage(
+        get_succeeded_checkout_sessions_for_seller(seller_account).filter(
+            payout__status__in=LIVE_PAYOUT_STATUSES
+        )
+    )
+    # What the school is still owed once every payout is counted; below zero it owes the platform.
+    balance = provider_net_amount - coverage["covered_amount"]
     last_payout = (
         PaymentPayout.objects.filter(seller_account=seller_account)
         .order_by("-paid_at", "-created_at")
@@ -115,10 +191,12 @@ def build_seller_settlement_summary(seller_account) -> dict:
         "providerNetAmount": provider_net_amount,
         "providerPaidAmount": provider_paid_amount,
         "providerScheduledAmount": provider_scheduled_amount,
-        "providerPendingAmount": max(
-            0,
-            provider_net_amount - provider_paid_amount - provider_scheduled_amount,
+        "operatorDifferenceAmount": (
+            coverage["covered_amount"] - provider_paid_amount - provider_scheduled_amount
         ),
+        "refundedAfterPayoutAmount": coverage["refunded_after_payout_amount"],
+        "providerPendingAmount": max(0, balance),
+        "owedToPlatformAmount": max(0, -balance),
         "lastProviderPayout": serialize_payout_for_summary(last_payout),
     }
 

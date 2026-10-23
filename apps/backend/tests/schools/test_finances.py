@@ -150,7 +150,9 @@ def test_school_finances_overview_lists_payments_and_summaries():
     assert response.data["settlement"]["platformFeeAmount"] == 48
     assert response.data["settlement"]["sellerAmount"] == 3152
     assert response.data["settlement"]["providerPaidAmount"] == 980
-    assert response.data["settlement"]["providerPendingAmount"] == 2172
+    # The payout settles none of the sales, so the sale stays pending beside the operator's 980.
+    assert response.data["settlement"]["operatorDifferenceAmount"] == -980
+    assert response.data["settlement"]["providerPendingAmount"] == 3152
     assert response.data["settlement"]["lastProviderPayout"]["status"] == "PAID"
     assert {item["status"] for item in response.data["payments"]} == {
         "SUCCEEDED",

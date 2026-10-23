@@ -1,4 +1,11 @@
-import { Banknote, Clock3, Landmark, ReceiptText } from 'lucide-react';
+import {
+    Banknote,
+    Clock3,
+    Landmark,
+    ReceiptText,
+    RotateCcw,
+    Scale,
+} from 'lucide-react';
 
 import { EntitySummaryCards } from '@/components/entity';
 
@@ -22,7 +29,13 @@ export const SettlementSummaryCards = ({
                 value: formatMoney(settlement.providerPendingAmount, {
                     currency: settlement.currency,
                 }),
-                helper: 'Środki szkoły oczekujące na najbliższą wypłatę.',
+                helper:
+                    settlement.refundedAfterPayoutAmount > 0
+                        ? `Środki szkoły oczekujące na najbliższą wypłatę, po odjęciu zwrotów transakcji już wypłaconych (${formatMoney(
+                              settlement.refundedAfterPayoutAmount,
+                              { currency: settlement.currency },
+                          )}).`
+                        : 'Środki szkoły oczekujące na najbliższą wypłatę.',
             },
             {
                 icon: Landmark,
@@ -40,6 +53,31 @@ export const SettlementSummaryCards = ({
                 }),
                 helper: 'Suma rozliczeń oznaczonych jako wypłacone.',
             },
+            ...(settlement.operatorDifferenceAmount !== 0
+                ? [
+                      {
+                          icon: Scale,
+                          label: 'Różnica z raportem operatora',
+                          value: formatMoney(
+                              settlement.operatorDifferenceAmount,
+                              { currency: settlement.currency },
+                          ),
+                          helper: 'Transakcje objęte wypłatami minus kwoty wypłat z raportu operatora.',
+                      },
+                  ]
+                : []),
+            ...(settlement.owedToPlatformAmount > 0
+                ? [
+                      {
+                          icon: RotateCcw,
+                          label: `Do zwrotu na rzecz ${BRAND_NAME}`,
+                          value: formatMoney(settlement.owedToPlatformAmount, {
+                              currency: settlement.currency,
+                          }),
+                          helper: 'Zwroty przewyższyły wpływy, które czekają na wypłatę.',
+                      },
+                  ]
+                : []),
             {
                 icon: ReceiptText,
                 label: 'Koszt obsługi płatności',

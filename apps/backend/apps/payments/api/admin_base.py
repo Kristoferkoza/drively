@@ -36,11 +36,18 @@ class OperatorAuditMixin:
             event_type=self.audit_event_type,
             subject=instance,
             actor=self.context["request"].user,
-            changes=field_changes(
-                before=before,
-                after={field: getattr(instance, field) for field in fields},
-            ),
+            changes={
+                **field_changes(
+                    before=before,
+                    after={field: getattr(instance, field) for field in fields},
+                ),
+                **self.write_related(instance),
+            },
         )
+
+    def write_related(self, instance) -> dict:
+        # Related rows a serializer writes in the same transaction, returned as audit changes.
+        return {}
 
 
 class LowercaseCodeMixin:
