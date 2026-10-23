@@ -1,4 +1,5 @@
 import type { PaymentComplaint } from '@/lib/payments/schemas';
+import { paymentComplaintStatusSchema } from '@/lib/payments/schemas/complaints';
 import { paymentRoutes } from '@/lib/routes';
 import { firstSearchParam } from '@/utils/first-search-param';
 import { formatDaysPl } from '@/utils/pluralize-pl';
@@ -35,17 +36,10 @@ export const resolveComplaintStatusFilter = (
     value: string | string[] | undefined,
 ): ComplaintStatusFilter | undefined => {
     const rawValue = firstSearchParam(value);
-    if (
-        rawValue === OPEN_COMPLAINTS_FILTER ||
-        rawValue === 'NEW' ||
-        rawValue === 'IN_REVIEW' ||
-        rawValue === 'RESOLVED' ||
-        rawValue === 'REJECTED' ||
-        rawValue === 'CANCELLED'
-    ) {
-        return rawValue;
-    }
-    return undefined;
+    if (rawValue === OPEN_COMPLAINTS_FILTER) return rawValue;
+
+    const status = paymentComplaintStatusSchema.safeParse(rawValue);
+    return status.success ? status.data : undefined;
 };
 
 export const buildComplaintStatusFilterHref = (

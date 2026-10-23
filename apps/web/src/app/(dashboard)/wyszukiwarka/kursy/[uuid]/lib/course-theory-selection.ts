@@ -151,20 +151,11 @@ export const getAvailableCourseTheoryOptions = (
 };
 
 const getDefaultCourseTheoryOption = (
-    theoryOptions: CourseTheoryOption[],
-    theoryHours: number,
-): CourseTheoryOption => {
-    const availableOptions = getAvailableCourseTheoryOptions(
-        theoryOptions,
-        theoryHours,
-    );
-
-    return (
-        availableOptions.find((option) => option.isDefault) ??
-        availableOptions[0] ??
-        fallbackOnlineOption
-    );
-};
+    availableOptions: CourseTheoryOption[],
+): CourseTheoryOption =>
+    availableOptions.find((option) => option.isDefault) ??
+    availableOptions[0] ??
+    fallbackOnlineOption;
 
 export const getSelectedCourseTheoryOption = (
     theoryOptions: CourseTheoryOption[],
@@ -183,7 +174,7 @@ export const getSelectedCourseTheoryOption = (
         if (selectedOption) return selectedOption;
     }
 
-    return getDefaultCourseTheoryOption(theoryOptions, theoryHours);
+    return getDefaultCourseTheoryOption(availableOptions);
 };
 
 export const sanitizeCourseTheoryMode = (
@@ -199,14 +190,6 @@ export const sanitizeCourseTheoryMode = (
 
     return selectedOption.mode;
 };
-
-export const getCourseTheoryPriceDelta = (
-    theoryOptions: CourseTheoryOption[],
-    theoryHours: number,
-    selectedMode: CourseTheoryMode | null,
-): number =>
-    getSelectedCourseTheoryOption(theoryOptions, theoryHours, selectedMode)
-        .priceDelta;
 
 export const formatCourseTheoryPriceDelta = (priceDelta: number): string => {
     if (priceDelta === 0) return 'w cenie kursu';

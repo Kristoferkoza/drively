@@ -9,11 +9,23 @@ export const paymentComplaintTypeSchema = z.enum([
     'OTHER',
 ]);
 
+export const paymentComplaintStatusSchema = z.enum([
+    'NEW',
+    'IN_REVIEW',
+    'RESOLVED',
+    'REJECTED',
+    'CANCELLED',
+]);
+
+// Support moves a complaint to any status but the one it was filed in.
+export const paymentComplaintSupportStatusSchema =
+    paymentComplaintStatusSchema.exclude(['NEW']);
+
 export const paymentComplaintSchema = z.object({
     uuid: z.uuid(),
     checkoutSessionUuid: z.uuid(),
     complaintType: paymentComplaintTypeSchema,
-    status: z.enum(['NEW', 'IN_REVIEW', 'RESOLVED', 'REJECTED', 'CANCELLED']),
+    status: paymentComplaintStatusSchema,
     subject: z.string().min(1),
     message: z.string().min(1),
     contactEmail: z.string(),

@@ -1,7 +1,4 @@
-import type {
-    PaymentCheckoutSourceType,
-    PaymentSchoolServiceCheckoutItem,
-} from '@/components/payments/checkout-button/types';
+import type { PaymentCheckoutSourceType } from '@/components/payments/checkout-button/types';
 
 import { legalRoutes } from '@/lib/routes';
 
@@ -17,31 +14,6 @@ const SCHOOL_SERVICE_CHECKOUT_CONSENTS = [
     'REFUND_POLICY',
     'DIGITAL_CONTENT_ACCESS',
 ] as const;
-
-interface CheckoutPayloadInput {
-    priceCode?: string;
-    sourceType?: PaymentCheckoutSourceType;
-    sourceUuid?: string;
-    quantity?: number;
-    schoolServiceItems?: PaymentSchoolServiceCheckoutItem[];
-}
-
-export const getCheckoutPayload = ({
-    priceCode,
-    sourceType,
-    sourceUuid,
-    quantity,
-    schoolServiceItems,
-}: CheckoutPayloadInput) => {
-    if (priceCode) return { priceCode };
-
-    return {
-        sourceType,
-        sourceUuid,
-        ...(quantity ? { quantity } : {}),
-        ...(schoolServiceItems?.length ? { schoolServiceItems } : {}),
-    };
-};
 
 export const getCheckoutConsents = (sourceType?: PaymentCheckoutSourceType) => {
     if (sourceType === 'school_service')

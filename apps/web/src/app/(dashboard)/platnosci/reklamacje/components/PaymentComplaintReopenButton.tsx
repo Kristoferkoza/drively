@@ -30,7 +30,7 @@ export const PaymentComplaintReopenButton = ({
                 webApiRoutes.reopenComplaint.format({
                     complaintUuid: complaint.uuid,
                 }),
-                undefined,
+                {},
                 'Nie udało się otworzyć reklamacji ponownie.',
             );
 

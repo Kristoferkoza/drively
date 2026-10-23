@@ -4,7 +4,6 @@ import { describe, it } from 'node:test';
 import {
     getAvailableCourseTheoryOptions,
     getCourseTheoryOptionChoices,
-    getCourseTheoryPriceDelta,
     getSelectedCourseTheoryOption,
 } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/course-theory-selection';
 import type { CourseTheoryOption } from '@/app/(dashboard)/wyszukiwarka/kursy/[uuid]/lib/schemas';
@@ -122,6 +121,9 @@ describe('course theory selection', () => {
     });
 
     it('uses selected theory mode price delta', () => {
-        assert.equal(getCourseTheoryPriceDelta(options, 30, 'ON_SITE'), 200);
+        assert.equal(
+            getSelectedCourseTheoryOption(options, 30, 'ON_SITE').priceDelta,
+            200,
+        );
     });
 });

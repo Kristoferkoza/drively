@@ -1,12 +1,9 @@
-import { NextResponse } from 'next/server';
-
 import { z } from 'zod';
 
-import { parseApiErrorMessage } from '@/lib/api-errors';
 import { paymentComplaintSchema } from '@/lib/payments/schemas';
 import { paymentComplaintTypeSchema } from '@/lib/payments/schemas/complaints';
-import { api } from '@/server';
 import { paymentsApiPaths } from '@/server/api-paths/payments';
+import { jsonPostProxy } from '@/server/route-proxy';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,42 +20,11 @@ const paymentComplaintRequestSchema = z.object({
     requestedAmount: z.number().int().nonnegative().nullable().optional(),
 });
 
-interface PaymentComplaintRouteContext {
-    params: Promise<{ sessionUuid: string }>;
-}
-
-export async function POST(
-    request: Request,
-    { params }: PaymentComplaintRouteContext,
-) {
-    const { sessionUuid } = await params;
-    const body: unknown = await request.json().catch(() => null);
-    const parsedBody = paymentComplaintRequestSchema.safeParse(body);
-
-    if (!parsedBody.success) {
-        return NextResponse.json(
-            { message: 'Opisz zgłoszenie płatności bardziej szczegółowo.' },
-            { status: 400 },
-        );
-    }
-
-    const response = await api.post(
-        paymentsApiPaths.checkoutSessionComplaints.format({ sessionUuid }),
-        parsedBody.data,
-    );
-
-    if (!response.ok) {
-        return NextResponse.json(
-            {
-                message: await parseApiErrorMessage(
-                    response,
-                    'Nie udało się wysłać zgłoszenia płatności.',
-                ),
-            },
-            { status: response.status },
-        );
-    }
-
-    const data: unknown = await response.json();
-    return NextResponse.json(paymentComplaintSchema.parse(data));
-}
+export const POST = jsonPostProxy({
+    requestSchema: paymentComplaintRequestSchema,
+    responseSchema: paymentComplaintSchema,
+    path: (params: { sessionUuid: string }) =>
+        paymentsApiPaths.checkoutSessionComplaints.format(params),
+    invalidRequestMessage: 'Opisz zgłoszenie płatności bardziej szczegółowo.',
+    failureMessage: 'Nie udało się wysłać zgłoszenia płatności.',
+});

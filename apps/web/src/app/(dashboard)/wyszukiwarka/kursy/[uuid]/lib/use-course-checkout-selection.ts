@@ -5,14 +5,14 @@ import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import {
     getSelectedCourseServiceAddonDetails,
     type SelectedCourseServiceAddon,
-} from '../../../lib/course-service-addon-selection';
-import { getSelectedCourseTheoryOption } from '../../../lib/course-theory-selection';
+} from './course-service-addon-selection';
+import { getSelectedCourseTheoryOption } from './course-theory-selection';
 import {
     getCoursePracticeHours,
     getCoursePrice,
     getCourseTheoryHours,
-} from '../../../lib/course-variant-selection';
-import type { CourseVariant, SchoolCourse } from '../../../lib/schemas';
+} from './course-variant-selection';
+import type { CourseVariant, SchoolCourse } from './schemas';
 
 interface UseCourseCheckoutSelectionParams {
     course: SchoolCourse;

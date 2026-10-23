@@ -1,6 +1,7 @@
-import type { PaymentComplaint } from '@/lib/payments/schemas';
+import type { z } from 'zod';
 
-export type PaymentComplaintSupportStatus = Extract<
-    PaymentComplaint['status'],
-    'IN_REVIEW' | 'RESOLVED' | 'REJECTED' | 'CANCELLED'
+import type { paymentComplaintSupportStatusSchema } from '@/lib/payments/schemas/complaints';
+
+export type PaymentComplaintSupportStatus = z.infer<
+    typeof paymentComplaintSupportStatusSchema
 >;

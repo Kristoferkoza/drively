@@ -15,13 +15,13 @@ import type { LicenseCategoryCode } from '@/lib/category';
 import { SCHOOL_PAYMENTS_UNAVAILABLE_MESSAGE } from '../../lib/course-purchase-availability';
 import type { SchoolCourse } from '../../lib/schemas';
 import { useCourseCheckoutDraft } from '../../lib/use-course-checkout-draft';
+import { useCourseCheckoutSelection } from '../../lib/use-course-checkout-selection';
 import { courseCheckoutSchema, type CourseCheckoutInput } from '../lib/schemas';
 import { CheckoutHeader } from './CheckoutHeader';
 import { CoursePromotionCodeCard } from './CoursePromotionCodeCard';
 import { OrderSummaryCard } from './OrderSummaryCard';
 import { PayCTA } from './PayCTA';
 import { TermsCard } from './TermsCard';
-import { useCourseCheckoutSelection } from './course-checkout/use-course-checkout-selection';
 import { useCourseEnrollmentSubmit } from './course-checkout/use-course-enrollment-submit';
 
 interface CourseCheckoutProps {

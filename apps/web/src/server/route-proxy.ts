@@ -9,12 +9,14 @@ import { api } from './api';
 interface JsonPostProxyOptions<
     TRequest extends z.ZodType<object>,
     TResponse extends z.ZodType,
+    TParams,
 > {
     /** Validates the body before anything reaches the backend. */
     requestSchema: TRequest;
     /** Validates what comes back, so a contract drift fails here and not in a component. */
     responseSchema: TResponse;
-    path: string;
+    /** A route with dynamic segments builds the backend path from its params. */
+    path: string | ((params: TParams) => string);
     /** Shown when the body does not validate. Names what the caller got wrong. */
     invalidRequestMessage: string;
     /** Fallback when the backend refuses and says nothing readable. */
@@ -24,14 +26,18 @@ interface JsonPostProxyOptions<
 // The validation stays at the edge: an unparsed body never reaches the backend and
 // an unparsed answer never reaches a component.
 export const jsonPostProxy =
-    <TRequest extends z.ZodType<object>, TResponse extends z.ZodType>({
+    <
+        TRequest extends z.ZodType<object>,
+        TResponse extends z.ZodType,
+        TParams = unknown,
+    >({
         requestSchema,
         responseSchema,
         path,
         invalidRequestMessage,
         failureMessage,
-    }: JsonPostProxyOptions<TRequest, TResponse>) =>
-    async (request: Request) => {
+    }: JsonPostProxyOptions<TRequest, TResponse, TParams>) =>
+    async (request: Request, context: { params: Promise<TParams> }) => {
         const body: unknown = await request.json().catch(() => null);
         const parsedBody = requestSchema.safeParse(body);
 
@@ -42,7 +48,9 @@ export const jsonPostProxy =
             );
         }
 
-        const response = await api.post(path, parsedBody.data);
+        const backendPath =
+            typeof path === 'string' ? path : path(await context.params);
+        const response = await api.post(backendPath, parsedBody.data);
 
         if (!response.ok) {
             return NextResponse.json(

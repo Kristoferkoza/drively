@@ -33,7 +33,7 @@ export const PaymentComplaintCancelButton = ({
                         sessionUuid,
                         complaintUuid,
                     }),
-                    undefined,
+                    {},
                     'Nie udało się anulować zgłoszenia płatności.',
                 );
 

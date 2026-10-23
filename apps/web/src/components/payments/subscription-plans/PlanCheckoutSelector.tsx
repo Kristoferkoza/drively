@@ -10,7 +10,6 @@ import {
 } from '@/components/payments/checkout-button/PaymentCheckoutTerms';
 import {
     getCheckoutConsents,
-    getCheckoutPayload,
     getConsentSegments,
 } from '@/components/payments/checkout-button/checkout-helpers';
 import { useCheckoutSession } from '@/components/payments/checkout-button/use-checkout-session';
@@ -21,58 +20,13 @@ import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPrice } from '@/lib/payments/schemas';
 
-import { getPlanDescription } from './plan-helpers';
+import { getDefaultPriceCode, getPlanPresentation } from './plan-helpers';
 
 interface PlanCheckoutSelectorProps {
     prices: PaymentPrice[];
     buttonLabel: string;
     emptyMessage: string;
 }
-
-const preferredPriceCodes = [
-    'theory-monthly',
-    'premium-monthly',
-    'theory-quarterly',
-    'premium-yearly',
-    'theory-yearly',
-];
-
-const getDefaultPriceCode = (prices: PaymentPrice[]) => {
-    const preferredPrice = preferredPriceCodes
-        .map((code) => prices.find((price) => price.code === code))
-        .find(Boolean);
-
-    return preferredPrice?.code ?? prices[0]?.code ?? '';
-};
-
-const getPlanBadge = (price: PaymentPrice) => {
-    if (price.code.endsWith('monthly')) return 'Najpopularniejszy';
-    if (price.code.endsWith('quarterly')) return 'Najlepszy balans';
-    if (price.code.endsWith('yearly')) return 'Najniższy koszt';
-    if (price.code.includes('14-days')) return 'Szybki start';
-
-    return null;
-};
-
-const getPlanHighlights = (price: PaymentPrice) => {
-    if (price.code.includes('premium')) {
-        return ['Teoria i materiały Premium', 'Jeden dostęp do kilku modułów'];
-    }
-    if (price.code.includes('14-days')) {
-        return ['Pełny dostęp do teorii', 'Dobry wybór na ostatnią powtórkę'];
-    }
-    if (price.code.endsWith('monthly')) {
-        return ['Pełny dostęp do teorii', 'Wygodny start regularnej nauki'];
-    }
-    if (price.code.endsWith('quarterly')) {
-        return ['Pełny dostęp do teorii', 'Spokojny zapas na cały kurs'];
-    }
-    if (price.code.endsWith('yearly')) {
-        return ['Pełny dostęp do teorii', 'Najlepszy koszt w dłuższym okresie'];
-    }
-
-    return ['Pełny dostęp do teorii'];
-};
 
 const getMonthlyEquivalent = (price: PaymentPrice) => {
     if (!price.durationDays || price.durationDays < 28) return null;
@@ -131,7 +85,7 @@ export const PlanCheckoutSelector = ({
 
         setError('');
         terms.previewPromotionCode(
-            getCheckoutPayload({ priceCode: selectedPrice.code }),
+            { priceCode: selectedPrice.code },
             terms.promotionCode,
         );
     };
@@ -151,7 +105,7 @@ export const PlanCheckoutSelector = ({
         setError('');
         startCheckout(
             {
-                ...getCheckoutPayload({ priceCode: selectedPrice.code }),
+                priceCode: selectedPrice.code,
                 promotionCode: terms.promotionCode.trim() || undefined,
                 acceptedConsents: getCheckoutConsents(),
             },
@@ -177,7 +131,7 @@ export const PlanCheckoutSelector = ({
             >
                 {prices.map((price) => {
                     const isSelected = selectedPriceCode === price.code;
-                    const badge = getPlanBadge(price);
+                    const plan = getPlanPresentation(price);
                     const monthlyEquivalent = getMonthlyEquivalent(price);
 
                     return (
@@ -202,9 +156,11 @@ export const PlanCheckoutSelector = ({
                                     <p className="text-lg font-bold">
                                         {price.label}
                                     </p>
-                                    <p className="text-muted-foreground text-sm">
-                                        {getPlanDescription(price)}
-                                    </p>
+                                    {plan && (
+                                        <p className="text-muted-foreground text-sm">
+                                            {plan.description}
+                                        </p>
+                                    )}
                                 </div>
                                 <span
                                     className={cn(
@@ -232,11 +188,11 @@ export const PlanCheckoutSelector = ({
                                 )}
                             </div>
 
-                            <div className="space-y-2">
-                                {badge && <Badge>{badge}</Badge>}
-                                <ul className="text-muted-foreground space-y-1 text-xs">
-                                    {getPlanHighlights(price).map(
-                                        (highlight) => (
+                            {plan && (
+                                <div className="space-y-2">
+                                    {plan.badge && <Badge>{plan.badge}</Badge>}
+                                    <ul className="text-muted-foreground space-y-1 text-xs">
+                                        {plan.highlights.map((highlight) => (
                                             <li
                                                 key={highlight}
                                                 className="flex items-start gap-2"
@@ -247,10 +203,10 @@ export const PlanCheckoutSelector = ({
                                                 />
                                                 <span>{highlight}</span>
                                             </li>
-                                        ),
-                                    )}
-                                </ul>
-                            </div>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
                         </button>
                     );
                 })}

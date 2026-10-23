@@ -10,50 +10,31 @@ import {
 } from '@/components/payments/checkout-button/PaymentCheckoutTerms';
 import {
     getCheckoutConsents,
-    getCheckoutPayload,
     getConsentSegments,
 } from '@/components/payments/checkout-button/checkout-helpers';
-import type {
-    PaymentCheckoutSourceType,
-    PaymentSchoolServiceCheckoutItem,
-} from '@/components/payments/checkout-button/types';
+import type { PaymentSchoolServiceCheckoutItem } from '@/components/payments/checkout-button/types';
 import { useCheckoutSession } from '@/components/payments/checkout-button/use-checkout-session';
 import { Button } from '@/components/ui/button';
 
 interface PaymentCheckoutButtonProps {
     children: ReactNode;
-    priceCode?: string;
-    sourceType?: PaymentCheckoutSourceType;
-    sourceUuid?: string;
-    quantity?: number;
-    schoolServiceItems?: PaymentSchoolServiceCheckoutItem[];
+    schoolServiceItems: PaymentSchoolServiceCheckoutItem[];
     className?: string;
-    size?: 'default' | 'sm' | 'xs';
-    variant?: 'default' | 'outline' | 'secondary';
     disabled?: boolean;
     errorMessage?: string;
 }
 
 export const PaymentCheckoutButton = ({
     children,
-    priceCode,
-    sourceType,
-    sourceUuid,
-    quantity,
     schoolServiceItems,
     className,
-    size = 'default',
-    variant = 'default',
     disabled = false,
     errorMessage = 'Nie udało się utworzyć płatności.',
 }: PaymentCheckoutButtonProps) => {
-    const checkoutPayload = getCheckoutPayload({
-        priceCode,
-        sourceType,
-        sourceUuid,
-        quantity,
+    const checkoutPayload = {
+        sourceType: 'school_service',
         schoolServiceItems,
-    });
+    } as const;
     const checkoutContextKey = JSON.stringify(checkoutPayload);
     const terms = useCheckoutTerms(checkoutContextKey);
     const { isCheckoutPending, startCheckout } =
@@ -71,7 +52,7 @@ export const PaymentCheckoutButton = ({
     const isCheckoutDisabled = disabled || isCheckoutPending || !terms.accepted;
     const isPromotionPreviewDisabled =
         disabled || terms.isPreviewPending || !terms.promotionCode.trim();
-    const consentSegments = getConsentSegments(sourceType);
+    const consentSegments = getConsentSegments('school_service');
 
     const handleCheckout = () => {
         if (!terms.accepted) {
@@ -86,7 +67,7 @@ export const PaymentCheckoutButton = ({
             {
                 ...checkoutPayload,
                 promotionCode: terms.promotionCode.trim() || undefined,
-                acceptedConsents: getCheckoutConsents(sourceType),
+                acceptedConsents: getCheckoutConsents('school_service'),
             },
             setError,
         );
@@ -110,8 +91,6 @@ export const PaymentCheckoutButton = ({
             />
             <Button
                 type="button"
-                size={size}
-                variant={variant}
                 icon={CreditCard}
                 iconPosition="end"
                 className={className}

@@ -7,23 +7,18 @@ import type { CourseTheoryMode } from '@/lib/course-theory-options';
 import { searchRoutes } from '@/lib/routes';
 
 import { getCoursePurchaseUnavailableReason } from '../lib/course-purchase-availability';
-import {
-    getSelectedCourseServiceAddonDetails,
-    normalizeCourseServiceAddonQuantity,
-} from '../lib/course-service-addon-selection';
+import { normalizeCourseServiceAddonQuantity } from '../lib/course-service-addon-selection';
 import {
     getCourseTheoryOptionChoices,
-    getSelectedCourseTheoryOption,
     sanitizeCourseTheoryMode,
 } from '../lib/course-theory-selection';
 import {
-    getCoursePracticeHours,
-    getCoursePrice,
     getCourseTheoryHours,
     getSelectedCourseVariant,
 } from '../lib/course-variant-selection';
 import type { SchoolCourse } from '../lib/schemas';
 import { useCourseCheckoutDraft } from '../lib/use-course-checkout-draft';
+import { useCourseCheckoutSelection } from '../lib/use-course-checkout-selection';
 import { CourseEnrollmentHeader } from './CourseEnrollmentHeader';
 import { CourseRequirementsCard } from './CourseRequirementsCard';
 import { CourseServiceAddonsSection } from './CourseServiceAddonsSection';
@@ -52,12 +47,19 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
         setSelectedTheoryMode,
     } = useCourseCheckoutDraft(course);
 
-    const selectedBasePrice = getCoursePrice(course, selectedVariant);
-    const selectedTheoryHours = getCourseTheoryHours(course, selectedVariant);
-    const selectedPracticeHours = getCoursePracticeHours(
+    const {
+        coursePrice: selectedBasePrice,
+        practiceHours: selectedPracticeHours,
+        selectedServiceAddons: selectedServiceAddonDetails,
+        selectedTheoryOption,
+        theoryHours: selectedTheoryHours,
+        totalPrice,
+    } = useCourseCheckoutSelection({
         course,
+        selectedServiceAddons,
         selectedVariant,
-    );
+        selectedTheoryMode,
+    });
 
     const theoryOptionChoices = useMemo(
         () =>
@@ -67,38 +69,6 @@ const CourseEnrollmentContent = ({ course }: { course: SchoolCourse }) => {
             ),
         [course.theoryOptions, selectedTheoryHours],
     );
-
-    const selectedTheoryOption = useMemo(
-        () =>
-            getSelectedCourseTheoryOption(
-                course.theoryOptions,
-                selectedTheoryHours,
-                selectedTheoryMode,
-            ),
-        [course.theoryOptions, selectedTheoryHours, selectedTheoryMode],
-    );
-
-    const selectedServiceAddonDetails = useMemo(
-        () =>
-            getSelectedCourseServiceAddonDetails(
-                course.serviceAddons,
-                selectedServiceAddons,
-            ),
-        [course.serviceAddons, selectedServiceAddons],
-    );
-
-    const totalPrice = useMemo(() => {
-        const serviceAddonsTotal = selectedServiceAddonDetails.reduce(
-            (sum, selectedAddon) => sum + selectedAddon.totalPrice,
-            0,
-        );
-
-        return (
-            selectedBasePrice +
-            selectedTheoryOption.priceDelta +
-            serviceAddonsTotal
-        );
-    }, [selectedBasePrice, selectedServiceAddonDetails, selectedTheoryOption]);
 
     const changeServiceAddonQuantity = (
         addonUuid: string,

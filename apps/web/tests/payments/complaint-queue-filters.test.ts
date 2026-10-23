@@ -8,6 +8,7 @@ import {
     resolveComplaintStatusFilter,
 } from '@/app/(dashboard)/platnosci/reklamacje/components/complaint-admin-helpers';
 import type { PaymentComplaint } from '@/lib/payments/schemas';
+import { paymentComplaintStatusSchema } from '@/lib/payments/schemas/complaints';
 
 const complaint = (
     overrides: Partial<PaymentComplaint> = {},
@@ -42,6 +43,12 @@ describe('complaint queue filters', () => {
             buildComplaintStatusFilterHref('OPEN'),
             '/platnosci/reklamacje?status=OPEN',
         );
+    });
+
+    it('reads every complaint status as its own filter', () => {
+        for (const status of paymentComplaintStatusSchema.options) {
+            assert.equal(resolveComplaintStatusFilter(status), status);
+        }
     });
 
     it('drops a value the backend does not filter on', () => {

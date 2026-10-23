@@ -64,7 +64,6 @@ export const StandaloneServicesSummary = ({
             )}
 
             <PaymentCheckoutButton
-                sourceType="school_service"
                 schoolServiceItems={checkoutItems}
                 className="w-full"
                 disabled={selectedServices.length === 0}

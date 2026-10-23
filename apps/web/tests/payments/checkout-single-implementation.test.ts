@@ -25,6 +25,19 @@ describe('every way into checkout shares one implementation', () => {
         );
     });
 
+    it('derives the chosen theory and add-ons in one hook', () => {
+        assert.deepEqual(
+            filesCalling(
+                /\bgetSelectedCourse(?:TheoryOption|ServiceAddonDetails)\(/,
+            ).filter(
+                (file) =>
+                    !file.endsWith('/course-theory-selection.ts') &&
+                    !file.endsWith('/course-service-addon-selection.ts'),
+            ),
+            [`${COURSE_LIB}/use-course-checkout-selection.ts`],
+        );
+    });
+
     it('parses a stored add-on selection in one place', () => {
         assert.deepEqual(filesCalling(/'quantity' in item/), [
             `${COURSE_LIB}/course-checkout-draft.ts`,
