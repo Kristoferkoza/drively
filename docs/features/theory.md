@@ -82,9 +82,13 @@ błędny, a serwer odrzuca koniec nie późniejszy niż teraz z kodem
 wpisać z datą wsteczną. Kursant widzi datę końca u siebie, na karcie dostępu w
 module teorii.
 Powodu, notatki ani e-maila osoby, która nadała dostęp, kursant nie widzi w
-aplikacji: to wpis dla szkoły i operatora, a w polu „Powód” bywa np. „zaległość
-300 zł”. Kopia danych konta (art. 15 RODO) obejmuje dziś powód i referencję;
-czy tak ma zostać, rozstrzyga RODO-03 w `docs/backlog/zadania.md`.
+aplikacji: to wpis dla szkoły i operatora. Powód trafia natomiast do kopii danych
+konta (art. 15 RODO, sekcja `dostepy`) razem z referencją, bo notatka o osobie
+bywa jej daną osobową. Dlatego okno nadania mówi pod polem „Powód”, że kursant go
+zobaczy, a w polu nie powinno być nic, czego szkoła nie powiedziałaby mu wprost.
+Kopia nie zawiera, kto nadał dostęp, ani metadanych nadania: to dane osoby
+trzeciej (art. 15 ust. 4). Ten zakres czeka na potwierdzenie prawnika przy
+przeglądzie umowy powierzenia.
 
 Najdalsza data, jaką biuro może wskazać, to **rok od dziś**. Jedno naciśnięcie
 klawisza robi z 2027 roku 2207, a stu lat darmowej teorii nic dalej by nie

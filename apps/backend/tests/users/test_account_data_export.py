@@ -8,6 +8,8 @@ from rest_framework.test import APIClient
 from apps.common.models import SupportReport
 from apps.driver_zone.choices import LearnerDeclarationKind
 from apps.driver_zone.models import LearnerDeclaration
+from apps.payments.choices import PaymentEntitlementGrantSource
+from apps.payments.models import PaymentEntitlement
 from apps.schools.models import CandidateProfile
 from apps.users.models import UserLoginEvent
 from apps.users.services.data_export import NOT_EXPORTED, SECRET_FIELD_MARKERS, SECTIONS
@@ -120,3 +122,28 @@ def test_export_carries_the_candidate_profile_declarations_and_reports():
     assert sections["profil-kandydata"][0]["pkk_number"] == "12345678901234567890"
     assert sections["strefa-kierowcy-deklaracje"][0]["note"] == "Sprawa KK.123"
     assert sections["zgloszenia-problemow"][0]["message"] == "Nie działa kalendarz."
+
+
+def test_export_carries_the_grant_reason_but_not_who_granted_it():
+    person = create_person("dostep@example.com")
+    clerk = create_person("biuro@example.com")
+    PaymentEntitlement.objects.create(
+        user=person,
+        code="theory_access",
+        label="Dostęp do teorii od OSK Test",
+        grant_source=PaymentEntitlementGrantSource.SCHOOL,
+        granted_by=clerk,
+        grant_reason="Kurs opłacony gotówką w biurze",
+        metadata={"sourceType": "school", "sourceId": "osk-test"},
+    )
+
+    sections = {
+        section["nazwa"]: section["dane"]
+        for section in json.loads(_export(person).content)["sekcje"]
+    }
+
+    [grant] = sections["dostepy"]
+    assert grant["grant_reason"] == "Kurs opłacony gotówką w biurze"
+    assert {"code", "label", "grant_source", "grant_reference", "expires_at"} <= grant.keys()
+    assert "granted_by_id" not in grant
+    assert "metadata" not in grant

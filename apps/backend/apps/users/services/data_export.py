@@ -32,6 +32,7 @@ class ExportSection:
     description: str
     model: str
     owner_field: str = "user"
+    omitted_fields: tuple[str, ...] = ()
 
 
 # Ordered the way a person would look for things: the account first, then what
@@ -193,8 +194,13 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="dostepy",
-        description="Wykupione dostępy i ich okresy ważności.",
+        description=(
+            "Wykupione i nadane dostępy, ich okresy ważności oraz powód, który podała "
+            "szkoła albo obsługa, nadając dostęp."
+        ),
         model="payments.PaymentEntitlement",
+        # Who granted it and the grant's bookkeeping are a third party's data (GDPR art. 15(4)).
+        omitted_fields=("granted_by_id", "metadata"),
     ),
     ExportSection(
         key="subskrypcje",
@@ -300,7 +306,8 @@ def _exported_field_names(model) -> list[str]:
 def _section_rows(section: ExportSection, user: User) -> list[dict]:
     model = apps.get_model(section.model)
     queryset: QuerySet = model.objects.filter(**{section.owner_field: user})
-    return list(queryset.values(*_exported_field_names(model)))
+    fields = [name for name in _exported_field_names(model) if name not in section.omitted_fields]
+    return list(queryset.values(*fields))
 
 
 def build_user_data_export(user: User) -> dict:

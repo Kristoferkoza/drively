@@ -75,6 +75,7 @@ export const StudentTheoryAccessDialog = ({
                 name="reason"
                 label="Powód"
                 placeholder="Kurs opłacony gotówką w biurze"
+                description="Kursant zobaczy ten powód w kopii swoich danych pobranej z konta."
             />
         </EntityFormDialog>
     );
