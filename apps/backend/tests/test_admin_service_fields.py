@@ -17,6 +17,8 @@ from apps.schools.models import (
     CourseDocument,
     CourseDocumentStatus,
     DrivingLessonStatus,
+    LessonEntryAmendment,
+    LessonEntryAmendmentStatus,
     LessonOfficialEntry,
     LessonOfficialEntryStatus,
 )
@@ -141,12 +143,10 @@ def test_an_admin_save_keeps_the_course_document_status(admin_client):
     assert document.verified_at is None
 
 
-@pytest.mark.parametrize("locked", [True, False], ids=["locked", "signed"])
-def test_a_signed_entry_is_read_only_in_admin(admin_client, locked):
+def _signed_entry(locked=False):
     _, _, school, enrollment, _, lesson = create_lesson_fixture()
     now = timezone.now()
-    locked_at = now if locked else None
-    entry = LessonOfficialEntry.objects.create(
+    return LessonOfficialEntry.objects.create(
         lesson=lesson,
         school=school,
         enrollment=enrollment,
@@ -159,8 +159,14 @@ def test_a_signed_entry_is_read_only_in_admin(admin_client, locked):
         status=LessonOfficialEntryStatus.LOCKED if locked else LessonOfficialEntryStatus.SIGNED,
         instructor_signed_at=now,
         student_signed_at=now,
-        locked_at=locked_at,
+        locked_at=now if locked else None,
     )
+
+
+@pytest.mark.parametrize("locked", [True, False], ids=["locked", "signed"])
+def test_a_signed_entry_is_read_only_in_admin(admin_client, locked):
+    entry = _signed_entry(locked)
+    locked_at = entry.locked_at
 
     changed = _save_in_admin(
         admin_client, entry, locked_at_0="", locked_at_1="", duration_minutes=45
@@ -174,3 +180,41 @@ def test_a_signed_entry_is_read_only_in_admin(admin_client, locked):
     entry.refresh_from_db()
     assert entry.locked_at == locked_at
     assert entry.duration_minutes == 90
+
+
+@pytest.mark.parametrize(
+    "status",
+    [LessonEntryAmendmentStatus.PENDING, LessonEntryAmendmentStatus.APPROVED],
+    ids=["pending", "resolved"],
+)
+def test_an_amendment_is_read_only_in_admin(admin_client, status):
+    entry = _signed_entry()
+    resolved_at = None if status == LessonEntryAmendmentStatus.PENDING else timezone.now()
+    amendment = LessonEntryAmendment.objects.create(
+        official_entry=entry,
+        school=entry.school,
+        lesson=entry.lesson,
+        status=status,
+        field_name="kilometers",
+        field_label="Kilometry",
+        old_value_hash="a" * 64,
+        new_value="12.0",
+        reason="Pomyłka w przebiegu.",
+        resolved_at=resolved_at,
+    )
+    url = reverse("admin:schools_lessonentryamendment_change", args=[amendment.pk])
+
+    viewed = admin_client.get(url)
+    added = admin_client.get(reverse("admin:schools_lessonentryamendment_add"))
+    changed = _save_in_admin(
+        admin_client, amendment, new_value="120.0", resolved_at_0="", resolved_at_1=""
+    )
+    deleted = admin_client.post(
+        reverse("admin:schools_lessonentryamendment_delete", args=[amendment.pk]), {"post": "yes"}
+    )
+
+    assert viewed.status_code == 200
+    assert (added.status_code, changed.status_code, deleted.status_code) == (403, 403, 403)
+    amendment.refresh_from_db()
+    assert amendment.new_value == "12.0"
+    assert amendment.resolved_at == resolved_at

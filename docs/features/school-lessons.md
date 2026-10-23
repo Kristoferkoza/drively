@@ -545,9 +545,10 @@ wyjścia po zauważeniu błędu we własnym podpisanym wpisie.
 Po zamknięciu wpisu nic go już nie zmienia wprost, **zgłasza się korektę**,
 którą zatwierdza szkoła. Dotyczy to także zespołu Drively: w panelu
 administracyjnym Django wpis podpisany choćby przez jedną stronę jest tylko
-do odczytu, a statusu lekcji ani wpisu nie da się tam zmienić. Formularz pyta
-o pole, nową wartość i **powód**,
-i to powód jest tą połową, na której recenzent naprawdę podejmuje decyzję.
+do odczytu, a statusu lekcji ani wpisu nie da się tam zmienić. Sama korekta,
+oczekująca czy rozstrzygnięta, też jest tam tylko do podglądu: nie da się jej
+dodać, przepisać ani usunąć. Formularz pyta o pole, nową wartość i
+**powód**, i to powód jest tą połową, na której recenzent naprawdę podejmuje decyzję.
 Pole do korekty zaczyna puste („Wybierz pole do korekty”), bo pierwsze pole z
 listy nie jest niczyim wyborem; zapis bez niego pokazuje „Wybierz pole do
 korekty.” pod tym polem. Brak nowej wartości albo powodu jest zgłaszany tak samo,
