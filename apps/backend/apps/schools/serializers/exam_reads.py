@@ -2,7 +2,7 @@ from uuid import UUID
 
 from rest_framework import serializers
 
-from ..exam_rules import exam_result_can_be_recorded
+from ..exam_rules import can_record_exam_result
 from ..models import (
     CourseExam,
     SchoolStaffDataScope,
@@ -96,7 +96,7 @@ class CourseExamSerializer(serializers.ModelSerializer):
         return exam.examiner.user.uuid if exam.examiner_id else None
 
     def get_canRecordResult(self, exam) -> bool:
-        return exam_result_can_be_recorded(exam.scheduled_at)
+        return can_record_exam_result(exam)
 
     def get_examinerName(self, exam) -> str:
         return get_user_display_name(exam.examiner.user) if exam.examiner_id else ""

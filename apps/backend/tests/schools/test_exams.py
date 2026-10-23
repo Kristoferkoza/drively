@@ -2001,3 +2001,41 @@ def test_a_word_theory_exam_past_its_term_says_a_result_can_be_recorded():
 
     assert created.status_code == 201
     assert created.data["canRecordResult"] is True
+
+
+def test_a_student_can_not_record_a_result_on_a_cancelled_word_exam():
+    student = create_user("word-theory-cancelled-student@example.com")
+    school = create_school("OSK WORD Teoria Odwolana")
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    client = authenticated_client(student)
+    exams_url = f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/"
+    created = client.post(
+        exams_url,
+        {"examType": "THEORY", "status": "SCHEDULED", "scheduledAt": "2026-06-01T09:00:00Z"},
+        format="json",
+    )
+    exam = CourseExam.objects.get(uuid=created.data["uuid"])
+    exam.status = CourseExamStatus.CANCELLED
+    exam.save(update_fields=["status"])
+
+    listed = client.get(exams_url)
+    assert listed.data[0]["canRecordResult"] is False
+
+    refused = client.patch(
+        f"{exams_url}{exam.uuid}/",
+        {"examType": "THEORY", "status": "PASSED", "theoryPoints": 70},
+        format="json",
+    )
+
+    assert refused.status_code == 400
+    assert refused.data["codes"] == ["exam_cancelled"]
+    exam.refresh_from_db()
+    assert exam.status == CourseExamStatus.CANCELLED
+    assert exam.theory_points is None

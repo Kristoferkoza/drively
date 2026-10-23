@@ -87,7 +87,10 @@ Wynik egzaminu wewnętrznego (zdany albo niezdany, punkty, wynik praktyki) i
 wynik teorii w WORD zapisują się dopiero po terminie: dopóki termin jest w
 przyszłości, zapis z wynikiem kończy się odmową serwera, także przez API, a sam
 termin bez wyniku zapisuje się normalnie. Egzamin w odpowiedzi mówi, czy wynik
-można już wpisać, i formularz wyniku pokazuje się tylko wtedy.
+można już wpisać (termin minął i egzamin nie jest odwołany), i formularz wyniku
+pokazuje się tylko wtedy. Odwołanego egzaminu WORD kursant nie zmienia wcale:
+serwer odmawia każdej jego zmiany, także z wynikiem, a egzamin zdawany w innym
+dniu kursant dodaje jako nowy termin.
 
 Jeśli dwie osoby edytują ten sam egzamin niemal jednocześnie (na przykład dwóch
 pracowników biura wpisuje wynik tego samego sprawdzianu), zapisuje się tylko

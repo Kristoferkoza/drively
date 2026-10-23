@@ -124,7 +124,6 @@ export const CourseExamsCard = ({
                                     {isCourseActive &&
                                         exam.examKind === 'STATE' &&
                                         exam.examType === 'THEORY' &&
-                                        exam.status !== 'CANCELLED' &&
                                         exam.canRecordResult && (
                                             <StateTheoryResultForm
                                                 exam={exam}

@@ -109,6 +109,17 @@ def save_course_exam(data, *, user, allowed_kind, membership=None, enrollment=No
     if data["examKind"] != allowed_kind:
         message, code = KIND_REFUSALS[allowed_kind]
         raise ValidationError(message, code=code)
+    # The term half of `can_record_exam_result` is the serializer's, checked against the term sent.
+    if (
+        membership is None
+        and instance is not None
+        and instance.status == CourseExamStatus.CANCELLED
+    ):
+        raise ValidationError(
+            "Ten egzamin jest odwołany i nie przyjmuje już wyniku ani zmian. "
+            "Jeśli egzamin odbył się w innym terminie, dodaj ten termin.",
+            code="exam_cancelled",
+        )
 
     enrollment = _resolve_exam_enrollment(data, membership=membership, enrollment=enrollment)
     if instance is None:
