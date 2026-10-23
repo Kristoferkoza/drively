@@ -10,10 +10,10 @@ from django.utils import timezone
 from apps.common.brand import EVENTS_LOGGER
 from apps.common.observability import log_event
 
-from ..billing_documents import issue_demo_billing_document_for_session
 from ..catalog_sync import get_price_or_raise, get_product_or_raise
+from ..checkout_lifecycle.finalization import apply_terminal_checkout_effects
+from ..checkout_lifecycle.transactions import create_transaction_for_session
 from ..choices import (
-    CheckoutSessionStatus,
     PaymentProviderEventType,
     PaymentScenario,
 )
@@ -22,8 +22,6 @@ from ..consents import (
     record_checkout_consents,
     validate_checkout_consents,
 )
-from ..demo_provider import create_transaction_for_session
-from ..entitlements import grant_entitlements_for_session
 from ..events import build_provider_event_id, record_provider_event
 from ..fees import calculate_commission, calculate_provider_fee
 from ..models import (
@@ -36,11 +34,9 @@ from ..notifications import notify_checkout_terminal_status
 from ..orders import ensure_order_for_session
 from ..promotions import (
     calculate_promotion,
-    cancel_promotion_redemptions_for_session,
     create_promotion_redemption_for_session,
 )
 from ..providers import CheckoutIntent, get_active_provider_adapter
-from ..statuses import is_terminal_checkout_status
 from .references import (
     build_checkout_return_url,
     build_checkout_status_url,
@@ -338,15 +334,9 @@ def create_checkout_session(
     create_promotion_redemption_for_session(session=session, promotion=promotion)
     ensure_order_for_session(session)
     create_transaction_for_session(session, provider_status=provider_status)
-
-    if session.status == CheckoutSessionStatus.SUCCEEDED:
-        grant_entitlements_for_session(session)
-        issue_demo_billing_document_for_session(session=session)
-    elif is_terminal_checkout_status(session.status):
-        cancel_promotion_redemptions_for_session(
-            session=session,
-            reason=session.failure_reason or session.status,
-        )
+    apply_terminal_checkout_effects(
+        session, cancellation_reason=session.failure_reason or session.status
+    )
     notify_checkout_terminal_status(session)
 
     return CheckoutResult(session=session)

@@ -1,6 +1,5 @@
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import transaction
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from apps.licensing.models import LicenseCategory
@@ -182,45 +181,6 @@ def ensure_service_order(
         category_code=category_code,
     )
     return order
-
-
-@transaction.atomic
-def ensure_school_service_order_for_session(session):
-    if session.source_type != "school_service":
-        return None
-
-    metadata = session.metadata or {}
-    if metadata.get("serviceItems"):
-        return ensure_standalone_service_orders_for_session(session)
-
-    if not session.source_id:
-        return None
-
-    service = get_object_or_404(
-        SchoolService.objects.select_related("school").prefetch_related("categories"),
-        uuid=session.source_id,
-    )
-    quantity = int(metadata.get("quantity") or 1)
-    unit_price = int(metadata.get("unitPrice") or session.amount)
-    order_metadata = {
-        "checkoutSessionUuid": str(session.uuid),
-        "providerReference": session.provider_reference,
-        "schoolUuid": str(service.school.uuid),
-        "serviceUuid": str(service.uuid),
-        "purchaseContext": metadata.get("purchaseContext") or "STANDALONE",
-        "hasSchoolCourse": bool(metadata.get("hasSchoolCourse")),
-        "unitLabel": metadata.get("unitLabel") or service.unit_label,
-    }
-
-    return ensure_service_order(
-        session=session,
-        service=service,
-        quantity=quantity,
-        unit_price=unit_price,
-        total_amount=int(metadata.get("serviceAmount") or session.amount),
-        source_label=session.source_label,
-        metadata=order_metadata,
-    )
 
 
 def _ensure_service_orders_for_lines(

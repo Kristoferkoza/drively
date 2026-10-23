@@ -6,12 +6,12 @@ Everything above is provider-specific and from here down the two providers were 
 from django.utils import timezone
 
 from ..choices import PaymentProviderEventStatus
-from ..demo_provider import update_latest_transaction_for_webhook
 from ..models import PaymentProviderEvent
 from ..notifications import notify_checkout_terminal_status
 from ..orders import ensure_order_for_session
 from ..statuses import is_terminal_checkout_status
 from .finalization import apply_terminal_checkout_effects
+from .transactions import update_latest_transaction_for_webhook
 
 
 def settle_checkout_event(

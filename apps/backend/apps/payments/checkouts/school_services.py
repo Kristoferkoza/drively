@@ -31,22 +31,19 @@ class SchoolServiceCheckoutItemDetails:
 
 
 @dataclass(frozen=True)
-class SchoolServiceCheckoutDetails:
-    service: "SchoolService"
-    quantity: int
-    unit_price: int
-    total_amount: int
-    source_label: str
-    has_school_course: bool
-
-
-@dataclass(frozen=True)
 class SchoolServiceBundleCheckoutDetails:
     school: "DrivingSchool"
     items: list[SchoolServiceCheckoutItemDetails]
     total_amount: int
     source_label: str
     has_school_course: bool
+
+    @property
+    def source_id(self) -> str:
+        # One service is its own source; a basket of several is the school's.
+        if len(self.items) == 1:
+            return str(self.items[0].service.uuid)
+        return str(self.school.uuid)
 
 
 def build_school_service_source_label(*, service, quantity: int) -> str:
@@ -207,28 +204,6 @@ def resolve_school_service_checkout_bundle_details(
     )
 
 
-def resolve_school_service_checkout_details(
-    *,
-    user,
-    service_uuid,
-    quantity: int,
-) -> SchoolServiceCheckoutDetails:
-    bundle_details = resolve_school_service_checkout_bundle_details(
-        user=user,
-        service_uuid=service_uuid,
-        quantity=quantity,
-    )
-    item = bundle_details.items[0]
-    return SchoolServiceCheckoutDetails(
-        service=item.service,
-        quantity=item.quantity,
-        unit_price=item.unit_price,
-        total_amount=item.total_amount,
-        source_label=item.source_label,
-        has_school_course=item.has_school_course,
-    )
-
-
 def create_school_service_checkout(
     *,
     user,
@@ -273,10 +248,6 @@ def create_school_service_checkout(
             }
         )
 
-    source_id = (
-        str(primary_item.service.uuid) if len(details.items) == 1 else str(details.school.uuid)
-    )
-
     # One transaction, so the seller check holds its lock until the session is written.
     with transaction.atomic():
         return create_dynamic_checkout_session(
@@ -286,7 +257,7 @@ def create_school_service_checkout(
             commission_rate=SCHOOL_SERVICE_COMMISSION_RATE,
             scenario=scenario,
             source_type="school_service",
-            source_id=source_id,
+            source_id=details.source_id,
             source_label=details.source_label,
             seller_account=get_school_seller_account_for_sale(details.school),
             metadata=metadata,

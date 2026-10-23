@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from .choices import CheckoutSessionStatus, PaymentPayoutStatus, PaymentRefundStatus
 from .models import PaymentCheckoutSession, PaymentPayout, PaymentRefund, PaymentSellerAccount
-from .refunds import get_refunded_amount_for_session
+from .refunds import get_loaded_refunded_amount
 
 # A draft, a failed or a cancelled payout settles nothing, so its sales stay pending.
 LIVE_PAYOUT_STATUSES = (PaymentPayoutStatus.PENDING, PaymentPayoutStatus.PAID)
@@ -234,7 +234,7 @@ def serialize_checkout_session_for_settlement(session: PaymentCheckoutSession) -
         "providerFeeAmount": session.provider_fee_amount,
         "sellerAmount": session.seller_amount,
         "providerNetAmount": max(0, session.seller_amount - session.provider_fee_amount),
-        "refundedAmount": get_refunded_amount_for_session(session),
+        "refundedAmount": get_loaded_refunded_amount(session),
         "currency": session.currency,
         "completedAt": session.completed_at,
     }
@@ -262,6 +262,7 @@ def build_seller_settlement_details(
     transactions = (
         get_succeeded_checkout_sessions_for_seller(seller_account)
         .select_related("product")
+        .prefetch_related("refunds")
         .order_by("-completed_at", "-created_at")
     )
 

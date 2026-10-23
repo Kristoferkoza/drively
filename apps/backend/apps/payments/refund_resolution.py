@@ -21,7 +21,7 @@ from .models import (
 from .notifications import notify_payment_refund_failed, notify_payment_refund_succeeded
 from .providers import RefundIntent, UnknownPaymentProvider, get_provider_adapter
 from .refunds import (
-    _provider_order_id,
+    build_refund_intent,
     revoke_access_after_full_refund,
     update_order_status_after_refund,
 )
@@ -218,9 +218,8 @@ def _operator_refund_status(refund: PaymentRefund) -> str | None:
 
 
 def _refund_intent(refund: PaymentRefund) -> RefundIntent:
-    return RefundIntent(
-        provider_reference=refund.checkout_session.provider_reference,
-        order_id=_provider_order_id(refund.checkout_session),
+    return build_refund_intent(
+        session=refund.checkout_session,
         amount=refund.amount,
         currency=refund.currency,
         reference=refund.provider_reference,

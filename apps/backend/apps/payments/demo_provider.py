@@ -1,8 +1,7 @@
 import hashlib
 import hmac
 import time
-from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from django.conf import settings
 from django.core.cache import cache
@@ -15,9 +14,7 @@ from .choices import (
     PaymentTransactionStatus,
 )
 from .constants import DEMO_WEBHOOK_TOLERANCE_SECONDS
-from .events import build_provider_event_id, record_provider_event
 from .exceptions import PaymentCheckoutError
-from .models import PaymentCheckoutSession, PaymentTransaction
 
 if TYPE_CHECKING:
     from .providers.base import CheckoutRegistration
@@ -119,96 +116,6 @@ def get_demo_webhook_status_for_event_type(event_type: str) -> dict:
     raise PaymentCheckoutError("Nieobsługiwany typ zdarzenia demo operatora.")
 
 
-def _create_session_transaction(
-    session: PaymentCheckoutSession, *, status, failure_reason, processed_at, metadata
-) -> PaymentTransaction:
-    return PaymentTransaction.objects.create(
-        checkout_session=session,
-        provider=session.provider,
-        provider_reference=f"{session.provider_reference}-TXN-1",
-        status=status,
-        amount=session.amount,
-        provider_fee_amount=session.provider_fee_amount,
-        currency=session.currency,
-        failure_reason=failure_reason,
-        processed_at=processed_at,
-        metadata={**metadata, "sourceType": session.source_type, "sourceId": session.source_id},
-    )
-
-
-def get_latest_transaction_for_session(
-    session: PaymentCheckoutSession,
-) -> PaymentTransaction | None:
-    return session.transactions.order_by("-created_at").first()
-
-
-def update_latest_transaction_for_webhook(
-    *,
-    session: PaymentCheckoutSession,
-    provider_status: Mapping[str, Any],
-) -> PaymentTransaction:
-    payment_transaction = get_latest_transaction_for_session(session)
-    if payment_transaction is None:
-        return _create_session_transaction(
-            session,
-            status=provider_status["transaction_status"],
-            failure_reason=provider_status["failure_reason"],
-            processed_at=provider_status["processed_at"],
-            metadata={"source": "demo_webhook"},
-        )
-
-    metadata = dict(payment_transaction.metadata or {})
-    metadata["lastWebhookStatus"] = provider_status["transaction_status"]
-    payment_transaction.status = provider_status["transaction_status"]
-    payment_transaction.failure_reason = provider_status["failure_reason"]
-    payment_transaction.processed_at = provider_status["processed_at"]
-    payment_transaction.metadata = metadata
-    payment_transaction.save(
-        update_fields=(
-            "status",
-            "failure_reason",
-            "processed_at",
-            "metadata",
-            "updated_at",
-        )
-    )
-    return payment_transaction
-
-
-def update_latest_transaction_for_expired_checkout(
-    *,
-    session: PaymentCheckoutSession,
-    expired_at,
-) -> PaymentTransaction:
-    payment_transaction = get_latest_transaction_for_session(session)
-    if payment_transaction is None:
-        return _create_session_transaction(
-            session,
-            status=PaymentTransactionStatus.EXPIRED,
-            failure_reason=session.failure_reason,
-            processed_at=expired_at,
-            metadata={"source": "checkout_expiration"},
-        )
-
-    metadata = dict(payment_transaction.metadata or {})
-    metadata["expiredBy"] = "checkout_expiration"
-    metadata["expiredAt"] = expired_at.isoformat()
-    payment_transaction.status = PaymentTransactionStatus.EXPIRED
-    payment_transaction.failure_reason = session.failure_reason
-    payment_transaction.processed_at = expired_at
-    payment_transaction.metadata = metadata
-    payment_transaction.save(
-        update_fields=(
-            "status",
-            "failure_reason",
-            "processed_at",
-            "metadata",
-            "updated_at",
-        )
-    )
-    return payment_transaction
-
-
 def get_demo_provider_status_for_scenario(scenario: str) -> "CheckoutRegistration":
     now = timezone.now()
     if scenario == PaymentScenario.FAILURE:
@@ -259,34 +166,3 @@ def get_demo_provider_status_for_scenario(scenario: str) -> "CheckoutRegistratio
         "completed_at": now,
         "processed_at": now,
     }
-
-
-def create_transaction_for_session(
-    session: PaymentCheckoutSession,
-    *,
-    provider_status: Mapping[str, Any],
-) -> PaymentTransaction:
-    payment_transaction = _create_session_transaction(
-        session,
-        status=provider_status["transaction_status"],
-        failure_reason=provider_status["failure_reason"],
-        processed_at=provider_status["processed_at"],
-        metadata={"scenario": session.scenario},
-    )
-    record_provider_event(
-        event_type=PaymentProviderEventType.TRANSACTION_CREATED,
-        event_id=build_provider_event_id(
-            provider_reference=payment_transaction.provider_reference,
-            event_type=PaymentProviderEventType.TRANSACTION_CREATED,
-        ),
-        checkout_session=session,
-        payment_transaction=payment_transaction,
-        payload={
-            "status": payment_transaction.status,
-            "amount": payment_transaction.amount,
-            "providerFeeAmount": payment_transaction.provider_fee_amount,
-            "currency": payment_transaction.currency,
-            "failureReason": payment_transaction.failure_reason,
-        },
-    )
-    return payment_transaction

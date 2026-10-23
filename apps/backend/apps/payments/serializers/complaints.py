@@ -17,7 +17,7 @@ from ..complaints import (
     update_payment_complaint_status,
 )
 from ..models import PaymentComplaint
-from ..refunds import get_refundable_amount_for_session
+from ..refunds import get_loaded_refundable_amount, get_refundable_amount_for_session
 from .base import PaymentRefundSerializer
 
 
@@ -67,7 +67,7 @@ class PaymentComplaintSerializer(serializers.ModelSerializer):
         )
 
     def get_refundableAmount(self, complaint) -> int:
-        return get_refundable_amount_for_session(complaint.checkout_session)
+        return get_loaded_refundable_amount(complaint.checkout_session)
 
     def get_canBeCancelledByUser(self, complaint) -> bool:
         return can_cancel_payment_complaint(complaint)

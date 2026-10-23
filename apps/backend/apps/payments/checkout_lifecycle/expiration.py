@@ -2,13 +2,13 @@ from django.db import transaction
 from django.utils import timezone
 
 from ..choices import CheckoutSessionStatus, PaymentProviderEventType
-from ..demo_provider import update_latest_transaction_for_expired_checkout
 from ..events import record_provider_event
 from ..models import PaymentCheckoutSession
 from ..notifications import notify_checkout_terminal_status
 from ..orders import ensure_order_for_session
-from ..promotions import cancel_promotion_redemptions_for_session
 from ..statuses import is_expirable_checkout_status, is_terminal_checkout_status
+from .finalization import apply_terminal_checkout_effects
+from .transactions import update_latest_transaction_for_expired_checkout
 
 
 @transaction.atomic
@@ -57,10 +57,7 @@ def expire_checkout_session(
         expired_at=expired_at,
     )
     order = ensure_order_for_session(session)
-    cancel_promotion_redemptions_for_session(
-        session=session,
-        reason=session.failure_reason,
-    )
+    apply_terminal_checkout_effects(session, cancellation_reason=session.failure_reason)
     record_provider_event(
         event_type=PaymentProviderEventType.CHECKOUT_EXPIRED,
         event_id=f"{session.provider_reference}:CHECKOUT_EXPIRED:auto-expire",

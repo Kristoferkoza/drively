@@ -15,6 +15,7 @@ from apps.payments.choices import (
     PaymentProviderEventStatus,
     PaymentProviderEventType,
     PaymentRefundStatus,
+    PaymentRefundType,
     PaymentScenario,
     PaymentSellerAccountStatus,
     PaymentTransactionStatus,
@@ -33,7 +34,7 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentTransaction,
 )
-from apps.payments.money import calculate_proportional_amount
+from apps.payments.money import refund_fee_split
 from apps.payments.orders import ensure_order_for_session
 from apps.payments.refunds import update_order_status_after_refund
 from apps.payments.seller_accounts import (
@@ -435,21 +436,6 @@ def create_demo_course_operational_checkouts(
         )
 
 
-def calculate_refund_split(*, session, amount: int) -> tuple[int, int, int]:
-    platform_fee_amount = calculate_proportional_amount(
-        base_amount=session.platform_fee_amount,
-        amount=amount,
-        total_amount=session.amount,
-    )
-    provider_fee_amount = calculate_proportional_amount(
-        base_amount=session.provider_fee_amount,
-        amount=amount,
-        total_amount=session.amount,
-    )
-    seller_amount = max(0, amount - platform_fee_amount)
-    return platform_fee_amount, provider_fee_amount, seller_amount
-
-
 def create_demo_course_refund(
     *,
     session,
@@ -459,9 +445,10 @@ def create_demo_course_refund(
     reason: str,
     now,
 ):
-    platform_fee_amount, provider_fee_amount, seller_amount = calculate_refund_split(
+    platform_fee_amount, provider_fee_amount, seller_amount = refund_fee_split(
         session=session,
         amount=amount,
+        refund_type=PaymentRefundType.WITHDRAWAL,
     )
     transaction = session.transactions.filter(
         status=PaymentTransactionStatus.SUCCEEDED,

@@ -7,7 +7,11 @@ from apps.payments.models import PaymentComplaint
 def get_user_complaints(user, checkout_session):
     """What one person has already claimed about one checkout."""
 
-    return PaymentComplaint.objects.filter(user=user, checkout_session=checkout_session)
+    return (
+        PaymentComplaint.objects.filter(user=user, checkout_session=checkout_session)
+        .select_related("checkout_session")
+        .prefetch_related("checkout_session__refunds")
+    )
 
 
 def get_all_complaints():
@@ -19,7 +23,9 @@ def get_all_complaints():
             "checkout_session",
             "refund",
             "handled_by",
-        ).annotate(
+        )
+        .prefetch_related("checkout_session__refunds")
+        .annotate(
             open_since=Case(
                 When(status__in=PAYMENT_COMPLAINT_OPEN_STATUSES, then=F("created_at")),
             )

@@ -25,11 +25,11 @@ def ensure_related_school_service_orders(session: PaymentCheckoutSession) -> Non
 
     from apps.schools.services.service_orders import (
         ensure_course_service_orders_for_session,
-        ensure_school_service_order_for_session,
+        ensure_standalone_service_orders_for_session,
     )
 
     if session.product_type == PaymentProductType.SCHOOL_SERVICE:
-        ensure_school_service_order_for_session(session)
+        ensure_standalone_service_orders_for_session(session)
     elif session.product_type == PaymentProductType.COURSE_ENROLLMENT:
         ensure_course_service_orders_for_session(session)
 

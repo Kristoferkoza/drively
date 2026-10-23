@@ -7,7 +7,6 @@ from .references import build_provider_reference
 from .school_services import (
     create_school_service_checkout,
     resolve_school_service_checkout_bundle_details,
-    resolve_school_service_checkout_details,
 )
 from .specialized import create_course_enrollment_checkout
 from .types import CheckoutResult
@@ -29,5 +28,4 @@ __all__ = [
     "normalize_idempotency_key",
     "normalize_payment_scenario",
     "resolve_school_service_checkout_bundle_details",
-    "resolve_school_service_checkout_details",
 ]

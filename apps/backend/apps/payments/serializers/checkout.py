@@ -12,7 +12,7 @@ from ..choices import PaymentCheckoutConsentType, PaymentScenario
 from ..consents import get_checkout_request_ip_address, get_checkout_request_user_agent
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentCheckoutSession, PaymentOrder
-from ..refunds import get_refunded_amount_for_session
+from ..refunds import get_loaded_refunded_amount
 from .base import (
     PaymentBillingDocumentSerializer,
     PaymentCheckoutConsentSerializer,
@@ -170,7 +170,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
         return PaymentOrderLineSerializer(order.lines.all(), many=True).data
 
     def get_refundedAmount(self, session) -> int:
-        return get_refunded_amount_for_session(session)
+        return get_loaded_refunded_amount(session)
 
     @extend_schema_field(PaymentRefundSerializer(many=True))
     def get_refunds(self, session):

@@ -5,7 +5,6 @@ from apps.schools.models import SchoolCourseOffer
 
 from ..checkouts import (
     resolve_school_service_checkout_bundle_details,
-    resolve_school_service_checkout_details,
 )
 from ..constants import (
     COURSE_ENROLLMENT_PRODUCT_CODE,
@@ -156,23 +155,12 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                             {"sourceUuid": [self.error_messages["missing_source"]]},
                             code="missing_source",
                         )
-                    if service_items:
-                        details = resolve_school_service_checkout_bundle_details(
-                            user=request.user,
-                            service_items=service_items,
-                        )
-                        source_id = (
-                            str(details.items[0].service.uuid)
-                            if len(details.items) == 1
-                            else str(details.school.uuid)
-                        )
-                    else:
-                        details = resolve_school_service_checkout_details(
-                            user=request.user,
-                            service_uuid=source_uuid,
-                            quantity=self.validated_data.get("quantity", 1),
-                        )
-                        source_id = str(details.service.uuid)
+                    details = resolve_school_service_checkout_bundle_details(
+                        user=request.user,
+                        service_items=service_items,
+                        service_uuid=source_uuid,
+                        quantity=self.validated_data.get("quantity", 1),
+                    )
                     return preview_promotion_code_for_dynamic_checkout(
                         user=request.user,
                         raw_code=raw_code,
@@ -180,7 +168,7 @@ class PaymentPromotionCodePreviewSerializer(serializers.Serializer):
                         amount=details.total_amount,
                         currency="PLN",
                         source_type="school_service",
-                        source_id=source_id,
+                        source_id=details.source_id,
                         source_label=details.source_label,
                     ).payload
 

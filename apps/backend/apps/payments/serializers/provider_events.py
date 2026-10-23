@@ -1,8 +1,8 @@
 from rest_framework import serializers
 
 from ..checkout_lifecycle import process_demo_checkout_webhook_event
+from ..checkout_lifecycle.transactions import get_latest_transaction_for_session
 from ..choices import PaymentProviderEventType
-from ..demo_provider import get_latest_transaction_for_session
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentProviderEvent
 

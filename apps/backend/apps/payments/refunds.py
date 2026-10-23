@@ -21,7 +21,7 @@ from .models import (
     PaymentRefund,
     PaymentSubscription,
 )
-from .money import calculate_proportional_amount
+from .money import refund_fee_split
 from .orders import get_order_status_for_checkout_status
 from .providers import RefundIntent, get_provider_adapter
 
@@ -46,6 +46,18 @@ def _provider_order_id(session: PaymentCheckoutSession) -> int | None:
     return None
 
 
+def build_refund_intent(
+    *, session: PaymentCheckoutSession, amount: int, currency: str, reference: str
+) -> RefundIntent:
+    return RefundIntent(
+        provider_reference=session.provider_reference,
+        order_id=_provider_order_id(session),
+        amount=amount,
+        currency=currency,
+        reference=reference,
+    )
+
+
 def _request_provider_refund(
     *, session: PaymentCheckoutSession, amount: int, reference: str
 ) -> None:
@@ -55,14 +67,14 @@ def _request_provider_refund(
     """
     adapter = get_provider_adapter(session.provider)
     adapter.refund(
-        RefundIntent(
-            provider_reference=session.provider_reference,
-            order_id=_provider_order_id(session),
-            amount=amount,
-            currency=session.currency,
-            reference=reference,
+        build_refund_intent(
+            session=session, amount=amount, currency=session.currency, reference=reference
         )
     )
+
+
+# Counted against a refund still PENDING too, or two requests together ask for more than was paid.
+COMMITTED_REFUND_STATUSES = (PaymentRefundStatus.PENDING, PaymentRefundStatus.SUCCEEDED)
 
 
 def get_refunded_amount_for_session(session: PaymentCheckoutSession) -> int:
@@ -83,7 +95,7 @@ def get_committed_refund_amount_for_session(session: PaymentCheckoutSession) -> 
     return (
         PaymentRefund.objects.filter(
             checkout_session=session,
-            status__in=(PaymentRefundStatus.PENDING, PaymentRefundStatus.SUCCEEDED),
+            status__in=COMMITTED_REFUND_STATUSES,
         ).aggregate(amount=models.Sum("amount"))["amount"]
         or 0
     )
@@ -91,6 +103,19 @@ def get_committed_refund_amount_for_session(session: PaymentCheckoutSession) -> 
 
 def get_refundable_amount_for_session(session: PaymentCheckoutSession) -> int:
     return max(0, session.amount - get_committed_refund_amount_for_session(session))
+
+
+def _sum_loaded_refunds(session: PaymentCheckoutSession, statuses) -> int:
+    # A list prefetches the refunds; the queries above stay for the paths that write under a lock.
+    return sum(refund.amount for refund in session.refunds.all() if refund.status in statuses)
+
+
+def get_loaded_refunded_amount(session: PaymentCheckoutSession) -> int:
+    return _sum_loaded_refunds(session, (PaymentRefundStatus.SUCCEEDED,))
+
+
+def get_loaded_refundable_amount(session: PaymentCheckoutSession) -> int:
+    return max(0, session.amount - _sum_loaded_refunds(session, COMMITTED_REFUND_STATUSES))
 
 
 def build_refund_provider_reference(session: PaymentCheckoutSession) -> str:
@@ -211,23 +236,9 @@ def create_refund_for_session(
     transaction_obj = session.transactions.filter(
         status=PaymentTransactionStatus.SUCCEEDED,
     ).first()
-    # A late cancellation keeps the whole commission, the intermediation being
-    # delivered at enrollment, and the other two correct it in proportion.
-    refunded_platform_fee_amount = (
-        0
-        if refund_type == PaymentRefundType.LATE_CANCELLATION
-        else calculate_proportional_amount(
-            base_amount=session.platform_fee_amount,
-            amount=refund_amount,
-            total_amount=session.amount,
-        )
+    refunded_platform_fee_amount, refunded_provider_fee_amount, refunded_seller_amount = (
+        refund_fee_split(session=session, amount=refund_amount, refund_type=refund_type)
     )
-    refunded_provider_fee_amount = calculate_proportional_amount(
-        base_amount=session.provider_fee_amount,
-        amount=refund_amount,
-        total_amount=session.amount,
-    )
-    refunded_seller_amount = refund_amount - refunded_platform_fee_amount
     # the operator accepting a refund request is not settlement.
     # The refund starts PENDING and only apply_refund_verdict below is allowed
     # to move it to SUCCEEDED or FAILED, once the operator actually confirms.
