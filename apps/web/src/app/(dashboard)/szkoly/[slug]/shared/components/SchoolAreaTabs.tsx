@@ -1,22 +1,28 @@
 'use client';
 
 import { TabNav } from '@/components/tab-nav';
-import type { TabOption } from '@/components/tab-nav';
 
 import type { SchoolPolicy } from '@/lib/work-permissions';
+import { safeGet } from '@/utils/safe-get';
 
 import {
-    getAccessibleFinanceTabs,
-    getAccessibleLessonTabs,
-    getAccessibleOperationTabs,
-    getAccessibleQualityTabs,
-    getAccessibleSchoolProfileTabs,
-    getAccessibleStaffTabs,
-    getAccessibleStudentTabs,
-    getAccessibleVehicleTabs,
+    getAccessibleAreaTabs,
+    type SchoolTabArea,
 } from '../lib/school-area-navigation';
 
+const ARIA_LABELS: Record<SchoolTabArea, string> = {
+    school: 'Zakładki: Szkoła',
+    operations: 'Zakładki: Operacje',
+    lessons: 'Zakładki: Jazdy',
+    students: 'Zakładki: Kursanci',
+    staff: 'Zakładki: Pracownicy',
+    vehicles: 'Zakładki: Pojazdy',
+    finances: 'Zakładki: Finanse',
+    quality: 'Zakładki: Opinie i jakość',
+};
+
 type SchoolAreaTabsProps = {
+    area: SchoolTabArea;
     schoolSlug: string;
     policy: SchoolPolicy;
     /** Waiting work per tab, keyed by the tab's URL segment. */
@@ -24,82 +30,26 @@ type SchoolAreaTabsProps = {
     children: React.ReactNode;
 };
 
-type SchoolAreaTabsResolver = (
-    schoolSlug: string,
-    policy: SchoolPolicy,
-) => TabOption[];
-
-const SchoolAreaTabs = ({
+// The tabs resolve here, on the client, because a tab's icon is a component a
+// server layout cannot hand over.
+export const SchoolAreaTabs = ({
+    area,
     schoolSlug,
     policy,
     badges,
     children,
-    getOptions,
-    ariaLabel,
-}: SchoolAreaTabsProps & {
-    getOptions: SchoolAreaTabsResolver;
-    ariaLabel: string;
-}) => {
-    const options = getOptions(schoolSlug, policy).map((option) => ({
-        ...option,
-        badge: badges?.[option.value],
-    }));
+}: SchoolAreaTabsProps) => {
+    const options = getAccessibleAreaTabs(area, schoolSlug, policy).map(
+        (option) => ({ ...option, badge: badges?.[option.value] }),
+    );
 
     return (
         <TabNav
             baseHref={options[0]?.href ?? ''}
             options={options}
-            ariaLabel={ariaLabel}
+            ariaLabel={safeGet(ARIA_LABELS, area) ?? ''}
         >
             {children}
         </TabNav>
     );
 };
-
-const createSchoolAreaTabs = (
-    getOptions: SchoolAreaTabsResolver,
-    ariaLabel: string,
-) => {
-    const SchoolAreaTabsWrapper = (props: SchoolAreaTabsProps) => (
-        <SchoolAreaTabs
-            {...props}
-            getOptions={getOptions}
-            ariaLabel={ariaLabel}
-        />
-    );
-
-    return SchoolAreaTabsWrapper;
-};
-
-export const SchoolProfileTabs = createSchoolAreaTabs(
-    getAccessibleSchoolProfileTabs,
-    'Zakładki: Szkoła',
-);
-export const SchoolOperationsTabs = createSchoolAreaTabs(
-    getAccessibleOperationTabs,
-    'Zakładki: Operacje',
-);
-export const SchoolLessonsTabs = createSchoolAreaTabs(
-    getAccessibleLessonTabs,
-    'Zakładki: Jazdy',
-);
-export const SchoolStudentsTabs = createSchoolAreaTabs(
-    getAccessibleStudentTabs,
-    'Zakładki: Kursanci',
-);
-export const SchoolStaffTabs = createSchoolAreaTabs(
-    getAccessibleStaffTabs,
-    'Zakładki: Pracownicy',
-);
-export const SchoolVehiclesTabs = createSchoolAreaTabs(
-    getAccessibleVehicleTabs,
-    'Zakładki: Pojazdy',
-);
-export const SchoolFinancesTabs = createSchoolAreaTabs(
-    getAccessibleFinanceTabs,
-    'Zakładki: Finanse',
-);
-export const SchoolQualityTabs = createSchoolAreaTabs(
-    getAccessibleQualityTabs,
-    'Zakładki: Opinie i jakość',
-);

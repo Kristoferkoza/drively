@@ -14,7 +14,7 @@ import {
     getSchoolLessons,
 } from '../lib/api/school';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { SchoolLessonsTabs } from '../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../shared/components/SchoolAreaTabs';
 import {
     canAccessLessonSettlements,
     canAccessOutstandingDocs,
@@ -115,7 +115,8 @@ const LessonsLayout = async ({
                 )}
             </DashboardHeader>
 
-            <SchoolLessonsTabs
+            <SchoolAreaTabs
+                area="lessons"
                 schoolSlug={slug}
                 policy={policy}
                 badges={{
@@ -124,7 +125,7 @@ const LessonsLayout = async ({
                 }}
             >
                 {children}
-            </SchoolLessonsTabs>
+            </SchoolAreaTabs>
         </div>
     );
 };

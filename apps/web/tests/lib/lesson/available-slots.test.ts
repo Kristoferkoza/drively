@@ -2,16 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-    addDaysToIsoDate,
     countLessonAvailableSlots,
     describeEmptySlotDay,
     formatLessonSlotsCount,
-    getIsoDateRange,
     getLessonAvailableSlotsMessage,
     getLessonSlotsDateTo,
     getVisibleLessonAvailableSlotDays,
 } from '@/lib/lesson/available-slots';
 import type { LessonAvailableSlotDay } from '@/lib/lesson/schemas';
+import { addDaysToIsoDate, getIsoDateRange } from '@/lib/time/iso-date';
 
 const createDay = (
     date: string,

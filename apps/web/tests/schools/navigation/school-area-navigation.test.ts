@@ -2,11 +2,8 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 
 import {
-    getAccessibleFinanceTabs,
-    getAccessibleLessonTabs,
-    getAccessibleOperationTabs,
+    getAccessibleAreaTabs,
     getAccessibleSchoolAreas,
-    getAccessibleSchoolProfileTabs,
 } from '@/app/(dashboard)/szkoly/[slug]/shared/lib/school-area-navigation';
 import { schoolRoutes } from '@/lib/routes';
 
@@ -32,7 +29,7 @@ describe('school area navigation', () => {
         const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
         );
-        const schoolTabs = getAccessibleSchoolProfileTabs(schoolSlug, policy);
+        const schoolTabs = getAccessibleAreaTabs('school', schoolSlug, policy);
 
         assert.ok(schoolArea);
         assert.equal(
@@ -62,7 +59,7 @@ describe('school area navigation', () => {
         const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
         );
-        const schoolTabs = getAccessibleSchoolProfileTabs(schoolSlug, policy);
+        const schoolTabs = getAccessibleAreaTabs('school', schoolSlug, policy);
 
         assert.ok(schoolArea);
         assert.equal(
@@ -85,7 +82,7 @@ describe('school area navigation', () => {
         const schoolArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'school',
         );
-        const schoolTabs = getAccessibleSchoolProfileTabs(schoolSlug, policy);
+        const schoolTabs = getAccessibleAreaTabs('school', schoolSlug, policy);
 
         assert.equal(
             schoolArea?.href(schoolSlug, policy),
@@ -110,7 +107,7 @@ describe('school area navigation', () => {
             schoolRoutes.schoolData.format({ schoolSlug }),
         );
         assert.equal(
-            getAccessibleSchoolProfileTabs(schoolSlug, policy)[0]?.value,
+            getAccessibleAreaTabs('school', schoolSlug, policy)[0]?.value,
             'dane',
         );
     });
@@ -135,7 +132,7 @@ describe('school area navigation', () => {
     it('adds instructor calendar to the lessons area without today and tomorrow tabs', () => {
         const policy = buildSchoolPolicy(['lessons:view']);
 
-        const lessonTabs = getAccessibleLessonTabs(schoolSlug, policy);
+        const lessonTabs = getAccessibleAreaTabs('lessons', schoolSlug, policy);
 
         assert.deepEqual(
             lessonTabs.map((tab) => tab.value),
@@ -167,7 +164,11 @@ describe('school area navigation', () => {
         const financeArea = getAccessibleSchoolAreas(policy).find(
             (area) => area.key === 'finances',
         );
-        const financeTabs = getAccessibleFinanceTabs(schoolSlug, policy);
+        const financeTabs = getAccessibleAreaTabs(
+            'finances',
+            schoolSlug,
+            policy,
+        );
 
         assert.ok(financeArea);
         assert.equal(
@@ -189,7 +190,7 @@ describe('school area navigation', () => {
         );
 
         assert.deepEqual(
-            getAccessibleFinanceTabs(schoolSlug, policy).map(
+            getAccessibleAreaTabs('finances', schoolSlug, policy).map(
                 (tab) => tab.value,
             ),
             [
@@ -212,7 +213,7 @@ describe('school area navigation', () => {
             ['finances'],
         );
 
-        const tabs = getAccessibleFinanceTabs(schoolSlug, policy).map(
+        const tabs = getAccessibleAreaTabs('finances', schoolSlug, policy).map(
             (tab) => tab.value,
         );
 
@@ -281,18 +282,22 @@ describe('the documents that are one per centre (QA-29)', () => {
         );
 
     it('shows the register and the authority reports when the backend allows them', () => {
-        const tabs = getAccessibleOperationTabs(schoolSlug, manager(true)).map(
-            (tab) => tab.value,
-        );
+        const tabs = getAccessibleAreaTabs(
+            'operations',
+            schoolSlug,
+            manager(true),
+        ).map((tab) => tab.value);
 
         assert.ok(tabs.includes('ksiazka-ewidencji'));
         assert.ok(tabs.includes('zgloszenia'));
     });
 
     it('hides both when the backend refuses them, and keeps the rest of the hub', () => {
-        const tabs = getAccessibleOperationTabs(schoolSlug, manager(false)).map(
-            (tab) => tab.value,
-        );
+        const tabs = getAccessibleAreaTabs(
+            'operations',
+            schoolSlug,
+            manager(false),
+        ).map((tab) => tab.value);
 
         assert.ok(!tabs.includes('ksiazka-ewidencji'));
         assert.ok(!tabs.includes('zgloszenia'));
@@ -317,7 +322,11 @@ describe('operations for someone who cannot view the team', () => {
         const area = getAccessibleSchoolAreas(instructor).find(
             (item) => item.key === 'operations',
         );
-        const tabs = getAccessibleOperationTabs(schoolSlug, instructor);
+        const tabs = getAccessibleAreaTabs(
+            'operations',
+            schoolSlug,
+            instructor,
+        );
 
         assert.equal(
             area?.href(schoolSlug, instructor),
@@ -337,7 +346,7 @@ describe('operations for someone who cannot view the team', () => {
         const area = getAccessibleSchoolAreas(office).find(
             (item) => item.key === 'operations',
         );
-        const tabs = getAccessibleOperationTabs(schoolSlug, office);
+        const tabs = getAccessibleAreaTabs('operations', schoolSlug, office);
 
         assert.equal(
             area?.href(schoolSlug, office),

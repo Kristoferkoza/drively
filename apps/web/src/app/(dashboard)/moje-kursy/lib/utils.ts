@@ -3,6 +3,7 @@ import type { BadgeVariant } from '@/components/ui/badge';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { calculatePercent, clampPercent } from '@/lib/formatters/number';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
+import { toTelHref } from '@/lib/phone';
 import { myCourseRoutes } from '@/lib/routes';
 import { isActiveCourseStatus } from '@/lib/status/courses';
 import {
@@ -83,7 +84,7 @@ export const getSchoolContact = (
     if (course.school.phone) {
         return {
             kind: 'phone',
-            href: `tel:${course.school.phone.replace(/\s/g, '')}`,
+            href: toTelHref(course.school.phone),
         };
     }
     return null;

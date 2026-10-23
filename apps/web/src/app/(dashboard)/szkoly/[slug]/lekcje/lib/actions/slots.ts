@@ -3,9 +3,10 @@
 import { z } from 'zod';
 
 import type { SchoolAvailability } from '@/lib/availability';
-import { getIsoDateRange, getIsoWeekday } from '@/lib/lesson/available-slots';
+import { getIsoWeekday } from '@/lib/lesson/available-slots';
 import type { LessonAvailableSlotsResponse } from '@/lib/lesson/schemas';
 import { schoolSlugSchema } from '@/lib/schemas/transforms';
+import { getIsoDateRange } from '@/lib/time/iso-date';
 
 import {
     getSchoolAvailability,

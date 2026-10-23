@@ -8,7 +8,7 @@ import { schoolRoutes } from '@/lib/routes';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 
 import type { SchoolDetails } from '../../lib/schemas';
-import { SchoolVehiclesTabs } from '../../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../../shared/components/SchoolAreaTabs';
 import type { SchoolVehicleSummary } from '../lib/schemas';
 import { VehicleDialog } from './VehicleDialog';
 
@@ -75,8 +75,8 @@ export const VehiclesAreaShell = ({
             </DetailList>
         )}
 
-        <SchoolVehiclesTabs schoolSlug={schoolSlug} policy={policy}>
+        <SchoolAreaTabs area="vehicles" schoolSlug={schoolSlug} policy={policy}>
             {children}
-        </SchoolVehiclesTabs>
+        </SchoolAreaTabs>
     </div>
 );

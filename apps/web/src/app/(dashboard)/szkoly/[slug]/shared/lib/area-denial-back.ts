@@ -5,28 +5,15 @@ import { safeGet } from '@/utils/safe-get';
 
 import type { DeniedRequirement } from './area-denial';
 import {
-    getAccessibleFinanceTabs,
-    getAccessibleLessonTabs,
-    getAccessibleOperationTabs,
+    getAccessibleAreaTabs,
     getAccessibleSchoolAreas,
-    getAccessibleSchoolProfileTabs,
-    getAccessibleStaffTabs,
-    getAccessibleStudentTabs,
+    type SchoolTabArea,
 } from './school-area-navigation';
-
-const AREA_TABS = {
-    finances: getAccessibleFinanceTabs,
-    lessons: getAccessibleLessonTabs,
-    operations: getAccessibleOperationTabs,
-    school: getAccessibleSchoolProfileTabs,
-    staff: getAccessibleStaffTabs,
-    students: getAccessibleStudentTabs,
-};
 
 // The area a refusal sends the reader on to, and the tab when it is not the area's first
 // open one. A requirement left out here keeps the way back to the school centre.
 const DENIAL_BACKS: Partial<
-    Record<DeniedRequirement, [keyof typeof AREA_TABS, string?]>
+    Record<DeniedRequirement, [SchoolTabArea, string?]>
 > = {
     'students:manage': ['students'],
     'documents:view': ['students'],
@@ -67,6 +54,9 @@ export const resolveDenialBack = (
     if (!getAccessibleSchoolAreas(policy).some((entry) => entry.key === area)) {
         return null;
     }
-    const tabs = safeGet(AREA_TABS, area)?.(schoolSlug, policy) ?? [];
-    return tabs.find((option) => !tab || option.value === tab) ?? null;
+    return (
+        getAccessibleAreaTabs(area, schoolSlug, policy).find(
+            (option) => !tab || option.value === tab,
+        ) ?? null
+    );
 };

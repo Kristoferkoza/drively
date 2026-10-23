@@ -4,6 +4,8 @@ import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { toTelHref } from '@/lib/phone';
+
 import type { StaffMemberDetails } from '../lib/schemas';
 
 interface StaffContactCardProps {
@@ -30,9 +32,7 @@ export const StaffContactCard = ({ staff }: StaffContactCardProps) => (
                         asChild
                         icon={Phone}
                     >
-                        <a href={`tel:${staff.phoneNumber.replace(/\s/g, '')}`}>
-                            Zadzwoń
-                        </a>
+                        <a href={toTelHref(staff.phoneNumber)}>Zadzwoń</a>
                     </Button>
                 </>
             )}

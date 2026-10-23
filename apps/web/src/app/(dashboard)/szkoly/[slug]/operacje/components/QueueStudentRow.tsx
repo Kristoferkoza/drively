@@ -5,6 +5,8 @@ import { PhoneCall, type LucideIcon } from 'lucide-react';
 
 import { IconText } from '@/components/IconText';
 
+import { toTelHref } from '@/lib/phone';
+
 interface QueueStudentRowProps {
     href: string;
     fullName: string;
@@ -52,7 +54,7 @@ export const QueueStudentRow = ({
                     <IconText icon={PhoneCall} size="xs" className="min-w-0">
                         {/* The pseudo-element grows the tap target to 44 px on phones. */}
                         <a
-                            href={`tel:${phoneNumber.replace(/\s/g, '')}`}
+                            href={toTelHref(phoneNumber)}
                             className="hover:text-primary-text relative truncate transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                         >
                             {phoneNumber}

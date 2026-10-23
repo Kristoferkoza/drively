@@ -5,6 +5,7 @@ import {
     isPreferredLessonDurationMinutes,
     type PreferredLessonDurationMinutes,
 } from '@/lib/lesson/preferred-lesson-duration';
+import { addDaysToIsoDate } from '@/lib/time/iso-date';
 import {
     isTimeHHmm,
     normalizeTimeHHmmInput,
@@ -52,19 +53,6 @@ export const formatMinutesAsTime = (minutes: number) => {
     return `${String(hours).padStart(2, '0')}:${String(
         remainingMinutes,
     ).padStart(2, '0')}`;
-};
-
-const addDaysToIsoDate = (date: string, days: number) => {
-    if (!dateSchema.safeParse(date).success) return null;
-
-    const [year = 0, month = 1, day = 1] = date.split('-').map(Number);
-    const nextDate = new Date(Date.UTC(year, month - 1, day + days));
-
-    return [
-        nextDate.getUTCFullYear(),
-        String(nextDate.getUTCMonth() + 1).padStart(2, '0'),
-        String(nextDate.getUTCDate()).padStart(2, '0'),
-    ].join('-');
 };
 
 const getSortableDate = (date: string) =>
@@ -190,7 +178,7 @@ export const copyBookableSlotDraftToNextDay = (
 ): BookableSlotDraft => ({
     ...slot,
     id: options.id,
-    date: addDaysToIsoDate(slot.date, 1) ?? slot.date,
+    date: addDaysToIsoDate(slot.date, 1),
 });
 
 export const calculateBookableSlotDraftEndTime = (

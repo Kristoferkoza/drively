@@ -1,7 +1,6 @@
 'use client';
 
 import { useActionState, useMemo } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { CircleAlert, ClipboardList, Plus } from 'lucide-react';
@@ -25,6 +24,7 @@ import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
 import type { SchoolDetails } from '../../lib/schemas';
+import { ClosedItemsSwitch } from '../components/ClosedItemsSwitch';
 import { createOfficeTask, toggleOfficeTask } from './actions';
 import {
     officeTaskFormSchema,
@@ -112,35 +112,14 @@ export const OfficeTasksBoard = ({
                 )}
             </div>
 
-            {/* Closed tasks are reachable, not gone: the board offers
-                "Przywróć" and without this switch there was no way to see the
-                rows it applies to. */}
-            <nav aria-label="Widok zadań" className="flex flex-wrap gap-2">
-                <Button
-                    asChild
-                    size="sm"
-                    variant={showDone ? 'outline' : 'default'}
-                >
-                    <Link
-                        href={basePath}
-                        aria-current={showDone ? undefined : 'page'}
-                    >
-                        Do zrobienia ({tasks.openCount})
-                    </Link>
-                </Button>
-                <Button
-                    asChild
-                    size="sm"
-                    variant={showDone ? 'default' : 'outline'}
-                >
-                    <Link
-                        href={`${basePath}?zrobione=1`}
-                        aria-current={showDone ? 'page' : undefined}
-                    >
-                        Razem z zakończonymi
-                    </Link>
-                </Button>
-            </nav>
+            <ClosedItemsSwitch
+                ariaLabel="Widok zadań"
+                openHref={basePath}
+                closedHref={`${basePath}?zrobione=1`}
+                showClosed={showDone}
+                openLabel={`Do zrobienia (${tasks.openCount})`}
+                closedLabel="Razem z zakończonymi"
+            />
 
             <Form {...form}>
                 <form

@@ -48,9 +48,6 @@ interface AvailabilityDateExceptionsEditorProps {
     emptyMessage: string;
     exceptions: AvailabilityDateException[];
     action: AvailabilityAction;
-    addLabel?: string;
-    rowLabels?: AvailabilityDateExceptionRowLabels;
-    saveButtonLabel?: string;
 }
 
 export const AvailabilityDateExceptionsEditor = ({
@@ -60,9 +57,6 @@ export const AvailabilityDateExceptionsEditor = ({
     emptyMessage,
     exceptions,
     action,
-    addLabel = 'Dodaj wyjątek',
-    rowLabels = defaultRowLabels,
-    saveButtonLabel = 'Zapisz wyjątki',
 }: AvailabilityDateExceptionsEditorProps) => {
     const defaultFormValues = useMemo<AvailabilityDateExceptionsFormInput>(
         () => ({
@@ -110,15 +104,15 @@ export const AvailabilityDateExceptionsEditor = ({
                     form={form}
                     fields={fields}
                     emptyMessage={emptyMessage}
-                    rowLabels={rowLabels}
+                    rowLabels={defaultRowLabels}
                     onRemove={remove}
                 />
 
                 <AvailabilityDateExceptionsActions
                     pending={pending}
                     onAppend={append}
-                    addLabel={addLabel}
-                    saveButtonLabel={saveButtonLabel}
+                    addLabel="Dodaj wyjątek"
+                    saveButtonLabel="Zapisz wyjątki"
                 />
             </AvailabilityFormCard>
         </>

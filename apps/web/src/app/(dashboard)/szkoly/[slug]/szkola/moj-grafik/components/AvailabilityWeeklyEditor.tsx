@@ -54,21 +54,7 @@ type AvailabilityWeeklyForm = UseFormReturn<
 >;
 
 type EnabledFieldPath = `${DayOfWeek}.enabled`;
-type RangesFieldPath = `${DayOfWeek}.ranges`;
 type RangeInput = NonNullable<AvailabilityWeeklyFormInput[DayOfWeek]['ranges']>;
-
-const DAY_FORM_PATHS = {
-    MONDAY: { enabled: 'MONDAY.enabled', ranges: 'MONDAY.ranges' },
-    TUESDAY: { enabled: 'TUESDAY.enabled', ranges: 'TUESDAY.ranges' },
-    WEDNESDAY: { enabled: 'WEDNESDAY.enabled', ranges: 'WEDNESDAY.ranges' },
-    THURSDAY: { enabled: 'THURSDAY.enabled', ranges: 'THURSDAY.ranges' },
-    FRIDAY: { enabled: 'FRIDAY.enabled', ranges: 'FRIDAY.ranges' },
-    SATURDAY: { enabled: 'SATURDAY.enabled', ranges: 'SATURDAY.ranges' },
-    SUNDAY: { enabled: 'SUNDAY.enabled', ranges: 'SUNDAY.ranges' },
-} satisfies Record<
-    DayOfWeek,
-    { enabled: EnabledFieldPath; ranges: RangesFieldPath }
->;
 
 const DEFAULT_RANGE: TimeRange = {
     from: '08:00',
@@ -118,7 +104,10 @@ const getDefaultValues = (
     SUNDAY: getDayDefaultValues(safeGet(availability, 'SUNDAY')),
 });
 
-const getDayFormPaths = (day: DayOfWeek) => safeGet(DAY_FORM_PATHS, day);
+const getDayFormPaths = (day: DayOfWeek) => ({
+    enabled: `${day}.enabled` as const,
+    ranges: `${day}.ranges` as const,
+});
 
 // A half-typed range must not reach the summary line: "08:00 - " reads like a
 // mistake the school made rather than one it is still making.
@@ -149,8 +138,6 @@ const AvailabilityDayRow = ({
     onToggleOpen,
 }: AvailabilityDayRowProps) => {
     const paths = getDayFormPaths(day);
-    if (!paths) return null;
-
     const enabled = form.watch(paths.enabled) === true;
     const ranges = form.watch(paths.ranges) ?? [];
     const dayError = safeGet(form.formState.errors, day)?.ranges?.message;
@@ -172,8 +159,6 @@ const AvailabilityDayRow = ({
         for (const otherDay of WEEKDAYS) {
             if (otherDay === day) continue;
             const otherPaths = getDayFormPaths(otherDay);
-            if (!otherPaths) continue;
-
             form.setValue(otherPaths.enabled, enabled, { shouldDirty: true });
             form.setValue(
                 otherPaths.ranges,
@@ -320,8 +305,6 @@ export const AvailabilityWeeklyEditor = ({
     const applyPreset = (days: readonly DayOfWeek[], range: TimeRange) => {
         for (const day of WEEKDAYS) {
             const paths = getDayFormPaths(day);
-            if (!paths) continue;
-
             const isOpenDay = days.includes(day);
             form.setValue(paths.enabled, isOpenDay, { shouldDirty: true });
             if (isOpenDay) {

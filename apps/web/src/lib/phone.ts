@@ -363,3 +363,7 @@ export const optionalPhoneNumberSchema = z
     .string()
     .trim()
     .pipe(z.literal('').or(phoneNumberSchema));
+
+// Stored numbers keep the spaces they are displayed with; a dialler wants none.
+export const toTelHref = (phone: string): string =>
+    `tel:${phone.replace(/\s/g, '')}`;

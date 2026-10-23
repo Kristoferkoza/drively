@@ -17,12 +17,12 @@ import {
     getLessonAvailableSlotsMessage,
     getLessonSlotsDateTo,
     getVisibleLessonAvailableSlotDays,
-    isIsoDateString,
 } from '@/lib/lesson/available-slots';
 import type {
     LessonAvailableSlot,
     LessonAvailableSlotDay,
 } from '@/lib/lesson/schemas';
+import { isIsoDateString } from '@/lib/time/iso-date';
 
 import { getLessonAvailableSlotsAction } from '../../lib/actions/slots';
 import { parseLessonSourceKey } from '../../lib/lesson-source';

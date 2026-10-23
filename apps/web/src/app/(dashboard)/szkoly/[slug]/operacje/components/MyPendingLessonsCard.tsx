@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 
 import { formatDate } from '@/lib/formatters/date';
 import type { DrivingLesson } from '@/lib/lesson/schemas';
+import { toTelHref } from '@/lib/phone';
 import { schoolRoutes } from '@/lib/routes';
 
 import { getSettlementLessonPath } from '../../lekcje/lib/settlement-lesson';
@@ -103,7 +104,7 @@ export const MyPendingLessonsCard = ({
                                     className="truncate"
                                 >
                                     <a
-                                        href={`tel:${lesson.studentPhone.replace(/\s/g, '')}`}
+                                        href={toTelHref(lesson.studentPhone)}
                                         className="hover:text-primary-text relative transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                                     >
                                         {lesson.studentPhone}

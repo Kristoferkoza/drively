@@ -63,8 +63,6 @@ const UNGUARDED: Record<string, string> = {
         'the shell both guarded schedule editors render',
     'szkola/moj-grafik/components/PreferredLessonDurationCard.tsx':
         'one duration select, save below',
-    'szkola/moj-grafik/components/date-exceptions/PlannedDateExceptionsList.tsx':
-        'delete buttons only',
     'szkola/urlopy/components/VacationLeaveEditor.tsx':
         'a date range and a note, save below',
     'pracownicy/components/StaffCertificatesCard.tsx':

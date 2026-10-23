@@ -17,8 +17,8 @@ import {
 
 import { BRAND_NAME } from '@/lib/brand';
 import { formatDate } from '@/lib/formatters/date';
-import { toUtcDate } from '@/lib/lesson/available-slots';
 import { privatePageMetadata } from '@/lib/seo/metadata';
+import { toUtcDate } from '@/lib/time/iso-date';
 import { isForbidden, queryOrForbidden } from '@/server';
 import { schoolsApiPaths } from '@/server/api-paths/schools';
 import { pluralizePl } from '@/utils/pluralize-pl';

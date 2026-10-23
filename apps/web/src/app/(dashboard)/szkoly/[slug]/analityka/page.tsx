@@ -68,19 +68,10 @@ const SchoolAnalyticsPage = async ({
         );
     }
 
-    // The module door is wider than the data endpoint's gate, so a member with
-    // only `finances:view` gets a 403 here. That is a real answer, not a missing
-    // page: `notFound()` would 404 someone on a tile just offered to them.
-    const analytics = await queryOrForbidden(
-        schoolsApiPaths.membershipAnalytics.format({ schoolSlug: slug }),
-        rawSchoolAnalyticsSchema,
-        { nullableStatuses: [404] },
-    );
-    if (!analytics) notFound();
-
-    /* The remaining nine reports are fetched together, so the wait is the slowest
-       report rather than the sum of ten. The gate above stays sequential. */
+    // All ten reports are fetched together, so the wait is the slowest one
+    // rather than the sum of ten.
     const [
+        analytics,
         funnel,
         training,
         pipeline,
@@ -91,6 +82,14 @@ const SchoolAnalyticsPage = async ({
         quality,
         aging,
     ] = await Promise.all([
+        // The module door is wider than this endpoint's gate, so a member with
+        // only `finances:view` gets a 403 here. That is a real answer, not a missing
+        // page: `notFound()` would 404 someone on a tile just offered to them.
+        queryOrForbidden(
+            schoolsApiPaths.membershipAnalytics.format({ schoolSlug: slug }),
+            rawSchoolAnalyticsSchema,
+            { nullableStatuses: [404] },
+        ),
         // Counts steps in the catalogue and search, which the pilot does not have, so without
         // the marketplace the section is not fetched at all.
         isModuleEnabled('marketplace')
@@ -167,6 +166,7 @@ const SchoolAnalyticsPage = async ({
             { nullableStatuses: [404] },
         ),
     ]);
+    if (!analytics) notFound();
 
     const answers = buildAnalyticsAnswers({
         capacity: capacity && !isForbidden(capacity) ? capacity : null,

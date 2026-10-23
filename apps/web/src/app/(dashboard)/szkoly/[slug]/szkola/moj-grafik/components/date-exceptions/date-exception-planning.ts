@@ -1,7 +1,12 @@
 import type { AvailabilityDateException } from '@/lib/availability';
-import { formatDate, formatIsoDate } from '@/lib/formatters/date';
+import { formatDate } from '@/lib/formatters/date';
 import type { TimeRange, WeeklyAvailability } from '@/lib/time';
 import type { DayOfWeek } from '@/lib/time/constants';
+import {
+    addDaysToIsoDate,
+    getIsoDateRange,
+    toUtcDate,
+} from '@/lib/time/iso-date';
 import { getDayAvailability, timeToMinutes } from '@/lib/time/utils';
 
 import type { EditableAvailabilityDateException } from './date-exception-helpers';
@@ -42,52 +47,11 @@ interface DateExceptionOverlapInput {
     isAvailable: boolean;
 }
 
-const parseIsoDate = (value: string): Date | null => {
-    const [yearValue, monthValue, dayValue] = value.split('-');
-    const year = Number(yearValue);
-    const month = Number(monthValue);
-    const day = Number(dayValue);
-
-    if (!yearValue || !monthValue || !dayValue) return null;
-    if (
-        !Number.isInteger(year) ||
-        !Number.isInteger(month) ||
-        !Number.isInteger(day)
-    ) {
-        return null;
-    }
-
-    const date = new Date(year, month - 1, day, 12, 0, 0, 0);
-    if (date.getFullYear() !== year) return null;
-    if (date.getMonth() !== month - 1) return null;
-    if (date.getDate() !== day) return null;
-
-    return date;
-};
-
-const addDays = (date: Date, days: number): Date => {
-    const nextDate = new Date(date);
-    nextDate.setDate(nextDate.getDate() + days);
-    return nextDate;
-};
-
-export const getDateRange = (startDate: string, endDate: string): string[] => {
-    const start = parseIsoDate(startDate);
-    const end = parseIsoDate(endDate);
-    if (!start || !end) return [];
-    if (start.getTime() > end.getTime()) return [];
-
-    const dates: string[] = [];
-    let current = start;
-
-    while (current.getTime() <= end.getTime()) {
-        dates.push(formatIsoDate(current));
-        if (dates.length > MAX_DATE_RANGE_DAYS) return [];
-        current = addDays(current, 1);
-    }
-
-    return dates;
-};
+// The cap is checked before the days are listed, so a typed year 9999 does not build millions.
+export const getDateRange = (startDate: string, endDate: string): string[] =>
+    endDate > addDaysToIsoDate(startDate, MAX_DATE_RANGE_DAYS - 1)
+        ? []
+        : getIsoDateRange(startDate, endDate);
 
 export const getDateRangeLabel = (startDate: string, endDate: string) => {
     if (!startDate || !endDate) return 'Nie wybrano zakresu';
@@ -99,10 +63,10 @@ export const getDateRangeLabel = (startDate: string, endDate: string) => {
 };
 
 const getDayOfWeekFromIsoDate = (date: string): DayOfWeek | null => {
-    const parsedDate = parseIsoDate(date);
+    const parsedDate = toUtcDate(date);
     if (!parsedDate) return null;
 
-    return dayOfWeekByJsDay[parsedDate.getDay()] ?? null;
+    return dayOfWeekByJsDay[parsedDate.getUTCDay()] ?? null;
 };
 
 export const getWorkingDatesInRange = (
@@ -254,13 +218,6 @@ const isAllDayUnavailableException = (
     exception.from === '00:00' &&
     exception.to === '23:59';
 
-const getNextIsoDate = (date: string): string | null => {
-    const parsedDate = parseIsoDate(date);
-    if (!parsedDate) return null;
-
-    return formatIsoDate(addDays(parsedDate, 1));
-};
-
 export const toGroupedVacationDateExceptionSummary = (
     exceptions: EditableAvailabilityDateException[],
 ): PlannedDateExceptionSummary[] => {
@@ -277,7 +234,9 @@ export const toGroupedVacationDateExceptionSummary = (
             lastSummary.from === exception.from &&
             lastSummary.to === exception.to &&
             lastSummary.note === exception.note &&
-            (lastDate ? getNextIsoDate(lastDate) === exception.date : false);
+            (lastDate
+                ? addDaysToIsoDate(lastDate, 1) === exception.date
+                : false);
 
         if (!canMerge) {
             grouped.push(summary);

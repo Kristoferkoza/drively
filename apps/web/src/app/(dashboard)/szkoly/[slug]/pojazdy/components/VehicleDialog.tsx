@@ -14,24 +14,25 @@ import { schoolVehicleFormSchema, type SchoolVehicle } from '../lib/schemas';
 import { VehicleFormFields } from './vehicle-dialog/VehicleFormFields';
 import { getVehicleFormDefaultValues } from './vehicle-dialog/vehicle-form-defaults';
 
-interface VehicleDialogProps {
+type VehicleDialogProps = {
     schoolSlug: string;
-    vehicle?: SchoolVehicle;
     triggerLabel?: string;
     categories: LicenseCategory[];
-    // The branches this office has to choose between when adding a
-    // vehicle. Empty means the backend files it without asking. Editing never
-    // moves a vehicle between branches, so the field is offered on create only.
-    branchChoices: SchoolDetails['branchChoices'];
     openOnMount?: boolean;
-}
+} &
+    // Editing never moves a vehicle between branches, so only adding asks.
+    (
+        | { vehicle: SchoolVehicle; branchChoices?: never }
+        // Empty means the backend files the new vehicle without asking.
+        | { vehicle?: never; branchChoices: SchoolDetails['branchChoices'] }
+    );
 
 export const VehicleDialog = ({
     schoolSlug,
     vehicle,
     triggerLabel,
     categories,
-    branchChoices,
+    branchChoices = [],
     openOnMount = false,
 }: VehicleDialogProps) => {
     const [open, setOpen] = useState(false);
@@ -50,7 +51,7 @@ export const VehicleDialog = ({
         () => getVehicleFormDefaultValues(schoolSlug, vehicle),
         [schoolSlug, vehicle],
     );
-    const asksForBranch = !vehicle && branchChoices.length > 0;
+    const asksForBranch = branchChoices.length > 0;
     const schema = useMemo(
         () =>
             asksForBranch
@@ -105,7 +106,7 @@ export const VehicleDialog = ({
             <VehicleFormFields
                 categories={categories}
                 control={form.control}
-                branchChoices={asksForBranch ? branchChoices : []}
+                branchChoices={branchChoices}
             />
         </EntityFormDialog>
     );

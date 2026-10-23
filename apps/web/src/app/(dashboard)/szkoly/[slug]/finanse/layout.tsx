@@ -5,7 +5,7 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { SchoolFinancesTabs } from '../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../shared/components/SchoolAreaTabs';
 import { canAccessFinanceArea } from '../shared/lib/school-area-navigation-access';
 import { getSchoolServiceOrders } from './zamowienia/lib/api';
 
@@ -55,13 +55,14 @@ const FinancesLayout = async ({
                 backLinkText="Wróć do centrum szkoły"
             />
 
-            <SchoolFinancesTabs
+            <SchoolAreaTabs
+                area="finances"
                 schoolSlug={slug}
                 policy={policy}
                 badges={{ zamowienia: awaitingOrders }}
             >
                 {children}
-            </SchoolFinancesTabs>
+            </SchoolAreaTabs>
         </div>
     );
 };

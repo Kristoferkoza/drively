@@ -5,7 +5,7 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrNotFound } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { SchoolOperationsTabs } from '../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../shared/components/SchoolAreaTabs';
 import { canAccessOperationsHub } from '../shared/lib/school-area-navigation';
 
 const SchoolOperationsLayout = async ({
@@ -38,12 +38,13 @@ const SchoolOperationsLayout = async ({
                 backLinkText="Wróć do centrum szkoły"
             />
 
-            <SchoolOperationsTabs
+            <SchoolAreaTabs
+                area="operations"
                 schoolSlug={slug}
                 policy={toSchoolPolicy(schoolDetails)}
             >
                 {children}
-            </SchoolOperationsTabs>
+            </SchoolAreaTabs>
         </div>
     );
 };

@@ -17,6 +17,7 @@ import { DateTime } from '@/components/time/DateTime';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { toTelHref } from '@/lib/phone';
 import { schoolRoutes } from '@/lib/routes';
 
 import type { SchoolStudentDetail } from '../lib/schemas';
@@ -81,9 +82,7 @@ export const StudentDetailsSummaryCard = ({
                 </Button>
                 {student.phoneNumber && (
                     <Button variant="outline" size="sm" asChild icon={Phone}>
-                        <a
-                            href={`tel:${student.phoneNumber.replace(/\s/g, '')}`}
-                        >
+                        <a href={toTelHref(student.phoneNumber)}>
                             {student.phoneNumber}
                         </a>
                     </Button>

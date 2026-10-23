@@ -11,6 +11,7 @@ import { IconText } from '@/components/IconText';
 import { DateTime } from '@/components/time/DateTime';
 import { Badge } from '@/components/ui/badge';
 
+import { toTelHref } from '@/lib/phone';
 import { schoolRoutes } from '@/lib/routes';
 
 import type { PendingInstructorProposal } from '../../(students)/lib/schemas';
@@ -103,7 +104,7 @@ export const PendingInstructorProposalsCard = ({
                                 className="truncate"
                             >
                                 <a
-                                    href={`tel:${proposal.studentPhone.replace(/\s/g, '')}`}
+                                    href={toTelHref(proposal.studentPhone)}
                                     className="hover:text-primary-text relative transition-colors max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-[13px] max-sm:after:content-['']"
                                 >
                                     {proposal.studentPhone}

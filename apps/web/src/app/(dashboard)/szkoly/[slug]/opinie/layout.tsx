@@ -5,7 +5,7 @@ import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import { getSchoolAccessOrForbidden, isSchoolAreaDenied } from '../lib/access';
 import { SchoolAreaForbidden } from '../shared/components/SchoolAreaForbidden';
-import { SchoolQualityTabs } from '../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../shared/components/SchoolAreaTabs';
 
 /** Both tabs answer to the same capability, so the gate belongs here rather than twice below. */
 const ReviewsLayout = async ({
@@ -40,12 +40,13 @@ const ReviewsLayout = async ({
                 backLinkText="Wróć do centrum szkoły"
             />
 
-            <SchoolQualityTabs
+            <SchoolAreaTabs
+                area="quality"
                 schoolSlug={slug}
                 policy={toSchoolPolicy(access.schoolDetails)}
             >
                 {children}
-            </SchoolQualityTabs>
+            </SchoolAreaTabs>
         </div>
     );
 };

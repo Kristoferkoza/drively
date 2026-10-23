@@ -1,5 +1,7 @@
 import { ArrowUpRight, Mail, Phone } from 'lucide-react';
 
+import { toTelHref } from '@/lib/phone';
+
 import type { DriverZonePost } from '../../lib/schemas';
 import { DriverZoneMaterialProgressActions } from '../DriverZoneMaterialProgressActions';
 import { DriverZoneResourceActionLink } from './DriverZoneResourceActionLink';
@@ -14,8 +16,6 @@ export const DriverZonePostResourceActions = ({
     post,
     detailsHref,
 }: DriverZonePostResourceActionsProps) => {
-    const phoneHref = post.contactPhone.replace(/\s+/g, '');
-
     return (
         <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
             <DriverZoneMaterialProgressActions
@@ -33,7 +33,7 @@ export const DriverZonePostResourceActions = ({
 
             {post.contactPhone && (
                 <DriverZoneResourceActionLink
-                    href={`tel:${phoneHref}`}
+                    href={toTelHref(post.contactPhone)}
                     label="Zadzwoń"
                     icon={Phone}
                 />

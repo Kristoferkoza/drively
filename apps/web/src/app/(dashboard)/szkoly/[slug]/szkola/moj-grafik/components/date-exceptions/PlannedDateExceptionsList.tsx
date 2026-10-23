@@ -27,7 +27,6 @@ import {
 } from '../../../urlopy/components/vacation-leave-editor-helpers';
 import {
     formatCalendarDays,
-    getDefaultSummaryLabel,
     getDeleteLabel,
     getExceptionDateLabel,
     getExceptionKey,
@@ -54,14 +53,11 @@ export const PlannedDateExceptionsList = ({
     rangeDeleteLabel,
 }: PlannedDateExceptionsListProps) => {
     const {
-        formAction,
         pending,
         previewPendingKey,
         previewError,
         deleteConfirmation,
         setDeleteConfirmation,
-        canDelete,
-        shouldPreviewDelete,
         prepareDelete,
         confirmDelete,
     } = usePlannedDateExceptionsDelete({
@@ -84,9 +80,7 @@ export const PlannedDateExceptionsList = ({
                             )}
                         </div>
                         <Badge className="w-fit">
-                            {summaryLabel
-                                ? summaryLabel(exceptions.length)
-                                : getDefaultSummaryLabel(exceptions.length)}
+                            {summaryLabel(exceptions.length)}
                         </Badge>
                     </div>
                 </CardHeader>
@@ -104,9 +98,6 @@ export const PlannedDateExceptionsList = ({
                     ) : (
                         <ul className="divide-y overflow-hidden rounded-md border">
                             {exceptions.map((exception, index) => {
-                                const exceptionUuids = exception.uuids;
-                                const canDeleteException =
-                                    canDelete && exceptionUuids.length > 0;
                                 const exceptionKey = getExceptionKey(
                                     exception,
                                     index,
@@ -170,57 +161,25 @@ export const PlannedDateExceptionsList = ({
                                             )}
                                         </div>
 
-                                        {canDeleteException &&
-                                            (shouldPreviewDelete ? (
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="w-full shrink-0 sm:w-auto"
-                                                    icon={Trash2}
-                                                    loading={deletePending}
-                                                    disabled={deleteDisabled}
-                                                    onClick={() => {
-                                                        void prepareDelete(
-                                                            exception,
-                                                            exceptionKey,
-                                                        );
-                                                    }}
-                                                >
-                                                    {deleteLabel}
-                                                </Button>
-                                            ) : (
-                                                <form
-                                                    action={formAction}
-                                                    className="shrink-0"
-                                                >
-                                                    <input
-                                                        type="hidden"
-                                                        name="schoolSlug"
-                                                        value={schoolSlug}
-                                                    />
-                                                    {exceptionUuids.map(
-                                                        (uuid) => (
-                                                            <input
-                                                                key={uuid}
-                                                                type="hidden"
-                                                                name="exceptionUuids"
-                                                                value={uuid}
-                                                            />
-                                                        ),
-                                                    )}
-                                                    <Button
-                                                        type="submit"
-                                                        variant="outline"
-                                                        size="sm"
-                                                        className="w-full sm:w-auto"
-                                                        icon={Trash2}
-                                                        loading={pending}
-                                                    >
-                                                        {deleteLabel}
-                                                    </Button>
-                                                </form>
-                                            ))}
+                                        {exception.uuids.length > 0 && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="w-full shrink-0 sm:w-auto"
+                                                icon={Trash2}
+                                                loading={deletePending}
+                                                disabled={deleteDisabled}
+                                                onClick={() => {
+                                                    void prepareDelete(
+                                                        exception,
+                                                        exceptionKey,
+                                                    );
+                                                }}
+                                            >
+                                                {deleteLabel}
+                                            </Button>
+                                        )}
                                     </li>
                                 );
                             })}

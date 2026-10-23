@@ -35,7 +35,7 @@ export const usePlannedDateExceptionsDelete = ({
 >) => {
     const router = useRouter();
     const [state, formAction, pending] = useActionState(
-        deleteAction ?? (() => initialState),
+        deleteAction,
         initialState,
     );
     const [previewPendingKey, setPreviewPendingKey] = useState<string | null>(
@@ -44,10 +44,6 @@ export const usePlannedDateExceptionsDelete = ({
     const [previewError, setPreviewError] = useState<string | null>(null);
     const [deleteConfirmation, setDeleteConfirmation] =
         useState<DeleteConfirmation | null>(null);
-    const canDelete = Boolean(deleteAction && schoolSlug);
-    const shouldPreviewDelete = Boolean(
-        previewAction && schoolSlug && allDateExceptions,
-    );
 
     useFormStateToast(state, {
         onSuccess: () => {
@@ -60,8 +56,6 @@ export const usePlannedDateExceptionsDelete = ({
         exception: PlannedDateExceptionSummary,
         key: string,
     ) => {
-        if (!schoolSlug || !previewAction || !allDateExceptions) return;
-
         setPreviewError(null);
         setPreviewPendingKey(key);
 
@@ -91,7 +85,7 @@ export const usePlannedDateExceptionsDelete = ({
     };
 
     const confirmDelete = () => {
-        if (!schoolSlug || !deleteConfirmation) return;
+        if (!deleteConfirmation) return;
 
         const formData = buildDeleteFormData(
             schoolSlug,
@@ -104,14 +98,11 @@ export const usePlannedDateExceptionsDelete = ({
     };
 
     return {
-        formAction,
         pending,
         previewPendingKey,
         previewError,
         deleteConfirmation,
         setDeleteConfirmation,
-        canDelete,
-        shouldPreviewDelete,
         prepareDelete,
         confirmDelete,
     };
@@ -126,10 +117,10 @@ export interface PlannedDateExceptionsListProps {
     schoolSlug: string;
     /** Without it a blocking lesson is the office's to move, and the dialog says so. */
     canManageLessons: boolean;
-    deleteAction?: (state: FormState, formData: FormData) => Promise<FormState>;
-    previewAction?: AvailabilityPreviewAction;
-    allDateExceptions?: EditableAvailabilityDateException[];
-    summaryLabel?: (itemsCount: number) => string;
+    deleteAction: (state: FormState, formData: FormData) => Promise<FormState>;
+    previewAction: AvailabilityPreviewAction;
+    allDateExceptions: EditableAvailabilityDateException[];
+    summaryLabel: (itemsCount: number) => string;
     singleDeleteLabel?: string;
     rangeDeleteLabel?: (daysCount: number) => string;
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { useActionState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { Mail, MessageSquare, Phone, Trash2 } from 'lucide-react';
@@ -15,10 +14,12 @@ import { Button } from '@/components/ui/button';
 
 import { useFormStateToast } from '@/hooks/use-form-state-toast';
 import { isModuleEnabled } from '@/lib/feature-flags';
+import { toTelHref } from '@/lib/phone';
 import { schoolRoutes } from '@/lib/routes';
 import type { FormState } from '@/types/form-state';
 
 import { getStudentLeadsEmptyDescription } from '../../shared/lib/empty-states';
+import { ClosedItemsSwitch } from '../components/ClosedItemsSwitch';
 import { deleteStudentLead, setStudentLeadStatus } from './actions';
 import {
     resolveClosedButton,
@@ -84,35 +85,14 @@ export const StudentLeadsBoard = ({
                 </div>
             </div>
 
-            {/* Closed inquiries stay reachable: the board offers "Przywróć",
-                and without this switch there was no way to see the rows it
-                applies to. */}
-            <nav aria-label="Widok zapytań" className="flex flex-wrap gap-2">
-                <Button
-                    asChild
-                    size="sm"
-                    variant={showClosed ? 'outline' : 'default'}
-                >
-                    <Link
-                        href={basePath}
-                        aria-current={showClosed ? undefined : 'page'}
-                    >
-                        Do obsługi
-                    </Link>
-                </Button>
-                <Button
-                    asChild
-                    size="sm"
-                    variant={showClosed ? 'default' : 'outline'}
-                >
-                    <Link
-                        href={`${basePath}?zamkniete=1`}
-                        aria-current={showClosed ? 'page' : undefined}
-                    >
-                        Razem z zamkniętymi
-                    </Link>
-                </Button>
-            </nav>
+            <ClosedItemsSwitch
+                ariaLabel="Widok zapytań"
+                openHref={basePath}
+                closedHref={`${basePath}?zamkniete=1`}
+                showClosed={showClosed}
+                openLabel="Do obsługi"
+                closedLabel="Razem z zamkniętymi"
+            />
 
             {leads.leads.length === 0 ? (
                 <EmptyState
@@ -169,7 +149,7 @@ export const StudentLeadsBoard = ({
                                 <div className="flex flex-wrap gap-x-4 gap-y-1">
                                     {lead.phone && (
                                         <a
-                                            href={`tel:${lead.phone}`}
+                                            href={toTelHref(lead.phone)}
                                             className="text-primary-text inline-flex items-center gap-1 hover:underline"
                                         >
                                             <Phone

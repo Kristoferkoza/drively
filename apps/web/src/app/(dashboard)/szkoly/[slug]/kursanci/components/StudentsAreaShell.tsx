@@ -4,7 +4,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import type { SchoolDetails } from '../../lib/schemas';
-import { SchoolStudentsTabs } from '../../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../../shared/components/SchoolAreaTabs';
 
 export const StudentsAreaShell = ({
     schoolDetails,
@@ -27,11 +27,12 @@ export const StudentsAreaShell = ({
             {headerActions}
         </DashboardHeader>
 
-        <SchoolStudentsTabs
+        <SchoolAreaTabs
+            area="students"
             schoolSlug={schoolDetails.slug}
             policy={toSchoolPolicy(schoolDetails)}
         >
             {children}
-        </SchoolStudentsTabs>
+        </SchoolAreaTabs>
     </div>
 );

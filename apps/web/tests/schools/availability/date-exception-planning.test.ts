@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     buildExtraAvailabilityDateExceptions,
+    getDateRange,
     getOverlappingDateExceptions,
     removeDateExceptionsByUuid,
     toGroupedVacationDateExceptionSummary,
@@ -172,5 +173,13 @@ describe('date exception planning', () => {
                 note: 'Roboczy wpis',
             },
         ]);
+    });
+
+    it('lists a range of up to 366 days and refuses a longer one', () => {
+        assert.equal(getDateRange('2026-01-01', '2027-01-01').length, 366);
+        assert.deepEqual(getDateRange('2026-01-01', '2027-01-02'), []);
+        assert.deepEqual(getDateRange('2026-01-01', '9999-12-31'), []);
+        assert.deepEqual(getDateRange('2026-01-02', '2026-01-01'), []);
+        assert.deepEqual(getDateRange('2026-02-31', '2026-03-01'), []);
     });
 });

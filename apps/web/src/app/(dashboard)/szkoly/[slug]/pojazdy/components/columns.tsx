@@ -108,9 +108,6 @@ export const getVehicleColumns = ({
                               schoolSlug={schoolSlug}
                               vehicle={vehicle}
                               categories={categories}
-                              // Editing never moves a vehicle between
-                              // branches, so there is nothing to ask.
-                              branchChoices={[]}
                               openOnMount={vehicle.uuid === openVehicleUuid}
                           />
                           <DeactivateVehicleButton

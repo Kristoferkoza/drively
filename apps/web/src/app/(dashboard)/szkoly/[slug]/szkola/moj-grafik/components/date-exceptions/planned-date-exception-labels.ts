@@ -34,9 +34,6 @@ export const getExceptionTimeLabel = (
     return `${exception.from} - ${exception.to}`;
 };
 
-export const getDefaultSummaryLabel = (itemsCount: number) =>
-    formatCountPl(itemsCount, { one: 'wpis', few: 'wpisy', many: 'wpisów' });
-
 export const getDeleteLabel = ({
     exception,
     singleDeleteLabel,

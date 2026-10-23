@@ -5,7 +5,7 @@ import { DashboardHeader } from '@/components/DashboardHeader';
 import { schoolRoutes } from '@/lib/routes';
 import type { SchoolPolicy } from '@/lib/work-permissions';
 
-import { SchoolProfileTabs } from '../../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../../shared/components/SchoolAreaTabs';
 
 interface SchoolProfileAreaShellProps {
     schoolSlug: string;
@@ -26,8 +26,8 @@ export const SchoolProfileAreaShell = ({
             backLinkText="Wróć do centrum szkoły"
         />
 
-        <SchoolProfileTabs schoolSlug={schoolSlug} policy={policy}>
+        <SchoolAreaTabs area="school" schoolSlug={schoolSlug} policy={policy}>
             {children}
-        </SchoolProfileTabs>
+        </SchoolAreaTabs>
     </div>
 );

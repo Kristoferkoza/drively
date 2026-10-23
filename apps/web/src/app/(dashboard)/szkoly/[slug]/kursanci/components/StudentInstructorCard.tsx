@@ -10,6 +10,7 @@ import { IconText } from '@/components/IconText';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
+import { toTelHref } from '@/lib/phone';
 import { schoolRoutes } from '@/lib/routes';
 import { safeGet } from '@/utils/safe-get';
 
@@ -183,7 +184,7 @@ export const StudentInstructorCard = ({
                     asChild
                     icon={Phone}
                 >
-                    <a href={`tel:${instructor.phone.replace(/\s/g, '')}`}>
+                    <a href={toTelHref(instructor.phone)}>
                         Zadzwoń do instruktora
                     </a>
                 </Button>

@@ -4,6 +4,8 @@ import { IconText } from '@/components/IconText';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+import { toTelHref } from '@/lib/phone';
+
 import type { MyCourse } from '../lib/schemas';
 
 interface CourseInstructorCardProps {
@@ -29,7 +31,7 @@ export const CourseInstructorCard = ({
                     asChild
                     icon={Phone}
                 >
-                    <a href={`tel:${instructor.phone.replace(/\s/g, '')}`}>
+                    <a href={toTelHref(instructor.phone)}>
                         Zadzwoń do instruktora
                     </a>
                 </Button>

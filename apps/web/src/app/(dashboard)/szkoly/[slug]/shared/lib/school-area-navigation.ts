@@ -101,7 +101,7 @@ export const getAccessibleSchoolAreas = (
         .filter((area) => area !== null);
 
 // The tab the "Szkoła" tile lands on comes first, so a teacher's own schedule is not the last of nine.
-export const getAccessibleSchoolProfileTabs = (
+const getAccessibleSchoolProfileTabs = (
     schoolSlug: string,
     policy: SchoolPolicy,
 ): TabOption[] => {
@@ -118,7 +118,7 @@ export const getAccessibleSchoolProfileTabs = (
 };
 
 // The landing tab comes first; an instructor's confirmation list is theirs, and says so.
-export const getAccessibleOperationTabs = (
+const getAccessibleOperationTabs = (
     schoolSlug: string,
     policy: SchoolPolicy,
 ): TabOption[] => {
@@ -138,41 +138,60 @@ export const getAccessibleOperationTabs = (
     ];
 };
 
-export const getAccessibleLessonTabs = (
-    schoolSlug: string,
-    policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolLessonTabDefinitions);
+export type SchoolTabArea = Exclude<SchoolAreaKey, 'messages' | 'analytics'>;
 
-export const getAccessibleStudentTabs = (
+export const getAccessibleAreaTabs = (
+    area: SchoolTabArea,
     schoolSlug: string,
     policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolStudentTabDefinitions);
-
-export const getAccessibleStaffTabs = (
-    schoolSlug: string,
-    policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolStaffTabDefinitions);
-
-export const getAccessibleVehicleTabs = (
-    schoolSlug: string,
-    policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolVehicleTabDefinitions);
-
-export const getAccessibleFinanceTabs = (
-    schoolSlug: string,
-    policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolFinanceTabDefinitions);
-
-export const getAccessibleQualityTabs = (
-    schoolSlug: string,
-    policy: SchoolPolicy,
-): TabOption[] =>
-    getAccessibleTabs(schoolSlug, policy, schoolQualityTabDefinitions);
+): TabOption[] => {
+    switch (area) {
+        case 'school':
+            return getAccessibleSchoolProfileTabs(schoolSlug, policy);
+        case 'operations':
+            return getAccessibleOperationTabs(schoolSlug, policy);
+        case 'lessons':
+            return getAccessibleTabs(
+                schoolSlug,
+                policy,
+                schoolLessonTabDefinitions,
+            );
+        case 'students':
+            return getAccessibleTabs(
+                schoolSlug,
+                policy,
+                schoolStudentTabDefinitions,
+            );
+        case 'staff':
+            return getAccessibleTabs(
+                schoolSlug,
+                policy,
+                schoolStaffTabDefinitions,
+            );
+        case 'vehicles':
+            return getAccessibleTabs(
+                schoolSlug,
+                policy,
+                schoolVehicleTabDefinitions,
+            );
+        case 'finances':
+            return getAccessibleTabs(
+                schoolSlug,
+                policy,
+                schoolFinanceTabDefinitions,
+            );
+        case 'quality':
+            return getAccessibleTabs(
+                schoolSlug,
+                policy,
+                schoolQualityTabDefinitions,
+            );
+        default: {
+            const unhandled: never = area;
+            return unhandled;
+        }
+    }
+};
 
 export const canAccessOperationTab = (
     policy: SchoolPolicy,

@@ -6,7 +6,7 @@ import { schoolRoutes } from '@/lib/routes';
 import { toSchoolPolicy } from '@/lib/work-permissions';
 
 import type { SchoolDetails } from '../../lib/schemas';
-import { SchoolStaffTabs } from '../../shared/components/SchoolAreaTabs';
+import { SchoolAreaTabs } from '../../shared/components/SchoolAreaTabs';
 
 interface StaffAreaShellProps {
     schoolDetails: SchoolDetails;
@@ -33,11 +33,12 @@ export const StaffAreaShell = ({
             {actions}
         </DashboardHeader>
 
-        <SchoolStaffTabs
+        <SchoolAreaTabs
+            area="staff"
             schoolSlug={schoolDetails.slug}
             policy={toSchoolPolicy(schoolDetails)}
         >
             {children}
-        </SchoolStaffTabs>
+        </SchoolAreaTabs>
     </div>
 );

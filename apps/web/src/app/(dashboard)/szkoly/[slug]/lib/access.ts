@@ -10,31 +10,45 @@ import {
     type CapabilityName,
     type WorkPermissions,
 } from '@/lib/work-permissions';
+import { safeGet } from '@/utils/safe-get';
 
 import type { DeniedRequirement } from '../shared/lib/area-denial';
 import { getWorkSchoolDetails } from './api/school';
 import type { SchoolDetails } from './schemas';
 
-type SchoolAccessFlags = WorkPermissions;
+// The flags panel pages read; any other answer is asked of `capabilities`.
+type SchoolAccessFlag =
+    | 'canTeachLessons'
+    | 'canViewLessons'
+    | 'canManageLessons'
+    | 'canManageAvailability'
+    | 'canViewStudents'
+    | 'canManageStudents'
+    | 'canManageDocuments'
+    | 'canManageExams'
+    | 'canViewStaff'
+    | 'canManageStaff'
+    | 'canManageStaffPermissions'
+    | 'canViewVehicles'
+    | 'canManageVehicles'
+    | 'canManageAnnouncements'
+    | 'canManagePricing'
+    | 'canViewFinances'
+    | 'canManageFinances'
+    | 'canEditSchoolSettings';
 
-export interface SchoolAccess extends WorkPermissions {
-    // Three actions the backend resolves as capabilities with no permission key
-    // of their own: correction, export and the audit log travel with editing the
-    // documentation. Kept as fields because the card's buttons ask for them.
-    canExportLessonDocumentation: boolean;
+export interface SchoolAccess extends Pick<WorkPermissions, SchoolAccessFlag> {
+    // A capability with no permission key of its own: the audit log travels
+    // with editing the documentation.
     canViewLessonDocumentationAuditLog: boolean;
-    canCorrectLessonDocumentation: boolean;
-    school: SchoolDetails;
     schoolDetails: SchoolDetails;
     permissions: SchoolDetails['permissions'];
     capabilities: SchoolDetails['capabilities'];
     dataScope: SchoolDetails['dataScope'];
 }
 
-type SchoolAccessRequirement = keyof SchoolAccessFlags;
-
 interface SchoolAccessOptions {
-    requireAny?: readonly SchoolAccessRequirement[];
+    requireAny?: readonly SchoolAccessFlag[];
     requireCapabilitiesAny?: readonly CapabilityName[];
     // What to call the section when no single capability names it. Analytics
     // is opened by three unrelated ones, so reporting the first would misname
@@ -52,7 +66,6 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
         hasCapability(capabilities, capability);
 
     return {
-        school: schoolDetails,
         schoolDetails,
         permissions,
         capabilities,
@@ -60,17 +73,8 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
         canTeachLessons: hasPermission(permissions, 'canTeachLessons'),
         canViewLessons: can('lessons:view'),
         canManageLessons: can('lessons:manage'),
-        canViewLessonDocumentation: can('action:view_lesson_documentation'),
-        canEditLessonDocumentation: can('action:edit_lesson_documentation'),
-        canSignLessonDocumentation: can('action:sign_lesson_documentation'),
-        canViewTeachingNotes: can('action:view_teaching_notes'),
-        canEditTeachingNotes: can('action:edit_teaching_notes'),
-        canExportLessonDocumentation: can('action:export_lesson_documentation'),
         canViewLessonDocumentationAuditLog: can(
             'action:view_lesson_documentation_audit',
-        ),
-        canCorrectLessonDocumentation: can(
-            'action:correct_lesson_documentation',
         ),
         canManageAvailability: hasPermission(
             permissions,
@@ -78,9 +82,7 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
         ),
         canViewStudents: can('students:view'),
         canManageStudents: can('students:manage'),
-        canViewDocuments: can('documents:view'),
         canManageDocuments: can('documents:manage'),
-        canViewExams: can('exams:view'),
         canManageExams: can('exams:manage'),
         canViewStaff: can('staff:view'),
         canManageStaff: can('staff:manage'),
@@ -94,24 +96,12 @@ const buildSchoolAccess = (schoolDetails: SchoolDetails): SchoolAccess => {
             permissions,
             'canManageAnnouncements',
         ),
-        canViewPricing: can('pricing:view'),
         canManagePricing: can('pricing:manage'),
-        canViewReviews: can('reviews:view'),
-        canManageReviews: hasPermission(permissions, 'canManageReviews'),
         canViewFinances: can('finances:view'),
         canManageFinances: hasPermission(permissions, 'canManageFinances'),
-        canViewSchoolSettings: can('settings:view'),
         canEditSchoolSettings: hasPermission(
             permissions,
             'canEditSchoolSettings',
-        ),
-        canSignCompletionCertificate: hasPermission(
-            permissions,
-            'canSignCompletionCertificate',
-        ),
-        canManageSchoolOperations: hasPermission(
-            permissions,
-            'canManageSchoolOperations',
         ),
     };
 };
@@ -127,11 +117,6 @@ function schoolNotFound(
 
     notFound();
 }
-
-const hasSchoolAccessRequirement = (
-    access: SchoolAccess,
-    requirement: SchoolAccessRequirement,
-): boolean => hasPermission(access, requirement);
 
 // The first entry of whichever any-of list went unmet, which in every panel
 // gate is the one the section is really about. Carried here so the message and
@@ -161,8 +146,8 @@ const deniedRequirement = (
 
     if (
         options.requireAny?.length &&
-        !options.requireAny.some((requirement) =>
-            hasSchoolAccessRequirement(access, requirement),
+        !options.requireAny.some(
+            (requirement) => safeGet(access, requirement) === true,
         )
     ) {
         return options.denyAs ?? options.requireAny[0] ?? null;

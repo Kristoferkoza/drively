@@ -44,6 +44,11 @@ const getDaysUntil = (dateValue: string | null, today: Date) => {
     );
 };
 
+const classifyDaysUntil = (days: number): 'expired' | 'soon' | 'valid' => {
+    if (days < 0) return 'expired';
+    return days <= 30 ? 'soon' : 'valid';
+};
+
 export const getDateStatus = (
     dateValue: string | null,
     status: VehicleStatus,
@@ -57,15 +62,22 @@ export const getDateStatus = (
         return { label: 'Brak terminu', variant: 'warning' };
     }
 
-    if (daysUntil < 0) {
-        return { label: 'Po terminie', variant: 'destructive' };
+    const state = classifyDaysUntil(daysUntil);
+    switch (state) {
+        case 'expired':
+            return { label: 'Po terminie', variant: 'destructive' };
+        case 'soon':
+            return {
+                label: `Za ${formatDaysPl(daysUntil)}`,
+                variant: 'warning',
+            };
+        case 'valid':
+            return { label: 'Aktualne', variant: 'success' };
+        default: {
+            const unhandled: never = state;
+            return unhandled;
+        }
     }
-
-    if (daysUntil <= 30) {
-        return { label: `Za ${formatDaysPl(daysUntil)}`, variant: 'warning' };
-    }
-
-    return { label: 'Aktualne', variant: 'success' };
 };
 
 // Inspection and OC are required, so a missing one is a badge of its own; AC is optional.
@@ -118,13 +130,13 @@ const getServicePriority = (vehicle: SchoolVehicle, today: Date) => {
     // Autocasco is optional, so a missing AC never flags the vehicle, but an
     // AC that IS set and lapsing should surface it like any other deadline.
     const autocascoDays = getDaysUntil(vehicle.autocascoValidUntil, today);
-    const relevantDays = [inspectionDays, insuranceDays, autocascoDays].filter(
-        (days): days is number => days !== null,
-    );
+    const states = [inspectionDays, insuranceDays, autocascoDays]
+        .filter((days): days is number => days !== null)
+        .map(classifyDaysUntil);
 
     if (inspectionDays === null || insuranceDays === null) return 1;
-    if (relevantDays.some((days) => days < 0)) return 0;
-    if (relevantDays.some((days) => days <= 30)) return 1;
+    if (states.includes('expired')) return 0;
+    if (states.includes('soon')) return 1;
 
     return 2;
 };

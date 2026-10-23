@@ -1,25 +1,12 @@
 import { z } from 'zod';
 
 import { formatIsoDate, formatTime } from '@/lib/formatters/date';
+import { toUtcDate } from '@/lib/time/iso-date';
 
-const DATE_PART_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PART_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const normalizeTextValue = (value: unknown) =>
     value === null || value === undefined ? '' : value;
-
-const isDatePartValid = (value: string): boolean => {
-    if (!DATE_PART_PATTERN.test(value)) return false;
-
-    const [year = 0, month = 0, day = 0] = value.split('-').map(Number);
-    const date = new Date(year, month - 1, day);
-
-    return (
-        date.getFullYear() === year &&
-        date.getMonth() === month - 1 &&
-        date.getDate() === day
-    );
-};
 
 export const examDateSchema = z.preprocess(
     normalizeTextValue,
@@ -27,7 +14,9 @@ export const examDateSchema = z.preprocess(
         .string()
         .trim()
         .min(1, 'Podaj datę egzaminu.')
-        .refine(isDatePartValid, { error: 'Podaj poprawną datę egzaminu.' }),
+        .refine((value) => toUtcDate(value) !== null, {
+            error: 'Podaj poprawną datę egzaminu.',
+        }),
 );
 
 export const examTimeSchema = z.preprocess(

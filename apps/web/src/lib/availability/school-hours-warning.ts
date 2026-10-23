@@ -1,4 +1,5 @@
 import type { WeeklyAvailability } from '@/lib/time';
+import { isIsoDateString } from '@/lib/time/iso-date';
 import { isTimeHHmm, timeToMinutes } from '@/lib/time/utils';
 import { safeGet } from '@/utils/safe-get';
 
@@ -58,7 +59,7 @@ export const getSchoolHoursWarning = ({
     durationMinutes,
 }: GetSchoolHoursWarningInput): SchoolHoursWarning | null => {
     if (
-        !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        !isIsoDateString(date) ||
         !isTimeHHmm(startTime) ||
         !Number.isFinite(durationMinutes) ||
         durationMinutes <= 0
