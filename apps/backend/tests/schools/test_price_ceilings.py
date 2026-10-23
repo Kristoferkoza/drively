@@ -1,9 +1,10 @@
 """A price typed with extra zeros is refused at its field instead of failing the write with a 500."""
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from apps.schools.models import SchoolCourseOffer
+from apps.schools.models import CourseEnrollment, SchoolCourseOffer
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user, get_category
@@ -94,3 +95,17 @@ def test_a_price_past_the_column_is_refused_at_its_field(request_for, field):
 
     assert response.status_code == 400
     assert "2147483647" in str(response.data[field])
+
+
+def test_an_oversized_enrolment_price_creates_neither_the_learner_nor_the_course():
+    school = create_school("OSK Sufit Zapis")
+    manager = create_membership(
+        create_user("sufit-zapis@example.com"), school, OWNER_WORK_PERMISSIONS
+    )
+    url, payload = _enrolment(school)
+
+    response = authenticated_client(manager.user).post(url, payload, format="json")
+
+    assert response.status_code == 400
+    assert not CourseEnrollment.objects.filter(school=school).exists()
+    assert not get_user_model().objects.filter(email=payload["email"]).exists()
