@@ -109,3 +109,38 @@ def test_driver_zone_material_filter_options_include_quality_metadata():
         {"value": "UP_TO_15", "label": "do 15 min"},
         {"value": "FROM_30_TO_60", "label": "30–60 min"},
     ]
+
+
+@pytest.mark.parametrize(
+    ("minutes", "duration_range"),
+    [
+        (15, DriverZoneMaterialDurationRange.UP_TO_15),
+        (16, DriverZoneMaterialDurationRange.FROM_15_TO_30),
+        (30, DriverZoneMaterialDurationRange.FROM_15_TO_30),
+        (31, DriverZoneMaterialDurationRange.FROM_30_TO_60),
+        (60, DriverZoneMaterialDurationRange.FROM_30_TO_60),
+        (61, DriverZoneMaterialDurationRange.FROM_60),
+    ],
+)
+def test_a_material_is_labelled_with_the_duration_range_that_finds_it(minutes, duration_range):
+    post = create_post(estimated_learning_minutes=minutes)
+    client = authenticated_client()
+
+    detail = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+    found = client.get(
+        "/api/v1/driver-zone/posts/",
+        {
+            "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
+            "materialDurationRange": duration_range,
+        },
+    )
+    options = client.get(
+        "/api/v1/driver-zone/post-filters/",
+        {"kind": DriverZonePostKind.EDUCATIONAL_MATERIAL},
+    )
+
+    assert detail.data["materialDurationRangeLabel"] == duration_range.label
+    assert [item["uuid"] for item in found.data["items"]] == [str(post.uuid)]
+    assert options.data["materialDurationRanges"] == [
+        {"value": duration_range.value, "label": duration_range.label}
+    ]

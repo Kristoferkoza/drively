@@ -43,6 +43,7 @@ def serialize_driver_zone_posts(*, request, posts, total_count):
 
 
 def serialize_driver_zone_post(*, request, post, response_status=status.HTTP_200_OK):
+    attach_author_published_materials_count([post])
     serializer = DriverZonePostSerializer(
         post,
         context=_build_post_serializer_context(request, [post]),

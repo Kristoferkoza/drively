@@ -160,7 +160,9 @@ kryteriow: kategoria, miasto, zakres, poziom wplywu albo tylko wazne alerty.
 Powiadomienie przychodzi raz na przebieg zadania (raz na dobę) i obejmuje wpisy
 opublikowane od poprzedniego. Ten sam wpis nie trafia do dwóch powiadomień, także
 gdy zadanie uruchomiono ręcznie obok harmonogramu. Konto usunięte albo wyłączone
-nie dostaje już powiadomień.
+nie dostaje już powiadomień. Powiadomienie jest oznaczone jako ważna zmiana,
+gdy wśród wszystkich pasujących wpisów jest choć jeden alert, który jeszcze nie
+wygasł, także gdy nie mieści się w trzech tytułach pokazanych w treści.
 
 ## Twoja droga do prawa jazdy
 

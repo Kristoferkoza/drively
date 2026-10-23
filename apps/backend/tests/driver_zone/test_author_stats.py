@@ -8,7 +8,12 @@ from django.test.utils import CaptureQueriesContext
 
 from apps.driver_zone.choices import DriverZonePostKind, DriverZonePostStatus
 from apps.driver_zone.selectors.posts import attach_author_published_materials_count
-from tests.driver_zone.helpers import authenticated_client, create_post, create_user
+from tests.driver_zone.helpers import (
+    authenticated_client,
+    create_moderator,
+    create_post,
+    create_user,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -121,3 +126,52 @@ def test_material_list_does_not_query_per_row_for_the_author_count():
         f"lista materiałów wzięła {len(first.captured_queries)} zapytań na 3 wiersze i "
         f"{len(second.captured_queries)} na 6. Rosnąca liczba to N+1 w liczniku dorobku autora."
     )
+
+
+def test_list_and_detail_give_a_guest_author_the_same_count():
+    # An account's post signed with the guest's name pair is not the guest's.
+    namesake = create_user("author-namesake@example.com")
+    create_post(author=namesake, author_name="Ola Gość", organization_name="OSK Wolność")
+    post = create_post(author_name="Ola Gość", organization_name="OSK Wolność")
+    client = authenticated_client()
+
+    listed = client.get(
+        "/api/v1/driver-zone/posts/",
+        {"kind": DriverZonePostKind.EDUCATIONAL_MATERIAL},
+    )
+    detail = client.get(f"/api/v1/driver-zone/posts/{post.uuid}/")
+
+    listed_count = next(
+        item["authorPublishedMaterialsCount"]
+        for item in listed.data["items"]
+        if item["uuid"] == str(post.uuid)
+    )
+    assert listed_count == detail.data["authorPublishedMaterialsCount"] == 1
+
+
+def test_the_moderation_queue_and_a_revision_give_the_same_count():
+    author = create_user("author-revised@example.com")
+    create_post(author=author, author_name="", organization_name="")
+    pending = create_post(
+        author=author,
+        author_name="",
+        organization_name="",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+    )
+    staff = authenticated_client(create_moderator("author-count-moderator@example.com"))
+
+    queue = staff.get("/api/v1/driver-zone/moderation/submissions/")
+    revision = staff.patch(
+        f"/api/v1/driver-zone/moderation/submissions/{pending.uuid}/revise/",
+        {"title": "Poprawiony tytuł materiału"},
+        format="json",
+    )
+
+    queued_count = next(
+        item["authorPublishedMaterialsCount"]
+        for item in queue.data["items"]
+        if item["uuid"] == str(pending.uuid)
+    )
+    assert revision.status_code == 200
+    assert queued_count == revision.data["authorPublishedMaterialsCount"] == 1

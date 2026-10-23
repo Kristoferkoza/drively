@@ -1,4 +1,3 @@
-from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
@@ -7,9 +6,7 @@ from apps.driver_zone.choices import (
     DriverZoneLegalImpactLevel,
     DriverZoneLegalUpdateScope,
     DriverZonePostKind,
-    DriverZonePostStatus,
 )
-from apps.driver_zone.models import DriverZonePost
 
 from .common import get_material_duration_range_label
 
@@ -35,28 +32,8 @@ class DriverZonePostAuthorMixinBase:
         if post.kind != DriverZonePostKind.EDUCATIONAL_MATERIAL:
             return 0
 
-        count = getattr(post, "author_published_materials_count", None)
-        if count is not None:
-            return count
-
-        if post.author_id:
-            return DriverZonePost.objects.filter(
-                kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-                status=DriverZonePostStatus.PUBLISHED,
-                published_at__lte=timezone.now(),
-                author_id=post.author_id,
-            ).count()
-
-        if not post.author_name:
-            return 0
-
-        return DriverZonePost.objects.filter(
-            kind=DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            status=DriverZonePostStatus.PUBLISHED,
-            published_at__lte=timezone.now(),
-            author_name=post.author_name,
-            organization_name=post.organization_name,
-        ).count()
+        # Set by attach_author_published_materials_count on every path that serializes a post.
+        return post.author_published_materials_count  # type: ignore[attr-defined]
 
 
 class DriverZonePostLabelMixinBase:

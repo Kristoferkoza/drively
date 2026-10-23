@@ -11,6 +11,7 @@ from apps.driver_zone.choices import (
     DriverZoneSubmissionRejectionReason,
 )
 from apps.driver_zone.models import DriverZonePost
+from apps.driver_zone.selectors.posts.submissions import driver_zone_moderation_queue
 
 
 @dataclass(frozen=True)
@@ -61,12 +62,7 @@ def get_driver_zone_average_review_hours(*, since) -> float | None:
 def get_driver_zone_pending_by_kind() -> list[DriverZoneModerationBreakdownItem]:
     counts = {
         row["kind"]: row["count"]
-        for row in DriverZonePost.objects.filter(
-            status=DriverZonePostStatus.PENDING,
-            report_count=0,
-        )
-        .values("kind")
-        .annotate(count=Count("id"))
+        for row in driver_zone_moderation_queue().values("kind").annotate(count=Count("id"))
     }
 
     return [
@@ -109,21 +105,13 @@ def get_driver_zone_moderation_stats() -> DriverZoneModerationStats:
     now = timezone.now()
     last_7_days = now - timedelta(days=7)
     last_30_days = now - timedelta(days=30)
+    moderation_queue = driver_zone_moderation_queue()
     oldest_pending = (
-        DriverZonePost.objects.filter(
-            status=DriverZonePostStatus.PENDING,
-            report_count=0,
-        )
-        .order_by("created_at")
-        .values_list("created_at", flat=True)
-        .first()
+        moderation_queue.order_by("created_at").values_list("created_at", flat=True).first()
     )
 
     return DriverZoneModerationStats(
-        pending_submissions_count=DriverZonePost.objects.filter(
-            status=DriverZonePostStatus.PENDING,
-            report_count=0,
-        ).count(),
+        pending_submissions_count=moderation_queue.count(),
         changes_requested_count=DriverZonePost.objects.filter(
             status=DriverZonePostStatus.CHANGES_REQUESTED,
         ).count(),

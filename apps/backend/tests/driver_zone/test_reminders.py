@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from django.core.management import call_command
@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.driver_zone.choices import DriverZoneReminderType
 from apps.driver_zone.models import DriverZoneReminder
+from apps.driver_zone.services.reminders import add_months
 from apps.users.models import UserNotification, UserNotificationType
 from tests.driver_zone.helpers import authenticated_client, create_user
 
@@ -160,3 +161,18 @@ def test_driver_zone_reminder_command_skips_inactive_and_completed_reminders():
     call_command("notify_driver_zone_reminders")
 
     assert not UserNotification.objects.filter(user=user).exists()
+
+
+@pytest.mark.parametrize(
+    ("start", "months", "expected"),
+    [
+        (date(2026, 1, 31), 1, date(2026, 2, 28)),
+        (date(2028, 1, 31), 1, date(2028, 2, 29)),
+        (date(2026, 11, 15), 3, date(2027, 2, 15)),
+        (date(2026, 12, 31), 12, date(2027, 12, 31)),
+    ],
+)
+def test_add_months_keeps_the_day_or_falls_back_to_the_last_day_of_the_month(
+    start, months, expected
+):
+    assert add_months(start, months) == expected

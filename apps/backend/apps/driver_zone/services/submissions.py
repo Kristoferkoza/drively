@@ -23,6 +23,13 @@ def lock_pending_submission_or_refuse(post: DriverZonePost) -> DriverZonePost:
     return locked
 
 
+STATUS_BY_MODERATION_ACTION: dict[str, str] = {
+    DriverZoneSubmissionModerationAction.PUBLISH: DriverZonePostStatus.PUBLISHED,
+    DriverZoneSubmissionModerationAction.REQUEST_CHANGES: DriverZonePostStatus.CHANGES_REQUESTED,
+    DriverZoneSubmissionModerationAction.REJECT: DriverZonePostStatus.REJECTED,
+}
+
+
 @transaction.atomic
 def moderate_driver_zone_submission(
     *,
@@ -32,88 +39,37 @@ def moderate_driver_zone_submission(
     rejection_reason: str = "",
     note: str = "",
 ) -> DriverZonePost:
+    new_status = STATUS_BY_MODERATION_ACTION.get(action)
+    if new_status is None:
+        raise ValueError("Unsupported driver zone submission moderation action.")
     post = lock_pending_submission_or_refuse(post)
     now = timezone.now()
     old_status = post.status
-    if action == DriverZoneSubmissionModerationAction.PUBLISH:
-        post.publish(reviewer=moderator)
-        post.moderation_note = note
-        post.rejection_reason = ""
-        post.updated_at = now
-        post.save(
-            update_fields=(
-                "status",
-                "reviewed_by",
-                "reviewed_at",
-                "published_at",
-                "moderation_note",
-                "rejection_reason",
-                "updated_at",
-            )
-        )
-        create_post_status_history_entry(
-            post=post,
-            old_status=old_status,
-            new_status=DriverZonePostStatus.PUBLISHED,
-            actor=moderator,
-            note=note,
-        )
-        notify_driver_zone_submission_decision(post=post)
-        return post
-
-    if action == DriverZoneSubmissionModerationAction.REQUEST_CHANGES:
-        post.status = DriverZonePostStatus.CHANGES_REQUESTED
-        post.reviewed_by = moderator
-        post.reviewed_at = now
-        post.moderation_note = note
-        post.rejection_reason = ""
-        post.updated_at = now
-        post.save(
-            update_fields=(
-                "status",
-                "reviewed_by",
-                "reviewed_at",
-                "moderation_note",
-                "rejection_reason",
-                "updated_at",
-            )
-        )
-        create_post_status_history_entry(
-            post=post,
-            old_status=old_status,
-            new_status=DriverZonePostStatus.CHANGES_REQUESTED,
-            actor=moderator,
-            note=note,
-        )
-        notify_driver_zone_submission_decision(post=post)
-        return post
-
-    if action == DriverZoneSubmissionModerationAction.REJECT:
-        post.status = DriverZonePostStatus.REJECTED
-        post.reviewed_by = moderator
-        post.reviewed_at = now
-        post.moderation_note = note
-        post.rejection_reason = rejection_reason
-        post.updated_at = now
-        post.save(
-            update_fields=(
-                "status",
-                "reviewed_by",
-                "reviewed_at",
-                "moderation_note",
-                "rejection_reason",
-                "updated_at",
-            )
-        )
-        create_post_status_history_entry(
-            post=post,
-            old_status=old_status,
-            new_status=DriverZonePostStatus.REJECTED,
-            actor=moderator,
-            note=note,
-            rejection_reason=rejection_reason,
-        )
-        notify_driver_zone_submission_decision(post=post)
-        return post
-
-    raise ValueError("Unsupported driver zone submission moderation action.")
+    post.status = new_status
+    post.reviewed_by = moderator
+    post.reviewed_at = now
+    post.moderation_note = note
+    post.rejection_reason = rejection_reason if new_status == DriverZonePostStatus.REJECTED else ""
+    post.updated_at = now
+    update_fields = [
+        "status",
+        "reviewed_by",
+        "reviewed_at",
+        "moderation_note",
+        "rejection_reason",
+        "updated_at",
+    ]
+    if new_status == DriverZonePostStatus.PUBLISHED:
+        post.published_at = now
+        update_fields.append("published_at")
+    post.save(update_fields=update_fields)
+    create_post_status_history_entry(
+        post=post,
+        old_status=old_status,
+        new_status=new_status,
+        actor=moderator,
+        note=note,
+        rejection_reason=post.rejection_reason,
+    )
+    notify_driver_zone_submission_decision(post=post)
+    return post

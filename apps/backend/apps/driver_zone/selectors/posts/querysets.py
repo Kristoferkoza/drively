@@ -12,7 +12,6 @@ def published_driver_zone_posts() -> QuerySet[DriverZonePost]:
             status=DriverZonePostStatus.PUBLISHED,
             published_at__lte=now,
         )
-        .filter()
         .select_related("author")
         .prefetch_related("tags")
     )

@@ -1,6 +1,5 @@
 from django.conf import settings
 from django.db import models
-from django.utils import timezone
 
 from apps.common.models import TimeStampedModel, UuidModel
 
@@ -233,11 +232,3 @@ class DriverZonePost(UuidModel, TimeStampedModel):
 
     def __str__(self) -> str:
         return self.title
-
-    def publish(self, *, reviewer=None, published_at=None):
-        now = timezone.now()
-        self.status = DriverZonePostStatus.PUBLISHED
-        self.rejection_reason = ""
-        self.reviewed_by = reviewer
-        self.reviewed_at = now
-        self.published_at = published_at or now

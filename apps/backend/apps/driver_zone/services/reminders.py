@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import calendar
 from datetime import date
 
 from django.utils import timezone
@@ -13,6 +14,48 @@ from apps.users.models import (
 from apps.users.services.notifications import create_user_notification
 
 DRIVER_ZONE_REMINDER_ACTION_URL = "/strefa-kierowcy/po-zdaniu/przypomnienia"
+
+
+def add_months(value: date, months: int) -> date:
+    month_index = value.month - 1 + months
+    year, month = value.year + month_index // 12, month_index % 12 + 1
+    return date(year, month, min(value.day, calendar.monthrange(year, month)[1]))
+
+
+def create_driver_zone_reminder(*, user, completed: bool, data: dict) -> DriverZoneReminder:
+    if completed:
+        data = {**data, "completed_at": timezone.now(), "is_active": False}
+    return DriverZoneReminder.objects.create(user=user, **data)
+
+
+def update_driver_zone_reminder(
+    *,
+    reminder: DriverZoneReminder,
+    completed: bool | None,
+    data: dict,
+) -> DriverZoneReminder:
+    due_date = data.get("due_date")
+    if due_date and due_date != reminder.due_date:
+        reminder.last_notified_at = None
+
+    for field, value in data.items():
+        setattr(reminder, field, value)
+
+    if completed is True and reminder.repeat_interval_months:
+        # Completing a repeating reminder moves it to its next term instead of closing it.
+        reminder.due_date = add_months(reminder.due_date, reminder.repeat_interval_months)
+        reminder.last_notified_at = None
+        reminder.completed_at = None
+        reminder.is_active = True
+    elif completed is True:
+        reminder.completed_at = timezone.now()
+        reminder.is_active = False
+    elif completed is False:
+        reminder.completed_at = None
+        reminder.is_active = True
+
+    reminder.save()
+    return reminder
 
 
 def get_reminder_days_left(*, reminder: DriverZoneReminder, today: date) -> int:

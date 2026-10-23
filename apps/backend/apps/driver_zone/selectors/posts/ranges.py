@@ -9,37 +9,33 @@ from apps.driver_zone.choices import (
 )
 from apps.driver_zone.models import DriverZonePost
 
+# Minutes each range starts above and ends at; the filter, the label and the options read it.
+_MATERIAL_DURATION_BOUNDS: dict[str, tuple[int | None, int | None]] = {
+    DriverZoneMaterialDurationRange.UP_TO_15: (None, 15),
+    DriverZoneMaterialDurationRange.FROM_15_TO_30: (15, 30),
+    DriverZoneMaterialDurationRange.FROM_30_TO_60: (30, 60),
+    DriverZoneMaterialDurationRange.FROM_60: (60, None),
+}
+
+
+def get_material_duration_range(minutes: int) -> DriverZoneMaterialDurationRange:
+    return next(
+        DriverZoneMaterialDurationRange(value)
+        for value, (above, up_to) in _MATERIAL_DURATION_BOUNDS.items()
+        if (above is None or minutes > above) and (up_to is None or minutes <= up_to)
+    )
+
 
 def filter_material_duration_range(
     queryset: QuerySet[DriverZonePost],
     duration_range: str,
 ) -> QuerySet[DriverZonePost]:
-    if duration_range == DriverZoneMaterialDurationRange.UP_TO_15:
-        return queryset.filter(estimated_learning_minutes__lte=15)
-
-    if duration_range == DriverZoneMaterialDurationRange.FROM_15_TO_30:
-        return queryset.filter(
-            estimated_learning_minutes__gt=15,
-            estimated_learning_minutes__lte=30,
-        )
-
-    if duration_range == DriverZoneMaterialDurationRange.FROM_30_TO_60:
-        return queryset.filter(
-            estimated_learning_minutes__gt=30,
-            estimated_learning_minutes__lte=60,
-        )
-
-    if duration_range == DriverZoneMaterialDurationRange.FROM_60:
-        return queryset.filter(estimated_learning_minutes__gt=60)
-
+    above, up_to = _MATERIAL_DURATION_BOUNDS.get(duration_range, (None, None))
+    if above is not None:
+        queryset = queryset.filter(estimated_learning_minutes__gt=above)
+    if up_to is not None:
+        queryset = queryset.filter(estimated_learning_minutes__lte=up_to)
     return queryset
-
-
-def has_posts_in_material_duration_range(
-    queryset: QuerySet[DriverZonePost],
-    duration_range: str,
-) -> bool:
-    return filter_material_duration_range(queryset, duration_range).exists()
 
 
 # Both callers ask the same five questions; only the point they count from

@@ -78,13 +78,6 @@ def get_legal_update_subscription_action_url(
     return f"{LEGAL_UPDATE_SUBSCRIPTION_ACTION_BASE_URL}?{query}"
 
 
-def is_active_legal_alert(post: DriverZonePost, *, now) -> bool:
-    return bool(
-        post.is_legal_alert
-        and (post.legal_alert_expires_at is None or post.legal_alert_expires_at > now)
-    )
-
-
 def build_legal_update_subscription_notification_message(
     *,
     subscription: DriverZoneLegalUpdateSubscription,
@@ -145,7 +138,7 @@ def _notify_locked_subscription(
         return False
 
     matching_posts = list(matching_queryset[:LEGAL_UPDATE_SUBSCRIPTION_MATCH_PREVIEW_LIMIT])
-    has_important_alert = any(is_active_legal_alert(post, now=now) for post in matching_posts)
+    has_important_alert = active_legal_alert_posts(matching_queryset).exists()
     create_user_notification(
         user=subscription.user,
         title=(

@@ -6,6 +6,7 @@ from rest_framework.views import APIView
 from apps.common.query_serializers import read_query
 from apps.driver_zone.permissions import IsDriverZoneModerator
 from apps.driver_zone.selectors.posts import (
+    attach_author_published_materials_count,
     get_pending_driver_zone_submission_for_moderation_by_uuid,
     get_pending_driver_zone_submission_page_for_moderation,
 )
@@ -111,4 +112,5 @@ class DriverZoneModerationReviseSubmissionView(APIView):
             data=data,
             note=note,
         )
+        attach_author_published_materials_count([revised])
         return Response(DriverZoneModerationSubmissionSerializer(revised).data)

@@ -13,7 +13,11 @@ from apps.driver_zone.models import DriverZoneLegalUpdateSubscription
 from apps.driver_zone.services.legal_update_subscriptions import (
     notify_driver_zone_legal_update_subscription,
 )
-from apps.users.models import UserNotification, UserNotificationType
+from apps.users.models import (
+    UserNotification,
+    UserNotificationPriority,
+    UserNotificationType,
+)
 from apps.users.services.anonymization import anonymize_user
 from tests.driver_zone.helpers import authenticated_client, create_post, create_user
 
@@ -257,3 +261,52 @@ def test_an_anonymised_account_is_not_notified():
     call_command("notify_driver_zone_legal_updates")
 
     assert not legal_update_notifications(user).exists()
+
+
+def create_national_alert(title, *, expires_in, published_at):
+    return create_post(
+        kind=DriverZonePostKind.LEGAL_UPDATE,
+        title=title,
+        legal_scope=DriverZoneLegalUpdateScope.NATIONAL,
+        is_legal_alert=True,
+        legal_alert_expires_at=timezone.now() + expires_in,
+        published_at=published_at,
+    )
+
+
+def test_an_expired_legal_alert_does_not_make_the_notification_important():
+    user = create_user(email="legal-sub-expired-alert@example.com")
+    create_national_subscription(user, last_notified_at=timezone.now() - timedelta(days=1))
+    create_national_alert(
+        "Alert, który już wygasł",
+        expires_in=-timedelta(hours=1),
+        published_at=timezone.now() - timedelta(hours=2),
+    )
+
+    call_command("notify_driver_zone_legal_updates")
+
+    notification = legal_update_notifications(user).get()
+    assert notification.title == "Nowe aktualności prawne w Strefie kierowcy"
+    assert notification.priority == UserNotificationPriority.MEDIUM
+
+
+def test_an_active_alert_beyond_the_previewed_titles_still_makes_the_notification_important():
+    user = create_user(email="legal-sub-alert-beyond-preview@example.com")
+    create_national_subscription(user, last_notified_at=timezone.now() - timedelta(days=1))
+    create_national_alert(
+        "Alert wciąż aktywny",
+        expires_in=timedelta(days=5),
+        published_at=timezone.now() - timedelta(hours=5),
+    )
+    for hours in (1, 2, 3):
+        create_national_alert(
+            f"Wygasły alert {hours}",
+            expires_in=-timedelta(minutes=10),
+            published_at=timezone.now() - timedelta(hours=hours),
+        )
+
+    call_command("notify_driver_zone_legal_updates")
+
+    notification = legal_update_notifications(user).get()
+    assert notification.title == "Ważna zmiana prawna w Strefie kierowcy"
+    assert notification.priority == UserNotificationPriority.HIGH

@@ -8,10 +8,6 @@ from apps.driver_zone.selectors.posts.filters import (
 from apps.driver_zone.selectors.posts.options import (
     get_driver_zone_filter_options,
 )
-from apps.driver_zone.selectors.posts.querysets import (
-    active_legal_alert_posts,
-    published_driver_zone_posts,
-)
 from apps.driver_zone.selectors.posts.saved import (
     get_completed_educational_material_page,
     get_saved_educational_material_page,
@@ -30,7 +26,6 @@ from apps.driver_zone.selectors.posts.user_state import (
 
 __all__ = [
     "DriverZonePostFilters",
-    "active_legal_alert_posts",
     "attach_author_published_materials_count",
     "get_completed_driver_zone_material_ids",
     "get_completed_educational_material_page",
@@ -41,5 +36,4 @@ __all__ = [
     "get_published_driver_zone_post_by_uuid",
     "get_saved_driver_zone_post_ids",
     "get_saved_educational_material_page",
-    "published_driver_zone_posts",
 ]

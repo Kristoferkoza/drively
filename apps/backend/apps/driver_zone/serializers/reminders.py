@@ -1,22 +1,12 @@
-from datetime import date, timedelta
-
-from django.utils import timezone
 from rest_framework import serializers
 
 from apps.common.date_fields import BoundedDateField
 from apps.driver_zone.choices import DriverZoneReminderType
 from apps.driver_zone.models import DriverZoneReminder
-
-
-def add_months(value: date, months: int) -> date:
-    month = value.month - 1 + months
-    year = value.year + month // 12
-    month = month % 12 + 1
-    day = min(
-        value.day,
-        (date(year + int(month == 12), 1 if month == 12 else month + 1, 1) - timedelta(days=1)).day,
-    )
-    return date(year, month, day)
+from apps.driver_zone.services.reminders import (
+    create_driver_zone_reminder,
+    update_driver_zone_reminder,
+)
 
 
 class DriverZoneReminderSerializer(serializers.ModelSerializer):
@@ -94,41 +84,19 @@ class DriverZoneReminderSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         completed = validated_data.pop("isCompleted", False)
-        if completed:
-            validated_data["completed_at"] = timezone.now()
-            validated_data["is_active"] = False
-        return DriverZoneReminder.objects.create(
+        return create_driver_zone_reminder(
             user=self.context["request"].user,
-            **validated_data,
+            completed=completed,
+            data=validated_data,
         )
 
     def update(self, instance, validated_data):
         completed = validated_data.pop("isCompleted", None)
-        due_date = validated_data.get("due_date")
-        if due_date and due_date != instance.due_date:
-            instance.last_notified_at = None
-
-        for field, value in validated_data.items():
-            setattr(instance, field, value)
-
-        if completed is True:
-            if instance.repeat_interval_months:
-                instance.due_date = add_months(
-                    instance.due_date,
-                    instance.repeat_interval_months,
-                )
-                instance.last_notified_at = None
-                instance.completed_at = None
-                instance.is_active = True
-            else:
-                instance.completed_at = timezone.now()
-                instance.is_active = False
-        elif completed is False:
-            instance.completed_at = None
-            instance.is_active = True
-
-        instance.save()
-        return instance
+        return update_driver_zone_reminder(
+            reminder=instance,
+            completed=completed,
+            data=validated_data,
+        )
 
 
 class DriverZoneReminderListSerializer(serializers.Serializer):
