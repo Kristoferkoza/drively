@@ -18,6 +18,9 @@ from apps.schools.models import (
     CourseRequirementStatus,
     InstructorAssignmentProposal,
     SchoolCourseOffer,
+    TheoryAttendance,
+    TheoryAttendanceStatus,
+    TheorySession,
     TrainingCompletionCertificate,
 )
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS
@@ -123,6 +126,48 @@ def test_connections_count_the_unread_chat_of_every_course_in_one_query():
         for course in response.data["studentCourses"]
     } == {"OSK Jeden": 1, "OSK Dwa": 0, "OSK Trzy": 3}
     assert sum("coursechatmessage" in query["sql"] for query in captured.captured_queries) == 1
+
+
+def _enroll_with_attendance(student, offset, count):
+    """Courses at schools of their own, each with one register-tracked class attended."""
+    starts_at = timezone.now()
+    for index in range(offset, offset + count):
+        school = create_school(f"OSK Postęp {index}")
+        enrollment = create_enrollment(
+            user=student, school=school, category="B", started_at=date(2026, 1, 10)
+        )
+        session = TheorySession.objects.create(
+            school=school,
+            topic="Znaki drogowe",
+            location="Sala 1",
+            starts_at=starts_at,
+            ends_at=starts_at + timedelta(hours=2),
+        )
+        TheoryAttendance.objects.create(
+            session=session, enrollment=enrollment, status=TheoryAttendanceStatus.PRESENT
+        )
+
+
+def test_connections_do_not_query_per_course():
+    """Every course's progress comes with the list, not from queries of its own."""
+    student = create_user()
+    client = authenticated_client(student)
+    _enroll_with_attendance(student, 0, 3)
+
+    with CaptureQueriesContext(connection) as small:
+        first = client.get("/api/v1/schools/connections/")
+    _enroll_with_attendance(student, 3, 3)
+    with CaptureQueriesContext(connection) as doubled:
+        second = client.get("/api/v1/schools/connections/")
+
+    assert first.status_code == second.status_code == 200
+    assert [course["progress"]["theory"]["done"] for course in second.data["studentCourses"]] == [
+        2
+    ] * 6
+    assert len(doubled.captured_queries) <= len(small.captured_queries), (
+        f"{len(small.captured_queries)} queries over 3 courses, "
+        f"{len(doubled.captured_queries)} over 6"
+    )
 
 
 def test_my_courses_include_payment_status_and_next_lesson():

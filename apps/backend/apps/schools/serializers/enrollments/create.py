@@ -28,6 +28,7 @@ from ...models import (
 )
 from ...presenters.users import get_user_display_name
 from ...selectors.course_offers import count_taken_seats
+from ...selectors.students import get_user_course_enrollments
 from ...services.branches import ensure_default_branch, resolve_membership_home_branch
 from ...services.readiness import sync_required_course_documents
 from ...services.student_enrollment import course_requirements
@@ -333,7 +334,10 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
     def to_representation(self, enrollment):
         payment = getattr(enrollment, "payment", None)
         return {
-            "enrollment": CourseEnrollmentSerializer(enrollment).data,
+            # Read back like every learner course, so the response carries the same progress.
+            "enrollment": CourseEnrollmentSerializer(
+                get_user_course_enrollments(enrollment.user).get(pk=enrollment.pk)
+            ).data,
             "totalPrice": enrollment.total_price,
             "payment": {
                 "status": payment.status if payment else None,

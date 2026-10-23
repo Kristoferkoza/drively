@@ -13,6 +13,7 @@ from ..models import (
     CourseSettlementState,
     DrivingLessonStatus,
     InstructorAssignmentProposal,
+    TheoryAttendance,
 )
 from .course_chat import chat_unread_count
 from .course_settlement import SETTLEMENT_STATE_ANNOTATION, annotate_course_settlement
@@ -25,6 +26,7 @@ from .enrollment_state import (
 from .exams import get_course_exam_queryset
 from .lessons import get_driving_lesson_queryset, with_lesson_status_counts
 from .object_scope import visible_to
+from .practice_units import annotate_course_practice_units
 from .receivables_aging import apply_receivables_bucket_filter, resolve_bucket_code
 from .staff_counts import taught_students_q
 from .student_pipeline import apply_pipeline_stage_filter, resolve_stage_code
@@ -47,7 +49,7 @@ def get_user_course_enrollments(user):
         .order_by("starts_at", "id")
     )
 
-    return (
+    return annotate_course_practice_units(
         CourseEnrollment.objects.filter(user=user)
         .select_related(
             "school",
@@ -97,6 +99,11 @@ def get_user_course_enrollments(user):
                 "installments",
                 queryset=CourseInstallment.objects.order_by("due_on", "id"),
                 to_attr="prefetched_installments",
+            ),
+            Prefetch(
+                "theory_attendances",
+                queryset=TheoryAttendance.objects.select_related("session"),
+                to_attr="prefetched_theory_attendances",
             ),
         )
         .annotate(chat_unread_count=chat_unread_count(user, reader_is_student=True))

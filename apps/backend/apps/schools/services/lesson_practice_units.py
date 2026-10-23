@@ -5,9 +5,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.common.aware_datetimes import to_real_utc
 
-from ..models import (
-    DrivingLessonStatus,
-)
+from ..selectors.practice_units import RESERVING_PRACTICE_LESSON
 from .lesson_statuses import ACTIVE_LESSON_PROPOSAL_STATUSES
 from .readiness.payload import format_hours_pl
 
@@ -38,7 +36,7 @@ def get_bookable_driving_hour_units(balance, *, excluded_lesson=None):
 
 def get_scheduled_course_practice_units(enrollment, *, excluded_lesson=None):
     return _sum_practice_units(
-        enrollment.driving_lessons.filter(status__in=ACTIVE_LESSON_PROPOSAL_STATUSES),
+        enrollment.driving_lessons.filter(RESERVING_PRACTICE_LESSON),
         excluded_lesson,
     )
 
@@ -52,32 +50,6 @@ def get_bookable_course_practice_units(enrollment, *, excluded_lesson=None):
             excluded_lesson=excluded_lesson,
         ),
         Decimal("0.00"),
-    )
-
-
-def get_no_show_course_practice_units(enrollment):
-    return _sum_practice_units(
-        enrollment.driving_lessons.filter(status=DrivingLessonStatus.NO_SHOW)
-    )
-
-
-def get_forfeited_course_practice_units(enrollment):
-    return _sum_practice_units(
-        enrollment.driving_lessons.filter(
-            status=DrivingLessonStatus.CANCELLED, hours_forfeited=True
-        )
-    )
-
-
-def get_used_course_practice_units(enrollment):
-    """Course practice hours that are permanently gone.
-
-    Realized and forfeited only: an ordinary cancellation releases the hour back into the bookable pool, so it was never used.
-    """
-    return (
-        enrollment.practice_done
-        + get_no_show_course_practice_units(enrollment)
-        + get_forfeited_course_practice_units(enrollment)
     )
 
 

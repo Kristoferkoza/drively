@@ -16,13 +16,9 @@ from ...models import (
 )
 from ...presenters.enrollments import build_enrollment_progress
 from ...selectors.lessons import lesson_awaits_settlement
-from ...selectors.theory import get_theory_attendance_summary
+from ...selectors.theory import prefetched_theory_attendance_summary
 from ...services.course_chat import can_write_course_chat
 from ...services.installments import build_installment_summary
-from ...services.lesson_practice_units import (
-    get_scheduled_course_practice_units,
-    get_used_course_practice_units,
-)
 from ..exam_reads import CourseExamSerializer
 from ..instructor_proposals import InstructorAssignmentProposalSerializer
 from ..lessons import DrivingLessonSerializer
@@ -285,11 +281,12 @@ class CourseEnrollmentSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.DictField())
     def get_progress(self, enrollment):
+        # Annotated and prefetched by `get_user_course_enrollments`, which every learner read goes through.
         return build_enrollment_progress(
             enrollment,
-            get_theory_attendance_summary(enrollment),
-            used=get_used_course_practice_units(enrollment),
-            reserved=get_scheduled_course_practice_units(enrollment),
+            prefetched_theory_attendance_summary(enrollment),
+            used=enrollment.used_practice_units,
+            reserved=enrollment.reserved_practice_units,
         )
 
 

@@ -25,9 +25,10 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def _make_lesson(enrollment, instructor, vehicle, category, *, status, units, offset_days):
+def _make_lesson(enrollment, instructor, vehicle, category, *, status, units, offset_days, **extra):
     starts_at = timezone.now() + timedelta(days=offset_days)
     return create_driving_lesson(
+        **extra,
         enrollment=enrollment,
         school=enrollment.school,
         instructor=instructor,
@@ -94,6 +95,17 @@ def test_my_course_progress_reports_used_and_reserved_practice_units():
         units=Decimal("1.00"),
         offset_days=-5,
     )
+    # A late cancellation that forfeited the hour counts as used.
+    _make_lesson(
+        enrollment,
+        instructor,
+        vehicle,
+        category,
+        status=DrivingLessonStatus.CANCELLED,
+        units=Decimal("0.75"),
+        offset_days=-4,
+        hours_forfeited=True,
+    )
 
     client = authenticated_client(student)
     response = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/")
@@ -102,8 +114,8 @@ def test_my_course_progress_reports_used_and_reserved_practice_units():
     practice = response.data["progress"]["practice"]
     assert practice["done"] == Decimal("4.00")
     assert practice["required"] == Decimal("30.00")
-    # 4 completed + 1.5 no-show; the cancelled lesson is excluded.
-    assert practice["used"] == Decimal("5.50")
+    # 4 completed + 1.5 no-show + 0.75 forfeited; the ordinary cancellation is excluded.
+    assert practice["used"] == Decimal("6.25")
     assert practice["reserved"] == Decimal("1.00")
 
 

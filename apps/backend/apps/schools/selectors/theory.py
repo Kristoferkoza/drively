@@ -156,10 +156,22 @@ def get_theory_attendance_summaries(enrollments):
     if not enrollment_ids:
         return {}
 
-    records = TheoryAttendance.objects.filter(enrollment_id__in=enrollment_ids).values_list(
-        "enrollment_id", "status", "session__starts_at", "session__ends_at"
+    return _summarize_attendance(
+        TheoryAttendance.objects.filter(enrollment_id__in=enrollment_ids).values_list(
+            "enrollment_id", "status", "session__starts_at", "session__ends_at"
+        )
     )
 
+
+def prefetched_theory_attendance_summary(enrollment):
+    """``get_theory_attendance_summary`` over the register rows ``get_user_course_enrollments`` prefetched."""
+    return _summarize_attendance(
+        (record.enrollment_id, record.status, record.session.starts_at, record.session.ends_at)
+        for record in enrollment.prefetched_theory_attendances
+    ).get(enrollment.id, (0, 0, 0))
+
+
+def _summarize_attendance(records):
     totals = {}
     presents = {}
     attended_seconds = {}

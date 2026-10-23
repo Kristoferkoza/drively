@@ -7,7 +7,6 @@ from django.utils import timezone
 from apps.schools.models import DrivingLesson, DrivingLessonStatus, SchoolVehicleStatus
 from apps.schools.presenters.users import get_user_display_name
 from apps.schools.services.lesson_conflicts import build_lesson_time_label
-from apps.schools.services.lesson_practice_units import get_used_course_practice_units
 from apps.users.models import UserNotification, UserNotificationType
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_bookable_lesson_slot, create_driving_lesson, create_user
@@ -122,7 +121,8 @@ def test_student_late_cancel_succeeds_with_hours_forfeited():
     assert bookable_slot.is_active is True
     # Forfeited hours count for billing like a no-show, but they do not reduce the
     # bookable pool (the student must still be able to drive the required course hours).
-    assert get_used_course_practice_units(enrollment) == enrollment.practice_done + Decimal(
+    course = client.get(f"/api/v1/schools/my-courses/{enrollment.uuid}/").data
+    assert course["progress"]["practice"]["used"] == enrollment.practice_done + Decimal(
         str(lesson.practice_units)
     )
     staff_notification = UserNotification.objects.get(
