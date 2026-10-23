@@ -1,3 +1,6 @@
+from django.db.models import Count, Q
+
+from apps.payments.choices import PaymentPromotionRedemptionStatus
 from apps.payments.models import PaymentPromotionCode, PaymentPromotionRedemption
 
 
@@ -33,4 +36,12 @@ def get_all_promotion_codes():
         "applies_to_product",
         "applies_to_price",
         "bonus_product",
-    ).prefetch_related("redemptions")
+    ).annotate(
+        applied_redemption_count=_count_redemptions(PaymentPromotionRedemptionStatus.APPLIED),
+        successful_redemption_count=_count_redemptions(PaymentPromotionRedemptionStatus.REDEEMED),
+        cancelled_redemption_count=_count_redemptions(PaymentPromotionRedemptionStatus.CANCELLED),
+    )
+
+
+def _count_redemptions(status: str) -> Count:
+    return Count("redemptions", filter=Q(redemptions__status=status))

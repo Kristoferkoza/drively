@@ -8,17 +8,15 @@ from ..choices import (
     PaymentProviderEventType,
 )
 from ..events import record_provider_event
-from ..exceptions import PaymentCheckoutError
 from ..models import (
     PaymentCheckoutSession,
     PaymentEntitlement,
-    PaymentProduct,
     PaymentPromotionCode,
     PaymentPromotionRedemption,
 )
 from ..selectors.catalog import get_product_by_code
 from .payloads import PromotionCalculation
-from .validation import get_promotion_code_or_none, validate_promotion_code_usage
+from .validation import resolve_standalone_promotion_code
 
 
 def create_promotion_redemption_for_session(
@@ -207,26 +205,7 @@ def redeem_standalone_promotion_code(
     user,
     raw_code: str,
 ) -> PaymentPromotionRedemption:
-    promotion = get_promotion_code_or_none(raw_code)
-    if promotion is None:
-        raise PaymentCheckoutError(
-            "Nie znamy takiego kodu. Sprawdź pisownię.", code="promotion_code_unknown"
-        )
-    if promotion.requires_purchase or not promotion.bonus_entitlement_code:
-        raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
-
-    product = promotion.bonus_product or promotion.applies_to_product
-    validate_promotion_code_usage(
-        promotion_code=promotion,
-        user=user,
-        product=product or PaymentProduct.objects.filter(is_active=True).first(),
-        price=None,
-        amount=0,
-        currency=promotion.currency,
-        source_type="",
-        source_id="",
-        requires_purchase=False,
-    )
+    promotion, _product = resolve_standalone_promotion_code(user=user, raw_code=raw_code)
 
     now = timezone.now()
     from ..entitlements import get_extended_expiry

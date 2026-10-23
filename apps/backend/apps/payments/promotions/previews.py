@@ -2,8 +2,8 @@ from ..catalog_sync import get_price_or_raise, get_product_or_raise
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentPrice, PaymentProduct
 from .calculations import calculate_promotion
-from .payloads import PromotionPreview
-from .validation import get_promotion_code_or_none
+from .payloads import PromotionCalculation, PromotionPreview
+from .validation import resolve_standalone_promotion_code
 
 
 def build_promotion_preview(
@@ -94,25 +94,15 @@ def preview_standalone_promotion_code(
     user,
     raw_code: str,
 ) -> PromotionPreview:
-    promotion_code = get_promotion_code_or_none(raw_code)
-    if promotion_code is None:
-        raise PaymentCheckoutError(
-            "Nie znamy takiego kodu. Sprawdź pisownię.", code="promotion_code_unknown"
-        )
-    if promotion_code.requires_purchase or not promotion_code.bonus_entitlement_code:
-        raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
-
-    product = promotion_code.bonus_product or promotion_code.applies_to_product
-    fallback_product = product or PaymentProduct.objects.filter(is_active=True).first()
-    if fallback_product is None:
-        raise PaymentCheckoutError("Katalog produktów płatniczych nie jest gotowy.")
-
-    return build_promotion_preview(
-        user=user,
-        raw_code=raw_code,
-        product=fallback_product,
+    promotion_code, product = resolve_standalone_promotion_code(user=user, raw_code=raw_code)
+    return PromotionPreview(
+        promotion=PromotionCalculation(
+            promotion_code=promotion_code,
+            original_amount=0,
+            discount_amount=0,
+            final_amount=0,
+        ),
+        product=product,
         price=None,
-        amount=0,
         currency=promotion_code.currency,
-        requires_purchase=False,
     )

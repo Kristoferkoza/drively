@@ -130,3 +130,33 @@ def test_user_can_list_own_promotion_redemptions(user, django_user_model):
     assert list_response.data[0]["promotionName"] == "3 dni Premium za darmo"
     assert list_response.data[0]["status"] == PaymentPromotionRedemptionStatus.REDEEMED
     assert list_response.data[0]["bonusEntitlementUuid"] is not None
+
+
+def test_redeeming_with_an_empty_catalog_fails_as_the_preview_does(user):
+    PaymentProduct.objects.update(is_active=False)
+    PaymentPromotionCode.objects.create(
+        code="BEZ-KATALOGU",
+        name="Kod bez produktu",
+        discount_type=PaymentPromotionDiscountType.NONE,
+        requires_purchase=False,
+        bonus_entitlement_code=PREMIUM_ACCESS_ENTITLEMENT,
+        bonus_duration_days=3,
+    )
+    client = authenticated_client(user)
+
+    preview_response = client.post(
+        "/api/v1/payments/promotion-codes/preview/",
+        {"code": "bez-katalogu"},
+        format="json",
+    )
+    redeem_response = client.post(
+        "/api/v1/payments/promotion-codes/redeem/",
+        {"code": "bez-katalogu"},
+        format="json",
+    )
+
+    assert preview_response.status_code == 400
+    assert redeem_response.status_code == 400
+    assert redeem_response.data == preview_response.data
+    assert not PaymentEntitlement.objects.filter(user=user).exists()
+    assert not PaymentPromotionRedemption.objects.filter(user=user).exists()

@@ -1,4 +1,6 @@
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 from apps.payments.choices import (
     PaymentPromotionDiscountType,
@@ -27,6 +29,24 @@ def test_payment_admin_promotion_endpoints_require_staff(user, endpoint):
     response = authenticated_client(user).get(endpoint)
 
     assert response.status_code == 403
+
+
+def test_a_promotion_code_detail_requires_a_payment_admin(user):
+    promotion_code = PaymentPromotionCode.objects.create(
+        code="TYLKO-ADMIN",
+        name="Kod dla operatora",
+        discount_type=PaymentPromotionDiscountType.NONE,
+    )
+    client = authenticated_client(user)
+    endpoint = f"/api/v1/payments/admin/promotion-codes/{promotion_code.uuid}/"
+
+    read_response = client.get(endpoint)
+    patch_response = client.patch(endpoint, {"isActive": False}, format="json")
+
+    assert read_response.status_code == 403
+    assert patch_response.status_code == 403
+    promotion_code.refresh_from_db()
+    assert promotion_code.is_active is True
 
 
 def test_staff_can_create_list_and_deactivate_promotion_code(user):
@@ -80,6 +100,7 @@ def test_staff_can_create_list_and_deactivate_promotion_code(user):
     assert deactivate_response.status_code == 200, deactivate_response.data
     assert deactivate_response.data["code"] == "SUMMER-20"
     assert deactivate_response.data["isActive"] is False
+    assert deactivate_response.data["successfulRedemptionCount"] == 1
 
 
 def test_staff_can_filter_promotion_redemptions(user, django_user_model):
@@ -125,3 +146,71 @@ def test_staff_can_filter_promotion_redemptions(user, django_user_model):
     assert response.data["items"][0]["uuid"] == str(matching_redemption.uuid)
     assert response.data["items"][0]["promotionCode"] == "OPS-REPORT"
     assert response.data["items"][0]["userEmail"] == user.email
+
+
+def test_a_promotion_code_is_changed_by_patch_only():
+    promotion_code = PaymentPromotionCode.objects.create(
+        code="TYLKO-PATCH",
+        name="Kod przed zmianą",
+        discount_type=PaymentPromotionDiscountType.NONE,
+    )
+    client = authenticated_client(create_payment_admin_user())
+
+    response = client.put(
+        f"/api/v1/payments/admin/promotion-codes/{promotion_code.uuid}/",
+        {"code": "TYLKO-PATCH", "name": "Kod po zmianie"},
+        format="json",
+    )
+
+    assert response.status_code == 405
+    promotion_code.refresh_from_db()
+    assert promotion_code.name == "Kod przed zmianą"
+
+
+def _add_codes_with_each_redemption_status(user, indexes):
+    for index in indexes:
+        promotion_code = PaymentPromotionCode.objects.create(
+            code=f"LISTA-{index}",
+            name="Kod na liście",
+            discount_type=PaymentPromotionDiscountType.NONE,
+        )
+        for redemption_status in (
+            PaymentPromotionRedemptionStatus.APPLIED,
+            PaymentPromotionRedemptionStatus.REDEEMED,
+            PaymentPromotionRedemptionStatus.CANCELLED,
+        ):
+            PaymentPromotionRedemption.objects.create(
+                promotion_code=promotion_code,
+                user=user,
+                status=redemption_status,
+                original_amount=1000,
+                discount_amount=0,
+                final_amount=1000,
+            )
+
+
+def test_the_promotion_code_list_counts_redemptions_without_a_query_per_row(user):
+    client = authenticated_client(create_payment_admin_user())
+
+    def read():
+        response = client.get("/api/v1/payments/admin/promotion-codes/", {"code": "lista-"})
+        assert response.status_code == 200
+        return response.data["items"]
+
+    _add_codes_with_each_redemption_status(user, range(2))
+    with CaptureQueriesContext(connection) as small:
+        read()
+    _add_codes_with_each_redemption_status(user, range(2, 4))
+    with CaptureQueriesContext(connection) as doubled:
+        rows = read()
+
+    counts = [
+        (
+            row["appliedRedemptionCount"],
+            row["successfulRedemptionCount"],
+            row["cancelledRedemptionCount"],
+        )
+        for row in rows
+    ]
+    assert counts == [(1, 1, 1)] * 4
+    assert len(doubled) <= len(small), f"{len(small)} queries over 2 codes, {len(doubled)} over 4"

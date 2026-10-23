@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
 from apps.common.column_ceilings import INTEGER_CEILING, SMALL_INTEGER_CEILING
+from apps.payments.api.admin_base import ImmutableCodeUpdateMixin
 from apps.payments.choices import PaymentPromotionDiscountType
 from apps.payments.models import PaymentPromotionCode
 from apps.payments.selectors.catalog import get_price_by_code, get_product_by_code
+from apps.payments.selectors.promotions import get_all_promotion_codes
 
 from ..base import ActivationWindowSerializer
 
@@ -46,9 +48,10 @@ class PaymentAdminPromotionCodeSerializer(ActivationWindowSerializer):
     maxRedemptions = serializers.IntegerField(source="max_redemptions", allow_null=True)
     maxRedemptionsPerUser = serializers.IntegerField(source="max_redemptions_per_user")
     redeemedCount = serializers.IntegerField(source="redeemed_count")
-    appliedRedemptionCount = serializers.SerializerMethodField()
-    successfulRedemptionCount = serializers.SerializerMethodField()
-    cancelledRedemptionCount = serializers.SerializerMethodField()
+    # Annotated by get_all_promotion_codes, which every view and write response reads through.
+    appliedRedemptionCount = serializers.IntegerField(source="applied_redemption_count")
+    successfulRedemptionCount = serializers.IntegerField(source="successful_redemption_count")
+    cancelledRedemptionCount = serializers.IntegerField(source="cancelled_redemption_count")
 
     class Meta:
         model = PaymentPromotionCode
@@ -118,17 +121,10 @@ class PaymentAdminPromotionCodeSerializer(ActivationWindowSerializer):
             return ""
         return promotion_code.bonus_product.name
 
-    def get_appliedRedemptionCount(self, promotion_code) -> int:
-        return promotion_code.redemptions.filter(status="APPLIED").count()
 
-    def get_successfulRedemptionCount(self, promotion_code) -> int:
-        return promotion_code.redemptions.filter(status="REDEEMED").count()
-
-    def get_cancelledRedemptionCount(self, promotion_code) -> int:
-        return promotion_code.redemptions.filter(status="CANCELLED").count()
-
-
-class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
+class PaymentAdminPromotionCodeWriteSerializer(
+    ImmutableCodeUpdateMixin, serializers.ModelSerializer
+):
     discountType = serializers.ChoiceField(
         source="discount_type",
         choices=PaymentPromotionDiscountType.choices,
@@ -306,6 +302,6 @@ class PaymentAdminPromotionCodeWriteSerializer(serializers.ModelSerializer):
 
         return attrs
 
-    def update(self, instance, validated_data):
-        validated_data.pop("code", None)
-        return super().update(instance, validated_data)
+    def save(self, **kwargs):
+        # The response reads the redemption counts the list annotates.
+        return get_all_promotion_codes().get(pk=super().save(**kwargs).pk)

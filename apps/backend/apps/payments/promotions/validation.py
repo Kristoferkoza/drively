@@ -69,6 +69,40 @@ def get_promotion_code_or_none(raw_code: str) -> PaymentPromotionCode | None:
     return PaymentPromotionCode.objects.filter(code=normalized_code).first()
 
 
+def resolve_standalone_promotion_code(
+    *, user, raw_code: str
+) -> tuple[PaymentPromotionCode, PaymentProduct]:
+    """A code that grants access on its own, checked for this user, with the product it counts against."""
+    promotion_code = get_promotion_code_or_none(raw_code)
+    if promotion_code is None:
+        raise PaymentCheckoutError(
+            "Nie znamy takiego kodu. Sprawdź pisownię.", code="promotion_code_unknown"
+        )
+    if promotion_code.requires_purchase or not promotion_code.bonus_entitlement_code:
+        raise PaymentCheckoutError("Kod promocyjny nie nadaje samodzielnego dostępu.")
+
+    product = (
+        promotion_code.bonus_product
+        or promotion_code.applies_to_product
+        or PaymentProduct.objects.filter(is_active=True).first()
+    )
+    if product is None:
+        raise PaymentCheckoutError("Katalog produktów płatniczych nie jest gotowy.")
+
+    validate_promotion_code_usage(
+        promotion_code=promotion_code,
+        user=user,
+        product=product,
+        price=None,
+        amount=0,
+        currency=promotion_code.currency,
+        source_type="",
+        source_id="",
+        requires_purchase=False,
+    )
+    return promotion_code, product
+
+
 def count_reserved_promotion_redemptions(
     *,
     promotion_code: PaymentPromotionCode,
