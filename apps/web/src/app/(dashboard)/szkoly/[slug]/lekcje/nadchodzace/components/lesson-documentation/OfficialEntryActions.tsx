@@ -36,9 +36,7 @@ export const OfficialEntryActions = ({
         permissions.canSignOfficialEntry && !isLocked && !instructorSigned;
     const canConfirmStudent =
         permissions.canConfirmStudentSignature &&
-        !isLocked &&
-        instructorSigned &&
-        !studentSigned;
+        entry.canConfirmStudentSignature;
     const canLock =
         permissions.canLockOfficialEntry &&
         instructorSigned &&

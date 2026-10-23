@@ -35,6 +35,7 @@ const buildDocumentation = (): LessonDocumentation =>
             status: 'draft',
             statusLabel: 'Szkic',
             isFrozen: false,
+            canConfirmStudentSignature: false,
             lessonDate: '2026-06-29',
             startedAt: '2026-06-29T09:00:00+02:00',
             endedAt: '2026-06-29T10:30:00+02:00',

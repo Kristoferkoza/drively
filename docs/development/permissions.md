@@ -294,6 +294,9 @@ The instructor's signature belongs to the lesson's own instructor alone
 (`can_sign_lesson_official_entry`): `canManageLessons` records the learner's
 paper signature and locks the card (`can_confirm_lesson_student_signature`,
 `canConfirmStudentSignature` in the payload), but never signs for someone else.
+Whether the card is at the learner's turn is a separate flag of the same name on
+the official entry (`can_record_student_signature`), and both learner signature
+paths refuse a signature before the instructor's with `instructor_signature_required`.
 
 ## Shared policy engine (ABAC-04)
 

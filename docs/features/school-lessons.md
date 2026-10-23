@@ -499,6 +499,11 @@ podpis instruktora, potem podpis kursanta u niego, potem zamknięcie karty.
 Wyłożenie wszystkich trzech naraz zapraszałoby do podpisania za kogoś, kto stoi
 obok, a temu właśnie ma zapobiegać podpis dwustronny.
 
+**Kolejności podpisów pilnuje backend.** Podpis kursanta w systemie i podpis
+papierowy odnotowany przez szkołę przed podpisem instruktora dostają odmowę. To,
+czy karta czeka na kursanta, panel czyta z pola `canConfirmStudentSignature`
+wpisu oficjalnego, a nie z dat podpisów.
+
 **Szkoła odnotowuje wyłącznie podpis papierowy.** Akcja w panelu została przy
 tej jednej metodzie: kursant, który nie podpisze sam, podpisuje na papierze, a
 pracownik ten fakt zapisuje. Potwierdzenie po zalogowaniu odrzuca tę ścieżkę.

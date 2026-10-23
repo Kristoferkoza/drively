@@ -162,3 +162,51 @@ def test_staff_cannot_record_a_session_confirmation_for_the_learner():
 
     assert accepted.status_code == 200
     assert accepted.data["officialEntry"]["studentSignatureMethod"] == "PAPER"
+
+
+def _documentation_url(school, lesson):
+    return f"/api/v1/schools/memberships/{school.uuid}/lessons/{lesson.uuid}/documentation/"
+
+
+def test_learner_cannot_sign_a_card_before_the_instructor():
+    student, instructor_user, _school, enrollment, instructor, lesson = create_lesson_fixture()
+    _complete_signable_lesson(lesson, instructor, instructor_user)
+
+    refused = authenticated_client(student).post(
+        _student_signature_url(enrollment, lesson), {}, format="json"
+    )
+
+    assert refused.status_code == 400
+    assert refused.data["codes"] == ["instructor_signature_required"]
+    lesson.official_entry.refresh_from_db()
+    assert lesson.official_entry.student_signed_at is None
+
+
+def test_school_cannot_record_a_paper_signature_before_the_instructor():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _complete_signable_lesson(lesson, instructor, instructor_user)
+
+    refused = authenticated_client(instructor_user).post(
+        _staff_signature_url(school, lesson), {"signatureMethod": "paper"}, format="json"
+    )
+
+    assert refused.status_code == 400
+    assert refused.data["codes"] == ["instructor_signature_required"]
+    lesson.official_entry.refresh_from_db()
+    assert lesson.official_entry.student_signed_at is None
+
+
+def test_entry_says_when_it_is_the_learners_turn_to_sign():
+    _student, instructor_user, school, _enrollment, instructor, lesson = create_lesson_fixture()
+    _complete_signable_lesson(lesson, instructor, instructor_user)
+    client = authenticated_client(instructor_user)
+
+    def learners_turn():
+        entry = client.get(_documentation_url(school, lesson)).data["officialEntry"]
+        return entry["canConfirmStudentSignature"]
+
+    assert learners_turn() is False
+    _sign_as_instructor(school, lesson, instructor_user)
+    assert learners_turn() is True
+    client.post(_staff_signature_url(school, lesson), {"signatureMethod": "paper"}, format="json")
+    assert learners_turn() is False

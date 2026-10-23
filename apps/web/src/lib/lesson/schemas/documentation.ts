@@ -99,6 +99,8 @@ export const lessonOfficialEntrySchema = z.object({
     statusLabel: z.string().min(1),
     // Signed by either side or locked: changed only through an amendment.
     isFrozen: z.boolean(),
+    // The learner's turn to sign; who may record it is in permissions.
+    canConfirmStudentSignature: z.boolean(),
     lessonDate: dateSchema,
     startedAt: dateTimeSchema,
     endedAt: dateTimeSchema,

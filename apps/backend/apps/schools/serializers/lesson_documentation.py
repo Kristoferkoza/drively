@@ -11,7 +11,10 @@ from ..models import (
     LessonTeachingNoteVisibility,
 )
 from ..presenters.users import get_user_display_name
-from ..services.lesson_documentation.entry_state import _is_official_entry_frozen
+from ..services.lesson_documentation.entry_state import (
+    _is_official_entry_frozen,
+    can_record_student_signature,
+)
 from .lesson_fields import LessonDisplayFieldsMixin
 
 
@@ -64,6 +67,8 @@ class LessonOfficialEntrySerializer(_OfficialEntryFieldsSerializer):
     status = serializers.SerializerMethodField()
     statusLabel = serializers.CharField(source="get_status_display")
     isFrozen = serializers.SerializerMethodField()
+    # Whether the entry is at the learner's turn; who may record it is in permissions.
+    canConfirmStudentSignature = serializers.SerializerMethodField()
     startLocation = serializers.CharField(source="lesson.start_location", allow_blank=True)
     scheduledBackdated = serializers.SerializerMethodField()
     scheduledBackdatedAt = serializers.DateTimeField(
@@ -89,6 +94,7 @@ class LessonOfficialEntrySerializer(_OfficialEntryFieldsSerializer):
             "status",
             "statusLabel",
             "isFrozen",
+            "canConfirmStudentSignature",
             "lessonDate",
             "startedAt",
             "endedAt",
@@ -119,6 +125,9 @@ class LessonOfficialEntrySerializer(_OfficialEntryFieldsSerializer):
 
     def get_isFrozen(self, entry) -> bool:
         return _is_official_entry_frozen(entry)
+
+    def get_canConfirmStudentSignature(self, entry) -> bool:
+        return can_record_student_signature(entry)
 
     def get_scheduledBackdated(self, entry) -> bool:
         return entry.lesson.scheduled_backdated_at is not None

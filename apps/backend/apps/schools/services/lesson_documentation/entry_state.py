@@ -30,6 +30,22 @@ def _require_official_entry_not_locked(entry):
         )
 
 
+def can_record_student_signature(entry) -> bool:
+    return (
+        entry.instructor_signed_at is not None
+        and not entry.is_locked
+        and entry.student_signed_at is None
+    )
+
+
+def _require_instructor_signed_first(entry):
+    if entry.instructor_signed_at is None:
+        raise ValidationError(
+            "Kursant podpisuje kartę jazdy dopiero po podpisie instruktora.",
+            code="instructor_signature_required",
+        )
+
+
 def _build_signature_readiness_errors(entry):
     errors = {}
     required_fields = {

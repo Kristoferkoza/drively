@@ -25,6 +25,7 @@ from .audit import record_lesson_documentation_audit_event
 from .completion import ensure_lesson_completion_documentation
 from .entry_state import (
     _record_entry_signature,
+    _require_instructor_signed_first,
     _require_official_entry_not_locked,
     _require_official_entry_ready_to_sign,
     _update_official_entry,
@@ -170,6 +171,7 @@ def confirm_lesson_official_entry_student_signature(
         refusal="Potwierdzić można tylko dokumentację zakończonej lekcji.",
     )
     _require_official_entry_not_locked(official_entry)
+    _require_instructor_signed_first(official_entry)
     _require_official_entry_ready_to_sign(official_entry)
 
     already_signed = official_entry.student_signed_at is not None

@@ -18,6 +18,7 @@ from ..student_lesson_booking import get_user_active_course_or_404
 from .audit import record_lesson_documentation_audit_event
 from .entry_state import (
     _record_entry_signature,
+    _require_instructor_signed_first,
     _require_official_entry_not_locked,
     _require_official_entry_ready_to_sign,
 )
@@ -58,6 +59,7 @@ def sign_lesson_official_entry_as_student(*, student_user, course_uuid, lesson_u
         )
 
     _require_official_entry_not_locked(official_entry)
+    _require_instructor_signed_first(official_entry)
     _require_official_entry_ready_to_sign(official_entry)
     if official_entry.student_signed_at is not None:
         raise ValidationError("Ta karta jest już podpisana.", code="card_already_signed")
