@@ -132,6 +132,28 @@ def test_password_reset_request_returns_generic_message_for_existing_user(settin
     assert response.data["debugResetUrl"] in mailoutbox[0].body
 
 
+@pytest.mark.parametrize(
+    ("typed", "sent"),
+    [("SARA@Example.com", 1), (chr(0x17F) + "ara@example.com", 0)],
+    ids=["case-twin", "long-s"],
+)
+def test_password_reset_request_matches_the_stored_address_exactly(
+    settings, mailoutbox, typed, sent
+):
+    """PostgreSQL's UPPER folds the long s (U+017F) into "S" while the per-address mail limit keys on lower(),
+    so a folding lookup would give one mailbox a fresh budget for every such spelling.
+    """
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    create_user(email="sara@example.com", password="StrongPass123!")
+
+    response = APIClient().post(
+        "/api/v1/auth/password/reset/request/", {"email": typed}, format="json"
+    )
+
+    assert response.status_code == 200
+    assert len(mailoutbox) == sent
+
+
 def test_password_reset_request_reports_a_dead_mail_channel(settings):
     """Better an honest 503 than a link we never sent."""
     settings.EMAIL_PROVIDER = "smtp"

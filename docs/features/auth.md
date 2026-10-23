@@ -90,8 +90,11 @@ logowaniu.
 
 **Wielkość liter w adresie nie ma znaczenia.** Każde konto zapisuje adres
 małymi literami, niezależnie od tego, czy założył je kursant, szkoła w panelu,
-import listy, czy logowanie przez Google, a logowanie hasłem znajduje konto bez
-względu na wielkość wpisanych liter.
+import listy, czy logowanie przez Google. Logowanie hasłem i wniosek o reset hasła
+znajdują konto bez względu na wielkość wpisanych liter, ale tylko po tej samej
+formie adresu: adres z literą, którą baza danych składa do innej (długie „ſ” do
+„s”), nie znajduje konta zapisanego przez „s”, więc nie dostaje osobnego limitu
+wiadomości do tej samej skrzynki.
 
 Na stronach publicznych logowanie jest w naglowku obok „Załóż konto”. Na
 telefonie (ponizej 640 px) obok przycisku rejestracji nie ma na nie miejsca, wiec

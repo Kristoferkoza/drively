@@ -181,8 +181,9 @@ class PasswordResetRequestSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
     def get_user(self):
-        email = self.validated_data["email"].lower()
-        return User.objects.filter(email__iexact=email, is_active=True).order_by("id").first()
+        # Exact on the stored form, as the sign-in: iexact folds U+017F into "s", the throttle key does not.
+        email = User.objects.normalize_email(self.validated_data["email"])
+        return User.objects.filter(email=email, is_active=True).first()
 
 
 def _user_from_token_link(attrs, invalid_message: str):
