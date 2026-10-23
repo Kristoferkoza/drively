@@ -105,3 +105,47 @@ def test_the_check_and_the_confirm_share_one_budget_per_account():
 
     assert (first.status_code, second.status_code) == (204, 204)
     assert confirm.status_code == 429
+
+
+@throttle_rate("password_reset_confirm_uid", "2/min")
+def test_two_spellings_of_one_account_share_its_budget():
+    user = create_user(email="link-spelling@example.com", password="StareHaslo123!")
+    client = APIClient()
+    link = _link(user)
+    # "01" reads as account 1, so a leading zero would otherwise be a fresh budget.
+    respelled = {**link, "uid": urlsafe_base64_encode(force_bytes(f"0{user.pk}"))}
+
+    first = client.post(reverse("auth-password-reset-check"), link, format="json")
+    second = client.post(reverse("auth-password-reset-check"), respelled, format="json")
+    third = client.post(reverse("auth-password-reset-check"), link, format="json")
+
+    assert respelled["uid"] != link["uid"]
+    assert (first.status_code, second.status_code, third.status_code) == (204, 204, 429)
+
+
+@throttle_rate("password_reset_confirm", "2/min")
+@throttle_rate("password_reset_confirm_uid", "1/min")
+def test_an_unreadable_uid_is_held_only_by_the_address_limit():
+    client = APIClient()
+    unreadable = {"uid": "MQ-nie", "token": "zly-token"}
+
+    answers = [
+        client.post(reverse("auth-password-reset-check"), unreadable, format="json").status_code
+        for _ in range(3)
+    ]
+
+    assert answers == [400, 400, 429]
+
+
+@throttle_rate("password_reset_confirm_uid", "1/min")
+def test_a_uid_of_no_account_is_counted_like_a_real_one():
+    """Were only real accounts counted, a 429 would tell an attacker which numbers exist."""
+    client = APIClient()
+    nobody = {"uid": urlsafe_base64_encode(force_bytes(10**12)), "token": "zly-token"}
+
+    answers = [
+        client.post(reverse("auth-password-reset-check"), nobody, format="json").status_code
+        for _ in range(2)
+    ]
+
+    assert answers == [400, 429]

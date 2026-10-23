@@ -1,8 +1,6 @@
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.utils import timezone
-from django.utils.encoding import force_str
-from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import (
@@ -11,6 +9,7 @@ from rest_framework_simplejwt.serializers import (
 )
 from rest_framework_simplejwt.settings import api_settings
 
+from apps.users.emails import account_pk_from_uid
 from apps.users.legal import consent_fields
 from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
@@ -188,10 +187,10 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 def _user_from_token_link(attrs, invalid_message: str):
     """The active user an emailed ``uid`` and ``token`` pair points to, or one refusal for any fault."""
+    pk = account_pk_from_uid(attrs["uid"])
     try:
-        user_id = force_str(urlsafe_base64_decode(attrs["uid"]))
-        user = User.objects.get(pk=user_id, is_active=True)
-    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = User.objects.get(pk=pk, is_active=True) if pk is not None else None
+    except (OverflowError, User.DoesNotExist):
         user = None
     if user is None or not default_token_generator.check_token(user, attrs["token"]):
         raise serializers.ValidationError({"token": invalid_message}, code="invalid_token")

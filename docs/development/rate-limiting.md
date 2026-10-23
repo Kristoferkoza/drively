@@ -44,6 +44,13 @@ This replaced DRF's own throttles everywhere, including `ScopedRateThrottle` and
 the per-e-mail and per-uid classes in `apps/users/throttling.py`. There is no
 remaining path through `SimpleRateThrottle.allow_request`.
 
+The per-uid class keys on the account the `uid` decodes to
+(`account_pk_from_uid` in `apps/users/emails.py`, the lookup the link
+serializers make too), so another spelling of one account's `uid` (`MQ`, `MDE`)
+shares its budget. An unreadable `uid` gets no key of its own, and only the
+per-address limit holds it. A readable one is counted whether or not its account
+exists, so a 429 says nothing about which accounts do.
+
 Three consequences worth knowing before touching any rate.
 
 **A fixed window is not a sliding one.** Up to `2 * rate` requests can pass

@@ -1,6 +1,7 @@
 from rest_framework.throttling import SimpleRateThrottle
 
 from apps.common.throttling import AtomicRateThrottleMixin, body_string
+from apps.users.emails import account_pk_from_uid
 
 
 class EmailScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
@@ -25,16 +26,16 @@ class PasswordResetEmailRateThrottle(EmailScopedRateThrottle):
 
 
 class UidScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
-    """Rate-limit by the ``uid`` in the request body.
+    """Rate-limit by the account the ``uid`` in the request body names.
 
-    EmailScopedRateThrottle for the flows that carry a uid instead, returning ``None`` when there is none so the per-IP throttle still applies.
+    EmailScopedRateThrottle for the flows that carry a uid instead, returning ``None`` when the uid cannot be read so only the per-IP throttle applies. A readable uid is counted whether or not its account exists, so a 429 reveals no account.
     """
 
     def get_cache_key(self, request, view):
-        uid = (body_string(request, "uid") or "").strip()
-        if not uid:
+        pk = account_pk_from_uid((body_string(request, "uid") or "").strip())
+        if pk is None:
             return None
-        return self.cache_format % {"scope": self.scope, "ident": uid}
+        return self.cache_format % {"scope": self.scope, "ident": pk}
 
 
 class PasswordResetConfirmUidRateThrottle(UidScopedRateThrottle):

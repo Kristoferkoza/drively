@@ -1,7 +1,9 @@
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
+from django.core.exceptions import ValidationError
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from apps.common.brand import BRAND_NAME
 from apps.common.frontend_urls import build_frontend_url
@@ -39,6 +41,14 @@ def build_credentials(user):
         urlsafe_base64_encode(force_bytes(user.pk)),
         default_token_generator.make_token(user),
     )
+
+
+def account_pk_from_uid(uid):
+    # One account has many spellings ("MQ", "MDE", "MQ=="); this is the key the lookup reads.
+    try:
+        return get_user_model()._meta.pk.to_python(force_str(urlsafe_base64_decode(uid)))
+    except (TypeError, ValueError, ValidationError):
+        return None
 
 
 def build_mobile_app_url(path: str) -> str:
