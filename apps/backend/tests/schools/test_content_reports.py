@@ -102,6 +102,22 @@ def test_student_can_report_a_chat_message_from_their_own_course():
     assert report.reporter == student
 
 
+def test_student_cannot_report_their_own_chat_message():
+    student, _school, enrollment, *_ = _create_student_booking_fixture()
+    message = send_course_chat_message(enrollment=enrollment, sender=student, body="Moja wiadomość")
+    client = authenticated_client(student)
+
+    response = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/chat/messages/{message.uuid}/report/",
+        {"reason": ContentReportReason.SPAM},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == ["own_message_not_reportable"]
+    assert not ContentReport.objects.exists()
+
+
 def test_stranger_cannot_report_a_message_in_someone_elses_course_chat():
     _student, _school, enrollment, instructor, *_ = _create_student_booking_fixture()
     message = send_course_chat_message(

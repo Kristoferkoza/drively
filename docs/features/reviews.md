@@ -66,7 +66,9 @@ W czacie kursu kursant może zgłosić wiadomość od szkoły, a pracownik szko�
 tylko wiadomość kursanta. Wiadomość kogoś z zespołu tej samej szkoły to sprawa
 szkoły, nie moderacji Drively: przycisk „Zgłoś” się przy niej nie pojawia (web i
 aplikacja), a serwer odrzuca takie zgłoszenie z kodem
-`staff_message_not_reportable`.
+`staff_message_not_reportable`. Tak samo kursant nie zgłasza własnej wiadomości:
+przycisku przy niej nie ma, a serwer odrzuca zgłoszenie z kodem
+`own_message_not_reportable`.
 
 ## Panel szkoły - opinie i jakość
 

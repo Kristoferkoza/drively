@@ -87,6 +87,12 @@ class MyCourseChatMessageReportCreateView(APIView):
     def post(self, request, course_uuid, message_uuid):
         enrollment = _get_student_course_enrollment(request, course_uuid)
         message = get_object_or_404(enrollment.chat_messages, uuid=message_uuid)
+        # A learner reports what the school sent, as the staff side reports only the learner.
+        if is_student_message(message, enrollment):
+            raise ValidationError(
+                "Do moderacji zgłasza się wiadomości od szkoły, nie własne.",
+                code="own_message_not_reportable",
+            )
         return _create_report(request, message)
 
 
