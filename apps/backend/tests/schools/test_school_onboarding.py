@@ -53,6 +53,15 @@ def test_a_committed_lead_becomes_a_school_owned_by_its_contact():
     assert lead.created_school == school
 
 
+def test_a_lead_with_a_full_width_domain_finds_its_contact():
+    owner = create_user("anna@prawypas.pl")
+    lead = _lead(email="anna@" + chr(0xFF50) + "rawypas.pl")
+
+    school = create_school_account_from_lead(lead, actor=owner)
+
+    assert SchoolStaffMembership.objects.filter(school=school, user=owner).exists()
+
+
 def test_the_new_school_cannot_sell_until_its_register_entry_is_verified():
     """The seller-approval gate, and the field a hand-made school forgot."""
     create_user("anna@prawypas.pl")

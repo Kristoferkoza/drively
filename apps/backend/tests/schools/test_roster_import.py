@@ -134,6 +134,19 @@ def test_running_the_same_file_twice_does_not_duplicate_anybody():
     assert CourseEnrollment.objects.count() == 1
 
 
+def test_a_full_width_domain_is_the_learner_already_imported():
+    school = create_school()
+    row = "anna@{domain},Anna,Kowalska,600100200,B,2026-03-01,10,20"
+    apply_student_import(
+        school, plan_student_import(school, _students(row.format(domain="example.com")))
+    )
+
+    second = plan_student_import(school, _students(row.format(domain=chr(0xFF45) + "xample.com")))
+
+    assert second.to_create == []
+    assert [entry["email"] for entry in second.already_present] == ["anna@example.com"]
+
+
 def test_a_learner_who_already_has_an_account_keeps_it():
     school = create_school()
     existing = create_user("anna@example.com")

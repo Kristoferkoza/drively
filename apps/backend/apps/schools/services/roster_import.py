@@ -9,6 +9,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation
 from io import StringIO
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
@@ -101,7 +102,7 @@ def _read_rows(text, columns):
 
 
 def _clean_email(value):
-    email = (value or "").strip().lower()
+    email = get_user_model().objects.normalize_email((value or "").strip())
     if not email:
         raise ValueError("Brak adresu e-mail.")
     try:

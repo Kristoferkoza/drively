@@ -63,6 +63,8 @@ def resolve_panel_learner_account(
     A known address is usable only for somebody already within the writer's reach, because the roster reads the name off the account and a guessed address would otherwise read back the identity behind it.
     """
     User = get_user_model()
+    # The stored form, or another spelling of a stranger's address skips the check below.
+    email = User.objects.normalize_email(email)
     existing = User.objects.filter(email__iexact=email).first()
     if existing is None:
         try:

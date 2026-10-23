@@ -2,6 +2,7 @@ from rest_framework.throttling import SimpleRateThrottle
 
 from apps.common.throttling import AtomicRateThrottleMixin, body_string
 from apps.users.emails import account_pk_from_uid
+from apps.users.models import UserManager
 
 
 class EmailScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
@@ -11,7 +12,7 @@ class EmailScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """
 
     def get_cache_key(self, request, view):
-        email = (body_string(request, "email") or "").strip().lower()
+        email = UserManager.normalize_email((body_string(request, "email") or "").strip())
         if not email:
             return None
         return self.cache_format % {"scope": self.scope, "ident": email}

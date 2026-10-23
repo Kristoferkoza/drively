@@ -95,7 +95,11 @@ rejestracja i ponowne wysłanie linku weryfikacyjnego
 znajdują konto bez względu na wielkość wpisanych liter, ale tylko po tej samej
 formie adresu: adres z literą, którą baza danych składa do innej (długie „ſ” do
 „s”), nie znajduje konta zapisanego przez „s”, więc nie dostaje osobnego limitu
-wiadomości do tej samej skrzynki.
+wiadomości do tej samej skrzynki. Domenę spoza ASCII konto zapisuje w postaci
+IDNA, tej samej, na którą wychodzi poczta: domena wpisana literami pełnej
+szerokości to ten sam adres, to samo konto i ten sam limit co zapisana zwykłymi
+literami, a domena z polskimi znakami jest zapisana jako `xn--…`. Tak samo
+liczą panel szkoły i import listy kursantów.
 
 Na stronach publicznych logowanie jest w naglowku obok „Załóż konto”. Na
 telefonie (ponizej 640 px) obok przycisku rejestracji nie ma na nie miejsca, wiec

@@ -24,7 +24,8 @@ class SchoolOnboardingError(Exception):
 
 
 def _find_owner(email):
-    return get_user_model().objects.filter(email__iexact=email).first()
+    User = get_user_model()
+    return User.objects.filter(email__iexact=User.objects.normalize_email(email)).first()
 
 
 @transaction.atomic

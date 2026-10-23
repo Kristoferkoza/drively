@@ -151,6 +151,22 @@ def test_a_stranger_with_an_account_cannot_be_attached_to_the_school():
     assert "Obcy" not in str(response.data)
 
 
+def test_a_full_width_domain_does_not_attach_a_stranger_to_the_school():
+    school = create_school("OSK Pisownia")
+    offer = _offer(school)
+    office = _office(school)
+    stranger = create_user("obcy@example.com")
+    spelled = "obcy@" + chr(0xFF45) + "xample.com"
+
+    response = authenticated_client(office.user).post(
+        _url(school), _payload(offer, email=spelled), format="json"
+    )
+
+    assert response.status_code == 400
+    assert "email_already_registered" in str(response.data["codes"])
+    assert not CourseEnrollment.objects.filter(user=stranger).exists()
+
+
 def test_somebody_the_school_already_teaches_is_enrolled_on_a_second_course():
     school = create_school("OSK Druga kategoria")
     offer = _offer(school)

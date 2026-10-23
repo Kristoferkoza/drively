@@ -4,10 +4,16 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.db.models.functions import Upper
+from django.utils.encoding import punycode
 from django.utils.translation import gettext_lazy as _
 
 from apps.common.models import TimeStampedModel, UuidModel
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
+
+# EmailValidator refuses a longer address, and the punycode step is quadratic in a label's length.
+MAX_EMAIL_LENGTH = 320
+# The e-mail column's length; a folded form past it is no address mail can reach.
+EMAIL_COLUMN_LENGTH = 254
 
 
 class UserManager(BaseUserManager["User"]):
@@ -18,7 +24,16 @@ class UserManager(BaseUserManager["User"]):
     @classmethod
     def normalize_email(cls, email: str | None) -> str:
         # Django lowers only the domain; one stored form keeps every path agreeing with the sign-in.
-        return super().normalize_email(email).lower()
+        email = super().normalize_email(email).lower()
+        local, at, domain = email.rpartition("@")
+        if not at or len(email) > MAX_EMAIL_LENGTH:
+            return email
+        try:
+            # IDNA, as mail delivery applies it, so a domain in full-width letters is the ASCII one.
+            folded = f"{local}{at}{punycode(domain)}"
+        except UnicodeError:
+            return email
+        return folded if len(folded) <= EMAIL_COLUMN_LENGTH else email
 
     def get_by_natural_key(self, username: str | None) -> "User":
         # Exact on the stored form: iexact folds Unicode the login throttle's key keeps apart.

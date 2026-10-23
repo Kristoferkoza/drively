@@ -61,8 +61,10 @@ so a flood of someone else's mailbox stops at the mailbox, not at the source.
 An e-mail address is counted whether or not it has an account. Registration
 counts only a form that passed validation (the view calls `RegisterEmailRateThrottle`
 itself), since a rejected one sends nothing and would only lock the owner out. The key is the
-address in lower case, and the account lookup behind each endpoint matches that
-stored form exactly: a spelling only PostgreSQL folds into a stored one (the
+stored form of the address (`UserManager.normalize_email`: lower case, the domain
+in the IDNA form mail is delivered to; an address over the 320 characters
+validation allows stays as typed), and the account lookup behind each
+endpoint matches that stored form exactly: a spelling only PostgreSQL folds into a stored one (the
 long s into `s`) finds no account rather than a budget of its own.
 
 Three consequences worth knowing before touching any rate.
