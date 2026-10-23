@@ -184,7 +184,7 @@ class EmailVerificationRequestView(APIView):
 @extend_schema(request=EmailVerificationConfirmSerializer, responses={204: None})
 class EmailVerificationConfirmView(APIView):
     permission_classes = (AllowAny,)
-    # One token generator signs every account link, so this check also needs a per-account budget.
+    # Counted per account too, so guesses at one link's token stop however many sources send them.
     throttle_classes = (AtomicScopedRateThrottle, EmailVerificationConfirmUidRateThrottle)
     throttle_scope = "email_verify_confirm"
 

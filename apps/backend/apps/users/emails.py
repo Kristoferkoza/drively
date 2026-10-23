@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.exceptions import ValidationError
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
@@ -28,7 +28,7 @@ def _count_pl(count: int, one: str, few: str, many: str) -> str:
 
 
 def describe_link_lifetime() -> str:
-    """How long an e-mailed link works: every one is a `default_token_generator` token, expired by this setting."""
+    """How long an e-mailed link works: every one is a `PasswordResetTokenGenerator` token, expired by this setting."""
     seconds = settings.PASSWORD_RESET_TIMEOUT
     days, rest = divmod(seconds, 24 * 3600)
     if days and not rest:
@@ -36,10 +36,22 @@ def describe_link_lifetime() -> str:
     return f"Link działa przez {_count_pl(seconds // 3600, 'godzinę', 'godziny', 'godzin')}."
 
 
-def build_credentials(user):
+def _link_tokens(purpose: str) -> PasswordResetTokenGenerator:
+    # A salt per purpose, so a link mailed for one job is refused by every other endpoint.
+    tokens = PasswordResetTokenGenerator()
+    tokens.key_salt = f"apps.users.emails.{purpose}"
+    return tokens
+
+
+PASSWORD_RESET_TOKENS = _link_tokens("password_reset")
+SCHOOL_INVITATION_TOKENS = _link_tokens("school_invitation")
+EMAIL_VERIFICATION_TOKENS = _link_tokens("email_verification")
+
+
+def build_credentials(user, tokens: PasswordResetTokenGenerator):
     return (
         urlsafe_base64_encode(force_bytes(user.pk)),
-        default_token_generator.make_token(user),
+        tokens.make_token(user),
     )
 
 
@@ -63,10 +75,9 @@ def build_mobile_app_url(path: str) -> str:
 
 
 def send_email_verification_message(user):
-    # One pair for both links. `make_token` embeds a day counter, so two calls
-    # would usually agree and would disagree exactly at midnight - a bug that
-    # happens to nobody until it happens to somebody at 00:00.
-    uid, token = build_credentials(user)
+    # One pair for both links: `make_token` embeds the current second, so two calls
+    # could put different tokens in the web and the app link.
+    uid, token = build_credentials(user, EMAIL_VERIFICATION_TOKENS)
     verification_url = build_frontend_url(f"/potwierdz-email/{uid}/{token}")
     app_url = build_mobile_app_url(f"potwierdz-email/{uid}/{token}")
     send_transactional_email(
@@ -92,7 +103,7 @@ def send_password_reset_message(user):
     # The app has a form to set the new password in, so this
     # message may point at it. Until then it stayed web-only, because a link to
     # a screen that does not exist is a promise with nothing behind it.
-    uid, token = build_credentials(user)
+    uid, token = build_credentials(user, PASSWORD_RESET_TOKENS)
     reset_url = build_frontend_url(f"/reset-hasla/{uid}/{token}")
     app_url = build_mobile_app_url(f"reset-hasla/{uid}/{token}")
     send_transactional_email(
@@ -117,7 +128,7 @@ def send_school_invitation_message(user, *, school_name):
 
     One link opens both locks, the person reading it at the address being verified, and the wording names the school first: "reset hasła" would reach somebody who never had one.
     """
-    uid, token = build_credentials(user)
+    uid, token = build_credentials(user, SCHOOL_INVITATION_TOKENS)
     invitation_url = build_frontend_url(f"/zaproszenie/{uid}/{token}")
     send_transactional_email(
         subject=f"{school_name}: Twoje konto w {BRAND_NAME}",

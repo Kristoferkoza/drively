@@ -192,6 +192,11 @@ trzy linki, i oddaje je też w polu `linkLifetime` odpowiedzi. Web pokazuje je
 na ekranie po prośbie o reset, po ponownej wysyłce linku potwierdzającego i w
 potwierdzeniu wysłania zaproszenia w panelu szkoły.
 
+Każdy link działa tylko w swoim celu: link potwierdzający adres nie ustawia
+hasła, a link do resetu hasła ani zaproszenie nie potwierdzają adresu przez
+stronę potwierdzenia. Link potwierdzający nie jest jednorazowy: otwarty ponownie
+tylko potwierdza ten sam adres, więc strona nie pokazuje wtedy błędu.
+
 Jeśli poczta jest chwilowo niedostępna, ekran mówi o tym wprost i prosi o
 ponowną próbę, zamiast odsyłać do skrzynki po wiadomość, która nie wyszła.
 

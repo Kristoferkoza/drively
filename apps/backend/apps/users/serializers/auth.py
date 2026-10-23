@@ -1,5 +1,4 @@
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.tokens import default_token_generator
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
@@ -9,7 +8,12 @@ from rest_framework_simplejwt.serializers import (
 )
 from rest_framework_simplejwt.settings import api_settings
 
-from apps.users.emails import account_pk_from_uid
+from apps.users.emails import (
+    EMAIL_VERIFICATION_TOKENS,
+    PASSWORD_RESET_TOKENS,
+    SCHOOL_INVITATION_TOKENS,
+    account_pk_from_uid,
+)
 from apps.users.legal import consent_fields
 from apps.users.names import name_validator
 from apps.users.phone import PHONE_MAX_LENGTH, phone_validator
@@ -187,22 +191,21 @@ class PasswordResetRequestSerializer(serializers.Serializer):
         return User.objects.filter(email=email, is_active=True).first()
 
 
-def _user_from_token_link(attrs, invalid_message: str):
+def _user_from_token_link(attrs, invalid_message: str, tokens):
     """The active user an emailed ``uid`` and ``token`` pair points to, or one refusal for any fault."""
     pk = account_pk_from_uid(attrs["uid"])
     try:
         user = User.objects.get(pk=pk, is_active=True) if pk is not None else None
     except (OverflowError, User.DoesNotExist):
         user = None
-    if user is None or not default_token_generator.check_token(user, attrs["token"]):
+    if user is None or not tokens.check_token(user, attrs["token"]):
         raise serializers.ValidationError({"token": invalid_message}, code="invalid_token")
     return user
 
 
 def _refuse_an_account_in_use(user):
-    # The condition the panel uses to offer an invitation, checked again because
-    # the token does not carry it: one generator issues every token, so a
-    # plain reset link would otherwise verify an address on this endpoint.
+    # The condition the panel uses to offer an invitation, checked again because the token
+    # does not carry it: an address verified since the invitation leaves the token valid.
     if user.account_in_use:
         raise serializers.ValidationError(
             {"token": "Ten link nie służy do ustawienia hasła na tym koncie."},
@@ -218,6 +221,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
     # User-facing copy, not a secret.
     invalid_token_message = "Link resetowania hasła jest nieprawidłowy albo wygasł."  # noqa: S105
+    link_tokens = PASSWORD_RESET_TOKENS
 
     def validate(self, attrs):
         if attrs["newPassword"] != attrs["confirmPassword"]:
@@ -225,7 +229,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
                 {"confirmPassword": "Nowe hasła nie są identyczne."}, code="password_mismatch"
             )
 
-        user = _user_from_token_link(attrs, self.invalid_token_message)
+        user = _user_from_token_link(attrs, self.invalid_token_message, self.link_tokens)
         validate_password(attrs["newPassword"], user)
         attrs["user"] = user
         return attrs
@@ -240,11 +244,12 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 class SchoolInvitationAcceptSerializer(PasswordResetConfirmSerializer):
     """Accepting a school's invitation: one link, both locks.
 
-    A password reset alone leaves the learner where they were, sign-in refusing on the unverified address, and this inherits the reset's token check because the token, the expiry and the password rules are one question.
+    A password reset alone leaves the learner where they were, sign-in refusing on the unverified address, and this inherits the reset's check, with its own token generator, because the expiry and the password rules are one question.
     """
 
     # The learner followed an invitation, not a reset they asked for.
     invalid_token_message = "Link zaproszenia jest nieprawidłowy albo wygasł. Poproś szkołę o nowe zaproszenie."  # noqa: S105
+    link_tokens = SCHOOL_INVITATION_TOKENS
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -265,17 +270,21 @@ class PasswordResetLinkCheckSerializer(serializers.Serializer):
     token = serializers.CharField(write_only=True)
 
     invalid_token_message = PasswordResetConfirmSerializer.invalid_token_message
+    link_tokens = PASSWORD_RESET_TOKENS
 
     def validate(self, attrs):
-        _user_from_token_link(attrs, self.invalid_token_message)
+        _user_from_token_link(attrs, self.invalid_token_message, self.link_tokens)
         return attrs
 
 
 class SchoolInvitationLinkCheckSerializer(PasswordResetLinkCheckSerializer):
     invalid_token_message = SchoolInvitationAcceptSerializer.invalid_token_message
+    link_tokens = SCHOOL_INVITATION_TOKENS
 
     def validate(self, attrs):
-        _refuse_an_account_in_use(_user_from_token_link(attrs, self.invalid_token_message))
+        _refuse_an_account_in_use(
+            _user_from_token_link(attrs, self.invalid_token_message, self.link_tokens)
+        )
         return attrs
 
 
@@ -285,7 +294,9 @@ class EmailVerificationConfirmSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         attrs["user"] = _user_from_token_link(
-            attrs, "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł."
+            attrs,
+            "Link potwierdzający adres e-mail jest nieprawidłowy albo wygasł.",
+            EMAIL_VERIFICATION_TOKENS,
         )
         return attrs
 

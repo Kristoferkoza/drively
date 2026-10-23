@@ -47,9 +47,10 @@ def test_password_change_revokes_an_existing_refresh_token():
 
 
 def test_password_reset_revokes_an_existing_refresh_token():
-    from django.contrib.auth.tokens import default_token_generator
     from django.utils.encoding import force_bytes
     from django.utils.http import urlsafe_base64_encode
+
+    from apps.users.emails import PASSWORD_RESET_TOKENS
 
     user = _user()
     stolen = str(RefreshToken.for_user(user))
@@ -58,7 +59,7 @@ def test_password_reset_revokes_an_existing_refresh_token():
         "/api/v1/auth/password/reset/confirm/",
         {
             "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-            "token": default_token_generator.make_token(user),
+            "token": PASSWORD_RESET_TOKENS.make_token(user),
             "newPassword": NEW_PASSWORD,
             "confirmPassword": NEW_PASSWORD,
         },

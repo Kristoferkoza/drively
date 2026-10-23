@@ -1,10 +1,18 @@
+from functools import partial
+
 import pytest
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from rest_framework.test import APIClient
 
+from apps.users.emails import (
+    send_email_verification_message,
+    send_password_reset_message,
+    send_school_invitation_message,
+)
 from apps.users.models import (
     EmailSuppression,
     EmailSuppressionReason,
@@ -225,7 +233,6 @@ def test_a_tampered_verification_link_is_refused_with_its_own_message(settings):
 
 @throttle_rate("email_verify_confirm_uid", "2/min")
 def test_the_confirm_counts_token_guesses_per_account_whatever_the_uid_spelling():
-    """The same generator signs reset and invitation links, so this check must not add guesses."""
     user = create_user(email="verify-budget@example.com", password="StrongPass123!")
     # "01" reads as the same account, so a leading zero must not open a fresh budget.
     spellings = [urlsafe_base64_encode(force_bytes(pk)) for pk in (user.pk, f"0{user.pk}")]
@@ -286,3 +293,48 @@ def test_the_verification_request_matches_the_stored_address_exactly(
 
     assert response.status_code == 200
     assert len(mailoutbox) == sent
+
+
+def _pair(url):
+    return dict(zip(("uid", "token"), url.rstrip("/").split("/")[-2:], strict=True))
+
+
+LINKS = {
+    "verification": (send_email_verification_message, ["auth-email-verification-confirm"]),
+    "reset": (
+        send_password_reset_message,
+        ["auth-password-reset-confirm", "auth-password-reset-check"],
+    ),
+    "invitation": (
+        partial(send_school_invitation_message, school_name="OSK Jeden Cel"),
+        ["auth-school-invitation-accept", "auth-school-invitation-check"],
+    ),
+}
+CROSSED = [
+    (link, endpoint)
+    for link in LINKS
+    for other, (_send, endpoints) in LINKS.items()
+    if other != link
+    for endpoint in endpoints
+]
+
+
+@pytest.mark.parametrize(("link", "endpoint"), CROSSED)
+def test_an_account_link_opens_only_the_endpoints_of_its_purpose(settings, link, endpoint):
+    """One generator used to sign every account link, so a verification pair set a password."""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    user = get_user_model().objects.create_user(email="one-purpose@example.com", password=None)
+    send, _endpoints = LINKS[link]
+    pair = _pair(send(user))
+
+    response = APIClient().post(
+        reverse(endpoint),
+        {**pair, "newPassword": "NoweHaslo123!", "confirmPassword": "NoweHaslo123!"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "invalid_token" in str(response.data["codes"])
+    user.refresh_from_db()
+    assert not user.has_usable_password()
+    assert user.email_verified_at is None

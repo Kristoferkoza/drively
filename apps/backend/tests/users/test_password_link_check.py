@@ -1,11 +1,11 @@
 import pytest
 from django.contrib.auth import get_user_model
-from django.contrib.auth.tokens import default_token_generator
 from django.urls import reverse
 from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 from rest_framework.test import APIClient
 
+from apps.users.emails import PASSWORD_RESET_TOKENS, SCHOOL_INVITATION_TOKENS
 from tests.helpers.throttling import throttle_rate
 from tests.helpers.users import create_user
 
@@ -14,10 +14,10 @@ pytestmark = pytest.mark.django_db
 NEW_PASSWORD = {"newPassword": "NoweHaslo123!", "confirmPassword": "NoweHaslo123!"}
 
 
-def _link(user):
+def _link(user, tokens=PASSWORD_RESET_TOKENS):
     return {
         "uid": urlsafe_base64_encode(force_bytes(user.pk)),
-        "token": default_token_generator.make_token(user),
+        "token": tokens.make_token(user),
     }
 
 
@@ -74,7 +74,11 @@ def test_a_malformed_uid_and_a_wrong_token_get_the_same_answer():
 def test_a_valid_invitation_link_checks_out_without_verifying_the_address():
     user = _entered_by_a_school("link-invited@example.com")
 
-    checked = APIClient().post(reverse("auth-school-invitation-check"), _link(user), format="json")
+    checked = APIClient().post(
+        reverse("auth-school-invitation-check"),
+        _link(user, SCHOOL_INVITATION_TOKENS),
+        format="json",
+    )
 
     assert checked.status_code == 204
     user.refresh_from_db()
@@ -84,7 +88,11 @@ def test_a_valid_invitation_link_checks_out_without_verifying_the_address():
 def test_an_invitation_link_for_an_account_in_use_fails_the_check():
     user = create_user(email="link-in-use@example.com", password="StareHaslo123!")
 
-    checked = APIClient().post(reverse("auth-school-invitation-check"), _link(user), format="json")
+    checked = APIClient().post(
+        reverse("auth-school-invitation-check"),
+        _link(user, SCHOOL_INVITATION_TOKENS),
+        format="json",
+    )
 
     assert checked.status_code == 400
     assert "token_account_mismatch" in str(checked.data["codes"])
