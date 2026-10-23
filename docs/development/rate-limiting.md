@@ -47,9 +47,12 @@ remaining path through `SimpleRateThrottle.allow_request`.
 The per-uid class keys on the account the `uid` decodes to
 (`account_pk_from_uid` in `apps/users/emails.py`, the lookup the link
 serializers make too), so another spelling of one account's `uid` (`MQ`, `MDE`)
-shares its budget. An unreadable `uid` gets no key of its own, and only the
-per-address limit holds it. A readable one is counted whether or not its account
-exists, so a 429 says nothing about which accounts do.
+shares its budget. One token generator signs every account link, so each
+endpoint that checks one carries it: the password reset confirm and check and
+the invitation accept share `password_reset_confirm_uid`, and the e-mail
+confirm counts separately on `email_verify_confirm_uid`. An unreadable `uid` gets no key of
+its own, and only the per-address limit holds it. A readable one is counted
+whether or not its account exists, so a 429 says nothing about which accounts do.
 
 Three consequences worth knowing before touching any rate.
 

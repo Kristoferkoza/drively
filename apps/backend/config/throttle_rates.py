@@ -46,6 +46,7 @@ THROTTLE_RATES = {
     "school_student_invitation": "10/hour",
     "email_verify": "5/min",
     "email_verify_confirm": "10/min",
+    "email_verify_confirm_uid": "10/min",
     "oauth": "30/min",
     # The access request reads across every app, so it is
     # rate limited per account. Two a day covers asking again after losing

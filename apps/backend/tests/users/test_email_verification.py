@@ -1,5 +1,8 @@
 import pytest
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from rest_framework.test import APIClient
 
 from apps.users.models import (
@@ -8,6 +11,7 @@ from apps.users.models import (
     EmailSuppressionSource,
 )
 from tests.helpers.api import authenticated_client
+from tests.helpers.throttling import throttle_rate
 from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
@@ -217,3 +221,24 @@ def test_a_tampered_verification_link_is_refused_with_its_own_message(settings):
         ]
     user.refresh_from_db()
     assert user.email_verified_at is None
+
+
+@throttle_rate("email_verify_confirm_uid", "2/min")
+def test_the_confirm_counts_token_guesses_per_account_whatever_the_uid_spelling():
+    """The same generator signs reset and invitation links, so this check must not add guesses."""
+    user = create_user(email="verify-budget@example.com", password="StrongPass123!")
+    # "01" reads as the same account, so a leading zero must not open a fresh budget.
+    spellings = [urlsafe_base64_encode(force_bytes(pk)) for pk in (user.pk, f"0{user.pk}")]
+    client = APIClient()
+
+    answers = [
+        client.post(
+            reverse("auth-email-verification-confirm"),
+            {"uid": uid, "token": "zly-token"},
+            format="json",
+        ).status_code
+        for uid in (spellings[0], spellings[0], spellings[1])
+    ]
+
+    assert spellings[0] != spellings[1]
+    assert answers == [400, 400, 429]

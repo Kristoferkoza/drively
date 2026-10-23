@@ -40,3 +40,7 @@ class UidScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
 
 class PasswordResetConfirmUidRateThrottle(UidScopedRateThrottle):
     scope = "password_reset_confirm_uid"
+
+
+class EmailVerificationConfirmUidRateThrottle(UidScopedRateThrottle):
+    scope = "email_verify_confirm_uid"

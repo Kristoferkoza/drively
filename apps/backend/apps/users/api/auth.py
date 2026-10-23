@@ -28,7 +28,7 @@ from apps.users.serializers.auth import (
     RegisterSerializer,
 )
 from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
-from apps.users.throttling import LoginEmailRateThrottle
+from apps.users.throttling import EmailVerificationConfirmUidRateThrottle, LoginEmailRateThrottle
 
 User = get_user_model()
 
@@ -175,7 +175,8 @@ class EmailVerificationRequestView(APIView):
 @extend_schema(request=EmailVerificationConfirmSerializer, responses={204: None})
 class EmailVerificationConfirmView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (AtomicScopedRateThrottle,)
+    # One token generator signs every account link, so this check also needs a per-account budget.
+    throttle_classes = (AtomicScopedRateThrottle, EmailVerificationConfirmUidRateThrottle)
     throttle_scope = "email_verify_confirm"
 
     def post(self, request):
