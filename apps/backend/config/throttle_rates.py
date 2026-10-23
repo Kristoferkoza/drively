@@ -33,6 +33,7 @@ THROTTLE_RATES = {
     "login": "10/min",
     "login_email": "5/min",
     "register": "5/min",
+    "register_email": "3/hour",
     "token_refresh": "120/min",
     "password_reset": "5/min",
     "password_reset_email": "3/hour",
@@ -45,6 +46,7 @@ THROTTLE_RATES = {
     # compromised office account mail-bomb a learner and burn the sender reputation.
     "school_student_invitation": "10/hour",
     "email_verify": "5/min",
+    "email_verify_email": "3/hour",
     "email_verify_confirm": "10/min",
     "email_verify_confirm_uid": "10/min",
     "oauth": "30/min",

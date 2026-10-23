@@ -98,9 +98,10 @@ class EmailVerificationRequestSerializer(serializers.Serializer):
         if not email:
             return None
 
-        return (
-            User.objects.filter(email__iexact=email.lower(), is_active=True).order_by("id").first()
-        )
+        # Exact on the stored form, as the reset request: iexact folds U+017F into "s", the throttle key does not.
+        return User.objects.filter(
+            email=User.objects.normalize_email(email), is_active=True
+        ).first()
 
 
 class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):

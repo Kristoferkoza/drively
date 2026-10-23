@@ -28,7 +28,12 @@ from apps.users.serializers.auth import (
     RegisterSerializer,
 )
 from apps.users.services.email_adapters import EmailDeliveryError, EmailSuppressedError
-from apps.users.throttling import EmailVerificationConfirmUidRateThrottle, LoginEmailRateThrottle
+from apps.users.throttling import (
+    EmailVerificationConfirmUidRateThrottle,
+    EmailVerificationEmailRateThrottle,
+    LoginEmailRateThrottle,
+    RegisterEmailRateThrottle,
+)
 
 User = get_user_model()
 
@@ -53,6 +58,10 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        # Counted after validation: empty forms naming an address would lock its owner out unseen.
+        mail_budget = RegisterEmailRateThrottle()
+        if not mail_budget.allow_request(request, self):
+            self.throttled(request, mail_budget.wait())
         email = serializer.validated_data["email"]
 
         try:
@@ -125,7 +134,7 @@ class LogoutView(APIView):
 )
 class EmailVerificationRequestView(APIView):
     permission_classes = (AllowAny,)
-    throttle_classes = (AtomicScopedRateThrottle,)
+    throttle_classes = (AtomicScopedRateThrottle, EmailVerificationEmailRateThrottle)
     throttle_scope = "email_verify"
 
     def post(self, request):

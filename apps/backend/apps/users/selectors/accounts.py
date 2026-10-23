@@ -8,10 +8,11 @@ RECENT_LOGIN_EVENT_COUNT = 10
 def get_user_by_email(email: str):
     """The account registered on this address, or ``None``.
 
-    Case-insensitive, because an address is the same address whatever case it was typed in, and a second account on the same mailbox is the bug this prevents.
+    Exact on the stored lower-case form, as the sign-in: iexact folds U+017F into "s", the per-address mail limit does not, and the unique constraint still refuses that spelling as a second account.
     """
 
-    return get_user_model().objects.filter(email__iexact=email).first()
+    model = get_user_model()
+    return model.objects.filter(email=model.objects.normalize_email(email)).first()
 
 
 def get_social_account(provider: str, provider_user_id: str):

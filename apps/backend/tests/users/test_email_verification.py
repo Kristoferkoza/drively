@@ -242,3 +242,47 @@ def test_the_confirm_counts_token_guesses_per_account_whatever_the_uid_spelling(
 
     assert spellings[0] != spellings[1]
     assert answers == [400, 400, 429]
+
+
+@pytest.mark.parametrize("known", [True, False], ids=["unverified-account", "no-account"])
+@throttle_rate("email_verify_email", "1/min")
+def test_the_verification_request_mails_one_address_a_bounded_number_of_times(
+    settings, mailoutbox, known
+):
+    """Counted per address whether it has an account or not, so the 429 tells nobody which."""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    if known:
+        create_user(email="resend@example.com")
+    client = APIClient()
+
+    answers = [
+        client.post(
+            reverse("auth-email-verification-request"),
+            {"email": "resend@example.com"},
+            format="json",
+            REMOTE_ADDR=address,
+        ).status_code
+        for address in ("198.51.100.1", "198.51.100.2")
+    ]
+
+    assert answers == [200, 429]
+    assert len(mailoutbox) == (1 if known else 0)
+
+
+@pytest.mark.parametrize(
+    ("typed", "sent"),
+    [("RESEND@Example.com", 1), ("re" + chr(0x17F) + "end@example.com", 0)],
+    ids=["case-twin", "long-s"],
+)
+def test_the_verification_request_matches_the_stored_address_exactly(
+    settings, mailoutbox, typed, sent
+):
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    create_user(email="resend@example.com")
+
+    response = APIClient().post(
+        reverse("auth-email-verification-request"), {"email": typed}, format="json"
+    )
+
+    assert response.status_code == 200
+    assert len(mailoutbox) == sent

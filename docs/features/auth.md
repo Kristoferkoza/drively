@@ -90,7 +90,8 @@ logowaniu.
 
 **Wielkość liter w adresie nie ma znaczenia.** Każde konto zapisuje adres
 małymi literami, niezależnie od tego, czy założył je kursant, szkoła w panelu,
-import listy, czy logowanie przez Google. Logowanie hasłem i wniosek o reset hasła
+import listy, czy logowanie przez Google. Logowanie hasłem, wniosek o reset hasła,
+rejestracja i ponowne wysłanie linku weryfikacyjnego
 znajdują konto bez względu na wielkość wpisanych liter, ale tylko po tej samej
 formie adresu: adres z literą, którą baza danych składa do innej (długie „ſ” do
 „s”), nie znajduje konta zapisanego przez „s”, więc nie dostaje osobnego limitu
@@ -124,6 +125,14 @@ Nieprawidlowy lub przeterminowany link konczy sie komunikatem.
 Otwarty bez adresu, na przyklad z wygaslego linku, ekran nie twierdzi, ze link
 wyslano: prosi o adres e-mail i wysyla na niego nowy link potwierdzajacy, a
 odpowiedz jest taka sama bez wzgledu na to, czy konto istnieje.
+
+Wiadomości na jeden adres mają limit niezależny od tego, skąd przychodzą
+zapytania: ponowne wysłanie linku weryfikacyjnego i rejestracja na ten sam adres
+(nowe konto albo wiadomość „konto już istnieje”) po trzy razy na godzinę.
+Rejestracja odrzucona przez formularz nie zużywa limitu, więc puste formularze z
+cudzym adresem nie blokują jego właścicielowi rejestracji. Po wyczerpaniu limitu
+użytkownik dostaje komunikat o zbyt wielu zapytaniach, taki sam dla adresu z kontem
+i bez niego.
 
 Na telefonie stopka ekranow logowania i rejestracji lezy pod formularzem i
 przewija sie razem z nim, wiec nie zaslania przycisku glownego; od szerokosci

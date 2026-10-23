@@ -54,6 +54,16 @@ confirm counts separately on `email_verify_confirm_uid`. An unreadable `uid` get
 its own, and only the per-address limit holds it. A readable one is counted
 whether or not its account exists, so a 429 says nothing about which accounts do.
 
+Every endpoint that mails the e-mail address a request names also counts per
+e-mail address (`password_reset_email`, `register_email`, `email_verify_email`),
+so a flood of someone else's mailbox stops at the mailbox, not at the source.
+An e-mail address is counted whether or not it has an account. Registration
+counts only a form that passed validation (the view calls `RegisterEmailRateThrottle`
+itself), since a rejected one sends nothing and would only lock the owner out. The key is the
+address in lower case, and the account lookup behind each endpoint matches that
+stored form exactly: a spelling only PostgreSQL folds into a stored one (the
+long s into `s`) finds no account rather than a budget of its own.
+
 Three consequences worth knowing before touching any rate.
 
 **A fixed window is not a sliding one.** Up to `2 * rate` requests can pass

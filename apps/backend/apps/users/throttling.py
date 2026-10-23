@@ -25,6 +25,14 @@ class PasswordResetEmailRateThrottle(EmailScopedRateThrottle):
     scope = "password_reset_email"
 
 
+class RegisterEmailRateThrottle(EmailScopedRateThrottle):
+    scope = "register_email"
+
+
+class EmailVerificationEmailRateThrottle(EmailScopedRateThrottle):
+    scope = "email_verify_email"
+
+
 class UidScopedRateThrottle(AtomicRateThrottleMixin, SimpleRateThrottle):
     """Rate-limit by the account the ``uid`` in the request body names.
 

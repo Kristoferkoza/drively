@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import connection
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -13,6 +14,8 @@ from apps.users.models import (
 )
 from apps.users.serializers.birth_date import MAX_BIRTH_AGE_YEARS
 from tests.helpers.email import FAILING_EMAIL_BACKEND
+from tests.helpers.throttling import throttle_rate
+from tests.helpers.users import create_user
 
 pytestmark = pytest.mark.django_db
 
@@ -208,3 +211,76 @@ def test_registration_is_refused_for_an_address_that_already_bounced_hard():
 
     assert response.status_code == 503
     assert not get_user_model().objects.filter(email=REGISTRATION_PAYLOAD["email"]).exists()
+
+
+@pytest.mark.parametrize("taken", [True, False], ids=["taken", "free"])
+@throttle_rate("register_email", "1/min")
+def test_registration_mails_one_address_a_bounded_number_of_times(settings, mailoutbox, taken):
+    """Counted per address whether it has an account or not, so the 429 tells nobody which."""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    if taken:
+        create_user(email=REGISTRATION_PAYLOAD["email"])
+    client = APIClient()
+
+    answers = [
+        client.post(
+            "/api/v1/auth/register/", REGISTRATION_PAYLOAD, format="json", REMOTE_ADDR=address
+        ).status_code
+        for address in ("198.51.100.1", "198.51.100.2")
+    ]
+
+    assert answers == [201, 429]
+    assert len(mailoutbox) == 1
+
+
+@throttle_rate("register_email", "1/min")
+def test_a_rejected_registration_does_not_spend_the_address_budget(settings, mailoutbox):
+    """Counted after validation, or empty forms naming an address would lock its owner out unseen."""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    client = APIClient()
+
+    rejected = client.post(
+        "/api/v1/auth/register/",
+        {**REGISTRATION_PAYLOAD, "acceptTerms": False},
+        format="json",
+        REMOTE_ADDR="198.51.100.1",
+    )
+    accepted = client.post(
+        "/api/v1/auth/register/", REGISTRATION_PAYLOAD, format="json", REMOTE_ADDR="198.51.100.2"
+    )
+
+    assert [rejected.status_code, accepted.status_code] == [400, 201]
+    assert len(mailoutbox) == 1
+
+
+@pytest.mark.parametrize(
+    ("typed", "sent"),
+    [
+        pytest.param("SARA@Example.com", 1, id="case-twin"),
+        pytest.param(
+            chr(0x17F) + "ara@example.com",
+            0,
+            id="long-s",
+            marks=pytest.mark.skipif(
+                connection.vendor != "postgresql",
+                reason="only PostgreSQL's UPPER folds the long s, so only its constraint refuses it",
+            ),
+        ),
+    ],
+)
+def test_registration_finds_a_taken_address_by_its_stored_form(settings, mailoutbox, typed, sent):
+    """PostgreSQL's UPPER folds the long s (U+017F) into "S" while the per-address limit keys on
+    lower(), so a folding lookup would mail one owner a fresh budget of notices per spelling.
+    """
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    create_user(email="sara@example.com")
+
+    response = APIClient().post(
+        "/api/v1/auth/register/", {**REGISTRATION_PAYLOAD, "email": typed}, format="json"
+    )
+
+    assert response.status_code == 201
+    assert len(mailoutbox) == sent
+    assert (
+        get_user_model().objects.filter(email__in=["sara@example.com", typed.lower()]).count() == 1
+    )
