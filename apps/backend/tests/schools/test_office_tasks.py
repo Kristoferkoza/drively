@@ -101,6 +101,23 @@ def test_closing_a_task_takes_it_off_the_list_and_reopening_brings_it_back():
     assert task.completed_at is None
 
 
+def test_closing_a_closed_task_again_keeps_the_first_completion_time():
+    school = create_school("OSK Zadania Druga Karta")
+    client, _membership = _client(school, "office", OWNER_WORK_PERMISSIONS)
+    task = OfficeTask.objects.create(school=school, title="Zadzwonić do WORD")
+    url = TASK_URL.format(uuid=school.uuid, task=task.uuid)
+    client.patch(url, {"done": True}, format="json")
+    task.refresh_from_db()
+    completed_at = task.completed_at
+
+    response = client.patch(url, {"done": True}, format="json")
+    task.refresh_from_db()
+
+    assert response.status_code == 200
+    assert task.status == OfficeTaskStatus.DONE
+    assert task.completed_at == completed_at
+
+
 def test_an_overdue_task_is_marked():
     school = create_school("OSK Zadania Termin")
     client, _ = _client(school, "office", OWNER_WORK_PERMISSIONS)

@@ -159,7 +159,9 @@ reaguje inaczej, a kazda tablica, ktora go ma, konczy z zadaniami parkowanymi
 tam miesiacami.
 
 Zadania po terminie sa oznaczone. Zamkniecie i przywrocenie to ta sama akcja z
-innym argumentem, wiec pomylka kosztuje jedno klikniecie.
+innym argumentem, wiec pomylka kosztuje jedno klikniecie. Zamknięcie zadania,
+które już jest zamknięte (na przykład z drugiej karty z nieświeżym widokiem),
+niczego nie zmienia: zostaje czas pierwszego zamknięcia.
 
 ## Szybkie akcje w skrzynce
 

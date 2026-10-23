@@ -223,6 +223,24 @@ class TestPanel:
         assert lead.handled_by == membership.user
         assert lead.handled_at is not None
 
+    def test_resending_the_current_status_keeps_the_first_handling(self):
+        school = create_school("OSK Zapytania Druga Karta")
+        first, membership = _panel_client(school, "office", OWNER_WORK_PERMISSIONS)
+        second, _ = _panel_client(school, "office-two", OWNER_WORK_PERMISSIONS)
+        APIClient().post(PUBLIC_URL.format(uuid=school.uuid), _inquiry(), format="json")
+        lead = StudentLead.objects.get()
+        url = PANEL_DETAIL_URL.format(uuid=school.uuid, lead=lead.uuid)
+        first.patch(url, {"status": StudentLeadStatus.CONTACTED}, format="json")
+        lead.refresh_from_db()
+        handled_at = lead.handled_at
+
+        response = second.patch(url, {"status": StudentLeadStatus.CONTACTED}, format="json")
+        lead.refresh_from_db()
+
+        assert response.status_code == 200
+        assert lead.handled_by == membership.user
+        assert lead.handled_at == handled_at
+
     def test_reopening_clears_the_handled_stamp(self):
         # A "handled by" left behind on a row that is new again would be a
         # false answer to the only question the stamp exists for.

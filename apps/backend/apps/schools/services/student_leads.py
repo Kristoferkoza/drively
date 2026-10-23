@@ -72,6 +72,9 @@ def set_student_lead_status(lead, *, status, actor):
         raise DRFValidationError(
             {"status": "Nieznany status zapytania."}, code="unknown_lead_status"
         )
+    # A stale second tab resending the current state must not take over the first handling.
+    if lead.status == status:
+        return lead
 
     lead.status = status
     # Back to NEW means nobody handled it after all, so the stamp goes with it -

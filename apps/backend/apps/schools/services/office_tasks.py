@@ -107,7 +107,11 @@ def create_office_task(
 
 def set_office_task_done(task, *, done=True):
     """Closing and reopening are the same action with a different argument."""
-    task.status = OfficeTaskStatus.DONE if done else OfficeTaskStatus.OPEN
+    status = OfficeTaskStatus.DONE if done else OfficeTaskStatus.OPEN
+    # Closing a closed task again keeps the first completion time.
+    if task.status == status:
+        return task
+    task.status = status
     task.completed_at = timezone.now() if done else None
     task.save(update_fields=["status", "completed_at", "updated_at"])
     return task

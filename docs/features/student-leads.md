@@ -81,6 +81,10 @@ kursu, więc nie da się go pomylić z pytaniem.
 Data i osoba, która wiersz obsłużyła, są zapisywane, żeby „nikt nie oddzwonił"
 było stwierdzeniem sprawdzalnym. Cofnięcie do stanu nowego kasuje ten podpis -
 inaczej wiersz twierdziłby, że ktoś się zajął sprawą, która znów czeka.
+Ustawienie stanu, w którym wiersz już jest (na przykład z drugiej karty albo
+drugiego urządzenia z nieświeżym widokiem), niczego nie zapisuje, więc podpis
+zostaje przy osobie, która obsłużyła wiersz pierwsza. Przejście do innego stanu
+obsłużonego podpisuje osoba, która je zrobiła.
 
 Zakładka wymaga uprawnienia **Kursanci: zarządzanie**, tak samo jak zadania
 biura. Zapytania nigdy nie przekraczają granicy szkoły: szkoła widzi wyłącznie
