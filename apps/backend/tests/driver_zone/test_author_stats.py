@@ -149,8 +149,8 @@ def test_list_and_detail_give_a_guest_author_the_same_count():
     assert listed_count == detail.data["authorPublishedMaterialsCount"] == 1
 
 
-def test_the_moderation_queue_and_a_revision_give_the_same_count():
-    author = create_user("author-revised@example.com")
+def test_the_moderation_queue_counts_the_author_published_materials():
+    author = create_user("author-queued@example.com")
     create_post(author=author, author_name="", organization_name="")
     pending = create_post(
         author=author,
@@ -162,16 +162,10 @@ def test_the_moderation_queue_and_a_revision_give_the_same_count():
     staff = authenticated_client(create_moderator("author-count-moderator@example.com"))
 
     queue = staff.get("/api/v1/driver-zone/moderation/submissions/")
-    revision = staff.patch(
-        f"/api/v1/driver-zone/moderation/submissions/{pending.uuid}/revise/",
-        {"title": "Poprawiony tytuł materiału"},
-        format="json",
-    )
 
     queued_count = next(
         item["authorPublishedMaterialsCount"]
         for item in queue.data["items"]
         if item["uuid"] == str(pending.uuid)
     )
-    assert revision.status_code == 200
-    assert queued_count == revision.data["authorPublishedMaterialsCount"] == 1
+    assert queued_count == 1

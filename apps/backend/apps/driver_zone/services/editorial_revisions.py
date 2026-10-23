@@ -5,10 +5,12 @@
 
 from django.db import transaction
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 
 from apps.driver_zone.choices import DriverZonePostStatus
 from apps.driver_zone.models import DriverZonePost
 
+from .editorial_drafts import EDITORIAL_AGENT_AUTHOR_NAME
 from .status_history import create_post_status_history_entry
 from .submissions import lock_pending_submission_or_refuse
 
@@ -35,6 +37,12 @@ EDITABLE_STATUSES = (
 )
 
 
+def is_editorial_draft(post: DriverZonePost) -> bool:
+    # Derived rather than stored: no account plus the agent byline already say it.
+    # A second automation is what turns this into a field.
+    return post.author_id is None and post.author_name == EDITORIAL_AGENT_AUTHOR_NAME
+
+
 @transaction.atomic
 def revise_driver_zone_draft(
     *,
@@ -44,6 +52,12 @@ def revise_driver_zone_draft(
     note: str = "",
 ) -> DriverZonePost:
     post = lock_pending_submission_or_refuse(post)
+    if not is_editorial_draft(post):
+        # A person's entry goes back to them with a request for changes, not rewritten.
+        raise ValidationError(
+            "Poprawić można tylko szkic automatyczny. Wpis autora odeślij z prośbą o zmiany.",
+            code="submission_not_revisable",
+        )
     changed_fields = []
     for payload_key, field_name in EDITABLE_DRAFT_FIELDS.items():
         if payload_key not in data:

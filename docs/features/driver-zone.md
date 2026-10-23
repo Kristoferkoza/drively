@@ -260,6 +260,10 @@ zmienia zdanie i zapisuje, a potem publikuje albo odrzuca. Poprawka trafia do
 historii statusów razem z nazwiskiem i listą zmienionych pól, więc widać, czy
 wpis wyszedł taki, jaki przyszedł.
 
+Poprawić da się tylko szkic automatyczny. Wpis napisany przez osobę ma autora,
+więc redaktor odsyła go z prośbą o zmiany, a serwer odmawia jego poprawki także
+wtedy, gdy ktoś wyśle ją z pominięciem formularza.
+
 Poprawienie nie jest akceptacją: szkic dalej czeka na decyzję. Nic nie
 publikuje się bez człowieka.
 

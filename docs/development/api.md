@@ -82,8 +82,10 @@ PATCH /api/v1/driver-zone/moderation/submissions/{uuid}/revise/   (IsDriverZoneM
 ```
 
 It edits the same fields the agent may file, refuses an empty correction, works
-only while the entry is `PENDING` or `CHANGES_REQUESTED`, and records the change
-in the status history with the moderator and the list of fields. The queue
+only while the entry is `PENDING` or `CHANGES_REQUESTED`, refuses an entry a
+person wrote with `submission_not_revisable` (400), since that one goes back to
+its author with a request for changes, and records the change in the status
+history with the moderator and the list of fields. The queue
 payload carries `isEditorialDraft` so a panel can tell an automated draft from a
 person's submission.
 

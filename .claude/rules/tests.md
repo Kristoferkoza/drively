@@ -37,6 +37,9 @@ paths:
 - A web fixture fed to a schema built by `createRawSchema` is the wire payload:
   datetimes are ISO strings, which `dateTimeSchema` turns into `Date`. Passing a
   `Date` there fails parsing; only a fixture typed as the parsed type holds one.
+- Data migrations leave rows in the test database: the Driver Zone moderation
+  queue already holds the legal update drafts of `driver_zone/0042`, so a test
+  finds its own entry by `uuid`, never as `items[0]`.
 - `get_next_available_lesson_start` skips weekends, so on a Friday
   `days_ahead=1` and `days_ahead=3` give the same Monday 10:00. A test that
   needs a different term derives it from the lesson

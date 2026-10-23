@@ -407,3 +407,26 @@ def test_a_correction_of_an_entry_published_meanwhile_is_refused():
     post.refresh_from_db()
     assert post.title == "Wpis poprawiany po publikacji"
     assert DriverZonePostStatusHistory.objects.filter(post=post).count() == 1
+
+
+@pytest.mark.parametrize("with_account", [True, False], ids=["account", "guest"])
+def test_a_moderator_cannot_revise_an_entry_a_person_wrote(with_account):
+    post = create_post(
+        title="Wpis napisany przez autora",
+        status=DriverZonePostStatus.PENDING,
+        published_at=None,
+        author=create_user(email="person-author@example.com") if with_account else None,
+    )
+    client = authenticated_client(create_moderator(email="revises-a-person@example.com"))
+
+    response = client.patch(
+        f"/api/v1/driver-zone/moderation/submissions/{post.uuid}/revise/",
+        {"title": "Tytuł przepisany przez redakcję"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == ["submission_not_revisable"]
+    post.refresh_from_db()
+    assert post.title == "Wpis napisany przez autora"
+    assert not DriverZonePostStatusHistory.objects.filter(post=post).exists()

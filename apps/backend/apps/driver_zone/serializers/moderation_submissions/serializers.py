@@ -2,7 +2,7 @@ from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.driver_zone.models import DriverZonePost
-from apps.driver_zone.services.editorial_drafts import EDITORIAL_AGENT_AUTHOR_NAME
+from apps.driver_zone.services.editorial_revisions import is_editorial_draft
 
 from ..post_mixins import (
     DriverZonePostAuthorMixinBase,
@@ -105,11 +105,8 @@ class DriverZoneModerationSubmissionSerializer(
         )
 
     def get_isEditorialDraft(self, obj) -> bool:
-        """Whether the source watcher filed this, rather than a person.
-
-        Derived rather than stored, no account plus the agent byline already saying it, and this is the line that becomes a field if a second automation appears.
-        """
-        return obj.author_id is None and obj.author_name == EDITORIAL_AGENT_AUTHOR_NAME
+        """Whether the source watcher filed this, rather than a person; only such a draft takes a revision."""
+        return is_editorial_draft(obj)
 
     @extend_schema_field(DriverZonePostStatusHistorySerializer(many=True))
     def get_statusHistory(self, obj):
