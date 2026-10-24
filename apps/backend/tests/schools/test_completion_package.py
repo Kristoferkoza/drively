@@ -273,3 +273,14 @@ def test_the_settlement_owes_what_the_instalment_and_finance_views_owe():
     assert instalments.data["outstandingAmount"] == 3200
     assert row["outstandingAmount"] == 3200
     assert _entry(package, "settlement")["reason"] == "Do rozliczenia pozostało 3200 zł."
+
+
+def test_an_imported_course_without_instalments_still_owes_the_rest_of_its_price():
+    """The money paid before the import counts, and the part never scheduled is still owed."""
+    school = create_school("OSK Pakiet Import")
+    client, _ = _client(school, "import", OWNER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school, "import", total_price=3000, prepaid_before_import=1000)
+
+    package = client.get(PACKAGE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid))
+
+    assert _entry(package, "settlement")["reason"] == "Do rozliczenia pozostało 2000 zł."
