@@ -232,6 +232,9 @@ test.describe("no control on a phone is smaller than a thumb", () => {
     for (const name of names) {
       await expect(footer.getByText(name, { exact: true })).toBeVisible();
     }
+    // The sheet slides in from the bottom and the links are visible mid-flight,
+    // where three reads one after another catch it at three heights.
+    await expect(sheet).toHaveCSS("transform", "none");
 
     const small = await undersizedTargets(page);
     expect(small.filter((target) => names.includes(target.label))).toEqual([]);
