@@ -55,7 +55,11 @@ const getWaitingInstructorColumns = (schoolSlug: string) => [
         role: 'title',
         cell: (row) => (
             <div className="space-y-1">
-                <div className="font-bold">{row.fullName}</div>
+                {/* A table column is never narrower than its longest word, so a
+                    surname with no space in it is capped and breaks inside. */}
+                <div className="font-bold wrap-break-word md:max-w-48">
+                    {row.fullName}
+                </div>
                 {/* A long address would set the column's floor and push the table
                     past the screen; it may break anywhere instead. */}
                 <div className="text-muted-foreground text-xs break-all">

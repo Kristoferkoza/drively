@@ -215,6 +215,12 @@ and the pending state of its filters (`apps/web/CLAUDE.md`). Use a static `creat
 when columns never change, or a `get...Columns({ ... })` factory when cells need
 route ids, permission flags or option lists. Do not widen columns with `any`.
 
+A table column is never narrower than its longest word, and `wrap-break-word`
+alone does not change that inside a table. Text someone typed in a cell is
+capped (`md:max-w-48 wrap-break-word` on the learner's name in the waiting
+queue) or, for an address, breaks anywhere (`break-all`); otherwise one surname
+with no space in it pushes the whole table into a sideways scroll.
+
 `EmptyState` defaults to a neutral `Inbox` icon. A list a search or a filter
 emptied passes `icon={SearchX}` itself, and a list with nothing in it yet passes
 its domain icon (`GraduationCap` for courses, `ShoppingBag` for services).
