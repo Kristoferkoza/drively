@@ -1,6 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, request, test, type Page } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
+import { demoStudent } from "./helpers";
+
+const BACKEND = process.env.DRIVELY_E2E_BACKEND_URL ?? "http://127.0.0.1:8000";
 
 /*
  * Reported on 2026-08-31: toggling "Pokaż sekcję nauki" scrolled the page back
@@ -58,6 +61,18 @@ async function expectNavFlippedAndScrollKept(
         .poll(async () => (await state(page)).scrollTop, { message, timeout: 10000 })
         .toBe(scrollTop);
 }
+
+// Specs that run later read the demo learner's Start with the section shown, as seeded.
+test.afterEach(async () => {
+    const api = await request.newContext({ baseURL: BACKEND });
+    const token = await api.post("/api/v1/auth/token/", { data: demoStudent });
+    const saved = await api.patch("/api/v1/auth/preferences/", {
+        headers: { Authorization: `Bearer ${(await token.json()).access}` },
+        data: { showLearningSection: true },
+    });
+    expect(saved.ok()).toBe(true);
+    await api.dispose();
+});
 
 test("toggling the learning section off keeps the reader where they were", async ({
     page,
