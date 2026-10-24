@@ -430,7 +430,7 @@ answer. A forecast nobody can check is a forecast nobody will trust.
 
 - **Not re-derived.** `selectors/staff_workload.py:build_instructor_workload_rows` already turns the weekly schedule, the one-off exceptions and the leave entries into `availableHours`, `scheduledHours` and `freeHours`, and it is the definition the staff page shows. This module calls it once per week of the horizon and sums. A second definition would drift, and the two would disagree in front of the same person.
 - **`effectiveFreeHours` = `freeHours` x (1 - cancellation rate).** Of the free hours a school books, a historically stable share evaporates. The discount is applied here rather than reported beside the raw number, because a reader handed a figure and a percentage will mostly not multiply them.
-- **`cancellationRate`** = (`CANCELLED` + `NO_SHOW`) / (`COMPLETED` + `CANCELLED` + `NO_SHOW`) over lessons starting in the last **90 days**. `NO_SHOW` counts with `CANCELLED`: an hour nobody turned up for is as lost as an hour called off. `SCHEDULED` lessons are excluded, being neither yet. A school with no history gets `0.0`, not a guess.
+- **`cancellationRate`** = (`CANCELLED` + `NO_SHOW`) / (`COMPLETED` + `CANCELLED` + `NO_SHOW`) over lessons starting in the last **90 days**. `NO_SHOW` counts with `CANCELLED`: an hour nobody turned up for is as lost as an hour called off. `SCHEDULED` lessons are excluded, being neither yet. A `CANCELLED` lesson another lesson replaced (`rescheduled_from`) is a move, not a cancellation, and is in neither count, through `lesson_status_q` as in every other cancellation count: otherwise each reschedule would raise the rate and lower the supply. A school with no history gets `0.0`, not a guess.
 
 ### Demand
 

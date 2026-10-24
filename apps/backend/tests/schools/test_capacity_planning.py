@@ -141,6 +141,22 @@ def test_the_cancellation_rate_counts_a_no_show_as_a_wasted_hour(school):
     assert cancellation_rate(_owner(school), today=TODAY) == 0.5
 
 
+def test_a_moved_lesson_does_not_change_the_cancellation_rate(school):
+    """Moving a lesson cancels its old slot, but nobody lost the hour: it is driven in the new one."""
+    enrollment = _enroll(school)
+    _lesson(school, enrollment, status=DrivingLessonStatus.COMPLETED, days_ago=10)
+    _lesson(school, enrollment, status=DrivingLessonStatus.CANCELLED, days_ago=11)
+    owner = _owner(school)
+    assert cancellation_rate(owner, today=TODAY) == 0.5
+
+    moved = _lesson(school, enrollment, status=DrivingLessonStatus.CANCELLED, days_ago=12)
+    replacement = _lesson(school, enrollment, status=DrivingLessonStatus.SCHEDULED, days_ago=-3)
+    replacement.rescheduled_from = moved
+    replacement.save(update_fields=["rescheduled_from"])
+
+    assert cancellation_rate(owner, today=TODAY) == 0.5
+
+
 def test_a_scheduled_lesson_is_not_yet_a_cancellation(school):
     enrollment = _enroll(school)
     _lesson(school, enrollment, status=DrivingLessonStatus.COMPLETED, days_ago=5)

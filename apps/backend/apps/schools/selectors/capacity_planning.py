@@ -20,6 +20,7 @@ from ..models import (
 )
 from .analytics_scope import visible_enrollments, visible_lessons
 from .enrollment_state import practice_completed_q
+from .lessons import lesson_status_q
 from .staff_workload import build_instructor_workload_rows
 
 DEFAULT_HORIZON_WEEKS = 4
@@ -48,10 +49,12 @@ def cancellation_rate(membership, *, today: date) -> float:
     """
 
     since = today - timedelta(days=CANCELLATION_WINDOW_DAYS)
+    # A cancellation another lesson replaced was a move, not a wasted slot, so it is in neither count.
     lessons = DrivingLesson.objects.filter(
+        Q(status__in=(DrivingLessonStatus.COMPLETED, DrivingLessonStatus.NO_SHOW))
+        | lesson_status_q(DrivingLessonStatus.CANCELLED),
         school=membership.school,
         starts_at__date__gte=since,
-        status__in=(DrivingLessonStatus.COMPLETED, *WASTED_LESSON_STATUSES),
     )
     counts = visible_lessons(lessons, membership).aggregate(
         total=Count("id"),
