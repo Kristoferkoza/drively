@@ -1,4 +1,4 @@
-from datetime import date, time, timedelta
+from datetime import UTC, date, time, timedelta
 from io import StringIO
 
 import pytest
@@ -880,7 +880,9 @@ def test_demo_school_data_covers_course_lifecycle_personas():
 
 def test_demo_school_data_seeds_course_payment_scenarios():
     users = create_users()
-    now = timezone.now()
+    # Half past midnight in Warsaw is still yesterday in UTC, where payout periods once lost their sales.
+    now = timezone.localtime().replace(hour=0, minute=30, second=0, microsecond=0).astimezone(UTC)
+    assert timezone.localdate(now) != now.date(), "fixture must straddle UTC/local midnight"
 
     seed_demo_schools(users, now)
 

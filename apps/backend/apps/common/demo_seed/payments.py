@@ -716,10 +716,12 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key):
         ).exists():
             continue
 
+        # A payout settles sales by their local date, so its period counts local days too.
+        today = timezone.localdate(now)
         paid_payout, _created = PaymentPayout.objects.update_or_create(
             seller_account=seller_account,
-            period_start=(now - timedelta(days=30)).date(),
-            period_end=(now - timedelta(days=1)).date(),
+            period_start=today - timedelta(days=30),
+            period_end=today - timedelta(days=1),
             defaults={
                 "status": PaymentPayoutStatus.PAID,
                 "currency": seller_account.currency,
@@ -734,8 +736,8 @@ def create_demo_provider_payouts(*, enrollments, now, scenario_key):
 
         pending_payout, _created = PaymentPayout.objects.update_or_create(
             seller_account=seller_account,
-            period_start=now.date(),
-            period_end=(now + timedelta(days=14)).date(),
+            period_start=today,
+            period_end=today + timedelta(days=14),
             defaults={
                 "status": PaymentPayoutStatus.PENDING,
                 "currency": seller_account.currency,
