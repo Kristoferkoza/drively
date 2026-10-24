@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/card';
 
 import { BRAND_NAME } from '@/lib/brand';
-import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatDate, formatDateTime } from '@/lib/formatters/date';
 import { formatMoney } from '@/lib/formatters/money';
 import {
@@ -21,7 +20,6 @@ import {
     getPaymentCheckoutStatusVariant,
     getPaymentOrderStatusLabel,
     paymentBillingDocumentTypeLabels,
-    showsCheckoutStatus,
 } from '@/lib/payments/labels';
 import type { PaymentCheckoutSession } from '@/lib/payments/schemas';
 
@@ -59,20 +57,15 @@ export const ProfilePaymentHistoryCard = ({
                                 <Heading level={3} className="wrap-break-word">
                                     {session.productName}
                                 </Heading>
-                                {showsCheckoutStatus(session.status, {
-                                    onlinePaymentsEnabled:
-                                        isModuleEnabled('marketplace'),
-                                }) && (
-                                    <Badge
-                                        variant={getPaymentCheckoutStatusVariant(
-                                            session.status,
-                                        )}
-                                    >
-                                        {getPaymentCheckoutStatusLabel(
-                                            session.status,
-                                        )}
-                                    </Badge>
-                                )}
+                                <Badge
+                                    variant={getPaymentCheckoutStatusVariant(
+                                        session.status,
+                                    )}
+                                >
+                                    {getPaymentCheckoutStatusLabel(
+                                        session.status,
+                                    )}
+                                </Badge>
                             </div>
                             <p className="text-muted-foreground text-sm">
                                 {session.sourceLabel ||
@@ -125,14 +118,13 @@ export const ProfilePaymentHistoryCard = ({
                                 })}
                             </p>
                             {/* The backend's checkoutUrl says where the payer's pending step continues. */}
-                            {session.status === 'REQUIRES_ACTION' &&
-                                isModuleEnabled('marketplace') && (
-                                    <Button asChild size="sm">
-                                        <a href={session.checkoutUrl}>
-                                            Dokończ płatność
-                                        </a>
-                                    </Button>
-                                )}
+                            {session.status === 'REQUIRES_ACTION' && (
+                                <Button asChild size="sm">
+                                    <a href={session.checkoutUrl}>
+                                        Dokończ płatność
+                                    </a>
+                                </Button>
+                            )}
                         </div>
                     </article>
                 ))

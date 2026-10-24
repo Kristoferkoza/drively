@@ -5,7 +5,6 @@ import {
     getCoursePaymentNote,
     getOverdueInstallmentNote,
 } from '@/app/(dashboard)/moje-kursy/lib/payment-note';
-import { showsCheckoutStatus } from '@/lib/payments/labels';
 import { paymentStatusValues } from '@/lib/status/payments';
 
 describe('getCoursePaymentNote', () => {
@@ -35,26 +34,5 @@ describe('an overdue instalment tells the learner what to do', () => {
 
     it('says nothing without an overdue instalment', () => {
         assert.equal(getOverdueInstallmentNote({ overdueCount: 0 }), null);
-    });
-});
-
-describe('the profile hides "Wymaga działania" while online payments are off', () => {
-    it('hides only that status, and only with online payments off', () => {
-        assert.equal(
-            showsCheckoutStatus('REQUIRES_ACTION', {
-                onlinePaymentsEnabled: false,
-            }),
-            false,
-        );
-        assert.equal(
-            showsCheckoutStatus('REQUIRES_ACTION', {
-                onlinePaymentsEnabled: true,
-            }),
-            true,
-        );
-        assert.equal(
-            showsCheckoutStatus('SUCCEEDED', { onlinePaymentsEnabled: false }),
-            true,
-        );
     });
 });

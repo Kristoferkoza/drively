@@ -140,6 +140,29 @@ test("no menu on the public site points at a switched-off route", async ({ page 
   expect((await hrefsOn(page)).filter(pointsIntoDisabledTree), "the drawer").toEqual([]);
 });
 
+// The profile tab sits outside /platnosci, so the switch does not take it: without
+// online sales it must hold only the access a school opens, under its own name.
+test("the profile keeps only the theory access, under its own name", async ({ page }) => {
+  await signInAs(page, "student");
+  await page.goto("/profil/platnosci");
+
+  await expect(page.getByRole("link", { name: "Dostęp do teorii" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("heading", { level: 2, name: "Dostęp do teorii" })).toBeVisible();
+  await expect(page.getByText("Aktywne dostępy", { exact: true })).toBeVisible();
+  for (const card of [
+    "Kod promocyjny",
+    "Wykorzystane kody promocyjne",
+    "Subskrypcje",
+    "Historia płatności",
+    "Opłacone płatności",
+  ]) {
+    await expect(page.getByText(card, { exact: true }), card).toHaveCount(0);
+  }
+});
+
 test("no menu in the panel points at a switched-off route", async ({ page }) => {
   await signInAs(page, "student");
   for (const path of [

@@ -115,11 +115,16 @@ kwotę uzgodnioną (cenę kursu), wpłaconą i pozostałą, ile ceny pokrywają 
 pod nimi listę rat z terminami i oznaczeniem, które są zapłacone, a które po
 terminie. Przy racie po terminie karta mówi, co zrobić: „Masz ratę po terminie.
 Płatności ustalasz ze szkołą, napisz, jak ją uregulować.”, z przyciskiem do
-wiadomości ze szkołą. Dopóki płatności online są wyłączone, historia płatności w
-profilu nie pokazuje plakietki „Wymaga działania”, bo takiego kroku kursant nie
-ma gdzie wykonać. Gdy są włączone, taka płatność ma w historii przycisk
-„Dokończ płatność”, który prowadzi tam, gdzie backend wskazuje dalszy krok
-(strona operatora albo podsumowanie płatności). Wcześniej ten ekran
+wiadomości ze szkołą. Dopóki płatności online są wyłączone, zakładka profilu pod
+adresem `/profil/platnosci` nazywa się **Dostęp do teorii** i pokazuje tylko
+kartę dostępów z informacją, że pełny dostęp do teorii otwiera szkoła: kodu
+promocyjnego, wykorzystanych kodów, subskrypcji, podsumowania i historii
+płatności nie ma, bo w pilocie nie da się nic kupić. Dostęp nadany przez szkołę
+widać tam tak samo jak przy włączonym marketplace. Gdy płatności online są
+włączone, zakładka nazywa się **Płatności** i pokazuje wszystkie te karty, a
+płatność „Wymaga działania” ma w historii przycisk „Dokończ płatność”, który
+prowadzi tam, gdzie backend wskazuje dalszy krok (strona operatora albo
+podsumowanie płatności). Wcześniej ten ekran
 pokazywał wyłącznie transakcję z checkoutu, więc kursantowi zapisanemu przez
 szkołę mówił „Brak płatności", podczas gdy panel w tej samej chwili pokazywał
 kurs opłacony w części.

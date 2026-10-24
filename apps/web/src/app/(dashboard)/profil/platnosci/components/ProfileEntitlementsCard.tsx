@@ -11,6 +11,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import { formatDate } from '@/lib/formatters/date';
 import {
     getPaymentEntitlementStatusLabel,
@@ -29,16 +30,25 @@ export const ProfileEntitlementsCard = ({
         <CardHeader>
             <CardTitle>Aktywne dostępy</CardTitle>
             <CardDescription>
-                Dostęp z płatności, subskrypcji, promocji, od szkoły albo od
-                obsługi klienta.
+                {isModuleEnabled('marketplace')
+                    ? 'Dostęp z płatności, subskrypcji, promocji, od szkoły albo od obsługi klienta.'
+                    : 'Przy każdym dostępie widać, skąd pochodzi i do kiedy jest ważny.'}
             </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
             {entitlements.length === 0 ? (
                 <EmptyState
                     icon={KeyRound}
-                    title="Nie masz jeszcze płatnych dostępów."
-                    description="Dostęp pojawi się tutaj po zakupie planu teorii albo gdy szkoła otworzy Ci teorię."
+                    title={
+                        isModuleEnabled('marketplace')
+                            ? 'Nie masz jeszcze płatnych dostępów.'
+                            : 'Nie masz jeszcze pełnego dostępu do teorii.'
+                    }
+                    description={
+                        isModuleEnabled('marketplace')
+                            ? 'Dostęp pojawi się tutaj po zakupie planu teorii albo gdy szkoła otworzy Ci teorię.'
+                            : 'Dostęp pojawi się tutaj, gdy szkoła otworzy Ci teorię.'
+                    }
                     titleAs="p"
                     variant="inline"
                 />

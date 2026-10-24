@@ -1,5 +1,6 @@
 import { Heading } from '@/components/Heading';
 
+import { isModuleEnabled } from '@/lib/feature-flags';
 import type {
     PaymentCheckoutSession,
     PaymentEntitlement,
@@ -26,6 +27,26 @@ interface ProfilePaymentsTabProps {
 }
 
 export const ProfilePaymentsTab = ({ payments }: ProfilePaymentsTabProps) => {
+    if (!isModuleEnabled('marketplace')) {
+        return (
+            <section
+                className="space-y-6"
+                aria-labelledby="profile-payments-title"
+            >
+                <header className="space-y-1">
+                    <Heading level={2} id="profile-payments-title">
+                        Dostęp do teorii
+                    </Heading>
+                    <p className="text-muted-foreground text-sm">
+                        Pełny dostęp do nauki teorii otwiera Ci szkoła, w której
+                        się szkolisz.
+                    </p>
+                </header>
+                <ProfileEntitlementsCard entitlements={payments.entitlements} />
+            </section>
+        );
+    }
+
     const successfulPaymentCount = payments.sessions.filter(
         (session) => session.status === 'SUCCEEDED',
     ).length;
