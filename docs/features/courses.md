@@ -409,7 +409,10 @@ wierszu instruktora; otwiera Przegląd kursu przewinięty do tej karty.
 Otwarta propozycja stoi też na górze zakładki **Jazdy**, nad kalendarzem, z
 „Akceptuję zmianę” i „Wolę poczekać” oraz zdaniem, że kalendarz pokazuje terminy
 obecnego instruktora i może być pusty. Kursant, który przewija puste dni, widzi
-od razu, na co czeka szkoła.
+od razu, na co czeka szkoła. „Akceptuję zmianę” odmawia, gdy szkoła zmieniła
+przypisanie od wysłania propozycji albo proponowany instruktor nie może już
+prowadzić kursu (zawieszony, bez prawa do jazd, bez kategorii kursu); „Wolę
+poczekać” działa zawsze.
 
 **Karty jazd do podpisu** stoją na Przeglądzie kursu i na zakładce **Jazdy**,
 bo tam jest jazda, której karta dotyczy.

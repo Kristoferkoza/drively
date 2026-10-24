@@ -34,6 +34,7 @@ from ..serializers.student_instructors import (
 )
 from ..services.instructor_proposals import (
     cancel_instructor_assignment_proposal,
+    cancel_superseded_instructor_proposals,
     create_instructor_assignment_proposal,
     expire_school_instructor_assignment_proposals,
 )
@@ -168,6 +169,7 @@ class SchoolStudentInstructorAssignmentView(APIView):
             changed_by=request.user,
             override_reason=serializer.validated_data.get("overrideReason", ""),
         )
+        cancel_superseded_instructor_proposals(enrollment, cancelled_by=request.user)
 
         return _card_response(membership, enrollment_uuid)
 

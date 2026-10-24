@@ -9,11 +9,13 @@ from rest_framework.exceptions import ValidationError
 from apps.common.db_scope import set_current_user
 
 from ..models import (
+    CourseEnrollment,
     CourseInstructorAssignmentHistoryAction,
     InstructorAssignmentProposal,
     InstructorAssignmentProposalReason,
     InstructorAssignmentProposalStatus,
 )
+from ..selectors.staff import get_school_teaching_instructors
 from .instructor_notifications import (
     notify_school_about_instructor_proposal_response,
     notify_student_about_instructor_proposal,
@@ -50,6 +52,52 @@ def get_expired_pending_instructor_proposals(**filters):
         )
         .order_by("expires_at", "id")
     )
+
+
+def _assert_pending(proposal):
+    if proposal.status != InstructorAssignmentProposalStatus.PENDING:
+        raise ValidationError(
+            {"status": "Tę propozycję już zamknięto."}, code="proposal_already_closed"
+        )
+
+
+def _lock_pending_proposal(proposal):
+    # The course row first, the lock a direct assignment and course closure take, so an answer,
+    # a cancellation and an assignment of one course run one after another on fresh rows.
+    proposal.enrollment = CourseEnrollment.objects.select_for_update(of=("self",)).get(
+        pk=proposal.enrollment_id
+    )
+    proposal.status = (
+        InstructorAssignmentProposal.objects.select_for_update(of=("self",))
+        .only("status")
+        .get(pk=proposal.pk)
+        .status
+    )
+    _assert_pending(proposal)
+
+
+def _assert_proposal_still_applies(proposal):
+    enrollment = proposal.enrollment
+    # The learner agrees to a change from the assignment the proposal was sent against;
+    # a different one since then is a school decision their answer must not undo.
+    if enrollment.assigned_instructor_id != proposal.previous_assigned_instructor_id:
+        raise ValidationError(
+            {
+                "status": "Szkoła zmieniła już przypisanie instruktora, ta propozycja jest nieaktualna."
+            },
+            code="proposal_superseded",
+        )
+    instructor = (
+        get_school_teaching_instructors(enrollment.school)
+        .filter(pk=proposal.proposed_instructor_id)
+        .first()
+    )
+    if instructor is None or enrollment.category not in (instructor.categories or []):
+        raise ValidationError(
+            {"status": "Proponowany instruktor nie może już prowadzić Twojego kursu."},
+            code="proposed_instructor_unavailable",
+        )
+    proposal.proposed_instructor = instructor
 
 
 def _close_proposal(proposal, *, status, action, note, changed_by=None):
@@ -169,13 +217,9 @@ def create_instructor_assignment_proposal(
 
 
 def cancel_instructor_assignment_proposal(proposal, *, cancelled_by=None, note: str = ""):
-    if proposal.status != InstructorAssignmentProposalStatus.PENDING:
-        raise ValidationError(
-            {"status": "Tę propozycję już zamknięto."}, code="proposal_already_closed"
-        )
-
     normalized_note = note.strip()
     with transaction.atomic():
+        _lock_pending_proposal(proposal)
         _close_proposal(
             proposal,
             status=InstructorAssignmentProposalStatus.CANCELLED,
@@ -186,6 +230,20 @@ def cancel_instructor_assignment_proposal(proposal, *, cancelled_by=None, note: 
     return proposal
 
 
+def cancel_superseded_instructor_proposals(enrollment, *, cancelled_by=None):
+    # Run after a direct assignment: a proposal sent against the assignment it replaced would
+    # otherwise let the learner's yes overwrite the office's newer decision.
+    superseded = get_pending_instructor_proposals(enrollment).exclude(
+        previous_assigned_instructor=enrollment.assigned_instructor
+    )
+    for proposal in superseded:
+        cancel_instructor_assignment_proposal(
+            proposal,
+            cancelled_by=cancelled_by,
+            note="Biuro przypisało instruktora bezpośrednio.",
+        )
+
+
 def respond_to_instructor_assignment_proposal(
     proposal,
     *,
@@ -193,16 +251,16 @@ def respond_to_instructor_assignment_proposal(
     response_note: str = "",
     responded_by=None,
 ):
-    if proposal.status != InstructorAssignmentProposalStatus.PENDING:
-        raise ValidationError(
-            {"status": "Tę propozycję już zamknięto."}, code="proposal_already_closed"
-        )
+    _assert_pending(proposal)
     if proposal.expires_at <= timezone.now():
         expire_instructor_assignment_proposal(proposal)
         raise ValidationError({"status": "Propozycja wygasła."}, code="proposal_expired")
 
     normalized_note = response_note.strip()
     with transaction.atomic():
+        _lock_pending_proposal(proposal)
+        if accepted:
+            _assert_proposal_still_applies(proposal)
         _close_proposal(
             proposal,
             status=(
