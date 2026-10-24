@@ -5,6 +5,8 @@ from datetime import timedelta
 from django.utils import timezone
 from rest_framework import serializers
 
+from .date_fields import EARLIEST_DATE, LATEST_DATE
+
 
 class ClampedIntegerField(serializers.IntegerField):
     """An integer corrected rather than refused: a silly page size or window becomes the nearest sane one, never a 400."""
@@ -65,9 +67,13 @@ class LenientDateField(OptionalDateField):
 
     def to_internal_value(self, value):
         try:
-            return super().to_internal_value(value)
+            parsed = super().to_internal_value(value)
         except serializers.ValidationError:
             return None
+        # A date outside the product's range is unreadable too: a week added to 9999-12-31 is a 500.
+        if parsed is not None and not EARLIEST_DATE <= parsed <= LATEST_DATE:
+            return None
+        return parsed
 
 
 class TextField(serializers.CharField):

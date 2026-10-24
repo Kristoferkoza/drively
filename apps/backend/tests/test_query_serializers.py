@@ -78,4 +78,6 @@ def test_a_list_overrides_only_the_page_size():
 
 def test_a_lenient_date_ignores_what_it_cannot_read():
     assert _read({"startsBefore": "kiedykolwiek"})["startsBefore"] is None
+    assert _read({"startsBefore": "9999-12-31"})["startsBefore"] is None
+    assert _read({"startsBefore": "1899-12-31"})["startsBefore"] is None
     assert _read({"startsBefore": "2026-03-01"})["startsBefore"] == date(2026, 3, 1)

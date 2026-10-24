@@ -298,8 +298,9 @@ kursantów; ikona „i” obok mówi, kogo liczą.
 
 Widok dziala tydzien po tygodniu - nawigacja pozwala przejsc do poprzedniego
 lub nastepnego tygodnia albo wrocic do biezacego; wybrany zakres dat jest
-widoczny w naglowku. Dostep do zakladki maja te same osoby, ktore widza liste
-**Zespol**.
+widoczny w naglowku. Tydzień spoza lat 1900–2100 w adresie strony pokazuje
+bieżący tydzień, tak samo jak data, której nie da się odczytać. Dostep do
+zakladki maja te same osoby, ktore widza liste **Zespol**.
 
 ## Uprawnienia pracownikow
 
