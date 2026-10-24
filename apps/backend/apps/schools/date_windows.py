@@ -14,6 +14,14 @@ def month_window_start(today: date, *, months: int) -> date:
     return date(year, month, 1)
 
 
+def window_months(start: date, today: date):
+    """Every month from `start` to the one `today` falls in, as `YYYY-MM`."""
+    year, month = start.year, start.month
+    while (year, month) <= (today.year, today.month):
+        yield f"{year:04d}-{month:02d}"
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+
+
 def iter_dates(date_from: date, date_to: date):
     """Every date from `date_from` to `date_to`, both ends included."""
     current = date_from

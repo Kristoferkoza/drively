@@ -11,7 +11,7 @@ from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
 from ..capabilities import has_capability
-from ..date_windows import month_window_start
+from ..date_windows import month_window_start, window_months
 from ..models import (
     CourseEnrollment,
     CourseInstallment,
@@ -35,13 +35,6 @@ PROGRESS_BANDS = (
 _window_start = partial(month_window_start, months=MONTHS_BACK)
 
 
-def _window_months(start, today):
-    year, month = start.year, start.month
-    while (year, month) <= (today.year, today.month):
-        yield f"{year:04d}-{month:02d}"
-        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
-
-
 def _monthly_series(queryset, field, *, start, today):
     """Every month of the window, a quiet one as a zero rather than a gap in the chart."""
     rows = queryset.annotate(month=TruncMonth(field)).values("month").annotate(count=Count("id"))
@@ -49,7 +42,7 @@ def _monthly_series(queryset, field, *, start, today):
         row["month"].strftime("%Y-%m"): row["count"] for row in rows if row["month"] is not None
     }
     return [
-        {"month": month, "count": counts.get(month, 0)} for month in _window_months(start, today)
+        {"month": month, "count": counts.get(month, 0)} for month in window_months(start, today)
     ]
 
 

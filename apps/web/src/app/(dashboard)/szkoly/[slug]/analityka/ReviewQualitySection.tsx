@@ -42,18 +42,20 @@ export const ReviewQualitySection = ({
                         </span>
                     </p>
 
-                    {quality.trend.length > 0 && (
-                        <div className="space-y-1 border-t pt-3">
-                            <p className="text-sm font-bold">
-                                Trend średniej ocen
-                            </p>
-                            <ol className="space-y-1">
-                                {quality.trend.map((point) => (
-                                    <li key={point.month} className="space-y-1">
-                                        <div className="flex items-baseline justify-between gap-3 text-sm">
-                                            <span>
-                                                {formatMonthYear(point.month)}
+                    <div className="space-y-1 border-t pt-3">
+                        <p className="text-sm font-bold">Trend średniej ocen</p>
+                        <ol className="space-y-1">
+                            {quality.trend.map((point) => (
+                                <li key={point.month} className="space-y-1">
+                                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                                        <span>
+                                            {formatMonthYear(point.month)}
+                                        </span>
+                                        {point.averageRating === null ? (
+                                            <span className="text-muted-foreground text-xs">
+                                                brak opinii
                                             </span>
+                                        ) : (
                                             <span className="flex items-baseline gap-2">
                                                 <span className="font-bold tabular-nums">
                                                     {formatRating(
@@ -67,17 +69,17 @@ export const ReviewQualitySection = ({
                                                     z {point.reviewCount} opinii
                                                 </span>
                                             </span>
-                                        </div>
-                                        <ProportionBar
-                                            value={point.reviewCount}
-                                            max={best}
-                                            className="h-1.5"
-                                        />
-                                    </li>
-                                ))}
-                            </ol>
-                        </div>
-                    )}
+                                        )}
+                                    </div>
+                                    <ProportionBar
+                                        value={point.reviewCount}
+                                        max={best}
+                                        className="h-1.5"
+                                    />
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
 
                     {quality.byCategory.length > 0 && (
                         <div className="space-y-1 border-t pt-3">

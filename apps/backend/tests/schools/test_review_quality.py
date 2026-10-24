@@ -50,6 +50,10 @@ def _review(
     )
 
 
+def _point(series, month):
+    return next(point for point in series if point["month"] == month)
+
+
 @pytest.fixture
 def school():
     return create_school("OSK Opinie")
@@ -61,12 +65,10 @@ def test_the_trend_uses_public_reviews_only(school):
     _review(school, rating=1, when=date(2026, 7, 11), status=SchoolReviewStatus.PENDING)
     _review(school, rating=1, when=date(2026, 7, 12), status=SchoolReviewStatus.HIDDEN)
 
-    trend = build_review_quality(school, today=TODAY)["trend"]
+    july = _point(build_review_quality(school, today=TODAY)["trend"], "2026-07")
 
-    assert len(trend) == 1
-    assert trend[0]["month"] == "2026-07"
-    assert trend[0]["averageRating"] == 5.0
-    assert trend[0]["reviewCount"] == 1
+    assert july["averageRating"] == 5.0
+    assert july["reviewCount"] == 1
 
 
 def test_every_trend_point_carries_its_own_sample_size(school):
@@ -76,11 +78,42 @@ def test_every_trend_point_carries_its_own_sample_size(school):
 
     trend = build_review_quality(school, today=TODAY)["trend"]
 
-    assert [(point["month"], point["reviewCount"]) for point in trend] == [
+    assert [(point["month"], point["reviewCount"]) for point in trend if point["reviewCount"]] == [
         ("2026-06", 1),
         ("2026-07", 2),
     ]
-    assert trend[1]["averageRating"] == 3.0
+    assert _point(trend, "2026-07")["averageRating"] == 3.0
+
+
+def test_a_month_without_reviews_stays_in_both_series(school):
+    """The chart shows the quiet month as a zero; without it May and July sit side by side."""
+    _review(school, rating=4, when=date(2026, 5, 5))
+    _review(school, rating=2, when=date(2026, 7, 5), status=SchoolReviewStatus.PENDING)
+    _review(school, rating=3, when=date(2026, 7, 6))
+
+    payload = build_review_quality(school, today=TODAY)
+
+    assert _point(payload["trend"], "2026-06") == {
+        "month": "2026-06",
+        "reviewCount": 0,
+        "averageRating": None,
+    }
+    assert _point(payload["newReviews"], "2026-06") == {"month": "2026-06", "reviewCount": 0}
+    assert _point(payload["newReviews"], "2026-07")["reviewCount"] == 2
+
+
+def test_both_series_span_the_analytics_window_and_stop_today(school):
+    """The same twelve months as the rest of analytics, and a date typed ahead is no month yet."""
+    _review(school, rating=5, when=date(2026, 9, 1))
+
+    payload = build_review_quality(school, today=TODAY)
+
+    months = [f"2025-{month:02d}" for month in range(9, 13)] + [
+        f"2026-{month:02d}" for month in range(1, 9)
+    ]
+    assert [point["month"] for point in payload["trend"]] == months
+    assert [point["month"] for point in payload["newReviews"]] == months
+    assert not any(point["reviewCount"] for point in payload["trend"] + payload["newReviews"])
 
 
 def test_new_reviews_count_every_status_unlike_the_trend(school):
@@ -90,8 +123,8 @@ def test_new_reviews_count_every_status_unlike_the_trend(school):
 
     payload = build_review_quality(school, today=TODAY)
 
-    assert payload["newReviews"] == [{"month": "2026-07", "reviewCount": 2}]
-    assert payload["trend"][0]["reviewCount"] == 1
+    assert _point(payload["newReviews"], "2026-07")["reviewCount"] == 2
+    assert _point(payload["trend"], "2026-07")["reviewCount"] == 1
 
 
 def test_reviews_older_than_the_window_leave_the_trend(school):
@@ -100,7 +133,7 @@ def test_reviews_older_than_the_window_leave_the_trend(school):
 
     payload = build_review_quality(school, today=TODAY)
 
-    assert [point["month"] for point in payload["trend"]] == ["2026-07"]
+    assert [point["month"] for point in payload["trend"] if point["reviewCount"]] == ["2026-07"]
     # The lifetime totals are not windowed: the old review is still a review.
     assert payload["reviewCount"] == 2
 
@@ -124,7 +157,10 @@ def test_a_school_with_no_reviews_has_no_comment_share(school):
 
     assert payload["reviewCount"] == 0
     assert payload["commentShare"] is None
-    assert payload["trend"] == []
+    assert len(payload["trend"]) == 12
+    assert all(
+        point["reviewCount"] == 0 and point["averageRating"] is None for point in payload["trend"]
+    )
     assert payload["byCategory"] == []
 
 

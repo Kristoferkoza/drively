@@ -6,7 +6,8 @@ from rest_framework import serializers
 class ReviewTrendPointSerializer(serializers.Serializer):
     month = serializers.CharField()
     reviewCount = serializers.IntegerField()
-    averageRating = serializers.FloatField()
+    # A month without a public review has no average, which zero would misstate.
+    averageRating = serializers.FloatField(allow_null=True)
 
 
 class ReviewCountPointSerializer(serializers.Serializer):

@@ -206,7 +206,7 @@ const reviewQualitySchema = z.object({
         z.object({
             month: z.string(),
             reviewCount: z.number(),
-            averageRating: z.number(),
+            averageRating: z.number().nullable(),
         }),
     ),
     newReviews: z.array(

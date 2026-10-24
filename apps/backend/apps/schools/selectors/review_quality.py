@@ -9,7 +9,7 @@ from django.db.models import Avg, Count, Q
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
-from ..date_windows import month_window_start
+from ..date_windows import month_window_start, window_months
 from ..models import SchoolReview, SchoolReviewStatus
 
 MONTHS_BACK = 12
@@ -45,39 +45,39 @@ def build_review_quality(school, *, today=None) -> dict:
     start = _window_start(today)
 
     reviews = SchoolReview.objects.filter(school=school)
-    in_window = reviews.filter(date__gte=start)
+    # Bounded by today too, like every other analytics series: a future date is not a month of the chart.
+    in_window = reviews.filter(date__gte=start, date__lte=today)
 
     # `date` is a DateField, so grouping by month needs no timezone conversion -
     # unlike every other trend in this module, which starts from a datetime.
-    monthly = (
-        in_window.filter(status=SchoolReviewStatus.PUBLIC)
+    public_by_month = {
+        row["month"].strftime("%Y-%m"): row
+        for row in in_window.filter(status=SchoolReviewStatus.PUBLIC)
         .annotate(month=TruncMonth("date"))
         .values("month")
         .annotate(reviews=Count("id"), average=Avg("rating"))
-        .order_by("month")
-    )
-    trend = [
-        {
-            "month": row["month"].strftime("%Y-%m"),
-            "reviewCount": row["reviews"],
-            # The sample sits next to the average on purpose: two reviews and
-            # sixty produce the same kind of number and deserve different trust.
-            "averageRating": round(float(row["average"]), 2),
-        }
-        for row in monthly
-        if row["month"] is not None
-    ]
-
-    new_by_month = (
-        in_window.annotate(month=TruncMonth("date"))
+    }
+    arrived_by_month = {
+        row["month"].strftime("%Y-%m"): row["reviews"]
+        for row in in_window.annotate(month=TruncMonth("date"))
         .values("month")
         .annotate(reviews=Count("id"))
-        .order_by("month")
-    )
+    }
+    months = list(window_months(start, today))
+    trend = []
+    for month in months:
+        row = public_by_month.get(month)
+        trend.append(
+            {
+                "month": month,
+                "reviewCount": row["reviews"] if row else 0,
+                # The sample sits next to the average on purpose: two reviews and
+                # sixty produce the same kind of number and deserve different trust.
+                "averageRating": round(float(row["average"]), 2) if row else None,
+            }
+        )
     new_reviews = [
-        {"month": row["month"].strftime("%Y-%m"), "reviewCount": row["reviews"]}
-        for row in new_by_month
-        if row["month"] is not None
+        {"month": month, "reviewCount": arrived_by_month.get(month, 0)} for month in months
     ]
 
     totals = reviews.aggregate(

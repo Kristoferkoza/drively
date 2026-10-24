@@ -473,17 +473,18 @@ question is how a school ends up with two different numbers under one name.
 
 - **Source:** `apps/schools/selectors/review_quality.py:build_review_quality`
 - **Endpoint:** `GET /api/v1/schools/memberships/<school_uuid>/analytics/review-quality/`, served by `SchoolReviewQualityView`
-- **Window:** the trend and the new-review counts cover the last **12 months** by calendar month. The lifetime totals (`reviewCount`, `withCommentCount`, `commentShare`, `byCategory`) are **not** windowed: an old review is still a review, and a comment share that changed because a month rolled over would be a bug, not a signal.
+- **Window:** the trend and the new-review counts cover the last **12 months** by calendar month, the same window as the other analytics series (`window_months` in `apps/schools/date_windows.py`): every month from the window start to the current one, a month without reviews included, and nothing dated after today. The lifetime totals (`reviewCount`, `withCommentCount`, `commentShare`, `byCategory`) are **not** windowed: an old review is still a review, and a comment share that changed because a month rolled over would be a bug, not a signal.
 
 ### trend sredniej
 
 - Public reviews only (`status=PUBLIC`), grouped by `TruncMonth("date")`, `Avg("rating")` rounded to two places.
+- A month without a public review is a point with `reviewCount: 0` and `averageRating: null`, never left out: a missing month put the months either side of it next to each other on the chart. Zero would misstate the average, so it is `null`, and the panel writes "brak opinii" there.
 - **The same definition the reviews page uses.** Its `averageRating` is public-only too; a trend over a wider set would drift from a number one click away and nobody could tell which of the two was wrong.
 - **Every point carries `reviewCount`.** An average over two reviews and one over sixty are the same kind of number and deserve very different trust. AN-012 does not ask for a confidence interval and none is invented, but an average with its sample hidden is not shown either.
 
 ### liczba nowych opinii
 
-- The same monthly grouping over **every** status, because how many arrived is a different question from how they scored. This is why `newReviews[i].reviewCount` is usually larger than `trend[i].reviewCount`.
+- The same monthly grouping and the same months over **every** status, a quiet month as `0`, because how many arrived is a different question from how they scored. This is why `newReviews[i].reviewCount` is usually larger than `trend[i].reviewCount`.
 
 ### udzial opinii z komentarzem
 
