@@ -1937,6 +1937,82 @@ def test_a_closed_course_takes_no_new_exam():
     assert not CourseExam.objects.filter(enrollment=enrollment).exists()
 
 
+def test_an_exam_of_a_closed_course_takes_no_result():
+    manager = create_user("exam-closed-result-manager@example.com")
+    school = create_school("OSK Wynik Po Zamknieciu")
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
+    enrollment = create_enrollment(
+        user=create_user("exam-closed-result-student@example.com"),
+        school=school,
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 1, 20, 9, 0, tzinfo=UTC),
+        examiner=membership,
+    )
+    enrollment.closed_at = timezone.now()
+    enrollment.save(update_fields=["closed_at"])
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {
+            "enrollmentUuid": str(enrollment.uuid),
+            "status": CourseExamStatus.PASSED,
+            "theoryPoints": 70,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_closed" in str(response.data["codes"])
+    exam.refresh_from_db()
+    assert exam.status == CourseExamStatus.SCHEDULED
+    assert exam.theory_points is None
+
+
+@pytest.mark.parametrize("closed_side", ["source", "target"])
+def test_an_exam_does_not_move_off_or_onto_a_closed_course(closed_side):
+    manager = create_user(f"exam-move-{closed_side}-manager@example.com")
+    school = create_school(f"OSK Przeniesienie {closed_side}")
+    membership = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
+    source, target = (
+        create_enrollment(
+            user=create_user(f"exam-move-{closed_side}-{role}@example.com"),
+            school=school,
+            started_at=date(2026, 1, 10),
+        )
+        for role in ("source", "target")
+    )
+    exam = CourseExam.objects.create(
+        enrollment=source,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=datetime(2026, 2, 3, 9, 0, tzinfo=UTC),
+        examiner=membership,
+    )
+    closed = source if closed_side == "source" else target
+    closed.closed_at = timezone.now()
+    closed.save(update_fields=["closed_at"])
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {"enrollmentUuid": str(target.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_closed" in str(response.data["codes"])
+    exam.refresh_from_db()
+    assert exam.enrollment_id == source.id
+
+
 def test_a_student_can_not_record_a_word_theory_result_before_its_term():
     """The interface hides the form before the term; the server refuses the same, on every path."""
     student = create_user("word-theory-early-student@example.com")

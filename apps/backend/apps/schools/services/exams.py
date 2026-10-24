@@ -53,6 +53,16 @@ def _resolve_exam_enrollment(data, *, membership, enrollment):
         ) from None
 
 
+def _lock_open_enrollments(*enrollments):
+    # The lock course closure takes, so an exam cannot land on a course closed in the same moment;
+    # in id order, so two reassignments in opposite directions do not deadlock.
+    locked = CourseEnrollment.objects.select_for_update(of=("self",)).filter(
+        pk__in={enrollment.pk for enrollment in enrollments}
+    )
+    for enrollment in locked.order_by("pk"):
+        assert_enrollment_open(enrollment)
+
+
 def _validate_exam_term(scheduled_at, enrollment, *, instance):
     """`scheduledAt` sits inside the course and is unique per person.
 
@@ -122,8 +132,8 @@ def save_course_exam(data, *, user, allowed_kind, membership=None, enrollment=No
         )
 
     enrollment = _resolve_exam_enrollment(data, membership=membership, enrollment=enrollment)
-    if instance is None:
-        assert_enrollment_open(enrollment)
+    # A result or a reassignment moves the readiness of both courses, so both must still be open.
+    _lock_open_enrollments(enrollment, *([instance.enrollment] if instance is not None else []))
     _validate_exam_term(data.get("scheduledAt"), enrollment, instance=instance)
 
     payload = {

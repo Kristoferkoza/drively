@@ -423,7 +423,9 @@ Zamkniecie jest **jednokierunkowe**. Od tego momentu:
   zamknięty, więc nie można już w nim niczego zmieniać.”, odpowiada na każdą
   zmianę zamkniętego kursu (raty, egzaminu, instruktora, godzin), więc nie
   wspomina o jazdach,
-- kurs nie przyjmuje nowego egzaminu, z tym samym komunikatem,
+- kurs nie przyjmuje nowego egzaminu, z tym samym komunikatem; egzaminu
+  zamkniętego kursu nie da się też zmienić, ocenić ani przenieść na inny kurs,
+  a egzaminu innego kursu nie da się przenieść na zamknięty,
 - jazdy umowionej przed zamknieciem nie da sie juz zakonczyc ani oznaczyc
   nieobecnosci: przyciski znikaja w webie i w aplikacji, a serwer odrzuca taka
   probe tym samym komunikatem, bo rozliczenie zmieniloby zapisany wpis,
