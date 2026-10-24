@@ -46,7 +46,7 @@ const SchoolsPage = async ({
         <div className="space-y-6">
             <DashboardHeader
                 title="Szkoły jazdy"
-                description="Wybierz zweryfikowany ośrodek szkolenia kierowców"
+                description="Znajdź szkołę jazdy i porównaj oferty."
             />
 
             <SchoolsList

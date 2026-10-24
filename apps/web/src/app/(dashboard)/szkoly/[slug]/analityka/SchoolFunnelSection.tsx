@@ -21,9 +21,8 @@ export const SchoolFunnelSection = ({ funnel }: { funnel: SchoolFunnel }) => {
                         few: 'Ostatnie',
                         many: 'Ostatnie',
                     })}{' '}
-                    {formatDaysPl(funnel.windowDays)}. Liczymy osoby, nie
-                    odsłony. Ostatni krok pochodzi z opłaconych zapisów, nie z
-                    pomiaru w przeglądarce.
+                    {formatDaysPl(funnel.windowDays)}. Liczymy osoby, a nie
+                    wyświetlenia.
                 </>
             }
         >
@@ -31,8 +30,8 @@ export const SchoolFunnelSection = ({ funnel }: { funnel: SchoolFunnel }) => {
                 // Four zeros would read as "nikt nie przyszedł". This says what
                 // is actually true: nothing was recorded in this window yet.
                 <EmptyState
-                    title="Nie mamy jeszcze pomiaru"
-                    description="W tym okresie nie zapisaliśmy żadnego kroku. Liczby pojawią się, gdy ktoś zobaczy szkołę w wyszukiwarce."
+                    title="Nie mamy jeszcze danych za ten okres"
+                    description="Liczby pojawią się, gdy ktoś zobaczy szkołę w wyszukiwarce."
                     variant="inline"
                 />
             ) : (

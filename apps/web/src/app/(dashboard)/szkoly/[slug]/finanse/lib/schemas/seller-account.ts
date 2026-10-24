@@ -44,7 +44,7 @@ export const describeSellerAccountState = (
     return {
         tone: 'missing',
         headline: 'Podaj dane firmy, żeby zacząć sprzedawać',
-        hint: 'Bez NIP-u, REGON-u i rachunku nie mamy komu przekazać pieniędzy, więc checkout odmawia zakupu.',
+        hint: 'Bez NIP-u, REGON-u i numeru rachunku nie możemy przekazać szkole pieniędzy, więc kursanci nie mogą kupić kursu w Twojej szkole.',
     };
 };
 

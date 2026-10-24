@@ -156,7 +156,7 @@ export const getActiveSchoolFilters = ({
     if (flags.hasVerifiedFilter) {
         activeFilters.push({
             key: 'tylkoZweryfikowane',
-            label: 'Zweryfikowane OSK',
+            label: 'Potwierdzony wpis w rejestrze',
             onRemove: () => actions.setVerifiedOnly(false),
         });
     }

@@ -31,7 +31,7 @@ export const SettlementSummaryCards = ({
                 }),
                 helper:
                     settlement.refundedAfterPayoutAmount > 0
-                        ? `Środki szkoły oczekujące na najbliższą wypłatę, po odjęciu zwrotów transakcji już wypłaconych (${formatMoney(
+                        ? `Środki szkoły oczekujące na najbliższą wypłatę, po odjęciu zwrotów wpłat już wypłaconych (${formatMoney(
                               settlement.refundedAfterPayoutAmount,
                               { currency: settlement.currency },
                           )}).`
@@ -62,7 +62,7 @@ export const SettlementSummaryCards = ({
                               settlement.operatorDifferenceAmount,
                               { currency: settlement.currency },
                           ),
-                          helper: 'Transakcje objęte wypłatami minus kwoty wypłat z raportu operatora.',
+                          helper: 'Wpłaty objęte wypłatami minus kwoty wypłat z raportu operatora.',
                       },
                   ]
                 : []),
@@ -92,7 +92,7 @@ export const SettlementSummaryCards = ({
                 value: formatMoney(settlement.platformFeeAmount, {
                     currency: settlement.currency,
                 }),
-                helper: `Suma prowizji z transakcji rozliczonych przez operatora płatności. Kursy opłacone poza ${BRAND_NAME} tu nie wchodzą.`,
+                helper: `Suma prowizji z wpłat rozliczonych przez operatora płatności. Kursy opłacone poza ${BRAND_NAME} tu nie wchodzą.`,
             },
         ]}
     />

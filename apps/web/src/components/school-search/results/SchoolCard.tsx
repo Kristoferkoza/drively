@@ -168,7 +168,9 @@ export const SchoolCard = ({
                     />
                     <div className="flex flex-wrap gap-2">
                         {school.isRegistryVerified && (
-                            <Badge variant="success">Zweryfikowany OSK</Badge>
+                            <Badge variant="success">
+                                Wpis potwierdzony w rejestrze OSK
+                            </Badge>
                         )}
                         {course?.installmentsAvailable && (
                             <Badge showIcon={false}>Raty dostępne</Badge>

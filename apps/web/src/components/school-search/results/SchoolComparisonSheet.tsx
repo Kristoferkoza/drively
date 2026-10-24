@@ -44,7 +44,7 @@ export const SchoolComparisonSheet = ({
                     <SheetDescription>
                         {isInformative
                             ? 'Puste pola nie są brakiem oferty, tylko brakiem danych, piszemy przy nich, czego brakuje.'
-                            : 'Żadna z wybranych ofert nie jest jeszcze zweryfikowana i opisana, więc zestawienie pokazałoby same braki.'}
+                            : 'Żadna z wybranych ofert nie jest jeszcze kompletna, więc zestawienie pokazałoby same braki.'}
                     </SheetDescription>
                 </SheetHeader>
 

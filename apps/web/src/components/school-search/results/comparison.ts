@@ -93,7 +93,7 @@ function availabilityCell(school: DrivingSchool): CellBody {
 function verificationCell(course: Course | null): CellBody {
     if (!course) return missing('Brak oferty w tej kategorii');
     return course.isComparable
-        ? value('Zweryfikowana i opisana')
+        ? value('Oferta kompletna')
         : missing('Oferta nieporównywalna');
 }
 
@@ -127,7 +127,7 @@ export function buildComparison(entries: ComparedSchool[]): ComparisonRow[] {
             availabilityCell(school),
         ),
         row('distance', 'Odległość', ({ school }) => distanceCell(school)),
-        row('verification', 'Weryfikacja', ({ course }) =>
+        row('verification', 'Kompletność oferty', ({ course }) =>
             verificationCell(course),
         ),
     ];

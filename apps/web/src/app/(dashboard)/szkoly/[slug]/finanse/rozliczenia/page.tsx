@@ -77,11 +77,9 @@ const FinanceSettlementsPage = async ({
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Model rozliczeń</CardTitle>
+                    <CardTitle>Jak szkoła dostaje pieniądze za kursy</CardTitle>
                     <CardDescription>
-                        Płatności są rozdzielane między szkołę jazdy i{' '}
-                        {BRAND_NAME}
-                        zgodnie z modelem marketplace.
+                        {`Wpłata kursanta jest dzielona: część dla szkoły, prowizja ${BRAND_NAME} i koszt obsługi płatności.`}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="text-muted-foreground space-y-3 text-sm">

@@ -58,7 +58,7 @@ export const SchoolPreferencesSettingsForm = ({
                     control={form.control}
                     name="isActive"
                     label="Szkoła aktywna w systemie"
-                    description="Aktywna szkoła jest dostępna w publicznej wyszukiwarce i może obsługiwać bieżące przepływy zapisów oraz panelu pracy. Wyłączenie tej opcji ukrywa ją z publicznych wyników."
+                    description="Aktywna szkoła jest widoczna w publicznej wyszukiwarce. Po wyłączeniu znika z publicznych wyników."
                     disabled={!canEdit || pending}
                     labelClassName="cursor-pointer font-bold"
                 />

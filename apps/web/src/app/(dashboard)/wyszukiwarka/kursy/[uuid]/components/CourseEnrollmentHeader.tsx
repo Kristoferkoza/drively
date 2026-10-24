@@ -29,7 +29,7 @@ export const CourseEnrollmentHeader = ({
 
         <div>
             <Heading level={1} size="md">
-                Konfiguracja kursu
+                Zapis na kurs
             </Heading>
             <p className="text-muted-foreground text-sm">{courseName}</p>
         </div>

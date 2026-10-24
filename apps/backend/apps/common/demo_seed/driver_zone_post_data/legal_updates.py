@@ -30,8 +30,8 @@ def build_demo_legal_update_posts(
                 "na egzamin państwowy, żeby uniknąć odwołania terminu."
             ),
             "content": (
-                "Przed zapisem na egzamin państwowy kursant powinien upewnić się, "
-                "że profil PKK, dane osobowe oraz wymagane orzeczenia są kompletne. "
+                "Przed zapisem na egzamin państwowy kursant powinien sprawdzić, "
+                "czy profil PKK, dane osobowe oraz wymagane orzeczenia są kompletne. "
                 "Brak orzeczenia albo błąd w danych może oznaczać przesunięcie terminu."
             ),
             "author": editorial_author,
@@ -247,8 +247,8 @@ def build_demo_legal_update_posts(
             "legal_impact_level": DriverZoneLegalImpactLevel.IMPORTANT_FOR_LEARNERS,
             "effective_from": (now - timedelta(days=2)).date(),
             "summary_for_learners": (
-                "Przed wyborem terminu upewnij się, że szkoła potwierdziła gotowość, "
-                "dane w PKK są poprawne, a Ty znasz zasady odwołania lub zmiany terminu."
+                "Przed wyborem terminu sprawdź, czy szkoła potwierdziła gotowość, "
+                "czy dane w PKK są poprawne i czy znasz zasady odwołania lub zmiany terminu."
             ),
             "summary_for_schools": (
                 "Biuro szkoły może używać wpisu jako neutralnej listy rzeczy do "

@@ -88,7 +88,9 @@ export const SchoolHeaderCard = ({
 
             <div className="flex flex-wrap gap-2">
                 {school.isRegistryVerified && (
-                    <Badge variant="success">Zweryfikowany OSK</Badge>
+                    <Badge variant="success">
+                        Wpis potwierdzony w rejestrze OSK
+                    </Badge>
                 )}
 
                 {school.categories.map((cat) => {

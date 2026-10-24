@@ -62,7 +62,7 @@ export const getStudentsEmptyDescription = ({
 export const getStudentLeadsEmptyDescription = (marketplaceEnabled: boolean) =>
     marketplaceEnabled
         ? 'Tu trafiają pytania z publicznego profilu i zgłoszenia na listę oczekujących. Na razie nikt nie zapytał.'
-        : 'Formularz „Zapytaj o kurs” wróci razem z publicznym profilem szkoły i wyszukiwarką. Do tego czasu nikt nie może tu napisać, więc lista zostaje pusta.';
+        : 'Formularz „Zapytaj o kurs” wróci razem z publicznym profilem szkoły i wyszukiwarką. Do tego czasu nikt tu nie napisze.';
 
 export const getSettingsReadOnlyNotice = (canEdit: boolean) =>
     canEdit

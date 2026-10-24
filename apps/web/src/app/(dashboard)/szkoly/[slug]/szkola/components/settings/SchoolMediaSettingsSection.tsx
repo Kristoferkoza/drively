@@ -188,8 +188,7 @@ const SchoolMediaPreview = ({
                     Podgląd w aplikacji
                 </Heading>
                 <p className="text-muted-foreground text-sm">
-                    Tak media będą odbierane w karcie szkoły: zdjęcie buduje
-                    tło, a logo pomaga szybko rozpoznać szkołę przy nazwie.
+                    Tak zdjęcie i logo wyglądają na karcie szkoły.
                 </p>
             </div>
 

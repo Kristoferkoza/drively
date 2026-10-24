@@ -24,7 +24,7 @@ export const BooleanFilters = ({ actions, flags }: BooleanFiltersProps) => (
             <CheckboxFilterOption
                 id="verified-school-filter"
                 checked={flags.hasVerifiedFilter}
-                label="Pokazuj tylko zweryfikowane OSK"
+                label="Pokazuj tylko szkoły z potwierdzonym wpisem w rejestrze"
                 onCheckedChange={actions.setVerifiedOnly}
             />
 

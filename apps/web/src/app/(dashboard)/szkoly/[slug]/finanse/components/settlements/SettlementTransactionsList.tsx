@@ -35,7 +35,7 @@ const amountColumn = (
 
 const transactionColumns = [
     createColumn<FinanceSettlementTransaction>({
-        header: 'Źródło',
+        header: 'Za co',
         role: 'title',
         cell: (transaction) => (
             <>
@@ -76,20 +76,20 @@ export const SettlementTransactionsList = ({
 }: SettlementTransactionsListProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Transakcje rozliczeniowe</CardTitle>
+            <CardTitle>Rozliczone wpłaty</CardTitle>
         </CardHeader>
         <CardContent>
             <StaticTable
                 data={transactions}
                 columns={transactionColumns}
-                caption="Transakcje rozliczeniowe szkoły"
+                caption="Rozliczone wpłaty szkoły"
                 getRowKey={(transaction) => transaction.uuid}
-                emptyMessage="Brak zakończonych transakcji przypisanych do tej szkoły."
+                emptyMessage="Nie ma jeszcze rozliczonych wpłat dla tej szkoły."
             />
             {transactionsTotalCount > transactions.length && (
                 <p className="text-muted-foreground mt-3 text-sm">
                     Pokazano {transactions.length} z {transactionsTotalCount}{' '}
-                    transakcji.
+                    wpłat.
                 </p>
             )}
         </CardContent>

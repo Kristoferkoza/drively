@@ -144,7 +144,7 @@ export const SchoolsList = ({
                     description={
                         hasFiltersBeyondCategory
                             ? 'Żadna szkoła nie pasuje do wszystkich wybranych filtrów. Spróbuj poszerzyć wyszukiwanie.'
-                            : 'Nie mamy jeszcze aktywnych, zweryfikowanych ofert w tym miejscu.'
+                            : 'Nie mamy jeszcze aktywnych ofert w tym miejscu.'
                     }
                     action={
                         hasFiltersBeyondCategory ? (
