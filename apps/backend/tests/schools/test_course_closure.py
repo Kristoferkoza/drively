@@ -12,6 +12,7 @@ from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import (
     CourseClosureReason,
+    CourseEnrollment,
     CourseEnrollmentStatus,
     CourseExam,
     CourseExamKind,
@@ -283,17 +284,39 @@ def test_closing_refuses_a_course_with_a_lesson_still_ahead_and_names_it():
     assert enrollment.closed_at is None
 
 
-def test_a_cancelled_or_an_unsettled_past_lesson_does_not_hold_the_closure_up():
+def test_closing_refuses_a_course_with_a_lesson_that_started_but_was_not_settled():
+    """The frozen practice hours would miss a lesson already driven, so the office settles it first."""
+    school = create_school("OSK Zamkniecie Jazda Rozpoczeta")
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    starts_at = timezone.now() - timedelta(hours=1)
+    _lesson_on(enrollment, manager, starts_at)
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "INTERRUPTED"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_has_unsettled_lessons" in str(response.data["codes"])
+    assert timezone.localtime(starts_at).strftime("%d.%m.%Y %H:%M") in str(response.data)
+    assert "Zakończ je, oznacz nieobecność albo odwołaj je" in str(response.data)
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None
+
+
+@pytest.mark.parametrize("days", [3, -3], ids=["ahead", "past"])
+def test_a_cancelled_lesson_does_not_hold_the_closure_up(days):
     school = create_school("OSK Zamkniecie Bez Przyszlych")
     manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
     enrollment = _enrollment(school)
     _lesson_on(
         enrollment,
         manager,
-        timezone.now() + timedelta(days=3),
+        timezone.now() + timedelta(days=days),
         status=DrivingLessonStatus.CANCELLED,
     )
-    _lesson_on(enrollment, manager, timezone.now() - timedelta(days=3))
 
     closed = close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=manager.user)
 
@@ -474,13 +497,14 @@ def test_an_installment_on_a_closed_course_is_refused_without_naming_lessons():
     [("complete", {"completionNote": "Jazda po zamknięciu."}), ("no-show", {"note": ""})],
 )
 def test_a_lesson_booked_before_closing_cannot_be_settled_after_it(action, body):
-    """Closing does not cancel what is already in the calendar, so the outcome
-    of a lesson booked earlier is refused here and hidden from both clients."""
+    """A lesson still in the calendar of a closed course has its outcome refused
+    here and hidden from both clients."""
     _student, instructor_user, school, enrollment, _instructor, lesson = create_lesson_fixture(
         starts_at=get_past_lesson_start()
     )
-    close_course_enrollment(
-        enrollment, reason=CourseClosureReason.INTERRUPTED, closed_by=instructor_user
+    # Closing refuses while the lesson is unsettled, so the closed state is written directly.
+    CourseEnrollment.objects.filter(pk=enrollment.pk).update(
+        closed_at=timezone.now(), status=CourseEnrollmentStatus.INACTIVE
     )
     client = authenticated_client(instructor_user)
 

@@ -410,8 +410,11 @@ osobę, która go dokonała.
 Kursu, który ma jeszcze zaplanowaną jazdę w przyszłości, nie da się zamknąć.
 Serwer odmawia z listą terminów tych jazd (pięć pierwszych i liczba pozostałych),
 a biuro odwołuje je świadomie przed zamknięciem, bo po nim jazdy nie dałoby się
-już rozliczyć. Jazda odwołana nie przeszkadza, podobnie jak jazda z przeszłości,
-której nikt nie rozliczył. Przypomnienia o jazdach nie idą do kursów zamkniętych.
+już rozliczyć. Tak samo zatrzymuje zamknięcie jazda zaplanowana, która już się
+zaczęła, a nikt jej nie rozliczył: serwer odmawia osobnym kodem z listą jej
+terminów, a biuro kończy ją, oznacza nieobecność albo ją odwołuje, bo godziny praktyki
+zapisane przy zamknięciu liczą tylko jazdy rozliczone. Jazda odwołana nie
+przeszkadza. Przypomnienia o jazdach nie idą do kursów zamkniętych.
 Ta sama zasada dotyczy zaplanowanego egzaminu wewnętrznego w przyszłości: serwer
 odmawia z jego terminem, bo po zamknięciu nie dałoby się wpisać wyniku.
 

@@ -48,20 +48,32 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
             code="course_already_closed",
         )
 
-    # A closed course can no longer settle its lessons, so a future one would hang in two
-    # calendars; the office cancels it knowingly rather than the closure doing it quietly.
-    upcoming = list(
-        DrivingLesson.objects.filter(
-            enrollment=locked,
-            status=DrivingLessonStatus.SCHEDULED,
-            starts_at__gt=timezone.now(),
-        )
+    # A closed course can no longer settle its lessons, so one left scheduled would hang in two
+    # calendars; the office cancels or settles it knowingly rather than the closure doing it quietly.
+    now = timezone.now()
+    scheduled = list(
+        DrivingLesson.objects.filter(enrollment=locked, status=DrivingLessonStatus.SCHEDULED)
         .order_by("starts_at")
         .values_list("starts_at", flat=True)
     )
+    upcoming = [start for start in scheduled if start > now]
     if upcoming:
         raise DRFValidationError(
             {"detail": _scheduled_lessons_message(upcoming)}, code="course_has_scheduled_lessons"
+        )
+    # Practice hours are frozen from what was settled, so a lesson already driven would go missing.
+    started = [start for start in scheduled if start <= now]
+    if started:
+        raise DRFValidationError(
+            {
+                "detail": _scheduled_message(
+                    started,
+                    what="nierozliczone jazdy, które już się zaczęły",
+                    ask="Zakończ je, oznacz nieobecność albo odwołaj je",
+                    why="po zamknięciu nie da się ich rozliczyć",
+                )
+            },
+            code="course_has_unsettled_lessons",
         )
     # The school's own exam can no longer take a result once the course is closed.
     upcoming_exams = list(
@@ -159,14 +171,14 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
 LISTED_LESSONS = 5
 
 
-def _scheduled_message(starts, *, what, why):
+def _scheduled_message(starts, *, what, why, ask="Odwołaj je"):
     """The refusal names the terms, since every client shows only `detail`."""
     listed = ", ".join(
         timezone.localtime(start).strftime("%d.%m.%Y %H:%M") for start in starts[:LISTED_LESSONS]
     )
     rest = len(starts) - LISTED_LESSONS
     more = f" i jeszcze {rest}" if rest > 0 else ""
-    return f"Kurs ma {what}: {listed}{more}. Odwołaj je przed zamknięciem kursu, {why}."
+    return f"Kurs ma {what}: {listed}{more}. {ask} przed zamknięciem kursu, {why}."
 
 
 def _scheduled_lessons_message(starts):
