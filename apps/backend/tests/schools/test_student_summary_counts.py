@@ -4,8 +4,10 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    Branch,
     CourseEnrollment,
     CoursePayment,
+    SchoolStaffDataScope,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -126,6 +128,45 @@ def test_queue_tiles_count_the_whole_queue():
     # All four waited thirty days, which is past the VERY_LONG threshold, and a
     # count taken from the two-row page could never reach four.
     assert response.data["longWaitCount"] == 4
+
+
+def test_a_branch_reader_counts_long_waits_at_the_places_its_rows_show():
+    """Four of the instructor's six waiting learners are in another branch, so the two left sit 5th and 6th."""
+    school = create_school("OSK Kolejka Oddziały")
+    here = Branch.objects.create(school=school, name="Kazimierz")
+    elsewhere = Branch.objects.create(school=school, name="Podgórze")
+    instructor = create_membership(
+        create_user("branch-queue-instructor@example.com"),
+        school,
+        INSTRUCTOR_WORK_PERMISSIONS,
+    )
+    for index in range(6):
+        enroll(
+            school,
+            f"branch-queue-{index}@example.com",
+            preferred_instructor=instructor,
+            branch=elsewhere if index < 4 else here,
+            # Started today, so only the place in the queue can make a wait long.
+            started_at=timezone.localdate(),
+        )
+    reader = create_membership(
+        create_user("branch-queue-reader@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    reader.branches.set([here])
+
+    response = authenticated_client(reader.user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/waiting-instructor/"
+    )
+
+    assert response.status_code == 200
+    estimates = [row["waitEstimate"] for row in response.data["items"]]
+    assert sorted(estimate["queuePosition"] for estimate in estimates) == [5, 6]
+    long_rows = sum(1 for estimate in estimates if estimate["level"] in {"LONG", "VERY_LONG"})
+    assert long_rows == 2
+    assert response.data["longWaitCount"] == long_rows
 
 
 def test_the_dashboard_and_the_roster_agree_on_who_has_no_instructor():

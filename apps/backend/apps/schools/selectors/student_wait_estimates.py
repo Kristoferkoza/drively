@@ -143,11 +143,8 @@ def build_school_student_wait_estimate(enrollment) -> SchoolStudentWaitEstimate:
     )
 
 
-def _waiting_queues(enrollments) -> dict[tuple[int, int], list[tuple]]:
-    """Every queue the given courses sit in, one query, keyed by school and preferred instructor."""
-    keys = {
-        (enrollment.school_id, enrollment.preferred_instructor_id) for enrollment in enrollments
-    }
+def waiting_queues(keys) -> dict[tuple[int, int], list[tuple]]:
+    """Every queue the given (school, preferred instructor) keys name, one query, each in queue order."""
     rows = CourseEnrollment.objects.filter(
         without_instructor_q(),
         school_id__in={school_id for school_id, _ in keys},
@@ -190,7 +187,9 @@ def build_school_student_wait_estimates(enrollments) -> dict[int, SchoolStudentW
     active_counts = get_instructor_active_students_counts(
         {enrollment.preferred_instructor_id for enrollment in queued}
     )
-    queues = _waiting_queues(queued)
+    queues = waiting_queues(
+        {(enrollment.school_id, enrollment.preferred_instructor_id) for enrollment in queued}
+    )
 
     for enrollment in queued:
         queue = queues[(enrollment.school_id, enrollment.preferred_instructor_id)]

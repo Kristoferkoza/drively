@@ -107,6 +107,10 @@ Ta sama zasada obowiązuje w kolejce do instruktora: „z preferencją",
 „propozycje w toku" i „długie oczekiwanie" liczą całą kolejkę. Poziom „długiego
 oczekiwania" rozstrzyga ta sama funkcja progów, co ocena przy pojedynczym
 wierszu, więc kafelek i wiersz, który podsumowuje, nie mogą się rozjechać.
+Miejsce kursanta w kolejce liczy się zawsze wśród wszystkich czekających w
+szkole na tego instruktora, także dla pracownika, który widzi tylko swój
+oddział: kafelek liczy wyłącznie widoczne mu kursy, ale z tym samym miejscem,
+które pokazuje ich wiersz.
 
 Liste mozna filtrowac i sortowac:
 
