@@ -112,6 +112,37 @@ def test_bookable_slot_generation_prefers_configured_duration_without_dead_time(
     ]
 
 
+def test_bookable_slot_generation_proposes_nothing_on_a_school_closure():
+    target_date = _next_date_for_weekday(0)
+    school, instructor = _create_instructor_with_availability(
+        weekday=target_date.weekday(),
+        school_start=time(8, 0),
+        school_end=time(12, 0),
+        instructor_start=time(8, 0),
+        instructor_end=time(12, 0),
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=target_date,
+        starts_at=time(0, 0),
+        ends_at=time(23, 59),
+        is_available=False,
+    )
+
+    preview = generate_instructor_bookable_slot_preview(
+        school=school,
+        instructor=instructor,
+        viewer=instructor,
+        date_from=target_date,
+        date_to=target_date,
+        preferred_duration_minutes=90,
+        now=_aware(target_date - timedelta(days=1), time(12, 0)),
+    )
+
+    assert preview["days"][0]["slots"] == []
+
+
 def test_bookable_slot_generation_uses_two_hour_slot_when_preferred_duration_leaves_gap():
     target_date = _next_date_for_weekday(1)
     school, instructor = _create_instructor_with_availability(

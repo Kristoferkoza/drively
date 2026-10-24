@@ -304,7 +304,10 @@ def resolve_scheduled_lesson_payload(
         excluded_lesson=lesson,
     )
 
-    if not is_lesson_within_availability(school, instructor, starts_at, ends_at):
+    # A learner books only while the school is open; the office may still plan into a closure.
+    if not is_lesson_within_availability(
+        school, instructor, starts_at, ends_at, with_school_closures=staff_viewer is None
+    ):
         # Outside availability the caller may extend the schedule, the recovery the calendar drag
         # offers, but only with a reach that includes the instructor: booking crosses branches,
         # adding hours to somebody's week does not.

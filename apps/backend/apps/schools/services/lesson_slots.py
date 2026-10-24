@@ -11,11 +11,10 @@ from ..date_windows import iter_dates
 from ..models import (
     CourseEnrollment,
     DrivingLesson,
-    InstructorAvailabilitySlot,
 )
 from .availability_slot_fields import (
     availability_ranges_for_date,
-    get_instructor_availability_slots,
+    get_bookable_availability_slots,
 )
 from .lesson_daily_limit import get_daily_practice_room
 from .lesson_practice_units import MINUTES_PER_PRACTICE_UNIT
@@ -164,18 +163,10 @@ def build_instructor_lesson_slot_days(
     student_user=None,
     student_source=None,
 ):
-    instructor_slots = get_instructor_availability_slots(school, instructor)
-    # The school's own closures: a slot inside one would only earn a warning
+    # With the school's own closures: a slot inside one would only earn a warning
     # at planning, so it is not offered at all.
-    school_closures = list(
-        InstructorAvailabilitySlot.objects.filter(
-            school=school,
-            instructor__isnull=True,
-            is_available=False,
-            date__gte=date_from,
-            date__lte=date_to,
-        )
-    )
+    instructor_slots = get_bookable_availability_slots(school, instructor)
+    school_closures = [slot for slot in instructor_slots if slot.instructor_id is None]
     fits_daily_cap = _daily_room_check(school, student_user, student_source, duration_minutes)
     scheduled_lessons = get_scheduled_instructor_lessons(
         school,
@@ -210,7 +201,6 @@ def build_instructor_lesson_slot_days(
             date_value,
         )
         closures = _closure_ranges_for_date(school_closures, date_value)
-        blocked_ranges += closures
         available_ranges = subtract_ranges(available_ranges, blocked_ranges)
         # § 11 counts the whole day, so a day at the cap offers nothing.
         daily_limit_reached = fits_daily_cap is not None and not fits_daily_cap(date_value)

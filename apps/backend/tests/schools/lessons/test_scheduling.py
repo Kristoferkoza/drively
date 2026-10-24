@@ -27,7 +27,11 @@ from tests.helpers.schools import (
 pytestmark = pytest.mark.django_db
 
 
-def test_school_lesson_schedule_blocks_instructor_vacation():
+@pytest.mark.parametrize("closed_by_school", [False, True], ids=["vacation", "school-closure"])
+def test_school_lesson_schedule_blocks_instructor_vacation_but_not_a_school_closure(
+    closed_by_school,
+):
+    """The office may still plan into a closure; only a learner's booking is refused there."""
     manager = create_user("lesson-vacation-manager@example.com")
     student = create_user("lesson-vacation-student@example.com")
     instructor_user = create_user("lesson-vacation-instructor@example.com")
@@ -54,7 +58,7 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
     starts_at = get_next_available_lesson_start(days_ahead=2)
     InstructorAvailabilitySlot.objects.create(
         school=school,
-        instructor=instructor,
+        instructor=None if closed_by_school else instructor,
         date=timezone.localdate(starts_at),
         starts_at=time(0, 0),
         ends_at=time(23, 59),
@@ -80,8 +84,11 @@ def test_school_lesson_schedule_blocks_instructor_vacation():
     # A structured, detectable error (not a plain string) so the
     # client can offer the same "add availability and proceed" recovery the
     # calendar's drag-to-reschedule flow already has.
-    assert response.status_code == 400
-    assert response.data["codes"]["availability"] == ["outside_instructor_availability"]
+    if closed_by_school:
+        assert response.status_code == 201
+    else:
+        assert response.status_code == 400
+        assert response.data["codes"]["availability"] == ["outside_instructor_availability"]
 
 
 def test_school_lesson_can_be_scheduled_by_manager():

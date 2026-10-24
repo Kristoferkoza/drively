@@ -744,6 +744,36 @@ def test_manager_can_create_bookable_lesson_slots_from_calendar():
     assert [slot["startTime"] for slot in response.data["slots"]] == ["13:00", "14:00"]
 
 
+def test_bookable_slot_creation_refuses_a_school_closure():
+    manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
+        _create_calendar_fixture()
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=target_date,
+        starts_at=time(12, 0),
+        ends_at=time(16, 0),
+        is_available=False,
+    )
+    client = authenticated_client(manager)
+
+    response = client.post(
+        f"/api/v1/schools/memberships/{school.uuid}/calendar/bookable-slots/",
+        {
+            "instructorUuid": str(instructor.user.uuid),
+            "date": target_date.isoformat(),
+            "startTime": "13:00",
+            "endTime": "15:00",
+            "durationMinutes": 60,
+        },
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "outside_instructor_availability" in str(response.data["codes"])
+
+
 def test_bookable_slot_creation_rejects_window_with_leftover_time():
     manager, _instructor_user, school, instructor, target_date, _bookable_slot, _lesson = (
         _create_calendar_fixture()

@@ -245,6 +245,44 @@ def test_my_course_available_slots_do_not_split_broad_availability_without_booka
     assert response.data["days"][0]["slots"] == []
 
 
+def test_a_school_closure_hides_a_published_slot_and_refuses_its_booking():
+    """A closure added after the slot was published, as for a holiday, covers the whole day."""
+    student, school, enrollment, _instructor, _vehicle, _category, bookable_slot = (
+        _create_student_booking_fixture()
+    )
+    InstructorAvailabilitySlot.objects.create(
+        school=school,
+        instructor=None,
+        date=bookable_slot.date,
+        starts_at=time(0, 0),
+        ends_at=time(23, 59),
+        is_available=False,
+        note="Święto",
+    )
+    client = authenticated_client(student)
+
+    slots = client.get(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/available-slots/",
+        {
+            "dateFrom": bookable_slot.date.isoformat(),
+            "dateTo": bookable_slot.date.isoformat(),
+            "durationMinutes": 90,
+            "stepMinutes": 30,
+        },
+    )
+    booking = client.post(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/lessons/",
+        {"bookableSlotUuid": str(bookable_slot.uuid)},
+        format="json",
+    )
+
+    assert slots.status_code == 200
+    assert slots.data["days"][0]["slots"] == []
+    assert booking.status_code == 400
+    assert "outside_instructor_availability" in str(booking.data["codes"])
+    assert not DrivingLesson.objects.filter(enrollment=enrollment).exists()
+
+
 def test_my_course_lesson_booking_requires_assigned_instructor():
     student, _school, enrollment, _instructor, _vehicle, _category, _bookable_slot = (
         _create_student_booking_fixture(assigned_instructor=None, instructor_name="")

@@ -9,7 +9,7 @@ from ..slot_rules import SLOT_DURATION_CHOICES, SLOT_GENERATION_MAX_RANGE_DAYS
 from .availability_conflicts import lessons_named_to
 from .availability_slot_fields import (
     availability_ranges_for_date,
-    get_instructor_availability_slots,
+    get_bookable_availability_slots,
 )
 from .bookable_slot_diagnostics import (
     _availability_block_payloads_for_date,
@@ -150,7 +150,7 @@ def generate_instructor_bookable_slot_preview(
     _validate_generation_date_range(date_from, date_to)
 
     now = now or timezone.now()
-    instructor_slots = get_instructor_availability_slots(school, instructor)
+    instructor_slots = get_bookable_availability_slots(school, instructor)
     existing_slots = get_active_bookable_lesson_slots(school, instructor, date_from, date_to)
     scheduled_lessons = get_scheduled_instructor_lessons(
         school,

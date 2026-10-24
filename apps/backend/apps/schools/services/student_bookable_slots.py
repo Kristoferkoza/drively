@@ -13,7 +13,7 @@ from ..presenters.vehicles import get_vehicle_display_name
 from ..selectors.vehicles import exclude_vehicles_with_expired_documents
 from .availability_slot_fields import (
     availability_ranges_for_date,
-    get_instructor_availability_slots,
+    get_bookable_availability_slots,
 )
 from .lesson_slots import (
     build_slot_payload,
@@ -115,7 +115,7 @@ def resolve_student_bookable_slot_context(
     The booking list and the calendar range resolve the same rows, so the loading lives here rather than twice.
     """
     vehicles = _get_active_vehicles_for_category(school, category)
-    instructor_slots = get_instructor_availability_slots(school, instructor)
+    instructor_slots = get_bookable_availability_slots(school, instructor)
     bookable_slots = get_active_bookable_lesson_slots(
         school,
         instructor,

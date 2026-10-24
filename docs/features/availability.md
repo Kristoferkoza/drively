@@ -59,6 +59,12 @@ Poza stalym grafikiem mozna ustawiac jednorazowe wyjatki dla konkretnych dat:
   ustawiany w godzinach pracy szkoly. Nowe zamkniecie domyslnie obejmuje caly
   dzien (00:00-23:59), wiec zadna godzina tego dnia nie zostaje do rezerwacji;
   krotsze zamkniecie ustawia sie, zmieniajac godziny.
+  Zamknięcie obowiązuje każdego instruktora tak samo jak jego własna
+  niedostępność: wolny termin opublikowany wcześniej na zamknięte godziny znika
+  z listy i kalendarza kursanta, a jego rezerwacja kończy się odmową; generator
+  nie proponuje w nich terminów, a dodanie albo przeniesienie wolnego terminu w
+  zamknięte godziny jest odrzucane. Biuro może nadal ręcznie zaplanować jazdę w
+  dniu zamknięcia, ale podpowiedzi wolnych terminów tych godzin nie pokazują.
 - **Dodatkowe terminy** - jednorazowe okno pracy poza stalym grafikiem, np.
   dyzur w weekend.
 

@@ -8,7 +8,7 @@ from ..models import InstructorBookableLessonSlot
 from ..slot_rules import SLOT_DURATION_CHOICES
 from .availability_slot_fields import (
     availability_ranges_for_date,
-    get_instructor_availability_slots,
+    get_bookable_availability_slots,
 )
 from .lesson_slots import (
     get_scheduled_instructor_lessons,
@@ -23,7 +23,7 @@ from .time_ranges import (
 
 def _get_available_ranges_for_slot_window(school, instructor, date_value):
     return availability_ranges_for_date(
-        get_instructor_availability_slots(school, instructor), date_value
+        get_bookable_availability_slots(school, instructor), date_value
     )
 
 

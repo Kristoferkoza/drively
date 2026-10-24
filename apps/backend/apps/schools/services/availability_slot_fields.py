@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
@@ -32,6 +33,16 @@ def availability_ranges_for_date(slots, date_value):
 
 def get_instructor_availability_slots(school, instructor):
     return list(InstructorAvailabilitySlot.objects.filter(school=school, instructor=instructor))
+
+
+def get_bookable_availability_slots(school, instructor):
+    # A school closure is an unavailable row without an instructor and cuts every instructor's day.
+    return list(
+        InstructorAvailabilitySlot.objects.filter(
+            Q(instructor=instructor) | Q(instructor__isnull=True, is_available=False),
+            school=school,
+        )
+    )
 
 
 def _build_weekly_slots(school, instructor, weekly_availability):
@@ -137,7 +148,12 @@ def is_lesson_within_availability_slots(slots, starts_at, ends_at):
     )
 
 
-def is_lesson_within_availability(school, instructor, starts_at, ends_at):
-    return is_lesson_within_availability_slots(
-        get_instructor_availability_slots(school, instructor), starts_at, ends_at
+def is_lesson_within_availability(
+    school, instructor, starts_at, ends_at, *, with_school_closures=False
+):
+    load = (
+        get_bookable_availability_slots
+        if with_school_closures
+        else get_instructor_availability_slots
     )
+    return is_lesson_within_availability_slots(load(school, instructor), starts_at, ends_at)

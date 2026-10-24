@@ -127,6 +127,7 @@ SCHOOL_WIDE_BY_DESIGN = {
         "get_availability_conflicting_lessons": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
     },
     "services/availability_slot_fields.py": {
+        "get_bookable_availability_slots": "keyed to one instructor resolved inside the caller's reach first, plus the school's closures, which bind every instructor",
         "get_instructor_availability_slots": "the per-instructor callers prove reach first, and the school-level preview passing no instructor is a queued defect rather than a decision",
     },
     "services/bookable_slot_validation.py": {
@@ -167,7 +168,6 @@ SCHOOL_WIDE_BY_DESIGN = {
         "build_enrollment_documentation_card_payload": "the caller proves reach through can_view_lesson_documentation",
     },
     "services/lesson_slots.py": {
-        "build_instructor_lesson_slot_days": "keyed to one instructor, resolved inside the caller's reach first",
         "get_scheduled_instructor_lessons": "keyed to one instructor, resolved inside the caller's reach first",
         "get_scheduled_lessons_for_vehicles": "keyed to one instructor, resolved inside the caller's reach first",
         "get_scheduled_student_lessons": "keyed to one instructor, resolved inside the caller's reach first",
