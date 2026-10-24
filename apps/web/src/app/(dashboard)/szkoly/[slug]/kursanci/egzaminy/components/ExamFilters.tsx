@@ -84,6 +84,14 @@ export const ExamFilters = ({
         do: '',
     });
 
+    const sortSelectProps = {
+        label: 'Sortowanie',
+        showClearOption: false,
+        options: examSortOptions,
+        value: filters.sortowanie,
+        onValueChange: updateSort,
+    };
+
     return (
         <EntitySearchFilters
             searchId="exam-search"
@@ -96,6 +104,12 @@ export const ExamFilters = ({
             onClearSheetFilters={clearSheetFilters}
             sheetFilters={
                 <>
+                    {/* On a phone the whole sort value and the category do not
+                        fit one row, so the sort leads the sheet there. */}
+                    <SingleSelect
+                        {...sortSelectProps}
+                        containerClassName="w-full sm:hidden"
+                    />
                     <SingleSelect
                         label="Rodzaj egzaminu"
                         placeholder="Rodzaj"
@@ -145,13 +159,9 @@ export const ExamFilters = ({
             />
 
             <SingleSelect
-                label="Sortowanie"
+                {...sortSelectProps}
                 showLabel={false}
-                showClearOption={false}
-                options={examSortOptions}
-                value={filters.sortowanie}
-                onValueChange={updateSort}
-                containerClassName="flex-1 sm:w-48 sm:flex-none"
+                containerClassName="hidden sm:grid sm:w-48 sm:flex-none"
             />
         </EntitySearchFilters>
     );

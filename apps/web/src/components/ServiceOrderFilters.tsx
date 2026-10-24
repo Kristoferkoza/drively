@@ -38,6 +38,8 @@ interface ServiceOrderFiltersProps {
     withPeriod?: boolean;
     /** Leads the sheet, where a phone reaches the order its table headers set. */
     sortSelect?: ReactNode;
+    /** False inside a section card, which already frames the list. */
+    card?: boolean;
 }
 
 export const ServiceOrderFilters = ({
@@ -47,6 +49,7 @@ export const ServiceOrderFilters = ({
     searchPlaceholder,
     withPeriod = false,
     sortSelect,
+    card,
 }: ServiceOrderFiltersProps) => {
     const [filters, setFilters] = useQueryStates(
         {
@@ -90,6 +93,7 @@ export const ServiceOrderFilters = ({
 
     return (
         <EntitySearchFilters
+            card={card}
             searchId={searchId}
             searchLabel={searchLabel}
             searchPlaceholder={searchPlaceholder}

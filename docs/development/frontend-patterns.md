@@ -256,7 +256,10 @@ per route.
   hand-written `{ page: 0 }`. The inline row wraps and no control in it
   shrinks below its content, so on a phone a select that does not fit moves to
   the next line instead of cutting its value; a caller's `min-w-0` there has no
-  effect.
+  effect. A sort whose values do not fit beside the inline filters on a phone
+  leads the sheet below `sm` (exams, service orders), and filters inside a
+  section card pass `card={false}`, since a second card costs the first row of
+  the list its place on the first phone screen.
 - URL state: filters live in search params; search inputs debounce; paginated
   lists reset the page through the shared helpers.
 - Pagination: `createPaginationLoader()` in route-local `lib/searchParams.ts`,

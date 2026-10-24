@@ -32,6 +32,7 @@ export const ServiceOrdersSection = ({
     return (
         <div className="space-y-4" aria-busy={pending}>
             <ServiceOrderFilters
+                card={false}
                 startTransition={startTransition}
                 searchId="service-order-search"
                 searchLabel="Szukaj klienta lub usługi"
