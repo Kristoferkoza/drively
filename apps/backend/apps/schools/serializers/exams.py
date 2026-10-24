@@ -178,7 +178,34 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
             attrs.setdefault("resultNote", instance.result_note)
             attrs.setdefault("examinerUuid", self._current_examiner_uuid(instance))
             attrs.setdefault("courseScope", instance.course_scope)
-        return super().validate(attrs)
+        attrs = super().validate(attrs)
+        if instance is not None:
+            self._reject_moving_a_recorded_word_practical(attrs, instance)
+        return attrs
+
+    # The pass rate counts a WORD practical by its status inside a window of its term,
+    # so a learner moving any of these would take an administrator's result out of it.
+    def _reject_moving_a_recorded_word_practical(self, attrs, instance):
+        recorded = instance.practice_passed is not None or instance.status in (
+            CourseExamStatus.PASSED,
+            CourseExamStatus.FAILED,
+        )
+        if not (
+            recorded
+            and instance.kind == CourseExamKind.STATE
+            and instance.type == CourseExamType.PRACTICAL
+        ):
+            return
+        if (attrs["status"], attrs["examType"], attrs["scheduledAt"]) != (
+            instance.status,
+            instance.type,
+            instance.scheduled_at,
+        ):
+            raise serializers.ValidationError(
+                "Wynik tego egzaminu praktycznego WORD jest już wpisany, więc nie można "
+                "zmienić jego statusu, typu ani terminu.",
+                code="state_practical_result_locked",
+            )
 
     @staticmethod
     def _current_examiner_uuid(instance):

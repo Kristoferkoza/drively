@@ -33,10 +33,15 @@ Kazdy egzamin ma rodzaj i typ:
     PKK, więc nie może opierać się na deklaracji kursanta: backend przyjmuje go
     tylko po stronie administratora. Przy takim egzaminie kursant widzi zamiast
     pola zdanie, że wynik wpisuje szkoła, gdy dostanie go z WORD, a „Co teraz?”
-    reaguje dopiero na ten wpis.
+    reaguje dopiero na ten wpis. Gdy wynik jest już wpisany, kursant nie zmienia
+    też statusu, typu ani terminu tego egzaminu (serwer odmawia kodem
+    `state_practical_result_locked`), bo każda z tych zmian wyjęłaby podejście
+    ze zdawalności; notatkę może dalej uzupełnić.
 - **Szkola** - pracownicy z uprawnieniami do egzaminow prowadza egzaminy
   wewnetrzne: ustawiaja termin, status i wynik. Egzaminy WORD sa w panelu szkoly
-  widoczne, ale tylko do podgladu - szkola ich nie edytuje.
+  widoczne, ale tylko do podgladu - szkola ich nie edytuje. Rodzaj egzaminu nie
+  zmienia się po utworzeniu, więc biuro nie zamieni egzaminu WORD na wewnętrzny
+  (odmowa `internal_only`).
 
 ## Poprawa pomyłki przypisania
 

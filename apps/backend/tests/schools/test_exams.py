@@ -518,6 +518,77 @@ def test_student_cannot_erase_recorded_state_practical_result_by_submitting_null
     assert exam.practice_passed is False
 
 
+def _recorded_word_practical(slug):
+    student = create_user(f"word-recorded-{slug}-student@example.com")
+    manager = create_user(f"word-recorded-{slug}-manager@example.com")
+    school = create_school(f"OSK WORD Wpisany {slug}")
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
+    enrollment = create_enrollment(
+        user=student,
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.STATE,
+        type=CourseExamType.PRACTICAL,
+        status=CourseExamStatus.FAILED,
+        practice_passed=False,
+        scheduled_at=datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+    )
+    return student, manager, school, enrollment, exam
+
+
+def test_school_office_can_not_turn_a_word_exam_into_an_internal_one():
+    """The kind sent was checked, not the kind stored, so the office could take a WORD failure off the pass rate."""
+    _student, manager, school, _enrollment, exam = _recorded_word_practical("kind")
+
+    response = authenticated_client(manager).patch(
+        f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/",
+        {"examKind": CourseExamKind.INTERNAL, "examinerUuid": str(manager.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == ["internal_only"]
+    exam.refresh_from_db()
+    assert (exam.kind, exam.status) == (CourseExamKind.STATE, CourseExamStatus.FAILED)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"status": CourseExamStatus.CANCELLED},
+        {"status": CourseExamStatus.SCHEDULED},
+        {"examType": CourseExamType.THEORY, "practicePassed": None},
+        {"scheduledAt": "2026-03-10T09:00:00Z"},
+    ],
+    ids=["cancelled", "scheduled", "theory", "term"],
+)
+def test_student_can_not_move_a_recorded_word_practical_out_of_the_pass_rate(change):
+    student, _manager, _school, enrollment, exam = _recorded_word_practical("move")
+
+    response = authenticated_client(student).patch(
+        f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/{exam.uuid}/",
+        change,
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == {"nonFieldErrors": ["state_practical_result_locked"]}
+    exam.refresh_from_db()
+    assert (exam.status, exam.type, exam.practice_passed, exam.scheduled_at) == (
+        CourseExamStatus.FAILED,
+        CourseExamType.PRACTICAL,
+        False,
+        datetime(2026, 6, 10, 9, 0, tzinfo=UTC),
+    )
+
+
 def test_practical_exam_attempts_summary_uses_state_practical_results_only():
     manager = create_user("attempt-manager@example.com")
     student = create_user("attempt-student@example.com", first_name="Anna", last_name="WORD")

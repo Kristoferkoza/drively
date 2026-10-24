@@ -116,7 +116,8 @@ def save_course_exam(data, *, user, allowed_kind, membership=None, enrollment=No
 
     Creates the exam or updates `instance`, keeps both enrolments' readiness in step and tells the learners what changed.
     """
-    if data["examKind"] != allowed_kind:
+    # The stored kind too: the kind sent alone let the office turn a WORD result into its own exam.
+    if data["examKind"] != allowed_kind or (instance is not None and instance.kind != allowed_kind):
         message, code = KIND_REFUSALS[allowed_kind]
         raise ValidationError(message, code=code)
     # The term half of `can_record_exam_result` is the serializer's, checked against the term sent.
