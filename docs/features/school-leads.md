@@ -95,7 +95,9 @@ wiersz z jego numerem takim, jaki widać w arkuszu. Zapisuje dopiero z flagą
 połowy jest awarią, z której nikt nie wychodzi: lista przestaje być i starą,
 i nową, a sprawdzenie, co weszło, oznacza przeczytanie wszystkiego. Poprawia
 się plik i uruchamia ponownie, a ponowne uruchomienie tego samego pliku nie
-tworzy nikogo drugi raz.
+tworzy nikogo drugi raz. Kategoria spoza listy kategorii prawa jazdy (`BE`
+zamiast `B+E`) jest błędem wiersza w obu plikach, z tym samym komunikatem co w imporcie
+pojazdów.
 
 **Konta kursantów powstają bez zgód i bez hasła.** Osoba z importu niczego
 nie zaakceptowała, więc jej konto nie niesie żadnej akceptacji, a bramka zgód

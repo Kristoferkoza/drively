@@ -184,15 +184,44 @@ def test_a_missing_column_stops_the_file_rather_than_every_row():
 def test_instructors_arrive_as_active_staff_who_may_teach():
     school = create_school()
     plan = plan_instructor_import(
-        school, _instructors("jan@example.com,Jan,Nowak,600100300,B;C,EWI-1")
+        school, _instructors("jan@example.com,Jan,Nowak,600100300,b+e; C,EWI-1")
     )
 
     assert apply_instructor_import(school, plan) == 1
 
     membership = SchoolStaffMembership.objects.get(school=school)
-    assert membership.categories == ["B", "C"]
+    assert membership.categories == ["B+E", "C"]
     assert membership.instructor_record_number == "EWI-1"
     assert membership.permissions["canTeachLessons"] is True
+
+
+@pytest.mark.parametrize(
+    ("plan_import", "apply_import", "text"),
+    [
+        (
+            plan_student_import,
+            apply_student_import,
+            _students("anna@example.com,Anna,K,600,BE,2026-03-01,0,0"),
+        ),
+        (
+            plan_instructor_import,
+            apply_instructor_import,
+            _instructors("jan@example.com,Jan,Nowak,600,B;BE,EWI-1"),
+        ),
+    ],
+    ids=["students", "instructors"],
+)
+def test_a_licence_category_the_system_does_not_have_stops_the_row(plan_import, apply_import, text):
+    """Clients read a category from a closed list, so one typo blanked the finances or lesson planning."""
+    school = create_school()
+
+    plan = plan_import(school, text)
+
+    assert [problem.reason for problem in plan.problems] == ["Nie ma kategorii prawa jazdy BE."]
+    with pytest.raises(ValueError, match="Plik ma błędy"):
+        apply_import(school, plan)
+    assert not CourseEnrollment.objects.filter(school=school).exists()
+    assert not SchoolStaffMembership.objects.filter(school=school).exists()
 
 
 def _run(tmp_path, school, text, *extra):

@@ -141,6 +141,30 @@ def _clean_int(value, *, column):
     return int(raw)
 
 
+def _license_category(value, *, column):
+    # Every client parses a category with a closed enum, so one stray code fails a whole page.
+    code = (value or "").strip().upper()
+    if not code:
+        raise ValueError(f"Kolumna {column} jest pusta.")
+    category = LicenseCategory.objects.filter(code=code).first()
+    if category is None:
+        raise ValueError(f"Nie ma kategorii prawa jazdy {code}.")
+    return category
+
+
+def _clean_person(line, row, seen):
+    email = _clean_email(row["email"])
+    if email in seen:
+        raise ValueError("Ten adres występuje w pliku drugi raz.")
+    return {
+        "line": line,
+        "email": email,
+        "first_name": (row["imie"] or "").strip(),
+        "last_name": (row["nazwisko"] or "").strip(),
+        "phone": (row["telefon"] or "").strip(),
+    }
+
+
 def _problem(line, key, error):
     return RowProblem(line=line, key=(key or "").strip(), reason=str(error))
 
@@ -148,23 +172,13 @@ def _problem(line, key, error):
 def plan_student_import(school, text) -> ImportPlan:
     """Read the learner file and say what importing it would do."""
     plan = ImportPlan()
-    seen = set()
+    seen: set[str] = set()
     with global_scope():
         for line, row in _read_rows(text, STUDENT_COLUMNS):
             try:
-                email = _clean_email(row["email"])
-                if email in seen:
-                    raise ValueError("Ten adres występuje w pliku drugi raz.")
-                category = (row["kategoria"] or "").strip().upper()
-                if not category:
-                    raise ValueError("Kolumna kategoria jest pusta.")
                 entry = {
-                    "line": line,
-                    "email": email,
-                    "first_name": (row["imie"] or "").strip(),
-                    "last_name": (row["nazwisko"] or "").strip(),
-                    "phone": (row["telefon"] or "").strip(),
-                    "category": category,
+                    **_clean_person(line, row, seen),
+                    "category": _license_category(row["kategoria"], column="kategoria").code,
                     "started_at": _clean_date(row["data_rozpoczecia"], column="data_rozpoczecia"),
                     "practice_done": _clean_decimal(row["jazdy_odbyte"], column="jazdy_odbyte"),
                     "theory_done": _clean_int(row["teoria_odbyta"], column="teoria_odbyta"),
@@ -179,9 +193,9 @@ def plan_student_import(school, text) -> ImportPlan:
                 plan.problems.append(_problem(line, row.get("email"), error))
                 continue
 
-            seen.add(email)
+            seen.add(entry["email"])
             already = CourseEnrollment.objects.filter(
-                user__email__iexact=email, school=school, category=category
+                user__email__iexact=entry["email"], school=school, category=entry["category"]
             ).exists()
             (plan.already_present if already else plan.to_create).append(entry)
     return plan
@@ -190,26 +204,20 @@ def plan_student_import(school, text) -> ImportPlan:
 def plan_instructor_import(school, text) -> ImportPlan:
     """Read the instructor file and say what importing it would do."""
     plan = ImportPlan()
-    seen = set()
+    seen: set[str] = set()
     with global_scope():
         for line, row in _read_rows(text, INSTRUCTOR_COLUMNS):
             try:
-                email = _clean_email(row["email"])
-                if email in seen:
-                    raise ValueError("Ten adres występuje w pliku drugi raz.")
+                person = _clean_person(line, row, seen)
                 categories = [
-                    part.strip().upper()
+                    _license_category(part, column="kategorie").code
                     for part in (row["kategorie"] or "").split(";")
                     if part.strip()
                 ]
                 if not categories:
                     raise ValueError("Kolumna kategorie jest pusta.")
                 entry = {
-                    "line": line,
-                    "email": email,
-                    "first_name": (row["imie"] or "").strip(),
-                    "last_name": (row["nazwisko"] or "").strip(),
-                    "phone": (row["telefon"] or "").strip(),
+                    **person,
                     "categories": categories,
                     "record_number": (row["numer_ewidencyjny"] or "").strip(),
                 }
@@ -217,9 +225,9 @@ def plan_instructor_import(school, text) -> ImportPlan:
                 plan.problems.append(_problem(line, row.get("email"), error))
                 continue
 
-            seen.add(email)
+            seen.add(entry["email"])
             already = SchoolStaffMembership.objects.filter(
-                user__email__iexact=email, school=school
+                user__email__iexact=entry["email"], school=school
             ).exists()
             (plan.already_present if already else plan.to_create).append(entry)
     return plan
@@ -333,10 +341,7 @@ def plan_vehicle_import(school, text) -> ImportPlan:
                 brand = (row["marka"] or "").strip()
                 if not brand:
                     raise ValueError("Kolumna marka jest pusta.")
-                category_code = (row["kategoria"] or "").strip().upper()
-                category = LicenseCategory.objects.filter(code=category_code).first()
-                if category is None:
-                    raise ValueError(f"Nie ma kategorii prawa jazdy {category_code or '(pusto)'}.")
+                category = _license_category(row["kategoria"], column="kategoria")
                 entry = {
                     "line": line,
                     "plate": plate,
