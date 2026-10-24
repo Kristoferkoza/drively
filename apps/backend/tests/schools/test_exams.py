@@ -589,6 +589,23 @@ def test_student_can_not_move_a_recorded_word_practical_out_of_the_pass_rate(cha
     )
 
 
+@pytest.mark.parametrize("body", [[], "x"], ids=["list", "string"])
+@pytest.mark.parametrize("route", ["create", "update"])
+def test_a_learner_exam_body_that_is_not_an_object_gets_a_400(route, body):
+    student, _manager, _school, enrollment, exam = _recorded_word_practical(f"body-{route}")
+    url = f"/api/v1/schools/my-courses/{enrollment.uuid}/exams/"
+    client = authenticated_client(student)
+
+    if route == "create":
+        response = client.post(url, body, format="json")
+    else:
+        response = client.patch(f"{url}{exam.uuid}/", body, format="json")
+
+    assert response.status_code == 400
+    assert "Oczekiwano" in str(response.data)
+    assert CourseExam.objects.filter(enrollment=enrollment).count() == 1
+
+
 def test_practical_exam_attempts_summary_uses_state_practical_results_only():
     manager = create_user("attempt-manager@example.com")
     student = create_user("attempt-student@example.com", first_name="Anna", last_name="WORD")

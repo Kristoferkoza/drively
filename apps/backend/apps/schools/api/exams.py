@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 from django.db import transaction
 from django.db.models import F
 from django.shortcuts import get_object_or_404
@@ -46,6 +48,11 @@ from .memberships import (
     get_school_exam_membership,
     get_staff_membership_with_capabilities,
 )
+
+
+def _learner_exam_data(data):
+    # A body that is not an object reaches the serializer as sent, which answers it with a 400.
+    return {"examKind": CourseExamKind.STATE, **data} if isinstance(data, Mapping) else data
 
 
 def _validated_exam_update(exam, data):
@@ -219,9 +226,7 @@ class MyCourseExamListCreateView(APIView):
         # The lesson paths' lookup, because that helper is where row level
         # security is told whose course this is, and it locks the enrolment only.
         enrollment = get_user_active_course_or_404(request.user, course_uuid, for_update=True)
-        payload = {**request.data}
-        payload.setdefault("examKind", CourseExamKind.STATE)
-        serializer = CourseExamWriteSerializer(data=payload)
+        serializer = CourseExamWriteSerializer(data=_learner_exam_data(request.data))
         serializer.is_valid(raise_exception=True)
         exam = save_course_exam(
             serializer.validated_data,
@@ -250,9 +255,7 @@ class MyCourseExamDetailView(APIView):
             ),
             uuid=exam_uuid,
         )
-        payload = {**request.data}
-        payload.setdefault("examKind", CourseExamKind.STATE)
-        serializer = _validated_exam_update(exam, payload)
+        serializer = _validated_exam_update(exam, _learner_exam_data(request.data))
         exam = save_course_exam(
             serializer.validated_data,
             user=request.user,

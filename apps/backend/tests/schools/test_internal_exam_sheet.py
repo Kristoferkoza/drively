@@ -96,6 +96,19 @@ def test_a_request_for_the_student_signature_signs_nothing():
     assert exam.student_signed_at is None
 
 
+@pytest.mark.parametrize(
+    "body", [[], "student", {"signature": "Student"}], ids=["list", "string", "typo"]
+)
+def test_a_malformed_sign_request_signs_nothing(body):
+    school, enrollment, exam, client = _setup()
+
+    response = client.post(_url(school, enrollment, exam), body, format="json")
+
+    assert response.status_code == 400
+    exam.refresh_from_db()
+    assert exam.examiner_signed_at is None
+
+
 def test_a_sheet_without_a_result_cannot_be_signed():
     """A signature under an empty result says nothing."""
     school, enrollment, exam, client = _setup(status=CourseExamStatus.SCHEDULED)
