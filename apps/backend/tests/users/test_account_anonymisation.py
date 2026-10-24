@@ -21,10 +21,15 @@ from apps.driver_zone.models import (
 from apps.payments.models import PaymentComplaint
 from apps.schools.models import (
     CandidateProfile,
+    SchoolLead,
+    SchoolLeadCity,
+    SchoolLeadInstructorCount,
     SchoolReview,
     SchoolReviewStatus,
     SchoolStaffMembershipStatus,
+    StudentLead,
 )
+from apps.schools.services.school_lead_retention import ANONYMIZED_CONTACT_NAME
 from apps.theory.models import ExamSession, TheoryPracticeAnswer
 from apps.users.models import (
     SocialAccount,
@@ -33,7 +38,12 @@ from apps.users.models import (
     UserNotification,
     UserNotificationPreferences,
 )
-from apps.users.services.anonymization import ANONYMIZED_DISPLAY_NAME, ERASURE, anonymize_user
+from apps.users.services.anonymization import (
+    ANONYMIZED_DISPLAY_NAME,
+    ERASURE,
+    PERSONAL_COPIES,
+    anonymize_user,
+)
 from tests.driver_zone.helpers import create_post
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
@@ -51,7 +61,7 @@ from tests.users.test_social_auth import (
     mock_google_profile,
     start_google_flow,
 )
-from tests.users.user_keys import keys_to_a_user
+from tests.users.user_keys import keys_to_a_user, personal_copies
 
 pytestmark = pytest.mark.django_db
 
@@ -298,6 +308,53 @@ def test_every_key_to_a_user_has_an_erasure_decision():
 
     assert sorted(keys - set(ERASURE)) == [], "decide in ERASURE what deleting an account does"
     assert sorted(set(ERASURE) - keys) == [], "ERASURE names a key that is gone"
+
+
+def test_every_copy_of_a_name_or_a_contact_has_an_erasure_decision_with_why():
+    copies = personal_copies()
+
+    assert sorted(copies - set(PERSONAL_COPIES)) == [], "decide the copy in PERSONAL_COPIES"
+    assert (
+        sorted(set(PERSONAL_COPIES) - copies) == []
+    ), "PERSONAL_COPIES names a column that is gone"
+    assert [column for column, (_, why) in PERSONAL_COPIES.items() if not why.strip()] == []
+
+
+def test_deleting_an_account_erases_the_leads_sent_from_its_address_in_every_school():
+    """A form fills no account, so the leads are found by the address, behind each school's policy."""
+    person = create_person(email="pyta@example.com")
+    category = get_category("B")
+    asked = create_school("OSK Pytania")
+    for school in (asked, create_school("OSK Inna")):
+        StudentLead.objects.create(
+            school=school, category=category, name="Anna", email="Pyta@Example.com"
+        )
+    stranger = StudentLead.objects.create(
+        school=asked, category=category, name="Ola", email="ola@example.com"
+    )
+    enquiry = SchoolLead.objects.create(
+        school_name="OSK Własna",
+        city=SchoolLeadCity.WARSAW,
+        contact_name="Anna Kowalska",
+        phone="600100200",
+        email="pyta@example.com",
+        instructor_count=SchoolLeadInstructorCount.SOLO,
+        contact_consent=True,
+    )
+
+    response = authenticated_client(person).delete(
+        "/api/v1/auth/account/",
+        {"confirmation": "USUŃ KONTO", "currentPassword": PASSWORD},
+        format="json",
+    )
+
+    assert response.status_code == 204, response.content
+    assert not StudentLead.objects.filter(email__iexact="pyta@example.com").exists()
+    assert StudentLead.objects.filter(pk=stranger.pk).exists()
+    enquiry.refresh_from_db()
+    assert (enquiry.contact_name, enquiry.phone, enquiry.email) == (ANONYMIZED_CONTACT_NAME, "", "")
+    assert enquiry.school_name == "OSK Własna"
+    assert enquiry.anonymized_at is not None
 
 
 def test_anonymisation_deletes_what_the_person_kept_in_the_driver_zone():

@@ -23,6 +23,8 @@ ALLOWED_CALLERS = {
     "operator_scope": {
         "schools/selectors/leakage.py": {"build_leakage_report"},
         "schools/presenters/moderation.py": {"describe_content_report_target"},
+        # The person's own erasure: inquiries left from their address in any school.
+        "users/services/anonymization.py": {"_erase_form_leads"},
     },
     "scope_bootstrap": {
         "schools/api/memberships.py": {"resolve_active_membership"},

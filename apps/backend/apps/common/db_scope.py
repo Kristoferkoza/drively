@@ -128,9 +128,9 @@ def public_scope():
 
 
 def operator_scope():
-    """Read across every school as the platform operator, not as a tenant.
+    """Act across every school as the platform operator, not as a tenant.
 
-    ``global_scope`` cannot lift the PostgreSQL role, and an operator report is the only thing that needs it: the third of three named ways past the policies, all pinned by ``tests/schools/test_scope_escape_call_sites.py``.
+    ``global_scope`` cannot lift the PostgreSQL role, and an operator report and a person's erasure across schools are what need it: the third of three named ways past the policies, all pinned by ``tests/schools/test_scope_escape_call_sites.py``.
     """
     return _outside_policies()
 

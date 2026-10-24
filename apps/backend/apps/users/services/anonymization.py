@@ -4,7 +4,12 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.common.db_scope import set_current_school, set_current_user
+from apps.common.db_scope import (
+    global_scope,
+    operator_scope,
+    set_current_school,
+    set_current_user,
+)
 from apps.common.image_uploads import PROFILE_AVATAR_UPLOAD, delete_owned_media_url
 from apps.common.models import fit_to_column
 from apps.users.models import (
@@ -22,11 +27,11 @@ ANONYMIZED_DISPLAY_NAME = "Konto usunięte"
 
 
 class Erasure(StrEnum):
-    """What deleting an account does to the rows behind one key to the user."""
+    """What deleting an account does to the rows behind one key to the user, or to one copy of a name or a contact."""
 
     # The rows go with the person: nothing the school or the platform has to keep.
     DELETE = "delete"
-    # The row stays and stops naming the person.
+    # The row stays and stops naming the person: the key or the copy is cleared.
     DETACH = "detach"
     # The row stays: the school's documentation, accounting or the platform's own
     # record. The account it points at is stripped of name, contact and birth date.
@@ -121,6 +126,79 @@ ERASURE: dict[str, Erasure] = {
     "users.UserNotificationPreferences.user": Erasure.KEEP,
 }
 
+_ACCOUNT = "the account row stays for the school's documentation and its own copy is overwritten"
+_DELETED_ROW = "the whole row is deleted with the person"
+_FORM = "a form fills no account, so a copy sent from the person's address is matched by it"
+_INVOICE = "an issued invoice or receipt is accounting evidence whose content may not change"
+_NOT_A_PERSON = "names a school, an organisation, a file or a field, never a person"
+_PUBLISHED = "the published post stays for its readers and stops naming its author"
+_REGISTER = "the register, the lesson documentation and the course closure must keep the name"
+_SIGN_IN = "the person's sign-in tokens go with them; one from an unfinished signup has no account"
+
+# Every text column named like a copy of a name or a contact, decided with why. A
+# test walks every such column, so a new copy fails until it has a line here.
+PERSONAL_COPIES: dict[str, tuple[Erasure, str]] = {
+    "common.SupportReport.contact_email": (Erasure.DELETE, _DELETED_ROW),
+    "driver_zone.DriverZonePost.author_name": (Erasure.DETACH, _PUBLISHED),
+    "driver_zone.DriverZonePost.author_school_name": (Erasure.KEEP, _NOT_A_PERSON),
+    "driver_zone.DriverZonePost.checked_by_name": (
+        Erasure.KEEP,
+        "the editors' own verification byline, tied to no account",
+    ),
+    "driver_zone.DriverZonePost.contact_email": (Erasure.DETACH, _PUBLISHED),
+    "driver_zone.DriverZonePost.contact_phone": (Erasure.DETACH, _PUBLISHED),
+    "driver_zone.DriverZonePost.organization_name": (Erasure.KEEP, _NOT_A_PERSON),
+    "payments.PaymentBillingDocument.buyer_email": (Erasure.KEEP, _INVOICE),
+    "payments.PaymentBillingDocument.buyer_name": (Erasure.KEEP, _INVOICE),
+    "payments.PaymentBillingDocument.seller_name": (Erasure.KEEP, _NOT_A_PERSON),
+    "payments.PaymentComplaint.contact_email": (
+        Erasure.DETACH,
+        "the complaint stays for accounting without the address it gave",
+    ),
+    "payments.PaymentSellerAccount.display_name": (Erasure.KEEP, _NOT_A_PERSON),
+    "schools.CourseEnrollment.closed_instructor_name": (Erasure.KEEP, _REGISTER),
+    "schools.CourseEnrollment.instructor_name": (Erasure.KEEP, _REGISTER),
+    "schools.CourseEnrollment.instructor_phone": (
+        Erasure.DETACH,
+        "the register keeps an instructor's name, not their number",
+    ),
+    "schools.CourseEnrollment.preferred_instructor_name": (
+        Erasure.KEEP,
+        "the school's course record of whom the trainee asked for, like the assigned name",
+    ),
+    "schools.CourseEnrollment.student_name": (Erasure.KEEP, _REGISTER),
+    "schools.DrivingSchool.email": (Erasure.KEEP, _NOT_A_PERSON),
+    "schools.DrivingSchool.phone": (Erasure.KEEP, _NOT_A_PERSON),
+    "schools.LessonEntryAmendment.field_name": (Erasure.KEEP, _NOT_A_PERSON),
+    "schools.LessonOfficialEntry.instructor_name_snapshot": (Erasure.KEEP, _REGISTER),
+    "schools.LessonOfficialEntry.student_name_snapshot": (Erasure.KEEP, _REGISTER),
+    "schools.SchoolLead.contact_name": (Erasure.DETACH, _FORM),
+    "schools.SchoolLead.email": (Erasure.DETACH, _FORM),
+    "schools.SchoolLead.phone": (Erasure.DETACH, _FORM),
+    "schools.SchoolLead.school_name": (Erasure.KEEP, _NOT_A_PERSON),
+    "schools.SchoolReview.author_name": (
+        Erasure.DETACH,
+        "the review stays with its rating and stops naming its author",
+    ),
+    "schools.StudentLead.email": (Erasure.DELETE, _FORM),
+    "schools.StudentLead.phone": (Erasure.DELETE, _FORM),
+    "theory.QuestionCatalogRelease.source_file_name": (Erasure.KEEP, _NOT_A_PERSON),
+    "users.EmailSuppression.email": (
+        Erasure.KEEP,
+        "kept so that nothing is sent again to an address that asked to stop",
+    ),
+    "users.SocialAccount.display_name": (Erasure.DELETE, _DELETED_ROW),
+    "users.SocialAccount.email": (Erasure.DELETE, _DELETED_ROW),
+    "users.SocialAuthToken.email": (Erasure.DELETE, _SIGN_IN),
+    "users.SocialAuthToken.first_name": (Erasure.DELETE, _SIGN_IN),
+    "users.SocialAuthToken.last_name": (Erasure.DELETE, _SIGN_IN),
+    "users.User.email": (Erasure.DETACH, _ACCOUNT),
+    "users.User.first_name": (Erasure.DETACH, _ACCOUNT),
+    "users.User.last_name": (Erasure.DETACH, _ACCOUNT),
+    "users.User.phone": (Erasure.DETACH, _ACCOUNT),
+    "users.UserNotification.school_name": (Erasure.DELETE, _DELETED_ROW),
+}
+
 
 def _snapshot_identity(user: User) -> None:
     """Copies the name and the birth date onto the trainee's enrollments.
@@ -175,6 +253,22 @@ def _delete_support_reports(user: User) -> None:
     if user.email:
         sent_by_person |= Q(contact_email__iexact=user.email)
     SupportReport.objects.filter(sent_by_person).delete()
+
+
+def _erase_form_leads(user: User) -> None:
+    """Deletes the person's inquiries to schools and strips their enquiry to join Drively.
+
+    A form fills no account, so the address is the only link and the caller runs this before overwriting it; an inquiry sits behind its school's policy and the person proved no school, so the erasure acts as the operator.
+    """
+    from apps.schools.models import SchoolLead, StudentLead
+    from apps.schools.services.school_lead_retention import strip_school_lead_contact
+
+    # A blank address would match every inquiry left by phone alone.
+    if not user.email:
+        return
+    with global_scope(), operator_scope():
+        StudentLead.objects.filter(email__iexact=user.email).delete()
+        strip_school_lead_contact(SchoolLead.objects.filter(email__iexact=user.email))
 
 
 def _delete_driver_zone_rows(user: User) -> None:
@@ -259,6 +353,7 @@ def anonymize_user(user: User) -> User:
     _anonymize_reviews(user)
     _delete_social_accounts(user)
     _delete_support_reports(user)
+    _erase_form_leads(user)
     _delete_driver_zone_rows(user)
     _detach_driver_zone_posts(user)
     _strip_complaint_contact(user)

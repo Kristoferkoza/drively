@@ -34,17 +34,19 @@ def get_expired_school_leads(cutoff):
         )
 
 
-def anonymize_expired_school_leads(*, now=None) -> int:
-    """Strips contact details from expired leads. Returns how many were touched.
+def strip_school_lead_contact(leads) -> int:
+    """Clears the contact channel of these leads, keeping what the funnel measures."""
+    return leads.update(
+        contact_name=ANONYMIZED_CONTACT_NAME,
+        phone="",
+        email="",
+        anonymized_at=timezone.now(),
+    )
 
-    The fields the funnel measures survive; only the contact channel goes.
-    """
+
+def anonymize_expired_school_leads(*, now=None) -> int:
+    """Strips contact details from expired leads. Returns how many were touched."""
     cutoff = get_school_lead_retention_cutoff(now)
 
     with global_scope():
-        return get_expired_school_leads(cutoff).update(
-            contact_name=ANONYMIZED_CONTACT_NAME,
-            phone="",
-            email="",
-            anonymized_at=timezone.now(),
-        )
+        return strip_school_lead_contact(get_expired_school_leads(cutoff))

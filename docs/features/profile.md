@@ -100,6 +100,11 @@ bo jedno żądanie czyta dane ze wszystkich modułów. Każdy model, który wska
 na osobę, jest w pliku albo ma zapisany powód, dla którego go nie ma (np. wpis
 prowadzony przez pracownika w imieniu szkoły), i test pilnuje, żeby nowy model
 nie wypadł z pliku po cichu.
+Plik sam mówi, czego nie zawiera i dlaczego (lista `czego-plik-nie-zawiera`):
+danych logowania; formularzy wysłanych bez konta (pytań do szkół, zgłoszeń szkół
+do Drively, problemów zgłoszonych bez logowania), bo po samym adresie nie da się
+potwierdzić nadawcy; wpisów dokumentacji jazd, które prowadzi szkoła; adresu
+na liście blokady wysyłki, która nie jest powiązana z kontem.
 
 **Usunięcie jest usunięciem danych, nie dezaktywacją.** Produkt kasuje z konta
 imię, nazwisko, telefon, datę urodzenia i zdjęcie, a hasła nie da się już użyć.
@@ -124,6 +129,20 @@ ukończone materiały. Opublikowane wpisy zostają, bo czytają je inni, ale bez
 autora i bez jego adresu e-mail i telefonu kontaktowego. Profil kandydata z numerem PKK zostaje, bo numer trafia na urzędową
 dokumentację szkoły. Dla każdego modelu wskazującego na osobę zapisana jest
 decyzja (usunąć, odłączyć albo zachować), a test wykrywa model bez decyzji.
+Tak samo, z powodem, zapisana jest decyzja dla każdej kolumny tekstowej, która
+nazwą (`email`, `phone`, `_name`) wygląda na kopię imienia albo kontaktu, i
+drugi test wykrywa kolumnę bez decyzji.
+
+Formularz nie zapisuje konta, więc kopie wysłane z formularzy produkt znajduje
+po adresie e-mail konta. Usunięcie konta kasuje pytania do szkół wysłane z tego
+adresu, we wszystkich szkołach, a zgłoszenie szkoły do Drively traci imię,
+telefon i adres tak samo jak po okresie retencji. Pytanie zostawione z samym
+telefonem zostaje, bo numeru w profilu nikt nie potwierdza: znika po 24
+miesiącach albo przyciskiem „Usuń dane” w sekretariacie. Zostają nazwiska na
+wpisach dokumentacji jazd, w księdze ewidencji i przy zamknięciu kursu, bo
+wymagają ich przepisy, dane nabywcy na wystawionych fakturach i rachunkach,
+bo to dowód księgowy, oraz adres na liście blokady wysyłki, żeby nie pisać
+ponownie na adres, który odbił wiadomość albo zgłosił spam.
 
 Historia logowań zostaje tylko z datą: adres IP, przeglądarka, urządzenie i
 miejsce są czyszczone, bo adres IP sam jest daną osobową. Powiadomienia są

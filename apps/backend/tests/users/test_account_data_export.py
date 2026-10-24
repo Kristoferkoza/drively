@@ -12,7 +12,12 @@ from apps.payments.choices import PaymentEntitlementGrantSource
 from apps.payments.models import PaymentEntitlement
 from apps.schools.models import CandidateProfile
 from apps.users.models import UserLoginEvent
-from apps.users.services.data_export import NOT_EXPORTED, SECRET_FIELD_MARKERS, SECTIONS
+from apps.users.services.data_export import (
+    NOT_EXPORTED,
+    NOT_IN_THE_FILE,
+    SECRET_FIELD_MARKERS,
+    SECTIONS,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_person
 from tests.users.user_keys import keys_to_a_user
@@ -53,6 +58,9 @@ def test_export_is_one_downloadable_file_covering_every_app():
 
     assert payload["konto"]["email"] == "eksport@example.com"
     assert payload["konto"]["first_name"] == "Anna"
+    # The person is told what the file leaves out and why, the form leads among it.
+    assert payload["czego-plik-nie-zawiera"] == list(NOT_IN_THE_FILE)
+    assert any("z formularza" in line for line in NOT_IN_THE_FILE)
 
 
 def test_export_carries_the_persons_rows_and_nobody_elses():

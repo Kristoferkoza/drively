@@ -119,7 +119,8 @@ jednocześnie skasować danych i dalej o nich raportować.
 Sekretariat może usunąć pojedyncze zapytanie przyciskiem **„Usuń dane"** od
 razu, na żądanie osoby, która je zostawiła - retencja odpowiada wyłącznie na
 pytanie „jak długo trzymamy, jeśli nikt nie poprosił", nie na żądanie
-konkretnej osoby.
+konkretnej osoby. Usunięcie konta kasuje też zapytania wysłane z jego adresu
+e-mail, we wszystkich szkołach (`docs/features/profile.md`).
 
 ## Pomiar
 

@@ -231,6 +231,19 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
 )
 
+# What the file leaves out and why, told to the person inside the file itself.
+NOT_IN_THE_FILE: tuple[str, ...] = (
+    "Hasła, tokeny i inne dane logowania: nie opuszczają serwera.",
+    "Pytania wysłane do szkół z formularza, zgłoszenia szkół chcących dołączyć do "
+    f"{BRAND_NAME} i problemy zgłoszone bez logowania: formularz nie zapisuje konta, "
+    "tylko wpisany adres e-mail albo telefon, a po samym adresie nie da się "
+    "potwierdzić, kto go wysłał.",
+    "Wpisy w dokumentacji jazd: to dokumentacja, którą prowadzi szkoła. Terminy i "
+    "statusy Twoich jazd są w sekcji „jazdy”.",
+    "Adres na liście, na którą nic nie wysyłamy po odbiciu wiadomości albo zgłoszeniu "
+    "spamu: lista trzyma sam adres, bez powiązania z kontem.",
+)
+
 _STAFF = "the person acts for a school there, and the row is the school's documentation"
 _OPERATOR = "the person acts as the platform's operator there, not as a user"
 _CREDENTIAL = "a credential, which is never exported"
@@ -324,6 +337,7 @@ def build_user_data_export(user: User) -> dict:
             "plik dało się wczytać automatycznie. Pusta sekcja znaczy, że nie masz "
             "w niej żadnych danych."
         ),
+        "czego-plik-nie-zawiera": list(NOT_IN_THE_FILE),
         "konto": {
             field: getattr(user, field) for field in _exported_field_names(User) if field != "id"
         },
