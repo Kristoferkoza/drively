@@ -164,7 +164,7 @@ export const getProbationScheduleRows = (
         ...(schedule.b17TerritorialRestrictionEnd
             ? [
                   {
-                      label: '18. urodziny - koniec ograniczenia terytorialnego (B17)',
+                      label: '18. urodziny: koniec ograniczenia terytorialnego (B17)',
                       date: schedule.b17TerritorialRestrictionEnd,
                       description:
                           'do tego dnia jazda tylko na terytorium Polski (art. 8a ust. 1 pkt 1)',
@@ -175,7 +175,7 @@ export const getProbationScheduleRows = (
             label: 'Koniec surowego okna punktowego',
             date: schedule.pointsWindowEnd,
             description: schedule.pointsWindowApproximated
-                ? 'pierwszy rok od wydania dokumentu, powyżej 20 punktów oznacza cofnięcie uprawnień - liczony tu od dnia egzaminu, bo dokument jeszcze nie ma daty wydania; po odbiorze dokumentu sprawdź go ponownie'
+                ? 'pierwszy rok od wydania dokumentu, powyżej 20 punktów oznacza cofnięcie uprawnień (liczony tu od dnia egzaminu, bo dokument jeszcze nie ma daty wydania; po odbiorze dokumentu sprawdź go ponownie)'
                 : 'pierwszy rok od wydania: powyżej 20 punktów oznacza cofnięcie uprawnień',
         },
         {

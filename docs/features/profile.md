@@ -118,7 +118,7 @@ usunięte". Gdy konto usuwa instruktor, z kursów jego kursantów znika skopiowa
 przy przypisaniu numer telefonu; nazwisko instruktora zostaje, bo czyta je
 księga.
 
-Ze Strefy Kierowcy usunięcie konta kasuje to, co osoba prowadziła dla siebie:
+Ze Strefy kierowcy usunięcie konta kasuje to, co osoba prowadziła dla siebie:
 deklaracje z notatką, przypomnienia, subskrypcje zmian prawa oraz zapisane i
 ukończone materiały. Opublikowane wpisy zostają, bo czytają je inni, ale bez
 autora i bez jego adresu e-mail i telefonu kontaktowego. Profil kandydata z numerem PKK zostaje, bo numer trafia na urzędową

@@ -37,10 +37,10 @@ export const DECLARATION_STEP_IDS: Record<LearnerDeclarationKind, string> = {
 };
 
 export const DECLARATION_LABELS: Record<LearnerDeclarationKind, string> = {
-    MEDICAL_BOOKED: 'Umówiłem badanie lekarskie',
-    PKK_APPLIED: 'Złożyłem wniosek o PKK',
-    WORD_BOOKED: 'Zapisałem się na egzamin w WORD',
-    DOCUMENT_COLLECTED: 'Odebrałem dokument w urzędzie',
+    MEDICAL_BOOKED: 'Badanie lekarskie umówione',
+    PKK_APPLIED: 'Wniosek o PKK złożony',
+    WORD_BOOKED: 'Egzamin w WORD zarezerwowany',
+    DOCUMENT_COLLECTED: 'Dokument odebrany w urzędzie',
 };
 
 export const learnerDeclarationFormSchema = z.object({

@@ -24,8 +24,7 @@ import { getDriverZoneWaitingTracks } from './lib/panel/waiting-tracks';
 
 export const metadata: Metadata = {
     title: 'Strefa kierowcy',
-    description:
-        'Twoje formalności, terminy i droga do prawa jazdy w jednym miejscu.',
+    description: 'Twoje formalności, terminy i kolejne kroki do prawa jazdy.',
 };
 
 const DriverZonePage = async () => {

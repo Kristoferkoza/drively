@@ -71,7 +71,7 @@ const getDocumentReason = (document: CourseDocument): string => {
         return document.note || 'Szkoła odrzuciła ten dokument.';
     }
 
-    return 'Bez niego szkoła nie zapisze Cię do WORD.';
+    return 'Bez niego szkoła nie zapisze Cię na egzamin w WORD.';
 };
 
 const EXAM_TITLE: Record<
@@ -145,8 +145,8 @@ const getExamMoves = (course: MyCourse, now: Date): DriverZoneMove[] => {
                 ? 'Kolejne podejście do egzaminu w WORD'
                 : 'Kolejne podejście do egzaminu wewnętrznego',
             reason: isState
-                ? 'Tym razem się nie udało, a wiele osób zdaje za kolejnym podejściem. Szkoła umówi z Tobą dodatkowe jazdy, a nowy termin egzaminu rezerwujesz sam.'
-                : 'Tym razem się nie udało, to częsty etap kursu. Szkoła umówi z Tobą dodatkowe jazdy przed kolejnym podejściem.',
+                ? 'Egzamin się nie udał. Szkoła umówi z Tobą dodatkowe jazdy, a nowy termin egzaminu rezerwujesz samodzielnie.'
+                : 'Egzamin się nie udał. Szkoła umówi z Tobą dodatkowe jazdy przed kolejnym podejściem.',
             href: myCourseRoutes.detailsMessages.format({
                 courseUuid: course.uuid,
             }),

@@ -20,7 +20,7 @@ import {
 } from './components/probation-guide-data';
 
 export const metadata: Metadata = {
-    title: 'Okres próbny - Strefa kierowcy',
+    title: 'Strefa kierowcy: okres próbny',
     description:
         'Zasady okresu próbnego dla świeżych kierowców od 4 września 2026: zero alkoholu, punkty karne, ograniczenia B17 i kalkulator Twoich dat.',
 };

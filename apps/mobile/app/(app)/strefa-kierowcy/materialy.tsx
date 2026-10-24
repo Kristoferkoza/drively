@@ -11,7 +11,7 @@ export default function DriverZoneMaterialsScreen() {
 
             {/* The same header the hub above and the article below carry:
                 without it this middle layer read as a different product. */}
-            <ScreenHeader eyebrow="Strefa Kierowcy" title="Materiały" />
+            <ScreenHeader eyebrow="Strefa kierowcy" title="Materiały" />
 
             <View className="flex-1 gap-4 px-5 pt-4">
                 <PostList

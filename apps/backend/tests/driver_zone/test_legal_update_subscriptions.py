@@ -157,7 +157,10 @@ def test_legal_update_subscription_command_creates_single_matching_notification(
     )
     assert notifications.count() == 1
     notification = notifications.get()
-    assert matching_post.title in notification.message
+    assert notification.message == (
+        "Do powiadomienia „Ważne dla kursantów kat. B” pasuje nowa aktualność prawna. "
+        f"To ważny alert prawny. Tytuł: „{matching_post.title}”."
+    )
     assert notification.priority == "high"
     assert notification.status == "warning"
     assert notification.action_url == (
@@ -309,4 +312,8 @@ def test_an_active_alert_beyond_the_previewed_titles_still_makes_the_notificatio
 
     notification = legal_update_notifications(user).get()
     assert notification.title == "Ważna zmiana prawna w Strefie kierowcy"
+    assert notification.message.startswith(
+        "Nowe aktualności prawne pasujące do powiadomienia „Zmiany krajowe”: 4. "
+        "Wśród nich jest ważny alert prawny. Najnowsze: "
+    )
     assert notification.priority == UserNotificationPriority.HIGH

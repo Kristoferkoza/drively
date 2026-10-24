@@ -25,12 +25,12 @@ def build_after_exam_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 24,
             "learning_goal": (
-                "Użytkownik rozumie różnicę między prostymi ofertami po kat. B a ścieżką do kategorii C, C+E lub D."
+                "Zobaczysz różnicę między prostymi ofertami pracy po kat. B a ścieżką do kategorii C, C+E lub D."
             ),
             "practice_tasks": (
                 "Porównaj trzy oferty pracy i wypisz wymagania, których jeszcze nie spełniasz: kategoria, doświadczenie, badania albo dokumenty."
             ),
-            "recommended_after_problem": "Użytkownik zdał egzamin i chce wejść w pracę za kierownicą, ale nie wie od czego zacząć.",
+            "recommended_after_problem": "Pierwsze kroki w pracy za kierownicą zaraz po zdanym egzaminie.",
             "excerpt": (
                 "Przewodnik po pierwszych decyzjach zawodowych: dostawy, kurierka, "
                 "transport ciężki, przewóz osób i kwalifikacje dodatkowe."
@@ -59,12 +59,12 @@ def build_after_exam_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 32,
             "learning_goal": (
-                "Użytkownik zna podstawowe pojęcia związane z kwalifikacjami zawodowymi i wie, o co pytać szkołę lub pracodawcę."
+                "Poznasz podstawowe pojęcia kwalifikacji zawodowych i będziesz wiedzieć, o co pytać szkołę albo pracodawcę."
             ),
             "practice_tasks": (
                 "Zapisz trzy dokumenty, które pojawiają się w interesujących Cię ofertach, i sprawdź, czy dotyczą kategorii C, C+E lub D."
             ),
-            "recommended_after_problem": "Kandydat widzi wymagania typu kod 95 albo karta kierowcy i nie wie, co oznaczają w praktyce.",
+            "recommended_after_problem": "Wymagania typu kod 95 albo karta kierowcy w ofertach pracy, które trudno przełożyć na praktykę.",
             "excerpt": (
                 "Słownik kwalifikacji zawodowych: kod 95, karta kierowcy, "
                 "badania, kwalifikacja wstępna i szkolenie okresowe."
@@ -93,12 +93,12 @@ def build_after_exam_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 20,
             "learning_goal": (
-                "Użytkownik wie, jak przygotować dokumenty, pytania do rekrutera i listę warunków do sprawdzenia w pierwszej pracy."
+                "Przygotujesz dokumenty, pytania do rekrutera i listę warunków do sprawdzenia w pierwszej pracy."
             ),
             "practice_tasks": (
                 "Przed rozmową wypisz pytania o typ umowy, system pracy, wdrożenie, rozliczanie tras, auto służbowe i wymagane dokumenty."
             ),
-            "recommended_after_problem": "Pierwsza aplikacja do pracy kierowcy, brak doświadczenia albo niepewność jak czytać ofertę.",
+            "recommended_after_problem": "Pierwsza aplikacja do pracy kierowcy, brak doświadczenia albo niepewność, jak czytać ofertę.",
             "excerpt": (
                 "Checklista pierwszej aplikacji: dokumenty, pytania do firmy, "
                 "typ umowy, system pracy i elementy, na które warto uważać."
@@ -128,20 +128,20 @@ def build_after_exam_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 16,
             "learning_goal": (
-                "Świeży kierowca wie, co sprawdzić między wynikiem pozytywnym a pierwszą samodzielną jazdą."
+                "Sprawdzisz, co zrobić między wynikiem pozytywnym a pierwszą samodzielną jazdą."
             ),
             "practice_tasks": (
                 "Sprawdź status dokumentu, opłatę, odbiór prawa jazdy, ubezpieczenie auta i zaplanuj pierwszą trasę bez pośpiechu."
             ),
-            "recommended_after_problem": "Użytkownik zdał egzamin i nie wie, kiedy może bezpiecznie zacząć samodzielną jazdę.",
+            "recommended_after_problem": "Niepewność po zdanym egzaminie, kiedy można bezpiecznie zacząć samodzielną jazdę.",
             "excerpt": (
                 "Checklista po wyniku pozytywnym: dokument, opłata, status sprawy, "
-                "auto, OC i spokojny plan pierwszej jazdy."
+                "auto, OC i plan pierwszej jazdy."
             ),
             "content": (
-                "Materiał pokazuje zakres widoku Po zdaniu. Łączy formalności z "
-                "pierwszymi decyzjami praktycznymi, ale nadal odsyła do źródeł i "
-                "przypomina, żeby nie traktować wyniku egzaminu jako końca nauki."
+                "Po wyniku pozytywnym sprawdzaj status dokumentu w profilu kandydata na "
+                "kierowcę i sprawdź, czy auto, którym pojedziesz, ma ważne OC. Pierwszą "
+                "samodzielną trasę zaplanuj w znanej okolicy i poza godzinami szczytu."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -155,27 +155,28 @@ def build_after_exam_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Pierwszy samochód świeżego kierowcy: koszty i kontrola",
+            "title": "Pierwszy samochód początkującego kierowcy: koszty i kontrola",
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 25,
             "learning_goal": (
-                "Świeży kierowca potrafi porównać pierwszy samochód przez koszty, bezpieczeństwo i formalności, a nie tylko cenę zakupu."
+                "Porównasz pierwszy samochód pod kątem kosztów, bezpieczeństwa i formalności, a nie tylko ceny zakupu."
             ),
             "practice_tasks": (
                 "Przygotuj tabelę kosztów: zakup, OC, przegląd, podstawowy serwis, opony, paliwo i rezerwa na pierwsze naprawy."
             ),
             "recommended_after_problem": "Planowanie pierwszego auta bez kontroli kosztów utrzymania i historii pojazdu.",
             "excerpt": (
-                "Poradnik zakupowy dla świeżego kierowcy: budżet, OC, historia auta, "
+                "Poradnik zakupowy dla początkującego kierowcy: budżet, OC, historia auta, "
                 "przegląd, stan opon i realne koszty pierwszych miesięcy."
             ),
             "content": (
-                "Materiał wspiera etap po kursie i pokazuje, że Strefa kierowcy może "
-                "pomagać także po odebraniu dokumentu. Skupia się na decyzjach, które "
-                "mają wpływ na bezpieczeństwo i koszty, nie na promowaniu konkretnych aut."
+                "Cena zakupu to dopiero początek: doliczasz OC, przegląd, opony i "
+                "rezerwę na pierwsze naprawy. Przed zakupem sprawdź historię pojazdu "
+                "w CEPiK po numerze VIN i numerze rejestracyjnym, a samo auto obejrzyj "
+                "z mechanikiem."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -196,7 +197,7 @@ def build_after_exam_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 20,
             "learning_goal": (
-                "Świeży kierowca zna podstawowe kontrole auta i wie, kiedy nie odkładać wizyty w serwisie."
+                "Poznasz podstawowe kontrole auta i będziesz wiedzieć, kiedy nie odkładać wizyty w serwisie."
             ),
             "practice_tasks": (
                 "Sprawdź ciśnienie w oponach, poziom płynu do spryskiwaczy, światła, termin przeglądu i podstawowe kontrolki w instrukcji auta."
@@ -207,8 +208,10 @@ def build_after_exam_material_posts(
                 "przegląd i rzeczy, które warto mieć w bagażniku."
             ),
             "content": (
-                "Materiał nie zastępuje instrukcji pojazdu ani serwisu, ale pomaga "
-                "zbudować podstawowy rytuał kontroli auta po kursie."
+                "Raz w miesiącu sprawdź ciśnienie w oponach i płyn do spryskiwaczy, a "
+                "przed dłuższą trasą także światła. Czerwona kontrolka na desce oznacza, "
+                "że trzeba się zatrzymać i sprawdzić w instrukcji auta, co zgłasza; żółta "
+                "zwykle oznacza, że wizytę w serwisie trzeba umówić wkrótce."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -229,15 +232,15 @@ def build_after_exam_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 22,
             "learning_goal": (
-                "Świeży kierowca planuje pierwsze trasy tak, żeby stopniowo zwiększać trudność zamiast od razu testować wszystkie sytuacje."
+                "Zaplanujesz pierwsze trasy tak, żeby trudność rosła stopniowo, zamiast od razu sprawdzać się we wszystkich sytuacjach."
             ),
             "practice_tasks": (
-                "Zaplanuj trzy trasy: krótka znana okolica, spokojna trasa poza miastem i jazda po zmroku z doświadczonym pasażerem."
+                "Zaplanuj trzy trasy: krótka znana okolica, mało ruchliwa trasa poza miastem i jazda po zmroku z doświadczonym pasażerem."
             ),
             "recommended_after_problem": "Stres przed pierwszymi jazdami bez instruktora albo zbyt ambitne planowanie tras po kursie.",
             "excerpt": (
                 "Plan pierwszych samodzielnych tras: noc, deszcz, autostrada, pasażerowie, "
-                "przerwy i spokojne zwiększanie trudności."
+                "przerwy i stopniowe zwiększanie trudności."
             ),
             "content": (
                 "Materiał przenosi akcent z samego zdania egzaminu na bezpieczne "
@@ -256,14 +259,14 @@ def build_after_exam_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Słownik świeżego kierowcy: OC, AC, SKP i CEPiK",
+            "title": "Słownik początkującego kierowcy: OC, AC, SKP i CEPiK",
             "material_type": DriverZoneMaterialType.ARTICLE,
             "learning_category": DriverZoneLearningCategory.THEORY,
             "course_stage": DriverZoneCourseStage.AFTER_PASSED_EXAM,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (
-                "Świeży kierowca rozumie podstawowe pojęcia związane z autem, ubezpieczeniem i badaniem technicznym."
+                "Zrozumiesz podstawowe pojęcia związane z autem, ubezpieczeniem i badaniem technicznym."
             ),
             "practice_tasks": (
                 "Wybierz pięć pojęć ze słownika i sprawdź, gdzie pojawiają się w dokumentach Twojego auta lub ofercie ubezpieczenia."
@@ -274,9 +277,11 @@ def build_after_exam_material_posts(
                 "dowód rejestracyjny, CEPiK, szkoda, mandat i punkty."
             ),
             "content": (
-                "Materiał uzupełnia statyczny słownik w widoku Po zdaniu i pokazuje, "
-                "że definicje mogą być także normalnymi materiałami edukacyjnymi z "
-                "autorem, oceną i możliwością zapisania na później."
+                "OC jest obowiązkowe dla każdego zarejestrowanego auta i pokrywa szkody, "
+                "które wyrządzisz innym. AC jest dobrowolne i pokrywa szkody we własnym "
+                "aucie. SKP to stacja kontroli pojazdów, w której robisz przegląd, a "
+                "CEPiK to centralna ewidencja, w której zapisuje się przegląd i historia "
+                "pojazdu."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),

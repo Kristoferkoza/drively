@@ -35,7 +35,7 @@ export async function generateMetadata({
     if (!guide) return {};
 
     return publicPageMetadata({
-        title: `${guide.title} - droga do prawa jazdy`,
+        title: `${guide.title}: droga do prawa jazdy`,
         description: guide.lead,
         canonical: driverZoneRoutes.learnerJourneyStep.format({ stepSlug }),
     });

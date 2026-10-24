@@ -86,15 +86,22 @@ def build_legal_update_subscription_notification_message(
     has_important_alert: bool,
 ) -> str:
     preview_titles = ", ".join(f"„{post.title}”" for post in matching_posts)
+    # The count stands after a colon, so the sentence needs no Polish plural form per number.
     if match_count == 1:
-        count_label = "1 nową aktualność prawną"
+        message = f"Do powiadomienia „{subscription.name}” pasuje nowa aktualność prawna."
+        alert_sentence = "To ważny alert prawny."
+        preview_label = "Tytuł"
     else:
-        count_label = f"{match_count} nowe aktualności prawne"
-    message = f"Znaleźliśmy {count_label} pasujące do powiadomienia „{subscription.name}”."
+        message = (
+            f"Nowe aktualności prawne pasujące do powiadomienia „{subscription.name}”: "
+            f"{match_count}."
+        )
+        alert_sentence = "Wśród nich jest ważny alert prawny."
+        preview_label = "Najnowsze"
     if has_important_alert:
-        message = f"{message} Wśród nich jest ważny alert prawny."
+        message = f"{message} {alert_sentence}"
     if preview_titles:
-        message = f"{message} Najnowsze: {preview_titles}."
+        message = f"{message} {preview_label}: {preview_titles}."
     return message
 
 

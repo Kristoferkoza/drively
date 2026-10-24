@@ -21,7 +21,7 @@ import {
 } from './components/after-passing-guide-data';
 
 export const metadata: Metadata = publicPageMetadata({
-    title: 'Po zdaniu egzaminu - odbiór dokumentu, pierwsze kroki kierowcy',
+    title: 'Po zdaniu egzaminu: odbiór dokumentu, pierwsze kroki kierowcy',
     description:
         'Pierwsze kroki po zdanym egzaminie: odbiór prawa jazdy, pierwszy samochód, eksploatacja auta i bezpieczna jazda. Przewodnik bez zakładania konta.',
     canonical: driverZoneRoutes.afterPassing.format(),

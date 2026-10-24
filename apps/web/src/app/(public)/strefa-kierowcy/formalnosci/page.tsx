@@ -20,7 +20,7 @@ import { FormalitySummarySection } from './components/FormalitySummarySection';
 import { formalityShortcuts } from './components/formality-guide-data';
 
 export const metadata: Metadata = publicPageMetadata({
-    title: 'Formalności w kursie prawa jazdy - PKK, WORD, dokumenty',
+    title: 'Formalności w kursie prawa jazdy: PKK, WORD, dokumenty',
     description:
         'PKK, zapis na egzamin, dokumenty, checklisty i najważniejsze kroki formalne w kursie prawa jazdy. Przewodnik bez zakładania konta.',
     canonical: driverZoneRoutes.formalities.format(),
@@ -103,7 +103,7 @@ const DriverZoneFormalitiesPage = async () => {
             <FormalityGlossarySection items={glossaryItems} />
 
             <GuideUsageNotice
-                title="Jak korzystać z formalności?"
+                title="Od czego zacząć"
                 description="Zacznij od PKK i dokumentów startowych, a później przejdź do checklist przed egzaminem. Po ogłoszeniu wyniku wróć do sekcji z kolejnymi krokami, żeby uporządkować termin, opłaty i odbiór dokumentu."
             />
         </div>

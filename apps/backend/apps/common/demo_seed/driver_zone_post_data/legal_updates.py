@@ -32,7 +32,7 @@ def build_demo_legal_update_posts(
             "content": (
                 "Przed zapisem na egzamin państwowy kursant powinien upewnić się, "
                 "że profil PKK, dane osobowe oraz wymagane orzeczenia są kompletne. "
-                "Wpis jest przykładową aktualnością administracyjną w Strefie kierowcy."
+                "Brak orzeczenia albo błąd w danych może oznaczać przesunięcie terminu."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",
@@ -71,7 +71,7 @@ def build_demo_legal_update_posts(
             ),
             "content": (
                 "Profil kandydata na kierowcę porządkuje dane potrzebne szkole jazdy, "
-                "urzędowi i ośrodkowi egzaminowania. W demo przypominamy, że przed "
+                "urzędowi i ośrodkowi egzaminowania. Przed "
                 "ważnymi etapami kursu warto sprawdzić poprawność danych osobowych, "
                 "orzeczeń oraz kategorii prawa jazdy zapisanej w profilu."
             ),
@@ -99,10 +99,11 @@ def build_demo_legal_update_posts(
                 "przygotowania ostatniej powtórki."
             ),
             "content": (
-                "Wpis pokazuje przykładowy format aktualności prawno-organizacyjnej. "
-                "Użytkownik widzi najważniejsze informacje o zapisach, czasie egzaminu, "
-                "dokumentach i przygotowaniu bez mieszania tej treści z materiałami "
-                "od twórców zewnętrznych."
+                "Egzamin teoretyczny rozwiązujesz na komputerze w ośrodku egzaminacyjnym: "
+                "32 pytania w 25 minut. Na pytanie z części podstawowej masz 20 sekund na "
+                "zapoznanie się z treścią i 15 sekund na odpowiedź, w części "
+                "specjalistycznej 50 sekund na całość. Weź dokument tożsamości i przyjdź "
+                "przed wyznaczoną godziną."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",
@@ -128,9 +129,9 @@ def build_demo_legal_update_posts(
                 "i bezpieczne rozpoczęcie samodzielnej jazdy."
             ),
             "content": (
-                "Po zdanym egzaminie kursant zwykle chce wiedzieć, kiedy może odebrać "
-                "dokument i co powinien sprawdzić w urzędzie. Demo wpis pokazuje, że "
-                "Strefa kierowcy może obsługiwać także etap po zakończeniu kursu."
+                "Po zdanym egzaminie ośrodek egzaminacyjny przekazuje wynik do urzędu, "
+                "który zamawia dokument. Status sprawy sprawdzisz w profilu kandydata na "
+                "kierowcę, a dokument odbierzesz w urzędzie, w którym złożono wniosek."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",
@@ -152,16 +153,17 @@ def build_demo_legal_update_posts(
             "kind": DriverZonePostKind.LEGAL_UPDATE,
             "title": "Jak czytać komunikaty o zmianach w egzaminach praktycznych",
             "content_freshness_status": DriverZoneContentFreshnessStatus.ARCHIVAL,
-            "content_freshness_note": "Wpis zostaje widoczny jako materiał wyjaśniający zasady redakcyjne, ale nie opisuje bieżącej zmiany prawnej.",
+            "content_freshness_note": "Wpis wyjaśnia, jak czytać komunikaty, i nie opisuje bieżącej zmiany prawnej.",
             "content_last_reviewed_at": now - timedelta(days=60),
             "excerpt": (
-                f"Wyjaśniamy, dlaczego w {BRAND_NAME} aktualności prawne będą publikowane "
-                "wyłącznie przez administrację i będą wskazywać źródła."
+                "Na co patrzeć w komunikacie o zmianie w egzaminie: kto go wydał, od "
+                "kiedy obowiązuje i na jakiej podstawie."
             ),
             "content": (
-                "Aktualności prawne wymagają szczególnej kontroli jakości. Dlatego "
-                "ten typ treści jest przeznaczony dla administracji serwisu, a wpisy "
-                "powinny mieć jasno wskazaną datę publikacji i źródło."
+                "Zmiana obowiązuje od daty wskazanej w komunikacie, nie od dnia jego "
+                "publikacji. Zanim zmienisz plan nauki, sprawdź, czy komunikat wydał "
+                "ośrodek egzaminacyjny, ministerstwo albo urząd i czy podaje podstawę "
+                "prawną. Wpis w mediach społecznościowych bez źródła to jeszcze nie zmiana."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",
@@ -193,10 +195,11 @@ def build_demo_legal_update_posts(
                 "zdjęcie, urząd i dane, które warto sprawdzić przed wyborem OSK."
             ),
             "content": (
-                "Wpis demonstracyjny porządkuje pierwszy formalny etap kursu. "
-                "Pokazuje, że Strefa kierowcy może prowadzić kursanta od decyzji "
-                "o kursie do kompletnego profilu PKK bez mieszania tej treści z "
-                "ofertą konkretnej szkoły jazdy."
+                "Profil kandydata na kierowcę zakładasz w urzędzie przed zapisem do "
+                "szkoły. Potrzebujesz orzeczenia lekarskiego, aktualnego zdjęcia i "
+                "dokumentu tożsamości, a osoba niepełnoletnia także zgody rodzica lub "
+                "opiekuna. Wniosek złożysz w urzędzie albo przez internet, a numer PKK "
+                "podasz szkole przy zapisie."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",
@@ -224,15 +227,16 @@ def build_demo_legal_update_posts(
         },
         {
             "kind": DriverZonePostKind.LEGAL_UPDATE,
-            "title": "Jak zapisać się na egzamin w WORD bez chaosu",
+            "title": "Jak zapisać się na egzamin w WORD",
             "excerpt": (
                 "Krok po kroku: potwierdzenie gotowości, dokumenty, wybór terminu, "
                 "opłata i sprawdzenie danych przed egzaminem państwowym."
             ),
             "content": (
-                "Wpis pokazuje przykładowy poradnik organizacyjny dla osób, które "
-                "kończą kurs i chcą zapisać się do WORD. Rozdziela kwestie formalne "
-                "od samego przygotowania merytorycznego do egzaminu."
+                "Na egzamin państwowy zapiszesz się w WORD osobiście, telefonicznie albo "
+                "przez internet, gdy szkoła potwierdzi ukończenie kursu w profilu PKK. "
+                "Przy zapisie wybierasz termin i wnosisz opłatę. Zasady zmiany terminu "
+                "bez utraty opłaty sprawdź w regulaminie swojego ośrodka."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",
@@ -263,13 +267,14 @@ def build_demo_legal_update_posts(
             "kind": DriverZonePostKind.LEGAL_UPDATE,
             "title": "Co zrobić po niezdanym egzaminie państwowym",
             "excerpt": (
-                "Spokojny plan po wyniku negatywnym: analiza arkusza, rozmowa z "
+                "Plan po wyniku negatywnym: analiza arkusza, rozmowa z "
                 "instruktorem, dobór jazd dodatkowych i ponowny termin."
             ),
             "content": (
-                "Wpis pokazuje, jak Strefa kierowcy może wspierać użytkownika także "
-                "po niezdanym egzaminie. Nie obiecuje szybkiego sukcesu, tylko porządkuje "
-                "kolejność działań i zachęca do pracy na konkretnych błędach."
+                "Po niezdanym egzaminie od razu zapisz, za co egzaminator go przerwał "
+                "albo które zadania ocenił negatywnie. Z tą listą idź do instruktora, "
+                "umów jazdy dodatkowe pod te sytuacje, a nowy termin w WORD wybierz, "
+                "gdy błędy przestaną się powtarzać."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",

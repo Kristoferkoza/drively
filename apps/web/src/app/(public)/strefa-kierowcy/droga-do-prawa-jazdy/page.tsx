@@ -17,7 +17,7 @@ import { PublicDriverZoneJoinCta } from '../components/PublicDriverZoneJoinCta';
 import { PublicGuideHeader } from '../components/PublicGuideHeader';
 
 export const metadata: Metadata = publicPageMetadata({
-    title: 'Droga do prawa jazdy - plan krok po kroku',
+    title: 'Droga do prawa jazdy: plan krok po kroku',
     description:
         'Uporządkowany plan zdobycia prawa jazdy: PKK, wybór szkoły, teoria, praktyka, egzamin i pierwsze kroki po zdaniu. Czytasz bez zakładania konta.',
     canonical: driverZoneRoutes.learnerJourney.format(),
@@ -48,7 +48,7 @@ const LearnerJourneyPage = async () => {
                 <div className="space-y-1">
                     <Heading level={2}>Plan krok po kroku</Heading>
                     <p className="text-muted-foreground max-w-3xl text-sm">
-                        Każdy krok prowadzi do konkretnej funkcji: preferencji,
+                        Każdy krok prowadzi do konkretnego miejsca: preferencji,
                         wyszukiwarki szkół, materiałów albo modułu kursu.
                         Przechodź po kolei albo wskocz od razu do etapu, na
                         którym jesteś.

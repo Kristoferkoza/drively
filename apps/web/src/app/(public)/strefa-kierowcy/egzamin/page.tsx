@@ -26,7 +26,7 @@ import {
 } from './components/exam-guide-data';
 
 export const metadata: Metadata = publicPageMetadata({
-    title: 'Egzamin na prawo jazdy - checklisty, typowe błędy, przygotowanie',
+    title: 'Egzamin na prawo jazdy: checklisty, typowe błędy, przygotowanie',
     description:
         'Checklisty, plan ostatniego tygodnia, typowe błędy na egzaminie i materiały do przygotowania. Przewodnik bez zakładania konta.',
     canonical: driverZoneRoutes.exam.format(),
@@ -134,7 +134,7 @@ const DriverZoneExamPage = async () => {
             />
 
             <GuideUsageNotice
-                title="Jak korzystać z tej strony?"
+                title="Od czego zacząć"
                 description="Zacznij od checklisty, a później wybierz materiały do teorii lub praktyki według tego, co sprawia Ci najwięcej trudności. Po egzaminie wróć do sekcji z analizą wyniku i kolejnymi krokami."
             />
         </div>

@@ -16,7 +16,7 @@ szkola rozlicza swoja czesc w panelu finansow.
 - **Uslugi dodatkowe szkoly** - np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin; mozna je kupic razem z kursem albo samodzielnie.
 - **Subskrypcja teorii** - dostep do modulu teorii na wybrany okres.
 
-Płatne materiały w Strefie Kierowcy stały tu wcześniej jako czwarta pozycja.
+Płatne materiały w Strefie kierowcy stały tu wcześniej jako czwarta pozycja.
 Nie są odroczone, tylko usunięte z kodu 2026-09-02 razem z atrybutem ceny
 (`PRODUCT.md` §9), więc nie wracają w 2027 z resztą tej listy.
 

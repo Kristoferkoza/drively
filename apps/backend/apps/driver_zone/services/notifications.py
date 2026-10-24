@@ -17,7 +17,7 @@ def get_submission_decision_action(post) -> tuple[str, str]:
     """A published post opens itself; the author has no screen of their own submissions yet."""
     if post.status == DriverZonePostStatus.PUBLISHED:
         return _PUBLISHED_POST_URLS[post.kind].format(uuid=post.uuid), "Zobacz publikację"
-    return DRIVER_ZONE_HUB_URL, "Otwórz Strefę Kierowcy"
+    return DRIVER_ZONE_HUB_URL, "Otwórz Strefę kierowcy"
 
 
 def get_driver_zone_post_kind_label(kind: str) -> str:

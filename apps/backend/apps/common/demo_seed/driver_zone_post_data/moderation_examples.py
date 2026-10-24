@@ -31,9 +31,8 @@ def build_demo_moderation_example_posts(
                 "Szkic z monitoringu źródeł prawnych, czekający na przejrzenie " "przez redakcję."
             ),
             "content": (
-                "Monitoring wykrył zmianę w komunikacie WORD. Tekst pochodzi "
-                "z automatu i nie jest opublikowany: redaktor poprawia go "
-                "formularzem w kolejce, a potem publikuje albo odrzuca."
+                "WORD zapowiedział zmianę opłaty za egzamin praktyczny. Kwotę i "
+                "datę obowiązywania trzeba potwierdzić w komunikacie źródłowym."
             ),
             "author": None,
             "author_name": EDITORIAL_AGENT_AUTHOR_NAME,
@@ -48,26 +47,27 @@ def build_demo_moderation_example_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "status": DriverZonePostStatus.PENDING,
-            "title": "Zgłoszenie demo: mapa trudnych rond w centrum miasta",
+            "title": "Mapa trudnych rond w centrum miasta",
             "material_type": DriverZoneMaterialType.EXAM_ROUTE,
             "learning_category": DriverZoneLearningCategory.ROUNDABOUTS,
             "course_stage": DriverZoneCourseStage.BEFORE_STATE_EXAM,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.ADVANCED,
             "estimated_learning_minutes": 60,
             "learning_goal": (
-                "Kursant potrafi przeanalizować trudne rondo i zaplanować właściwy tor jazdy przed jazdą egzaminacyjną."
+                "Przeanalizujesz trudne rondo i zaplanujesz właściwy tor jazdy przed jazdą egzaminacyjną."
             ),
             "practice_tasks": (
                 "Wybierz jedno trudne rondo z mapy i opisz w punktach pas, obserwację, sygnalizację oraz możliwe błędy."
             ),
             "recommended_after_problem": "Powtarzające się błędy na rondach i niepewność na trasach egzaminacyjnych.",
             "excerpt": (
-                "Przykładowe zgłoszenie oczekujące na moderację, niewidoczne na "
-                "publicznych listach Strefy kierowcy."
+                "Ronda z tras egzaminacyjnych z zaznaczonymi pasami, miejscami "
+                "obserwacji i momentem włączenia kierunkowskazu."
             ),
             "content": (
-                "Ten wpis pokazuje przyszły stan kolejki moderacji dla materiałów "
-                "dodawanych przez użytkowników zewnętrznych."
+                "Na mapie zaznaczono pięć rond w centrum miasta, na których kursanci "
+                "najczęściej wybierają zły pas. Przy każdym jest opis toru jazdy dla "
+                "skrętu w lewo, jazdy prosto i zawracania."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -79,15 +79,11 @@ def build_demo_moderation_example_posts(
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
             "status": DriverZonePostStatus.CHANGES_REQUESTED,
-            "title": "Demo do poprawek: poradnik jazdy po rondach",
-            "excerpt": (
-                "Przykładowe zgłoszenie, które moderator oddał autorowi do "
-                "uzupełnienia zamiast od razu odrzucać."
-            ),
+            "title": "Poradnik jazdy po rondach",
+            "excerpt": ("Jak wybrać pas przed wjazdem na rondo i kiedy sygnalizować zjazd."),
             "content": (
-                "Ten wpis pokazuje status Wymaga poprawek w widoku autora. "
-                "Treść jest niewidoczna publicznie, ale autor może zobaczyć "
-                "notatkę moderatora i przygotować lepszą wersję zgłoszenia."
+                "Przed wjazdem na rondo wybierz pas według znaków, a nie według tego, "
+                "gdzie stoją inni. Kierunkowskaz w prawo włącz przed swoim zjazdem."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -99,10 +95,10 @@ def build_demo_moderation_example_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 35,
             "learning_goal": (
-                "Kursant potrafi przeanalizować rondo i wskazać najczęstsze błędy przed kolejną jazdą."
+                "Przeanalizujesz rondo i wskażesz najczęstsze błędy przed kolejną jazdą."
             ),
             "practice_tasks": (
-                "Dopisz checklistę obserwacji i przykłady sytuacji egzaminacyjnych na rondzie."
+                "Wypisz, na co patrzysz przed wjazdem, na rondzie i przy zjeździe, i porównaj to z uwagami instruktora."
             ),
             "recommended_after_problem": "Niepewność przy wyborze pasa i zjazdu z ronda.",
             "tags": ["ronda", "egzamin-praktyczny"],
@@ -114,14 +110,12 @@ def build_demo_moderation_example_posts(
         {
             "kind": DriverZonePostKind.LEGAL_UPDATE,
             "status": DriverZonePostStatus.ARCHIVED,
-            "title": "Archiwalne demo: przykładowy komunikat organizacyjny WORD",
-            "excerpt": (
-                "Przykładowa archiwalna aktualność, ukryta z publicznych list, ale "
-                "zostawiona do testów statusów moderacji."
-            ),
+            "title": "Komunikat WORD o godzinach obsługi kandydatów",
+            "excerpt": ("Dawne godziny obsługi kandydatów w okienku WORD."),
             "content": (
-                "Archiwizacja pozwala ukryć treść bez usuwania historii. Wpis nie "
-                "powinien pojawiać się w publicznym API opublikowanych postów."
+                "WORD przyjmował kandydatów w okienku od poniedziałku do piątku, od "
+                "8:00 do 16:00. Te godziny już nie obowiązują, aktualne znajdziesz w "
+                "nowszym komunikacie ośrodka."
             ),
             "author": editorial_author,
             "author_name": f"Redakcja {BRAND_NAME}",

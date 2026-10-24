@@ -86,7 +86,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         stage: 'Teoria',
         title: 'Ułóż naukę teorii',
         description:
-            'Połącz materiały ze Strefy Kierowcy z modułem teorii, żeby regularnie ćwiczyć testy i nie zostawiać nauki na ostatni tydzień.',
+            'Połącz materiały ze Strefy kierowcy z nauką teorii, żeby regularnie ćwiczyć testy i nie zostawiać nauki na ostatni tydzień.',
         checklist: [
             'ustal dzienny czas nauki',
             'przerabiaj tematy z największym ryzykiem błędów',
@@ -132,7 +132,7 @@ export const learnerJourneySteps: LearnerJourneyStep[] = [
         stage: 'Egzamin',
         title: 'Przygotuj ostatni tydzień przed WORD',
         description:
-            'Zbierz materiały egzaminacyjne, najczęstsze błędy i checklistę gotowości w jednym miejscu, zanim wybierzesz termin egzaminu.',
+            'Przejrzyj materiały egzaminacyjne, najczęstsze błędy i checklistę gotowości, zanim wybierzesz termin egzaminu.',
         checklist: [
             'powtórz najczęstsze błędy praktyczne',
             'sprawdź, co zabrać na egzamin',

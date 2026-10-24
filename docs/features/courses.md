@@ -394,7 +394,7 @@ do karty „Płatność”. Karty jazd podpisane przez instruktora tworzą jedn�
 z ich liczbą, prowadzącą do „Karty jazd do podpisu”. Odrzucona płatność online
 dołączy do tej listy razem z modułem płatności. Pełna lista
 (do trzech pozycji) stoi na górze **Przeglądu** kursu i tam prowadzi odnośnik
-ze strony głównej, także w pilocie, w którym Strefa Kierowcy jest wyłączona.
+ze strony głównej, także w pilocie, w którym Strefa kierowcy jest wyłączona.
 Gdy wśród pozostałych zadań jest decyzja z terminem, odnośnik ją nazywa
 („Odpowiedz na propozycję, do 08.10”), w przeciwnym razie „Zobacz N
 pozostałych zadań”.

@@ -64,8 +64,7 @@ export const ExamMistakesSection = ({ mistakes }: ExamMistakesSectionProps) => (
         <div className="space-y-1">
             <Heading level={2}>Najczęstsze błędy do przepracowania</Heading>
             <p className="text-muted-foreground max-w-3xl text-sm">
-                To baza problemów zarządzana z panelu administracyjnego. Każdy
-                błąd może prowadzić do materiałów, jazdy kontrolnej albo rozmowy
+                Każdy błąd prowadzi do materiałów, jazdy kontrolnej albo rozmowy
                 z instruktorem.
             </p>
         </div>
@@ -79,7 +78,7 @@ export const ExamMistakesSection = ({ mistakes }: ExamMistakesSectionProps) => (
             <Card>
                 <CardHeader>
                     <p className="text-muted-foreground text-sm">
-                        Baza błędów egzaminacyjnych jest jeszcze uzupełniana.
+                        Lista błędów egzaminacyjnych jest jeszcze uzupełniana.
                         Wróć do sekcji materiałów, żeby znaleźć poradniki przed
                         egzaminem.
                     </p>

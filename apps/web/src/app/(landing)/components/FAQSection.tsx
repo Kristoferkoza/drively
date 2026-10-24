@@ -26,7 +26,7 @@ const faqs: Faq[] = [
         question: 'Czy aplikacja jest naprawdę darmowa?',
         // An account without theory access gets 403 on the question bank and the
         // daily free exams, so the paid part is the core of learning theory.
-        answer: `Konto i ${formatFreeExamAttempts(FULL_MOCK_EXAM_FORMS)} dziennie są bezpłatne. Nauka bez limitu, cała baza pytań, powtórka błędów i ćwiczenia po kategoriach, wymaga dostępu do nauki teorii.${isModuleEnabled('marketplace') ? ' Materiały w Strefie Kierowcy kupujesz osobno.' : ''}`,
+        answer: `Konto i ${formatFreeExamAttempts(FULL_MOCK_EXAM_FORMS)} dziennie są bezpłatne. Nauka bez limitu, cała baza pytań, powtórka błędów i ćwiczenia po kategoriach, wymaga dostępu do nauki teorii.${isModuleEnabled('marketplace') ? ' Materiały w Strefie kierowcy kupujesz osobno.' : ''}`,
     },
     {
         question: 'Skąd pochodzą pytania?',

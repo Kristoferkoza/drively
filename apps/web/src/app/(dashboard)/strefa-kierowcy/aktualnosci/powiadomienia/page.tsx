@@ -31,7 +31,7 @@ import type {
 import { LegalUpdateSubscriptionCreateForm } from './components/LegalUpdateSubscriptionCreateForm';
 
 export const metadata: Metadata = {
-    title: 'Powiadomienia o zmianach prawnych - Strefa kierowcy',
+    title: 'Strefa kierowcy: powiadomienia o zmianach prawnych',
 };
 
 const getOptionLabel = (options: SelectOption[], value: string): string => {
@@ -115,9 +115,9 @@ const LegalUpdateSubscriptionCard = ({
                 </form>
                 <ConfirmDeleteButton
                     action={deleteAction}
-                    title="Usunąć subskrypcję?"
-                    description="Subskrypcja zostanie trwale usunięta i nie dostaniesz już powiadomień o pasujących zmianach w przepisach. Tej operacji nie można cofnąć."
-                    confirmLabel="Usuń subskrypcję"
+                    title="Usunąć powiadomienie?"
+                    description="Powiadomienie zostanie trwale usunięte i nie dostaniesz już wiadomości o pasujących zmianach w przepisach. Tej operacji nie można cofnąć."
+                    confirmLabel="Usuń powiadomienie"
                 />
             </CardContent>
         </Card>

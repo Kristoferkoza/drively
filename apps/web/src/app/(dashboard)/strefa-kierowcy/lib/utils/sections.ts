@@ -12,14 +12,14 @@ const DRIVER_ZONE_EDUCATIONAL_MATERIALS_SECTION: DriverZoneSectionDefinition = {
     description:
         'Nagrania, poradniki i dodatkowe materiały od instruktorów oraz twórców związanych z nauką jazdy.',
     detailsDescription:
-        'Sprawdzone materiały, nagrania i poradniki, które pomagają utrwalić wiedzę z kursu oraz przygotować się do egzaminu.',
+        'Materiały, nagrania i poradniki, które pomagają utrwalić wiedzę z kursu oraz przygotować się do egzaminu.',
     icon: GraduationCap,
     color: 'navy',
     href: driverZoneRoutes.educationalMaterials.format(),
     actionLabel: 'Przejdź do materiałów',
     emptyTitle: 'Brak opublikowanych materiałów',
     emptyDescription:
-        'Po akceptacji przez moderację nowe materiały edukacyjne pojawią się w tej sekcji.',
+        'Gdy nowe materiały zostaną opublikowane, znajdziesz je w tej sekcji.',
     badgeVariant: 'default',
     detailsHref: (postUuid) =>
         driverZoneRoutes.educationalMaterialDetails.format({ postUuid }),
@@ -36,7 +36,8 @@ const DRIVER_ZONE_LEGAL_UPDATES_SECTION: DriverZoneSectionDefinition = {
     href: driverZoneRoutes.legalUpdates.format(),
     actionLabel: 'Przejdź do aktualności',
     emptyTitle: 'Brak aktualności prawnych',
-    emptyDescription: `Nowe komunikaty pojawią się tutaj po publikacji przez administrację ${BRAND_NAME}.`,
+    emptyDescription:
+        'Gdy nowe komunikaty zostaną opublikowane, znajdziesz je w tej sekcji.',
     badgeVariant: 'pending',
     detailsHref: (postUuid) =>
         driverZoneRoutes.legalUpdateDetails.format({ postUuid }),

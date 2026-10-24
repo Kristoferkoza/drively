@@ -35,7 +35,7 @@ export default function SavedMaterialsScreen() {
             {/* The count waits for the data:
                 a zero from a failed request would claim the list is empty. */}
             <ScreenHeader
-                eyebrow="Strefa Kierowcy"
+                eyebrow="Strefa kierowcy"
                 title="Zapisane"
                 stats={
                     saved.data

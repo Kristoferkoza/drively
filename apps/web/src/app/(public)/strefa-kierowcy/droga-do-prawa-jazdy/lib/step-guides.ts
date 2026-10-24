@@ -96,7 +96,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
         stepId: 'school',
         slug: 'wybor-szkoly',
         title: 'Wybór szkoły jazdy',
-        lead: 'Szkoła decyduje o tym, ile razy podejdziesz do egzaminu, a nie tylko o tym, ile zapłacisz. Trzy rzeczy odróżniają od siebie oferty, które na pierwszy rzut oka wyglądają tak samo.',
+        lead: 'Od szkoły zależy cena kursu, ale też to, ile razy podejdziesz do egzaminu. Oferty, które na pierwszy rzut oka wyglądają tak samo, różnią się w trzech rzeczach.',
         now: {
             title: 'Co teraz',
             items: [
@@ -122,7 +122,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
             ],
         },
         tips: [
-            'Umowa jest dokumentem, a nie formalnością. Sprawdź w niej zasady zwrotu przy rezygnacji i to, jak długo szkoła gwarantuje cenę jazd dodatkowych.',
+            'Przeczytaj umowę przed podpisaniem. Sprawdź w niej zasady zwrotu przy rezygnacji i to, jak długo szkoła gwarantuje cenę jazd dodatkowych.',
             'Szkoła bliżej domu wygrywa z tańszą po drugiej stronie miasta częściej, niż się wydaje: trzydzieści godzin jazd to trzydzieści dojazdów.',
         ],
     },
@@ -145,7 +145,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
             items: [
                 'Numeru PKK do zapisu na egzamin.',
                 'Opłaty za egzamin teoretyczny, wnoszonej do WORD-u przed terminem.',
-                'Dokumentu tożsamości w dniu egzaminu, bez niego nie zostaniesz wpuszczony na salę.',
+                'Dokumentu tożsamości w dniu egzaminu, bez niego nie wejdziesz na salę.',
             ],
         },
         next: {
@@ -164,7 +164,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
         stepId: 'practice',
         slug: 'jazdy',
         title: 'Jazdy z instruktorem',
-        lead: 'Ustawowe minimum godzin nie jest miarą gotowości, tylko warunkiem dopuszczenia. Ta część kursu decyduje o tym, ile razy podejdziesz do egzaminu praktycznego.',
+        lead: 'Ustawowe minimum godzin to warunek dopuszczenia do egzaminu, nie miara gotowości. Ta część kursu decyduje o tym, ile razy podejdziesz do egzaminu praktycznego.',
         now: {
             title: 'Co teraz',
             items: [
@@ -192,7 +192,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
             ],
         },
         tips: [
-            'Umów jazdy o tej porze dnia, o której planujesz egzamin. Ten sam skrzyżowanie o 8 rano i o 14 to dwie różne sytuacje drogowe.',
+            'Umów jazdy o tej porze dnia, o której planujesz egzamin. To samo skrzyżowanie o 8 rano i o 14 to dwie różne sytuacje drogowe.',
             'Jeśli instruktor Ci nie odpowiada, poproś o zmianę zamiast kończyć kurs w milczeniu. Szkoły robią to rutynowo i nie jest to skarga.',
             'Jazda dodatkowa kupiona przed egzaminem jest tańsza niż drugie podejście do egzaminu razem z tygodniami czekania na termin.',
         ],
@@ -208,18 +208,17 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
                 'Sprawdź w profilu PKK, czy szkoła zamknęła kurs. Bez tego zapis na egzamin praktyczny jest niemożliwy.',
                 'Zapisz się na termin w WORD i wnieś opłatę egzaminacyjną. Terminy w dużych miastach potrafią być odległe, więc rezerwuj z zapasem.',
                 'Powtórz zadania z placu manewrowego: przygotowanie pojazdu, sprawdzenie stanu technicznego i pierwszy manewr.',
-                'Przećwiczyć obserwację na głos z instruktorem. Egzaminator ocenia to, co widzi, a nie to, co pomyślałeś.',
+                'Przećwicz obserwację na głos z instruktorem. Egzaminator ocenia tylko to, co widzi i słyszy.',
                 'Zaplanuj dojazd tak, żeby być w WORD-zie kwadrans wcześniej, bez pośpiechu i bez szukania parkingu.',
             ],
         },
         needs: {
             title: 'Czego potrzebujesz',
             items: [
-                'Dokumentu tożsamości ze zdjęciem, bez niego nie zostaniesz dopuszczony.',
+                'Dokumentu tożsamości ze zdjęciem, bez niego nie przystąpisz do egzaminu.',
                 'Okularów albo soczewek, jeśli masz wpisaną korekcję wzroku.',
                 'Opłaty za egzamin praktyczny, wniesionej przed terminem.',
                 'Złożonego oświadczenia o miejscu zamieszkania na terytorium Polski. Od 3 września 2026 r. składa się je pod rygorem odpowiedzialności karnej, najpóźniej w dniu przystąpienia do egzaminu państwowego albo odbioru prawa jazdy (art. 11 ust. 1a ustawy o kierujących pojazdami). Jest częścią nowego wzoru wniosku, a urząd odnotowuje jego złożenie w profilu PKK.',
-                'Spokojnej głowy: egzamin trwa około czterdziestu minut, a większość błędów krytycznych zdarza się w pierwszych pięciu.',
             ],
         },
         next: {
@@ -231,7 +230,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
             ],
         },
         tips: [
-            'Egzaminator nie może Cię zaskoczyć trasą, ale może polecić manewr w miejscu, którego nie ćwiczyłeś. Pytaj instruktora o zadania z placu, a nie tylko o miasto.',
+            'Egzaminator nie może Cię zaskoczyć trasą, ale może polecić manewr w miejscu, które widzisz pierwszy raz. Pytaj instruktora o zadania z placu, a nie tylko o miasto.',
             'Poprawka po niezdanym egzaminie kosztuje tyle co pierwsze podejście. Warto wrócić na jedną jazdę pomiędzy, zamiast umawiać termin od razu.',
             'Zabierz ze sobą wodę i coś do jedzenia. Poślizg w harmonogramie WORD-u o godzinę nie jest niczym niezwykłym.',
         ],
@@ -240,7 +239,7 @@ export const learnerJourneyStepGuides: LearnerJourneyStepGuide[] = [
         stepId: 'after-passing',
         slug: 'odbior-i-okres-probny',
         title: 'Odbiór dokumentu i okres próbny',
-        lead: 'Zdany egzamin to nie koniec formalności. Prawo jazdy trzeba jeszcze odebrać, a pierwsze dwa lata za kierownicą mają własne zasady, których złamanie kosztuje więcej niż zwykle.',
+        lead: 'Po zdanym egzaminie prawo jazdy trzeba jeszcze odebrać, a pierwsze dwa lata za kierownicą mają własne zasady, których złamanie kosztuje więcej niż zwykle.',
         now: {
             title: 'Co teraz',
             items: [

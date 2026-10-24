@@ -28,7 +28,7 @@ export const FormalitySummarySection = ({
             variant="card"
             label="Słownik"
             value={glossaryCount}
-            helper="Najważniejsze pojęcia formalne zebrane w jednym miejscu."
+            helper="Krótkie wyjaśnienia pojęć z urzędu, PKK i WORD."
         />
     </section>
 );

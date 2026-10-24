@@ -1,7 +1,6 @@
 import { DriverZoneSection } from '@/app/(dashboard)/strefa-kierowcy/components/DriverZoneSection';
 import type { DriverZonePost } from '@/app/(dashboard)/strefa-kierowcy/lib/schemas';
 import type { DriverZoneSectionDefinition } from '@/app/(dashboard)/strefa-kierowcy/lib/utils';
-import { BRAND_NAME } from '@/lib/brand';
 
 interface ExamMaterialsSectionsProps {
     materialSection: DriverZoneSectionDefinition;
@@ -22,7 +21,7 @@ export const ExamMaterialsSections = ({
             posts={checklistMaterials}
             showHeader={false}
             emptyTitle="Brak checklist egzaminacyjnych"
-            emptyDescription={`Checklisty przed teorią i praktyką pojawią się tutaj po publikacji przez zespół ${BRAND_NAME}.`}
+            emptyDescription="Gdy checklisty przed teorią i praktyką zostaną opublikowane, znajdziesz je w tej sekcji."
         />
 
         <section className="grid gap-6 xl:grid-cols-2">

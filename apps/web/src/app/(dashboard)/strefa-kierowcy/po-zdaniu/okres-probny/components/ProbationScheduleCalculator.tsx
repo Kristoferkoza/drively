@@ -136,7 +136,7 @@ export const ProbationScheduleCalculator = () => {
                                 }
                                 description={
                                     hasTemporaryELicense
-                                        ? 'Okno punktowe (20 punktów) będzie mimo to liczone od faktycznej daty wydania dokumentu - sprawdź je ponownie, gdy je odbierzesz.'
+                                        ? 'Okno punktowe (20 punktów) będzie mimo to liczone od faktycznej daty wydania dokumentu. Sprawdź je ponownie, gdy go odbierzesz.'
                                         : undefined
                                 }
                             />

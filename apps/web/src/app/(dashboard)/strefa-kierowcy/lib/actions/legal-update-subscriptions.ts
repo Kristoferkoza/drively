@@ -20,7 +20,7 @@ import { getLegalUpdateSubscriptionRevalidationPaths } from './revalidation-path
 const INVALID_SUBSCRIPTION_DATA_MESSAGE =
     'Nieprawidłowe dane powiadomienia o zmianach prawnych.';
 const UNEXPECTED_SUBSCRIPTION_ERROR_MESSAGE =
-    'Nie udało się zapisać subskrypcji aktualizacji prawnych.';
+    'Nie udało się zapisać powiadomienia o zmianach prawnych.';
 
 const SUBSCRIPTION_FIELD_MAP: Partial<
     Record<string, LegalUpdateSubscriptionFormField>

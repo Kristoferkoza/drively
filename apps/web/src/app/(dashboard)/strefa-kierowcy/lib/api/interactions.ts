@@ -77,7 +77,7 @@ export const createLegalUpdateSubscriptionService = async (
 
     await ensureDriverZoneMutationResponse(
         response,
-        'Nie udało się zapisać subskrypcji aktualizacji prawnych.',
+        'Nie udało się zapisać powiadomienia o zmianach prawnych.',
     );
 
     return driverZoneLegalUpdateSubscriptionSchema.parse(await response.json());
@@ -96,7 +96,7 @@ export const updateLegalUpdateSubscriptionService = async (
 
     await ensureDriverZoneMutationResponse(
         response,
-        'Nie udało się zapisać subskrypcji aktualizacji prawnych.',
+        'Nie udało się zapisać powiadomienia o zmianach prawnych.',
     );
 
     return driverZoneLegalUpdateSubscriptionSchema.parse(await response.json());
@@ -113,7 +113,7 @@ export const deleteLegalUpdateSubscriptionService = async (
 
     await ensureDriverZoneMutationResponse(
         response,
-        'Nie udało się usunąć subskrypcji aktualizacji prawnych.',
+        'Nie udało się usunąć powiadomienia o zmianach prawnych.',
     );
 };
 

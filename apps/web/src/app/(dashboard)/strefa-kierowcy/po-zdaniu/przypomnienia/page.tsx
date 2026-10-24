@@ -31,7 +31,7 @@ import { ReminderCreateForm } from './components/ReminderCreateForm';
 import { getReminderTypeLabel } from './components/reminder-options';
 
 export const metadata: Metadata = {
-    title: 'Przypomnienia kierowcy - Strefa kierowcy',
+    title: 'Strefa kierowcy: przypomnienia',
 };
 
 const getRepeatLabel = (months: number | null): string => {
@@ -166,9 +166,9 @@ const DriverZoneRemindersPage = async () => {
                 <div className="space-y-1">
                     <Heading level={2}>Moje przypomnienia</Heading>
                     <p className="text-muted-foreground text-sm">
-                        Aktywne przypomnienia są sprawdzane cyklicznie. Gdy
-                        termin zbliży się do wybranego progu, {BRAND_NAME} doda
-                        wpis w skrzynce powiadomień.
+                        Gdy do terminu aktywnego przypomnienia zostanie tyle
+                        dni, ile wybierzesz, dostaniesz powiadomienie w
+                        skrzynce.
                     </p>
                 </div>
 

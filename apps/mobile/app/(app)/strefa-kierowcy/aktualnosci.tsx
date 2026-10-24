@@ -12,7 +12,7 @@ export default function DriverZoneLegalUpdatesScreen() {
             {/* The same header the hub above and the article below carry:
                 without it this middle layer read as a different product. */}
             <ScreenHeader
-                eyebrow="Strefa Kierowcy"
+                eyebrow="Strefa kierowcy"
                 title="Aktualności prawne"
             />
 

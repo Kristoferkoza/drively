@@ -21,7 +21,7 @@ export const probationRules: ProbationRule[] = [
     {
         title: 'Zero alkoholu',
         description:
-            'Przez cały okres próbny obowiązuje 0,0 promila alkoholu i zero substancji działających podobnie (art. 91 ust. 4). Bez wyjątków, a złamanie tego zakazu nie kończy się mandatem, tylko cofnięciem uprawnień (art. 103 ust. 1 pkt 3 lit. b).',
+            'Przez cały okres próbny obowiązuje 0,0 promila alkoholu i zero substancji działających podobnie (art. 91 ust. 4). Bez wyjątków: złamanie tego zakazu oznacza cofnięcie uprawnień (art. 103 ust. 1 pkt 3 lit. b).',
         icon: CircleOff,
         color: 'red',
     },
@@ -56,7 +56,7 @@ export const probationRules: ProbationRule[] = [
     {
         title: 'B17: pasażer-opiekun przez pierwsze 6 miesięcy',
         description:
-            'Prawo jazdy zdobyte przed 18. urodzinami: przez pierwsze 6 miesięcy od jego wydania, nie dłużej niż do 18. urodzin, z przodu musi siedzieć pasażer spełniający warunki opiekuna - co najmniej 25 lat, kat. B nieprzerwanie od 5 lat, bez zakazu prowadzenia pojazdów i trzeźwy (art. 8a ust. 1 pkt 2 i ust. 2).',
+            'Prawo jazdy zdobyte przed 18. urodzinami: przez pierwsze 6 miesięcy od jego wydania, nie dłużej niż do 18. urodzin, z przodu musi siedzieć pasażer spełniający warunki opiekuna. Opiekun ma co najmniej 25 lat, kat. B nieprzerwanie od 5 lat, nie ma zakazu prowadzenia pojazdów i jest trzeźwy (art. 8a ust. 1 pkt 2 i ust. 2).',
         icon: Users,
         color: 'green',
     },
@@ -71,8 +71,8 @@ export const probationRules: ProbationRule[] = [
 
 export const probationCoverageFacts: string[] = [
     'Okres próbny obejmuje osoby, które po raz pierwszy uzyskały prawo jazdy kat. B od 4 września 2026 r. Kto uzyskał je między 3 marca a 3 września 2026 r., okresem próbnym objęty nie jest (art. 16a ustawy).',
-    'Datę graniczną podawano też jako 3 września i tak mówił rzecznik ministerstwa. Na 4 września wskazują trzy akty: komunikat o gotowości ewidencji kierowców (Dz.U. 2026 poz. 743) oraz oba wrześniowe rozporządzenia (Dz.U. 2026 poz. 1118 i poz. 1162). Jeśli odebrałeś dokument dokładnie 3 września, potwierdź swoją sytuację w wydziale komunikacji.',
-    'Standardowo trwa 2 lata od dnia wydania prawa jazdy (przy tymczasowym elektronicznym prawie jazdy w mObywatelu - od dnia zdania egzaminu).',
+    'Datę graniczną podawano też jako 3 września i tak mówił rzecznik ministerstwa. Na 4 września wskazują trzy akty: komunikat o gotowości ewidencji kierowców (Dz.U. 2026 poz. 743) oraz oba wrześniowe rozporządzenia (Dz.U. 2026 poz. 1118 i poz. 1162). Jeśli dokument odebrano dokładnie 3 września, potwierdź swoją sytuację w wydziale komunikacji.',
+    'Standardowo trwa 2 lata od dnia wydania prawa jazdy (przy tymczasowym elektronicznym prawie jazdy w mObywatelu: od dnia zdania egzaminu).',
     'Przy prawie jazdy B17 (uzyskanym przed 18. urodzinami) trwa do 3 lat, ale nie dłużej niż do 20. urodzin.',
     'Pierwsze prawo jazdy kat. B jest wydawane tylko na czas okresu próbnego (2 lata, 3 lata przy B17), nie na standardowe 15 lat. Po jego zakończeniu trzeba wystąpić o nowy dokument.',
 ];

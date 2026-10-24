@@ -71,7 +71,7 @@ export const LegalUpdateStructuredDetails = ({
             {hasLegalMeta && (
                 <div className="bg-muted/40 space-y-3 rounded-md border p-4">
                     <Heading level={2} size="sm">
-                        Standard aktualności
+                        Szczegóły zmiany
                     </Heading>
                     <div className="text-muted-foreground grid gap-3 text-sm md:grid-cols-2">
                         {post.legalScopeLabel && (

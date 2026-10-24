@@ -1,6 +1,5 @@
 from datetime import timedelta
 
-from apps.common.brand import BRAND_NAME
 from apps.driver_zone.choices import (
     DriverZoneAuthorVerificationStatus,
     DriverZoneCommercialLabel,
@@ -28,10 +27,10 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 35,
             "learning_goal": (
-                "Kursant potrafi podzielić parkowanie równoległe na punkty obserwacyjne i unikać korekt wykonywanych na ślepo."
+                "Podzielisz parkowanie równoległe na punkty obserwacyjne i przestaniesz korygować tor jazdy na ślepo."
             ),
             "practice_tasks": (
-                "Na placu lub spokojnej ulicy przećwicz trzy powtórzenia z nazwaniem punktów obserwacyjnych przed każdym ruchem kierownicą."
+                "Na placu lub mało ruchliwej ulicy przećwicz trzy powtórzenia z nazwaniem punktów obserwacyjnych przed każdym ruchem kierownicą."
             ),
             "recommended_after_problem": "Nieudane parkowanie równoległe, za późne skręcanie albo brak kontroli toru jazdy.",
             "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
@@ -42,9 +41,11 @@ def build_exam_preparation_material_posts(
                 "parkowaniu równoległym."
             ),
             "content": (
-                "Ten wpis pokazuje materiał skoncentrowany na jednym problemie. "
-                "W przyszłości podobne materiały mogą być polecane po słabszych "
-                "wynikach z konkretnego obszaru nauki albo po niezdanym egzaminie."
+                "Zatrzymaj auto równolegle do pojazdu przed wolnym miejscem, tyłem na "
+                "wysokości jego tyłu. Cofając, skręć kierownicę do oporu w stronę "
+                "krawężnika, aż auto ustawi się pod kątem około 45 stopni, potem "
+                "wyprostuj koła, a gdy przód minie tył sąsiedniego pojazdu, skręć w "
+                "przeciwną stronę. Przed każdym ruchem kierownicą sprawdź lusterko."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -66,7 +67,7 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 28,
             "learning_goal": (
-                "Kursant rozpoznaje typowe układy rond i wie, kiedy obserwować znaki, pasy oraz zachowanie innych kierowców."
+                "Rozpoznasz typowe układy rond i będziesz wiedzieć, kiedy patrzeć na znaki, pasy i innych kierowców."
             ),
             "practice_tasks": (
                 "Po obejrzeniu materiału wybierz dwa ronda z miasta egzaminacyjnego i opisz właściwy tor jazdy oraz moment sygnalizacji zjazdu."
@@ -77,9 +78,11 @@ def build_exam_preparation_material_posts(
                 "obserwacja i wybór właściwego zjazdu."
             ),
             "content": (
-                "Materiał pokazuje, jak Strefa kierowcy może grupować treści według "
-                "konkretnych problemów egzaminacyjnych. Tagi nie powielają kategorii "
-                "prawa jazdy, bo kategoria jest oddzielnym filtrem."
+                "Pas na rondzie wybierasz przed wjazdem, według znaków na jezdni i nad "
+                "nią, a nie według tego, gdzie stoją inni. Kierunkowskaz w prawo włącz "
+                "za ostatnim wjazdem przed swoim zjazdem. Przy zjeździe sprawdź lusterko "
+                "i martwe pole, bo piesi i rowerzyści na przejściu za rondem mają "
+                "pierwszeństwo."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -100,20 +103,21 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 16,
             "learning_goal": (
-                "Kursant ma prosty plan ostatnich dni przed egzaminem i potrafi ograniczyć chaos organizacyjny."
+                "Ułożysz plan ostatnich dni przed egzaminem i nie zostawisz formalności na rano w dniu egzaminu."
             ),
             "practice_tasks": (
                 "Ułóż własną checklistę dnia egzaminu i zaplanuj godzinę wyjścia z domu z zapasem czasu."
             ),
-            "recommended_after_problem": "Silny stres egzaminacyjny, chaos w dniu egzaminu albo trudność z odpoczynkiem przed terminem.",
+            "recommended_after_problem": "Silny stres egzaminacyjny, pośpiech w dniu egzaminu albo trudność z odpoczynkiem przed terminem.",
             "excerpt": (
                 "Prosty zestaw ćwiczeń i zasad organizacyjnych na ostatnie dni przed "
                 "egzaminem państwowym."
             ),
             "content": (
-                "Materiał nie zastępuje pracy z instruktorem, ale porządkuje rytuały "
-                "przedegzaminacyjne: sen, dojazd, dokumenty, powtórkę manewrów i "
-                "rozmowę o najczęstszych błędach."
+                "Dokument tożsamości, okulary i godzinę egzaminu sprawdź wieczorem. "
+                "Wyjdź z domu tak, żeby być w ośrodku egzaminacyjnym co najmniej pół "
+                "godziny wcześniej: szukanie parkingu nie zabierze Ci wtedy chwili na "
+                "oddech. Ostatnią noc przeznacz na sen, nie na testy."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -125,7 +129,7 @@ def build_exam_preparation_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Checklist przed egzaminem teoretycznym",
+            "title": "Checklista przed egzaminem teoretycznym",
             "is_featured": True,
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.THEORY_EXAM,
@@ -133,7 +137,7 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 12,
             "learning_goal": (
-                "Kursant wie, co sprawdzić przed wejściem na egzamin teoretyczny i jak rozplanować krótką powtórkę."
+                "Sprawdzisz wszystko przed wejściem na egzamin teoretyczny i rozplanujesz krótką powtórkę."
             ),
             "practice_tasks": (
                 "Sprawdź dokument tożsamości, godzinę egzaminu, zasady logowania na stanowisku i trzy działy teorii, które najczęściej mylisz."
@@ -144,9 +148,10 @@ def build_exam_preparation_material_posts(
                 "czas, zasady egzaminu i ostatnia powtórka tematów ryzykownych."
             ),
             "content": (
-                "Checklist pomaga kursantowi ograniczyć chaos przed egzaminem "
-                "teoretycznym. Zawiera kroki organizacyjne, krótką powtórkę "
-                "najważniejszych zasad i wskazówki, czego nie zostawiać na ostatnią chwilę."
+                "Na egzamin teoretyczny weź dokument tożsamości ze zdjęciem i przyjdź "
+                "przed wyznaczoną godziną. Dzień wcześniej powtórz pierwszeństwo i "
+                "znaki, bo tam pomyłki zdarzają się najczęściej, a w ostatni wieczór "
+                "nie zaczynaj nowych działów."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -160,7 +165,7 @@ def build_exam_preparation_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Checklist przed egzaminem praktycznym",
+            "title": "Checklista przed egzaminem praktycznym",
             "is_featured": True,
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.PRACTICAL_EXAM,
@@ -168,20 +173,21 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 14,
             "learning_goal": (
-                "Kursant ma uporządkowaną listę dokumentów, zasad dojazdu i tematów do powtórzenia z instruktorem przed praktyką."
+                "Przed praktyką będziesz mieć gotowe dokumenty, plan dojazdu i listę tematów do powtórzenia z instruktorem."
             ),
             "practice_tasks": (
                 "Dzień przed egzaminem przygotuj dokument, okulary lub soczewki, potwierdź godzinę i zapisz trzy manewry do krótkiej powtórki."
             ),
-            "recommended_after_problem": "Stres organizacyjny, brak dokumentów albo niepewność co zabrać na egzamin praktyczny.",
+            "recommended_after_problem": "Stres organizacyjny, brak dokumentów albo niepewność, co zabrać na egzamin praktyczny.",
             "excerpt": (
                 "Praktyczna lista kontrolna przed jazdą egzaminacyjną: dokumenty, "
                 "dojazd, okulary, przygotowanie auta i krótka powtórka manewrów."
             ),
             "content": (
-                "Materiał porządkuje ostatnie przygotowania do egzaminu praktycznego. "
-                "Może być używany przez kursanta samodzielnie albo jako punkt rozmowy "
-                "z instruktorem podczas jazdy kontrolnej."
+                "Dzień przed egzaminem odłóż w jedno miejsce dokument tożsamości oraz "
+                "okulary albo soczewki, jeśli masz je wpisane w orzeczeniu lekarskim. "
+                "Potwierdź godzinę i dojazd, a na jeździe kontrolnej poproś instruktora "
+                "o trzy manewry, które w ostatnim tygodniu szły najsłabiej."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -202,7 +208,7 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 26,
             "learning_goal": (
-                "Kursant rozpoznaje najczęstsze błędy egzaminacyjne i wie, które sytuacje omówić z instruktorem na jeździe kontrolnej."
+                "Rozpoznasz najczęstsze błędy egzaminacyjne i wybierzesz te, które warto przećwiczyć na jeździe kontrolnej."
             ),
             "practice_tasks": (
                 "Wybierz dwa błędy z listy i poproś instruktora o celowe przećwiczenie ich w ruchu miejskim lub na placu."
@@ -213,9 +219,10 @@ def build_exam_preparation_material_posts(
                 "parkowanie, przygotowanie do jazdy i tor jazdy."
             ),
             "content": (
-                "Materiał jest punktem startowym do rozmowy po niezdanym egzaminie "
-                "albo przed jazdą kontrolną. Każdy błąd opisuje objaw, możliwą "
-                "przyczynę i praktyczny sposób przećwiczenia z instruktorem."
+                "Wymuszenie pierwszeństwa, spóźniona obserwacja i zły pas na rondzie "
+                "należą do błędów, które najczęściej kończą egzamin praktyczny. Przy "
+                "każdym błędzie znajdziesz objaw, jego częstą przyczynę i ćwiczenie do "
+                "jazdy z instruktorem."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -236,20 +243,21 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (
-                "Kursant potrafi rozłożyć powtórkę teorii, jazdę kontrolną, sen i formalności w ostatnim tygodniu przed terminem."
+                "Rozłożysz powtórkę teorii, jazdę kontrolną, sen i formalności na ostatni tydzień przed terminem."
             ),
             "practice_tasks": (
-                "Wpisz w kalendarzu dzień powtórki teorii, jazdę kontrolną, przygotowanie dokumentów i godzinę spokojnego dojazdu."
+                "Wpisz w kalendarzu dzień powtórki teorii, jazdę kontrolną, przygotowanie dokumentów i godzinę wyjazdu z zapasem czasu."
             ),
-            "recommended_after_problem": "Chaos w ostatnich dniach, zbyt dużo powtórek naraz albo brak czasu na odpoczynek przed egzaminem.",
+            "recommended_after_problem": "Zbyt wiele powtórek naraz w ostatnich dniach albo brak czasu na odpoczynek przed egzaminem.",
             "excerpt": (
                 "Gotowy harmonogram na siedem dni przed egzaminem: teoria, "
-                "jazda kontrolna, dokumenty, sen i spokojny dojazd."
+                "jazda kontrolna, dokumenty, sen i dojazd z zapasem czasu."
             ),
             "content": (
-                "Plan nie zastępuje indywidualnych zaleceń instruktora, ale pomaga "
-                "rozłożyć przygotowanie na kilka mniejszych kroków. Dzięki temu "
-                "ostatnie dni nie są tylko nerwową powtórką wszystkiego naraz."
+                "Teorię powtarzaj w pierwszej połowie tygodnia, jazdę kontrolną umów na "
+                "dwa, trzy dni przed egzaminem, a dokumenty przygotuj dzień wcześniej. "
+                "Ostatni wieczór zostaw wolny: powtarzanie wszystkiego naraz daje zwykle "
+                "więcej nerwów niż pewności."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -270,20 +278,20 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (
-                "Kursant potrafi wybrać tematy ostatnich jazd na podstawie konkretnych ryzyk egzaminacyjnych."
+                "Wybierzesz tematy ostatnich jazd według konkretnych ryzyk egzaminacyjnych."
             ),
             "practice_tasks": (
                 "Wybierz dwa tematy w narzędziu planu jazd i wyślij instruktorowi listę pytań przed najbliższą lekcją."
             ),
-            "recommended_after_problem": "Chaos w ostatnich jazdach przed egzaminem albo brak priorytetów do powtórki.",
+            "recommended_after_problem": "Przypadkowe ostatnie jazdy przed egzaminem albo brak priorytetów do powtórki.",
             "excerpt": (
                 "Checklista do ostatnich jazd: parkowanie, ronda, obserwacja, "
                 "stres i pytania, które warto omówić z instruktorem."
             ),
             "content": (
-                "Materiał wspiera nowe narzędzia użytkowe. Pokazuje, że ostatnie "
-                "jazdy powinny wynikać z konkretnych problemów, a nie z przypadkowej "
-                "trasy albo powtarzania wszystkiego naraz."
+                "Ostatnie jazdy przed egzaminem planuj od błędów, nie od trasy. Wybierz "
+                "dwa tematy, które wracają w uwagach instruktora, i poproś, żeby cała "
+                "jazda była wokół nich, zamiast powtarzać wszystko po trochu."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -304,7 +312,7 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 12,
             "learning_goal": (
-                "Kursant potrafi nazwać problem i przygotować pytania, które skracają rozmowę z instruktorem do konkretów."
+                "Nazwiesz problem i przygotujesz pytania, dzięki którym rozmowa z instruktorem od razu dotyczy konkretów."
             ),
             "practice_tasks": (
                 "Przed jazdą wybierz jeden temat w generatorze pytań i dopisz własne pytanie po poprzedniej lekcji."
@@ -315,9 +323,10 @@ def build_exam_preparation_material_posts(
                 "pomagają zacząć rozmowę z instruktorem od konkretu."
             ),
             "content": (
-                "Materiał uzupełnia generator pytań w narzędziach. Zachęca do "
-                "krótkiej rozmowy przed jazdą i notowania wniosków po lekcji, żeby "
-                "kolejna powtórka miała jasny cel."
+                "Zamiast pytać, co masz poprawić, zapytaj o konkretną sytuację: w którym "
+                "momencie za późno patrzysz w lusterko przy zmianie pasa. Po jeździe "
+                "zapisz jedną odpowiedź instruktora, żeby kolejna lekcja zaczęła się od "
+                "niej."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -339,20 +348,21 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 20,
             "learning_goal": (
-                "Kursant potrafi rozbić powtórkę teorii na krótkie bloki tematyczne i kontrolować błędy z testów próbnych."
+                "Po lekturze rozbijesz powtórkę teorii na krótkie bloki tematyczne i będziesz śledzić błędy z testów próbnych."
             ),
             "practice_tasks": (
                 "Wybierz w narzędziu planu teorii dwa tematy ryzyka, ustaw realny czas dzienny i po każdej sesji zapisz trzy najczęstsze pomyłki."
             ),
-            "recommended_after_problem": "Brak planu powtórki teorii, chaotyczne rozwiązywanie testów albo powtarzające się błędy z pierwszeństwa i znaków.",
+            "recommended_after_problem": "Brak planu powtórki teorii, przypadkowe rozwiązywanie testów albo powtarzające się błędy z pierwszeństwa i znaków.",
             "excerpt": (
                 "Praktyczny materiał do planu nauki teorii: diagnoza błędów, "
-                "bloki tematyczne, egzaminy próbne i spokojna końcówka przed terminem."
+                "bloki tematyczne, egzaminy próbne i lżejsza końcówka przed terminem."
             ),
             "content": (
-                "Materiał uzupełnia narzędzie planowania teorii w Strefie kierowcy. "
-                "Pokazuje, jak ustalić priorytety, jak wracać do błędnych odpowiedzi "
-                "i kiedy zakończyć intensywną naukę, żeby nie budować chaosu przed egzaminem."
+                "Zacznij od testu próbnego i wypisz działy, w których tracisz najwięcej "
+                "punktów. Każdego dnia przerób jeden blok tematyczny i wróć do błędnych "
+                "odpowiedzi z poprzedniego dnia. Intensywną naukę zakończ dzień przed "
+                "egzaminem, a ostatni wieczór przeznacz na odpoczynek."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -374,7 +384,7 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 120,
             "learning_goal": (
-                "Kursant utrwala najważniejsze działy teorii, rozwiązuje egzaminy próbne i wie, które błędy wymagają powtórki."
+                "Utrwalisz najważniejsze działy teorii, rozwiążesz egzaminy próbne i zobaczysz, które błędy wymagają powtórki."
             ),
             "practice_tasks": (
                 "Po każdym teście próbnym zapisz trzy najczęstsze błędy i wróć do nich w planie nauki teorii."
@@ -387,9 +397,9 @@ def build_exam_preparation_material_posts(
                 "Płatny pakiet powtórkowy z testami próbnymi, analizą błędów i krótkimi lekcjami do najważniejszych działów teorii."
             ),
             "content": (
-                "Materiał demonstracyjny uzupełnia porównywarkę ofert materiałów. "
-                "Pokazuje przykład pełnego płatnego pakietu z ceną, typem materiału, "
-                "autorem, oceną i etykietą komercyjną."
+                "Pakiet zawiera egzaminy próbne, krótkie lekcje do najważniejszych "
+                "działów teorii kat. B i zestawienie błędów po każdym teście. Z "
+                "zestawienia od razu przejdziesz do lekcji, która omawia dany błąd."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -411,7 +421,7 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 55,
             "learning_goal": (
-                "Kursant rozumie punkty obserwacyjne przy parkowaniu i potrafi przygotować checklistę do jazdy z instruktorem."
+                "Zrozumiesz punkty obserwacyjne przy parkowaniu i przygotujesz własną checklistę do jazdy z instruktorem."
             ),
             "practice_tasks": (
                 "Wybierz dwa manewry z e-booka i poproś instruktora o ocenę pozycji auta przed rozpoczęciem skrętu."
@@ -425,8 +435,9 @@ def build_exam_preparation_material_posts(
                 "Krótki e-book z rysunkami, checklistami i ćwiczeniami do parkowania równoległego, prostopadłego oraz zawracania."
             ),
             "content": (
-                "Materiał demonstracyjny pokazuje ofertę zewnętrzną w niższej cenie. "
-                "Porównywarka może zestawić go z kursami online oraz materiałami freemium bez dodawania nowego typu wpisu."
+                "E-book prowadzi przez parkowanie równoległe, prostopadłe i zawracanie "
+                "na rysunkach z zaznaczonymi punktami obserwacyjnymi. Po każdym manewrze "
+                "jest krótka checklista do sprawdzenia na placu albo w ruchu miejskim."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -448,12 +459,12 @@ def build_exam_preparation_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 40,
             "learning_goal": (
-                "Kursant ma prosty schemat przygotowania psychicznego i wie, jak zamówić jazdę kontrolną przed egzaminem."
+                "Przygotujesz się psychicznie według prostego schematu i umówisz jazdę kontrolną przed egzaminem."
             ),
             "practice_tasks": (
                 "Przed jazdą kontrolną wypisz trzy sytuacje, które najbardziej Cię stresują, i omów je z instruktorem."
             ),
-            "recommended_after_problem": "Silny stres, chaos w dniu egzaminu albo brak planu ostatniej jazdy kontrolnej.",
+            "recommended_after_problem": "Silny stres, pośpiech w dniu egzaminu albo brak planu ostatniej jazdy kontrolnej.",
             "commercial_label": DriverZoneCommercialLabel.PARTNER_MATERIAL,
             "author_school_name": "OSK Demo Partner",
             "author_verification_status": DriverZoneAuthorVerificationStatus.DRIVELY_PARTNER,
@@ -461,8 +472,9 @@ def build_exam_preparation_material_posts(
                 "Darmowy wstęp z ćwiczeniami oddechowymi i płatne rozszerzenie z planem jazdy kontrolnej oraz checklistą dnia egzaminu."
             ),
             "content": (
-                "Materiał demonstracyjny pokazuje wariant freemium w porównywarce. "
-                f"Użytkownik może sprawdzić cenę rozszerzenia, zakres i ocenę bez przechodzenia od razu poza {BRAND_NAME}."
+                "Darmowa część to ćwiczenia oddechowe na poranek w dniu egzaminu i na "
+                "chwilę przed wejściem do auta. Płatne rozszerzenie dodaje plan jazdy "
+                "kontrolnej i checklistę dnia egzaminu."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),

@@ -24,7 +24,7 @@ def build_course_start_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 18,
             "learning_goal": (
-                "Kursant rozumie kolejność przygotowania auta i zna punkty kontrolne najczęstszych manewrów na placu."
+                "Przygotujesz auto w stałej kolejności i rozpoznasz punkty kontrolne najczęstszych manewrów na placu."
             ),
             "practice_tasks": (
                 "Przed kolejną jazdą wypisz kolejność czynności przy łuku i ruszaniu pod górę, a potem poproś instruktora o krótką symulację egzaminacyjną."
@@ -36,9 +36,10 @@ def build_course_start_material_posts(
                 "ruszanie pod górę i najczęstsze błędy kursantów."
             ),
             "content": (
-                "Materiał demonstracyjny od instruktora zawiera opis sekwencji "
-                "manewrów i wskazówki do samodzielnego powtarzania przed jazdą. "
-                "W realnej wersji zgłoszenie trafia do moderacji przed publikacją."
+                "Przed manewrem ustaw fotel, lusterka i zagłówek zawsze w tej samej "
+                "kolejności, bo egzaminator ocenia też przygotowanie. Na łuku patrz w "
+                "lusterko przy każdej zmianie kierunku, a przy ruszaniu pod górę najpierw "
+                "złap punkt współpracy sprzęgła, dopiero potem zwolnij hamulec postojowy."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -52,14 +53,14 @@ def build_course_start_material_posts(
         },
         {
             "kind": DriverZonePostKind.EDUCATIONAL_MATERIAL,
-            "title": "Checklist przed pierwszą jazdą praktyczną",
+            "title": "Checklista przed pierwszą jazdą praktyczną",
             "material_type": DriverZoneMaterialType.CHECKLIST,
             "learning_category": DriverZoneLearningCategory.CITY_DRIVING,
             "course_stage": DriverZoneCourseStage.FIRST_DRIVES,
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 12,
             "learning_goal": (
-                "Kursant wie, co przygotować przed pierwszą jazdą i jakie pytania warto zadać instruktorowi."
+                "Przygotujesz wszystko przed pierwszą jazdą i przyjdziesz z pytaniami do instruktora."
             ),
             "practice_tasks": (
                 "Zaznacz elementy, które masz już gotowe, i dopisz dwie obawy do omówienia z instruktorem przed startem jazdy."
@@ -96,7 +97,7 @@ def build_course_start_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 15,
             "learning_goal": (
-                "Kandydat wie, jakie formalności sprawdzić przed pierwszym kontaktem ze szkołą jazdy."
+                "Przed pierwszym kontaktem ze szkołą jazdy będziesz wiedzieć, jakie formalności sprawdzić."
             ),
             "practice_tasks": (
                 "Przygotuj badanie, zdjęcie, numer PKK, dane kontaktowe i listę pytań do biura szkoły."
@@ -107,9 +108,10 @@ def build_course_start_material_posts(
                 "szkoły i dokumenty potrzebne przed rozpoczęciem kursu."
             ),
             "content": (
-                "Materiał uzupełnia formalny przewodnik o krótką listę rzeczy do "
-                "sprawdzenia przed kursem. W demo pozwala przetestować stronę "
-                "Formalności i filtrowanie checklist po tagu formalności."
+                "Zanim zapiszesz się do szkoły, zrób badanie lekarskie i zdjęcie, a potem "
+                "złóż w urzędzie wniosek o profil kandydata na kierowcę. Numer PKK podasz "
+                "szkole przy zapisie. Zapytaj biuro o liczbę godzin w cenie kursu, cenę "
+                "jazdy dodatkowej i miejsce zajęć na placu."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -131,7 +133,7 @@ def build_course_start_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.BASIC,
             "estimated_learning_minutes": 14,
             "learning_goal": (
-                "Kandydat potrafi zebrać podstawowe koszty kursu, egzaminów, dokumentów i rezerwy na jazdy dodatkowe."
+                "Zbierzesz koszty kursu, egzaminów i dokumentu w jednym budżecie, z rezerwą na jazdy dodatkowe."
             ),
             "practice_tasks": (
                 "Wpisz własne kwoty w narzędziu kosztów i dodaj rezerwę na minimum jedną jazdę dodatkową przed egzaminem."
@@ -142,9 +144,10 @@ def build_course_start_material_posts(
                 "egzaminy, dokument i rezerwa na jazdy dodatkowe."
             ),
             "content": (
-                "Materiał pokazuje, jak korzystać z narzędzi budżetowych w Strefie "
-                "kierowcy. Nie narzuca jednej ceny, tylko pomaga użytkownikowi "
-                "porównać składniki kosztu i przygotować bardziej realistyczny plan."
+                "Do ceny kursu dolicz badanie lekarskie, zdjęcie, opłaty za egzamin "
+                "teoretyczny i praktyczny oraz opłatę za wydanie dokumentu. Zostaw "
+                "rezerwę na jazdy dodatkowe i ewentualną poprawkę egzaminu, bo to one "
+                "najczęściej przesuwają budżet."
             ),
             "author": material_author,
             "author_name": material_author.get_full_name(),
@@ -165,7 +168,7 @@ def build_course_start_material_posts(
             "material_difficulty_level": DriverZoneMaterialDifficultyLevel.INTERMEDIATE,
             "estimated_learning_minutes": 45,
             "learning_goal": (
-                "Kandydat na kategorię A rozumie podstawową pracę sprzęgłem, gazem i wzrokiem przed ćwiczeniami placowymi."
+                "Przed ćwiczeniami na placu opanujesz podstawy pracy sprzęgłem, gazem i wzrokiem na motocyklu."
             ),
             "practice_tasks": (
                 "Przed jazdą przypomnij sobie trzy zasady pracy wzrokiem i omów z instruktorem najczęstsze błędy przy wolnych manewrach."
@@ -173,7 +176,7 @@ def build_course_start_material_posts(
             "recommended_after_problem": "Trudności z równowagą, sprzęgłem albo płynną jazdą w wolnych manewrach motocyklowych.",
             "excerpt": (
                 "Materiał dla kandydatów na kategorie motocyklowe: pozycja, wzrok, "
-                "sprzęgło i spokojna praca gazem."
+                "sprzęgło i płynna praca gazem."
             ),
             "content": (
                 "Na motocyklu sylwetka prowadzi maszynę wcześniej niż ręce. Patrz "

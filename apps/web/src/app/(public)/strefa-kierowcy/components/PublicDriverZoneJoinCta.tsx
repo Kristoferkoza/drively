@@ -27,7 +27,7 @@ export const PublicDriverZoneJoinCta = async ({
                 <CardTitle>
                     {viewer
                         ? 'Zobacz, gdzie stoisz na tej drodze'
-                        : 'Ta droga wygląda inaczej, gdy produkt wie o Tobie'}
+                        : 'Strefa kierowcy pokaże, na jakim jesteś etapie'}
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">

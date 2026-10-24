@@ -63,7 +63,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="strefa-kierowcy-przypomnienia",
-        description="Przypomnienia o terminach ustawione w Strefie Kierowcy.",
+        description="Przypomnienia o terminach ustawione w Strefie kierowcy.",
         model="driver_zone.DriverZoneReminder",
     ),
     ExportSection(
@@ -88,7 +88,7 @@ SECTIONS: tuple[ExportSection, ...] = (
     ),
     ExportSection(
         key="strefa-kierowcy-wpisy",
-        description="Wpisy w Strefie Kierowcy, których jesteś autorem.",
+        description="Wpisy w Strefie kierowcy, których jesteś autorem.",
         model="driver_zone.DriverZonePost",
         owner_field="author",
     ),

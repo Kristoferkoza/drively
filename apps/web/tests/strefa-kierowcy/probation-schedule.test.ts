@@ -240,7 +240,7 @@ describe('getProbationScheduleRows', () => {
                 ['2028-07-01', 'Koniec surowego okna punktowego'],
                 [
                     '2028-09-01',
-                    '18. urodziny - koniec ograniczenia terytorialnego (B17)',
+                    '18. urodziny: koniec ograniczenia terytorialnego (B17)',
                 ],
                 ['2030-07-01', 'Koniec okresu próbnego'],
             ],

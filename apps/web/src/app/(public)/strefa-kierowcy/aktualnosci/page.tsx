@@ -8,7 +8,7 @@ import { publicPageMetadata } from '@/lib/seo/metadata';
 import { PublicDriverZoneKindPage } from '../components/PublicDriverZoneKindPage';
 
 export const metadata: Metadata = publicPageMetadata({
-    title: 'Aktualności prawne dla kierowców - zmiany w przepisach',
+    title: 'Aktualności prawne dla kierowców: zmiany w przepisach',
     description:
         'Zmiany prawne, które dotyczą kursantów i kierowców: nowe przepisy, terminy i to, co realnie się zmienia. Czytasz bez zakładania konta.',
     canonical: driverZoneRoutes.legalUpdates.format(),

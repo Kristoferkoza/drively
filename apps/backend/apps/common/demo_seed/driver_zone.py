@@ -35,10 +35,25 @@ RENAMED_POST_TITLES = {
         "Po zdanym egzaminie: checklista dokumentu i pierwszej jazdy"
     ),
     "Pierwszy samochód świeżego kierowcy - koszty i kontrola": (
-        "Pierwszy samochód świeżego kierowcy: koszty i kontrola"
+        "Pierwszy samochód początkującego kierowcy: koszty i kontrola"
+    ),
+    "Pierwszy samochód świeżego kierowcy: koszty i kontrola": (
+        "Pierwszy samochód początkującego kierowcy: koszty i kontrola"
     ),
     "Kalkulator kosztów prawa jazdy - jak planować budżet": (
         "Kalkulator kosztów prawa jazdy: jak planować budżet"
+    ),
+    "Słownik świeżego kierowcy: OC, AC, SKP i CEPiK": (
+        "Słownik początkującego kierowcy: OC, AC, SKP i CEPiK"
+    ),
+    "Checklist przed pierwszą jazdą praktyczną": "Checklista przed pierwszą jazdą praktyczną",
+    "Checklist przed egzaminem teoretycznym": "Checklista przed egzaminem teoretycznym",
+    "Checklist przed egzaminem praktycznym": "Checklista przed egzaminem praktycznym",
+    "Jak zapisać się na egzamin w WORD bez chaosu": "Jak zapisać się na egzamin w WORD",
+    "Zgłoszenie demo: mapa trudnych rond w centrum miasta": "Mapa trudnych rond w centrum miasta",
+    "Demo do poprawek: poradnik jazdy po rondach": "Poradnik jazdy po rondach",
+    "Archiwalne demo: przykładowy komunikat organizacyjny WORD": (
+        "Komunikat WORD o godzinach obsługi kandydatów"
     ),
 }
 
@@ -118,7 +133,7 @@ def get_demo_material_metadata(item):
         "estimated_learning_minutes": item.get("estimated_learning_minutes", 20),
         "learning_goal": item.get(
             "learning_goal",
-            "Po przerobieniu materiału kursant wie, co powtórzyć na najbliższej jeździe i jak ocenić własne przygotowanie.",
+            "Po lekturze będziesz wiedzieć, co powtórzyć na najbliższej jeździe i jak ocenić własne przygotowanie.",
         ),
         "practice_tasks": item.get(
             "practice_tasks",
@@ -225,7 +240,7 @@ def create_demo_driver_zone_reminders(*, users, now):
                 "due_date": (now + timedelta(days=10)).date(),
                 "notify_days_before": 14,
                 "repeat_interval_months": 12,
-                "note": "Przykładowy termin używany do prezentacji przypomnień kierowcy.",
+                "note": "Porównaj oferty ubezpieczycieli przed końcem polisy.",
             },
         ),
         (

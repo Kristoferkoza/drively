@@ -20,7 +20,7 @@ import {
 } from './components/hazard-training-content';
 
 export const metadata: Metadata = publicPageMetadata({
-    title: 'Szkolenie po 12 punktach w okresie próbnym - gdzie i za ile',
+    title: 'Szkolenie po 12 punktach w okresie próbnym: gdzie i za ile',
     description:
         'Kto musi odbyć praktyczne szkolenie w zakresie zagrożeń w ruchu drogowym, w jakim terminie, za ile i w którym ośrodku doskonalenia techniki jazdy. Mapa ośrodków w Polsce.',
     canonical: driverZoneRoutes.hazardTraining.format(),
