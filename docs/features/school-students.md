@@ -420,7 +420,12 @@ terminów, a biuro kończy ją, oznacza nieobecność albo ją odwołuje, bo god
 zapisane przy zamknięciu liczą tylko jazdy rozliczone. Jazda odwołana nie
 przeszkadza. Przypomnienia o jazdach nie idą do kursów zamkniętych.
 Ta sama zasada dotyczy zaplanowanego egzaminu wewnętrznego w przyszłości: serwer
-odmawia z jego terminem, bo po zamknięciu nie dałoby się wpisać wyniku.
+odmawia z jego terminem, bo po zamknięciu nie dałoby się wpisać wyniku. Egzamin
+wewnętrzny, który wciąż jest zaplanowany, choć jego termin minął albo nigdy go nie
+wpisano, też zatrzymuje zamknięcie: serwer odmawia osobnym kodem z listą terminów
+(„bez terminu” dla egzaminu bez daty), a biuro wpisuje wynik albo odwołuje egzamin,
+bo zamknięty kurs nie przyjmuje już żadnej z tych zmian. Egzamin oceniony albo
+odwołany nie przeszkadza.
 
 Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 

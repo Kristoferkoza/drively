@@ -562,3 +562,56 @@ def test_closing_refuses_a_course_with_an_internal_exam_still_ahead_and_names_it
     assert timezone.localtime(scheduled_at).strftime("%d.%m.%Y %H:%M") in str(response.data)
     enrollment.refresh_from_db()
     assert enrollment.closed_at is None
+
+
+@pytest.mark.parametrize("hours_ago", [1, None], ids=["term-passed", "no-term"])
+def test_closing_refuses_a_course_with_an_internal_exam_still_waiting_for_its_result(hours_ago):
+    """Neither a result nor a cancellation reaches the exam of a closed course, so it would stay scheduled."""
+    school = create_school("OSK Zamkniecie Egzamin Bez Wyniku")
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    scheduled_at = None if hours_ago is None else timezone.now() - timedelta(hours=hours_ago)
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.SCHEDULED,
+        scheduled_at=scheduled_at,
+    )
+
+    response = _client(manager).post(
+        CLOSURE_URL.format(uuid=school.uuid, enrollment=enrollment.uuid),
+        {"reason": "INTERRUPTED"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert "course_has_unsettled_exams" in str(response.data["codes"])
+    term = (
+        "bez terminu"
+        if scheduled_at is None
+        else timezone.localtime(scheduled_at).strftime("%d.%m.%Y %H:%M")
+    )
+    assert term in str(response.data)
+    enrollment.refresh_from_db()
+    assert enrollment.closed_at is None
+
+
+@pytest.mark.parametrize("status", [CourseExamStatus.FAILED, CourseExamStatus.CANCELLED])
+def test_a_settled_internal_exam_does_not_hold_the_closure_up(status):
+    school = create_school("OSK Zamkniecie Egzamin Rozliczony")
+    manager = _staff(school, "manager", OWNER_WORK_PERMISSIONS)
+    enrollment = _enrollment(school)
+    CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=status,
+        scheduled_at=timezone.now() - timedelta(days=2),
+    )
+
+    closed = close_course_enrollment(enrollment, reason="INTERRUPTED", closed_by=manager.user)
+
+    assert closed.closed_at is not None

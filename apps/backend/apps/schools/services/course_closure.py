@@ -76,16 +76,16 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
             code="course_has_unsettled_lessons",
         )
     # The school's own exam can no longer take a result once the course is closed.
-    upcoming_exams = list(
+    exams = list(
         CourseExam.objects.filter(
             enrollment=locked,
             kind=CourseExamKind.INTERNAL,
             status=CourseExamStatus.SCHEDULED,
-            scheduled_at__gt=timezone.now(),
         )
         .order_by("scheduled_at")
         .values_list("scheduled_at", flat=True)
     )
+    upcoming_exams = [term for term in exams if term is not None and term > now]
     if upcoming_exams:
         raise DRFValidationError(
             {
@@ -96,6 +96,21 @@ def close_course_enrollment(enrollment, *, reason, closed_by, note=""):
                 )
             },
             code="course_has_scheduled_exams",
+        )
+    # Past its term or never given one, the exam still waits for a result, and a closed course
+    # refuses both the result and the cancellation.
+    unsettled_exams = [term for term in exams if term is None or term <= now]
+    if unsettled_exams:
+        raise DRFValidationError(
+            {
+                "detail": _scheduled_message(
+                    unsettled_exams,
+                    what="egzaminy wewnętrzne, które czekają na wynik",
+                    ask="Wpisz ich wynik albo je odwołaj",
+                    why="po zamknięciu nie da się ich ocenić ani odwołać",
+                )
+            },
+            code="course_has_unsettled_exams",
         )
 
     # The register entry reads "ukończone" for good, so it carries the same
@@ -174,7 +189,8 @@ LISTED_LESSONS = 5
 def _scheduled_message(starts, *, what, why, ask="Odwołaj je"):
     """The refusal names the terms, since every client shows only `detail`."""
     listed = ", ".join(
-        timezone.localtime(start).strftime("%d.%m.%Y %H:%M") for start in starts[:LISTED_LESSONS]
+        timezone.localtime(start).strftime("%d.%m.%Y %H:%M") if start else "bez terminu"
+        for start in starts[:LISTED_LESSONS]
     )
     rest = len(starts) - LISTED_LESSONS
     more = f" i jeszcze {rest}" if rest > 0 else ""
