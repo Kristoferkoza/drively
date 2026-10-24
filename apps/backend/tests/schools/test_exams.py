@@ -1268,6 +1268,76 @@ def test_examiner_and_scope_can_not_be_changed_after_the_sheet_is_signed():
     assert exam.course_scope == "Plac manewrowy"
 
 
+def _signed_internal_exam(slug):
+    manager = create_user(f"sheet-term-{slug}-manager@example.com")
+    school = create_school(f"OSK Arkusz Termin {slug}")
+    examiner = create_membership(manager, school, OWNER_WORK_PERMISSIONS)
+    enrollment = create_enrollment(
+        user=create_user(f"sheet-term-{slug}-student@example.com"),
+        school=school,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+    )
+    exam = CourseExam.objects.create(
+        enrollment=enrollment,
+        school=school,
+        kind=CourseExamKind.INTERNAL,
+        type=CourseExamType.THEORY,
+        status=CourseExamStatus.PASSED,
+        theory_points=68,
+        scheduled_at=datetime(2026, 5, 28, 9, 0, 30, tzinfo=UTC),
+        result_note="Opis przebiegu.",
+        examiner=examiner,
+        examiner_signed_at=datetime(2026, 6, 1, 10, 0, tzinfo=UTC),
+    )
+    url = f"/api/v1/schools/memberships/{school.uuid}/exams/{exam.uuid}/"
+    return authenticated_client(manager), url, manager, exam
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"scheduledAt": "2026-05-27T09:00:00Z"}, {"resultNote": "Inny opis."}],
+    ids=["term", "note"],
+)
+def test_the_term_and_the_note_of_a_signed_sheet_can_not_be_changed(change):
+    """The sheet prints both above the examiner's signature."""
+    client, url, _manager, exam = _signed_internal_exam(next(iter(change)))
+
+    response = client.patch(url, change, format="json")
+
+    assert response.status_code == 400
+    assert "exam_sheet_signed" in str(response.data["codes"])
+    exam.refresh_from_db()
+    assert exam.scheduled_at == datetime(2026, 5, 28, 9, 0, 30, tzinfo=UTC)
+    assert exam.result_note == "Opis przebiegu."
+
+
+def test_resending_the_unchanged_form_of_a_signed_sheet_is_accepted():
+    """The panel form keeps the term to the minute and may pad the note with spaces."""
+    client, url, manager, exam = _signed_internal_exam("resend")
+
+    response = client.patch(
+        url,
+        {
+            "enrollmentUuid": str(exam.enrollment.uuid),
+            "examKind": CourseExamKind.INTERNAL,
+            "examType": CourseExamType.THEORY,
+            "status": CourseExamStatus.PASSED,
+            "scheduledAt": "2026-05-28T09:00:00Z",
+            "theoryPoints": 68,
+            "resultNote": "  Opis przebiegu.  ",
+            "examinerUuid": str(manager.uuid),
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200
+    exam.refresh_from_db()
+    assert exam.result_note == "Opis przebiegu."
+
+
 def test_examiner_options_lists_only_staff_who_can_manage_exams():
     manager = create_user("examiner-options-manager@example.com")
     plain_instructor = create_user(

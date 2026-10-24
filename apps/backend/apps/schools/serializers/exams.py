@@ -9,6 +9,10 @@ from ..models import CourseExamKind, CourseExamStatus, CourseExamType
 EXAM_TERM_REQUIRED = "Podaj termin egzaminu."
 
 
+def _to_minute(moment):
+    return moment.replace(second=0, microsecond=0) if moment is not None else None
+
+
 class CourseExamWriteSerializer(serializers.Serializer):
     enrollmentUuid = serializers.UUIDField(required=False)
     examKind = serializers.ChoiceField(choices=CourseExamKind.values)
@@ -232,12 +236,26 @@ class CourseExamUpdateSerializer(CourseExamWriteSerializer):
             "examinerUuid"
         ] != self._current_examiner_uuid(instance)
         scope_changed = "courseScope" in attrs and attrs["courseScope"] != instance.course_scope
-        if changed or reassigned or examiner_changed or scope_changed:
+        # The sheet prints the term to the minute, the panel form resends it the same way,
+        # and the note as stored after trimming.
+        term_changed = "scheduledAt" in attrs and _to_minute(attrs["scheduledAt"]) != _to_minute(
+            instance.scheduled_at
+        )
+        note_changed = "resultNote" in attrs and attrs["resultNote"].strip() != instance.result_note
+        if (
+            changed
+            or reassigned
+            or examiner_changed
+            or scope_changed
+            or term_changed
+            or note_changed
+        ):
             raise serializers.ValidationError(
                 {
                     "detail": (
-                        "Arkusz egzaminu jest podpisany, wyniku ani kursanta nie można "
-                        "już zmienić. Powtórzony egzamin zapisz jako nowe podejście."
+                        "Arkusz egzaminu jest podpisany, więc wyniku, terminu, notatki ani "
+                        "kursanta nie można już zmienić. Powtórzony egzamin zapisz jako nowe "
+                        "podejście."
                     )
                 },
                 code="exam_sheet_signed",

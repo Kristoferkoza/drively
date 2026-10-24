@@ -196,8 +196,10 @@ bez niego nie zapisze się ani przy dodaniu, ani przy edycji, a zakres pozostaje
 opcjonalny. Egzaminatora wybiera się z listy aktywnych
 pracowników szkoły uprawnionych do zarządzania egzaminami - arkusz nie nazywa
 osoby, która tego uprawnienia nie ma. Po podpisaniu arkusza przez egzaminatora
-ani egzaminatora, ani zakresu nie da się już zmienić - podobnie jak wyniku i
-kursanta.
+nie da się już zmienić egzaminatora, zakresu, terminu ani notatki z wyniku,
+podobnie jak wyniku i kursanta, bo arkusz drukuje je wszystkie nad podpisem.
+Ponowny zapis niezmienionego formularza przechodzi: termin porównuje się z
+dokładnością do minuty, a notatkę po przycięciu spacji.
 
 **Podpisanie arkusza.** Na stronie arkusza pracownik z uprawnieniem do
 zarządzania egzaminami podpisuje go przyciskiem „Podpisz jako egzaminator”
