@@ -100,6 +100,59 @@ def test_approval_records_who_approved():
     assert approval.payload["at"]
 
 
+def test_approval_does_not_switch_back_on_an_account_the_operator_disabled():
+    school = create_school("OSK Wyłączona")
+    seller_account = approve_school_for_sale(school)
+    seller_account.status = PaymentSellerAccountStatus.DISABLED
+    seller_account.save(update_fields=["status"])
+    approvals = _events(seller_account, PaymentProviderEventType.SELLER_ACCOUNT_APPROVED)
+    recorded = approvals.count()
+    reviewed = seller_account.company_data_submitted_at.isoformat()
+
+    response = _admin_client().post(
+        f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/approve/",
+        {"companyDataSubmittedAt": reviewed},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"] == {"detail": "seller_account_disabled"}
+
+    client = Client()
+    client.force_login(
+        create_user(email="seller-off-root@example.com", is_staff=True, is_superuser=True)
+    )
+    client.post(
+        ADMIN_SELLER_ACCOUNTS_URL,
+        {
+            "action": "approve_selected",
+            ACTION_CHECKBOX_NAME: [seller_account.pk],
+            "post": "yes",
+            f"reviewed_{seller_account.pk}": reviewed,
+        },
+    )
+
+    seller_account.refresh_from_db()
+    assert seller_account.status == PaymentSellerAccountStatus.DISABLED
+    assert approvals.count() == recorded
+
+
+def test_approving_an_approved_account_again_records_no_second_approval():
+    seller_account = approve_school_for_sale(create_school("OSK Dwa Kliknięcia"))
+    approvals = _events(seller_account, PaymentProviderEventType.SELLER_ACCOUNT_APPROVED)
+    assert approvals.count() == 1
+
+    response = _admin_client().post(
+        f"{SELLER_ACCOUNTS_URL}{seller_account.uuid}/approve/",
+        {"companyDataSubmittedAt": seller_account.company_data_submitted_at.isoformat()},
+        format="json",
+    )
+
+    assert response.status_code == 200, response.data
+    assert response.data["status"] == PaymentSellerAccountStatus.ACTIVE
+    assert approvals.count() == 1
+
+
 def _resubmitted_after_review(school_name):
     """An account in the queue whose school sends new numbers after the operator read the old ones."""
     school = create_school(school_name)

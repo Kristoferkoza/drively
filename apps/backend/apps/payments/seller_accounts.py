@@ -138,6 +138,17 @@ def approve_seller_account(
     """
     with transaction.atomic():
         seller_account = PaymentSellerAccount.objects.select_for_update().get(pk=seller_account.pk)
+        # The switch-off outranks an approval, as it outranks a new split target.
+        if seller_account.status == PaymentSellerAccountStatus.DISABLED:
+            raise DRFValidationError(
+                {
+                    "detail": (
+                        "To konto jest wyłączone, więc zatwierdzenie go nie włączy. Aby przywrócić "
+                        "sprzedaż, najpierw zmień jego status na „Wymaga weryfikacji”."
+                    )
+                },
+                code="seller_account_disabled",
+            )
         if seller_account.company_data_submitted_at is None:
             raise DRFValidationError(
                 {"detail": ("Konto nie ma złożonych danych firmy, więc nie można go zatwierdzić.")},
@@ -156,20 +167,21 @@ def approve_seller_account(
             "status": seller_account.status,
             "onboarding_status": seller_account.onboarding_status,
         }
-        seller_account.status = PaymentSellerAccountStatus.ACTIVE
-        seller_account.onboarding_status = PaymentSellerOnboardingStatus.ACTIVE
+        after = {
+            "status": PaymentSellerAccountStatus.ACTIVE,
+            "onboarding_status": PaymentSellerOnboardingStatus.ACTIVE,
+        }
+        # Approving the approved changes nothing, so it leaves no second approval on record.
+        if before == after:
+            return seller_account
+        seller_account.status = after["status"]
+        seller_account.onboarding_status = after["onboarding_status"]
         seller_account.save(update_fields=["status", "onboarding_status", "updated_at"])
         record_operator_write(
             event_type=PaymentProviderEventType.SELLER_ACCOUNT_APPROVED,
             subject=seller_account,
             actor=actor,
-            changes=field_changes(
-                before=before,
-                after={
-                    "status": seller_account.status,
-                    "onboarding_status": seller_account.onboarding_status,
-                },
-            ),
+            changes=field_changes(before=before, after=after),
         )
     return seller_account
 

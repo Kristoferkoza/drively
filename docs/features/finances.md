@@ -173,7 +173,12 @@ złożyła danych firmy**. Operator widzi NIP, REGON i numer rachunku, które
 zatwierdza, a akceptacja odsyła czas wysłania obejrzanych danych
 (`companyDataSubmittedAt`). **Gdy szkoła wyśle nowe dane, zanim operator
 kliknie, akceptacja odmawia**, bo zatwierdziłaby numery, których nikt nie
-obejrzał. Akcja w panelu Django pokazuje najpierw stronę z numerami do
+obejrzał. **Konta wyłączonego przez operatora akceptacja nie włącza**: odmawia
+(`seller_account_disabled`) i nie zostawia zdarzenia, bo wyłączenie jest
+świadomą decyzją, a jedno „Zatwierdź” przywracałoby sprzedaż szkole odciętej
+od niej. Żeby ją przywrócić, operator najpierw zmienia status konta na
+wymagające weryfikacji. Ponowne zatwierdzenie konta już aktywnego niczego nie
+zmienia i nie dopisuje drugiego zdarzenia akceptacji. Akcja w panelu Django pokazuje najpierw stronę z numerami do
 potwierdzenia. Zwykła edycja konta nie ustawi statusu aktywnego, a konto
 utworzone poza tą ścieżką startuje jako wymagające weryfikacji. Konto
 po utworzeniu nie zmienia właściciela (typu i źródła), a zmiana operatora albo
