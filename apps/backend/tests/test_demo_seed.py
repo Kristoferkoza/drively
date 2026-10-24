@@ -668,9 +668,9 @@ def test_demo_school_data_seeds_lesson_proposal_and_bookable_slot():
 
 def test_guaranteed_booking_slot_survives_utc_evening_seed():
     # The bookable slot is anchored to a local date and so must its availability exceptions be;
-    # seeding at 22:30 UTC forces the window where the UTC and local dates differ.
+    # half past midnight in Warsaw is still yesterday in UTC under both summer and winter time.
     users = create_users()
-    now = timezone.now().replace(hour=22, minute=30, second=0, microsecond=0)
+    now = timezone.localtime().replace(hour=0, minute=30, second=0, microsecond=0).astimezone(UTC)
     assert timezone.localdate(now) != now.date(), "fixture must straddle UTC/local midnight"
 
     seed_demo_schools(users, now)
