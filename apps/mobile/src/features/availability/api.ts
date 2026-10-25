@@ -48,6 +48,45 @@ export function createAvailabilityException(
     });
 }
 
+// Only what the removal sheet names; the backend decides which lessons depend on the entry.
+const removalPreviewSchema = z.object({
+    hasLessonConflicts: z.boolean(),
+    conflictingLessonsCount: z.number().int(),
+    conflictingLessons: z.array(
+        z.object({
+            uuid: z.string(),
+            date: z.string(),
+            from: z.string(),
+            to: z.string(),
+            studentName: z.string(),
+        }),
+    ),
+});
+
+export type RemovalPreview = z.infer<typeof removalPreviewSchema>;
+
+// The preview judges a whole replacement list, so it gets every entry but the removed one, past ones too.
+export function previewExceptionRemoval(
+    schoolUuid: string,
+    exceptions: readonly AvailabilityException[],
+    removedUuid: string,
+): Promise<RemovalPreview> {
+    return fetchValidated(removalPreviewSchema, `${base(schoolUuid)}preview/`, {
+        method: 'POST',
+        body: {
+            dateExceptions: exceptions
+                .filter((exception) => exception.uuid !== removedUuid)
+                .map(({ date, from, to, isAvailable, note }) => ({
+                    date,
+                    from,
+                    to,
+                    isAvailable,
+                    note,
+                })),
+        },
+    });
+}
+
 export function deleteAvailabilityException(
     schoolUuid: string,
     exceptionUuid: string,

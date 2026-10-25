@@ -122,6 +122,8 @@ export const keys = {
     availability: {
         all: domain('my-availability'),
         mine: (schoolUuid: Part) => ['my-availability', schoolUuid] as const,
+        removal: (schoolUuid: Part, exceptionUuid: Part) =>
+            ['my-availability', schoolUuid, 'removal', exceptionUuid] as const,
     },
     lessons: {
         all: domain('school-lessons'),

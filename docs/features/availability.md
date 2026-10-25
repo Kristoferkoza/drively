@@ -262,6 +262,15 @@ Minione wpisy **zostają na liście**, tylko bez możliwości usunięcia.
 Instruktor sprawdzający, czemu wtorek był pusty, potrzebuje zobaczyć swój
 urlop, a nie pustą listę.
 
+Usunięcie nadchodzącego wpisu otwiera to samo pytanie co w panelu. Aplikacja
+najpierw pyta backend o podgląd grafiku bez tego wpisu. Gdy żadna lekcja od
+niego nie zależy, okno „Potwierdzić usunięcie?” mówi, co się zmieni, i usuwa
+wpis dopiero po przycisku „Usuń wpis” w kolorze ostrzeżenia. Gdy wpis
+podtrzymuje lekcje, okno nazywa się „Nie można usunąć terminu”, wymienia te
+lekcje z datą, godzinami i kursantem i nie ma przycisku usuwania: najpierw
+trzeba je przełożyć albo odwołać. Backend i tak odmawia takiego usunięcia,
+podgląd tylko mówi to wcześniej.
+
 Daty i godziny wpisuje się z klawiatury, bez natywnego pickera: picker to
 nowa zależność, a jej instalacja jest decyzją człowieka. Format sprawdzany
 jest lokalnie tymi samymi regułami, których pilnuje backend, więc literówka

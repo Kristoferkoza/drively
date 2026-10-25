@@ -29,10 +29,11 @@ import {
     KIND_UNAVAILABLE,
     kindLabel,
 } from '@/features/availability/ExceptionRow';
+import { RemoveExceptionSheet } from '@/features/availability/RemoveExceptionSheet';
 import {
     createAvailabilityException,
-    deleteAvailabilityException,
     fetchMyAvailability,
+    type AvailabilityException,
 } from '@/features/availability/api';
 import {
     splitByDate,
@@ -43,6 +44,7 @@ import {
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { formatDate, toISODate } from '@/lib/date';
+import { hasCapability } from '@/lib/permissions/capabilities';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
@@ -68,6 +70,9 @@ export default function MyAvailabilityScreen() {
     const queryClient = useQueryClient();
     const [draft, setDraft] = useState<ExceptionDraft>(EMPTY_DRAFT);
     const [error, setError] = useState<string | null>(null);
+    const [removing, setRemoving] = useState<AvailabilityException | null>(
+        null,
+    );
 
     const availability = useQuery({
         queryKey: keys.availability.mine(schoolUuid),
@@ -108,19 +113,6 @@ export default function MyAvailabilityScreen() {
             ),
     });
 
-    const remove = useMutation({
-        mutationFn: (uuid: string) =>
-            deleteAvailabilityException(schoolUuid as string, uuid),
-        onSuccess: refresh,
-        onError: (cause) =>
-            setError(
-                apiErrorMessage(cause, {
-                    fallback:
-                        'Nie udało się usunąć wpisu z dostępności. Spróbuj ponownie.',
-                }),
-            ),
-    });
-
     const submit = () => {
         const problem = validateDraft(draft);
         if (problem) {
@@ -134,7 +126,7 @@ export default function MyAvailabilityScreen() {
     const { upcoming, past } = availability.data
         ? splitByDate(availability.data.dateExceptions, today)
         : { upcoming: [], past: [] };
-    const busy = create.isPending || remove.isPending;
+    const busy = create.isPending;
     // `splitByDate` sorts ascending, so the first upcoming entry is the next
     // one to happen: the fact the header exists to carry.
     const next = upcoming.length > 0 ? upcoming[0] : null;
@@ -312,9 +304,7 @@ export default function MyAvailabilityScreen() {
                                             exception={item}
                                             busy={busy}
                                             last={last}
-                                            onRemove={() =>
-                                                remove.mutate(item.uuid)
-                                            }
+                                            onRemove={() => setRemoving(item)}
                                         />
                                     ))}
                                 </Group>
@@ -336,6 +326,26 @@ export default function MyAvailabilityScreen() {
                             )}
                         </QueryState>
                     </View>
+
+                    {removing && schoolUuid ? (
+                        <RemoveExceptionSheet
+                            schoolUuid={schoolUuid}
+                            exception={removing}
+                            exceptions={availability.data?.dateExceptions ?? []}
+                            canManageLessons={
+                                !!access.activeSchool &&
+                                hasCapability(
+                                    access.activeSchool.capabilities,
+                                    'lessons:manage',
+                                )
+                            }
+                            onClose={() => setRemoving(null)}
+                            onRemoved={() => {
+                                setRemoving(null);
+                                refresh();
+                            }}
+                        />
+                    ) : null}
                 </SchoolGate>
             </Screen>
         </KeyboardAvoiding>

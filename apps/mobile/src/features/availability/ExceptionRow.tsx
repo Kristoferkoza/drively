@@ -1,4 +1,4 @@
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Trash2 } from 'lucide-react-native';
 
@@ -18,22 +18,6 @@ export const KIND_EXTRA = 'Dodatkowy termin';
 
 export function kindLabel(isAvailable: boolean): string {
     return isAvailable ? KIND_EXTRA : KIND_UNAVAILABLE;
-}
-
-function confirmRemove(
-    exception: AvailabilityException,
-    onConfirm: () => void,
-) {
-    Alert.alert(
-        'Usunąć wpis?',
-        exception.isAvailable
-            ? 'Ten dodatkowy termin zniknie z grafiku. Jeśli ktoś zdążył się na niego umówić, jazda zostaje, usuwasz tylko wolne okienko.'
-            : 'Ten dzień wróci do Twojej zwykłej dostępności i znowu będzie można się na niego umawiać.',
-        [
-            { text: 'Wróć', style: 'cancel' },
-            { text: 'Usuwam', style: 'destructive', onPress: onConfirm },
-        ],
-    );
 }
 
 // The ordinary sign is left unmarked and says what it is in words; the rare one
@@ -124,10 +108,10 @@ export function ExceptionRow({
             accessible
             accessibilityRole="button"
             accessibilityLabel={spoken}
-            accessibilityHint="Usuwa ten wyjątek z grafiku"
+            accessibilityHint="Pyta o potwierdzenie usunięcia wpisu"
             accessibilityState={{ disabled: busy }}
             disabled={busy}
-            onPress={() => confirmRemove(exception, onRemove)}
+            onPress={onRemove}
             className={cn(rowClassName, 'active:bg-muted')}
         >
             {content}
