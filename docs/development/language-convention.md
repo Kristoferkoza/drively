@@ -233,9 +233,28 @@ because each is also a Polish word. The backend reads with `ast`, so an
 implicitly concatenated or f-string message is judged whole and an exception
 imported under an alias is still read; the two front ends read attributes
 with a regular expression, so a value that is a bare identifier or a ternary
-is out of reach, and stays that way. An English word inside a Polish sentence
-is the other shape; on web `ui-copy-jargon.test.ts` catches it, the other two
-apps have nothing for it yet.
+is out of reach, and stays that way.
+
+An English word inside a Polish sentence is the other shape, and a jargon guard
+catches it in all three apps: `apps/web/tests/ui-copy-jargon.test.ts`, the
+jargon cases of `apps/mobile/src/uiCopyLanguage.test.ts` and
+`test_backend_copy_never_explains_the_system` in
+`apps/backend/tests/test_copy_language.py`. The three read one file,
+`apps/backend/tests/copy_jargon.json` (with the backend, because its container
+sees only its own tree): the pattern, plus `flagged` sentences every guard must
+catch and `allowed` ones none may. It names developer vocabulary in every
+inflected form (`serwerem`, `tokenu`, `slotów`), and a session except one of
+learning or an exam (`sesji nauki`, `sesja egzaminu`); a `slot` right after `-`
+or `[` is a Tailwind `data-slot` selector and passes. The same guards catch a
+spaced hyphen between two words ("Termin jest zajęty - wybierz inny."), which
+wants a comma or a full stop; between numbers ("10:00 - 11:00") or next to an
+interpolated value it is a range and passes. The front ends read every quoted
+string and the JSX text of a `.tsx` file that looks Polish, the backend the
+copy positions above. Web leaves out the terms and the privacy policy
+(`regulamin`, `polityka-prywatnosci`): a user consents to a version of them, so
+a reworded sentence is a new version, and they name a session on purpose.
+`checkout` is not on the list while the payment texts switched off in the pilot
+still say it; it joins when they are reworded.
 
 Text outside those positions is not read, and the convention wants most of it
 English anyway: log lines, assertions, `ImproperlyConfigured`, a management

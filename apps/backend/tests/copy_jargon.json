@@ -1,0 +1,18 @@
+{
+  "jargon": "\\b(backend|frontend|payload|endpoint|API|cache|deploy|preview|serwer[a-ząćęłńóśźż]*|token[a-ząćęłńóśźż]*|dashboard[a-ząćęłńóśźż]*|mock[a-ząćęłńóśźż]*|(?<![-\\[])slot[a-ząćęłńóśźż]*|sesj[a-ząćęłńóśźż]*(?! (nauki|egzamin)))(?![a-ząćęłńóśźż])",
+  "dash": "[a-ząćęłńóśźż]{2} - [a-ząćęłńóśźż]{2}",
+  "flagged": [
+    "Nie udało się połączyć z serwerem",
+    "Brak tokenu, zaloguj się ponownie.",
+    "Wybierz wolne sloty w kalendarzu.",
+    "Twoja sesja wygasła. Zaloguj się ponownie.",
+    "Termin jest zajęty - wybierz inny."
+  ],
+  "allowed": [
+    "Nie udało się połączyć. Sprawdź połączenie z internetem.",
+    "Pytanie jest zaliczone w tej sesji nauki.",
+    "Nie znaleziono sesji egzaminu.",
+    "Zajęcia w sobotę, 10:00 - 11:00",
+    "flex w-fit has-[>[data-slot=button-group]]:gap-2"
+  ]
+}

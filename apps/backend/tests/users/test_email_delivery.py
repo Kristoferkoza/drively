@@ -442,7 +442,7 @@ def test_a_refused_address_ends_after_one_try_not_a_connection_retry(monkeypatch
     [
         ("resend", URLError("Connection refused"), "Nie udało się połączyć z dostawcą poczty."),
         ("resend", TimeoutError("timed out"), "Nie udało się połączyć z dostawcą poczty."),
-        ("smtp", OSError("Network is unreachable"), "Nie udało się połączyć z serwerem poczty."),
+        ("smtp", OSError("Network is unreachable"), "Nie udało się połączyć z dostawcą poczty."),
     ],
     ids=["resend-url-error", "resend-timeout", "smtp-os-error"],
 )

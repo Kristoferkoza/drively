@@ -106,7 +106,7 @@ class SmtpEmailAdapter(EmailAdapter):
                 record_smtp_recipient_refused(to)
             return DeliveryOutcome(
                 delivered=False,
-                error="Serwer poczty odrzucił adres. Sprawdź, czy jest poprawny.",
+                error="Dostawca poczty odrzucił adres. Sprawdź, czy jest poprawny.",
                 retryable=False,
             )
         except SMTPSenderRefused as error:
@@ -116,7 +116,7 @@ class SmtpEmailAdapter(EmailAdapter):
             logger.warning("SMTP delivery refused the address: %s", type(error).__name__)
             return DeliveryOutcome(
                 delivered=False,
-                error="Serwer poczty odrzucił adres. Sprawdź, czy jest poprawny.",
+                error="Dostawca poczty odrzucił adres. Sprawdź, czy jest poprawny.",
                 retryable=False,
             )
         except (SMTPException, OSError) as error:
@@ -124,14 +124,14 @@ class SmtpEmailAdapter(EmailAdapter):
             # A relay that cannot be reached is the transient case by definition.
             return DeliveryOutcome(
                 delivered=False,
-                error="Nie udało się połączyć z serwerem poczty.",
+                error="Nie udało się połączyć z dostawcą poczty.",
                 retryable=True,
             )
 
         if not accepted:
             return DeliveryOutcome(
                 delivered=False,
-                error="Serwer poczty nie przyjął wiadomości.",
+                error="Dostawca poczty nie przyjął wiadomości.",
             )
         # The relay gives no id back; the Message-ID the message went out
         # with is what a bounce or a support thread will quote.

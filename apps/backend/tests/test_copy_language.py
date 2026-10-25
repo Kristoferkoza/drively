@@ -6,11 +6,16 @@ with a longer word list than the web guard's; a diacritic settles it, a function
 from __future__ import annotations
 
 import ast
+import json
 import re
 from collections.abc import Iterator
 from pathlib import Path
 
 BACKEND_APPS = Path(__file__).resolve().parents[1] / "apps"
+# The web and mobile guards read the same list; it lives here because this container sees only its own tree.
+COPY_JARGON = json.loads((Path(__file__).parent / "copy_jargon.json").read_text(encoding="utf-8"))
+JARGON = re.compile(COPY_JARGON["jargon"], re.IGNORECASE)
+SENTENCE_DASH = re.compile(COPY_JARGON["dash"], re.IGNORECASE)
 SKIPPED_DIRS = {"migrations", "tests", "__pycache__"}
 
 COPY_KEYWORDS = {
@@ -147,6 +152,13 @@ def copy_literals(source: str) -> Iterator[str]:
                 yield from _texts(node.value)
 
 
+def explains_the_system(text: str) -> bool:
+    """A Polish sentence naming the machinery, or splicing two clauses with a spaced hyphen."""
+    if " " not in text or not (POLISH_LETTERS.search(text) or POLISH_WORDS.search(text)):
+        return False
+    return bool(JARGON.search(text) or SENTENCE_DASH.search(text))
+
+
 def _source_files() -> list[Path]:
     return sorted(
         path
@@ -168,6 +180,22 @@ def test_backend_copy_is_polish() -> None:
     offenders = [line for path in _source_files() for line in find_english_copy(path)]
 
     assert offenders == [], "\n".join(offenders)
+
+
+def test_backend_copy_never_explains_the_system() -> None:
+    offenders = [
+        f"{path.relative_to(BACKEND_APPS)}: {text[:80]}"
+        for path in _source_files()
+        for text in copy_literals(path.read_text(encoding="utf-8"))
+        if explains_the_system(text)
+    ]
+
+    assert offenders == [], "\n".join(offenders)
+
+
+def test_the_jargon_guard_knows_polish_forms_and_the_splicing_hyphen() -> None:
+    assert [text for text in COPY_JARGON["flagged"] if not explains_the_system(text)] == []
+    assert [text for text in COPY_JARGON["allowed"] if explains_the_system(text)] == []
 
 
 def test_reads_as_english_names_an_english_sentence_and_leaves_polish_alone() -> None:
