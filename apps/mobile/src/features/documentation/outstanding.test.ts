@@ -70,6 +70,12 @@ describe('buildOutstandingDocumentationPath', () => {
             buildOutstandingDocumentationPath('s-1', 'INSTRUCTOR_OVERDUE'),
         ).toContain('dueLevel=INSTRUCTOR_OVERDUE');
     });
+
+    it('passes the overdue total as the OVERDUE filter', () => {
+        expect(buildOutstandingDocumentationPath('s-1', 'OVERDUE')).toContain(
+            'dueLevel=OVERDUE',
+        );
+    });
 });
 
 describe('fetchOutstandingDocumentation', () => {

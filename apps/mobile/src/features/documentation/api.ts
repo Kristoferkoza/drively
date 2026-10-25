@@ -86,11 +86,14 @@ export type OutstandingDocumentationResponse = z.infer<
     typeof outstandingDocumentationResponseSchema
 >;
 
-export type OutstandingDueLevel = OutstandingDocumentation['due_level'];
+// `OVERDUE` is a list filter, not a level an entry carries: everything the work
+// day counts as "po terminie", so the filter's count matches the entry's.
+export type OutstandingDueFilter =
+    'OVERDUE' | 'INSTRUCTOR_OVERDUE' | 'MANAGER_ESCALATION';
 
 export function buildOutstandingDocumentationPath(
     schoolUuid: string,
-    dueLevel?: OutstandingDueLevel,
+    dueLevel?: OutstandingDueFilter | null,
 ): string {
     const path = withListLimit(
         `/api/v1/schools/memberships/${schoolUuid}/lessons/documentation/outstanding/`,
@@ -100,7 +103,7 @@ export function buildOutstandingDocumentationPath(
 
 export function fetchOutstandingDocumentation(
     schoolUuid: string,
-    dueLevel?: OutstandingDueLevel,
+    dueLevel?: OutstandingDueFilter | null,
 ): Promise<OutstandingDocumentationResponse> {
     return fetchValidated(
         outstandingDocumentationResponseSchema,

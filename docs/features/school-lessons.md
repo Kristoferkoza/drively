@@ -459,7 +459,7 @@ stronie głównej, w zakresie widzenia pytającego: instruktor liczy tylko wpisy
 ze swoich jazd. Plakietka mówi, co liczy („Do domknięcia: 3 wpisy
 dokumentacji”), i jest linkiem do zakładki „Do uzupełnienia” tej szkoły.
 
-Ekran filtruje po poziomie zaległości: **wszystkie**, **wszystkie po terminie**
+Ekran, w panelu i w aplikacji mobilnej, filtruje po poziomie zaległości: **wszystkie**, **wszystkie po terminie**
 (to samo, co liczba „po terminie” na karcie w Lekcjach i na Starcie: minął próg
 przypomnienia, a karta nie czeka tylko na kursanta; liczy to jedna reguła
 backendu), **po terminie** (minął próg przypomnienia, eskalacji jeszcze nie) i

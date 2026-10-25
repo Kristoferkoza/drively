@@ -6,7 +6,7 @@ import { fetchSchoolReviews } from '@/features/reviews/api';
 import { fetchSchoolStaff } from '@/features/staff/api';
 import { fetchSchoolStudentsWaitingInstructor } from '@/features/students/api';
 import { fetchSchoolVehicles } from '@/features/vehicles/api';
-import { renderWithProviders, screen, waitFor } from '@/test';
+import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import SchoolOutstandingDocumentationScreen from '../../app/(app)/szkola/dokumentacja-zalegla';
 import SchoolStaffScreen from '../../app/(app)/szkola/kadra';
@@ -169,6 +169,26 @@ describe('the school lists render their rows', () => {
         renderWithProviders(<SchoolOutstandingDocumentationScreen />);
 
         expect(await screen.findByText(/Maria Wójcik/)).toBeTruthy();
+    });
+
+    it('asks for every overdue entry from the first filter after the whole queue', async () => {
+        documentation.mockResolvedValue(payload({ count: 0, results: [] }));
+
+        renderWithProviders(<SchoolOutstandingDocumentationScreen />);
+
+        const tabs = await screen.findAllByRole('tab');
+        expect(tabs).toHaveLength(4);
+        expect(tabs[0]).toHaveTextContent('Wszystkie');
+        expect(tabs[1]).toHaveTextContent('Wszystkie po terminie');
+
+        fireEvent.press(screen.getByText('Wszystkie po terminie'));
+
+        await waitFor(() =>
+            expect(documentation).toHaveBeenLastCalledWith(
+                'school-1',
+                'OVERDUE',
+            ),
+        );
     });
 
     it('shows an office task', async () => {

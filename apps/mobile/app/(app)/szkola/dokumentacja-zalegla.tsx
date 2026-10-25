@@ -17,7 +17,7 @@ import {
 import { OutstandingDocumentationRow } from '@/features/documentation/OutstandingDocumentationRow';
 import {
     fetchOutstandingDocumentation,
-    type OutstandingDueLevel,
+    type OutstandingDueFilter,
 } from '@/features/documentation/api';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { cn } from '@/lib/cn';
@@ -25,8 +25,9 @@ import { keys } from '@/lib/query/keys';
 import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
-const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
+const FILTERS: { value: OutstandingDueFilter | null; label: string }[] = [
     { value: null, label: 'Wszystkie' },
+    { value: 'OVERDUE', label: 'Wszystkie po terminie' },
     { value: 'INSTRUCTOR_OVERDUE', label: 'Po terminie' },
     { value: 'MANAGER_ESCALATION', label: 'Eskalacja do kierownika' },
 ];
@@ -35,7 +36,7 @@ const FILTERS: { value: OutstandingDueLevel; label: string }[] = [
 export default function OutstandingDocumentationScreen() {
     const access = useSchoolAccess('lessons:view');
     const schoolUuid = access.schoolUuid;
-    const [dueLevel, setDueLevel] = useState<OutstandingDueLevel>(null);
+    const [dueLevel, setDueLevel] = useState<OutstandingDueFilter | null>(null);
 
     const outstanding = useQuery({
         queryKey: keys.documentation.outstanding(schoolUuid, dueLevel),
@@ -87,7 +88,7 @@ export default function OutstandingDocumentationScreen() {
                         setDueLevel(
                             value === 'all'
                                 ? null
-                                : (value as OutstandingDueLevel),
+                                : (value as OutstandingDueFilter),
                         )
                     }
                     options={FILTERS.map((filter) => ({
