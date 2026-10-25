@@ -412,6 +412,15 @@ wszystkie statusy backendu i żaden nie występuje w dwóch filtrach naraz,
 status, o który nikt nie pyta, to jazda nie do znalezienia, a status w dwóch
 miejscach to jazda policzona dwa razy.
 
+„Zakończone" i „Zamknięte inaczej" pytają backend o zakres `past`, tak jak
+zakładka **Historia** w panelu, więc zaczynają od najnowszych: pierwsza strona
+to ostatnie jazdy, a odwołana na termin w przyszłości stoi za nimi. Zakres nie
+zmienia, które jazdy trafiają do filtra, tylko ich kolejność. „Do
+potwierdzenia" i „Nadchodzące" idą od najwcześniejszej. Lista kończy się na 50
+jazdach, a dopisek pod licznikiem mówi, co jest na górze: „Najnowsze są na
+górze." w historii, „Najbliższe są na górze." w nadchodzących, a w kolejce do
+potwierdzenia „Potwierdź najstarsze, żeby zobaczyć resztę."
+
 „Do potwierdzenia" pyta backend o zakres `settlement`, tak samo jak zakładka
 **Jazdy do potwierdzenia** w panelu. Regułę (jazda zaplanowana, której koniec już minął)
 trzyma wyłącznie backend i z tej samej reguły korzystają skrzynka biura oraz

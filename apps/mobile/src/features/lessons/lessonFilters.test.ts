@@ -21,6 +21,30 @@ describe('LESSON_FILTERS', () => {
         expect(upcoming.scope).toBe('upcoming');
     });
 
+    it('asks for history newest first and keeps the queues ahead in time order', () => {
+        // Without `past` the backend lists oldest first, so the first page of a
+        // year-long history showed lessons from its opening week.
+        expect(getLessonFilter('completed').query.scope).toBe('past');
+        expect(getLessonFilter('closed').query.scope).toBe('past');
+        expect(getLessonFilter('settlement').query.scope).toBe('settlement');
+        expect(getLessonFilter('upcoming').query.scope).toBe('upcoming');
+    });
+
+    it('names the order the cut-off list follows', () => {
+        // The hint under a 50-row cap once told every filter to settle the
+        // oldest, while history now shows the newest on top.
+        expect(getLessonFilter('settlement').truncatedHint).toContain(
+            'najstarsze',
+        );
+        expect(getLessonFilter('upcoming').truncatedHint).toContain(
+            'Najbliższe',
+        );
+        expect(getLessonFilter('completed').truncatedHint).toContain(
+            'Najnowsze',
+        );
+        expect(getLessonFilter('closed').truncatedHint).toContain('Najnowsze');
+    });
+
     it('covers every backend status across the filters exactly once', () => {
         // A status nobody asks for is a lesson the instructor cannot find; a
         // status in two filters is a lesson counted twice.

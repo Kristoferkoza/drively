@@ -102,7 +102,11 @@ export default function SchoolLessonListScreen() {
                 >
                     {items.length > 0 ? (
                         <>
-                            <TotalCount shown={items.length} total={total} />
+                            <TotalCount
+                                shown={items.length}
+                                total={total}
+                                hint={filter.truncatedHint}
+                            />
 
                             <Group>
                                 {mapRows(items, (lesson, { last }) => (
@@ -148,12 +152,20 @@ export default function SchoolLessonListScreen() {
 }
 
 /** The request caps at 50 rows, and a silent cap makes an outstanding queue untrustworthy. */
-function TotalCount({ shown, total }: { shown: number; total: number }) {
+function TotalCount({
+    shown,
+    total,
+    hint,
+}: {
+    shown: number;
+    total: number;
+    hint: string;
+}) {
     if (shown === 0 || shown === total) return null;
 
     return (
         <Text className="px-5 pt-4 text-dense text-muted-foreground">
-            {`Pokazano ${shown} z ${total}. Rozlicz najstarsze, żeby zobaczyć resztę.`}
+            {`Pokazano ${shown} z ${total}. ${hint}`}
         </Text>
     );
 }

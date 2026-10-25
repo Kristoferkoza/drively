@@ -28,7 +28,7 @@ export type SchoolLessonList = z.infer<typeof lessonListSchema>;
 export type LessonListFilter = {
     /** Backend status names, uppercase; empty means every status. */
     status?: string[];
-    scope?: 'upcoming' | 'settlement';
+    scope?: 'upcoming' | 'settlement' | 'past';
     limit?: number;
 };
 

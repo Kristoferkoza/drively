@@ -9,6 +9,8 @@ export type LessonFilterOption = {
     query: LessonListFilter;
     emptyTitle: string;
     emptyDescription: string;
+    /** Follows "Pokazano 50 z N." once the list is cut off, so it names the order. */
+    truncatedHint: string;
 };
 
 // The settlement filter comes first and is the reason the screen exists: a lesson
@@ -22,6 +24,7 @@ export const LESSON_FILTERS: [LessonFilterOption, ...LessonFilterOption[]] = [
         emptyTitle: 'Nic do potwierdzenia',
         emptyDescription:
             'Każda odbyta jazda jest zamknięta. Nowe pojawią się tu po terminie.',
+        truncatedHint: 'Potwierdź najstarsze, żeby zobaczyć resztę.',
     },
     {
         key: 'upcoming',
@@ -29,21 +32,26 @@ export const LESSON_FILTERS: [LessonFilterOption, ...LessonFilterOption[]] = [
         query: { status: ['SCHEDULED', 'PROPOSED'], scope: 'upcoming' },
         emptyTitle: 'Brak zaplanowanych jazd',
         emptyDescription: 'Nie masz przed sobą żadnej umówionej jazdy.',
+        truncatedHint: 'Najbliższe są na górze.',
     },
     {
         key: 'completed',
         label: 'Zakończone',
-        query: { status: ['COMPLETED'] },
+        // `past` only reorders these statuses: the backend counts every one of
+        // them as history and puts the newest first, where the list defaults to oldest.
+        query: { status: ['COMPLETED'], scope: 'past' },
         emptyTitle: 'Brak zakończonych jazd',
         emptyDescription: 'Żadna jazda nie została jeszcze zamknięta.',
+        truncatedHint: 'Najnowsze są na górze.',
     },
     {
         key: 'closed',
         label: 'Zamknięte inaczej',
-        query: { status: ['CANCELLED', 'NO_SHOW', 'EXPIRED'] },
+        query: { status: ['CANCELLED', 'NO_SHOW', 'EXPIRED'], scope: 'past' },
         emptyTitle: 'Brak takich jazd',
         emptyDescription:
             'Żadna jazda nie została odwołana ani zamknięta nieobecnością.',
+        truncatedHint: 'Najnowsze są na górze.',
     },
 ];
 
