@@ -9,7 +9,9 @@ na górę do pasma **Wymaga uwagi**.
 Licznik ostrzega tylko osobę, która może coś z nim zrobić. Oczekujące opinie to
 liczba bez ostrzeżenia dla każdego, kto widzi opinie: każda opinia publikuje się
 od razu, a szkoła oczekujących nie obsługuje (status czeka na przyszłą kolejkę
-moderacji), więc kafel opinii zostaje wśród pozostałych obszarów.
+moderacji), więc kafel opinii zostaje wśród pozostałych obszarów. Ekran
+**Praca** w aplikacji mobilnej też nie dokłada ich do spraw do zrobienia,
+także osobie z prawem zarządzania opiniami.
 
 Do pasma trafiają też sprawy, które czekają za długo. Kafel **Wiadomości**
 pokazuje „Po terminie”: wiadomości kursantów bez odpowiedzi dłużej niż cel

@@ -77,19 +77,8 @@ export function buildAttentionItems(
         });
     }
 
-    // Waiting reviews (module `quality`) are work only for whoever may act on them.
-    const quality =
-        hasCapability(capabilities, 'reviews:manage') && slugOf('quality');
-    const unread = data.reviews.pendingCount;
-    if (quality && unread > 0) {
-        items.push({
-            key: 'quality',
-            slug: quality,
-            title: `${unread} ${plural(unread, 'opinia', 'opinie', 'opinii')} do sprawdzenia`,
-            meta: 'Nowe opinie kursantów o szkole',
-        });
-    }
-
+    // Waiting reviews are no row here: each one publishes at once and the school
+    // has nothing to do with it, as the web's neutral count says.
     return items;
 }
 
