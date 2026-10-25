@@ -33,6 +33,7 @@ const VEHICLE: Vehicle = {
     autocascoValidUntil: null,
     serviceNotes: 'Bez uwag',
     isActive: true,
+    updatedAt: '2026-10-20T09:15:00.123456+02:00',
     scheduledLessonsCount: 3,
     completedLessonsCount: 40,
 };
@@ -64,9 +65,80 @@ describe('VehicleEditForm', () => {
                 insuranceValidUntil: null,
                 autocascoValidUntil: null,
                 serviceNotes: 'Bez uwag',
+                expectedUpdatedAt: '2026-10-20T09:15:00.123456+02:00',
             }),
         );
         expect(await screen.findByText('Zmiany zapisano.')).toBeTruthy();
+    });
+
+    it('shows the backend refusal when the vehicle changed in the meantime', async () => {
+        mockedUpdate.mockRejectedValue(
+            new ApiError(
+                409,
+                'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
+            ),
+        );
+        renderWithProviders(
+            <VehicleEditForm schoolUuid="s-1" vehicle={VEHICLE} />,
+        );
+
+        fireEvent.press(screen.getByText('Zapisz zmiany'));
+
+        expect(
+            await screen.findByText(
+                'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
+            ),
+        ).toBeTruthy();
+    });
+
+    it("takes a newer read as the draft, so a colleague's edit is not undone", async () => {
+        mockedUpdate.mockResolvedValue(VEHICLE);
+        const { rerender } = renderWithProviders(
+            <VehicleEditForm schoolUuid="s-1" vehicle={VEHICLE} />,
+        );
+        fireEvent.changeText(
+            screen.getByDisplayValue('Bez uwag'),
+            'Stary szkic',
+        );
+
+        const newer: Vehicle = {
+            ...VEHICLE,
+            serviceNotes: 'Wymiana klocków',
+            updatedAt: '2026-10-20T10:00:00.000000+02:00',
+        };
+        rerender(<VehicleEditForm schoolUuid="s-1" vehicle={newer} />);
+        expect(screen.getByDisplayValue('Wymiana klocków')).toBeTruthy();
+        fireEvent.press(screen.getByText('Zapisz zmiany'));
+
+        await waitFor(() =>
+            expect(mockedUpdate).toHaveBeenCalledWith(
+                's-1',
+                'v-1',
+                expect.objectContaining({
+                    serviceNotes: 'Wymiana klocków',
+                    expectedUpdatedAt: '2026-10-20T10:00:00.000000+02:00',
+                }),
+            ),
+        );
+    });
+
+    it('keeps saying the save landed once its own refetch arrives', async () => {
+        const updated: Vehicle = {
+            ...VEHICLE,
+            status: 'SERVICE',
+            updatedAt: '2026-10-20T10:00:00.000000+02:00',
+        };
+        mockedUpdate.mockResolvedValue(updated);
+        const { rerender } = renderWithProviders(
+            <VehicleEditForm schoolUuid="s-1" vehicle={VEHICLE} />,
+        );
+
+        fireEvent.press(screen.getByText('Serwis'));
+        fireEvent.press(screen.getByText('Zapisz zmiany'));
+        expect(await screen.findByText('Zmiany zapisano.')).toBeTruthy();
+
+        rerender(<VehicleEditForm schoolUuid="s-1" vehicle={updated} />);
+        expect(screen.getByText('Zmiany zapisano.')).toBeTruthy();
     });
 
     it('clears a validity date to null and hides its own clear button', async () => {

@@ -70,6 +70,15 @@ export function VehicleEditForm({
     const [error, setError] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
 
+    // A newer read (the pull-to-refresh after a refusal) replaces the draft, so
+    // the fields resent unedited are the ones the marker below vouches for.
+    const [draftRead, setDraftRead] = useState(vehicle.updatedAt);
+    if (draftRead !== vehicle.updatedAt) {
+        setDraftRead(vehicle.updatedAt);
+        setDraft(draftFromVehicle(vehicle));
+        setError(null);
+    }
+
     const save = useMutation({
         mutationFn: () =>
             updateSchoolVehicle(schoolUuid, vehicle.uuid, {
@@ -84,6 +93,7 @@ export function VehicleEditForm({
                 insuranceValidUntil: draft.insuranceValidUntil || null,
                 autocascoValidUntil: draft.autocascoValidUntil || null,
                 serviceNotes: draft.serviceNotes.trim(),
+                expectedUpdatedAt: vehicle.updatedAt,
             }),
         onSuccess: (updated) => {
             setError(null);

@@ -55,6 +55,7 @@ const vehicle = (overrides: Partial<Vehicle> = {}): Vehicle => ({
     autocascoValidUntil: null,
     serviceNotes: '',
     isActive: true,
+    updatedAt: '2026-10-20T09:15:00.123456+02:00',
     scheduledLessonsCount: 3,
     completedLessonsCount: 12,
     ...overrides,

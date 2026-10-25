@@ -22,6 +22,7 @@ const makeVehicle = (overrides: Record<string, unknown>) =>
         autocascoValidUntil: null,
         serviceNotes: '',
         isActive: true,
+        updatedAt: '2026-10-20T09:15:00.123456+02:00',
         scheduledLessonsCount: 0,
         completedLessonsCount: 0,
         ...overrides,

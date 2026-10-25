@@ -23,6 +23,7 @@ const RAW_VEHICLE = {
     autocascoValidUntil: null,
     serviceNotes: '',
     isActive: true,
+    updatedAt: '2026-10-20T09:15:00.123456+02:00',
     scheduledLessonsCount: 3,
     completedLessonsCount: 40,
 };
@@ -91,6 +92,7 @@ describe('updateSchoolVehicle', () => {
             insuranceValidUntil: null,
             autocascoValidUntil: null,
             serviceNotes: 'Wymiana opon',
+            expectedUpdatedAt: '2026-10-20T09:15:00.123456+02:00',
         });
 
         expect(fetchMock.mock.calls[0]?.[0]).toContain(
@@ -111,6 +113,7 @@ describe('updateSchoolVehicle', () => {
             insuranceValidUntil: null,
             autocascoValidUntil: null,
             serviceNotes: 'Wymiana opon',
+            expectedUpdatedAt: '2026-10-20T09:15:00.123456+02:00',
         });
         expect(result.status).toBe('SERVICE');
     });

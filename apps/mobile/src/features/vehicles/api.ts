@@ -20,6 +20,7 @@ export const vehicleSchema = z.object({
     autocascoValidUntil: z.string().nullable(),
     serviceNotes: z.string(),
     isActive: z.boolean(),
+    updatedAt: z.string(),
     scheduledLessonsCount: z.number().int(),
     completedLessonsCount: z.number().int(),
 });
@@ -66,6 +67,9 @@ export type VehicleEditPayload = {
     insuranceValidUntil: string | null;
     autocascoValidUntil: string | null;
     serviceNotes: string;
+    // The read the edit was composed on, so a save from an older one is refused
+    // instead of undoing a colleague's.
+    expectedUpdatedAt: string;
 };
 
 // Full-payload PATCH (see VehicleEditPayload above). Gated server-side on

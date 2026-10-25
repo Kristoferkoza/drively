@@ -149,8 +149,9 @@ Aplikacja mobilna pokazuje tę samą flotę i te same dane pojazdu co panel na
 komputerze. Osoby z uprawnieniem do zarządzania flotą mogą też z telefonu
 poprawić status pojazdu (w tym przełączyć go na „wycofany”, co jest telefonicznym
 odpowiednikiem wycofania z panelu), daty ważności przeglądu, OC i AC oraz
-notatki serwisowe, wprost ze szczegółów pojazdu. Zapis z telefonu nie sprawdza
-jeszcze, czy pojazd zmienił się od otwarcia formularza.
+notatki serwisowe, wprost ze szczegółów pojazdu. Zapis z telefonu odmawia tym
+samym komunikatem, jeśli ktoś zmienił pojazd od jego wczytania. Po odmowie
+wystarczy pociągnąć ekran w dół: formularz wczyta wtedy aktualny stan pojazdu.
 
 Dodanie nowego pojazdu zostaje wyłącznie w panelu na komputerze - ekran listy na
 telefonie nazywa to wprost osobom z uprawnieniem do zarządzania flotą, zamiast
