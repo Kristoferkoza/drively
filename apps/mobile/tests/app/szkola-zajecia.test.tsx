@@ -50,6 +50,7 @@ const event = (overrides: Partial<CalendarEvent>): CalendarEvent => ({
     date: '2026-09-01',
     startTime: '08:00',
     endTime: '09:00',
+    durationMinutes: 60,
     title: 'Kursant',
     subtitle: 'Kurs kat. B',
     status: 'scheduled',
@@ -75,6 +76,7 @@ const NEXT_DRIVE = event({
     date: '2026-09-02',
     startTime: '08:00',
     endTime: '09:30',
+    durationMinutes: 90,
 });
 
 // Tone `destructive` from the lesson side of the payload: a real failure.
@@ -99,6 +101,7 @@ const TIME_OFF = event({
     date: '2026-09-01',
     startTime: '16:00',
     endTime: '18:00',
+    durationMinutes: 120,
     status: 'unavailable',
     statusLabel: 'Niedostępność lub urlop',
     tone: 'destructive',
@@ -154,6 +157,26 @@ describe('SchoolLessonsCalendarScreen', () => {
         expect(
             screen.getByLabelText(/Jan Kowalski/).props.accessibilityLabel,
         ).not.toContain('Najbliższa');
+    });
+
+    it('sums the length the backend sends, not the wall-clock hours', async () => {
+        // The night the clocks go back, 02:15-03:15 on the wall lasts two hours.
+        mockedFetch.mockResolvedValue({
+            events: [
+                event({
+                    uuid: 'l-dst',
+                    date: '2026-10-25',
+                    startTime: '02:15',
+                    endTime: '03:15',
+                    durationMinutes: 120,
+                }),
+            ],
+        });
+
+        renderWithProviders(<SchoolLessonsCalendarScreen />);
+
+        const stats = within(await screen.findByTestId('screen-header-stats'));
+        expect(stats.getByText('2 h')).toBeTruthy();
     });
 
     it('keeps a no-show red and an instructor time off muted', async () => {

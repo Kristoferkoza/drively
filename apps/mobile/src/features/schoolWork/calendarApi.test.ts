@@ -11,6 +11,7 @@ const RAW_EVENT = {
     endsAt: '2026-01-05T10:30:00Z',
     startTime: '10:00',
     endTime: '11:30',
+    durationMinutes: 90,
     title: 'Jan Kowalski',
     subtitle: 'Kurs · Toyota Yaris',
     status: 'scheduled',
@@ -31,6 +32,7 @@ describe('calendarEventSchema', () => {
         // separates a drive that will happen from one that was called off:
         // the week agenda counts and marks by it.
         expect(parsed.status).toBe('scheduled');
+        expect(parsed.durationMinutes).toBe(90);
         // Fields the agenda does not render are dropped.
         expect('startsAt' in parsed).toBe(false);
         expect('isBlocking' in parsed).toBe(false);

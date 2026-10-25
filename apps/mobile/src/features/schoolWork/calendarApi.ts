@@ -11,6 +11,8 @@ export const calendarEventSchema = z.object({
     date: z.string(), // 'YYYY-MM-DD'
     startTime: z.string(), // 'HH:MM'
     endTime: z.string(),
+    // From the two instants, so a lesson across a clock change keeps its real length.
+    durationMinutes: z.number().int(),
     title: z.string(),
     subtitle: z.string(),
     // Not decoration next to `statusLabel`: the range builder filters lessons by

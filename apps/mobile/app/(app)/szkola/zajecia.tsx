@@ -281,7 +281,7 @@ function summarise(
     return {
         driveCount: drives.length,
         driveMinutes: drives.reduce(
-            (total, event) => total + durationMinutes(event),
+            (total, event) => total + event.durationMinutes,
             0,
         ),
         // Null on any week but the current one, and on a current week with
@@ -293,16 +293,6 @@ function summarise(
 
 function isOpenDrive(event: CalendarEvent): boolean {
     return event.type === 'lesson' && OPEN_LESSON_STATUSES.has(event.status);
-}
-
-/** Minutes between two "HH:MM" wall-clock times, never negative, never NaN. */
-function durationMinutes(event: CalendarEvent): number {
-    const minutes = (value: string) => {
-        const [hours = NaN, rest = NaN] = value.split(':').map(Number);
-        return hours * 60 + rest;
-    };
-    const span = minutes(event.endTime) - minutes(event.startTime);
-    return Number.isFinite(span) ? Math.max(0, span) : 0;
 }
 
 // One decimal, Polish separator. A practical hour is 60 minutes here, so this

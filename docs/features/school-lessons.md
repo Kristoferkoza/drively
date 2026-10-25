@@ -659,8 +659,9 @@ Data lekcji w dokumentacji wynika z godziny rozpoczęcia: zmiana daty albo
 godziny rozpoczęcia, po której data nie odpowiada dniowi startu, jest odrzucana
 zdaniem „Data lekcji musi odpowiadać dniu rozpoczęcia jazdy.”. Czas trwania
 liczy się z rzeczywistych godzin, także w nocy zmiany czasu: jazda 02:15-03:15
-w nocy przejścia na czas zimowy trwa dwie godziny, w dokumentacji i w
-kalendarzu, bo kalendarz dostaje długość jazdy od backendu.
+w nocy przejścia na czas zimowy trwa dwie godziny, w dokumentacji, w
+kalendarzu i w sumie godzin tygodnia na ekranie zajęć w aplikacji mobilnej, bo
+każde z nich dostaje długość jazdy od backendu.
 
 Pod korektami stoi **dziennik dostępów**: kto czytał, edytował, podpisał i
 zamknął kartę. Odczyt zbiorczej karty przeprowadzonych zajęć kursu, także jej

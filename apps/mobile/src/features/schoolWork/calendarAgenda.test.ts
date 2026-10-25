@@ -15,6 +15,7 @@ const event = (overrides: Partial<CalendarEvent>): CalendarEvent => ({
     date: '2026-01-05',
     startTime: '10:00',
     endTime: '11:00',
+    durationMinutes: 60,
     title: 'Jan Kowalski',
     subtitle: '',
     // The backend's own state, which the week agenda counts and marks by.
