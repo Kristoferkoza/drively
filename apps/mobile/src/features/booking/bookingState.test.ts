@@ -3,6 +3,7 @@ import { ApiError } from '@/lib/api/client';
 import { type BookableSlot, type BookableSlots } from './api';
 import {
     bookingErrorMessage,
+    bookingPolicyNote,
     bookingWindow,
     firstBookableSlot,
     formatBookableHours,
@@ -173,5 +174,17 @@ describe('bookingErrorMessage', () => {
 
     it('has something to say about an error it has never seen', () => {
         expect(bookingErrorMessage(new Error('boom'))).toMatch(/Spróbuj/);
+    });
+});
+
+describe('bookingPolicyNote', () => {
+    it('lets the lesson change until its start when the school sets no window', () => {
+        expect(bookingPolicyNote(0)).toBe(
+            ' Możesz odwołać lub przełożyć jazdę do jej startu. Później godziny tej jazdy przepadają.',
+        );
+    });
+
+    it('promises nothing while the window is unknown', () => {
+        expect(bookingPolicyNote(undefined)).toBe('');
     });
 });

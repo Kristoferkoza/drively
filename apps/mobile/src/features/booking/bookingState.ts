@@ -73,6 +73,17 @@ export function formatBookableHours(units: number): string {
     return `${String(rounded).replace('.', ',')} h`;
 }
 
+// The web's sentences word for word, so both clients state one policy. Nothing
+// while the hours are unknown: a guessed window would be a promise.
+export function bookingPolicyNote(hours: number | undefined): string {
+    if (hours === undefined) return '';
+    const window =
+        hours === 0
+            ? 'do jej startu'
+            : `najpóźniej ${hours} godz. przed startem`;
+    return ` Możesz odwołać lub przełożyć jazdę ${window}. Później godziny tej jazdy przepadają.`;
+}
+
 // The likely failure is not a bug: somebody took the slot between loading the
 // list and tapping it. The server settles that under a row lock and says so,
 // so its sentence beats any generic one.

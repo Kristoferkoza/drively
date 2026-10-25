@@ -6,6 +6,7 @@ import {
     type BookableSlot,
     type BookableSlots,
 } from '@/features/booking/api';
+import { fetchCourseLessons } from '@/features/courses/api';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 import { firstCall } from '@/test/firstCall';
 
@@ -30,6 +31,13 @@ jest.mock('@/features/booking/api', () => ({
     reserveLesson: jest.fn(),
 }));
 
+jest.mock('@/features/courses/api', () => ({
+    fetchCourseLessons: jest.fn(),
+}));
+
+const mockedFetchCourseLessons = fetchCourseLessons as jest.MockedFunction<
+    typeof fetchCourseLessons
+>;
 const mockedFetchBookableSlots = fetchBookableSlots as jest.MockedFunction<
     typeof fetchBookableSlots
 >;
@@ -64,6 +72,30 @@ describe('CourseBookingScreen', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         mockParams = { uuid: 'course-1' };
+        mockedFetchCourseLessons.mockResolvedValue({
+            cancellationPolicyHours: 24,
+            lessons: [],
+        });
+    });
+
+    it('tells the learner where the lesson goes and until when it can change', async () => {
+        mockedFetchBookableSlots.mockResolvedValue(oneOpening);
+        const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+
+        renderWithProviders(<CourseBookingScreen />);
+
+        const opening = await screen.findByLabelText(
+            '09:00 do 10:30, Toyota Yaris',
+        );
+        // The policy comes from a second request, so press until it has landed.
+        await waitFor(() => {
+            fireEvent.press(opening);
+            expect(alert.mock.lastCall?.[1]).toContain(
+                'Jazda trafi do Twojego kalendarza i zajmie godziny z kursu. Możesz odwołać lub przełożyć jazdę najpóźniej 24 godz. przed startem. Później godziny tej jazdy przepadają.',
+            );
+        });
+
+        alert.mockRestore();
     });
 
     it('offers an opening as a time, with the vehicle in the label only', async () => {

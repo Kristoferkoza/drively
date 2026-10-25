@@ -326,7 +326,8 @@ Te dwie akcje rządzą się **różnymi regułami** i aplikacja to pokazuje:
 Okna rezerwacji wolnego terminu i potwierdzenia proponowanej jazdy mówią, że
 jazda trafi do Twojego kalendarza, i co przepada później: rezerwacja podaje
 godziny z polityki szkoły („najpóźniej N godz. przed startem”), a potwierdzenie
-propozycji mówi o terminie ustalonym przez szkołę. Nagłówek kursu to „Kat. B -
+propozycji mówi o terminie ustalonym przez szkołę. Alert rezerwacji w aplikacji
+mobilnej mówi to samo, tymi samymi zdaniami. Nagłówek kursu to „Kat. B -
 <nazwa oferty>”, bez powtórzonego „Kurs”.
 
 O oknie nie decyduje aplikacja licząca godziny po swojemu: zdarzenie jazdy
@@ -424,7 +425,8 @@ bo tam jest jazda, której karta dotyczy.
 Nagłówek kursu i karta na liście kursów pokazują tylko status kursu. W karcie
 dawna płatność przez Drively (status, „Zapłacono online”, zwrócono) to osobny,
 podpisany blok „Płatność początkowa”, a harmonogram uzgodniony ze szkołą to blok „Raty”,
-więc zwrot pierwszej płatności nie czyta się jak część zaległej raty. Kurs bez
+więc zwrot pierwszej płatności nie czyta się jak część zaległej raty. Aplikacja
+mobilna też nazywa tę kwotę „Zapłacono online”. Kurs bez
 żadnego z nich ma tylko status „Brak płatności”.
 
 **Nieudana płatność** mówi w karcie płatności, co się stało (operator jej nie

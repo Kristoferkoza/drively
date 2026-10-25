@@ -153,7 +153,7 @@ describe('CourseDetailScreen course facts', () => {
         expect(await screen.findAllByText('20,5 z 30 h')).toHaveLength(2);
     });
 
-    it('writes the payment amount with the shared money formatter', async () => {
+    it('names the amount paid online and writes it with the shared money formatter', async () => {
         renderCourse({
             payment: {
                 status: 'SUCCEEDED',
@@ -163,6 +163,8 @@ describe('CourseDetailScreen course facts', () => {
         });
 
         expect(await screen.findByText('4 800,00 zł')).toBeTruthy();
+        // The web's label: the amount is what the checkout took, not the course price.
+        expect(screen.getByText('Zapłacono online')).toBeTruthy();
     });
 
     it('says a rejected payment in one gender, agreeing with "płatność"', async () => {

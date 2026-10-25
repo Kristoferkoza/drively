@@ -239,7 +239,7 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
                 />
                 {course.payment && (
                     <Row
-                        label="Kwota"
+                        label="Zapłacono online"
                         // The shared formatter, like every other amount: grouped
                         // thousands and a Polish comma. The payload carries no
                         // currency, so PLN is named here the way `OfferCard` does.

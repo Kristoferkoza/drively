@@ -33,6 +33,7 @@ import {
 } from '@/features/booking/api';
 import {
     bookingErrorMessage,
+    bookingPolicyNote,
     bookingWindow,
     firstBookableSlot,
     formatBookableHours,
@@ -41,6 +42,7 @@ import {
     shortDate,
 } from '@/features/booking/bookingState';
 import { rescheduleLesson } from '@/features/courses/lessonActions';
+import { useCancellationPolicyHours } from '@/features/courses/useCancellationPolicyHours';
 import { formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
@@ -88,6 +90,7 @@ export default function CourseBookingScreen() {
         enabled: Boolean(uuid),
     });
     useAuthErrorSignOut(slots.error);
+    const policyHours = useCancellationPolicyHours(uuid);
 
     const reserve = useMutation({
         mutationFn: (slot: BookableSlot) =>
@@ -126,7 +129,7 @@ export default function CourseBookingScreen() {
                       meetingPoint.trim()
                           ? ` Zbiórka: ${meetingPoint.trim()}.`
                           : ''
-                  } Godziny praktyki zostaną zarezerwowane od razu.`,
+                  } Jazda trafi do Twojego kalendarza i zajmie godziny z kursu.${bookingPolicyNote(policyHours)}`,
             [
                 { text: 'Anuluj', style: 'cancel' },
                 {
