@@ -1,5 +1,7 @@
+import { router } from 'expo-router';
+
 import { fetchMyCourse, type MyCourseDetail } from '@/features/courses/api';
-import { renderWithProviders, screen } from '@/test';
+import { fireEvent, renderWithProviders, screen } from '@/test';
 
 import CourseDetailScreen from '../../app/(app)/kurs/[uuid]/index';
 
@@ -23,6 +25,7 @@ const mockedFetchMyCourse = fetchMyCourse as jest.MockedFunction<
 const baseCourse: MyCourseDetail = {
     uuid: 'course-1',
     chatUnreadCount: 0,
+    chatCanSend: true,
     category: 'B',
     courseLabel: 'Kurs B',
     status: 'ACTIVE',
@@ -181,5 +184,33 @@ describe('CourseDetailScreen course facts', () => {
 
         expect(await screen.findByText('Zwrócono')).toBeTruthy();
         expect(screen.getByText('800,00 zł')).toBeTruthy();
+    });
+});
+
+describe('CourseDetailScreen school contact', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it('writes to the school in the course thread while the learner can', async () => {
+        renderCourse({
+            chatCanSend: true,
+            school: { ...baseCourse.school, email: 'biuro@drively.test' },
+        });
+
+        fireEvent.press(await screen.findByText('Napisz do szkoły'));
+
+        expect(router.push).toHaveBeenCalledWith('/kurs/course-1/wiadomosci');
+        expect(screen.queryByText('Napisz e-mail')).toBeNull();
+    });
+
+    it('falls back to e-mail, named as such, once the thread is read-only', async () => {
+        renderCourse({
+            chatCanSend: false,
+            school: { ...baseCourse.school, email: 'biuro@drively.test' },
+        });
+
+        expect(await screen.findByText('Napisz e-mail')).toBeTruthy();
+        expect(screen.queryByText('Napisz do szkoły')).toBeNull();
     });
 });

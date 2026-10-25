@@ -50,6 +50,7 @@ const CHAT_KEY = keys.courses.chat('course-1');
 const COURSE: MyCourseDetail = {
     uuid: 'course-1',
     chatUnreadCount: 0,
+    chatCanSend: true,
     category: 'B',
     courseLabel: 'Kurs kategorii B',
     status: 'ACTIVE',

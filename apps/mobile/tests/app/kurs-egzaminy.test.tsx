@@ -40,6 +40,7 @@ const mockedUpdateStateExam = updateStateExam as jest.MockedFunction<
 const COURSE: MyCourseDetail = {
     uuid: 'course-1',
     chatUnreadCount: 0,
+    chatCanSend: true,
     category: 'B',
     courseLabel: 'Kurs kategorii B',
     status: 'ACTIVE',

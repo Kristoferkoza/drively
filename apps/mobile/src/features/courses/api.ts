@@ -81,6 +81,8 @@ const progressPartSchema = z.object({
 const myCourseDetailSchema = z.object({
     uuid: z.string(),
     chatUnreadCount: z.coerce.number().int().default(0),
+    // The thread's write rule, read rather than recomputed; absent means e-mail, as before.
+    chatCanSend: z.boolean().default(false),
     category: z.string().min(1),
     courseLabel: z.string().optional(),
     status: courseStatusSchema,

@@ -465,7 +465,10 @@ szkoły; czat kursu przerwanego albo zawieszonego jest tylko do odczytu.
 Dlatego „Napisz do szkoły” na karcie kursu i „Skontaktuj się” na liście kursów
 otwierają wątek wiadomości kursu, dopóki kursant może w nim pisać; dopiero przy
 wątku tylko do odczytu zostaje odnośnik „Napisz e-mail” (albo telefon szkoły).
-Aplikacja mobilna przejmie to osobno.
+W aplikacji mobilnej grupa „Kontakt ze szkołą” w kursie stosuje tę samą regułę:
+„Napisz do szkoły” otwiera wiadomości kursu, a wiersz poczty, nazwany
+„Napisz e-mail”, pojawia się dopiero przy wątku tylko do odczytu. „Zadzwoń do
+szkoły” zostaje w obu przypadkach, jeśli szkoła podała telefon.
 
 Jeśli szkoła wydała zaświadczenie o ukończeniu szkolenia, w tym samym miejscu
 kursant widzi zdanie „Zaświadczenie o ukończeniu szkolenia wydane 12.09.2026.

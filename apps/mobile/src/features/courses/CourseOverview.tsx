@@ -8,6 +8,7 @@ import {
     Mail,
     MessageCircle,
     Phone,
+    type LucideIcon,
 } from 'lucide-react-native';
 
 import {
@@ -21,6 +22,7 @@ import {
     Row,
     ScreenHeader,
     Text,
+    mapRows,
 } from '@/components/ui';
 import {
     formatPracticeAmount,
@@ -33,7 +35,14 @@ import { courseRoutes } from '@/lib/routes';
 
 import { type MyCourseDetail } from './api';
 import { describeNextLesson } from './nextLesson';
+import { schoolContacts, telHref, type SchoolContact } from './schoolContact';
 import { COURSE_STATUS } from './status';
+
+const CONTACT_ICONS: Record<SchoolContact['kind'], LucideIcon> = {
+    thread: MessageCircle,
+    phone: Phone,
+    email: Mail,
+};
 
 /** The group is titled with a feminine noun, so the feminine column is the one that agrees. */
 const PAYMENT: Record<
@@ -73,8 +82,7 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
     // `undefined` away inside the callbacks, and an empty string stops leaking out
     // of a `&&` branch, which on React Native is a crash rather than a blank.
     const instructorPhone = course.instructor.phone || null;
-    const schoolPhone = course.school.phone || null;
-    const schoolEmail = course.school.email || null;
+    const contacts = schoolContacts(course);
 
     return (
         <View>
@@ -258,30 +266,21 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
             </Group>
 
             <Group title="Kontakt ze szkołą">
-                {schoolPhone || schoolEmail ? (
-                    <>
-                        {schoolPhone && (
-                            <NavRow
-                                icon={Phone}
-                                label="Zadzwoń do szkoły"
-                                description={schoolPhone}
-                                onPress={() => call(schoolPhone)}
-                            />
-                        )}
-                        {schoolEmail && (
-                            <NavRow
-                                icon={Mail}
-                                label="Napisz do szkoły"
-                                description={schoolEmail}
-                                onPress={() =>
-                                    void Linking.openURL(
-                                        `mailto:${schoolEmail}`,
-                                    )
-                                }
-                                last
-                            />
-                        )}
-                    </>
+                {contacts.length > 0 ? (
+                    mapRows(contacts, (contact, { last }) => (
+                        <NavRow
+                            key={contact.kind}
+                            icon={CONTACT_ICONS[contact.kind]}
+                            label={contact.label}
+                            description={contact.description}
+                            onPress={() =>
+                                contact.kind === 'thread'
+                                    ? router.push(contact.href)
+                                    : void Linking.openURL(contact.href)
+                            }
+                            last={last}
+                        />
+                    ))
                 ) : (
                     <Row label="Dane kontaktowe" value="brak" last />
                 )}
@@ -330,5 +329,5 @@ function ProgressRow({
 }
 
 function call(phone: string) {
-    void Linking.openURL(`tel:${phone.replace(/\s/g, '')}`);
+    void Linking.openURL(telHref(phone));
 }
