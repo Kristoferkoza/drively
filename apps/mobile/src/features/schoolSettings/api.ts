@@ -38,6 +38,9 @@ const settingsSchema = z.object({
     data: dataSchema,
     organization: organizationSchema,
     preferences: preferencesSchema,
+    // Sent back with a save, so one from an older read is refused instead of
+    // undoing a colleague's edit.
+    updatedAt: z.string(),
 });
 
 export type SchoolSettings = z.infer<typeof settingsSchema>;
@@ -65,6 +68,10 @@ export type SchoolSettingsEdit = Partial<
 export function updateSchoolSettings(
     schoolUuid: string,
     edit: SchoolSettingsEdit,
+    expectedUpdatedAt: string | undefined,
 ): Promise<unknown> {
-    return apiFetch(url(schoolUuid), { method: 'PATCH', body: { data: edit } });
+    return apiFetch(url(schoolUuid), {
+        method: 'PATCH',
+        body: { data: edit, expectedUpdatedAt },
+    });
 }

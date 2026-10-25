@@ -57,6 +57,7 @@ const settings = () =>
             registryAuthority: 'Prezydent m.st. Warszawy',
         },
         preferences: { cancellationPolicyHours: 24 },
+        updatedAt: '2026-10-20T09:15:00.123456+02:00',
     }) as unknown as Awaited<ReturnType<typeof fetchSchoolSettings>>;
 
 beforeEach(() => {
@@ -180,6 +181,25 @@ describe('school settings form', () => {
         expect(updateSchoolSettings).toHaveBeenCalledWith(
             'school-1',
             expect.objectContaining({ phone: '+48 600 700 800' }),
+            '2026-10-20T09:15:00.123456+02:00',
         );
+    });
+
+    it('shows the backend refusal when the settings changed in the meantime', async () => {
+        jest.mocked(updateSchoolSettings).mockRejectedValue(
+            new ApiError(409, 'Conflict', {
+                detail: 'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
+            }),
+        );
+        renderWithProviders(<SchoolSettingsScreen />);
+
+        await screen.findByDisplayValue('+48 500 100 200');
+        fireEvent.press(screen.getByText('Zapisz kontakt'));
+
+        expect(
+            await screen.findByText(
+                'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
+            ),
+        ).toBeTruthy();
     });
 });

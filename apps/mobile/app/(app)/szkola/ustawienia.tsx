@@ -71,8 +71,14 @@ export default function SchoolSettingsScreen() {
     const { errors, isDirty } = form.formState;
 
     const save = useMutation({
+        // The latest read: a refetch refreshes every field but the ones being
+        // typed, so the fields sent are the ones this marker vouches for.
         mutationFn: (values: SchoolContactValues) =>
-            updateSchoolSettings(schoolUuid as string, values),
+            updateSchoolSettings(
+                schoolUuid as string,
+                values,
+                settings.data?.updatedAt,
+            ),
         onSuccess: (_, values) => {
             setError(null);
             form.reset(values);
