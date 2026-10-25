@@ -210,15 +210,16 @@ export default function PreferencesScreen() {
                                             Powiadomienia czekają w aplikacji
                                         </Text>
                                         {/* Scoped to what leaves by e-mail today: the
-                                            backend sends EMAIL only for lesson reminders
-                                            (services/lesson_reminders.py), the rest in-app. */}
+                                            backend sends EMAIL only for lesson reminders and the
+                                            review request (lesson_reminders.py, review_reminders.py). */}
                                         <Text className="text-dense text-muted-foreground">
                                             Powiadomienia z włączonych tematów
                                             zawsze trafiają na listę powiadomień
                                             w aplikacji. E-mailem wysyłamy
-                                            dodatkowo przypomnienia o jazdach.
-                                            Wyłączenie e-maila niczego nie
-                                            wycisza w aplikacji.
+                                            dodatkowo przypomnienia o jazdach i
+                                            prośbę o ocenę kursu. Wyłączenie
+                                            e-maila niczego nie wycisza w
+                                            aplikacji.
                                         </Text>
                                     </View>
 

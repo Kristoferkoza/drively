@@ -14,7 +14,7 @@ włącza, jest obietnicą bez pokrycia. Web zdjął te dwa przełączniki
 (`L26-KOM-02`), mobile zrobił to samo (`L26-KOM-04`), a test pilnuje, żeby nie
 wróciły.
 
-Opis przełącznika mówi, co znaczy jego wyłączenie: na pocztę idą tylko
+Opis przełącznika, w panelu i w aplikacji mobilnej, mówi, co znaczy jego wyłączenie: na pocztę idą tylko
 przypomnienia o lekcjach i prośba o ocenę kursu, a po wyłączeniu e-maila zostają
 one w Powiadomieniach w aplikacji. Wiadomości o koncie (potwierdzenie adresu,
 reset hasła) przychodzą niezależnie od tego przełącznika.
