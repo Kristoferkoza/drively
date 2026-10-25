@@ -30,7 +30,14 @@ type ChatThreadMessage = {
     uuid: string;
     body: string;
     senderName: string;
+    senderRole: 'student' | 'staff';
     createdAt: string;
+};
+
+// The school's word looks the same to the learner and to a colleague, as on the web.
+const SENDER_CAPTION: Record<ChatThreadMessage['senderRole'], string | null> = {
+    staff: 'Szkoła',
+    student: null,
 };
 
 type Report = (reason: ContentReportReason) => Promise<void>;
@@ -233,6 +240,11 @@ function MessageTurn({
                     >
                         {message.senderName}
                     </Text>
+                    {SENDER_CAPTION[message.senderRole] ? (
+                        <Text className="text-caption text-link">
+                            {SENDER_CAPTION[message.senderRole]}
+                        </Text>
+                    ) : null}
                     <Text
                         className="text-caption text-muted-foreground"
                         style={TABULAR}

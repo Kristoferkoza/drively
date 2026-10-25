@@ -621,6 +621,11 @@ Otwarcie rozmowy **oznacza ją jako przeczytaną**. Licznik mówi o tym, co ten
 pracownik obejrzał, więc zerowanie go w chwili nadejścia wiadomości gasiłoby
 plakietkę, której nikt nie zobaczył.
 
+W wątku na telefonie wiadomość pracownika szkoły ma przy nazwisku podpis
+„Szkoła”, a wiadomość kursanta go nie ma, tak samo u kursanta w wątku kursu i
+u pracownika w rozmowie szkoły. Podpis wynika z `senderRole` w odpowiedzi
+backendu, jak na webie.
+
 ### Strona kursanta: licznik nieprzeczytanych
 
 Do `L26-MOB-C03` kursant miał na telefonie rozmowę, ale **nie miał licznika**:
