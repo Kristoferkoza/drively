@@ -39,6 +39,8 @@ const officialEntrySchema = z.object({
     studentSignedAt: z.string().nullable(),
     lockedAt: z.string().nullable(),
     lockedByName: z.string().default(''),
+    // The learner's turn to sign; who may record it is in permissions.
+    canConfirmStudentSignature: z.boolean(),
 });
 
 const permissionsSchema = z.object({

@@ -32,7 +32,7 @@ export function ExceptionRow({
     exception: AvailabilityException;
     last: boolean;
     busy?: boolean;
-    /** Omitted for a past entry, which the backend will not delete anyway. */
+    /** Omitted for a past entry, kept as the record of a day without lessons. */
     onRemove?: () => void;
 }) {
     const colors = useThemeColors();

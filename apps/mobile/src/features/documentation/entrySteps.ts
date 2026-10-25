@@ -31,9 +31,9 @@ export function getMissingFields(entry: LessonOfficialEntry): string[] {
     });
 }
 
-// The order is the regulation's: both parties sign after the lesson, the instructor
-// first because it is their record, and only a fully signed entry can be locked.
-// Deriving it once keeps the screen from answering the same question three ways.
+// The regulation's order: the instructor signs first, then the learner (the backend's
+// flag, which web reads too), and only a fully signed entry can be locked. One
+// derivation keeps the screen from answering the same question three ways.
 export function getDocumentationStep(
     documentation: LessonDocumentation,
 ): DocumentationStep {
@@ -47,7 +47,7 @@ export function getDocumentationStep(
     if (entry.lockedAt) return 'locked';
     if (getMissingFields(entry).length > 0) return 'missing-data';
     if (!entry.instructorSignedAt) return 'awaiting-instructor';
-    if (!entry.studentSignedAt) return 'awaiting-student';
+    if (entry.canConfirmStudentSignature) return 'awaiting-student';
     return 'ready-to-lock';
 }
 

@@ -28,6 +28,7 @@ const entry = (
     studentSignedAt: null,
     lockedAt: null,
     lockedByName: '',
+    canConfirmStudentSignature: false,
     ...overrides,
 });
 
@@ -82,7 +83,10 @@ describe('getDocumentationStep', () => {
         expect(
             getDocumentationStep(
                 documentation(
-                    entry({ instructorSignedAt: '2026-07-29T10:35:00+02:00' }),
+                    entry({
+                        instructorSignedAt: '2026-07-29T10:35:00+02:00',
+                        canConfirmStudentSignature: true,
+                    }),
                 ),
             ),
         ).toBe('awaiting-student');

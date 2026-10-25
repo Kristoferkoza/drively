@@ -64,6 +64,7 @@ const entry = (
     studentSignedAt: '2026-07-29T10:36:00+02:00',
     lockedAt: '2026-07-29T11:00:00+02:00',
     lockedByName: 'Adam Instruktor',
+    canConfirmStudentSignature: false,
     ...overrides,
 });
 
@@ -154,7 +155,11 @@ describe('lesson documentation screen', () => {
         mockedFetch.mockResolvedValue(
             documentation(
                 managerOnAnotherInstructorsLesson,
-                entry({ studentSignedAt: null, lockedAt: null }),
+                entry({
+                    studentSignedAt: null,
+                    lockedAt: null,
+                    canConfirmStudentSignature: true,
+                }),
             ),
         );
 

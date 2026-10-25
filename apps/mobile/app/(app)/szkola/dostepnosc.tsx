@@ -308,9 +308,9 @@ export default function MyAvailabilityScreen() {
                                 </Group>
                             )}
 
-                            {/* Kept: an instructor asking why a Tuesday
-                                had no lessons needs the day off they booked.
-                                Past entries cannot be removed, so they are not pressable. */}
+                            {/* Kept and not pressable: an instructor asking why a
+                                Tuesday had no lessons needs the day off they booked,
+                                so the phone keeps it although the backend would delete it. */}
                             {past.length > 0 && (
                                 <Group title={`Minione (${past.length})`}>
                                     {mapRows(past, (item, { last }) => (
