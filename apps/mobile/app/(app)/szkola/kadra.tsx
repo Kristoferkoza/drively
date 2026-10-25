@@ -97,7 +97,7 @@ export default function SchoolStaffScreen() {
                 >
                     <QueryState
                         skeleton="list"
-                        loadingLabel="Wczytuję zespół szkoły"
+                        loadingLabel="Wczytuję kadrę"
                         isLoading={staff.isLoading}
                         isError={!!staff.error}
                         onRetry={staff.refetch}

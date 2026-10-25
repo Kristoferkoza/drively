@@ -178,8 +178,8 @@ export function CorrectionRequest({
         <Group title="Poproś o korektę">
             <View className="border-b border-border px-5 py-3">
                 <Text className="text-dense text-muted-foreground">
-                    Wpis jest zamknięty, więc nie zmieniasz go wprost, zgłaszasz
-                    poprawkę, którą zatwierdza szkoła.
+                    Wpis jest zamknięty, więc nie zmienisz go bezpośrednio.
+                    Zgłoś poprawkę, którą zatwierdza szkoła.
                 </Text>
             </View>
 

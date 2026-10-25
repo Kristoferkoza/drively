@@ -395,6 +395,7 @@ def test_parse_spreadsheet_builds_media_url_and_mime_type(tmp_path):
     assert question.media_type == MediaType.IMAGE
     assert question.media_mime_type == "image/jpeg"
     assert question.media_url == "https://cdn.example.com/theory/questions/znak%20ostrzegawczy.jpg"
+    assert question.media_alt == "Materiał do pytania"
 
 
 def test_parse_question_reads_translations_for_abc_question():

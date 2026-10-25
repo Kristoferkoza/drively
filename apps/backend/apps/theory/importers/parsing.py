@@ -94,10 +94,9 @@ def build_media_url(media_name: str, media_base_url: str) -> str:
     return build_question_media_url(media_name, media_base_url)
 
 
-def build_media_alt(media_name: str, external_id: str) -> str:
-    if not media_name:
-        return ""
-    return f"Materiał do pytania {external_id}"
+def build_media_alt(media_name: str) -> str:
+    # The catalog describes no picture, and a screen reader has no use for the question number.
+    return "Materiał do pytania" if media_name else ""
 
 
 def map_scope(value: str) -> str:
@@ -208,7 +207,7 @@ def parse_question_row(
         media_url=build_media_url(media_name, media_base_url),
         media_mime_type=get_media_mime_type(media_name),
         media_title=media_name,
-        media_alt=build_media_alt(media_name, external_id),
+        media_alt=build_media_alt(media_name),
         translations=translations,
     )
 

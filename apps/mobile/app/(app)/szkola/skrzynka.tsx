@@ -131,7 +131,7 @@ export default function SchoolInboxScreen() {
 
             <SchoolGate
                 access={access}
-                deniedDescription="Nie masz uprawnień do skrzynki operacyjnej szkoły."
+                deniedDescription="Nie masz uprawnień do skrzynki spraw szkoły."
             >
                 {/* No plate: a queue has no letter that stands for anything, so its size is the headline,
                     and "Pilne" beside it is the one number that cuts across every bucket. */}
@@ -155,7 +155,7 @@ export default function SchoolInboxScreen() {
                         <NavRow
                             icon={ClipboardList}
                             label="Zadania biura"
-                            description="Lista spisana ręcznie, poza kubełkami"
+                            description="Wpisane ręcznie, osobno od spraw powyżej"
                             onPress={() =>
                                 router.push(schoolRoutes.tasks.format())
                             }

@@ -106,7 +106,7 @@ describe('buildOfflineCatalog', () => {
         expect(catalog.questions[0]?.media).toEqual({
             type: 'image',
             url: 'file:///documents/theory-offline/B/media/sign.webp',
-            alt: 'Materiał do pytania with-picture',
+            alt: 'Materiał do pytania',
         });
     });
 

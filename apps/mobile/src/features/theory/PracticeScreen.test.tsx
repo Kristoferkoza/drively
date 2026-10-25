@@ -393,7 +393,9 @@ describe('PracticeScreen', () => {
 
         renderScreen();
 
-        expect(await screen.findByText('Funkcja subskrypcyjna')).toBeTruthy();
+        expect(
+            await screen.findByText('Nauka bez limitu wymaga subskrypcji'),
+        ).toBeTruthy();
         expect(fetchQuestions).not.toHaveBeenCalled();
 
         fireEvent.press(

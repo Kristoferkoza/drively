@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { Star } from 'lucide-react-native';
 
+import { formatRating } from '@/features/discovery/SchoolReviewRow';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const STARS = [1, 2, 3, 4, 5];
@@ -22,7 +23,7 @@ export function StarRating({
         <View
             className="flex-row gap-0.5"
             accessible
-            accessibilityLabel={`Ocena ${value.toFixed(1)} na 5`}
+            accessibilityLabel={`Ocena ${formatRating(value)} na 5`}
         >
             {STARS.map((star) => {
                 const on = star <= filled;

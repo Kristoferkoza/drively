@@ -146,8 +146,8 @@ export default function CategoriesScreen() {
                 <View className="px-5 pt-6">
                     <EmptyState
                         icon={Lock}
-                        title="Funkcja subskrypcyjna"
-                        description={`Nauka z kategorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym ${BRAND_NAME}.`}
+                        title="Nauka z kategorii wymaga subskrypcji"
+                        description={`Aktywujesz ją na stronie ${BRAND_NAME}, w przeglądarce.`}
                     />
                 </View>
             ) : (

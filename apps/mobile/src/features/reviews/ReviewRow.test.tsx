@@ -24,7 +24,7 @@ describe('ReviewRow', () => {
 
         expect(screen.getByText('Jan K.')).toBeTruthy();
         expect(screen.getByText('Świetna szkoła')).toBeTruthy();
-        expect(screen.getByLabelText('Ocena 5.0 na 5')).toBeTruthy();
+        expect(screen.getByLabelText('Ocena 5,0 na 5')).toBeTruthy();
     });
 
     it('hides the status badge for a public review', () => {

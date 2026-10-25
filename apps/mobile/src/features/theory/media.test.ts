@@ -11,7 +11,7 @@ describe('practice media url', () => {
             type: 'image',
             url: '/media/theory/questions/sign.jpg',
             title: 'sign.jpg',
-            alt: 'Materiał do pytania 1',
+            alt: 'Materiał do pytania',
         });
 
         expect(media.url).toBe(`${API_URL}/media/theory/questions/sign.jpg`);

@@ -242,7 +242,7 @@ export default function SchoolStudentsScreen() {
                                     }
                                     description={
                                         hasFilters
-                                            ? 'Żaden kursant nie pasuje do wyszukiwania. Zmień frazę albo wybierz „Wszyscy".'
+                                            ? 'Żaden kursant nie pasuje do wyszukiwania. Zmień frazę albo wybierz „Wszyscy”.'
                                             : studentsEmptyDescription({
                                                   canManageStudents:
                                                       manageAccess.allowed,

@@ -349,8 +349,8 @@ export function PracticeScreen({
             return (
                 <EmptyState
                     icon={Lock}
-                    title="Funkcja subskrypcyjna"
-                    description={`Nielimitowana nauka teorii wymaga aktywnej subskrypcji. Aktywuj ją w panelu webowym ${BRAND_NAME}.`}
+                    title="Nauka bez limitu wymaga subskrypcji"
+                    description={`Aktywujesz ją na stronie ${BRAND_NAME}, w przeglądarce.`}
                     action={
                         <Button
                             variant="outline"

@@ -79,7 +79,7 @@ export default function SchoolVehiclesScreen() {
                 >
                     <QueryState
                         skeleton="list"
-                        loadingLabel="Wczytuję flotę"
+                        loadingLabel="Wczytuję pojazdy"
                         isLoading={vehicles.isLoading}
                         isError={!!vehicles.error}
                         onRetry={vehicles.refetch}

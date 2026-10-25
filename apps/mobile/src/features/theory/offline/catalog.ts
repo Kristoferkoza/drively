@@ -80,10 +80,9 @@ function toOfflineQuestion(
                 ? {
                       type: question.mediaType,
                       url: localUri,
-                      // The catalog's own alt text is generated from the same id
-                      // ("Materiał do pytania <id>"), so building it here says
-                      // exactly as much and costs the package nothing.
-                      alt: `Materiał do pytania ${question.id}`,
+                      // The catalog's own alt text is this same fixed sentence, so
+                      // building it here says as much and costs the package nothing.
+                      alt: 'Materiał do pytania',
                   }
                 : null,
     };

@@ -97,9 +97,8 @@ export function TheoryAccessGroup({
                     <View className="px-5 py-3">
                         <Text className="text-dense text-muted-foreground">
                             Nielimitowana nauka teorii (powtórki, kategorie,
-                            tryb błędów) wymaga aktywnej subskrypcji.
-                            Subskrypcję aktywujesz w panelu webowym {BRAND_NAME}
-                            .
+                            tryb błędów) wymaga aktywnej subskrypcji. Aktywujesz
+                            ją na stronie {BRAND_NAME}, w przeglądarce.
                         </Text>
                     </View>
                 </>
