@@ -3,21 +3,29 @@ comparison ignores `fold`. Both call sites go through `to_real_utc`, so the less
 refused as ending first and its `practice_units` use the real duration.
 """
 
-from datetime import date, time
+from datetime import datetime, time
 from decimal import Decimal
 
 import pytest
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
 from apps.schools.models import DrivingLessonStatus, InstructorAvailabilitySlot
 from apps.schools.services.lesson_mutations import create_school_driving_lesson
+from tests.helpers.schools import get_next_october_fold
 
 pytestmark = pytest.mark.django_db
 
-# The last Sunday of October 2026: Europe/Warsaw clocks fall back from
-# 03:00 CEST to 02:00 CET, so local 02:00-03:00 happens twice.
-FOLD_DATE = date(2026, 10, 25)
+# Europe/Warsaw clocks fall back from 03:00 CEST to 02:00 CET, so local 02:00-03:00 happens twice.
+FOLD_DATE = get_next_october_fold()
+
+
+def test_the_fold_date_is_ahead_and_repeats_the_hour():
+    half_past_two = datetime.combine(FOLD_DATE, time(2, 30), tzinfo=timezone.get_current_timezone())
+
+    assert timezone.localdate() < FOLD_DATE
+    assert half_past_two.utcoffset() != half_past_two.replace(fold=1).utcoffset()
 
 
 def _local(iso_utc):

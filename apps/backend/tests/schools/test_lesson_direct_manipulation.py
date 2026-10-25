@@ -15,6 +15,7 @@ from apps.schools.services.lesson_mutations import (
     create_school_driving_lesson,
     reschedule_school_driving_lesson,
 )
+from tests.helpers.schools import get_next_october_fold
 
 pytestmark = pytest.mark.django_db
 
@@ -366,9 +367,10 @@ def test_create_across_midnight_with_extend_flag_is_refused_without_slot(
 def test_reschedule_into_the_repeated_october_hour_with_extend_flag_is_refused(
     staff_membership, scheduled_lesson
 ):
-    # 2026-10-25: 02:30 summer time, then 02:30 winter time an hour later.
-    starts_at = datetime.fromisoformat("2026-10-25T02:30:00+02:00")
-    ends_at = datetime.fromisoformat("2026-10-25T02:30:00+01:00")
+    # 02:30 summer time, then 02:30 winter time an hour later.
+    fold = get_next_october_fold()
+    starts_at = datetime.fromisoformat(f"{fold}T02:30:00+02:00")
+    ends_at = datetime.fromisoformat(f"{fold}T02:30:00+01:00")
 
     with pytest.raises(DRFValidationError) as refusal:
         reschedule_school_driving_lesson(
@@ -384,8 +386,9 @@ def test_reschedule_into_the_repeated_october_hour_with_extend_flag_is_refused(
 def test_create_ending_before_its_start_on_the_clock_in_the_repeated_hour_is_refused(
     staff_membership, enrollment, vehicle
 ):
-    starts_at = datetime.fromisoformat("2026-10-25T02:15:00+02:00")
-    ends_at = datetime.fromisoformat("2026-10-25T02:00:00+01:00")
+    fold = get_next_october_fold()
+    starts_at = datetime.fromisoformat(f"{fold}T02:15:00+02:00")
+    ends_at = datetime.fromisoformat(f"{fold}T02:00:00+01:00")
 
     with pytest.raises(DRFValidationError) as refusal:
         create_school_driving_lesson(

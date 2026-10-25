@@ -45,6 +45,9 @@ paths:
   needs a different term derives it from the lesson
   (`lesson.starts_at + timedelta(hours=2)`); a reschedule test moved a lesson
   onto its own slot every Friday.
+- A date a write must accept as future comes from today, never a literal:
+  `get_next_october_fold` for the repeated autumn hour. Three tests pinned one
+  fold night and turned `main` red the morning after it passed.
 - Backend: pytest per area in `apps/backend/tests/<area>/`, helpers in
   `tests/helpers/`. The fast SQLite lane is `test-fast`, the full PostgreSQL
   lane is `test`; when the full lane is required is `drively-test-and-verify`.

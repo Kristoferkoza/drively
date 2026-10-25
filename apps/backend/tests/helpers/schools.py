@@ -235,6 +235,18 @@ def get_past_lesson_start(hours_ago=2):
     return timezone.now() - timedelta(hours=hours_ago)
 
 
+def get_next_october_fold():
+    """Return the next last Sunday of October after today, the night Europe/Warsaw repeats
+    02:00-03:00, so a lesson placed in that hour is still in the future."""
+    year = timezone.localdate().year
+    while True:
+        fold = date(year, 10, 31)
+        fold -= timedelta(days=(fold.weekday() + 1) % 7)
+        if fold > timezone.localdate():
+            return fold
+        year += 1
+
+
 def create_lesson_fixture(*, starts_at=None):
     """Create a complete scheduled lesson fixture: student, instructor, school, enrollment,
     instructor membership and lesson. `starts_at` defaults to the near future; a test that
