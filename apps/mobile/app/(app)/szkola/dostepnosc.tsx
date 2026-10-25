@@ -47,7 +47,6 @@ import { formatDate, toISODate } from '@/lib/date';
 import { hasCapability } from '@/lib/permissions/capabilities';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 const EMPTY_DRAFT: ExceptionDraft = {
@@ -79,7 +78,6 @@ export default function MyAvailabilityScreen() {
         queryFn: () => fetchMyAvailability(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(availability.error);
 
     const refresh = () => {
         void queryClient.invalidateQueries({

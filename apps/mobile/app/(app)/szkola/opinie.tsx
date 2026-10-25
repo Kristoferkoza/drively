@@ -18,7 +18,6 @@ import { ReviewRow } from '@/features/reviews/ReviewRow';
 import { fetchSchoolReviews } from '@/features/reviews/api';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Three numbers about the list rather than entries in it, so they belong in the header. */
 export default function SchoolReviewsScreen() {
@@ -30,7 +29,6 @@ export default function SchoolReviewsScreen() {
         queryFn: () => fetchSchoolReviews(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(reviews.error);
 
     const items = reviews.data?.items ?? [];
     const summary = reviews.data?.summary;

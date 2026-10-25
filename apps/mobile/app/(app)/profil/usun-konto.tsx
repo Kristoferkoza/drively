@@ -28,7 +28,6 @@ import { useSession } from '@/lib/auth/session';
 import { getTokens } from '@/lib/auth/storage';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Every line is checked against `anonymize_user`: it rewrites the account and touches no course. */
 const CONSEQUENCES = [
@@ -65,8 +64,6 @@ export default function DeleteAccountScreen() {
         queryFn: fetchMe,
         enabled: !isDeleting,
     });
-
-    useAuthErrorSignOut(me.error);
 
     const phraseMatches = confirmation.trim() === DELETE_ACCOUNT_CONFIRM_PHRASE;
     // Unknown until the profile loads, and then the backend is the one that refuses.

@@ -13,7 +13,6 @@ import {
 import { useMyCourse } from '@/features/courses/useMyCourse';
 import { reportCourseChatMessage } from '@/features/moderation/api';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // The server's count names the newest received messages, and it is turned into
 // a uuid at once: a count re-applied to a growing list would slide the landmark
@@ -48,8 +47,6 @@ export default function CourseChatScreen() {
         queryFn: () => fetchCourseChat(uuid),
         enabled: Boolean(uuid),
     });
-
-    useAuthErrorSignOut(error);
 
     // Only the header plate's licence category: a failure leaves the thread rendered.
     const { data: course } = useMyCourse(uuid);

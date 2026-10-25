@@ -32,7 +32,6 @@ import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
 import { fullName } from '@/lib/fullName';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { profileRoutes } from '@/lib/routes';
 import { useThemePreference } from '@/theme/ThemeProvider';
 import { type ThemePreference } from '@/theme/themePreference';
@@ -48,8 +47,6 @@ export default function ProfileScreen() {
         error,
         refetch,
     } = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
-
-    useAuthErrorSignOut(error);
 
     const displayName = fullName(user);
 

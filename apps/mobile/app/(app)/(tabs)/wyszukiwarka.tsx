@@ -28,7 +28,6 @@ import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { searchRoutes } from '@/lib/routes';
 
 const DEFAULT_CATEGORY: SearchCategory = 'B';
@@ -64,7 +63,6 @@ export default function SearchScreen() {
                 city: debouncedCity || undefined,
             }),
     });
-    useAuthErrorSignOut(search.error);
 
     const items = search.data?.items ?? [];
     const totalCount = search.data?.totalCount ?? 0;

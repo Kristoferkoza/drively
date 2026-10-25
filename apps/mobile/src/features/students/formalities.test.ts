@@ -93,6 +93,22 @@ describe('countBlockingFormalities', () => {
     it('reads a complete file as zero', () => {
         expect(countBlockingFormalities([doc(), doc()])).toBe(0);
     });
+
+    it('sorts first exactly the documents it counts, an unknown status included', () => {
+        const documents = [
+            doc({ uuid: 'ok', status: 'ACCEPTED' }),
+            doc({ uuid: 'new', status: 'SOMETHING_NEW' }),
+            doc({ uuid: 'back', status: 'NEEDS_CORRECTION' }),
+        ];
+        const blocking = countBlockingFormalities(documents);
+
+        expect(blocking).toBe(2);
+        expect(
+            sortFormalities(documents)
+                .slice(0, blocking)
+                .map((d) => d.uuid),
+        ).toEqual(['new', 'back']);
+    });
 });
 
 describe('paymentStatus', () => {

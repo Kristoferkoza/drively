@@ -14,7 +14,6 @@ import { useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
 
 import { ApiError } from '@/lib/api/client';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { tabRoutes } from '@/lib/routes';
 
 import {
@@ -51,21 +50,11 @@ const ActiveSchoolContext = createContext<ActiveSchoolValue | null>(null);
 const looksLikeLostAccess = (error: unknown): boolean =>
     error instanceof ApiError && (error.status === 403 || error.status === 404);
 
-export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
-    const queryClient = useQueryClient();
-    const membershipsQuery = useQuery({
-        queryKey: keys.memberships.all,
-        queryFn: fetchMyMemberships,
-    });
-    useAuthErrorSignOut(membershipsQuery.error);
-
-    // The persisted selection loads async on mount; until it does we hold
-    // `selectedUuid` as undefined and fall back to the first membership.
+// The persisted selection loads async on mount; until it does `selectedUuid` is
+// null and the provider falls back to the first membership.
+function usePersistedSelection() {
     const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
     const [storageLoaded, setStorageLoaded] = useState(false);
-    const [revokedSchool, setRevokedSchool] = useState<RevokedSchool | null>(
-        null,
-    );
     useEffect(() => {
         // A refused read means no school remembered, never wait forever: the same
         // missing catch as the session provider held the whole app on a blank
@@ -75,6 +64,62 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
             .catch(() => setSelectedUuid(null))
             .finally(() => setStorageLoaded(true));
     }, []);
+    return { selectedUuid, setSelectedUuid, storageLoaded };
+}
+
+// Re-read the memberships whenever a school-scoped request says no. The
+// memberships query itself is skipped so a failure there cannot feed
+// itself, and an already-running refetch is not queued behind another.
+function useRefetchOnLostAccess(isFetchingMemberships: boolean) {
+    const queryClient = useQueryClient();
+    useEffect(() => {
+        return queryClient.getQueryCache().subscribe((event) => {
+            if ((event.query.queryKey as QueryKey)[0] === 'memberships') return;
+            if (!looksLikeLostAccess(event.query.state.error)) return;
+            if (isFetchingMemberships) return;
+            void queryClient.refetchQueries({ queryKey: keys.memberships.all });
+        });
+    }, [queryClient, isFetchingMemberships]);
+}
+
+// Being pushed out of a school is a change of context, not a sign-out, so what
+// must not survive is the old school's cached data. `dismissTo` rather than
+// `replace`: the revoke is usually detected on a pushed subscreen.
+function useRevokedSchool(
+    activeSchool: SchoolMembership | null,
+    memberships: SchoolMembership[],
+) {
+    const queryClient = useQueryClient();
+    const [revokedSchool, setRevokedSchool] = useState<RevokedSchool | null>(
+        null,
+    );
+    const lastActive = useRef<SchoolMembership | null>(null);
+    useEffect(() => {
+        const previous = lastActive.current;
+        lastActive.current = activeSchool;
+
+        if (!previous || previous.uuid === activeSchool?.uuid) return;
+        if (memberships.some((m) => m.uuid === previous.uuid)) return;
+
+        queryClient.removeQueries({
+            predicate: (query) => query.queryKey.includes(previous.uuid),
+        });
+        setRevokedSchool({ uuid: previous.uuid, name: previous.schoolName });
+        router.dismissTo(tabRoutes.work.format());
+    }, [activeSchool, memberships, queryClient]);
+
+    const dismissRevokedSchool = useCallback(() => setRevokedSchool(null), []);
+    return { revokedSchool, dismissRevokedSchool };
+}
+
+export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
+    const queryClient = useQueryClient();
+    const membershipsQuery = useQuery({
+        queryKey: keys.memberships.all,
+        queryFn: fetchMyMemberships,
+    });
+    const { selectedUuid, setSelectedUuid, storageLoaded } =
+        usePersistedSelection();
 
     // Memoised because the fallback allocates a new array on every render, and
     // an effect below depends on what this feeds: without it the dependency
@@ -96,36 +141,11 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         void queryClient.refetchQueries({ queryKey: keys.memberships.all });
     }, [queryClient]);
 
-    // Re-read the memberships whenever a school-scoped request says no. The
-    // memberships query itself is skipped so a failure there cannot feed
-    // itself, and an already-running refetch is not queued behind another.
-    const isFetchingMemberships = membershipsQuery.isFetching;
-    useEffect(() => {
-        return queryClient.getQueryCache().subscribe((event) => {
-            if ((event.query.queryKey as QueryKey)[0] === 'memberships') return;
-            if (!looksLikeLostAccess(event.query.state.error)) return;
-            if (isFetchingMemberships) return;
-            void queryClient.refetchQueries({ queryKey: keys.memberships.all });
-        });
-    }, [queryClient, isFetchingMemberships]);
-
-    // Being pushed out of a school is a change of context, not a sign-out, so what
-    // must not survive is the old school's cached data. `dismissTo` rather than
-    // `replace`: the revoke is usually detected on a pushed subscreen.
-    const lastActive = useRef<SchoolMembership | null>(null);
-    useEffect(() => {
-        const previous = lastActive.current;
-        lastActive.current = activeSchool;
-
-        if (!previous || previous.uuid === activeSchool?.uuid) return;
-        if (memberships.some((m) => m.uuid === previous.uuid)) return;
-
-        queryClient.removeQueries({
-            predicate: (query) => query.queryKey.includes(previous.uuid),
-        });
-        setRevokedSchool({ uuid: previous.uuid, name: previous.schoolName });
-        router.dismissTo(tabRoutes.work.format());
-    }, [activeSchool, memberships, queryClient]);
+    useRefetchOnLostAccess(membershipsQuery.isFetching);
+    const { revokedSchool, dismissRevokedSchool } = useRevokedSchool(
+        activeSchool,
+        memberships,
+    );
 
     // The state is adjusted during render and only the write to storage stays in
     // an effect. Doing both in the effect committed one render where the
@@ -141,11 +161,14 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
         }
     }, [storageLoaded, activeSchool]);
 
-    const setActiveSchool = (uuid: string) => {
-        setSelectedUuid(uuid);
-        void setActiveSchoolUuid(uuid);
-        setRevokedSchool(null);
-    };
+    const setActiveSchool = useCallback(
+        (uuid: string) => {
+            setSelectedUuid(uuid);
+            void setActiveSchoolUuid(uuid);
+            dismissRevokedSchool();
+        },
+        [setSelectedUuid, dismissRevokedSchool],
+    );
 
     const status: ActiveSchoolStatus = membershipsQuery.isLoading
         ? 'loading'
@@ -157,18 +180,31 @@ export function ActiveSchoolProvider({ children }: { children: ReactNode }) {
               ? 'no-school'
               : 'ready';
 
+    // Every school screen reads this context, so a new object each render
+    // re-rendered all of them on any render of the provider.
+    const value = useMemo(
+        () => ({
+            status,
+            memberships,
+            activeSchool,
+            setActiveSchool,
+            refetch,
+            revokedSchool,
+            dismissRevokedSchool,
+        }),
+        [
+            status,
+            memberships,
+            activeSchool,
+            setActiveSchool,
+            refetch,
+            revokedSchool,
+            dismissRevokedSchool,
+        ],
+    );
+
     return (
-        <ActiveSchoolContext.Provider
-            value={{
-                status,
-                memberships,
-                activeSchool,
-                setActiveSchool,
-                refetch,
-                revokedSchool,
-                dismissRevokedSchool: () => setRevokedSchool(null),
-            }}
-        >
+        <ActiveSchoolContext.Provider value={value}>
             {children}
         </ActiveSchoolContext.Provider>
     );

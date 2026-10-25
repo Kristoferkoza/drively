@@ -1,5 +1,4 @@
-import { ApiError, apiFetch } from '@/lib/api/client';
-import { refusalText } from '@/lib/api/errorBody';
+import { apiFetch } from '@/lib/api/client';
 import { formatDateTime } from '@/lib/date';
 
 import { type CourseLesson } from './api';
@@ -65,10 +64,4 @@ export function lessonActionState(
         cost: lesson.cancellationCost,
         deadline: formatDateTime(lesson.freeChangeDeadlineAt),
     };
-}
-
-export function lessonActionErrorMessage(cause: unknown): string {
-    const fallback = 'Nie udało się zmienić tej jazdy. Spróbuj ponownie.';
-    if (!(cause instanceof ApiError)) return fallback;
-    return refusalText(cause) ?? cause.message ?? fallback;
 }

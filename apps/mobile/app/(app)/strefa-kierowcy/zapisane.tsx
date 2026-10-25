@@ -15,7 +15,6 @@ import {
 import { PostColumnHeader, PostRow } from '@/features/driverZone/PostEntry';
 import { fetchSavedMaterials } from '@/features/driverZone/api';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { driverZoneRoutes } from '@/lib/routes';
 
 /** Materials only, because only a material can be saved. The mark is off: every row here is saved. */
@@ -24,7 +23,6 @@ export default function SavedMaterialsScreen() {
         queryKey: keys.driverZone.savedMaterials,
         queryFn: fetchSavedMaterials,
     });
-    useAuthErrorSignOut(saved.error);
 
     const items = saved.data?.items ?? [];
 

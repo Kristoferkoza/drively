@@ -23,7 +23,6 @@ import { formatUnits, splitBalances } from '@/features/services/presentation';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Closed pools stay visible, because where a package went is a real question. */
 export default function ServicesScreen() {
@@ -35,7 +34,6 @@ export default function ServicesScreen() {
         queryKey: keys.profile.serviceOrders,
         queryFn: fetchServiceOrders,
     });
-    useAuthErrorSignOut(balances.error ?? orders.error);
 
     const refresh = () => Promise.all([balances.refetch(), orders.refetch()]);
     const isLoading = balances.isLoading || orders.isLoading;

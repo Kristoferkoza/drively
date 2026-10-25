@@ -39,7 +39,6 @@ import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 type NotificationFilter = {
@@ -114,8 +113,6 @@ export default function NotificationsScreen() {
         mutationFn: markAllNotificationsRead,
         onSuccess: invalidate,
     });
-
-    useAuthErrorSignOut(error ?? markAllRead.error ?? markRead.error);
 
     const sections = data ? groupNotificationsByDate(data.items) : [];
     const unreadCount = data?.unreadCount ?? 0;

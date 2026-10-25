@@ -29,7 +29,6 @@ import {
 import { fetchSchoolLessons } from '@/features/lessons/listApi';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 /** The week agenda answers what my Thursday is; this answers what still needs me. */
@@ -44,7 +43,6 @@ export default function SchoolLessonListScreen() {
         queryFn: () => fetchSchoolLessons(schoolUuid as string, filter.query),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(lessons.error);
 
     const backlog = useQuery({
         queryKey: keys.documentation.backlog,

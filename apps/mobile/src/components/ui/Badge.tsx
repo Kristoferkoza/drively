@@ -13,7 +13,7 @@ import { useThemeColors, type ThemeColors } from '@/theme/useThemeColors';
 
 import { Text } from './Text';
 
-type BadgeVariant =
+export type BadgeVariant =
     'success' | 'warning' | 'destructive' | 'pending' | 'default';
 
 // Web mirrors this tone-to-glyph map in components/ui/badge.tsx

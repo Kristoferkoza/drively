@@ -29,7 +29,6 @@ import { WEB_URL } from '@/lib/env';
 import { formatPlnAmount } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { tabRoutes } from '@/lib/routes';
 
 // The reader has no account, so the screen ends at the offer and the button hands
@@ -43,7 +42,6 @@ export default function PublicSchoolScreen() {
         queryFn: () => fetchSchoolDetail(uuid),
         enabled: !!uuid,
     });
-    useAuthErrorSignOut(school.error);
 
     // The category being read, not the categories being taught. Null until the
     // reader picks one, so a payload landing later never has to be pushed into

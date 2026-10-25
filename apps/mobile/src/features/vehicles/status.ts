@@ -1,3 +1,4 @@
+import { type BadgeVariant } from '@/components/ui';
 import { isValidityExpired } from '@/lib/date';
 
 import { type Vehicle } from './api';
@@ -7,7 +8,7 @@ import { type Vehicle } from './api';
 // a label copied the map instead of reusing it.
 type VehicleStatusBadge = {
     label: string;
-    variant: 'success' | 'warning' | 'destructive';
+    variant: BadgeVariant;
 };
 
 export const VEHICLE_STATUS: Record<Vehicle['status'], VehicleStatusBadge> = {
@@ -21,15 +22,21 @@ export const VEHICLE_TRANSMISSION: Record<Vehicle['transmission'], string> = {
     AUTOMATIC: 'Automatyczna',
 };
 
-// What a non-active status means for the car as it already stands. The edit form
-// says the same two consequences in the future tense, and the shared clause is
-// deliberately word for word, so correcting one is visibly correcting the other.
-const OFF_ROAD: Record<Exclude<Vehicle['status'], 'ACTIVE'>, string> = {
-    SERVICE:
-        'Pojazd nie pojawia się na liście do wyboru przy planowaniu jazd. Jazdy już na nim zaplanowane zostają.',
+// What leaving the pool does to lessons already planned on the car, said once for
+// the car as it stands and once for a status the edit form has not saved yet.
+const PLANNED_LESSONS: Record<Exclude<Vehicle['status'], 'ACTIVE'>, string> = {
+    SERVICE: 'Jazdy już na nim zaplanowane zostają.',
     RETIRED:
-        'Pojazd nie pojawia się na liście do wyboru przy planowaniu jazd. Jazdom już na nim zaplanowanym trzeba ręcznie przypisać inny pojazd.',
+        'Jazdom już na nim zaplanowanym trzeba ręcznie przypisać inny pojazd.',
 };
+
+// Both leave the lists that assign a vehicle, because `SchoolVehicle.save` derives
+// `is_active` from status.
+export function vehicleStatusEffect(status: Vehicle['status']): string {
+    return status === 'ACTIVE'
+        ? 'Po zapisie pojazd wróci na listę do wyboru przy planowaniu jazd.'
+        : `Po zapisie pojazd zniknie z listy do wyboru przy planowaniu jazd. ${PLANNED_LESSONS[status]}`;
+}
 
 // The two papers that decide whether the car may legally be driven. Autocasco is
 // optional cover and deliberately absent: `nearestValidity` answers which single
@@ -61,7 +68,7 @@ export function getVehicleNotice(
     if (vehicle.status !== 'ACTIVE') {
         return {
             ...VEHICLE_STATUS[vehicle.status],
-            description: OFF_ROAD[vehicle.status],
+            description: `Pojazd nie pojawia się na liście do wyboru przy planowaniu jazd. ${PLANNED_LESSONS[vehicle.status]}`,
         };
     }
 

@@ -7,15 +7,12 @@ import { Button, EmptyState, QueryState, Screen } from '@/components/ui';
 import { CourseOverview } from '@/features/courses/CourseOverview';
 import { useMyCourse } from '@/features/courses/useMyCourse';
 import { cn } from '@/lib/cn';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { tabRoutes } from '@/lib/routes';
 
 export default function CourseDetailScreen() {
     const { uuid } = useLocalSearchParams<{ uuid: string }>();
 
     const { data: course, isLoading, error, refetch } = useMyCourse(uuid);
-
-    useAuthErrorSignOut(error);
 
     return (
         // The native stack header owns the top inset, so only guard the bottom.

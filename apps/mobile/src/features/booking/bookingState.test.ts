@@ -6,7 +6,6 @@ import {
     bookingPolicyNote,
     bookingWindow,
     firstBookableSlot,
-    formatBookableHours,
     formatWindow,
     getBookingEmptyReason,
     shortDate,
@@ -145,13 +144,6 @@ describe('getBookingEmptyReason', () => {
                 slots({ days: [{ date: '2026-07-30', slots: [] }] }),
             ),
         ).toBe('no-slots');
-    });
-});
-
-describe('formatBookableHours', () => {
-    it('writes a half hour with a Polish decimal comma', () => {
-        expect(formatBookableHours(1.5)).toBe('1,5 h');
-        expect(formatBookableHours(10)).toBe('10 h');
     });
 });
 

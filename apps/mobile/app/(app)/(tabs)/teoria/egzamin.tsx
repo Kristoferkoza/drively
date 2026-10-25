@@ -38,7 +38,6 @@ import { useExamSession } from '@/features/theory/useExamSession';
 import { NetworkError } from '@/lib/api/client';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { theoryRoutes } from '@/lib/routes';
 
 // Four faces, only one of which is the start screen. The exam and the result
@@ -59,7 +58,6 @@ export default function ExamScreen() {
         queryKey: keys.theory.access,
         queryFn: fetchTheoryAccess,
     });
-    useAuthErrorSignOut(accessQuery.error);
     const access = accessQuery.data;
     const hasAccess = access?.hasTheoryAccess ?? false;
     // The web caps the displayed free count at one a day and the hub prints the

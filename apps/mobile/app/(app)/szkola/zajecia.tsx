@@ -39,7 +39,6 @@ import {
 } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // `completed` counts towards the week's totals, never towards "Najbliższa".
 const OPEN_LESSON_STATUSES = new Set(['proposed', 'scheduled']);
@@ -75,7 +74,6 @@ export default function SchoolLessonsCalendarScreen() {
             fetchSchoolCalendarRange(schoolUuid as string, dateFrom, dateTo),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(calendar.error);
 
     // No useMemo: summarising one week costs less than the hook would, and the
     // React Compiler skips a component whose manual memoization it cannot prove.

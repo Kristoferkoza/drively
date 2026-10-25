@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { type BadgeVariant } from '@/components/ui';
 import { fetchValidated } from '@/lib/api/client';
 import { formatDate } from '@/lib/date';
 
@@ -69,7 +70,7 @@ export const DOCUMENT_STATE: Record<
     CourseDocumentState,
     {
         label: string;
-        variant: 'success' | 'warning' | 'destructive' | 'pending';
+        variant: BadgeVariant;
         actionable: boolean;
     }
 > = {

@@ -1,6 +1,4 @@
-import { ApiError } from '@/lib/api/client';
-
-import { lessonActionErrorMessage, lessonActionState } from './lessonActions';
+import { lessonActionState } from './lessonActions';
 
 const lesson = (
     overrides: Partial<Parameters<typeof lessonActionState>[0]> = {},
@@ -50,19 +48,5 @@ describe('lessonActionState', () => {
         ).toBeNull();
         expect(lessonActionState(lesson({ status: 'proposed' }))).toBeNull();
         expect(lessonActionState(lesson({ status: 'cancelled' }))).toBeNull();
-    });
-});
-
-describe('lessonActionErrorMessage', () => {
-    it('repeats the rule the backend states, since it is the authority', () => {
-        const error = new ApiError(400, 'Błąd żądania.', [
-            'Zmiany terminu jazdy są możliwe najpóźniej 24 h przed jej startem. Skontaktuj się ze szkołą.',
-        ]);
-
-        expect(lessonActionErrorMessage(error)).toMatch(/najpóźniej 24 h/);
-    });
-
-    it('has something to say about an error it has never seen', () => {
-        expect(lessonActionErrorMessage(new Error('boom'))).toMatch(/Spróbuj/);
     });
 });

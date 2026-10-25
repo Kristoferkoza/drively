@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api/client';
 import { refusalText } from '@/lib/api/errorBody';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { toISODate } from '@/lib/date';
 
 import { type BookableSlots } from './api';
@@ -67,12 +68,6 @@ export function getBookingEmptyReason(
         : 'no-slots';
 }
 
-/** Hours left to book, in the Polish decimal form ("1,5 h"). */
-export function formatBookableHours(units: number): string {
-    const rounded = Math.round(units * 10) / 10;
-    return `${String(rounded).replace('.', ',')} h`;
-}
-
 // The web's sentences word for word, so both clients state one policy. Nothing
 // while the hours are unknown: a guessed window would be a promise.
 export function bookingPolicyNote(hours: number | undefined): string {
@@ -88,14 +83,14 @@ export function bookingPolicyNote(hours: number | undefined): string {
 // list and tapping it. The server settles that under a row lock and says so,
 // so its sentence beats any generic one.
 export function bookingErrorMessage(cause: unknown): string {
-    const fallback = 'Nie udało się zarezerwować jazdy. Spróbuj ponownie.';
-    if (!(cause instanceof ApiError)) return fallback;
-
-    const message = refusalText(cause);
-    if (message) return message;
-
-    if (cause.status === 409 || cause.status === 400) {
+    if (
+        cause instanceof ApiError &&
+        !refusalText(cause) &&
+        (cause.status === 409 || cause.status === 400)
+    ) {
         return 'Ten termin właśnie przestał być wolny. Wybierz inny.';
     }
-    return cause.message || fallback;
+    return apiErrorMessage(cause, {
+        fallback: 'Nie udało się zarezerwować jazdy. Spróbuj ponownie.',
+    });
 }

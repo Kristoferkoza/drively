@@ -35,7 +35,6 @@ import {
 import { groupByDay } from '@/lib/groupByDay';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Clock times and counters are scanned down a column rather than read
 // (DESIGN.md §5 point 4).
@@ -68,7 +67,6 @@ export default function LearnerCalendarScreen() {
         queryKey: keys.userCalendar.range(dateFrom, dateTo),
         queryFn: () => fetchCalendarRange(dateFrom, dateTo),
     });
-    useAuthErrorSignOut(calendar.error);
 
     const sections = useMemo(() => {
         const data = calendar.data;

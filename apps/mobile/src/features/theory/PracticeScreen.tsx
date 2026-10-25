@@ -16,7 +16,6 @@ import { NetworkError } from '@/lib/api/client';
 import { asPromise } from '@/lib/asPromise';
 import { BRAND_NAME } from '@/lib/brand';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { theoryRoutes } from '@/lib/routes';
 
 import { Drill } from './PracticeDrill';
@@ -191,11 +190,6 @@ export function PracticeScreen({
                   queueTotal(totalQuery.data) - questionsQuery.data.length,
               )
             : 0;
-
-    // The app-wide session rule. A 401 is re-thrown by `fetchTheoryAccess`, so
-    // without this an expired session landed in the no-access branch and was sold
-    // to the learner as a missing subscription.
-    useAuthErrorSignOut(accessQuery.error ?? questionsQuery.error);
 
     // Answering shifts progress / mistake counts, so refresh the hub on leave.
     useEffect(

@@ -27,7 +27,6 @@ import {
 } from '@/features/theory/api';
 import { BRAND_NAME } from '@/lib/brand';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { theoryRoutes } from '@/lib/routes';
 import { useMotion } from '@/theme/motion';
 
@@ -53,7 +52,6 @@ export default function CategoriesScreen() {
         queryFn: () => fetchTheoryCategories(code),
         enabled: accessQuery.isSuccess && hasAccess,
     });
-    useAuthErrorSignOut(accessQuery.error ?? categoriesQuery.error);
 
     const categories = categoriesQuery.data ?? [];
     const done = categories.reduce(

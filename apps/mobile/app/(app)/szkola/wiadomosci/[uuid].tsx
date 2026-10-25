@@ -12,7 +12,6 @@ import {
     sendSchoolMessage,
 } from '@/features/schoolChat/api';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Opening marks the thread read: the unread count is about what this member has
 // looked at. The header states nothing else, because the endpoint answers with the
@@ -28,7 +27,6 @@ export default function SchoolConversationScreen() {
         queryFn: () => fetchSchoolConversation(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
-    useAuthErrorSignOut(conversation.error);
 
     const loaded = conversation.isSuccess;
     useEffect(() => {

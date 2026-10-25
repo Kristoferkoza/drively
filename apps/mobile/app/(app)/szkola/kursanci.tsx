@@ -26,14 +26,13 @@ import {
 } from '@/features/students/api';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 /** The strip narrows to one status; 'ALL' is the absence of that filter. */
 type StatusTab = 'ALL' | NonNullable<Filters['status']>;
 
 // The plural of each badge, from the same source as the badge itself (web
-// lib/status/courses.ts, through STUDENT_STATUS): one word for one state.
+// lib/status/courses.ts, through COURSE_STATUS): one word for one state.
 const STATUS_LABELS: Record<NonNullable<Filters['status']>, string> = {
     ACTIVE: 'Aktywni',
     SUSPENDED: 'Zawieszeni',
@@ -80,7 +79,6 @@ export default function SchoolStudentsScreen() {
         // list does not blink to a spinner at every pause in typing.
         placeholderData: (previous) => previous,
     });
-    useAuthErrorSignOut(students.error);
 
     const items = students.data?.items ?? [];
     const hasFilters = !!debouncedSearch || !!status;

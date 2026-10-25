@@ -1,6 +1,13 @@
 import { View } from 'react-native';
 
-import { Badge, Group, Row, Text, mapRows } from '@/components/ui';
+import {
+    Badge,
+    Group,
+    Row,
+    Text,
+    mapRows,
+    type BadgeVariant,
+} from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
@@ -9,14 +16,13 @@ import { type StudentDetail as Student } from './api';
 import {
     countBlockingFormalities,
     documentStatus,
+    isBlockingDocument,
     isMoneyWithheld,
     paymentStatus,
     sortFormalities,
 } from './formalities';
 
 type Document = Student['documents'][number];
-
-type Tone = 'success' | 'warning' | 'destructive' | 'pending' | 'default';
 
 // The count covers required documents only, so an absent optional document does
 // not read as an incomplete file. A row turns red exactly when it belongs to that
@@ -60,11 +66,7 @@ export function FormalitiesGroup({ documents }: { documents: Document[] }) {
                             }
                             value={status.label}
                             hint={doc.note || undefined}
-                            danger={
-                                doc.required &&
-                                status.tone !== 'success' &&
-                                status.tone !== 'pending'
-                            }
+                            danger={isBlockingDocument(doc)}
                             last={last}
                         />
                     );
@@ -162,7 +164,7 @@ function StatusRow({
     value,
 }: {
     label: string;
-    tone: Tone;
+    tone: BadgeVariant;
     value: string;
 }) {
     return (

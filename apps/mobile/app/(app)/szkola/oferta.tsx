@@ -17,7 +17,6 @@ import { OfferCard } from '@/features/schoolOffers/OfferCard';
 import { fetchSchoolOffers } from '@/features/schoolOffers/api';
 import { BRAND_NAME } from '@/lib/brand';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Offers stay cards: each is an object with a decision attached, a price somebody defends. */
 export default function SchoolOffersScreen() {
@@ -30,7 +29,6 @@ export default function SchoolOffersScreen() {
         queryFn: () => fetchSchoolOffers(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(offers.error);
 
     const items = offers.data ?? [];
     const notComparable = items.filter((offer) => !offer.isComparable).length;

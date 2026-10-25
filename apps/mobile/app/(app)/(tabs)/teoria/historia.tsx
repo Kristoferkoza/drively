@@ -21,7 +21,6 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDateTime, formatDuration } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { theoryRoutes } from '@/lib/routes';
 
 // Scores, thresholds and dates are scanned down a column rather than read
@@ -44,7 +43,6 @@ export default function ExamHistoryScreen() {
         queryKey: keys.theory.attempts(code),
         queryFn: () => fetchExamAttempts(code),
     });
-    useAuthErrorSignOut(error);
 
     const attempts = data ?? [];
     // The endpoint answers with every session of this category that is not in

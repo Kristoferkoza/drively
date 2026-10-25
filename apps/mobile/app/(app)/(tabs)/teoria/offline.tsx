@@ -37,7 +37,6 @@ import { cn } from '@/lib/cn';
 import { formatDate, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 /** Three numbers decide everything: what is still to fetch, the room left, and the catalog size. */
@@ -61,7 +60,6 @@ export default function TheoryOfflineScreen() {
         queryFn: () => fetchCatalogManifest(code),
         enabled: Boolean(code),
     });
-    useAuthErrorSignOut(manifestQuery.error);
 
     const manifest = manifestQuery.data;
     const {

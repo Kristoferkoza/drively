@@ -19,7 +19,6 @@ import { fetchSchoolStudentsWaitingInstructor } from '@/features/students/api';
 import { cn } from '@/lib/cn';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 /** Guarded on `students:manage`, not `students:view`: this is the queue somebody acts on. */
@@ -33,7 +32,6 @@ export default function SchoolWaitingStudentsScreen() {
             fetchSchoolStudentsWaitingInstructor(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(waiting.error);
 
     const items = waiting.data?.items ?? [];
     // The list arrives longest-waiting first, so the worst case is the first

@@ -6,8 +6,9 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { schoolRoutes } from '@/lib/routes';
 
+import { formatLessonTime } from './format';
 import { type SchoolLessonRow } from './listApi';
-import { formatLessonTime, getLessonStatusBadge } from './status';
+import { getLessonStatusBadge } from './status';
 
 // The status is a word first and a colour second, so it survives a bad screen
 // and a colour-blind reader (DESIGN.md §5).

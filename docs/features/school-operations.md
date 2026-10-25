@@ -574,10 +574,11 @@ listę razem z nimi, ekran nigdy nie trzyma liczby, której serwer nie ma.
 ### Kubełki, kolejki i „Inne"
 
 Kolejek jest sześć plus „Wszystko": przypisania, dokumenty, jazdy, egzaminy,
-terminy (wygasające dokumenty pojazdu i uprawnienia instruktora) oraz **Inne**.
+terminy (wygasające dokumenty pojazdu, uprawnienia instruktora i orzeczenie
+lekarskie kursanta) oraz **Inne**.
 
-„Terminy" łączą dwa różne obiekty, bo to jeden rodzaj pracy: data kończy się na
-dokumencie i szkoła przestaje móc nim uczyć.
+„Terminy" łączą trzy różne obiekty, bo to jeden rodzaj pracy: data kończy się na
+dokumencie i nie można już z nim uczyć.
 
 **„Inne" jest dopełnieniem, nie listą.** Pokazuje wszystko, czego nie zabrała
 żadna nazwana kolejka, więc typ zdarzenia dodany jutro po stronie backendu
@@ -585,7 +586,8 @@ pojawia się pod filtrem rodzaju pracy, a nie wyłącznie pod „Wszystko". Wier
 którego nie pokazuje żaden filtr, dla osoby czyszczącej kolejkę po prostu nie
 istnieje.
 
-Pokrycia pilnuje test: każdy typ zdarzenia, dla którego backend ma provider,
-należy do dokładnie jednej nazwanej kolejki. Przed tą zmianą trzy z nich
-(nadchodzący egzamin, wygasający dokument pojazdu, wygasające uprawnienie
-instruktora) docierały na telefon wyłącznie przez „Wszystko".
+Pokrycia pilnuje test, który czyta typy zdarzeń wprost z rejestru providerów
+backendu: każdy należy do dokładnie jednej nazwanej kolejki albo jest na krótkiej
+liście typów celowo zostawionych w „Inne". Są na niej zaległa płatność, usługa do
+realizacji i prośba o dołączenie do kadry, bo żadna nazwana kolejka nie opisuje
+tej pracy. Nowy typ w rejestrze czerwieni test, dopóki ktoś nie wskaże mu miejsca.

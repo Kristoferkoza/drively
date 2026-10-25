@@ -32,7 +32,6 @@ import {
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { profileRoutes } from '@/lib/routes';
 
 /** An empty value is a label pointing at nothing, which on a money screen reads as a fact lost. */
@@ -84,7 +83,6 @@ export default function CheckoutHandoffScreen() {
         // the app was away, and a 30 second old answer would show the old status.
         refetchOnWindowFocus: 'always',
     });
-    useAuthErrorSignOut(payment.error);
 
     const data = payment.data;
     const view = data ? getCheckoutView(data) : null;

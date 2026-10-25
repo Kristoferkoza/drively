@@ -33,7 +33,6 @@ import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { formatDate, toWarsawISODate } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // The backend's own four kinds (PaymentComplaintType). Naming them here rather
@@ -103,7 +102,6 @@ export default function PaymentComplaintScreen() {
         queryFn: () => fetchPayment(uuid),
         enabled: Boolean(uuid),
     });
-    useAuthErrorSignOut(payment.error);
 
     const submit = useMutation({
         mutationFn: (complaintType: ComplaintType) =>

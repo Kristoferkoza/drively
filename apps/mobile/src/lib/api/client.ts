@@ -25,7 +25,7 @@ export class ApiError extends Error {
     }
 }
 
-/** Raised when auth cannot be recovered; callers use it to sign out. */
+/** Raised when auth cannot be recovered; `SessionProvider` signs out on it from any query or mutation. */
 export class AuthError extends ApiError {
     constructor(message = 'Logowanie wygasło. Zaloguj się ponownie.') {
         super(401, message);

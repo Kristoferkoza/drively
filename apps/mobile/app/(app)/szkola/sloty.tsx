@@ -36,7 +36,6 @@ import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { formatDate, toISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // The three lengths a lesson is booked in. The values are strings because a
 // segmented control chooses between labels; the request and the cache key still
@@ -93,7 +92,6 @@ export default function SchoolSlotsScreen() {
             }),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(preview.error);
 
     // A fresh preview is a fresh proposal: keeping the old ticks would publish slots
     // the instructor never saw. Adjusted during render, because an effect would

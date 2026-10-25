@@ -18,7 +18,6 @@ import { StaffRow } from '@/features/staff/StaffRow';
 import { fetchSchoolStaff } from '@/features/staff/api';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 /** The waiting count has no screen, so it is a fact rather than a row pretending to be a door. */
@@ -32,7 +31,6 @@ export default function SchoolStaffScreen() {
         queryFn: () => fetchSchoolStaff(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(staff.error);
 
     const items = staff.data?.items ?? [];
     const pendingCount = staff.data?.pendingRequestsCount ?? 0;

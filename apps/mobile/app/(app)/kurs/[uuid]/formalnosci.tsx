@@ -29,7 +29,6 @@ import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // The panel shows this material as a checklist an employee ticks. Here it is
@@ -47,8 +46,6 @@ export default function CourseFormalitiesScreen() {
         queryFn: () => fetchCourseReadiness(uuid),
         enabled: Boolean(uuid),
     });
-
-    useAuthErrorSignOut(error);
 
     const documents = readiness?.documents ?? [];
     const outstanding = outstandingDocuments(documents);

@@ -1,17 +1,9 @@
 import { Tabs } from 'expo-router';
 
-import { useQuery } from '@tanstack/react-query';
 import { Ellipsis, type LucideIcon } from 'lucide-react-native';
 
-import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
-import {
-    ALL_TABS,
-    barLabel,
-    getPrimaryTabs,
-    type MobileNavState,
-} from '@/features/navigation/tabs';
-import { fetchNotifications } from '@/features/notifications/api';
-import { keys } from '@/lib/query/keys';
+import { ALL_TABS, barLabel, getPrimaryTabs } from '@/features/navigation/tabs';
+import { useMobileNavState } from '@/features/navigation/useMobileNavState';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 // Screens are always registered, so every route stays reachable, and the ones the
@@ -19,20 +11,7 @@ import { useThemeColors } from '@/theme/useThemeColors';
 // because the navigator draws them in declaration order.
 export default function TabsLayout() {
     const colors = useThemeColors();
-    const { status, activeSchool } = useActiveSchool();
-
-    // Same query key as the notifications screen's default filter, so the badge
-    // shares that cache instead of firing a request of its own, and refreshes
-    // when marking one read invalidates it.
-    const notifications = useQuery({
-        queryKey: keys.notifications.list('all'),
-        queryFn: () => fetchNotifications('all'),
-    });
-
-    const nav: MobileNavState = {
-        isStaff: status === 'ready' && !!activeSchool,
-        unreadNotifications: notifications.data?.unreadCount ?? 0,
-    };
+    const nav = useMobileNavState();
 
     const primaryKeys = new Set(getPrimaryTabs(nav).map((item) => item.key));
 

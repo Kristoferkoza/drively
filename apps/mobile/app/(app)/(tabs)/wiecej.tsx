@@ -12,29 +12,15 @@ import {
 } from '@/components/ui';
 import { fetchMe } from '@/features/account/api';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
-import {
-    getOverflowTabs,
-    tabHref,
-    type MobileNavState,
-} from '@/features/navigation/tabs';
-import { fetchNotifications } from '@/features/notifications/api';
+import { getOverflowTabs, tabHref } from '@/features/navigation/tabs';
+import { useMobileNavState } from '@/features/navigation/useMobileNavState';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The list is the registry's answer, so a destination can never appear in both places or neither. */
 export default function MoreScreen() {
-    const { status, activeSchool } = useActiveSchool();
+    const { activeSchool } = useActiveSchool();
     const me = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
-    const notifications = useQuery({
-        queryKey: keys.notifications.list('all'),
-        queryFn: () => fetchNotifications('all'),
-    });
-    useAuthErrorSignOut(notifications.error);
-
-    const nav: MobileNavState = {
-        isStaff: status === 'ready' && !!activeSchool,
-        unreadNotifications: notifications.data?.unreadCount ?? 0,
-    };
+    const nav = useMobileNavState();
 
     const items = getOverflowTabs(nav);
 

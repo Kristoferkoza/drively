@@ -37,7 +37,6 @@ import { formatDayHeader, toWarsawISODate } from '@/lib/date';
 import { hasCapability } from '@/lib/permissions/capabilities';
 import { type Capabilities } from '@/lib/permissions/workPermissions';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 // Rows ordered by what expires first. The revoked-access notice sits outside the
@@ -68,7 +67,6 @@ export default function SchoolWorkHubScreen() {
         queryFn: () => fetchSchoolDashboard(schoolUuid as string),
         enabled: !!schoolUuid && canSeeDashboard,
     });
-    useAuthErrorSignOut(detail.error ?? dashboard.error);
 
     const sections = activeSchool
         ? getAccessibleSchoolWorkSections(activeSchool)

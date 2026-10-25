@@ -42,7 +42,6 @@ import {
 } from '@/features/theory/api';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { courseRoutes, tabRoutes } from '@/lib/routes';
 
 /** The course is the object of this screen, so it goes on the plate: a feed looks subjectless. */
@@ -64,8 +63,6 @@ export default function HomeScreen() {
         queryFn: () => fetchTheorySummary(code as string),
         enabled: Boolean(code),
     });
-
-    useAuthErrorSignOut(coursesQuery.error ?? categoriesQuery.error);
 
     // Active staff at at least one school, the same test the tab bar uses
     // (features/navigation/tabs.ts) to decide whether this person gets a

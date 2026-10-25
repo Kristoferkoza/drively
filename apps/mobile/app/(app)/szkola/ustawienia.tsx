@@ -31,7 +31,6 @@ import {
 import { ApiError } from '@/lib/api/client';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Name, city and street stay read-only: they feed the public listing, the slug and
 // the map pin, so changing them is a decision made while looking at the
@@ -52,7 +51,6 @@ export default function SchoolSettingsScreen() {
         queryFn: () => fetchSchoolSettings(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(settings.error);
 
     // Seeded from the server, because a blank field that saves would wipe a phone
     // number nobody meant to touch; a refetch keeps whatever is being typed.

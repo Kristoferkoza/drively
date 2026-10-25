@@ -39,7 +39,6 @@ import {
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 // The buckets and the urgency are the backend's answer, not a sort applied here.
@@ -74,7 +73,6 @@ export default function SchoolInboxScreen() {
         // interaction. The backend computes `counts` before any bucket narrows it.
         placeholderData: (previous) => previous,
     });
-    useAuthErrorSignOut(inbox.error);
 
     const cancelProposal = useMutation({
         mutationFn: (item: InboxItem) =>

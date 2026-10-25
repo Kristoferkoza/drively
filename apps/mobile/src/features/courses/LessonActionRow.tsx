@@ -4,13 +4,13 @@ import { router } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Text } from '@/components/ui';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { keys } from '@/lib/query/keys';
 import { courseRoutes } from '@/lib/routes';
 
 import { type CourseLesson } from './api';
 import {
     cancelLesson,
-    lessonActionErrorMessage,
     lessonActionState,
     respondToProposal,
     type CancellationCost,
@@ -39,13 +39,25 @@ export function LessonActionRow({
         mutationFn: (accepted: boolean) =>
             respondToProposal(courseUuid, lesson.uuid, accepted),
         onSuccess: refresh,
-        onError: (cause) => onError(lessonActionErrorMessage(cause)),
+        onError: (cause) =>
+            onError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zmienić tej jazdy. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const cancel = useMutation({
         mutationFn: () => cancelLesson(courseUuid, lesson.uuid, ''),
         onSuccess: refresh,
-        onError: (cause) => onError(lessonActionErrorMessage(cause)),
+        onError: (cause) =>
+            onError(
+                apiErrorMessage(cause, {
+                    fallback:
+                        'Nie udało się zmienić tej jazdy. Spróbuj ponownie.',
+                }),
+            ),
     });
 
     const busy = respond.isPending || cancel.isPending;

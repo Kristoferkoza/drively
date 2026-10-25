@@ -1,3 +1,4 @@
+import { type BadgeVariant } from '@/components/ui';
 import { BRAND_NAME } from '@/lib/brand';
 
 import { type SchoolOffer } from './api';
@@ -19,7 +20,7 @@ export function missingForComparison(offer: SchoolOffer): string[] {
 // described as one nobody can sign up for.
 export function offerAvailability(offer: SchoolOffer): {
     label: string;
-    variant: 'success' | 'warning' | 'default';
+    variant: BadgeVariant;
 } {
     if (!offer.isActive) return { label: 'Nieaktywna', variant: 'default' };
     if (!offer.acceptsEnrollments) {

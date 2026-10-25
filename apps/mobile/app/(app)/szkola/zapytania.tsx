@@ -30,7 +30,6 @@ import {
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 type LeadView = 'open' | 'closed';
 
@@ -63,7 +62,6 @@ export default function SchoolStudentLeadsScreen() {
         enabled: !!schoolUuid,
         placeholderData: (previous) => previous,
     });
-    useAuthErrorSignOut(leads.error);
 
     const changeStatus = useMutation({
         mutationFn: ({

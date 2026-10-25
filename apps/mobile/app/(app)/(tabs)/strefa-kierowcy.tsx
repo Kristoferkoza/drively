@@ -19,7 +19,6 @@ import {
 } from '@/features/driverZone/api';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { driverZoneRoutes } from '@/lib/routes';
 
 // A material is evergreen, a rule starts applying on a date and can expire on a
@@ -34,7 +33,6 @@ export default function DriverZoneHubScreen() {
         queryKey: keys.driverZone.savedMaterials,
         queryFn: fetchSavedMaterials,
     });
-    useAuthErrorSignOut(legalUpdates.error ?? saved.error);
 
     const newest = legalUpdates.data?.items[0];
     const savedCount = saved.data?.totalCount ?? 0;

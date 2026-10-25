@@ -15,7 +15,6 @@ import { fullName } from '@/lib/fullName';
 import { DATA_SCOPE_LABELS } from '@/lib/permissions/workPermissions';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Their students, lessons and availability arrive in the same payload and are
 // deliberately not shown: each already has its own screen, and a profile that
@@ -32,7 +31,6 @@ export default function StaffMemberScreen() {
         queryFn: () => fetchStaffMember(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
-    useAuthErrorSignOut(member.error);
 
     // Only to keep the screen from offering an action the backend refuses; the
     // refusal itself stays server-side. Reuses the profile's cached query, so it

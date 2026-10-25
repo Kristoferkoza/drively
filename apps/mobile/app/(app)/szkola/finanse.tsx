@@ -20,7 +20,6 @@ import { fetchSchoolFinances } from '@/features/schoolFinances/api';
 import { BRAND_NAME } from '@/lib/brand';
 import { formatPlnAmount } from '@/lib/money';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 /** The month is the news, so it gets the one card and the one marker; the total is context. */
@@ -37,7 +36,6 @@ export default function SchoolFinancesScreen() {
         queryFn: () => fetchSchoolFinances(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(finances.error);
 
     const summary = finances.data;
 

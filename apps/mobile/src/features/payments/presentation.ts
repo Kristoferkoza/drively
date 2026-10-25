@@ -1,3 +1,4 @@
+import { type BadgeVariant } from '@/components/ui';
 import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
 
@@ -22,7 +23,7 @@ export function formatPaymentAmount(payment: Payment, amount: number): string {
 
 type PaymentPresentation = {
     label: string;
-    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'default';
+    variant: BadgeVariant;
 };
 
 // Parity with web lib/payments/labels/checkout-sessions.ts, word and tone,

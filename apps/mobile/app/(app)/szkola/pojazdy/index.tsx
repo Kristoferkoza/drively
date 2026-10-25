@@ -18,7 +18,6 @@ import { VehicleRow } from '@/features/vehicles/VehicleRow';
 import { fetchSchoolVehicles } from '@/features/vehicles/api';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 /** Adding a car stays computer-only, named at the end rather than a silently missing button. */
@@ -32,7 +31,6 @@ export default function SchoolVehiclesScreen() {
         queryFn: () => fetchSchoolVehicles(schoolUuid as string),
         enabled: !!schoolUuid,
     });
-    useAuthErrorSignOut(vehicles.error);
 
     const items = vehicles.data ?? [];
     const available = items.filter(

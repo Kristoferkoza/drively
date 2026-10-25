@@ -14,6 +14,7 @@ import {
     Text,
     listHairlines,
     mapRows,
+    type BadgeVariant,
 } from '@/components/ui';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
@@ -33,10 +34,7 @@ const EMPTY_DRAFT = { fieldName: '', newValue: '', reason: '' };
 // The backend lowercases the amendment status (LessonEntryAmendmentSerializer)
 // and sends its own label beside it, so the client chooses the tone and the
 // glyph and never the wording.
-const AMENDMENT_TONE: Record<
-    string,
-    'pending' | 'success' | 'destructive' | undefined
-> = {
+const AMENDMENT_TONE: Record<string, BadgeVariant | undefined> = {
     pending: 'pending',
     approved: 'success',
     rejected: 'destructive',

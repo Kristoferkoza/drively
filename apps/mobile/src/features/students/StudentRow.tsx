@@ -1,11 +1,11 @@
 import { Pressable, View } from 'react-native';
 
 import { Badge, Text, listHairlines } from '@/components/ui';
+import { COURSE_STATUS } from '@/features/courses/status';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 
 import { type Student } from './api';
-import { STUDENT_STATUS } from './status';
 
 // Ninety learners compared on the same two fields are rows: a card each spends the
 // screen on padding and gives everybody the same weight. The hours go right, where
@@ -23,7 +23,8 @@ export function StudentRow({
     /** The first row closes the column labels above it with a top hairline. */
     first?: boolean;
 }) {
-    const status = STUDENT_STATUS[student.status];
+    // A learner's status is the status of their course, so it takes the same word.
+    const status = COURSE_STATUS[student.status];
     const { done, required } = student.progress.practice;
     const course = `kat. ${student.category}${
         student.courseLabel ? ` · ${student.courseLabel}` : ''

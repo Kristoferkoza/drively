@@ -15,11 +15,6 @@ export const PAIRS = [
     mobile: { file: "apps/mobile/src/features/courses/status.ts", map: "COURSE_STATUS" },
   },
   {
-    name: "student-status",
-    web: { file: "apps/web/src/lib/status/courses.ts", map: "COURSE_STATUS" },
-    mobile: { file: "apps/mobile/src/features/students/status.ts", map: "STUDENT_STATUS" },
-  },
-  {
     name: "lesson-status",
     web: { file: "apps/web/src/lib/status/lessons.ts", map: "LESSON_STATUS" },
     mobile: { file: "apps/mobile/src/features/lessons/status.ts", map: "STATUS_BADGES" },

@@ -22,10 +22,9 @@ import {
     type NotificationPreferences,
 } from '@/features/account/api';
 import { NOTIFICATION_CHANNELS } from '@/features/account/notificationChannels';
-import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 const PREFERENCES_QUERY_KEY = keys.notifications.preferences;
@@ -88,8 +87,6 @@ export default function PreferencesScreen() {
         queryFn: fetchNotificationPreferences,
     });
 
-    useAuthErrorSignOut(error);
-
     const mutation = useMutation({
         mutationFn: ({ key, value }: PreferenceEdit) =>
             updateNotificationPreferences({ [key]: value }),
@@ -120,10 +117,10 @@ export default function PreferencesScreen() {
             }
             setSaveError({
                 key: edit.key,
-                message:
-                    mutationError instanceof ApiError
-                        ? mutationError.message
-                        : 'Nie udało się zapisać ustawienia. Spróbuj ponownie.',
+                message: apiErrorMessage(mutationError, {
+                    fallback:
+                        'Nie udało się zapisać ustawienia. Spróbuj ponownie.',
+                }),
             });
         },
         onSuccess: (updated) => {

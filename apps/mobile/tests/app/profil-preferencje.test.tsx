@@ -149,7 +149,9 @@ describe('notification preferences screen', () => {
     it('puts the switch back and names the failure on the row that failed', async () => {
         show();
         mockedUpdate.mockRejectedValue(
-            new ApiError(400, 'Zapis odrzucony przez serwer.'),
+            new ApiError(400, 'Bad Request', {
+                detail: 'Zapis odrzucony przez serwer.',
+            }),
         );
 
         await toggle('Nowości i promocje', true);

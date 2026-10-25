@@ -95,6 +95,13 @@ function SchoolScopedQuery({ schoolUuid }: { schoolUuid: string }) {
     return null;
 }
 
+const seenValues: ReturnType<typeof useActiveSchool>[] = [];
+
+function ValueProbe() {
+    seenValues.push(useActiveSchool());
+    return null;
+}
+
 function renderProvider() {
     return renderWithProviders(
         <ActiveSchoolProvider>
@@ -191,6 +198,26 @@ describe('ActiveSchoolProvider', () => {
             expect(router.dismissTo).toHaveBeenCalledWith('/praca'),
         );
         expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it('keeps one context value while nothing it holds changes', async () => {
+        // Every school screen reads this context, so a new object per render
+        // re-rendered all of them whenever the provider did.
+        mockFetchJson([SCHOOL_1, SCHOOL_2]);
+        const client = createTestQueryClient();
+        const tree = () => (
+            <ActiveSchoolProvider>
+                <Probe />
+                <ValueProbe />
+            </ActiveSchoolProvider>
+        );
+        const { rerender } = renderWithProviders(tree(), { client });
+
+        await screen.findByText('status:ready');
+        const settled = seenValues.at(-1);
+        rerender(tree());
+
+        expect(seenValues.at(-1)).toBe(settled);
     });
 
     it('says nothing when the active school merely changes by choice', async () => {

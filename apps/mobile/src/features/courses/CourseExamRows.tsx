@@ -1,6 +1,7 @@
 import { Pressable, View, type TextStyle } from 'react-native';
 
 import { Button, Card, Heading, Label, Text } from '@/components/ui';
+import { WORD_EXAM } from '@/features/theory/examBlueprint';
 import { cn } from '@/lib/cn';
 import {
     formatDateTime,
@@ -195,7 +196,7 @@ export function FinishedExamRow({
     const outcome = [
         EXAM_STATUS[exam.status],
         exam.examType === 'THEORY' && exam.theoryPoints !== null
-            ? `Wynik: ${exam.theoryPoints}/74`
+            ? `Wynik: ${exam.theoryPoints}/${WORD_EXAM.maxScore}`
             : '',
     ]
         .filter(Boolean)

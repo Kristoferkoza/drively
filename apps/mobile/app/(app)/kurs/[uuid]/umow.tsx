@@ -36,17 +36,16 @@ import {
     bookingPolicyNote,
     bookingWindow,
     firstBookableSlot,
-    formatBookableHours,
     formatWindow,
     getBookingEmptyReason,
     shortDate,
 } from '@/features/booking/bookingState';
 import { rescheduleLesson } from '@/features/courses/lessonActions';
 import { useCancellationPolicyHours } from '@/features/courses/useCancellationPolicyHours';
+import { formatPracticeUnits } from '@/features/lessons/format';
 import { formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { courseRoutes } from '@/lib/routes';
 
 // Clock times, dates and counters are scanned down a column rather than read
@@ -89,7 +88,6 @@ export default function CourseBookingScreen() {
             }),
         enabled: Boolean(uuid),
     });
-    useAuthErrorSignOut(slots.error);
     const policyHours = useCancellationPolicyHours(uuid);
 
     const reserve = useMutation({
@@ -104,9 +102,8 @@ export default function CourseBookingScreen() {
         onSuccess: () => {
             setError(null);
             // The lesson list, the course card and the home feed all just
-            // learned something none of them can find out on its own.
-            void queryClient.invalidateQueries({ queryKey: keys.courses.all });
-            void queryClient.invalidateQueries({ queryKey: keys.courses.list });
+            // learned something none of them can find out on its own; every
+            // one of them sits under `keys.courses.all`.
             void queryClient.invalidateQueries({ queryKey: keys.courses.all });
             router.back();
         },
@@ -185,7 +182,7 @@ export default function CourseBookingScreen() {
               },
               {
                   label: 'Do wykorzystania',
-                  value: formatBookableHours(slots.data.bookablePracticeUnits),
+                  value: formatPracticeUnits(slots.data.bookablePracticeUnits),
               },
           ]
         : [];

@@ -22,7 +22,7 @@ import {
     describePendingLegalDocuments,
     type PendingLegalDocument,
 } from '@/features/account/legal';
-import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { BRAND_NAME } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
@@ -65,9 +65,10 @@ export default function LegalConsentScreen() {
         },
         onError: (error) =>
             setFormError(
-                error instanceof ApiError
-                    ? error.message
-                    : 'Nie udało się zapisać zgody. Spróbuj ponownie później.',
+                apiErrorMessage(error, {
+                    fallback:
+                        'Nie udało się zapisać zgody. Spróbuj ponownie później.',
+                }),
             ),
     });
 

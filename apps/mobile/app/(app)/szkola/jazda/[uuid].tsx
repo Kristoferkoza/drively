@@ -18,16 +18,15 @@ import {
 } from '@/components/ui';
 import { LessonCloseCard } from '@/features/lessons/LessonCloseCard';
 import { fetchSchoolLesson, type SchoolLesson } from '@/features/lessons/api';
-import { getLessonOutcome } from '@/features/lessons/lessonOutcome';
 import {
     formatLessonTime,
     formatPracticeUnits,
-    getLessonStatusBadge,
-} from '@/features/lessons/status';
+} from '@/features/lessons/format';
+import { getLessonOutcome } from '@/features/lessons/lessonOutcome';
+import { getLessonStatusBadge } from '@/features/lessons/status';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { formatDayHeader } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 /** The backend narrows further, because this payload carries student PII: a colleague's lesson 404s. */
@@ -41,7 +40,6 @@ export default function SchoolLessonDetailScreen() {
         queryFn: () => fetchSchoolLesson(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
-    useAuthErrorSignOut(lesson.error);
 
     const data = lesson.data;
 

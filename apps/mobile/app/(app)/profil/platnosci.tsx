@@ -35,7 +35,6 @@ import { cn } from '@/lib/cn';
 import { formatDate, toWarsawISODate } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Two questions bring somebody here: is anything going to charge me again, and did
 // that payment go through. So standing charges and unfinished checkouts stay at the
@@ -53,7 +52,6 @@ export default function PaymentsScreen() {
         queryKey: keys.payments.subscriptions,
         queryFn: fetchSubscriptions,
     });
-    useAuthErrorSignOut(payments.error ?? subscriptions.error);
 
     const paymentList = payments.data ?? [];
     // Exactly the payments the old card gave a "Sprawdź stan płatności" button

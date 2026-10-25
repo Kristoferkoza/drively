@@ -25,12 +25,11 @@ import { useMyCourse } from '@/features/courses/useMyCourse';
 import {
     formatPracticeAmount,
     formatPracticeUnits,
-} from '@/features/lessons/status';
+} from '@/features/lessons/format';
 import { cn } from '@/lib/cn';
 import { formatDayHeader } from '@/lib/date';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** Read from the status, never a clock: the backend decides when a lesson stops being ahead. */
 const AHEAD_STATUSES = new Set(['scheduled', 'proposed']);
@@ -56,8 +55,6 @@ export default function CourseLessonsScreen() {
         queryFn: () => fetchCourseLessons(uuid, month.dateFrom, month.dateTo),
         enabled: Boolean(uuid),
     });
-
-    useAuthErrorSignOut(error);
 
     // Only the header, which a cancellation refreshes too: a failure leaves the month rendered.
     const courseQuery = useMyCourse(uuid);

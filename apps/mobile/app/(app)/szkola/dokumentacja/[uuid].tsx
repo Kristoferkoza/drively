@@ -26,12 +26,11 @@ import {
     type LessonOfficialEntry,
 } from '@/features/documentation/api';
 import { getDocumentationStep } from '@/features/documentation/entrySteps';
-import { formatLessonTime } from '@/features/lessons/status';
+import { formatLessonTime } from '@/features/lessons/format';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { formatDate } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // The instructor closes the lesson at the kerb, signs, then hands the phone over.
 // The regulation accepts an identifier and password as the signature, so nothing
@@ -48,7 +47,6 @@ export default function LessonDocumentationScreen() {
         queryFn: () => fetchLessonDocumentation(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
-    useAuthErrorSignOut(documentation.error);
 
     // Corrections and the trail only mean anything once the entry is locked;
     // before that the instructor edits it directly, so fetching them early

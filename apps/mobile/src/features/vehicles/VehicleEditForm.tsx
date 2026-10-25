@@ -18,23 +18,11 @@ import { keys } from '@/lib/query/keys';
 import { useThemeColors } from '@/theme/useThemeColors';
 
 import { updateSchoolVehicle, type Vehicle } from './api';
+import { VEHICLE_STATUS, vehicleStatusEffect } from './status';
 
-const STATUS_OPTIONS: readonly { value: Vehicle['status']; label: string }[] = [
-    { value: 'ACTIVE', label: 'Aktywny' },
-    { value: 'SERVICE', label: 'Serwis' },
-    { value: 'RETIRED', label: 'Wycofany' },
-];
-
-// What a newly chosen status does, in words: both take the car out of the lists
-// that assign a vehicle, because `SchoolVehicle.save` derives `is_active` from
-// status. Only retiring asks first, because only it is the destructive one.
-const STATUS_EFFECT: Record<Vehicle['status'], string> = {
-    ACTIVE: 'Po zapisie pojazd wróci na listę do wyboru przy planowaniu jazd.',
-    SERVICE:
-        'Po zapisie pojazd zniknie z listy do wyboru przy planowaniu jazd. Jazdy już na nim zaplanowane zostają.',
-    RETIRED:
-        'Po zapisie pojazd zniknie z listy do wyboru przy planowaniu jazd. Jazdom już na nim zaplanowanym trzeba ręcznie przypisać inny pojazd.',
-};
+const STATUS_OPTIONS = (Object.keys(VEHICLE_STATUS) as Vehicle['status'][]).map(
+    (value) => ({ value, label: VEHICLE_STATUS[value].label }),
+);
 
 type Draft = {
     status: Vehicle['status'];
@@ -167,7 +155,7 @@ export function VehicleEditForm({
                 />
                 {statusChanged && (
                     <Text className="text-caption text-muted-foreground">
-                        {STATUS_EFFECT[draft.status]}
+                        {vehicleStatusEffect(draft.status)}
                     </Text>
                 )}
             </Field>

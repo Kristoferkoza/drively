@@ -15,6 +15,7 @@ import {
     Text,
     mapRows,
 } from '@/components/ui';
+import { COURSE_STATUS } from '@/features/courses/status';
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { ContactGroup } from '@/features/students/ContactGroup';
 import {
@@ -26,12 +27,10 @@ import {
     type StudentDetail as Student,
 } from '@/features/students/api';
 import { formatUnits } from '@/features/students/formalities';
-import { STUDENT_STATUS } from '@/features/students/status';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { hasCapability } from '@/lib/permissions/capabilities';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 type Risk = Student['risks'][number];
 type HoursPart = { done: number; required: number } | null | undefined;
@@ -49,7 +48,6 @@ export default function SchoolStudentDetailScreen() {
         queryFn: () => fetchSchoolStudent(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
-    useAuthErrorSignOut(student.error);
 
     const data = student.data;
 
@@ -118,7 +116,7 @@ function StudentHeader({ student }: { student: Student }) {
     // The learner statuses, not the course ones: a suspended learner is
     // "Wstrzymany" while a suspended course is "Zawieszony", and staff read
     // the first.
-    const status = STUDENT_STATUS[student.status];
+    const status = COURSE_STATUS[student.status];
     const practice = formatHoursPart(student.progress.practice) ?? 'brak';
 
     return (

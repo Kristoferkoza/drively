@@ -35,6 +35,7 @@ import {
     fetchTheorySummary,
     resolveLicenseCategory,
 } from '@/features/theory/api';
+import { WORD_EXAM } from '@/features/theory/examBlueprint';
 import { examResumeHref, examResumeLabel } from '@/features/theory/examResume';
 import { OfflineHub } from '@/features/theory/offline/OfflineHub';
 import { fetchCatalogManifest } from '@/features/theory/offline/api';
@@ -44,11 +45,7 @@ import { useOfflineStudy } from '@/features/theory/offline/useOfflineStudy';
 import { NetworkError } from '@/lib/api/client';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { theoryRoutes } from '@/lib/routes';
-
-// WORD exam maximum; a best score is only readable against it.
-const MAX_EXAM_SCORE = 74;
 
 // Four locked entries, one reason: the paywall says the same thing wherever it
 // bites, so it is written once.
@@ -88,13 +85,6 @@ export default function TheoryHubScreen() {
         queryFn: () => fetchExamAttempts(code),
         enabled: categoriesQuery.isSuccess,
     });
-
-    useAuthErrorSignOut(
-        categoriesQuery.error ??
-            summaryQuery.error ??
-            accessQuery.error ??
-            attemptsQuery.error,
-    );
 
     // The retry button and the pull gesture ask for the same three answers, so
     // both mean exactly what the error message promises.
@@ -178,7 +168,7 @@ export default function TheoryHubScreen() {
                                   label: 'Najlepszy wynik',
                                   value:
                                       summary.bestExamScore != null
-                                          ? `${summary.bestExamScore}/${MAX_EXAM_SCORE}`
+                                          ? `${summary.bestExamScore}/${WORD_EXAM.maxScore}`
                                           : 'brak',
                               },
                           ]

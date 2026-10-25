@@ -22,7 +22,6 @@ import {
 import { SchoolGate, useSchoolAccess } from '@/features/memberships/SchoolGate';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { schoolRoutes } from '@/lib/routes';
 
 const FILTERS: { value: OutstandingDueFilter | null; label: string }[] = [
@@ -45,7 +44,6 @@ export default function OutstandingDocumentationScreen() {
         enabled: !!schoolUuid,
         placeholderData: (previous) => previous,
     });
-    useAuthErrorSignOut(outstanding.error);
 
     const items = outstanding.data?.results ?? [];
 

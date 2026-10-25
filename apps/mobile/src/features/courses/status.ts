@@ -1,3 +1,5 @@
+import { type BadgeVariant } from '@/components/ui';
+
 import { type CourseExamStatus, type CourseStatus } from './api';
 
 // Parity with web lib/status/courses.ts: same labels, same tones.
@@ -5,7 +7,7 @@ import { type CourseExamStatus, type CourseStatus } from './api';
 // the course detail read it and neither owns it.
 export const COURSE_STATUS: Record<
     CourseStatus,
-    { label: string; variant: 'success' | 'warning' | 'default' }
+    { label: string; variant: BadgeVariant }
 > = {
     ACTIVE: { label: 'Aktywny', variant: 'success' },
     SUSPENDED: { label: 'Zawieszony', variant: 'warning' },

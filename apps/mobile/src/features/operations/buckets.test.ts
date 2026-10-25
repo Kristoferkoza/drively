@@ -346,7 +346,7 @@ describe('filterByQueue', () => {
         // clearing paperwork does not want assignment items mixed in, however
         // overdue they are.
         const items = [
-            item({ id: 'a', eventType: 'DOCUMENT_REVIEW_PENDING' }),
+            item({ id: 'a', eventType: 'LESSON_AMENDMENT_PENDING' }),
             item({ id: 'b', eventType: 'STUDENT_WAITING_FOR_INSTRUCTOR' }),
             item({ id: 'c', eventType: 'LESSON_REQUIRES_SETTLEMENT' }),
         ];
@@ -408,35 +408,50 @@ describe('getQuickAction', () => {
     });
 });
 
-describe('queue coverage (L26-MOB-C02 slice 3/3)', () => {
-    // The event types the backend actually has a provider for. Three of them,
-    // the exam and the two expiries, reached the phone only under the all filter, so
-    // somebody filtering by kind never saw a certificate running out.
-    const IMPLEMENTED_EVENT_TYPES = [
-        'LESSON_DOCUMENTATION_MISSING',
-        'LESSON_SIGNATURE_MISSING',
-        'LESSON_AMENDMENT_PENDING',
-        'STUDENT_WAITING_FOR_INSTRUCTOR',
-        'STUDENT_WITHOUT_FIRST_LESSON',
-        'INSTRUCTOR_PROPOSAL_PENDING',
-        'LESSON_REQUIRES_SETTLEMENT',
-        'EXAM_UPCOMING',
-        'VEHICLE_DOCUMENT_EXPIRING',
-        'STAFF_CERTIFICATE_EXPIRING',
+describe('queue coverage', () => {
+    // No named queue describes this work, so it is placed under "Inne" on purpose;
+    // a type the registry adds tomorrow fails below until somebody places it too.
+    const LEFT_TO_OTHER = [
+        'PAYMENT_OVERDUE',
+        'SERVICE_ORDER_AWAITING_FULFILLMENT',
+        'STAFF_JOIN_REQUEST_PENDING',
     ];
 
     const namedQueues = QUEUES.filter(
         (queue) => queue.key !== 'all' && queue.key !== 'other',
     );
 
-    it('puts every implemented event type in exactly one named queue', () => {
-        for (const eventType of IMPLEMENTED_EVENT_TYPES) {
-            const claiming = namedQueues.filter((queue) =>
-                queue.eventTypes.includes(eventType),
-            );
+    it('puts every event type the backend sends in one named queue or under "Inne" on purpose', () => {
+        const eventTypes = backendInboxEventTypes();
+        // Keyed by type, so a failure names the one that has no home.
+        const claims = Object.fromEntries(
+            eventTypes.map((eventType) => [
+                eventType,
+                namedQueues.filter((queue) =>
+                    queue.eventTypes.includes(eventType),
+                ).length,
+            ]),
+        );
 
-            expect(claiming.map((queue) => queue.key)).toHaveLength(1);
-        }
+        expect(eventTypes.length).toBeGreaterThan(0);
+        expect(claims).toEqual(
+            Object.fromEntries(
+                eventTypes.map((eventType) => [
+                    eventType,
+                    LEFT_TO_OTHER.includes(eventType) ? 0 : 1,
+                ]),
+            ),
+        );
+    });
+
+    it('claims no event type the backend does not send', () => {
+        const sent = backendInboxEventTypes();
+        const claimed = namedQueues.flatMap((queue) => queue.eventTypes);
+
+        expect(claimed.filter((type) => !sent.includes(type))).toEqual([]);
+        expect(LEFT_TO_OTHER.filter((type) => !sent.includes(type))).toEqual(
+            [],
+        );
     });
 
     it('never claims one type in two queues', () => {

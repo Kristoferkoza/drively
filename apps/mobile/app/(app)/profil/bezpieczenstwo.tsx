@@ -30,12 +30,11 @@ import {
     fetchLoginHistory,
     type LoginEvent,
 } from '@/features/account/security';
-import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { useSession } from '@/lib/auth/session';
 import { cn } from '@/lib/cn';
 import { formatDateTime } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { profileRoutes } from '@/lib/routes';
 
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
@@ -52,8 +51,6 @@ export default function SecurityScreen() {
         queryKey: keys.profile.loginHistory,
         queryFn: fetchLoginHistory,
     });
-
-    useAuthErrorSignOut(history.error);
 
     const {
         control,
@@ -77,9 +74,9 @@ export default function SecurityScreen() {
             await changePassword(values);
         } catch (changeError) {
             setFormError(
-                changeError instanceof ApiError
-                    ? changeError.message
-                    : 'Nie udało się zmienić hasła. Spróbuj ponownie.',
+                apiErrorMessage(changeError, {
+                    fallback: 'Nie udało się zmienić hasła. Spróbuj ponownie.',
+                }),
             );
             return;
         }

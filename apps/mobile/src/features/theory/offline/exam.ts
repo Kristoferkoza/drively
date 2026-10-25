@@ -1,5 +1,6 @@
 import type { AnswerKey } from '../api';
 import type { ExamSession } from '../examApi';
+import { maxScoreFor } from '../examBlueprint';
 import type { ExamRules, OfflineExamUploadBody } from './api';
 import { sample, type OfflineCatalog, type OfflineQuestion } from './catalog';
 
@@ -82,13 +83,6 @@ function questionDeadline(session: OfflineExamSession): number {
         ms(session.currentQuestionStartedAt) +
         (readSeconds + answerSeconds) * 1000;
     return Math.min(own, globalDeadline(session));
-}
-
-function maxScoreFor(rules: ExamRules): number {
-    return rules.blueprint.reduce(
-        (total, entry) => total + entry.points * entry.count,
-        0,
-    );
 }
 
 // Mirrors get_active_questions_for_blueprint: sample each (scope, points)

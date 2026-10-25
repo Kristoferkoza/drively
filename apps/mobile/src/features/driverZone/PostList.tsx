@@ -14,7 +14,6 @@ import {
     rowPosition,
 } from '@/components/ui';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { driverZoneRoutes } from '@/lib/routes';
 
 import { PostColumnHeader, PostLead, PostRow } from './PostEntry';
@@ -50,7 +49,6 @@ export function PostList({
         queryFn: () => fetchDriverZonePosts(kind, debouncedSearch),
         placeholderData: (previous) => previous,
     });
-    useAuthErrorSignOut(posts.error);
 
     const hasSearch = !!debouncedSearch;
     const items = posts.data?.items ?? [];

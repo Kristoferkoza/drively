@@ -19,10 +19,9 @@ import {
 import { fetchMyCourses, type MyCourse } from '@/features/courses/api';
 import { describeNextLesson } from '@/features/courses/nextLesson';
 import { COURSE_STATUS } from '@/features/courses/status';
-import { formatPracticeAmount } from '@/features/lessons/status';
+import { formatPracticeAmount } from '@/features/lessons/format';
 import { plural } from '@/lib/plural';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 import { courseRoutes } from '@/lib/routes';
 
 /** Rows, not cards: they make a second course comparable, which is why this screen exists. */
@@ -33,8 +32,6 @@ export default function CoursesScreen() {
         error,
         refetch,
     } = useQuery({ queryKey: keys.courses.list, queryFn: fetchMyCourses });
-
-    useAuthErrorSignOut(error);
 
     const list = courses ?? [];
     const active = list.filter((course) => course.status === 'ACTIVE').length;

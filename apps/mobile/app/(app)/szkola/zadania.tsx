@@ -28,7 +28,6 @@ import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // Every other queue in the school is generated; each row here exists because a
 // person wrote it down. Ticking one sends the whole list back from the server, so
@@ -55,7 +54,6 @@ export default function SchoolOfficeTasksScreen() {
         enabled: !!schoolUuid,
         placeholderData: (previous) => previous,
     });
-    useAuthErrorSignOut(tasks.error);
 
     const toggle = useMutation({
         mutationFn: ({ task, done }: { task: OfficeTask; done: boolean }) =>

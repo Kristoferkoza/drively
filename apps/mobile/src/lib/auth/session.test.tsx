@@ -1,15 +1,22 @@
 import { Pressable, Text as RNText } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, useMutation, useQuery } from '@tanstack/react-query';
 
 import {
     getActiveSchoolUuid,
     setActiveSchoolUuid,
 } from '@/features/memberships/activeSchoolStorage';
+import { ApiError, AuthError } from '@/lib/api/client';
 import { useSession } from '@/lib/auth/session';
 import { saveTokens } from '@/lib/auth/storage';
-import { fireEvent, mockFetchJson, renderWithProviders, screen } from '@/test';
+import {
+    fireEvent,
+    mockFetchJson,
+    renderWithProviders,
+    screen,
+    waitFor,
+} from '@/test';
 
 const STALE_QUERY_KEY = ['previous-account-data'];
 
@@ -114,5 +121,117 @@ describe('SessionProvider signOut', () => {
         await screen.findByText('guest');
 
         expect(client.getQueryData(STALE_QUERY_KEY)).toBeUndefined();
+    });
+});
+
+function FailingQuery({ id, error }: { id: string; error: unknown }) {
+    useQuery({ queryKey: ['probe', id], queryFn: () => Promise.reject(error) });
+    return null;
+}
+
+// Queries start once the session is known, as they do behind the app layouts.
+function QueryProbe({ errors }: { errors: unknown[] }) {
+    const { status } = useSession();
+    return (
+        <>
+            <RNText>{status}</RNText>
+            {status === 'authenticated' &&
+                errors.map((error, index) => (
+                    <FailingQuery
+                        key={index}
+                        id={String(index)}
+                        error={error}
+                    />
+                ))}
+        </>
+    );
+}
+
+function MutationProbe({ error }: { error: unknown }) {
+    const { status } = useSession();
+    const save = useMutation({ mutationFn: () => Promise.reject(error) });
+    return (
+        <>
+            <RNText>{status}</RNText>
+            <Pressable onPress={() => save.mutate()}>
+                <RNText>zapisz</RNText>
+            </Pressable>
+        </>
+    );
+}
+
+const logoutCalls = (fetchMock: jest.Mock) =>
+    fetchMock.mock.calls.filter(([url]) =>
+        String(url).includes('/auth/logout/'),
+    ).length;
+
+describe('SessionProvider AuthError subscription', () => {
+    it('signs out when a mutation fails with an AuthError', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        mockFetchJson({}, 200);
+
+        renderWithProviders(<MutationProbe error={new AuthError()} />);
+        await screen.findByText('authenticated');
+
+        fireEvent.press(screen.getByText('zapisz'));
+
+        expect(await screen.findByText('guest')).toBeTruthy();
+    });
+
+    it('signs out when a query fails with an AuthError', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        mockFetchJson({}, 200);
+
+        renderWithProviders(<QueryProbe errors={[new AuthError()]} />);
+
+        expect(await screen.findByText('guest')).toBeTruthy();
+    });
+
+    it('keeps the session on an error that is not about authentication', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({}, 200);
+
+        renderWithProviders(
+            <MutationProbe error={new ApiError(500, 'Boom')} />,
+        );
+        await screen.findByText('authenticated');
+        fireEvent.press(screen.getByText('zapisz'));
+
+        await waitFor(() =>
+            expect(screen.getByText('authenticated')).toBeTruthy(),
+        );
+        expect(logoutCalls(fetchMock)).toBe(0);
+    });
+
+    it('signs out once when several requests fail with an AuthError together', async () => {
+        await saveTokens('access-1', 'refresh-1');
+        const fetchMock = mockFetchJson({}, 200);
+
+        renderWithProviders(
+            <QueryProbe
+                errors={[new AuthError(), new AuthError(), new AuthError()]}
+            />,
+        );
+        await screen.findByText('guest');
+
+        expect(logoutCalls(fetchMock)).toBe(1);
+    });
+
+    it('does not sign out a guest', async () => {
+        mockFetchJson({}, 200);
+        // A sign-out empties the cache, so data that survives proves none ran.
+        const client = createPersistentQueryClient();
+        client.setQueryData(STALE_QUERY_KEY, { belongsTo: 'guest' });
+
+        renderWithProviders(<MutationProbe error={new AuthError()} />, {
+            client,
+        });
+        await screen.findByText('guest');
+        fireEvent.press(screen.getByText('zapisz'));
+
+        await waitFor(() => expect(screen.getByText('guest')).toBeTruthy());
+        expect(client.getQueryData(STALE_QUERY_KEY)).toEqual({
+            belongsTo: 'guest',
+        });
     });
 });

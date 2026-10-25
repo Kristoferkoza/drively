@@ -22,7 +22,6 @@ import {
     getVehicleNotice,
 } from '@/features/vehicles/status';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** The answer comes first and only when it is not a plain yes: one card, one marker. */
 export default function VehicleDetailScreen() {
@@ -37,7 +36,6 @@ export default function VehicleDetailScreen() {
         queryFn: () => fetchSchoolVehicle(schoolUuid as string, uuid),
         enabled: !!schoolUuid && !!uuid,
     });
-    useAuthErrorSignOut(vehicle.error);
 
     const data = vehicle.data;
     const today = new Date();

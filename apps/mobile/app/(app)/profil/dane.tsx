@@ -24,12 +24,11 @@ import {
     toIsoBirthDate,
     type PersonalDataValues,
 } from '@/features/account/schemas';
-import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { BRAND_EMAIL } from '@/lib/brand';
 import { cn } from '@/lib/cn';
 import { fullName } from '@/lib/fullName';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 /** A restriction has to name a real way forward; mobile has no brand module for one string. */
 const EMAIL_NOTICE =
@@ -46,8 +45,6 @@ export default function PersonalDataScreen() {
         error,
         refetch,
     } = useQuery({ queryKey: keys.me.all, queryFn: fetchMe });
-
-    useAuthErrorSignOut(error);
 
     const {
         control,
@@ -93,9 +90,9 @@ export default function PersonalDataScreen() {
         },
         onError: (mutationError) => {
             setFormError(
-                mutationError instanceof ApiError
-                    ? mutationError.message
-                    : 'Nie udało się zapisać zmian. Spróbuj ponownie.',
+                apiErrorMessage(mutationError, {
+                    fallback: 'Nie udało się zapisać zmian. Spróbuj ponownie.',
+                }),
             );
         },
     });

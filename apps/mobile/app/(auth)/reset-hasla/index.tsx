@@ -18,7 +18,7 @@ import {
     Text,
 } from '@/components/ui';
 import { EmailSentActions } from '@/features/auth/EmailSentActions';
-import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { requestPasswordReset } from '@/lib/auth/api';
 import {
     passwordResetRequestSchema,
@@ -139,9 +139,10 @@ export default function PasswordResetRequestScreen() {
             setSentTo(email.trim().toLowerCase());
         } catch (error) {
             setFormError(
-                error instanceof ApiError
-                    ? error.message
-                    : 'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
+                apiErrorMessage(error, {
+                    fallback:
+                        'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
+                }),
             );
         }
     };

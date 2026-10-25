@@ -10,7 +10,7 @@ import {
     ScreenHeader,
     Text,
 } from '@/components/ui';
-import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { requestEmailVerification } from '@/lib/auth/api';
 
 import { EmailSentActions } from './EmailSentActions';
@@ -36,9 +36,10 @@ export function VerificationPending({
             setResent(true);
         } catch (caught) {
             setError(
-                caught instanceof ApiError
-                    ? caught.message
-                    : 'Nie udało się wysłać wiadomości. Spróbuj ponownie.',
+                apiErrorMessage(caught, {
+                    fallback:
+                        'Nie udało się wysłać linku potwierdzającego. Spróbuj ponownie.',
+                }),
             );
         } finally {
             setResending(false);

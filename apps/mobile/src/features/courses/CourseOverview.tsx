@@ -23,11 +23,12 @@ import {
     ScreenHeader,
     Text,
     mapRows,
+    type BadgeVariant,
 } from '@/components/ui';
 import {
     formatPracticeAmount,
     formatPracticeUnits,
-} from '@/features/lessons/status';
+} from '@/features/lessons/format';
 import { cn } from '@/lib/cn';
 import { formatDate } from '@/lib/date';
 import { formatPlnAmount } from '@/lib/money';
@@ -49,7 +50,7 @@ const PAYMENT: Record<
     NonNullable<MyCourseDetail['payment']>['status'] | 'MISSING',
     {
         label: string;
-        variant: 'success' | 'warning' | 'destructive' | 'pending';
+        variant: BadgeVariant;
     }
 > = {
     SUCCEEDED: { label: 'Opłacona', variant: 'success' },

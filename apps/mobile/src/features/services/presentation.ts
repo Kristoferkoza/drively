@@ -1,3 +1,5 @@
+import { type BadgeVariant } from '@/components/ui';
+
 import { type HourBalance, type ServiceOrder } from './api';
 
 // An abbreviation takes the count directly, because it does not decline. A whole
@@ -14,7 +16,7 @@ export function formatUnits(units: number, unitLabel: string): string {
 
 type Presentation = {
     label: string;
-    variant: 'success' | 'warning' | 'destructive' | 'pending' | 'default';
+    variant: BadgeVariant;
 };
 
 // Keys are the backend enum lower-cased, exactly as it is sent. A key that is not

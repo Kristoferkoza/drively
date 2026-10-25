@@ -162,8 +162,6 @@ export const QUEUES: { key: string; label: string; eventTypes: string[] }[] = [
         key: 'documents',
         label: 'Dokumenty',
         eventTypes: [
-            'DOCUMENT_MISSING',
-            'DOCUMENT_REVIEW_PENDING',
             'LESSON_DOCUMENTATION_MISSING',
             'LESSON_SIGNATURE_MISSING',
             'LESSON_AMENDMENT_PENDING',
@@ -172,20 +170,20 @@ export const QUEUES: { key: string; label: string; eventTypes: string[] }[] = [
     {
         key: 'lessons',
         label: 'Jazdy',
-        eventTypes: [
-            'LESSON_REQUIRES_SETTLEMENT',
-            'LESSON_CHANGE_REQUESTED',
-            'INSTRUCTOR_ABSENCE_AFFECTS_LESSONS',
-        ],
+        eventTypes: ['LESSON_REQUIRES_SETTLEMENT'],
     },
     { key: 'exams', label: 'Egzaminy', eventTypes: ['EXAM_UPCOMING'] },
     {
-        // A vehicle's papers and an instructor's certificate expire the same
-        // way: a date runs out on a document and the school stops being allowed
-        // to teach with it. Different objects, one kind of work.
+        // A vehicle's papers, an instructor's certificate and a learner's medical
+        // certificate expire the same way: a date runs out on a document and
+        // teaching with it has to stop. Different objects, one kind of work.
         key: 'expiring',
         label: 'Terminy',
-        eventTypes: ['VEHICLE_DOCUMENT_EXPIRING', 'STAFF_CERTIFICATE_EXPIRING'],
+        eventTypes: [
+            'VEHICLE_DOCUMENT_EXPIRING',
+            'STAFF_CERTIFICATE_EXPIRING',
+            'STUDENT_MEDICAL_CERTIFICATE_EXPIRING',
+        ],
     },
     { key: 'other', label: 'Inne', eventTypes: [] },
 ];

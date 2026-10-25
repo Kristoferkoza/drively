@@ -19,6 +19,7 @@ import {
 } from '@/components/ui';
 import { VerificationPending } from '@/features/auth/VerificationPending';
 import { ApiError } from '@/lib/api/client';
+import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { register } from '@/lib/auth/api';
 import { registerSchema, type RegisterValues } from '@/lib/auth/schemas';
 import { BRAND_NAME } from '@/lib/brand';
@@ -138,9 +139,9 @@ export default function RegisterScreen() {
             }
 
             setFormError(
-                caught instanceof ApiError
-                    ? caught.message
-                    : 'Nie udało się założyć konta. Spróbuj ponownie.',
+                apiErrorMessage(caught, {
+                    fallback: 'Nie udało się założyć konta. Spróbuj ponownie.',
+                }),
             );
         }
     };

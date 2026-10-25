@@ -1,8 +1,4 @@
-import {
-    formatLessonTime,
-    formatPracticeUnits,
-    getLessonStatusBadge,
-} from './status';
+import { getLessonStatusBadge } from './status';
 
 describe('getLessonStatusBadge', () => {
     it('covers every status the backend can send', () => {
@@ -34,21 +30,5 @@ describe('getLessonStatusBadge', () => {
             label: 'rescheduled_twice',
             variant: 'default',
         });
-    });
-});
-
-describe('formatLessonTime', () => {
-    it('drops the seconds the backend sends', () => {
-        expect(formatLessonTime('09:30:00')).toBe('09:30');
-    });
-});
-
-describe('formatPracticeUnits', () => {
-    it('writes a half hour with a Polish decimal comma', () => {
-        expect(formatPracticeUnits(1.5)).toBe('1,5 h');
-    });
-
-    it('keeps a whole hour whole', () => {
-        expect(formatPracticeUnits(2)).toBe('2 h');
     });
 });

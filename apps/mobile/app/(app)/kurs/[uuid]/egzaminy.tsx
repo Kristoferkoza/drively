@@ -46,7 +46,6 @@ import { useMyCourse } from '@/features/courses/useMyCourse';
 import { apiErrorMessage } from '@/lib/api/errorMessage';
 import { cn } from '@/lib/cn';
 import { keys } from '@/lib/query/keys';
-import { useAuthErrorSignOut } from '@/lib/query/useAuthErrorSignOut';
 
 // An internal exam is the school's assessment, and a finished one has a result
 // tied to its date, so neither is the learner's to move.
@@ -72,8 +71,6 @@ export default function CourseExamsScreen() {
         queryFn: () => fetchCourseExams(uuid),
         enabled: Boolean(uuid),
     });
-
-    useAuthErrorSignOut(error);
 
     // Only the header plate's licence category: a failure leaves the exams rendered.
     const { data: course } = useMyCourse(uuid);
