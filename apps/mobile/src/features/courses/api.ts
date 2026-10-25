@@ -128,6 +128,18 @@ const myCourseDetailSchema = z.object({
             refundedAmount: z.number().int().min(0),
         })
         .nullable(),
+    // `payment` is a Drively checkout only; a course paid to the school arrives here.
+    installments: z.object({
+        installments: z.array(
+            z.object({
+                uuid: z.string(),
+                amount: z.number().int(), // whole zloty
+                dueOn: z.string(), // 'YYYY-MM-DD'
+                isPaid: z.boolean(),
+                isOverdue: z.boolean(),
+            }),
+        ),
+    }),
 });
 
 export type MyCourseDetail = z.infer<typeof myCourseDetailSchema>;

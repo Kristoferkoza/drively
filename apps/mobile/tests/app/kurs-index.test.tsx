@@ -39,6 +39,7 @@ const baseCourse: MyCourseDetail = {
         practice: { done: 20, required: 20 },
     },
     payment: null,
+    installments: { installments: [] },
 };
 
 const renderCourse = (overrides: Partial<MyCourseDetail> = {}) => {
@@ -186,6 +187,45 @@ describe('CourseDetailScreen course facts', () => {
 
         expect(await screen.findByText('Zwrócono')).toBeTruthy();
         expect(screen.getByText('800,00 zł')).toBeTruthy();
+    });
+
+    it('lists the instalments agreed with the school, in the state the backend gives them', async () => {
+        const installment = { amount: 1200, isPaid: false, isOverdue: false };
+        renderCourse({
+            installments: {
+                installments: [
+                    {
+                        ...installment,
+                        uuid: 'i-1',
+                        dueOn: '2026-09-01',
+                        isPaid: true,
+                    },
+                    {
+                        ...installment,
+                        uuid: 'i-2',
+                        dueOn: '2026-10-01',
+                        isOverdue: true,
+                    },
+                    { ...installment, uuid: 'i-3', dueOn: '2026-11-01' },
+                ],
+            },
+        });
+
+        expect(await screen.findByText('Rata do 01.09.2026')).toBeTruthy();
+        expect(screen.getByText('wpłacono')).toBeTruthy();
+        expect(screen.getByText('Rata do 01.10.2026')).toBeTruthy();
+        expect(screen.getByText('po terminie')).toBeTruthy();
+        expect(screen.getByText('Rata do 01.11.2026')).toBeTruthy();
+        expect(screen.getByText('do zapłaty')).toBeTruthy();
+        expect(screen.getAllByText('1 200,00 zł')).toHaveLength(3);
+        // Without a Drively checkout, the schedule is the payment.
+        expect(screen.queryByText('Brak płatności')).toBeNull();
+    });
+
+    it('says there is no payment when there is neither a checkout nor a schedule', async () => {
+        renderCourse();
+
+        expect(await screen.findByText('Brak płatności')).toBeTruthy();
     });
 });
 

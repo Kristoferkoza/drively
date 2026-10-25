@@ -64,6 +64,7 @@ const COURSE: MyCourseDetail = {
         practice: { done: 12, required: 30 },
     },
     payment: null,
+    installments: { installments: [] },
 };
 
 const fromSchool = (

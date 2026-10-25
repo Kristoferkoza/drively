@@ -426,8 +426,10 @@ Nagłówek kursu i karta na liście kursów pokazują tylko status kursu. W karc
 dawna płatność przez Drively (status, „Zapłacono online”, zwrócono) to osobny,
 podpisany blok „Płatność początkowa”, a harmonogram uzgodniony ze szkołą to blok „Raty”,
 więc zwrot pierwszej płatności nie czyta się jak część zaległej raty. Aplikacja
-mobilna też nazywa tę kwotę „Zapłacono online”. Kurs bez
-żadnego z nich ma tylko status „Brak płatności”.
+mobilna też nazywa tę kwotę „Zapłacono online”, a pod nią wypisuje raty: termin,
+kwotę i stan („wpłacono”, „po terminie” na czerwono albo „do zapłaty”), tak jak
+je podaje backend. Podsumowania harmonogramu (uzgodniono, wpłacono, pozostało)
+pokazuje tylko web. Kurs bez żadnego z nich ma tylko status „Brak płatności”.
 
 **Nieudana płatność** mówi w karcie płatności, co się stało (operator jej nie
 potwierdził i nic nie zostało pobrane, więc kurs nie jest opłacony) i co zrobić

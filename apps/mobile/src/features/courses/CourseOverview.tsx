@@ -76,6 +76,7 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
     const title = course.courseLabel?.trim() || `Kategoria ${course.category}`;
     const practice = course.progress.practice;
     const payment = PAYMENT[course.payment?.status ?? 'MISSING'];
+    const installments = course.installments.installments;
     const canBook = course.status === 'ACTIVE' && course.instructor.assigned;
 
     // Hoisted with `|| null` for two reasons: the truthiness check narrows
@@ -228,15 +229,19 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
             </Group>
 
             <Group title="Płatność">
-                <Row
-                    label="Status"
-                    value={payment.label}
-                    // Colour is never the only carrier: "Odrzucona" says it in
-                    // words, and `danger` is what makes that word, rather than
-                    // the amount beside it, the thing that turns red.
-                    danger={payment.variant === 'destructive'}
-                    last={!course.payment}
-                />
+                {/* As on the web card: "Brak płatności" above an instalment
+                    schedule would contradict it. */}
+                {(course.payment || installments.length === 0) && (
+                    <Row
+                        label="Status"
+                        value={payment.label}
+                        // Colour is never the only carrier: "Odrzucona" says it in
+                        // words, and `danger` is what makes that word, rather than
+                        // the amount beside it, the thing that turns red.
+                        danger={payment.variant === 'destructive'}
+                        last={!course.payment}
+                    />
+                )}
                 {course.payment && (
                     <Row
                         label="Zapłacono online"
@@ -246,7 +251,10 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
                         value={formatPlnAmount(course.payment.amount, 'PLN', {
                             grosze: 'always',
                         })}
-                        last={course.payment.refundedAmount === 0}
+                        last={
+                            course.payment.refundedAmount === 0 &&
+                            installments.length === 0
+                        }
                     />
                 )}
                 {/* Parity with the web payment card: a refund is the one thing
@@ -260,9 +268,27 @@ export function CourseOverview({ course }: { course: MyCourseDetail }) {
                             'PLN',
                             { grosze: 'always' },
                         )}
-                        last
+                        last={installments.length === 0}
                     />
                 )}
+                {mapRows(installments, (installment, { last }) => (
+                    <Row
+                        key={installment.uuid}
+                        label={`Rata do ${formatDate(installment.dueOn)}`}
+                        hint={
+                            installment.isPaid
+                                ? 'wpłacono'
+                                : installment.isOverdue
+                                  ? 'po terminie'
+                                  : 'do zapłaty'
+                        }
+                        value={formatPlnAmount(installment.amount, 'PLN', {
+                            grosze: 'always',
+                        })}
+                        danger={installment.isOverdue}
+                        last={last}
+                    />
+                ))}
             </Group>
 
             <Group title="Kontakt ze szkołą">
