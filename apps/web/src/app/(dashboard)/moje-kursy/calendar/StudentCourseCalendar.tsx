@@ -138,7 +138,7 @@ export const StudentCourseCalendar = ({
                     cancellationCost={
                         event.cancellationCost ?? 'hours_forfeited'
                     }
-                    policyHours={calendar.cancellationPolicyHours}
+                    freeChangeDeadlineAt={event.freeChangeDeadlineAt}
                     onReschedule={() =>
                         setRescheduleTarget({
                             lessonUuid: event.uuid,

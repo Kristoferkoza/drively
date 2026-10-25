@@ -19,7 +19,9 @@ import { SheetClose } from '@/components/ui/sheet';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 
-import { formatCancellationPolicyLine } from '../lib/utils';
+import { formatDateTime } from '@/lib/formatters/date';
+
+import { formatFreeChangeLine } from '../lib/utils';
 import type { StudentLessonCancellationCost } from './student-calendar-schemas';
 
 interface StudentLessonActionsProps {
@@ -28,7 +30,7 @@ interface StudentLessonActionsProps {
     canReschedule: boolean;
     canCancel: boolean;
     cancellationCost: StudentLessonCancellationCost;
-    policyHours: number;
+    freeChangeDeadlineAt: Date | undefined;
     onReschedule: () => void;
     cancelFormAction: (formData: FormData) => void;
     cancelPending: boolean;
@@ -43,7 +45,7 @@ export const StudentLessonActions = ({
     canReschedule,
     canCancel,
     cancellationCost,
-    policyHours,
+    freeChangeDeadlineAt,
     onReschedule,
     cancelFormAction,
     cancelPending,
@@ -77,15 +79,16 @@ export const StudentLessonActions = ({
                         aria-hidden="true"
                     />
                     <p>
-                        Minęło wymagane wyprzedzenie {policyHours} godz., więc
-                        przełożenie terminu nie jest już możliwe. Jazdę możesz
-                        odwołać do jej startu, ale te godziny przepadną zgodnie
-                        z polityką szkoły.
+                        Termin bez utraty godzin minął{' '}
+                        {formatDateTime(freeChangeDeadlineAt)}, więc przełożenie
+                        nie jest już możliwe. Jazdę możesz odwołać do jej
+                        startu, ale te godziny przepadną zgodnie z polityką
+                        szkoły.
                     </p>
                 </div>
             ) : (
                 <p className="text-muted-foreground text-sm">
-                    {formatCancellationPolicyLine(policyHours)}
+                    {formatFreeChangeLine(freeChangeDeadlineAt)}
                 </p>
             )}
             <div className="flex flex-col gap-2">
@@ -141,9 +144,9 @@ export const StudentLessonActions = ({
                                         aria-hidden="true"
                                     />
                                     <p>
-                                        Odwołujesz jazdę później niż{' '}
-                                        {policyHours} godz. przed startem. Te
-                                        godziny przepadną zgodnie z polityką
+                                        Termin bez utraty godzin minął{' '}
+                                        {formatDateTime(freeChangeDeadlineAt)}.
+                                        Te godziny przepadną zgodnie z polityką
                                         szkoły.
                                     </p>
                                 </div>

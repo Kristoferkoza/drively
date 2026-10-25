@@ -22,12 +22,10 @@ import {
 export function LessonActionRow({
     courseUuid,
     lesson,
-    policyHours,
     onError,
 }: {
     courseUuid: string;
     lesson: CourseLesson;
-    policyHours: number;
     onError: (message: string) => void;
 }) {
     const queryClient = useQueryClient();
@@ -78,7 +76,7 @@ export function LessonActionRow({
 
     const state = lessonActionState(lesson);
     if (!state) return null;
-    const { canMove, cost } = state;
+    const { canMove, cost, deadline } = state;
 
     return (
         <View className="gap-2 pt-1">
@@ -104,17 +102,17 @@ export function LessonActionRow({
                     className="flex-1"
                     disabled={busy}
                     onPress={() =>
-                        confirmCancel(cost, policyHours, () => cancel.mutate())
+                        confirmCancel(cost, deadline, () => cancel.mutate())
                     }
                 >
                     Odwołaj
                 </Button>
             </View>
-            {canMove ? null : (
-                <Text className="text-caption text-muted-foreground">
-                    {`Termin można zmienić najpóźniej ${policyHours} h przed jazdą. Teraz zostaje odwołanie albo kontakt ze szkołą.`}
-                </Text>
-            )}
+            <Text className="text-caption text-muted-foreground">
+                {canMove
+                    ? `Bez utraty godzin możesz odwołać lub przełożyć jazdę do ${deadline}.`
+                    : `Termin bez utraty godzin minął ${deadline}. Teraz zostaje odwołanie albo kontakt ze szkołą.`}
+            </Text>
         </View>
     );
 }
@@ -132,13 +130,13 @@ function confirmDecline(onConfirm: () => void) {
 
 function confirmCancel(
     cost: CancellationCost,
-    policyHours: number,
+    deadline: string,
     onConfirm: () => void,
 ) {
     Alert.alert(
         'Odwołać jazdę?',
         cost === 'hours_forfeited'
-            ? `Do jazdy zostało mniej niż ${policyHours} h, więc godziny praktyki przepadną zgodnie z polityką szkoły.`
+            ? `Termin bez utraty godzin minął ${deadline}, więc godziny praktyki przepadną zgodnie z polityką szkoły.`
             : 'Godziny wrócą do puli, a termin zwolni się dla innych kursantów.',
         [
             { text: 'Wróć', style: 'cancel' },

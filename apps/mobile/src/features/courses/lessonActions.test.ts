@@ -9,6 +9,8 @@ const lesson = (
     canReschedule: true,
     canCancel: true,
     cancellationCost: 'free' as const,
+    // 18:00 in Warsaw in October, whatever the device's zone.
+    freeChangeDeadlineAt: '2026-10-04T16:00:00Z',
     ...overrides,
 });
 
@@ -17,6 +19,7 @@ describe('lessonActionState', () => {
         expect(lessonActionState(lesson())).toEqual({
             canMove: true,
             cost: 'free',
+            deadline: '04.10.2026, 18:00',
         });
     });
 
@@ -28,7 +31,11 @@ describe('lessonActionState', () => {
                     cancellationCost: 'hours_forfeited',
                 }),
             ),
-        ).toEqual({ canMove: false, cost: 'hours_forfeited' });
+        ).toEqual({
+            canMove: false,
+            cost: 'hours_forfeited',
+            deadline: '04.10.2026, 18:00',
+        });
     });
 
     it('offers nothing once the lesson started or is not a confirmed one', () => {

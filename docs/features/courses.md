@@ -331,8 +331,15 @@ mobilnej mówi to samo, tymi samymi zdaniami. Nagłówek kursu to „Kat. B -
 <nazwa oferty>”, bez powtórzonego „Kurs”.
 
 O oknie nie decyduje aplikacja licząca godziny po swojemu: zdarzenie jazdy
-niesie z backendu `canReschedule`, `canCancel` i `cancellationCost`, a
-`cancellationPolicyHours` służy tylko do napisania zasady. Gdy flagi brakuje,
+niesie z backendu `canReschedule`, `canCancel`, `cancellationCost` i
+`freeChangeDeadlineAt`, a `cancellationPolicyHours` służy tylko do napisania
+zasady przed rezerwacją i w stopce listy jazd. Umówiona jazda podaje swoją
+granicę jako datę i godzinę: okno jazdy na webie i wiersz jazdy w aplikacji
+mobilnej mówią „Bez utraty godzin możesz odwołać lub przełożyć jazdę do
+04.10.2026, 18:00.”, a po tej chwili „Termin bez utraty godzin minął …”, także
+w potwierdzeniu odwołania. Granica to start jazdy minus godziny szkoły liczone
+w czasie rzeczywistym, więc przy zmianie czasu jej godzina na zegarze przesuwa
+się o jedną. Gdy flagi brakuje,
 aplikacja zakłada wariant kosztowny: ostrzec o stracie, której nie będzie, jest
 mniejszą szkodą niż przemilczeć tę, która będzie.
 

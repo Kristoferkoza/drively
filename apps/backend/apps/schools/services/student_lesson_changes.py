@@ -54,9 +54,12 @@ def _ensure_lesson_is_scheduled(lesson):
         )
 
 
+def get_free_change_deadline(lesson):
+    return lesson.starts_at - timedelta(hours=lesson.school.cancellation_policy_hours)
+
+
 def is_lesson_inside_policy_window(lesson, now=None):
-    policy_hours = lesson.school.cancellation_policy_hours
-    return (now or timezone.now()) + timedelta(hours=policy_hours) > lesson.starts_at
+    return (now or timezone.now()) > get_free_change_deadline(lesson)
 
 
 def describe_student_lesson_changes(lesson, now=None):
@@ -73,6 +76,8 @@ def describe_student_lesson_changes(lesson, now=None):
         "canReschedule": scheduled and not inside_window,
         "canCancel": scheduled and now < lesson.starts_at,
         "cancellationCost": "hours_forfeited" if inside_window else "free",
+        # The window's end as a moment, so no client turns the school's hours into a date.
+        "freeChangeDeadlineAt": get_free_change_deadline(lesson),
     }
 
 

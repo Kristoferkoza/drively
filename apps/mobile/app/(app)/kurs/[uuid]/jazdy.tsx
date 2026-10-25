@@ -167,7 +167,6 @@ export default function CourseLessonsScreen() {
                                     <LessonActionRow
                                         courseUuid={uuid}
                                         lesson={item}
-                                        policyHours={policyHours}
                                         onError={setActionError}
                                     />
                                 </LessonRow>

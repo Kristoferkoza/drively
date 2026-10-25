@@ -4,6 +4,7 @@ import {
     scheduleCalendarEventBaseShape,
     scheduleCalendarLegendItemShape,
 } from '@/lib/calendar/event-schema';
+import { dateTimeSchema } from '@/lib/schemas/transforms';
 
 const studentCalendarEventTypeSchema = z.enum(['lesson', 'bookable_slot']);
 const studentLessonCancellationCostSchema = z.enum(['free', 'hours_forfeited']);
@@ -20,6 +21,7 @@ const rawStudentCalendarEventSchema = z.object({
     canReschedule: z.boolean().optional(),
     canCancel: z.boolean().optional(),
     cancellationCost: studentLessonCancellationCostSchema.optional(),
+    freeChangeDeadlineAt: dateTimeSchema.optional(),
     // Bookable-slot-only metadata.
     bookableSlotUuid: z.uuid().optional(),
     vehicleUuid: z.uuid().optional(),

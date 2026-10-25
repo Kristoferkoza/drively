@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import {
     formatCancellationPolicyLine,
     formatCourseTitle,
+    formatFreeChangeLine,
 } from '@/app/(dashboard)/moje-kursy/lib/utils';
 
 // Literal paths relative to the runner's cwd (`apps/web`).
@@ -14,6 +15,10 @@ const reserveSource = readFileSync(
 );
 const proposalSource = readFileSync(
     'src/app/(dashboard)/moje-kursy/components/ProposalResponseForm.tsx',
+    'utf8',
+);
+const lessonActionsSource = readFileSync(
+    'src/app/(dashboard)/moje-kursy/calendar/StudentLessonActions.tsx',
     'utf8',
 );
 
@@ -40,6 +45,19 @@ describe('the learner booking and confirmation dialogs', () => {
             formatCancellationPolicyLine(0),
             'Możesz odwołać lub przełożyć jazdę do jej startu.',
         );
+    });
+
+    it("names a booked lesson's deadline as the moment the backend sends", () => {
+        assert.equal(
+            formatFreeChangeLine(new Date('2026-10-04T16:00:00Z')),
+            'Bez utraty godzin możesz odwołać lub przełożyć jazdę do 04.10.2026, 18:00.',
+        );
+        // The school's hours stay for a slot not booked yet; a booked lesson has its own date.
+        assert.match(
+            lessonActionsSource,
+            /formatFreeChangeLine\(freeChangeDeadlineAt\)/,
+        );
+        assert.doesNotMatch(lessonActionsSource, /policyHours|godz\. przed/);
     });
 });
 

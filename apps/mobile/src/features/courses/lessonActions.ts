@@ -1,5 +1,6 @@
 import { ApiError, apiFetch } from '@/lib/api/client';
 import { refusalText } from '@/lib/api/errorBody';
+import { formatDateTime } from '@/lib/date';
 
 import { type CourseLesson } from './api';
 
@@ -41,6 +42,8 @@ export type CancellationCost = CourseLesson['cancellationCost'];
 export interface LessonActionState {
     canMove: boolean;
     cost: CancellationCost;
+    // "04.10.2026, 18:00", printed from the backend's moment rather than the school's hours.
+    deadline: string;
 }
 
 // The window is the school's answer, carried on the event by the backend;
@@ -49,11 +52,19 @@ export interface LessonActionState {
 export function lessonActionState(
     lesson: Pick<
         CourseLesson,
-        'status' | 'canReschedule' | 'canCancel' | 'cancellationCost'
+        | 'status'
+        | 'canReschedule'
+        | 'canCancel'
+        | 'cancellationCost'
+        | 'freeChangeDeadlineAt'
     >,
 ): LessonActionState | null {
     if (lesson.status !== 'scheduled' || !lesson.canCancel) return null;
-    return { canMove: lesson.canReschedule, cost: lesson.cancellationCost };
+    return {
+        canMove: lesson.canReschedule,
+        cost: lesson.cancellationCost,
+        deadline: formatDateTime(lesson.freeChangeDeadlineAt),
+    };
 }
 
 export function lessonActionErrorMessage(cause: unknown): string {

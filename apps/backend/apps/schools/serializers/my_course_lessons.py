@@ -109,12 +109,13 @@ class MyCourseCalendarEventSerializer(CalendarEventSerializer):
     # compares them with bookablePracticeUnits instead of dividing minutes.
     durationPracticeUnits = serializers.FloatField()
     # Lesson-only metadata. The window is the school's answer, so the client
-    # reads these three instead of counting hours to the start on its own.
+    # reads these instead of counting hours to the start on its own.
     isOwnLesson = serializers.BooleanField(required=False)
     proposalActionable = serializers.BooleanField(required=False)
     canReschedule = serializers.BooleanField(required=False)
     canCancel = serializers.BooleanField(required=False)
     cancellationCost = serializers.ChoiceField(choices=("free", "hours_forfeited"), required=False)
+    freeChangeDeadlineAt = serializers.DateTimeField(required=False)
     # Bookable-slot-only metadata.
     bookableSlotUuid = serializers.UUIDField(required=False)
     vehicleUuid = serializers.UUIDField(required=False)

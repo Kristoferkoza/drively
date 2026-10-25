@@ -245,6 +245,8 @@ const calendarEventSchema = z.object({
     cancellationCost: z
         .enum(['free', 'hours_forfeited'])
         .default('hours_forfeited'),
+    // The window's end as an ISO moment; a bookable slot, dropped below, has none.
+    freeChangeDeadlineAt: z.string().default(''),
 });
 const calendarRangeSchema = z.object({
     // How many hours before the start the school stops allowing free changes.

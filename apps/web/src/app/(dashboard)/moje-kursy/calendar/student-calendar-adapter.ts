@@ -39,6 +39,7 @@ export interface StudentScheduleCalendarEvent extends ScheduleCalendarEvent {
     canReschedule?: boolean;
     canCancel?: boolean;
     cancellationCost?: StudentLessonCancellationCost;
+    freeChangeDeadlineAt?: Date;
 }
 
 const STUDENT_EVENT_KIND_LABELS: Record<StudentCalendarEventType, string> = {
@@ -107,6 +108,7 @@ export const toStudentScheduleCalendarEvents = (
         canReschedule: event.canReschedule,
         canCancel: event.canCancel,
         cancellationCost: event.cancellationCost,
+        freeChangeDeadlineAt: event.freeChangeDeadlineAt,
     }));
 
 /** Drawer detail rows: vehicle and duration; the instructor is in the sheet's summary. */

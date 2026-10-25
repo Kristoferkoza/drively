@@ -51,6 +51,7 @@ SHARED_FIELDS = [
                 "canReschedule",
                 "canCancel",
                 "cancellationCost",
+                "freeChangeDeadlineAt",
                 "bookableSlotUuid",
                 "vehicleUuid",
                 "canReserve",

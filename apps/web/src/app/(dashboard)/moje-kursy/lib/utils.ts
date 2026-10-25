@@ -152,6 +152,10 @@ export const formatCancellationPolicyLine = (policyHours: number): string =>
         ? 'Możesz odwołać lub przełożyć jazdę do jej startu.'
         : `Możesz odwołać lub przełożyć jazdę najpóźniej ${policyHours} godz. przed startem.`;
 
+/** A booked lesson names its own deadline, the moment the backend sends, instead of the school's hours. */
+export const formatFreeChangeLine = (deadline: Date | undefined): string =>
+    `Bez utraty godzin możesz odwołać lub przełożyć jazdę do ${formatDateTime(deadline)}.`;
+
 export const formatCourseTitle = (
     course: Pick<MyCourse, 'category' | 'courseLabel'>,
 ): string =>
