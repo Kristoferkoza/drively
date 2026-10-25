@@ -9,6 +9,7 @@ from ..checkouts import (
     create_school_service_checkout,
 )
 from ..choices import PaymentCheckoutConsentType, PaymentScenario
+from ..complaints import can_raise_payment_complaint
 from ..consents import get_checkout_request_ip_address, get_checkout_request_user_agent
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentCheckoutSession, PaymentOrder
@@ -79,6 +80,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     acceptedConsents = serializers.SerializerMethodField()
     billingDocuments = serializers.SerializerMethodField()
     complaints = serializers.SerializerMethodField()
+    canComplain = serializers.SerializerMethodField()
     latestTransactionStatus = serializers.SerializerMethodField()
     checkoutUrl = serializers.SerializerMethodField()
     expiresAt = serializers.DateTimeField(source="expires_at", allow_null=True)
@@ -128,6 +130,7 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
             "acceptedConsents",
             "billingDocuments",
             "complaints",
+            "canComplain",
             "latestTransactionStatus",
             "checkoutUrl",
             "expiresAt",
@@ -190,6 +193,9 @@ class PaymentCheckoutSessionSerializer(serializers.ModelSerializer):
     @extend_schema_field(PaymentComplaintSerializer(many=True))
     def get_complaints(self, session):
         return PaymentComplaintSerializer(session.complaints.all(), many=True).data
+
+    def get_canComplain(self, session) -> bool:
+        return can_raise_payment_complaint(session)
 
     def get_latestTransactionStatus(self, session) -> str | None:
         transaction = session.transactions.first()

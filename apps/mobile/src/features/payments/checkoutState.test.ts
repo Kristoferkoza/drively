@@ -16,6 +16,7 @@ const payment = (status: string, failureReason = ''): Payment => ({
     completedAt: null,
     billingDocuments: [],
     complaints: [],
+    canComplain: true,
     checkoutUrl: '/platnosci/payment-1',
 });
 

@@ -11,7 +11,6 @@ import { useThemeColors } from '@/theme/useThemeColors';
 
 import { type Payment } from './api';
 import {
-    canComplain,
     formatPaymentAmount,
     getComplaintStatusLabel,
     getPaymentDetail,
@@ -27,7 +26,7 @@ function hasDetails(payment: Payment): boolean {
     return (
         payment.sourceLabel !== '' ||
         payment.complaints.length > 0 ||
-        canComplain(payment) ||
+        payment.canComplain ||
         payment.billingDocuments.some((document) => document.downloadUrl)
     );
 }
@@ -252,7 +251,7 @@ function PaymentDetails({ payment }: { payment: Payment }) {
                 </Button>
             ))}
 
-            {canComplain(payment) && (
+            {payment.canComplain && (
                 <Button
                     variant="ghost"
                     size="sm"

@@ -25,7 +25,6 @@ import {
     type Payment,
 } from '@/features/payments/api';
 import {
-    canComplain,
     formatPaymentAmount,
     getComplaintStatusLabel,
 } from '@/features/payments/presentation';
@@ -217,19 +216,12 @@ export default function PaymentComplaintScreen() {
                 </Group>
             )}
 
-            {/* A second open ticket on one charge would split the school's answer, and the route is
-                deep-linkable while the backend does not enforce it, so the form is withheld here too.
-                A settled ticket does not block a new one. */}
-            {data && !canComplain(data) ? (
+            {/* The route is deep-linkable, so the form follows the server's refusal of a second open ticket. */}
+            {data && !data.canComplain ? (
                 <View className="px-5 pt-5">
                     <Text className="text-dense text-muted-foreground">
-                        {data.complaints.some(
-                            (complaint) =>
-                                complaint.status === 'NEW' ||
-                                complaint.status === 'IN_REVIEW',
-                        )
-                            ? 'Zgłoszenie do tej płatności jest już rozpatrywane. Odpowiedź szkoły zobaczysz przy płatności.'
-                            : 'Do tej płatności nie można złożyć reklamacji.'}
+                        Zgłoszenie do tej płatności jest już rozpatrywane.
+                        Odpowiedź szkoły zobaczysz przy płatności.
                     </Text>
                 </View>
             ) : (

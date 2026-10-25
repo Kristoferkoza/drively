@@ -34,6 +34,7 @@ export const paymentSubscriptionSchema = z.object({
     currentPeriodStart: z.string().min(1),
     currentPeriodEnd: z.string().min(1),
     cancelAtPeriodEnd: z.boolean(),
+    canCancel: z.boolean(),
     cancelledAt: z.string().nullable(),
     cancellationReason: z.string(),
     cancellationEffectiveAt: z.string().nullable(),

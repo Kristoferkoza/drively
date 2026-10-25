@@ -6,7 +6,9 @@ from apps.payments.choices import (
     PaymentRefundStatus,
     PaymentRefundType,
 )
-from apps.payments.models import PaymentProviderEvent, PaymentRefund
+from apps.payments.complaints import update_payment_complaint_status
+from apps.payments.exceptions import PaymentCheckoutError
+from apps.payments.models import PaymentComplaint, PaymentProviderEvent, PaymentRefund
 from tests.helpers.api import authenticated_client
 from tests.payments.complaint_helpers import create_checkout
 from tests.payments.helpers import create_payment_admin_user, settle_refund
@@ -100,3 +102,35 @@ def test_staff_must_pick_a_refund_type(user):
 
     assert response.status_code == 400
     assert response.data["refundType"][0] == "Wybierz typ zwrotu."
+
+
+def test_service_refuses_a_refund_for_a_complaint_that_is_not_a_refund_request(user):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    created = client.post(
+        f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/",
+        {
+            "complaintType": "ACCESS_PROBLEM",
+            "subject": "Brak dostępu po płatności",
+            "message": "Po płatności nadal nie widzę aktywnego dostępu do teorii.",
+        },
+        format="json",
+    )
+    complaint = PaymentComplaint.objects.get(uuid=created.data["uuid"])
+    staff_user = create_payment_admin_user(email="support-access@example.com")
+
+    with pytest.raises(PaymentCheckoutError) as refusal:
+        update_payment_complaint_status(
+            complaint=complaint,
+            status=PaymentComplaintStatus.RESOLVED,
+            actor=staff_user,
+            resolution_note="Dostęp przywrócony ręcznie.",
+            create_refund=True,
+            refund_type=PaymentRefundType.WITHDRAWAL,
+        )
+
+    assert refusal.value.get_codes() == "refund_requires_refund_request"
+    assert not PaymentRefund.objects.filter(checkout_session__uuid=checkout["uuid"]).exists()
+    complaint.refresh_from_db()
+    assert complaint.status == PaymentComplaintStatus.NEW
+    assert complaint.refund_id is None

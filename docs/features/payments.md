@@ -179,13 +179,19 @@ do N zł.”), z fokusem na nim, bez przesuwania przycisku „Wyślij zgłoszeni
 
 - Samo zlozenie zgloszenia nie wykonuje zwrotu i nie zmienia statusu platnosci - decyzje podejmuje zespol obslugi.
 - Uzytkownik moze anulowac swoje zgloszenie, dopoki obsluga go nie zamknie.
+- Do jednej płatności może być otwarte tylko jedno zgłoszenie: kolejne da się wysłać, gdy obsługa rozpatrzy obecne albo gdy użytkownik je anuluje. Drugie odrzuca serwer („Ta płatność ma już otwartą reklamację. Poczekaj na odpowiedź albo ją anuluj.”), a web i aplikacja czytają tę regułę z płatności (`canComplain`) i zamiast formularza mówią, że sprawa jest w toku.
+- Zwrot z decyzji obsługi powstaje tylko przy prośbie o zwrot. Przy innym rodzaju zgłoszenia serwis go odrzuca („Automatyczny zwrot jest dostępny tylko dla prośby o zwrot.”), także wtedy, gdy decyzja nie przychodzi z formularza.
 - Po decyzji obslugi uzytkownik widzi status sprawy, notatke decyzji i ewentualny zwrot, a takze dostaje powiadomienie.
 - Decyzja zamyka sprawę: rozwiązanej, odrzuconej ani anulowanej reklamacji nie zmieni kolejna decyzja („Ta reklamacja jest już zamknięta. Aby zmienić decyzję, najpierw otwórz ją ponownie.”). Obsługa może ją otworzyć ponownie osobną akcją: sprawa wraca do weryfikacji bez notatki poprzedniej decyzji, a użytkownik dostaje powiadomienie. Reklamacji, która utworzyła zwrot, nie da się otworzyć ponownie, bo zwrotu nie można cofnąć.
 
 ## Subskrypcje
 
 Subskrypcje teorii (i Premium, gdy jest wlaczone) widac w profilu platnosci.
-Uzytkownik moze anulowac odnowienie - wtedy:
+Uzytkownik moze anulowac odnowienie aktywnej subskrypcji, ktora jeszcze sie
+odnawia; o tym, czy przycisk jest dostępny, decyduje serwer (`canCancel`).
+Wygasłej, anulowanej ani zaległej subskrypcji anulować się nie da („Ta
+subskrypcja nie jest już aktywna, więc nie można jej anulować.”), a ponowne
+anulowanie już anulowanej odpowiada bez zmian. Po anulowaniu:
 
 - dostep zostaje aktywny do konca oplaconego okresu, a okno potwierdzenia w webie i w aplikacji podaje date, do ktorej dostep zostaje,
 - nie ma automatycznego zwrotu (UI wyraznie to komunikuje),
@@ -286,10 +292,12 @@ natychmiast, potwierdzenie podaje **konkretną datę**, do której dostęp
 zostaje. Pomyłka w którąkolwiek stronę to zgłoszenie do obsługi: „zabraliście
 mi pieniądze" albo „odcięliście mnie za wcześnie".
 
-**Reklamację** można złożyć tylko do płatności, która **faktycznie pobrała
-pieniądze**, i tylko jedną naraz, drugie otwarte zgłoszenie do tej samej
-transakcji rozbija odpowiedź na dwa wątki. Sprawę już rozstrzygniętą można
-zgłosić ponownie, bo zwrot potrafi się zepsuć po zamknięciu pierwszej.
+**Reklamację** można złożyć do każdej płatności, tak jak w webie, ale tylko
+jedną naraz: drugie otwarte zgłoszenie do tej samej transakcji rozbija
+odpowiedź na dwa wątki. Sprawę już rozstrzygniętą można zgłosić ponownie, bo
+zwrot potrafi się zepsuć po zamknięciu pierwszej. Rozstrzyga serwer
+(`canComplain`): aplikacja pokazuje przycisk i formularz tylko wtedy, gdy on
+na to pozwala, a licznik „w toku” liczy płatności z otwartym zgłoszeniem.
 
 Rodzaj zgłoszenia wybiera się z czterech kategorii backendu (zwrot, brak
 dostępu, dokument, inna sprawa), a nie wpisuje własnymi słowami, dzięki temu

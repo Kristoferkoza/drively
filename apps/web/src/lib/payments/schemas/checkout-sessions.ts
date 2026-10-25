@@ -91,6 +91,7 @@ export const paymentCheckoutSessionSchema = z.object({
     acceptedConsents: z.array(paymentCheckoutConsentSchema),
     billingDocuments: z.array(paymentBillingDocumentSchema),
     complaints: z.array(paymentComplaintSchema),
+    canComplain: z.boolean(),
     latestTransactionStatus: z
         .enum([
             'CREATED',

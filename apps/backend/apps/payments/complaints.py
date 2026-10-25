@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from .choices import (
     PaymentComplaintStatus,
+    PaymentComplaintType,
     PaymentProvider,
     PaymentProviderEventType,
 )
@@ -34,6 +35,14 @@ PAYMENT_COMPLAINT_FINAL_STATUSES = {
 
 def can_cancel_payment_complaint(complaint: PaymentComplaint) -> bool:
     return complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
+
+
+def can_raise_payment_complaint(session: PaymentCheckoutSession) -> bool:
+    # Reads the prefetched complaints, so a list of payments asks no query per row.
+    return not any(
+        complaint.status in PAYMENT_COMPLAINT_OPEN_STATUSES
+        for complaint in session.complaints.all()
+    )
 
 
 def can_decide_payment_complaint(complaint: PaymentComplaint) -> bool:
@@ -185,6 +194,11 @@ def _change_payment_complaint_status(
     if create_refund:
         if status != PaymentComplaintStatus.RESOLVED:
             raise PaymentCheckoutError("Zwrot można utworzyć tylko przy zaakceptowanej reklamacji.")
+        if complaint.complaint_type != PaymentComplaintType.REFUND_REQUEST:
+            raise PaymentCheckoutError(
+                "Automatyczny zwrot jest dostępny tylko dla prośby o zwrot.",
+                code="refund_requires_refund_request",
+            )
         if complaint.refund_id is not None:
             raise PaymentCheckoutError("To zgłoszenie ma już powiązany zwrot.")
         refund = create_refund_for_session(

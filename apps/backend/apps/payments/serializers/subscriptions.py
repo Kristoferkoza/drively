@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from ..exceptions import PaymentCheckoutError
 from ..models import PaymentSubscription
-from ..subscriptions import cancel_subscription_at_period_end
+from ..subscriptions import can_cancel_subscription, cancel_subscription_at_period_end
 
 
 class PaymentSubscriptionSerializer(serializers.ModelSerializer):
@@ -15,6 +15,7 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
     currentPeriodStart = serializers.DateTimeField(source="current_period_start")
     currentPeriodEnd = serializers.DateTimeField(source="current_period_end")
     cancelAtPeriodEnd = serializers.BooleanField(source="cancel_at_period_end")
+    canCancel = serializers.SerializerMethodField()
     cancelledAt = serializers.DateTimeField(source="cancelled_at", allow_null=True)
     cancellationReason = serializers.CharField(source="cancellation_reason", allow_blank=True)
     cancellationEffectiveAt = serializers.SerializerMethodField()
@@ -38,6 +39,7 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
             "currentPeriodStart",
             "currentPeriodEnd",
             "cancelAtPeriodEnd",
+            "canCancel",
             "cancelledAt",
             "cancellationReason",
             "cancellationEffectiveAt",
@@ -47,6 +49,9 @@ class PaymentSubscriptionSerializer(serializers.ModelSerializer):
             "currency",
             "billingPeriod",
         )
+
+    def get_canCancel(self, subscription) -> bool:
+        return can_cancel_subscription(subscription)
 
     def get_cancellationEffectiveAt(self, subscription) -> str | None:
         if not subscription.cancel_at_period_end:

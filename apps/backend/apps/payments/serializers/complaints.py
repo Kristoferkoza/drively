@@ -11,6 +11,7 @@ from ..choices import (
 from ..complaints import (
     can_cancel_payment_complaint,
     can_decide_payment_complaint,
+    can_raise_payment_complaint,
     can_reopen_payment_complaint,
     create_payment_complaint,
     get_payment_complaint_waiting_days,
@@ -128,6 +129,11 @@ class PaymentComplaintCreateSerializer(serializers.Serializer):
     def validate(self, attrs):
         checkout_session = self.context["checkout_session"]
         requested_amount = attrs.get("requestedAmount")
+        if not can_raise_payment_complaint(checkout_session):
+            raise serializers.ValidationError(
+                "Ta płatność ma już otwartą reklamację. Poczekaj na odpowiedź albo ją anuluj.",
+                code="complaint_already_open",
+            )
         if len(attrs["subject"].strip()) < 5:
             raise serializers.ValidationError(
                 {"subject": ["Temat zgłoszenia musi mieć co najmniej 5 znaków."]},

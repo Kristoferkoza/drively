@@ -69,11 +69,9 @@ export default function PaymentsScreen() {
     );
     const renewing = subscriptionList.filter(isRenewing);
 
-    const openComplaints = paymentList.filter((payment) =>
-        payment.complaints.some(
-            (complaint) =>
-                complaint.status === 'NEW' || complaint.status === 'IN_REVIEW',
-        ),
+    // The server withholds a new complaint exactly while one is in progress.
+    const openComplaints = paymentList.filter(
+        (payment) => !payment.canComplain,
     ).length;
 
     // Only payments that went through, and only the moment they did. Reducing over

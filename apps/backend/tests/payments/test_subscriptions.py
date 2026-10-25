@@ -19,7 +19,10 @@ from apps.payments.models import (
     PaymentRefund,
     PaymentSubscription,
 )
-from apps.payments.subscriptions import expire_payment_subscriptions
+from apps.payments.subscriptions import (
+    cancel_subscription_at_period_end,
+    expire_payment_subscriptions,
+)
 from tests.helpers.api import authenticated_client
 from tests.helpers.users import create_user
 from tests.payments.helpers import SUBSCRIPTION_CHECKOUT_CONSENTS, create_payment_admin_user
@@ -146,6 +149,55 @@ def test_subscription_cancel_endpoint_is_limited_to_owner(user, django_user_mode
     assert PaymentCheckoutSession.objects.filter(user=owner).count() == 1
     subscription.refresh_from_db()
     assert subscription.cancel_at_period_end is False
+
+
+def test_can_cancel_holds_until_the_subscription_is_cancelled(user):
+    client = authenticated_client(user)
+    create_theory_subscription(client)
+    subscription = PaymentSubscription.objects.get(user=user)
+    cancel_url = f"/api/v1/payments/subscriptions/{subscription.uuid}/cancel/"
+
+    listed = client.get("/api/v1/payments/subscriptions/")
+    cancelled = client.post(cancel_url, {}, format="json")
+    repeated = client.post(cancel_url, {}, format="json")
+
+    assert listed.data[0]["canCancel"] is True
+    assert cancelled.status_code == 200
+    assert cancelled.data["canCancel"] is False
+    # A second cancellation keeps answering with the subscription, as it did before the guard.
+    assert repeated.status_code == 200
+    assert repeated.data["cancelAtPeriodEnd"] is True
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        PaymentSubscriptionStatus.EXPIRED,
+        PaymentSubscriptionStatus.CANCELLED,
+        PaymentSubscriptionStatus.PAST_DUE,
+    ],
+)
+def test_service_refuses_to_cancel_a_subscription_that_is_not_active(user, status):
+    client = authenticated_client(user)
+    create_theory_subscription(client)
+    subscription = PaymentSubscription.objects.get(user=user)
+    subscription.status = status
+    subscription.save(update_fields=("status", "updated_at"))
+
+    with pytest.raises(PaymentCheckoutError) as refusal:
+        cancel_subscription_at_period_end(user=user, subscription_uuid=subscription.uuid)
+    response = client.post(
+        f"/api/v1/payments/subscriptions/{subscription.uuid}/cancel/", {}, format="json"
+    )
+    listed = client.get("/api/v1/payments/subscriptions/")
+
+    assert refusal.value.get_codes() == "subscription_not_active"
+    assert response.status_code == 400
+    assert response.data["codes"] == ["subscription_not_active"]
+    assert listed.data[0]["canCancel"] is False
+    subscription.refresh_from_db()
+    assert subscription.cancel_at_period_end is False
+    assert subscription.cancelled_at is None
 
 
 def test_expire_payment_subscriptions_closes_period_and_entitlements(user):

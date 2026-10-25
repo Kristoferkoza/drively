@@ -1,6 +1,5 @@
 import { type Payment, type PaymentSubscription } from './api';
 import {
-    canComplain,
     formatAmount,
     formatPaymentAmount,
     getBillingPeriodLabel,
@@ -21,6 +20,7 @@ const subscription = (
     billingPeriod: 'MONTHLY',
     currentPeriodEnd: '2026-09-16T00:00:00+02:00',
     cancelAtPeriodEnd: false,
+    canCancel: true,
     ...overrides,
 });
 
@@ -39,6 +39,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     completedAt: '2026-07-01T10:01:00+02:00',
     billingDocuments: [],
     complaints: [],
+    canComplain: true,
     checkoutUrl: '/platnosci/payment-1',
     ...overrides,
 });
@@ -248,45 +249,5 @@ describe('getBillingPeriodLabel', () => {
 
     it('degrades a period it has never seen instead of crashing', () => {
         expect(getBillingPeriodLabel('BIENNIAL')).toBe('BIENNIAL');
-    });
-});
-
-describe('canComplain', () => {
-    it('only offers a complaint about money that actually moved', () => {
-        expect(canComplain(payment({ status: 'SUCCEEDED' }))).toBe(true);
-        expect(canComplain(payment({ status: 'PENDING' }))).toBe(false);
-        expect(canComplain(payment({ status: 'FAILED' }))).toBe(false);
-    });
-
-    it('refuses a second open ticket on the same charge', () => {
-        // Two open tickets split the answer across two threads.
-        const open = payment({
-            complaints: [
-                {
-                    uuid: 'c1',
-                    status: 'IN_REVIEW',
-                    subject: '',
-                    resolutionNote: '',
-                },
-            ],
-        });
-
-        expect(canComplain(open)).toBe(false);
-    });
-
-    it('lets a settled case be raised again', () => {
-        // A refund can go wrong after the first ticket closed.
-        const settled = payment({
-            complaints: [
-                {
-                    uuid: 'c1',
-                    status: 'RESOLVED',
-                    subject: '',
-                    resolutionNote: '',
-                },
-            ],
-        });
-
-        expect(canComplain(settled)).toBe(true);
     });
 });

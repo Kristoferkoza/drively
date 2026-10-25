@@ -53,6 +53,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     completedAt: '2026-08-01T10:00:05+02:00',
     billingDocuments: [],
     complaints: [],
+    canComplain: true,
     checkoutUrl: '',
     ...overrides,
 });

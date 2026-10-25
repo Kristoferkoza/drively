@@ -60,6 +60,13 @@ def create_subscription_for_session(
     return subscription
 
 
+def can_cancel_subscription(subscription: PaymentSubscription) -> bool:
+    return (
+        subscription.status == PaymentSubscriptionStatus.ACTIVE
+        and not subscription.cancel_at_period_end
+    )
+
+
 def cancel_subscription_at_period_end(
     *,
     user,
@@ -77,6 +84,11 @@ def cancel_subscription_at_period_end(
 
     if subscription.cancel_at_period_end:
         return subscription
+    if not can_cancel_subscription(subscription):
+        raise PaymentCheckoutError(
+            "Ta subskrypcja nie jest już aktywna, więc nie można jej anulować.",
+            code="subscription_not_active",
+        )
 
     now = timezone.now()
     subscription.cancel_at_period_end = True

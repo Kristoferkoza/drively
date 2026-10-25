@@ -158,3 +158,52 @@ def test_payment_complaint_requested_amount_cannot_exceed_checkout_amount(user):
 
     assert response.status_code == 400
     assert PaymentComplaint.objects.count() == 0
+
+
+def complaint_payload():
+    return {
+        "complaintType": "ACCESS_PROBLEM",
+        "subject": "Brak dostępu po płatności",
+        "message": "Po płatności nadal nie widzę aktywnego dostępu do teorii.",
+    }
+
+
+@pytest.mark.parametrize("status", [PaymentComplaintStatus.NEW, PaymentComplaintStatus.IN_REVIEW])
+def test_a_payment_with_an_open_complaint_refuses_a_second_one(user, status):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    complaints_url = f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/"
+    first = client.post(complaints_url, complaint_payload(), format="json")
+    PaymentComplaint.objects.filter(uuid=first.data["uuid"]).update(status=status)
+
+    detail = client.get(f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/")
+    second = client.post(complaints_url, complaint_payload(), format="json")
+
+    assert detail.data["canComplain"] is False
+    assert second.status_code == 400
+    assert second.data["codes"] == {"nonFieldErrors": ["complaint_already_open"]}
+    assert PaymentComplaint.objects.filter(checkout_session__uuid=checkout["uuid"]).count() == 1
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        PaymentComplaintStatus.RESOLVED,
+        PaymentComplaintStatus.REJECTED,
+        PaymentComplaintStatus.CANCELLED,
+    ],
+)
+def test_a_closed_complaint_lets_the_payer_raise_a_new_one(user, status):
+    client = authenticated_client(user)
+    checkout = create_checkout(client)
+    complaints_url = f"/api/v1/payments/checkout-sessions/{checkout['uuid']}/complaints/"
+    before = client.get("/api/v1/payments/checkout-sessions/")
+    first = client.post(complaints_url, complaint_payload(), format="json")
+    PaymentComplaint.objects.filter(uuid=first.data["uuid"]).update(status=status)
+
+    listed = client.get("/api/v1/payments/checkout-sessions/")
+    second = client.post(complaints_url, complaint_payload(), format="json")
+
+    assert before.data[0]["canComplain"] is True
+    assert listed.data[0]["canComplain"] is True
+    assert second.status_code == 201

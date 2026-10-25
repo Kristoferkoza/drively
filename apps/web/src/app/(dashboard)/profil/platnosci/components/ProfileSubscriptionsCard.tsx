@@ -122,10 +122,7 @@ export const ProfileSubscriptionsCard = ({
                             accessEndsOn={formatDate(
                                 subscription.currentPeriodEnd,
                             )}
-                            disabled={
-                                subscription.status !== 'ACTIVE' ||
-                                subscription.cancelAtPeriodEnd
-                            }
+                            disabled={!subscription.canCancel}
                         />
                     </article>
                 ))

@@ -106,21 +106,6 @@ export function getSubscriptionDetail(
     return `Dostęp zakończył się ${formatDate(subscription.currentPeriodEnd)}.`;
 }
 
-// Only a payment that took money can be complained about, and only once at a time: a
-// second open ticket splits the school's answer across two threads. A settled one may
-// be raised again, because a refund can go wrong after the first ticket closed.
-export function canComplain(payment: Payment): boolean {
-    const paid =
-        payment.status === 'SUCCEEDED' ||
-        payment.status === 'PARTIALLY_REFUNDED';
-    const openTicket = payment.complaints.some(
-        (complaint) =>
-            complaint.status === 'NEW' || complaint.status === 'IN_REVIEW',
-    );
-
-    return paid && !openTicket;
-}
-
 // A failed payment says why: the learner who tried and got nothing is certain they
 // paid. A refund says how much came back, because the amount above it no longer
 // describes what happened.

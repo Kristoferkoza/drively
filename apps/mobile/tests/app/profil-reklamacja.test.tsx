@@ -43,6 +43,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     completedAt: '2026-08-01T10:00:05+02:00',
     billingDocuments: [],
     complaints: [],
+    canComplain: true,
     checkoutUrl: '',
     ...overrides,
 });
@@ -147,11 +148,11 @@ describe('payment complaint screen', () => {
     });
 
     it('withholds the form while a ticket on this payment is open', async () => {
-        // A file route is deep-linkable and the backend does not enforce
-        // `canComplain`, so a second open ticket could otherwise be filed on
-        // one charge and split the school's answer across two threads.
+        // A file route is deep-linkable, so the screen follows the server's
+        // `canComplain` rather than the link that led here.
         show(
             payment({
+                canComplain: false,
                 complaints: [
                     {
                         uuid: 'complaint-open',

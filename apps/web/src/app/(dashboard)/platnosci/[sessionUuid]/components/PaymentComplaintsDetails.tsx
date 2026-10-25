@@ -111,10 +111,17 @@ export const PaymentComplaintsDetails = ({
             </div>
         )}
 
-        <PaymentComplaintForm
-            sessionUuid={session.uuid}
-            currency={session.currency}
-            maxRequestedAmount={session.originalAmount}
-        />
+        {session.canComplain ? (
+            <PaymentComplaintForm
+                sessionUuid={session.uuid}
+                currency={session.currency}
+                maxRequestedAmount={session.originalAmount}
+            />
+        ) : (
+            <p className="text-muted-foreground text-sm">
+                Nowe zgłoszenie wyślesz, gdy obsługa rozpatrzy obecne albo gdy
+                je anulujesz.
+            </p>
+        )}
     </PaymentSectionCard>
 );

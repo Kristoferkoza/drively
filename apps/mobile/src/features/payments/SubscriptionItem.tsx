@@ -20,8 +20,9 @@ import {
 // point 4). React Native takes this as a style, never as a class.
 const TABULAR: TextStyle = { fontVariant: ['tabular-nums'] };
 
+// The server's answer: only a subscription that will renew can be cancelled.
 export function isRenewing(subscription: PaymentSubscription): boolean {
-    return subscription.status === 'ACTIVE' && !subscription.cancelAtPeriodEnd;
+    return subscription.canCancel;
 }
 
 // Cancelling ends the subscription at the end of the paid period rather than on

@@ -47,6 +47,7 @@ const payment = (overrides: Partial<Payment> = {}): Payment => ({
     completedAt: '2026-08-01T10:00:05+02:00',
     billingDocuments: [],
     complaints: [],
+    canComplain: true,
     checkoutUrl: '',
     ...overrides,
 });
@@ -62,6 +63,7 @@ const subscription = (
     billingPeriod: 'MONTHLY',
     currentPeriodEnd: '2026-09-16T00:00:00+02:00',
     cancelAtPeriodEnd: false,
+    canCancel: true,
     ...overrides,
 });
 
@@ -106,6 +108,7 @@ describe('payments screen', () => {
         show(
             [
                 payment({
+                    canComplain: false,
                     complaints: [
                         {
                             uuid: 'complaint-2',
@@ -225,7 +228,7 @@ describe('subscriptions on the payments screen', () => {
     });
 
     it('shows the access-until date, not a cancel button, once renewal is off', async () => {
-        show([], [subscription({ cancelAtPeriodEnd: true })]);
+        show([], [subscription({ cancelAtPeriodEnd: true, canCancel: false })]);
 
         expect(await screen.findByText('Anulowana')).toBeTruthy();
         expect(screen.getByText(/Dostęp masz jeszcze do/)).toBeTruthy();
@@ -237,7 +240,13 @@ describe('subscriptions on the payments screen', () => {
     it('marks a fully cancelled subscription as dead, not renewing', async () => {
         show(
             [],
-            [subscription({ status: 'CANCELLED', cancelAtPeriodEnd: false })],
+            [
+                subscription({
+                    status: 'CANCELLED',
+                    cancelAtPeriodEnd: false,
+                    canCancel: false,
+                }),
+            ],
         );
 
         expect(await screen.findByText('Anulowana')).toBeTruthy();
@@ -259,6 +268,7 @@ describe('subscriptions on the payments screen', () => {
             [
                 subscription({
                     status: 'CANCELLED',
+                    canCancel: false,
                     currentPeriodEnd: '2026-12-31T00:00:00+01:00',
                 }),
             ],
@@ -274,6 +284,7 @@ describe('subscriptions on the payments screen', () => {
             [
                 subscription({
                     status: 'EXPIRED',
+                    canCancel: false,
                     currentPeriodEnd: '2026-08-18T00:00:00+02:00',
                 }),
             ],
@@ -287,7 +298,7 @@ describe('subscriptions on the payments screen', () => {
     });
 
     it('names a stalled payment instead of offering to cancel it', async () => {
-        show([], [subscription({ status: 'PAST_DUE' })]);
+        show([], [subscription({ status: 'PAST_DUE', canCancel: false })]);
 
         expect(await screen.findByText('Wymaga płatności')).toBeTruthy();
         expect(

@@ -44,6 +44,8 @@ const paymentSchema = z.object({
     completedAt: z.string().nullable(),
     billingDocuments: z.array(billingDocumentSchema).default([]),
     complaints: z.array(complaintSchema).default([]),
+    // The server refuses a second complaint while one is open; this is that rule.
+    canComplain: z.boolean(),
     // Relative web path of the provider page (`/platnosci/<uuid>`); the list
     // sends it too, and the handoff screen turns it into an absolute address.
     checkoutUrl: z.string().default(''),
@@ -72,6 +74,7 @@ const subscriptionSchema = z.object({
     billingPeriod: z.string(),
     currentPeriodEnd: z.string(),
     cancelAtPeriodEnd: z.boolean(),
+    canCancel: z.boolean(),
 });
 
 const subscriptionListSchema = z.array(subscriptionSchema);
