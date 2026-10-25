@@ -63,6 +63,9 @@ const staffDetailSchema = staffMemberSchema.extend({
     psychologicalExamValidUntil: z.string().nullable(),
     instructorLicenceValidUntil: z.string().nullable(),
     branchUuids: z.array(z.string()).default([]),
+    // Sent back with an access save, so one from an older read is refused instead
+    // of undoing a colleague's edit.
+    updatedAt: z.string(),
 });
 
 export type StaffDetail = z.infer<typeof staffDetailSchema>;
@@ -132,6 +135,7 @@ export function saveStaffAccess(
         permissions: WorkPermissions;
         dataScope: DataScope;
         branchUuids: string[];
+        expectedUpdatedAt: string;
     },
 ): Promise<unknown> {
     return apiFetch(
@@ -143,6 +147,7 @@ export function saveStaffAccess(
                 dataScope: access.dataScope,
                 branchUuids:
                     access.dataScope === 'branches' ? access.branchUuids : [],
+                expectedUpdatedAt: access.expectedUpdatedAt,
             },
         },
     );

@@ -84,6 +84,7 @@ export function StaffAccessPanel({
                 permissions: draft,
                 dataScope: scope,
                 branchUuids,
+                expectedUpdatedAt: member.updatedAt,
             }),
         onSuccess: () => {
             setError(null);

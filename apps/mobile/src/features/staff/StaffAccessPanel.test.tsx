@@ -1,5 +1,6 @@
 import { fetchPermissionCatalog, saveStaffAccess } from '@/features/staff/api';
 import type { StaffDetail } from '@/features/staff/api';
+import { ApiError } from '@/lib/api/client';
 import { fireEvent, renderWithProviders, screen, waitFor } from '@/test';
 
 import { StaffAccessPanel } from './StaffAccessPanel';
@@ -57,6 +58,7 @@ const member = (overrides: Partial<StaffDetail> = {}) =>
         psychologicalExamValidUntil: null,
         instructorLicenceValidUntil: null,
         branchUuids: [],
+        updatedAt: '2026-10-20T09:15:00.123456+02:00',
         ...overrides,
     }) as StaffDetail;
 
@@ -102,6 +104,41 @@ describe('StaffAccessPanel', () => {
                 }),
             );
         });
+    });
+
+    it("sends the read it was based on, so a colleague's newer edit is not undone", async () => {
+        render();
+        // The button stays disabled until the catalog has answered.
+        await screen.findByText('Zajęcia');
+        fireEvent.press(screen.getByText('Zapisz dostęp'));
+
+        await waitFor(() => {
+            expect(mockedSave).toHaveBeenCalledWith(
+                's-1',
+                'u-1',
+                expect.objectContaining({
+                    expectedUpdatedAt: '2026-10-20T09:15:00.123456+02:00',
+                }),
+            );
+        });
+    });
+
+    it('shows the backend refusal when the access changed in the meantime', async () => {
+        mockedSave.mockRejectedValue(
+            new ApiError(409, 'Conflict', {
+                detail: 'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
+            }),
+        );
+        render();
+        // The button stays disabled until the catalog has answered.
+        await screen.findByText('Zajęcia');
+        fireEvent.press(screen.getByText('Zapisz dostęp'));
+
+        expect(
+            await screen.findByText(
+                'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
+            ),
+        ).toBeTruthy();
     });
 
     it('warns that a branch scope with nothing ticked reaches no data', async () => {

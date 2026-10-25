@@ -139,7 +139,10 @@ export default function StaffMemberScreen() {
                             </Group>
 
                             <View className="px-5 pt-5">
+                                {/* A fresh read starts a fresh draft, so the marker the
+                                    save sends is always the read the draft came from. */}
                                 <StaffAccessPanel
+                                    key={data.updatedAt}
                                     member={data}
                                     canManage={manage.allowed}
                                     isSelf={me.data?.uuid === data.uuid}
