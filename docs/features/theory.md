@@ -142,7 +142,15 @@ podejście w adresie, więc wraca do tego samego pytania także na innym urządz
 albo w przeglądarce, która go nie zapamiętała; czas jest stanem z chwili
 wczytania strony. Zasada startu się nie zmienia: trwające darmowe podejście
 nadal wykorzystuje dzienny limit, a przełącznika trybu przy wznowieniu nie ma,
-bo tryb ustala się przy rozpoczęciu. Aplikacja mobilna przejmie to osobno.
+bo tryb ustala się przy rozpoczęciu.
+
+W aplikacji mobilnej ta sama etykieta zastępuje opis wiersza **Egzamin próbny**
+na pulpicie teorii (licznik darmowych podejść wtedy znika, bo wznowienie niczego
+nie zaczyna) i staje na górze listy „Co teraz” na Starcie, także u kogoś, kto
+nie ma jeszcze kursu: czas egzaminu kończy się szybciej niż cokolwiek innego na
+tej liście. Dotknięcie niesie podejście w adresie (`podejscie`), więc telefon,
+który go nie zapamiętał, wraca do tego samego pytania i od tej chwili pamięta
+je sam.
 
 ### Tryb przyspieszony
 

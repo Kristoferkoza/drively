@@ -90,9 +90,10 @@ export default function HomeScreen() {
             buildFeedTasks({
                 course,
                 theory: summaryQuery.data ?? null,
+                licenseCategory: code,
                 readiness: readinessQuery.data ?? null,
             }),
-        [course, summaryQuery.data, readinessQuery.data],
+        [course, summaryQuery.data, code, readinessQuery.data],
     );
 
     const name = welcomeName(meQuery.data);

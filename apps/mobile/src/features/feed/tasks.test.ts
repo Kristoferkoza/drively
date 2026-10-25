@@ -65,6 +65,13 @@ const readiness = (documents: CourseDocument[]): CourseReadiness => ({
     documents,
 });
 
+const runningExam = {
+    sessionId: '7c1f0d9e-0000-4000-8000-000000000001',
+    currentIndex: 4,
+    totalQuestions: 32,
+    remainingSeconds: 1084,
+};
+
 // Every case names only the inputs it is about; the rest default to absent.
 const build = (input: Partial<FeedInput> = {}) =>
     buildFeedTasks({ course: null, theory: null, readiness: null, ...input });
@@ -183,6 +190,41 @@ describe('buildFeedTasks', () => {
         expect(tasks.find((task) => task.id === 'theory-open')?.meta).toContain(
             '82%',
         );
+    });
+
+    it('leads with a mock exam under way and links back to that attempt', () => {
+        const tasks = build({
+            course: course({ nextLesson: lesson({ status: 'proposed' }) }),
+            theory: { inProgressExam: runningExam } as never,
+            licenseCategory: 'B',
+        });
+
+        expect(tasks[0]?.id).toBe('exam-in-progress');
+        expect(tasks[0]?.title).toBe(
+            'Wznów egzamin (pytanie 5 z 32, zostało 18:04)',
+        );
+        expect(tasks[0]?.action?.href).toBe(
+            '/teoria/egzamin?licenseCategory=B&podejscie=7c1f0d9e-0000-4000-8000-000000000001',
+        );
+    });
+
+    it('offers the resume to a learner who has no course yet', () => {
+        // Theory needs no school, so an exam started before enrolment is still theirs.
+        const tasks = build({
+            theory: { inProgressExam: runningExam } as never,
+            licenseCategory: 'B',
+        });
+
+        expect(ids(tasks)).toEqual(['exam-in-progress']);
+    });
+
+    it('says nothing about an exam when none is under way', () => {
+        const tasks = build({
+            theory: { inProgressExam: null } as never,
+            licenseCategory: 'B',
+        });
+
+        expect(tasks).toEqual([]);
     });
 
     it('stays silent about theory the course does not require', () => {

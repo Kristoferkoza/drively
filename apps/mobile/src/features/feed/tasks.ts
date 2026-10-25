@@ -9,6 +9,7 @@ import {
     type CourseReadiness,
 } from '@/features/courses/readiness';
 import { type TheorySummary } from '@/features/theory/api';
+import { examResumeHref, examResumeLabel } from '@/features/theory/examResume';
 import { plural } from '@/lib/plural';
 import { courseRoutes, tabRoutes } from '@/lib/routes';
 
@@ -35,6 +36,8 @@ export interface FeedTask {
 export interface FeedInput {
     course: MyCourse | null;
     theory: TheorySummary | null;
+    /** The category `theory` was read for; a resume link needs it. */
+    licenseCategory?: string;
     readiness: CourseReadiness | null;
 }
 
@@ -44,15 +47,33 @@ export interface FeedInput {
 export function buildFeedTasks({
     course,
     theory,
+    licenseCategory,
     readiness,
 }: FeedInput): FeedTask[] {
-    if (!course) return [];
-
     const tasks: FeedTask[] = [];
+
+    // 0. A mock exam under way runs out in minutes, sooner than anything below,
+    //    and belongs to the learner rather than to a course, so it leads either way.
+    const exam = theory?.inProgressExam;
+    if (exam && licenseCategory) {
+        tasks.push({
+            id: 'exam-in-progress',
+            tone: 'warning',
+            title: examResumeLabel(exam),
+            meta: 'Egzamin próbny trwa, a czas biegnie także wtedy, gdy aplikacja jest zamknięta.',
+            action: {
+                label: 'Wróć do egzaminu',
+                href: examResumeHref(licenseCategory, exam),
+            },
+        });
+    }
+
+    if (!course) return tasks;
+
     const lesson = course.nextLesson;
 
     // 1. A proposal blocks the instructor, the vehicle and the learner's hours,
-    //    and expires on its own - it is the only entry with a clock running.
+    //    and expires on its own.
     if (lesson && lesson.status === 'proposed') {
         tasks.push({
             id: 'lesson-proposal',

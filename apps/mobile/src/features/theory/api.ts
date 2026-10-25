@@ -27,9 +27,19 @@ const theorySummarySchema = z.object({
     examAttemptsCount: z.number().int().nonnegative(),
     bestExamScore: z.number().int().nonnegative().nullable(),
     lastExamScore: z.number().int().nonnegative().nullable(),
+    inProgressExam: z
+        .object({
+            sessionId: z.string().min(1),
+            // 0-based, as in the session payload.
+            currentIndex: z.number().int().nonnegative(),
+            totalQuestions: z.number().int().positive(),
+            remainingSeconds: z.number().int().nonnegative(),
+        })
+        .nullable(),
 });
 
 export type TheorySummary = z.infer<typeof theorySummarySchema>;
+export type InProgressExam = NonNullable<TheorySummary['inProgressExam']>;
 
 // A user with no theory activity yet: mirrors the web fallback so a missing
 // summary reads as zeros, not an error.
@@ -41,6 +51,7 @@ const EMPTY_THEORY_SUMMARY: TheorySummary = {
     examAttemptsCount: 0,
     bestExamScore: null,
     lastExamScore: null,
+    inProgressExam: null,
 };
 
 export function fetchLicenseCategories(): Promise<LicenseCategory[]> {

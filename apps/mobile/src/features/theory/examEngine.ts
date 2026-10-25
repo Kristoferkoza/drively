@@ -30,21 +30,33 @@ export type ExamEngine = {
     release: (session: ExamSession) => void;
 };
 
-export function onlineExamEngine(licenseCategory: string): ExamEngine {
+export function onlineExamEngine(
+    licenseCategory: string,
+    requestedSessionId?: string,
+): ExamEngine {
     return {
         restore: async () => {
-            const stored = getStoredExamSessionId(licenseCategory);
+            const stored =
+                requestedSessionId ?? getStoredExamSessionId(licenseCategory);
             if (!stored) {
                 return null;
             }
             try {
-                return await fetchExamSession(stored);
+                const session = await fetchExamSession(stored);
+                // An attempt opened from a resume link becomes this phone's
+                // pointer, so leaving and coming back finds it again.
+                if (session.status === 'in-progress') {
+                    storeExamSessionId(licenseCategory, session.sessionId);
+                }
+                return session;
             } catch (error) {
                 // Only a session genuinely gone (404) drops its pointer. Attempts
                 // are counted by sessions created that day, so a blip that
                 // discarded it would strand an exam still live on the server.
                 if (error instanceof ApiError && error.status === 404) {
-                    clearStoredExamSession(licenseCategory);
+                    if (!requestedSessionId) {
+                        clearStoredExamSession(licenseCategory);
+                    }
                     return null;
                 }
                 throw error;

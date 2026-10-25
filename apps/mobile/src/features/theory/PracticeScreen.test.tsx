@@ -288,6 +288,7 @@ describe('PracticeScreen', () => {
             examAttemptsCount: 0,
             bestExamScore: null,
             lastExamScore: null,
+            inProgressExam: null,
         });
 
         renderScreen({

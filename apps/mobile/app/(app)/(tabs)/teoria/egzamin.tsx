@@ -45,8 +45,13 @@ import { theoryRoutes } from '@/lib/routes';
 // drop the blue header, because there the object is the question in hand and the
 // score, and both name themselves.
 export default function ExamScreen() {
-    const params = useLocalSearchParams<{ licenseCategory?: string }>();
+    // `podejscie` is the attempt a resume link carries (examResumeHref).
+    const params = useLocalSearchParams<{
+        licenseCategory?: string;
+        podejscie?: string;
+    }>();
     const code = params.licenseCategory || DEFAULT_LICENSE_CATEGORY;
+    const requestedSessionId = params.podejscie || undefined;
     const router = useRouter();
     const queryClient = useQueryClient();
 
@@ -76,8 +81,8 @@ export default function ExamScreen() {
         () =>
             offlineCatalog
                 ? offlineExamEngine(offlineCatalog)
-                : onlineExamEngine(code),
-        [offlineCatalog, code],
+                : onlineExamEngine(code, requestedSessionId),
+        [offlineCatalog, code, requestedSessionId],
     );
     const offline = offlineCatalog !== null;
     const canStart = offline ? true : (access?.canCreateExamSession ?? false);

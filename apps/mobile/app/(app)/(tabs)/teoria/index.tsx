@@ -35,6 +35,7 @@ import {
     fetchTheorySummary,
     resolveLicenseCategory,
 } from '@/features/theory/api';
+import { examResumeHref, examResumeLabel } from '@/features/theory/examResume';
 import { OfflineHub } from '@/features/theory/offline/OfflineHub';
 import { fetchCatalogManifest } from '@/features/theory/offline/api';
 import { flushOutbox } from '@/features/theory/offline/outbox';
@@ -148,6 +149,7 @@ export default function TheoryHubScreen() {
     const access = accessQuery.data;
     const hasAccess = access?.hasTheoryAccess ?? false;
     const mistakesCount = summary?.mistakesCount ?? 0;
+    const inProgressExam = summary?.inProgressExam ?? null;
     // The web caps the displayed free count at 1 (one free mock exam per day).
     const freeRemaining = Math.min(
         access?.freeExamAttemptsRemainingToday ?? 0,
@@ -231,21 +233,36 @@ export default function TheoryHubScreen() {
                                 <NavRow
                                     icon={GraduationCap}
                                     label="Egzamin próbny"
-                                    description="32 pytania · 25 min"
-                                    // The daily free limit decides whether the
-                                    // exam starts, so it belongs on the row that
-                                    // starts it. A paid account has no limit.
+                                    description={
+                                        inProgressExam
+                                            ? examResumeLabel(inProgressExam)
+                                            : '32 pytania · 25 min'
+                                    }
+                                    // The daily free limit decides whether the exam
+                                    // starts, so it sits on the row that starts it. A
+                                    // paid account has no limit; a resume uses none.
                                     trailing={
-                                        access && !hasAccess ? (
+                                        access &&
+                                        !hasAccess &&
+                                        !inProgressExam ? (
                                             <Figure>{`${freeRemaining}/${freePerDay} dziś`}</Figure>
                                         ) : undefined
                                     }
                                     onPress={() =>
-                                        router.push({
-                                            pathname:
-                                                theoryRoutes.exam.format(),
-                                            params: { licenseCategory: code },
-                                        })
+                                        router.push(
+                                            inProgressExam
+                                                ? examResumeHref(
+                                                      code,
+                                                      inProgressExam,
+                                                  )
+                                                : {
+                                                      pathname:
+                                                          theoryRoutes.exam.format(),
+                                                      params: {
+                                                          licenseCategory: code,
+                                                      },
+                                                  },
+                                        )
                                     }
                                     last
                                 />
