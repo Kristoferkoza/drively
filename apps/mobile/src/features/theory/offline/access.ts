@@ -69,7 +69,7 @@ export function describeOfflineAccess(access: OfflineAccess): string {
         case 'expired':
             return 'Dostęp wygasł. Odnów subskrypcję, żeby uczyć się dalej. Pobrane pliki zostają na telefonie.';
         case 'stale':
-            return `Telefon nie łączył się z serwerem od ${formatDate(toWarsawISODate(access.lastContactAt))}. Połącz się, żeby sprawdzić aktualność bazy.`;
+            return `Baza pytań nie była sprawdzana od ${formatDate(toWarsawISODate(access.lastContactAt))}. Połącz się z internetem, żeby sprawdzić jej aktualność.`;
         case 'clock-rolled-back':
             return 'Zegar telefonu został cofnięty. Połącz się z internetem, żeby potwierdzić dostęp.';
     }

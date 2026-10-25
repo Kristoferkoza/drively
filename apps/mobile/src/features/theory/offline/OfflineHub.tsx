@@ -45,7 +45,7 @@ export function OfflineHub({
             <View className="flex-row items-start gap-2 rounded-lg border border-border bg-muted p-3">
                 <CloudOff size={18} color={colors['muted-foreground']} />
                 <Text className="flex-1 text-dense">
-                    Brak połączenia z serwerem. Uczysz się z bazy pobranej na
+                    Brak połączenia z internetem. Uczysz się z bazy pobranej na
                     telefon.
                 </Text>
             </View>
@@ -62,7 +62,7 @@ export function OfflineHub({
                     title="Egzamin próbny"
                     subtitle={`${examQuestions} pytań · ${examMinutes} min`}
                     disabled={blocked}
-                    disabledHint="Niedostępne, dopóki telefon nie połączy się z serwerem"
+                    disabledHint="Niedostępne, dopóki telefon nie połączy się z internetem"
                     onPress={() =>
                         router.push({
                             pathname: theoryRoutes.exam.format(),
@@ -75,7 +75,7 @@ export function OfflineHub({
                     title="Szybka powtórka"
                     subtitle={`5 pytań z ${catalog?.questions.length ?? 0} pobranych`}
                     disabled={blocked}
-                    disabledHint="Niedostępne, dopóki telefon nie połączy się z serwerem"
+                    disabledHint="Niedostępne, dopóki telefon nie połączy się z internetem"
                     onPress={() =>
                         router.push({
                             pathname: theoryRoutes.review.format(),

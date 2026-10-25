@@ -73,10 +73,9 @@ describe('VehicleEditForm', () => {
 
     it('shows the backend refusal when the vehicle changed in the meantime', async () => {
         mockedUpdate.mockRejectedValue(
-            new ApiError(
-                409,
-                'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
-            ),
+            new ApiError(409, 'Conflict', {
+                detail: 'Ten wpis zmienił się, zanim zapisałeś swoje zmiany.',
+            }),
         );
         renderWithProviders(
             <VehicleEditForm schoolUuid="s-1" vehicle={VEHICLE} />,

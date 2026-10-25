@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { ApiError } from './client';
+import { ApiError, AuthError, NetworkError } from './client';
 import {
     apiErrorCodes,
     apiErrorMessages,
@@ -162,6 +162,25 @@ describe('apiErrorMessage', () => {
                 forbidden: 'Poproś szkołę o rozliczenie jazdy z panelu.',
             }),
         ).toBe('Poproś szkołę o rozliczenie jazdy z panelu.');
+    });
+
+    it("gives the screen's sentence when the refusal has none of its own", () => {
+        // A 502 page or an empty 500: the client's generic line used to win here.
+        expect(
+            apiErrorMessage(
+                new ApiError(502, 'Nie udało się. Spróbuj ponownie za chwilę.'),
+                { fallback: FALLBACK },
+            ),
+        ).toBe(FALLBACK);
+    });
+
+    it('keeps what the client itself knows: no connection, an expired login', () => {
+        expect(
+            apiErrorMessage(new NetworkError(), { fallback: FALLBACK }),
+        ).toBe(new NetworkError().message);
+        expect(apiErrorMessage(new AuthError(), { fallback: FALLBACK })).toBe(
+            'Logowanie wygasło. Zaloguj się ponownie.',
+        );
     });
 
     it('falls back to the caller sentence for something it has never seen', () => {

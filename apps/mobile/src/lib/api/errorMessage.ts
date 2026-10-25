@@ -1,4 +1,4 @@
-import { ApiError } from './client';
+import { ApiError, AuthError, NetworkError } from './client';
 import { refusalText } from './errorBody';
 
 // The backend's own message wins whenever there is one, because it is the only line
@@ -20,5 +20,9 @@ export function apiErrorMessage(
     // advice and the caller gets to say what to do instead.
     if (cause.status === 403) return forbidden;
 
-    return cause.message || fallback;
+    // Only the client's own errors (no connection, expired login) know what happened;
+    // a refusal with no sentence (a 502 page, an empty 500) is the screen's to name.
+    return cause instanceof NetworkError || cause instanceof AuthError
+        ? cause.message
+        : fallback;
 }

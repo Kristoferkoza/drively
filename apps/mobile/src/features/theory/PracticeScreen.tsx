@@ -326,7 +326,7 @@ export function PracticeScreen({
                     title="Brak połączenia"
                     description={
                         study.state
-                            ? 'Ta powtórka korzysta z Twoich wyników, więc wymaga połączenia z serwerem.'
+                            ? 'Ta powtórka korzysta z Twoich wyników, więc wymaga połączenia z internetem.'
                             : 'Pobierz bazę pytań w „Nauka bez internetu”, żeby uczyć się bez zasięgu.'
                     }
                     // The sentence names the download screen and deliberately does

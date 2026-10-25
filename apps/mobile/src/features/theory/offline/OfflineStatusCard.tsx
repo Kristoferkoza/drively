@@ -44,7 +44,7 @@ export function OfflineStatusCard({
                         // thing without naming the wrong noun.
                         <Text className="text-dense text-muted-foreground">
                             Czeka na wysłanie: {pending}. Wyślemy je przy
-                            pierwszym połączeniu z serwerem.
+                            pierwszym połączeniu z internetem.
                         </Text>
                     ) : null}
                 </View>

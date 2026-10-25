@@ -12,6 +12,7 @@ import {
     Text,
 } from '@/components/ui';
 import { ApiError, NetworkError } from '@/lib/api/client';
+import { refusalText } from '@/lib/api/errorBody';
 import { confirmEmailVerification } from '@/lib/auth/api';
 import { BRAND_NAME } from '@/lib/brand';
 import { authRoutes } from '@/lib/routes';
@@ -37,7 +38,14 @@ export default function ConfirmEmailScreen() {
                 if (!cancelled) setOutcome('confirmed');
             } catch (error) {
                 if (cancelled) return;
-                setReason(error instanceof ApiError ? error.message : null);
+                // A refusal without a sentence leaves the screen's own line about the link.
+                setReason(
+                    error instanceof NetworkError
+                        ? error.message
+                        : error instanceof ApiError
+                          ? refusalText(error)
+                          : null,
+                );
                 // A request that never reached the server says nothing about the
                 // link: reporting it as expired blamed the message for the phone
                 // being offline.
@@ -182,10 +190,10 @@ function Unreachable({
             </View>
 
             <View className="gap-2">
-                <Text>{reason ?? 'Nie udało się połączyć z serwerem.'}</Text>
+                <Text>{reason ?? 'Nie udało się połączyć.'}</Text>
                 <Text className="text-dense text-muted-foreground">
-                    Sam link jest najprawdopodobniej w porządku: nie dotarliśmy
-                    do serwera, więc nikt go jeszcze nie sprawdził.
+                    Sam link jest najprawdopodobniej w porządku: zapytanie nie
+                    dotarło, więc nikt go jeszcze nie sprawdził.
                 </Text>
             </View>
         </Column>

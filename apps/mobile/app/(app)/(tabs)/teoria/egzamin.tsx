@@ -204,7 +204,8 @@ export default function ExamScreen() {
                     {offline && (
                         <Note icon={CloudOff}>
                             Wynik policzony na telefonie. Do historii egzaminów
-                            trafi przeliczenie serwera, gdy wróci połączenie.
+                            trafi wynik przeliczony jeszcze raz, gdy wróci
+                            połączenie.
                         </Note>
                     )}
                     <ExamResultView
@@ -264,7 +265,7 @@ export default function ExamScreen() {
                         <Note icon={CloudOff} marker={!exam.error}>
                             Bez połączenia. Pytania pochodzą z bazy pobranej na
                             telefon, wynik policzy telefon, a do historii trafi
-                            przeliczenie serwera, gdy połączenie wróci.
+                            wynik przeliczony jeszcze raz, gdy połączenie wróci.
                         </Note>
                     </View>
                 )}

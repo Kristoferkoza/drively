@@ -38,7 +38,7 @@ export class AuthError extends ApiError {
 // generic fallback. Status 0 deliberately matches none of the code checks.
 export class NetworkError extends ApiError {
     constructor(
-        message = 'Nie udało się połączyć z serwerem. Sprawdź połączenie z siecią i spróbuj ponownie.',
+        message = 'Nie udało się połączyć. Sprawdź połączenie z internetem i spróbuj ponownie.',
     ) {
         super(0, message);
         this.name = 'NetworkError';
@@ -50,7 +50,7 @@ export class NetworkError extends ApiError {
 export const REQUEST_TIMEOUT_MS = 15_000;
 
 export const TIMEOUT_MESSAGE =
-    'Serwer nie odpowiedział na czas. Sprawdź połączenie i spróbuj ponownie.';
+    'Odpowiedź trwa zbyt długo. Sprawdź połączenie z internetem i spróbuj ponownie.';
 
 /**
  * The id this request travels under, so a support report can quote it: minted per
@@ -166,7 +166,7 @@ async function sendWithAuth<T>(
             res.status,
             res.status === TOO_MANY_REQUESTS_STATUS
                 ? tooManyRequestsMessage(res.headers.get('Retry-After'))
-                : messageFromBody(data, res.statusText || errorMessage),
+                : messageFromBody(data, errorMessage),
             data,
         );
     }
@@ -197,7 +197,7 @@ export async function apiFetch<T = unknown>(
                 },
                 body: body !== undefined ? JSON.stringify(body) : undefined,
             }),
-        { auth, errorMessage: 'Błąd żądania.' },
+        { auth, errorMessage: 'Nie udało się. Spróbuj ponownie za chwilę.' },
     );
 }
 
@@ -244,7 +244,9 @@ export async function login(email: string, password: string): Promise<void> {
         const fallback =
             res.status === 401
                 ? 'Nieprawidłowy e-mail lub hasło.'
-                : 'Nie udało się zalogować.';
+                : res.status === TOO_MANY_REQUESTS_STATUS
+                  ? tooManyRequestsMessage(res.headers.get('Retry-After'))
+                  : 'Nie udało się zalogować. Spróbuj ponownie za chwilę.';
         throw new ApiError(
             res.status,
             isUnverified ? messageFromBody(data, fallback) : fallback,

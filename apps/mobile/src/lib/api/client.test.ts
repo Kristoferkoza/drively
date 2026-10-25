@@ -12,6 +12,7 @@ import {
     TIMEOUT_MESSAGE,
     apiFetch,
     fetchValidated,
+    login,
 } from './client';
 
 describe('apiFetch', () => {
@@ -115,6 +116,20 @@ describe('apiFetch', () => {
         );
     });
 
+    it('says to retry, not the status text, when the error body has no sentence', async () => {
+        // A proxy's 502 page: the body is not JSON and carries nothing to show.
+        await saveTokens('access-1', 'refresh-1');
+        mockFetch(() => ({
+            ...fakeResponse(null, 502),
+            json: () => Promise.reject(new SyntaxError('Unexpected token <')),
+        }));
+
+        await expect(apiFetch('/api/v1/courses/')).rejects.toMatchObject({
+            status: 502,
+            message: 'Nie udało się. Spróbuj ponownie za chwilę.',
+        });
+    });
+
     it('throws AuthError when a 401 cannot be refreshed', async () => {
         // No stored refresh token -> refresh is unrecoverable.
         mockFetchJson({ detail: 'expired' }, 401);
@@ -147,6 +162,31 @@ describe('apiFetch', () => {
         expect(await getTokens()).toEqual({
             access: 'fresh-access',
             refresh: 'refresh-2',
+        });
+    });
+});
+
+describe('login', () => {
+    it('says how long to wait when sign-in is rate limited', async () => {
+        mockFetch(() =>
+            fakeResponse({ detail: 'Request was throttled.' }, 429, {
+                'Retry-After': '120',
+            }),
+        );
+
+        await expect(login('a@example.com', 'x')).rejects.toMatchObject({
+            status: 429,
+            message:
+                'Za dużo zapytań w krótkim czasie. Spróbuj ponownie za 2 minuty.',
+        });
+    });
+
+    it('names the next step when sign-in fails for another reason', async () => {
+        mockFetchJson(null, 503);
+
+        await expect(login('a@example.com', 'x')).rejects.toMatchObject({
+            status: 503,
+            message: 'Nie udało się zalogować. Spróbuj ponownie za chwilę.',
         });
     });
 });

@@ -1,6 +1,6 @@
 // The API client calls the global `fetch`, so tests install a fake here and assert
 // on the recorded calls. Deliberately small: a duck-typed Response, because the
-// client only touches `ok`, `status`, `statusText` and `json`.
+// client only touches `ok`, `status`, `headers.get` and `json`.
 
 type FetchHandler = (
     url: string,
@@ -9,11 +9,15 @@ type FetchHandler = (
 
 // Minimal Response the client understands. Not a real DOM Response (jest-expo
 // runs without one); the four members below are all `apiFetch` reads.
-export function fakeResponse(body: unknown, status = 200): Response {
+export function fakeResponse(
+    body: unknown,
+    status = 200,
+    headers: Record<string, string> = {},
+): Response {
     return {
         ok: status >= 200 && status < 300,
         status,
-        statusText: '',
+        headers: { get: (name: string) => headers[name] ?? null },
         json: async () => body,
     } as Response;
 }
