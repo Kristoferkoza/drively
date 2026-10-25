@@ -212,7 +212,10 @@ jak szybko tracą ważność:
    startu;
 3. **płatność**, osobno „kurs czeka na opłatę" i „płatność nie doszła do
    skutku", bo kursant, któremu przelew się nie powiódł, jest przekonany, że
-   zapłacił;
+   zapłacił. Rata, którą harmonogram szkoły oznacza jako zaległą (flaga z
+   backendu, aplikacja nie liczy jej z dat), to sprawa „Opłać zaległą ratę” z
+   najstarszym minionym terminem i kwotą zaległości. Zastępuje wtedy „kurs
+   czeka na opłatę”, bo mówi to samo dokładniej;
 4. **formalności**, dokumenty, na które szkoła czeka: brakuje albo do
    poprawy. To ruch kursanta i blokuje egzamin, więc stoi wyżej niż rzeczy,
    z którymi i tak nic nie zrobi;

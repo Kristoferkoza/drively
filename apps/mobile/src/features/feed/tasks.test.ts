@@ -160,6 +160,53 @@ describe('buildFeedTasks', () => {
         );
     });
 
+    it('asks for an overdue instalment by the backend flag, oldest date first', () => {
+        const installments = {
+            installments: [
+                { dueOn: '2026-09-15', isOverdue: true },
+                { dueOn: '2026-08-15', isOverdue: true },
+                // Past due by the date alone, but the school recorded it as paid.
+                { dueOn: '2026-07-15', isOverdue: false },
+            ],
+            overdueAmount: 800,
+        };
+        const tasks = build({
+            course: course({
+                payment: { status: 'FAILED', amount: 1 },
+                installments,
+            }),
+        });
+
+        expect(ids(tasks)).toEqual([
+            'payment-failed',
+            'installment-overdue',
+            'theory-done',
+        ]);
+        expect(tasks[1]).toMatchObject({
+            title: 'Opłać zaległą ratę',
+            meta: 'Termin minął 15.08.2026. Do zapłaty szkole: 800 zł.',
+            action: { href: '/kurs/course-1' },
+        });
+        // The instalment already says the course waits for money, and how much.
+        expect(
+            ids(build({ course: course({ payment: null, installments }) })),
+        ).toEqual(['installment-overdue', 'theory-done']);
+        expect(
+            ids(
+                build({
+                    course: course({
+                        installments: {
+                            installments: [
+                                { dueOn: '2026-07-15', isOverdue: false },
+                            ],
+                            overdueAmount: 0,
+                        },
+                    }),
+                }),
+            ),
+        ).not.toContain('installment-overdue');
+    });
+
     it('flags a course nobody teaches yet', () => {
         const tasks = build({
             course: course({ instructor: { name: '', assigned: false } }),

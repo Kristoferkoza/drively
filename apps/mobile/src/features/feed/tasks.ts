@@ -10,6 +10,8 @@ import {
 } from '@/features/courses/readiness';
 import { type TheorySummary } from '@/features/theory/api';
 import { examResumeHref, examResumeLabel } from '@/features/theory/examResume';
+import { formatDate } from '@/lib/date';
+import { formatPlnAmount } from '@/lib/money';
 import { plural } from '@/lib/plural';
 import { courseRoutes, tabRoutes } from '@/lib/routes';
 
@@ -134,6 +136,23 @@ export function buildFeedTasks({
             tone: 'warning',
             title: 'Płatność za kurs nie doszła do skutku',
             meta: 'Spróbuj ponownie albo skontaktuj się ze szkołą.',
+            action: {
+                label: 'Zobacz kurs',
+                href: courseRoutes.detail.format({ uuid: course.uuid }),
+            },
+        });
+    }
+    // An overdue instalment names the date and the sum, so it replaces the vaguer "waits for payment".
+    const [oldestOverdue] = (course.installments?.installments ?? [])
+        .filter((installment) => installment.isOverdue)
+        .map((installment) => installment.dueOn)
+        .sort((a, b) => a.localeCompare(b));
+    if (oldestOverdue && course.installments) {
+        tasks.push({
+            id: 'installment-overdue',
+            tone: 'warning',
+            title: 'Opłać zaległą ratę',
+            meta: `Termin minął ${formatDate(oldestOverdue)}. Do zapłaty szkole: ${formatPlnAmount(course.installments.overdueAmount, 'PLN')}.`,
             action: {
                 label: 'Zobacz kurs',
                 href: courseRoutes.detail.format({ uuid: course.uuid }),

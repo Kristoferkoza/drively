@@ -55,6 +55,15 @@ const myCourseSchema = z.object({
             amount: z.number(),
         })
         .nullish(),
+    // Only what the feed needs; overdue is the backend's flag, never recomputed from dueOn.
+    installments: z
+        .object({
+            installments: z.array(
+                z.object({ dueOn: z.string(), isOverdue: z.boolean() }),
+            ),
+            overdueAmount: z.number(),
+        })
+        .nullish(),
     progress: z.object({
         theory: z.object({ done: z.number(), required: z.number() }).nullish(),
         practice: z.object({
