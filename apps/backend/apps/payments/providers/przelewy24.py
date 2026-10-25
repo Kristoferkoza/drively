@@ -35,6 +35,12 @@ REFUND_UUID_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "drively.przelewy24.refun
 DEFAULT_COUNTRY = "PL"
 DEFAULT_LANGUAGE = "pl"
 
+# What the payer reads when the operator cannot start a payment, whatever the cause.
+CHECKOUT_UNAVAILABLE = (
+    "Nie udało się rozpocząć płatności. Nic nie zostało pobrane. Spróbuj ponownie "
+    f"za chwilę. Jeśli problem wróci, napisz do obsługi {BRAND_NAME}."
+)
+
 # The three signature recipes, in the operator's declared field order. Changing
 # an order here is the whole fix if the sandbox ever disagrees; nothing else in
 # this module knows what goes into a signature.
@@ -112,19 +118,27 @@ def _request_json(url: str, *, payload: dict, config: Przelewy24Config, method: 
     except HTTPError as exc:
         # The operator's own error text is developer-facing and may quote the
         # request, so it is logged upward as a cause and never shown to a payer.
-        raise PaymentCheckoutError("Operator płatności odrzucił żądanie.") from exc
+        raise PaymentCheckoutError(
+            "Operator płatności nie przyjął żądania. Spróbuj ponownie za chwilę."
+        ) from exc
     except (URLError, TimeoutError) as exc:
         # A read that stalls after connecting raises TimeoutError, an OSError rather than a
         # URLError, and must reach the payer as the sentence below, not as a 500.
-        raise PaymentCheckoutError("Operator płatności jest nieosiągalny.") from exc
+        raise PaymentCheckoutError(
+            "Nie udało się połączyć z operatorem płatności. Spróbuj ponownie za chwilę."
+        ) from exc
 
     try:
         decoded = json.loads(raw)
     except json.JSONDecodeError as exc:
-        raise PaymentCheckoutError("Operator płatności zwrócił nieprawidłową odpowiedź.") from exc
+        raise PaymentCheckoutError(
+            "Nie udało się połączyć z operatorem płatności. Spróbuj ponownie za chwilę."
+        ) from exc
 
     if not isinstance(decoded, dict):
-        raise PaymentCheckoutError("Operator płatności zwrócił nieprawidłową odpowiedź.")
+        raise PaymentCheckoutError(
+            "Nie udało się połączyć z operatorem płatności. Spróbuj ponownie za chwilę."
+        )
     return decoded
 
 
@@ -134,7 +148,7 @@ class Przelewy24Adapter:
     def register_checkout(self, intent: CheckoutIntent) -> CheckoutRegistration:
         config = Przelewy24Config()
         if not config.is_complete:
-            raise PaymentCheckoutError("Operator płatności nie jest skonfigurowany.")
+            raise PaymentCheckoutError(CHECKOUT_UNAVAILABLE)
 
         values = {
             "sessionId": intent.provider_reference,
@@ -166,7 +180,7 @@ class Przelewy24Adapter:
         )
         token = str((response.get("data") or {}).get("token") or "")
         if not token:
-            raise PaymentCheckoutError("Operator płatności nie zwrócił tokenu transakcji.")
+            raise PaymentCheckoutError(CHECKOUT_UNAVAILABLE)
 
         # Pending, always. The operator has been told what to charge and nothing
         # has been charged yet; anything else here would be us deciding an
@@ -253,7 +267,9 @@ class Przelewy24Adapter:
 
         config = Przelewy24Config()
         if not config.is_complete:
-            raise PaymentCheckoutError("Operator płatności nie jest skonfigurowany.")
+            raise PaymentCheckoutError(
+                "Nie można zlecić zwrotu, bo połączenie z operatorem płatności nie jest gotowe."
+            )
         if intent.order_id is None:
             # The operator refunds against the order id it assigned at payment;
             # without it there is nothing on its side to refund.

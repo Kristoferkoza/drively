@@ -27,7 +27,7 @@ def notify_payment_complaint_created(complaint: PaymentComplaint) -> None:
         notification_type=UserNotificationType.PAYMENT_COMPLAINT,
         title="Przyjęliśmy zgłoszenie płatności",
         message=(
-            f"Support {BRAND_NAME} otrzymał Twoje zgłoszenie płatnicze. "
+            f"Obsługa {BRAND_NAME} otrzymała Twoje zgłoszenie płatności. "
             "Decyzja i ewentualny zwrot pojawią się przy tej płatności."
         ),
         status=UserNotificationStatus.INFO,
@@ -47,9 +47,9 @@ def notify_payment_complaint_created(complaint: PaymentComplaint) -> None:
         create_user_notification(
             user=staff_user,
             notification_type=UserNotificationType.PAYMENT_COMPLAINT,
-            title="Nowe zgłoszenie płatnicze",
+            title="Nowe zgłoszenie płatności",
             message=(
-                f"{complaint.user.email} utworzył zgłoszenie: {complaint.subject}. "
+                f"Nowe zgłoszenie od {complaint.user.email}: {complaint.subject}. "
                 "Sprawdź kolejkę reklamacji płatności."
             ),
             status=UserNotificationStatus.WARNING,
@@ -88,20 +88,20 @@ def get_payment_complaint_status_notification_payload(
 ) -> dict | None:
     if complaint.status == PaymentComplaintStatus.IN_REVIEW:
         return {
-            "title": "Support weryfikuje zgłoszenie płatności",
-            "message": f"Twoje zgłoszenie płatnicze jest sprawdzane przez support {BRAND_NAME}.",
+            "title": "Obsługa sprawdza zgłoszenie płatności",
+            "message": f"Twoje zgłoszenie płatności sprawdza obsługa {BRAND_NAME}.",
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.MEDIUM,
         }
     if complaint.status == PaymentComplaintStatus.RESOLVED:
         if complaint.refund_id is not None:
             message = (
-                "Support zaakceptował reklamację i utworzył powiązany zwrot demo. "
+                "Obsługa uwzględniła zgłoszenie, zwrot został utworzony. "
                 "Szczegóły znajdziesz przy płatności."
             )
         else:
             message = (
-                "Support zakończył obsługę zgłoszenia płatniczego. "
+                "Obsługa zakończyła sprawdzanie zgłoszenia płatności. "
                 "Szczegóły decyzji znajdziesz przy płatności."
             )
         return {
@@ -113,7 +113,7 @@ def get_payment_complaint_status_notification_payload(
     if complaint.status == PaymentComplaintStatus.REJECTED:
         return {
             "title": "Zgłoszenie płatności zostało odrzucone",
-            "message": "Support zapisał decyzję odmowną przy Twoim zgłoszeniu płatniczym.",
+            "message": "Obsługa nie uwzględniła zgłoszenia. Szczegóły decyzji znajdziesz przy płatności.",
             "status": UserNotificationStatus.WARNING,
             "priority": UserNotificationPriority.MEDIUM,
         }
@@ -121,7 +121,7 @@ def get_payment_complaint_status_notification_payload(
         return {
             "title": "Zgłoszenie płatności zostało anulowane",
             "message": (
-                "Support anulował zgłoszenie płatnicze. Szczegóły znajdziesz przy płatności."
+                "Obsługa anulowała zgłoszenie płatności. Szczegóły znajdziesz przy płatności."
             ),
             "status": UserNotificationStatus.INFO,
             "priority": UserNotificationPriority.LOW,

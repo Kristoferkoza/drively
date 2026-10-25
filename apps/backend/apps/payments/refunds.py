@@ -215,7 +215,7 @@ def create_refund_for_session(
         .get(pk=session.pk)
     )
     if session.status != CheckoutSessionStatus.SUCCEEDED:
-        raise PaymentCheckoutError("Zwrot można utworzyć tylko dla opłaconego checkoutu.")
+        raise PaymentCheckoutError("Zwrot można utworzyć tylko dla opłaconej płatności.")
 
     refundable_amount = get_refundable_amount_for_session(session)
     refund_amount = refundable_amount if amount is None else int(amount)

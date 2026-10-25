@@ -20,7 +20,7 @@ export const PaymentOperationsMetricGrid = ({
         />
         <MetricTile
             variant="card"
-            label="Checkouty oczekujące"
+            label="Płatności czekające na potwierdzenie"
             value={summary.totals.pendingCheckoutCount}
         />
         <MetricTile

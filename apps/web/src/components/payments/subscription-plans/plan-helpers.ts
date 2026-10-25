@@ -9,58 +9,30 @@ export const getPremiumPrices = (products: PaymentProduct[]): PaymentPrice[] =>
     [];
 
 interface PlanPresentation {
-    description: string;
-    badge: string | null;
-    highlights: string[];
+    highlight: string;
     /** Lower wins when a page picks the plan it opens with. */
     preselectRank?: number;
 }
 
 const THEORY = 'Pełny dostęp do teorii';
-const PREMIUM_HIGHLIGHTS = [
-    'Teoria i materiały Premium',
-    'Jeden dostęp do kilku modułów',
-];
+const PREMIUM = 'Teoria i materiały Premium';
 
 // Keyed by the catalog's price codes (apps/backend/apps/payments/catalog.py); a
 // price missing here still sells, shown with its label and amount alone.
 const planPresentations: Record<string, PlanPresentation> = {
-    'theory-14-days': {
-        description: 'Dobry wybór na ostatni etap przed egzaminem.',
-        badge: 'Szybki start',
-        highlights: [THEORY, 'Dobry wybór na ostatnią powtórkę'],
-    },
-    'theory-monthly': {
-        description: 'Najlepszy start do regularnej nauki teorii.',
-        badge: 'Najpopularniejszy',
-        highlights: [THEORY, 'Wygodny start regularnej nauki'],
-        preselectRank: 1,
-    },
-    'theory-quarterly': {
-        description: 'Spokojne tempo nauki przez cały kurs.',
-        badge: 'Najlepszy balans',
-        highlights: [THEORY, 'Spokojny zapas na cały kurs'],
-        preselectRank: 3,
-    },
-    'theory-yearly': {
-        description: 'Długi dostęp dla osób uczących się kilku kategorii.',
-        badge: 'Najniższy koszt',
-        highlights: [THEORY, 'Najlepszy koszt w dłuższym okresie'],
-        preselectRank: 5,
-    },
-    'premium-monthly': {
-        description: 'Teoria plus dostęp do materiałów premium.',
-        badge: 'Najpopularniejszy',
-        highlights: PREMIUM_HIGHLIGHTS,
-        preselectRank: 2,
-    },
-    'premium-yearly': {
-        description: 'Najpełniejszy pakiet z teorią i materiałami premium.',
-        badge: 'Najniższy koszt',
-        highlights: PREMIUM_HIGHLIGHTS,
-        preselectRank: 4,
-    },
+    'theory-14-days': { highlight: THEORY },
+    'theory-monthly': { highlight: THEORY, preselectRank: 1 },
+    'theory-quarterly': { highlight: THEORY, preselectRank: 3 },
+    'theory-yearly': { highlight: THEORY, preselectRank: 5 },
+    'premium-monthly': { highlight: PREMIUM, preselectRank: 2 },
+    'premium-yearly': { highlight: PREMIUM, preselectRank: 4 },
 };
+
+// Every catalog duration is at least 14 days, so the plural form never changes.
+export const getPlanDescription = (price: PaymentPrice): string | null =>
+    price.durationDays
+        ? `Dostęp do teorii na ${price.durationDays} dni.`
+        : null;
 
 export const getPlanPresentation = (
     price: PaymentPrice,

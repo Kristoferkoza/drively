@@ -13,14 +13,17 @@ import {
     getConsentSegments,
 } from '@/components/payments/checkout-button/checkout-helpers';
 import { useCheckoutSession } from '@/components/payments/checkout-button/use-checkout-session';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 import { cn } from '@/lib/cn';
 import { formatMoney } from '@/lib/formatters/money';
 import type { PaymentPrice } from '@/lib/payments/schemas';
 
-import { getDefaultPriceCode, getPlanPresentation } from './plan-helpers';
+import {
+    getDefaultPriceCode,
+    getPlanDescription,
+    getPlanPresentation,
+} from './plan-helpers';
 
 interface PlanCheckoutSelectorProps {
     prices: PaymentPrice[];
@@ -65,7 +68,7 @@ export const PlanCheckoutSelector = ({
     const terms = useCheckoutTerms(selectedPriceCode);
     const [checkoutError, setError] = useState('');
     const { isCheckoutPending, startCheckout } = useCheckoutSession(
-        'Nie udało się rozpocząć płatności. Spróbuj ponownie za chwilę.',
+        'Nie udało się rozpocząć płatności. Nic nie zostało pobrane. Spróbuj ponownie za chwilę.',
     );
     const error = checkoutError || terms.promotionError;
     const selectedPrice = prices.find(
@@ -132,6 +135,7 @@ export const PlanCheckoutSelector = ({
                 {prices.map((price) => {
                     const isSelected = selectedPriceCode === price.code;
                     const plan = getPlanPresentation(price);
+                    const description = getPlanDescription(price);
                     const monthlyEquivalent = getMonthlyEquivalent(price);
 
                     return (
@@ -156,9 +160,9 @@ export const PlanCheckoutSelector = ({
                                     <p className="text-lg font-bold">
                                         {price.label}
                                     </p>
-                                    {plan && (
+                                    {description && (
                                         <p className="text-muted-foreground text-sm">
-                                            {plan.description}
+                                            {description}
                                         </p>
                                     )}
                                 </div>
@@ -189,23 +193,13 @@ export const PlanCheckoutSelector = ({
                             </div>
 
                             {plan && (
-                                <div className="space-y-2">
-                                    {plan.badge && <Badge>{plan.badge}</Badge>}
-                                    <ul className="text-muted-foreground space-y-1 text-xs">
-                                        {plan.highlights.map((highlight) => (
-                                            <li
-                                                key={highlight}
-                                                className="flex items-start gap-2"
-                                            >
-                                                <CheckCircle2
-                                                    className="text-primary-text mt-0.5 size-3.5 shrink-0"
-                                                    aria-hidden="true"
-                                                />
-                                                <span>{highlight}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
+                                <p className="text-muted-foreground flex items-start gap-2 text-xs">
+                                    <CheckCircle2
+                                        className="text-primary-text mt-0.5 size-3.5 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <span>{plan.highlight}</span>
+                                </p>
                             )}
                         </button>
                     );
@@ -229,9 +223,8 @@ export const PlanCheckoutSelector = ({
                                 })}
                             </p>
                             <p className="text-muted-foreground text-sm">
-                                W następnym kroku bezpiecznie przejdziesz do
-                                płatności. Kod promocyjny możesz sprawdzić przed
-                                zakupem.
+                                W następnym kroku przejdziesz do płatności. Kod
+                                promocyjny możesz sprawdzić przed zakupem.
                             </p>
                         </div>
                     ) : (

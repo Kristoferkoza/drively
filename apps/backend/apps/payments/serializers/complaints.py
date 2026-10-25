@@ -208,7 +208,7 @@ class PaymentComplaintStatusUpdateSerializer(serializers.Serializer):
             and len(note.strip()) < 5
         ):
             raise serializers.ValidationError(
-                {"resolutionNote": ["Dodaj krótką notatkę do decyzji supportu."]},
+                {"resolutionNote": ["Dodaj krótką notatkę do decyzji."]},
                 code="resolution_note_required",
             )
         if create_refund:

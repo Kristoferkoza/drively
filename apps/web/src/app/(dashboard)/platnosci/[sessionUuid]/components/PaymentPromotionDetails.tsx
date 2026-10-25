@@ -10,7 +10,7 @@ import { PaymentResultInfoItem } from './PaymentResultInfoItem';
 import { PaymentSectionCard } from './PaymentSectionCard';
 
 const promotionDiscountTypeLabels = {
-    NONE: 'Bonus bez rabatu kwotowego',
+    NONE: 'Bonus bez rabatu',
     PERCENTAGE: 'Rabat procentowy',
     FIXED_AMOUNT: 'Rabat kwotowy',
 } as const satisfies Record<
@@ -84,7 +84,7 @@ export const PaymentPromotionDetails = ({
                     key={redemption.uuid}
                     className="text-muted-foreground sm:col-span-3"
                 >
-                    Realizacja:{' '}
+                    Status kodu:{' '}
                     {getPaymentPromotionRedemptionStatusLabel(
                         redemption.status,
                     )}

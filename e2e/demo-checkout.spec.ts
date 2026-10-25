@@ -42,7 +42,7 @@ test("demo learner buys theory access and sees the confirmation", async ({ page 
   // message on the page it started from.
   await page.waitForURL(/\/platnosci\/[0-9a-f-]{36}/, { timeout: 20000 });
   await expect(
-    page.getByText("Płatność zakończona sukcesem"),
+    page.getByText("Płatność potwierdzona", { exact: true }),
   ).toBeVisible({ timeout: 20000 });
 
   expectNoPageErrors(telemetry, { allow: ["401"] });

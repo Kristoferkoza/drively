@@ -16,11 +16,11 @@ export const PaymentOperationsThresholdsCard = ({
 }: PaymentOperationsThresholdsCardProps) => (
     <Card>
         <CardHeader>
-            <CardTitle>Progi monitoringu</CardTitle>
+            <CardTitle>Kiedy płatność wymaga uwagi</CardTitle>
             <CardDescription>
-                Checkout jest traktowany jako zbyt długo oczekujący po{' '}
-                {staleCheckoutMinutes} minutach. Odrzucone płatności są liczone
-                z ostatnich {recentFailureDays} dni.
+                Po {staleCheckoutMinutes} minutach oczekiwania na potwierdzenie.
+                Odrzucone płatności są liczone z ostatnich {recentFailureDays}{' '}
+                dni.
             </CardDescription>
         </CardHeader>
     </Card>

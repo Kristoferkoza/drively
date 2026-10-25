@@ -4,14 +4,14 @@ from apps.payments.checkout_lifecycle import expire_stale_checkout_sessions
 
 
 class Command(BaseCommand):
-    help = "Wygasza przeterminowane sesje checkoutu oczekujące na płatność."
+    help = "Wygasza płatności, którym minął czas na zapłatę."
 
     def add_arguments(self, parser):
         parser.add_argument(
             "--batch-size",
             type=int,
             default=100,
-            help="Maksymalna liczba checkoutów przetwarzanych w jednym uruchomieniu.",
+            help="Maksymalna liczba płatności przetwarzanych w jednym uruchomieniu.",
         )
 
     def handle(self, *args, **options):

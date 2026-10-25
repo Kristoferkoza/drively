@@ -52,7 +52,7 @@ def manually_resolve_checkout_session(
     # hours confirms it, which is a race with the timer rather than a real
     # terminal state: the one way out of one this tool allows.
     if is_terminal_checkout_status(session.status) and not late_operator_confirmation:
-        raise PaymentCheckoutError("Checkout ma już status końcowy.", code="checkout_already_final")
+        raise PaymentCheckoutError("Płatność ma już status końcowy.", code="checkout_already_final")
 
     resolved_at = timezone.now()
     previous_status = session.status

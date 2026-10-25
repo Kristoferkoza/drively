@@ -24,5 +24,6 @@ export const POST = jsonPostProxy({
     responseSchema: paymentPromotionCodePreviewResponseSchema,
     path: paymentsApiPaths.promotionCodePreview.format(),
     invalidRequestMessage: 'Podaj prawidłowe dane kodu promocyjnego.',
-    failureMessage: 'Nie udało się sprawdzić kodu promocyjnego.',
+    failureMessage:
+        'Nie udało się sprawdzić kodu promocyjnego. Spróbuj ponownie za chwilę.',
 });

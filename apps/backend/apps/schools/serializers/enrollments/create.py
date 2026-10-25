@@ -78,8 +78,9 @@ class CourseEnrollmentCreateSerializer(CourseEnrollmentSelectionMixin, serialize
 
     default_error_messages = {
         "terms_required": (
-            "Zaakceptuj regulamin, politykę zwrotów i zgodę na rozpoczęcie "
-            "kursu przed upływem terminu odstąpienia, aby zapisać się na kurs."
+            "Zaakceptuj regulamin i politykę zwrotów oraz wyraź zgodę na "
+            "rozpoczęcie szkolenia przed upływem terminu odstąpienia, aby zapisać "
+            "się na kurs."
         ),
         "not_eligible": "Nie możesz jeszcze rozpocząć kursu w tej kategorii.",
         "invalid_instructor": "Wybrany instruktor nie jest dostępny dla tego kursu.",

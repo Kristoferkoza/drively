@@ -15,5 +15,6 @@ export const POST = jsonPostProxy({
     responseSchema: paymentPromotionRedemptionSchema,
     path: paymentsApiPaths.promotionCodeRedeem.format(),
     invalidRequestMessage: 'Podaj prawidłowy kod promocyjny.',
-    failureMessage: 'Nie udało się wykorzystać kodu promocyjnego.',
+    failureMessage:
+        'Nie udało się wykorzystać kodu promocyjnego. Spróbuj ponownie za chwilę.',
 });

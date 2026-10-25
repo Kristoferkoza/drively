@@ -124,17 +124,14 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         checkout_session=premium_session,
         complaint_type=PaymentComplaintType.INVOICE_REQUEST,
         subject="Prośba o korektę danych do płatności",
-        message=(
-            "Demo zgłoszenia płatniczego: użytkownik prosi o weryfikację "
-            "danych widocznych przy zakupie planu Premium."
-        ),
+        message=("Proszę o sprawdzenie danych widocznych przy zakupie planu Premium."),
     )
     if invoice_complaint.status != PaymentComplaintStatus.IN_REVIEW:
         set_demo_complaint_status(
             complaint=invoice_complaint,
             support=support,
             status=PaymentComplaintStatus.IN_REVIEW,
-            resolution_note="Demo: sprawa jest weryfikowana przez support.",
+            resolution_note="Sprawa jest sprawdzana przez obsługę płatności.",
         )
 
     refund_complaint = get_or_create_demo_complaint(
@@ -142,10 +139,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         checkout_session=refund_session,
         complaint_type=PaymentComplaintType.REFUND_REQUEST,
         subject="Prośba o zwrot za plan teorii",
-        message=(
-            "Demo zaakceptowanej reklamacji: użytkownik kupił plan teorii "
-            "omyłkowo i support tworzy powiązany zwrot."
-        ),
+        message=("Plan teorii został kupiony omyłkowo, proszę o zwrot."),
         requested_amount=refund_session.amount,
     )
     if refund_complaint.refund_id is None:
@@ -153,7 +147,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
             complaint=refund_complaint,
             support=support,
             status=PaymentComplaintStatus.RESOLVED,
-            resolution_note="Demo: reklamacja zaakceptowana i zwrot utworzony przez support.",
+            resolution_note="Reklamacja uwzględniona, zwrot został utworzony.",
             create_refund=True,
             refund_amount=refund_session.amount,
             refund_type=PaymentRefundType.WITHDRAWAL,
@@ -167,10 +161,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         checkout_session=premium_session,
         complaint_type=PaymentComplaintType.REFUND_REQUEST,
         subject="Prośba o zwrot za niewykorzystany dostęp Premium",
-        message=(
-            "Demo reklamacji czekającej na decyzję: zwrot nie został jeszcze "
-            "utworzony, więc support widzi akcję jego wystawienia."
-        ),
+        message=("Dostęp Premium nie był używany, proszę o zwrot."),
         requested_amount=premium_session.amount,
     )
     if open_refund_complaint.status != PaymentComplaintStatus.IN_REVIEW:
@@ -178,7 +169,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
             complaint=open_refund_complaint,
             support=support,
             status=PaymentComplaintStatus.IN_REVIEW,
-            resolution_note="Demo: sprawa czeka na decyzję o zwrocie.",
+            resolution_note="Sprawa czeka na decyzję o zwrocie.",
         )
 
     rejected_complaint = get_or_create_demo_complaint(
@@ -186,10 +177,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         checkout_session=failed_session,
         complaint_type=PaymentComplaintType.ACCESS_PROBLEM,
         subject="Nie widzę dostępu po odrzuconej płatności",
-        message=(
-            "Demo odrzuconej sprawy: płatność ma status FAILED, więc support "
-            "wyjaśnia użytkownikowi, że dostęp nie może zostać nadany."
-        ),
+        message=("Nie widzę dostępu do teorii po płatności za plan."),
     )
     if rejected_complaint.status != PaymentComplaintStatus.REJECTED:
         set_demo_complaint_status(
@@ -197,8 +185,8 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
             support=support,
             status=PaymentComplaintStatus.REJECTED,
             resolution_note=(
-                "Demo: dostęp nie został nadany, bo operator odrzucił płatność. "
-                "Użytkownik powinien utworzyć nowy checkout."
+                "Płatność została odrzucona, więc dostęp nie został nadany. "
+                "Rozpocznij nową płatność, aby kupić dostęp."
             ),
         )
 
@@ -206,8 +194,8 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
         user=users["passed"],
         checkout_session=premium_session,
         complaint_type=PaymentComplaintType.OTHER,
-        subject="Demo anulowanego zgłoszenia użytkownika",
-        message="Użytkownik sam anulował sprawę po znalezieniu dokumentu w historii płatności.",
+        subject="Pytanie o dokument sprzedaży",
+        message="Nie mogę znaleźć dokumentu sprzedaży za ostatnią płatność.",
     )
     if cancelled_complaint.status != PaymentComplaintStatus.CANCELLED:
         set_demo_complaint_status(
@@ -215,7 +203,7 @@ def create_demo_payment_complaints(*, users, now, premium_session, refund_sessio
             support=support,
             status=PaymentComplaintStatus.CANCELLED,
             actor=users["passed"],
-            resolution_note="Demo: zgłoszenie anulowane przez użytkownika.",
+            resolution_note="Zgłoszenie anulowane przez użytkownika.",
         )
 
     PaymentComplaint.objects.filter(pk=cancelled_complaint.pk).update(
@@ -230,7 +218,7 @@ def create_demo_subscription_states(*, users, now):
         user=users["theory_heavy"],
         price_code="theory-quarterly",
         scenario=PaymentScenario.SUCCESS,
-        label="Demo anulowania odnowienia teorii",
+        label="Plan teorii z wyłączonym odnowieniem",
         key="subscription-cancelled-at-period-end",
     )
     subscription = getattr(cancelled_result.session, "subscription", None)
@@ -238,14 +226,14 @@ def create_demo_subscription_states(*, users, now):
         cancel_subscription_at_period_end(
             user=users["theory_heavy"],
             subscription_uuid=subscription.uuid,
-            reason="Demo: użytkownik wyłączył odnowienie, ale zachowuje dostęp do końca okresu.",
+            reason="Odnowienie wyłączone, dostęp zostaje do końca opłaconego okresu.",
         )
 
     past_due_result = create_demo_price_checkout(
         user=users["enrolled"],
         price_code="premium-monthly",
         scenario=PaymentScenario.SUCCESS,
-        label="Demo Premium wymagające płatności",
+        label="Premium czeka na płatność za odnowienie",
         key="subscription-past-due",
     )
     PaymentSubscription.objects.filter(checkout_session=past_due_result.session).update(
@@ -264,7 +252,7 @@ def create_demo_subscription_states(*, users, now):
         user=users["enrolled"],
         price_code="theory-14-days",
         scenario=PaymentScenario.SUCCESS,
-        label="Wygasły plan teorii demo",
+        label="Wygasły plan teorii",
         key="subscription-expired",
     )
     expired_subscription_start = now - timedelta(days=16)
@@ -289,7 +277,7 @@ def create_demo_refund_states(*, users):
         scenario=PaymentScenario.SUCCESS,
         source_type="demo_seed",
         source_id="demo-refund-states-partial-refund",
-        source_label="Demo płatności z częściowym zwrotem",
+        source_label="Płatność z częściowym zwrotem",
         idempotency_key="demo-seed-refund-states-partial-refund",
         metadata={"demoSeed": True, "scenario": "partial-refund"},
     )
@@ -301,7 +289,7 @@ def create_demo_refund_states(*, users):
             session=demo_result.session,
             refund_type=PaymentRefundType.WITHDRAWAL,
             amount=20,
-            reason="Demo: częściowy zwrot po korekcie ceny.",
+            reason="Częściowy zwrot po korekcie ceny.",
         )
         apply_refund_verdict(
             refund=settled_refund,
@@ -311,8 +299,13 @@ def create_demo_refund_states(*, users):
 
     transaction = demo_result.session.transactions.first()
     for suffix, status, amount, reason in (
-        ("PENDING", PaymentRefundStatus.PENDING, 5, "Demo zwrotu oczekującego na operatora."),
-        ("FAILED", PaymentRefundStatus.FAILED, 5, "Demo zwrotu odrzuconego przez operatora."),
+        (
+            "PENDING",
+            PaymentRefundStatus.PENDING,
+            5,
+            "Zwrot za niewykorzystany okres dostępu.",
+        ),
+        ("FAILED", PaymentRefundStatus.FAILED, 5, "Zwrot nadpłaty po zmianie planu."),
     ):
         PaymentRefund.objects.update_or_create(
             provider_reference=f"{demo_result.session.provider_reference}-REFUND-{suffix}",
@@ -341,31 +334,31 @@ def create_demo_checkout_statuses(*, users):
             users["enrolled"],
             "theory-monthly",
             PaymentScenario.FAILURE,
-            "Demo odrzuconego checkoutu teorii",
+            "Zakup teorii z odrzuconą płatnością",
         ),
         "checkout-pending": (
             users["student"],
             "theory-monthly",
             PaymentScenario.PENDING,
-            "Demo checkoutu oczekującego na webhook",
+            "Zakup czeka na potwierdzenie płatności",
         ),
         "checkout-requires-action": (
             users["candidate"],
             "premium-monthly",
             PaymentScenario.REQUIRES_ACTION,
-            "Demo checkoutu wymagającego potwierdzenia",
+            "Zakup Premium czeka na dodatkowe potwierdzenie",
         ),
         "checkout-cancelled": (
             users["candidate"],
             "theory-14-days",
             PaymentScenario.CANCELLED,
-            "Demo checkoutu anulowanego przez użytkownika",
+            "Zakup teorii anulowany przez użytkownika",
         ),
         "checkout-expired": (
             users["student"],
             "theory-14-days",
             PaymentScenario.EXPIRED,
-            "Demo checkoutu wygasłego przed płatnością",
+            "Zakup teorii, w którym minął czas na zapłatę",
         ),
     }
     results = {}
@@ -394,7 +387,7 @@ def create_demo_billing_document_states(*, premium_session):
         invoice.metadata = {
             **(invoice.metadata or {}),
             "cancelledBy": "demo_seed",
-            "cancellationReason": "Demo korekty danych nabywcy przed ponownym wystawieniem.",
+            "cancellationReason": "Korekta danych nabywcy przed ponownym wystawieniem.",
         }
         invoice.save(update_fields=("status", "metadata", "updated_at"))
 
@@ -415,26 +408,26 @@ def create_demo_operational_payouts(*, now):
             "status": PaymentPayoutStatus.DRAFT,
             "offset": 90,
             "payout_amount": 0,
-            "notes": "Demo szkicu rozliczenia przed zamknięciem okresu.",
+            "notes": "Szkic rozliczenia przed zamknięciem okresu.",
         },
         {
             "status": PaymentPayoutStatus.PENDING,
             "offset": 60,
             "payout_amount": 4200,
-            "notes": "Demo wypłaty oczekującej na potwierdzenie operatora.",
+            "notes": "Wypłata czeka na potwierdzenie operatora płatności.",
             "scheduled_at": now + timedelta(days=2),
         },
         {
             "status": PaymentPayoutStatus.FAILED,
             "offset": 45,
             "payout_amount": 3100,
-            "notes": "Demo wypłaty odrzuconej z powodu nieaktualnych danych rozliczeniowych.",
+            "notes": "Wypłata odrzucona z powodu nieaktualnych danych rozliczeniowych.",
         },
         {
             "status": PaymentPayoutStatus.CANCELLED,
             "offset": 75,
             "payout_amount": 1800,
-            "notes": "Demo anulowanego rozliczenia po ręcznej korekcie supportu.",
+            "notes": "Rozliczenie anulowane po ręcznej korekcie obsługi płatności.",
         },
     ]
     for spec in payout_specs:
@@ -467,14 +460,14 @@ def create_demo_payment_showcase(*, users, now):
         user=users["passed"],
         price_code="premium-yearly",
         scenario=PaymentScenario.SUCCESS,
-        label="Demo Premium",
+        label="Premium na rok",
         key="premium-yearly-success",
     )
     refund_result = create_demo_price_checkout(
         user=users["candidate"],
         price_code="theory-monthly",
         scenario=PaymentScenario.SUCCESS,
-        label="Demo zwrotu po reklamacji",
+        label="Plan teorii zwrócony po reklamacji",
         key="complaint-refund-success",
     )
     checkout_results = create_demo_checkout_statuses(users=users)
@@ -498,7 +491,7 @@ def create_demo_payment_showcase(*, users, now):
         starts_at=now,
         expires_at=now + timedelta(days=7),
         granted_by=users["payments_staff"],
-        reason="Demo grant do prezentacji ręcznie nadanego dostępu.",
+        reason="Dostęp do teorii nadany ręcznie przez biuro.",
         reference="DEMO-MANUAL-THEORY-7D",
         metadata={"demoSeed": True, "campaign": "manual-access-demo"},
     )
@@ -513,7 +506,7 @@ def create_demo_payment_showcase(*, users, now):
         starts_at=now - timedelta(days=30),
         expires_at=now + timedelta(days=60),
         granted_by=users["payments_staff"],
-        reason="Demo: konto pokazujące naukę teorii w pełnym zakresie.",
+        reason="Dostęp do teorii nadany ręcznie na czas intensywnej nauki.",
         reference="DEMO-MANUAL-THEORY-HEAVY",
         metadata={"demoSeed": True, "campaign": "theory-heavy-demo"},
     )

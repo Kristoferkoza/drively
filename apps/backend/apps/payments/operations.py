@@ -88,10 +88,9 @@ def get_payment_operations_summary(*, now=None) -> dict:
     sections = [
         {
             "code": "OVERDUE_CHECKOUTS",
-            "title": "Przeterminowane checkouty",
+            "title": "Płatności do zamknięcia",
             "description": (
-                "Płatności oczekujące przekroczyły expires_at i powinny zostać "
-                "zamknięte przez expire_payment_checkouts."
+                "Płatności, którym minął czas na zapłatę, a które nadal czekają na " "zamknięcie."
             ),
             "severity": "critical" if overdue_checkout_count else "success",
             "count": overdue_checkout_count,
@@ -100,11 +99,11 @@ def get_payment_operations_summary(*, now=None) -> dict:
         },
         {
             "code": "STALE_CHECKOUTS",
-            "title": "Checkouty oczekujące zbyt długo",
+            "title": "Płatności czekające zbyt długo",
             "description": (
-                "Płatności w statusie oczekującym dłużej niż "
-                f"{PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES} minut, ale jeszcze "
-                "bez przekroczonego expires_at."
+                "Płatności czekające na potwierdzenie dłużej niż "
+                f"{PAYMENT_OPERATIONS_STALE_CHECKOUT_MINUTES} minut, którym czas na "
+                "zapłatę jeszcze nie minął."
             ),
             "severity": "warning" if stale_checkout_count else "success",
             "count": stale_checkout_count,
@@ -115,8 +114,8 @@ def get_payment_operations_summary(*, now=None) -> dict:
             "code": "PROVIDER_EVENTS",
             "title": "Zdarzenia operatora wymagające uwagi",
             "description": (
-                "Nieprzetworzone albo pominięte zdarzenia operatora mogą blokować "
-                "finalizację płatności, zwrotów albo uprawnień."
+                "Nieprzetworzone albo pominięte zdarzenia operatora mogą wstrzymać "
+                "zamknięcie płatności, zwrotu albo nadanie dostępu."
             ),
             "severity": (
                 "critical"
@@ -129,10 +128,8 @@ def get_payment_operations_summary(*, now=None) -> dict:
         },
         {
             "code": "OPEN_COMPLAINTS",
-            "title": "Otwarte reklamacje płatnicze",
-            "description": (
-                "Nowe zgłoszenia i sprawy w weryfikacji powinny być obsługiwane z kolejki supportu."
-            ),
+            "title": "Otwarte reklamacje płatności",
+            "description": ("Nowe i sprawdzane zgłoszenia płatności czekają w kolejce reklamacji."),
             "severity": "warning" if open_complaint_count else "success",
             "count": open_complaint_count,
             "actionLabel": "Otwórz reklamację",
@@ -154,8 +151,8 @@ def get_payment_operations_summary(*, now=None) -> dict:
             "code": "PAST_DUE_SUBSCRIPTIONS",
             "title": "Subskrypcje po nieudanej płatności",
             "description": (
-                "Subskrypcje w statusie PAST_DUE oznaczają niedopięty scenariusz "
-                "odnowienia lub potrzebę kontaktu z użytkownikiem."
+                "Subskrypcje z nieudanym odnowieniem. Może być potrzebny kontakt z "
+                "użytkownikiem."
             ),
             "severity": "warning" if past_due_subscription_count else "success",
             "count": past_due_subscription_count,
@@ -167,12 +164,12 @@ def get_payment_operations_summary(*, now=None) -> dict:
             "title": "Odrzucone płatności z ostatnich dni",
             "description": (
                 "Płatności odrzucone w ostatnich "
-                f"{PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS} dniach pomagają "
-                "wykryć problemy UX lub integracji z operatorem."
+                f"{PAYMENT_OPERATIONS_RECENT_FAILURE_DAYS} dniach. Wiele odrzuceń może "
+                "oznaczać problem z formularzem płatności albo z operatorem."
             ),
             "severity": "warning" if recent_failed_checkout_count else "success",
             "count": recent_failed_checkout_count,
-            "actionLabel": "Otwórz checkouty",
+            "actionLabel": "Otwórz płatności",
             "actionUrl": "/admin/payments/paymentcheckoutsession/",
         },
     ]

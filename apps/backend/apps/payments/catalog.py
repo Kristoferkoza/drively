@@ -60,9 +60,10 @@ DEFAULT_PROVIDER_FEE_POLICIES = [
         "priority": 100,
         "metadata": {
             "description": (
-                "Techniczny snapshot opłaty operatora. Stawka jest tu równa demo, "
-                "bo prawdziwa wynika z umowy i wchodzi razem z poświadczeniami. "
-                "Bez tego wpisu checkout Przelewy24 liczyłby opłatę operatora zero."
+                "Techniczny snapshot opłaty operatora. Stawka jest tu równa stawce "
+                "operatora testowego, bo prawdziwa wynika z umowy i wchodzi razem z "
+                "poświadczeniami. Bez tego wpisu płatność przez Przelewy24 liczyłaby "
+                "opłatę operatora zero."
             ),
         },
     },

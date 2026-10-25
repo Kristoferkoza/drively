@@ -629,7 +629,7 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
             requested_amount=refund_amount,
             refund=refund,
             handled_by=payments_staff,
-            resolution_note="Zaakceptowano częściowy zwrot w demo workflow.",
+            resolution_note="Częściowy zwrot uwzględniony.",
             now=now,
         )
 
@@ -656,7 +656,7 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
             requested_amount=refund_amount,
             refund=refund,
             handled_by=payments_staff,
-            resolution_note="Sprawa weryfikowana przez staff płatności.",
+            resolution_note="Sprawa jest sprawdzana przez obsługę płatności.",
             now=now,
         )
 
@@ -685,7 +685,7 @@ def create_demo_course_refund_and_complaint_states(*, sessions_by_email, now):
             requested_amount=refund_amount,
             refund=refund,
             handled_by=payments_staff,
-            resolution_note="Zaakceptowano częściowy zwrot w demo workflow.",
+            resolution_note="Częściowy zwrot uwzględniony.",
             now=now,
         )
 

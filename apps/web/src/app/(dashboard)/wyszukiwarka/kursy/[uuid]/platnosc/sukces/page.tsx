@@ -62,7 +62,7 @@ const CoursePaymentSuccessPage = async ({
 
     // eslint-disable-next-line security/detect-object-injection -- state is a closed literal union computed above, not user input
     const heading = {
-        succeeded: 'Płatność potwierdzona 🎉',
+        succeeded: 'Płatność potwierdzona',
         processing: 'Płatność w przetwarzaniu',
         failed: 'Płatność nie powiodła się',
         enrolled: 'Zgłoszenie przyjęte',
@@ -71,10 +71,10 @@ const CoursePaymentSuccessPage = async ({
     // eslint-disable-next-line security/detect-object-injection -- state is a closed literal union computed above, not user input
     const description = {
         succeeded:
-            'Twój zapis na kurs jest opłacony. Szkoła jazdy może teraz rozpocząć dalszą obsługę zgłoszenia.',
+            'Twój zapis na kurs jest opłacony. Szkoła jazdy zajmie się teraz Twoim zapisem.',
         processing:
             'Operator płatności potwierdza wpłatę. Zapis jest przyjęty, a status zaktualizuje się automatycznie, zwykle trwa to do kilku minut. Nie musisz płacić ponownie.',
-        failed: 'Operator odrzucił płatność albo została przerwana. Zapis czeka, możesz bezpiecznie spróbować zapłacić jeszcze raz.',
+        failed: 'Płatność została odrzucona albo przerwana. Zapis czeka, możesz spróbować zapłacić jeszcze raz.',
         enrolled:
             'Twój zapis na kurs został przyjęty. Szkoła jazdy skontaktuje się w sprawie dalszych kroków i płatności.',
     }[state];

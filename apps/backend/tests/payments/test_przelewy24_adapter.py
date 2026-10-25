@@ -427,4 +427,6 @@ def test_an_operator_that_stops_answering_reaches_the_payer_as_a_message(user):
         )
 
     assert response.status_code == 400
-    assert response.data["nonFieldErrors"] == ["Operator płatności jest nieosiągalny."]
+    assert response.data["nonFieldErrors"] == [
+        "Nie udało się połączyć z operatorem płatności. Spróbuj ponownie za chwilę."
+    ]

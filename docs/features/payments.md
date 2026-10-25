@@ -70,6 +70,10 @@ dostep, wybiera plan klikniciem w karte i placi z jednym panelem zgod i kodu
 promocyjnego. Gdy Premium jest wlaczone (patrz „Co mozna kupic" wyzej), ta sama
 strona dolacza jego plany.
 
+Karta planu pokazuje czas dostępu wyliczony z planu („Dostęp do teorii na 30
+dni.”), cenę, jej przeliczenie na miesiąc i jedną cechę produktu. Odznak w
+rodzaju „Najpopularniejszy” nie ma, bo żadne dane ich nie potwierdzają.
+
 Plany teorii:
 
 - 2 tygodnie - 10 PLN,
@@ -176,6 +180,8 @@ Do kazdej platnosci uzytkownik moze zlozyc zgloszenie: prosbe o zwrot, prosbe o
 fakture albo inna sprawe do obslugi. Podaje temat, opis i ewentualnie kwote.
 Kwota większa niż wartość płatności jest zgłaszana pod polem kwoty („Podaj kwotę
 do N zł.”), z fokusem na nim, bez przesuwania przycisku „Wyślij zgłoszenie”.
+W powiadomieniach, w kolejce obsługi i w monitoringu sprawa ma jedną nazwę:
+„zgłoszenie płatności”.
 
 - Samo zlozenie zgloszenia nie wykonuje zwrotu i nie zmienia statusu platnosci - decyzje podejmuje zespol obslugi.
 - Uzytkownik moze anulowac swoje zgloszenie, dopoki obsluga go nie zamknie.

@@ -36,15 +36,15 @@ const PaymentPricingPage = async () => {
                 title={`Cennik ${BRAND_NAME}`}
                 description={
                     premiumEnabled
-                        ? `Wybierz plan, który najlepiej pasuje do Twojej nauki. Możesz skupić się tylko na teorii albo wybrać Premium z dodatkowymi materiałami ${BRAND_NAME}.`
-                        : 'Wybierz plan pełnego dostępu do teorii, który najlepiej pasuje do Twojej nauki.'
+                        ? `Wybierz sam dostęp do teorii albo Premium z materiałami edukacyjnymi ${BRAND_NAME}.`
+                        : 'Wybierz, na jak długo chcesz mieć dostęp do teorii.'
                 }
             />
 
             <PricingSection
                 id={paymentPricingSectionIds.theory}
                 title="Pełny dostęp do teorii"
-                description="Ucz się bez dziennego limitu, wracaj do błędów, korzystaj z szybkich powtórek i rób egzaminy próbne wtedy, gdy ich potrzebujesz."
+                description="Bez dziennego limitu pytań, z powtórkami błędów i egzaminami próbnymi."
                 icon={BookOpen}
                 isActive={access.theory.hasTheoryAccess}
                 activeUntil={access.theory.theoryAccessExpiresAt}
@@ -60,7 +60,7 @@ const PaymentPricingPage = async () => {
                 <PricingSection
                     id={paymentPricingSectionIds.premium}
                     title={`${BRAND_NAME} Premium`}
-                    description={`Wybierz Premium, jeśli chcesz mieć teorię oraz materiały edukacyjne ${BRAND_NAME} w jednym pakiecie.`}
+                    description={`Teoria i materiały edukacyjne ${BRAND_NAME} w jednym dostępie.`}
                     icon={Sparkles}
                     isActive={access.theory.hasPremiumAccess}
                     activeUntil={access.theory.premiumAccessExpiresAt}

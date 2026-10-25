@@ -93,7 +93,7 @@ def get_demo_webhook_status_for_event_type(event_type: str) -> dict:
         return {
             "checkout_status": CheckoutSessionStatus.FAILED,
             "transaction_status": PaymentTransactionStatus.FAILED,
-            "failure_reason": "Operator odrzucił płatność po utworzeniu checkoutu.",
+            "failure_reason": "Operator płatności odrzucił tę płatność.",
             "completed_at": None,
             "processed_at": now,
         }
@@ -101,7 +101,7 @@ def get_demo_webhook_status_for_event_type(event_type: str) -> dict:
         return {
             "checkout_status": CheckoutSessionStatus.CANCELLED,
             "transaction_status": PaymentTransactionStatus.CANCELLED,
-            "failure_reason": "Checkout został anulowany po stronie operatora.",
+            "failure_reason": "Operator płatności anulował tę płatność.",
             "completed_at": None,
             "processed_at": now,
         }
@@ -109,7 +109,7 @@ def get_demo_webhook_status_for_event_type(event_type: str) -> dict:
         return {
             "checkout_status": CheckoutSessionStatus.EXPIRED,
             "transaction_status": PaymentTransactionStatus.EXPIRED,
-            "failure_reason": "Checkout wygasł po stronie operatora.",
+            "failure_reason": "Czas na zapłatę minął, zanim płatność została potwierdzona.",
             "completed_at": None,
             "processed_at": now,
         }
@@ -146,7 +146,7 @@ def get_demo_provider_status_for_scenario(scenario: str) -> "CheckoutRegistratio
         return {
             "checkout_status": CheckoutSessionStatus.CANCELLED,
             "transaction_status": PaymentTransactionStatus.CANCELLED,
-            "failure_reason": "Checkout został anulowany przed opłaceniem.",
+            "failure_reason": "Płatność została anulowana, zanim ją opłacono.",
             "completed_at": None,
             "processed_at": now,
         }
@@ -154,7 +154,7 @@ def get_demo_provider_status_for_scenario(scenario: str) -> "CheckoutRegistratio
         return {
             "checkout_status": CheckoutSessionStatus.EXPIRED,
             "transaction_status": PaymentTransactionStatus.EXPIRED,
-            "failure_reason": "Sesja checkoutu wygasła przed opłaceniem.",
+            "failure_reason": "Czas na zapłatę minął, zanim płatność została potwierdzona.",
             "completed_at": None,
             "processed_at": now,
         }

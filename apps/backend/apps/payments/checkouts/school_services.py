@@ -174,7 +174,7 @@ def resolve_school_service_checkout_bundle_details(
         total_amount = unit_price * item_quantity
         if total_amount <= 0:
             raise PaymentCheckoutError(
-                f"Usługa {service.name} nie ma ceny płatności przez {BRAND_NAME}."
+                f"Usługa {service.name} nie ma ceny, więc nie można jej opłacić przez {BRAND_NAME}."
             )
 
         checkout_items.append(

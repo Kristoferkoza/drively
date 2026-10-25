@@ -22,8 +22,8 @@ def get_checkout_status_notification_payload(session: PaymentCheckoutSession) ->
         return {
             "title": "Płatność została przyjęta",
             "message": (
-                f"Płatność w {BRAND_NAME} została potwierdzona, a dostęp lub zamówienie "
-                "zostały zaktualizowane."
+                f"Płatność w {BRAND_NAME} została potwierdzona. Zakup jest już "
+                "widoczny na Twoim koncie."
             ),
             "status": UserNotificationStatus.SUCCESS,
             "priority": UserNotificationPriority.MEDIUM,
@@ -32,21 +32,23 @@ def get_checkout_status_notification_payload(session: PaymentCheckoutSession) ->
         return {
             "title": "Płatność została odrzucona",
             "message": session.failure_reason
-            or ("Operator odrzucił płatność. Możesz wrócić do produktu i spróbować ponownie."),
+            or (
+                "Operator płatności odrzucił tę płatność. Możesz wrócić do produktu i spróbować ponownie."
+            ),
             "status": UserNotificationStatus.ERROR,
             "priority": UserNotificationPriority.HIGH,
         }
     if session.status == CheckoutSessionStatus.CANCELLED:
         return {
             "title": "Płatność została anulowana",
-            "message": session.failure_reason or "Checkout został anulowany przed opłaceniem.",
+            "message": session.failure_reason or "Płatność została anulowana, zanim ją opłacono.",
             "status": UserNotificationStatus.WARNING,
             "priority": UserNotificationPriority.MEDIUM,
         }
     return {
         "title": "Płatność wygasła",
         "message": session.failure_reason
-        or "Sesja płatności wygasła przed potwierdzeniem przez operatora.",
+        or "Czas na zapłatę minął, zanim płatność została potwierdzona.",
         "status": UserNotificationStatus.WARNING,
         "priority": UserNotificationPriority.MEDIUM,
     }

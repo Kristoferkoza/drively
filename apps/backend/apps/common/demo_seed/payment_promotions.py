@@ -122,8 +122,8 @@ def create_demo_promotion_codes(*, now):
     PaymentPromotionCode.objects.update_or_create(
         code="TEORIA5",
         defaults={
-            "name": "5 PLN rabatu na miesięczną teorię",
-            "description": "Kod demonstracyjny dla rabatu kwotowego ograniczonego do jednej ceny.",
+            "name": "5 zł rabatu na miesięczną teorię",
+            "description": "Rabat kwotowy na miesięczny plan teorii.",
             "discount_type": PaymentPromotionDiscountType.FIXED_AMOUNT,
             "discount_percent": Decimal("0.00"),
             "discount_amount": 5,

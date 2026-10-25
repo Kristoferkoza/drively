@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
     getDefaultPriceCode,
+    getPlanDescription,
     getPlanPresentation,
 } from '@/components/payments/subscription-plans/plan-helpers';
 
@@ -49,9 +50,23 @@ describe('pricing plan presentation', () => {
 
     it('recognises a plan by its whole code, not a fragment of it', () => {
         assert.equal(
-            getPlanPresentation(price('premium-monthly'))?.badge,
-            'Najpopularniejszy',
+            getPlanPresentation(price('premium-monthly'))?.highlight,
+            'Teoria i materiały Premium',
         );
         assert.equal(getPlanPresentation(price('school-monthly')), null);
+    });
+
+    it('describes a plan by the days it buys, and a lifetime one not at all', () => {
+        assert.equal(
+            getPlanDescription(price('theory-monthly')),
+            'Dostęp do teorii na 30 dni.',
+        );
+        assert.equal(
+            getPlanDescription({
+                ...price('theory-lifetime'),
+                durationDays: null,
+            }),
+            null,
+        );
     });
 });

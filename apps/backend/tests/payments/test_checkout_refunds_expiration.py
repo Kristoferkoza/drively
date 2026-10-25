@@ -162,7 +162,7 @@ def test_expire_stale_checkout_sessions_closes_pending_order_without_access(user
     assert expired_count == 1
     assert session.status == CheckoutSessionStatus.EXPIRED
     assert session.access_granted is False
-    assert session.failure_reason == ("Sesja checkoutu wygasła przed potwierdzeniem płatności.")
+    assert session.failure_reason == ("Czas na zapłatę minął, zanim płatność została potwierdzona.")
     assert session.metadata["expiredBy"] == "checkout_expiration"
     assert transaction.status == PaymentTransactionStatus.EXPIRED
     assert transaction.metadata["expiredBy"] == "checkout_expiration"

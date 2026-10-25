@@ -53,7 +53,7 @@ def process_przelewy24_notification(payload: dict) -> PaymentProviderEvent:
     session_id = str(payload.get("sessionId") or "").strip()
     order_id = payload.get("orderId")
     if not session_id:
-        raise PaymentCheckoutError("Brakuje identyfikatora checkoutu operatora.")
+        raise PaymentCheckoutError("Brakuje identyfikatora płatności operatora.")
     if order_id is None:
         raise PaymentCheckoutError("Brakuje identyfikatora zamówienia operatora.")
 
@@ -72,7 +72,7 @@ def process_przelewy24_notification(payload: dict) -> PaymentProviderEvent:
             .get(provider=PaymentProvider.PRZELEWY24, provider_reference=session_id)
         )
     except PaymentCheckoutSession.DoesNotExist as exc:
-        raise PaymentCheckoutError("Checkout operatora nie istnieje.") from exc
+        raise PaymentCheckoutError("Płatność operatora nie istnieje.") from exc
 
     # The amount is read from our own session, never from the message. A payer
     # who edits the notification to a smaller amount must not be able to make the

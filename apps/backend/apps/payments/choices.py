@@ -110,8 +110,8 @@ class PaymentEntitlementStatus(models.TextChoices):
 
 
 class PaymentEntitlementGrantSource(models.TextChoices):
-    CHECKOUT = "CHECKOUT", "Checkout"
-    MANUAL = "MANUAL", "Ręczny grant"
+    CHECKOUT = "CHECKOUT", "Płatność"
+    MANUAL = "MANUAL", "Nadane ręcznie"
     PROMOTION = "PROMOTION", "Promocja"
     SUPPORT = "SUPPORT", "Obsługa klienta"
     # Its own value rather than MANUAL: a school opening theory for its learner
@@ -192,11 +192,11 @@ class PaymentComplaintStatus(models.TextChoices):
 
 
 class PaymentProviderEventType(models.TextChoices):
-    CHECKOUT_CREATED = "CHECKOUT_CREATED", "Utworzenie checkoutu"
-    CHECKOUT_SUCCEEDED = "CHECKOUT_SUCCEEDED", "Checkout opłacony"
-    CHECKOUT_FAILED = "CHECKOUT_FAILED", "Checkout odrzucony"
-    CHECKOUT_CANCELLED = "CHECKOUT_CANCELLED", "Checkout anulowany"
-    CHECKOUT_EXPIRED = "CHECKOUT_EXPIRED", "Checkout wygasł"
+    CHECKOUT_CREATED = "CHECKOUT_CREATED", "Rozpoczęcie płatności"
+    CHECKOUT_SUCCEEDED = "CHECKOUT_SUCCEEDED", "Płatność opłacona"
+    CHECKOUT_FAILED = "CHECKOUT_FAILED", "Płatność odrzucona"
+    CHECKOUT_CANCELLED = "CHECKOUT_CANCELLED", "Płatność anulowana"
+    CHECKOUT_EXPIRED = "CHECKOUT_EXPIRED", "Płatność wygasła"
     ORDER_CREATED = "ORDER_CREATED", "Utworzenie zamówienia"
     TRANSACTION_CREATED = "TRANSACTION_CREATED", "Utworzenie transakcji"
     ENTITLEMENT_GRANTED = "ENTITLEMENT_GRANTED", "Nadanie dostępu"
@@ -204,13 +204,13 @@ class PaymentProviderEventType(models.TextChoices):
     SUBSCRIPTION_CANCELLED = "SUBSCRIPTION_CANCELLED", "Anulowanie odnowienia subskrypcji"
     SUBSCRIPTION_ENDING_SOON = "SUBSCRIPTION_ENDING_SOON", "Subskrypcja kończy się wkrótce"
     SUBSCRIPTION_EXPIRED = "SUBSCRIPTION_EXPIRED", "Wygaśnięcie subskrypcji"
-    PROMOTION_REDEEMED = "PROMOTION_REDEEMED", "Realizacja promocji"
+    PROMOTION_REDEEMED = "PROMOTION_REDEEMED", "Wykorzystanie kodu promocyjnego"
     REFUND_CREATED = "REFUND_CREATED", "Utworzenie zwrotu"
     REFUND_SUCCEEDED = "REFUND_SUCCEEDED", "Zrealizowanie zwrotu"
     REFUND_FAILED = "REFUND_FAILED", "Odrzucenie zwrotu"
     BILLING_DOCUMENT_ISSUED = "BILLING_DOCUMENT_ISSUED", "Wystawienie dokumentu sprzedaży"
-    COMPLAINT_CREATED = "COMPLAINT_CREATED", "Utworzenie zgłoszenia płatniczego"
-    COMPLAINT_UPDATED = "COMPLAINT_UPDATED", "Aktualizacja zgłoszenia płatniczego"
+    COMPLAINT_CREATED = "COMPLAINT_CREATED", "Utworzenie zgłoszenia płatności"
+    COMPLAINT_UPDATED = "COMPLAINT_UPDATED", "Aktualizacja zgłoszenia płatności"
     SELLER_ACCOUNT_CHANGED = "SELLER_ACCOUNT_CHANGED", "Zmiana konta rozliczeniowego"
     SELLER_ACCOUNT_APPROVED = "SELLER_ACCOUNT_APPROVED", "Zatwierdzenie konta rozliczeniowego"
     PAYOUT_CHANGED = "PAYOUT_CHANGED", "Zmiana wypłaty"

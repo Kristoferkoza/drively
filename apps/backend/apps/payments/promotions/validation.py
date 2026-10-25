@@ -87,7 +87,9 @@ def resolve_standalone_promotion_code(
         or PaymentProduct.objects.filter(is_active=True).first()
     )
     if product is None:
-        raise PaymentCheckoutError("Katalog produktów płatniczych nie jest gotowy.")
+        raise PaymentCheckoutError(
+            "Kod nie może teraz zostać sprawdzony. Spróbuj ponownie później."
+        )
 
     validate_promotion_code_usage(
         promotion_code=promotion_code,

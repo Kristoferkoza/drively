@@ -144,9 +144,7 @@ def validate_checkout_consents(
     required = set(get_required_checkout_consent_types(product))
     missing = sorted(required - accepted)
     if missing:
-        raise PaymentCheckoutError(
-            "Zaakceptuj wymagane zgody checkoutu przed utworzeniem płatności."
-        )
+        raise PaymentCheckoutError("Zaakceptuj wymagane zgody przed zapłatą.")
     return accepted
 
 

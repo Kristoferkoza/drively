@@ -33,7 +33,7 @@ def process_demo_checkout_webhook_event(
     if not normalized_event_id:
         raise PaymentCheckoutError("Brakuje identyfikatora zdarzenia operatora.")
     if not normalized_provider_reference:
-        raise PaymentCheckoutError("Brakuje identyfikatora checkoutu operatora.")
+        raise PaymentCheckoutError("Brakuje identyfikatora płatności operatora.")
 
     existing_event = PaymentProviderEvent.objects.filter(
         provider=PaymentProvider.DEMO,
@@ -56,7 +56,7 @@ def process_demo_checkout_webhook_event(
             )
         )
     except PaymentCheckoutSession.DoesNotExist as exc:
-        raise PaymentCheckoutError("Checkout operatora nie istnieje.") from exc
+        raise PaymentCheckoutError("Płatność operatora nie istnieje.") from exc
 
     provider_status = get_demo_webhook_status_for_event_type(event_type)
     event_payload = {

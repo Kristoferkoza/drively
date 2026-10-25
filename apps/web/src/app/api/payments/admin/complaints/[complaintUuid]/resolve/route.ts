@@ -23,6 +23,6 @@ export const POST = jsonPostProxy({
     responseSchema: paymentComplaintSchema,
     path: (params: { complaintUuid: string }) =>
         paymentsApiPaths.paymentComplaintAdminResolve.format(params),
-    invalidRequestMessage: 'Uzupełnij decyzję supportu dla zgłoszenia.',
+    invalidRequestMessage: 'Uzupełnij decyzję w sprawie zgłoszenia.',
     failureMessage: 'Nie udało się zaktualizować zgłoszenia płatności.',
 });

@@ -67,7 +67,7 @@ export const StandaloneServicesSummary = ({
                 schoolServiceItems={checkoutItems}
                 className="w-full"
                 disabled={selectedServices.length === 0}
-                errorMessage="Nie udało się rozpocząć płatności za usługi."
+                errorMessage="Nie udało się rozpocząć płatności za usługi. Nic nie zostało pobrane. Spróbuj ponownie za chwilę."
             >
                 {`Opłać i zamów za ${formatMoney(selectedTotalPrice)}`}
             </PaymentCheckoutButton>

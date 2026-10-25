@@ -1,9 +1,10 @@
 {
-  "jargon": "\\b(backend|frontend|payload|endpoint|API|cache|deploy|preview|serwer[a-ząćęłńóśźż]*|token[a-ząćęłńóśźż]*|dashboard[a-ząćęłńóśźż]*|mock[a-ząćęłńóśźż]*|(?<![-\\[])slot[a-ząćęłńóśźż]*|sesj[a-ząćęłńóśźż]*(?! (nauki|egzamin)))(?![a-ząćęłńóśźż])",
+  "jargon": "\\b(backend|frontend|payload|endpoint|API|cache|deploy|preview|serwer[a-ząćęłńóśźż]*|token[a-ząćęłńóśźż]*|dashboard[a-ząćęłńóśźż]*|mock[a-ząćęłńóśźż]*|checkout[a-ząćęłńóśźż]*|(?<![-\\[])slot[a-ząćęłńóśźż]*|sesj[a-ząćęłńóśźż]*(?! (nauki|egzamin)))(?![a-ząćęłńóśźż])",
   "dash": "[a-ząćęłńóśźż]{2} - [a-ząćęłńóśźż]{2}",
   "flagged": [
     "Nie udało się połączyć z serwerem",
     "Brak tokenu, zaloguj się ponownie.",
+    "Checkout wygasł po stronie operatora.",
     "Wybierz wolne sloty w kalendarzu.",
     "Twoja sesja wygasła. Zaloguj się ponownie.",
     "Termin jest zajęty - wybierz inny."

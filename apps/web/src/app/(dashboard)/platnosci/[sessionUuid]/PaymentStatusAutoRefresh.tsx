@@ -28,8 +28,7 @@ export const PaymentStatusAutoRefresh = ({
 
     return (
         <p className="text-muted-foreground text-sm">
-            Czekamy na potwierdzenie płatności. Ten widok odświeża się
-            automatycznie co kilka sekund.
+            Status odświeża się co kilka sekund.
         </p>
     );
 };

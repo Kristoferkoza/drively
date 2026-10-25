@@ -32,7 +32,7 @@ def settle_checkout_event(
             event.error = ""
         else:
             event.status = PaymentProviderEventStatus.SKIPPED
-            event.error = "Checkout ma już inny terminalny status."
+            event.error = "Płatność ma już inny status końcowy."
         event.save(update_fields=("status", "processed_at", "error", "updated_at"))
         return event
 

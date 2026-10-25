@@ -17,8 +17,7 @@ type CheckoutStatusContent = {
 export const checkoutStatusContent = {
     PENDING: {
         title: 'Czekamy na potwierdzenie płatności',
-        description:
-            'Po potwierdzeniu płatności dostęp zostanie odblokowany automatycznie. Ten widok odświeża się bez ręcznego przeładowania.',
+        description: 'Po potwierdzeniu płatności dostęp włączy się sam.',
         icon: Clock3,
     },
     REQUIRES_ACTION: {
@@ -28,7 +27,7 @@ export const checkoutStatusContent = {
         icon: AlertCircle,
     },
     SUCCEEDED: {
-        title: 'Płatność zakończona sukcesem',
+        title: 'Płatność potwierdzona',
         description:
             'Dostęp jest aktywny. Możesz przejść do zakupionych materiałów albo wrócić do panelu użytkownika.',
         icon: CheckCircle2,

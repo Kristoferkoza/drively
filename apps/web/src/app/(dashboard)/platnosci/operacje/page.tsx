@@ -30,7 +30,7 @@ const PaymentOperationsPage = async () => {
         <div className="space-y-6">
             <DashboardHeader
                 title="Operacje płatności"
-                description="Staffowy monitoring checkoutów, zdarzeń płatności, reklamacji, zwrotów i subskrypcji wymagających uwagi."
+                description="Płatności, reklamacje, zwroty i subskrypcje, które wymagają reakcji obsługi."
             />
 
             <PaymentOperationsMetricGrid

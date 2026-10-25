@@ -74,7 +74,7 @@ def test_payment_complaint_creation_notifies_user_and_staff(user):
     assert UserNotification.objects.filter(
         user=staff_user,
         type=UserNotificationType.PAYMENT_COMPLAINT,
-        title="Nowe zgłoszenie płatnicze",
+        title="Nowe zgłoszenie płatności",
         action_url="/platnosci/reklamacje?status=NEW",
         action_label="Otwórz kolejkę",
     ).exists()

@@ -31,10 +31,7 @@ def notify_payment_subscription_expired(subscription: PaymentSubscription) -> No
         user=subscription.user,
         notification_type=UserNotificationType.PAYMENT_SUBSCRIPTION,
         title="Subskrypcja wygasła",
-        message=(
-            "Opłacony okres subskrypcji dobiegł końca. Dostęp powiązany z tym "
-            "planem został zaktualizowany."
-        ),
+        message=("Opłacony okres subskrypcji dobiegł końca, a dostęp z tego planu " "wygasł."),
         status=UserNotificationStatus.WARNING,
         priority=UserNotificationPriority.MEDIUM,
         action_url=PAYMENT_PROFILE_URL,

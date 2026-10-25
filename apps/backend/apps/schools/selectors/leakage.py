@@ -255,7 +255,7 @@ WAITING_METRICS = [
     },
     {
         "key": "contactWithoutCheckout",
-        "label": "Kontakt bez checkoutu",
+        "label": "Kontakt bez rozpoczętej płatności",
         "blockedBy": "L26-FUNNEL-01",
         "reason": "Wymaga event logu ścieżki (FUNNEL-01), którego jeszcze nie ma.",
     },

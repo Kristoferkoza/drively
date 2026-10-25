@@ -120,7 +120,7 @@ def test_reopening_returns_a_closed_complaint_to_review(user):
     latest = UserNotification.objects.filter(
         user=user, type=UserNotificationType.PAYMENT_COMPLAINT
     ).latest("created_at")
-    assert latest.title == "Support weryfikuje zgłoszenie płatności"
+    assert latest.title == "Obsługa sprawdza zgłoszenie płatności"
     decided_again = _decide(staff_client, complaint_uuid, PaymentComplaintStatus.RESOLVED)
     assert decided_again.status_code == 200
     assert decided_again.data["status"] == PaymentComplaintStatus.RESOLVED

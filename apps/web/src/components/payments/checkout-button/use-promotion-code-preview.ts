@@ -36,7 +36,7 @@ export const usePromotionCodePreview = (scope: string) => {
             const result = await postToApiRoute<PaymentPromotionCodePreview>(
                 webApiRoutes.previewPromotionCode.format(),
                 { ...order, code: normalizedCode },
-                'Nie udało się sprawdzić kodu promocyjnego.',
+                'Nie udało się sprawdzić kodu promocyjnego. Spróbuj ponownie za chwilę.',
             );
 
             setState(

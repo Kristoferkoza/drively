@@ -29,7 +29,7 @@ export const PaymentCheckoutButton = ({
     schoolServiceItems,
     className,
     disabled = false,
-    errorMessage = 'Nie udało się utworzyć płatności.',
+    errorMessage = 'Nie udało się rozpocząć płatności. Nic nie zostało pobrane. Spróbuj ponownie za chwilę.',
 }: PaymentCheckoutButtonProps) => {
     const checkoutPayload = {
         sourceType: 'school_service',

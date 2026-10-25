@@ -80,7 +80,9 @@ def get_product_or_raise(code: str) -> PaymentProduct:
     try:
         return PaymentProduct.objects.get(code=code, is_active=True)
     except PaymentProduct.DoesNotExist as exc:
-        raise PaymentCheckoutError("Produkt płatniczy nie jest dostępny.") from exc
+        raise PaymentCheckoutError(
+            "Ta oferta nie jest już dostępna. Odśwież stronę i wybierz ją ponownie."
+        ) from exc
 
 
 def get_price_or_raise(code: str) -> PaymentPrice:
@@ -91,4 +93,6 @@ def get_price_or_raise(code: str) -> PaymentPrice:
             product__is_active=True,
         )
     except PaymentPrice.DoesNotExist as exc:
-        raise PaymentCheckoutError("Cena płatnicza nie jest dostępna.") from exc
+        raise PaymentCheckoutError(
+            "Ta oferta nie jest już dostępna. Odśwież stronę i wybierz ją ponownie."
+        ) from exc

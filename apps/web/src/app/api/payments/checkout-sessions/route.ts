@@ -36,5 +36,6 @@ export const POST = jsonPostProxy({
     responseSchema: paymentCheckoutSessionSchema,
     path: paymentsApiPaths.checkoutSessions.format(),
     invalidRequestMessage: 'Nieprawidłowe dane płatności.',
-    failureMessage: 'Nie udało się utworzyć płatności.',
+    failureMessage:
+        'Nie udało się rozpocząć płatności. Nic nie zostało pobrane. Spróbuj ponownie za chwilę.',
 });
