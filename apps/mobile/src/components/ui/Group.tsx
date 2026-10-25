@@ -45,6 +45,7 @@ export function Row({
     label,
     value,
     hint,
+    note,
     danger = false,
     last = false,
     testID,
@@ -52,48 +53,48 @@ export function Row({
     label: string;
     value: string;
     hint?: string;
+    note?: string;
     danger?: boolean;
     last?: boolean;
     testID?: string;
 }) {
     return (
-        <View
-            testID={testID}
-            className={cn(
-                'flex-row items-center justify-between gap-3 px-5 py-3',
-                !last && 'border-b border-border',
-            )}
-        >
-            {/* The label gives way first: it is shorter and more predictable,
-                and the value is what the reader came for. */}
-            <Text className="shrink text-dense text-muted-foreground">
-                {label}
-            </Text>
-            <View className="flex-1 flex-row items-center justify-end gap-2">
-                {hint && (
+        <View testID={testID} className={cn(!last && 'border-b border-border')}>
+            <View className="flex-row items-center justify-between gap-3 px-5 py-3">
+                {/* The label gives way first: it is shorter and more predictable,
+                    and the value is what the reader came for. */}
+                <Text className="shrink text-dense text-muted-foreground">
+                    {label}
+                </Text>
+                <View className="flex-1 flex-row items-center justify-end gap-2">
+                    {hint && (
+                        <Text
+                            className={cn(
+                                'text-caption',
+                                danger
+                                    ? 'text-destructive'
+                                    : 'text-muted-foreground',
+                            )}
+                        >
+                            {hint}
+                        </Text>
+                    )}
                     <Text
                         className={cn(
-                            'text-caption',
-                            danger
-                                ? 'text-destructive'
-                                : 'text-muted-foreground',
+                            'shrink text-right text-dense',
+                            danger && 'text-destructive',
                         )}
+                        // Amounts, hours and dates are scanned down a column
+                        // rather than read (DESIGN.md §5 point 4).
+                        style={{ fontVariant: ['tabular-nums'] }}
                     >
-                        {hint}
+                        {value}
                     </Text>
-                )}
-                <Text
-                    className={cn(
-                        'shrink text-right text-dense',
-                        danger && 'text-destructive',
-                    )}
-                    // Amounts, hours and dates are scanned down a column rather
-                    // than read (DESIGN.md §5 point 4).
-                    style={{ fontVariant: ['tabular-nums'] }}
-                >
-                    {value}
-                </Text>
+                </View>
             </View>
+            {/* A hint is a word or two beside the value; free text of any length
+                goes under the row, where it cannot squeeze the value out. */}
+            {note ? <Text className="px-5 pb-3 text-dense">{note}</Text> : null}
         </View>
     );
 }

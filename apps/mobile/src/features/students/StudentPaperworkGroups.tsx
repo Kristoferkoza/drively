@@ -65,7 +65,7 @@ export function FormalitiesGroup({ documents }: { documents: Document[] }) {
                                     : `${doc.typeLabel} (opcjonalny)`
                             }
                             value={status.label}
-                            hint={doc.note || undefined}
+                            note={doc.note}
                             danger={isBlockingDocument(doc)}
                             last={last}
                         />

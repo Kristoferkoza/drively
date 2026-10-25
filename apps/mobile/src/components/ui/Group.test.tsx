@@ -39,6 +39,28 @@ describe('Group', () => {
         ).toContain('text-destructive');
     });
 
+    it('puts a note under the row, outside the line that holds the value', () => {
+        // Beside the value, a long note took the whole width on Android and
+        // squeezed the status to nothing.
+        const note =
+            'Załączone orzeczenie jest nieczytelne i wymaga ponownego dostarczenia.';
+        render(<Row label="Orzeczenie" value="Do poprawy" note={note} />);
+
+        const insideValueLine = (text: string) => {
+            for (let n = screen.getByText(text).parent; n; n = n.parent) {
+                if (String(n.props.className).includes('flex-row')) return true;
+            }
+            return false;
+        };
+        expect(insideValueLine('Do poprawy')).toBe(true);
+        expect(insideValueLine(note)).toBe(false);
+    });
+
+    it('renders nothing for an empty note', () => {
+        render(<Row label="PKK" value="Zatwierdzony" note="" testID="row" />);
+        expect(screen.getByTestId('row').children).toHaveLength(1);
+    });
+
     it('separates every row but the last', () => {
         render(<Row label="E-mail" value="a@b.pl" testID="row" />);
         expect(String(screen.getByTestId('row').props.className)).toContain(

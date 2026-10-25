@@ -585,6 +585,10 @@ Część kursu, której ten kurs **nie wymaga** (`required: 0`), w ogóle nie je
 rysowana. Pusty pasek mówiłby „zaległość", a to nie jest zaległość, tylko
 część, o którą nikt nie prosił.
 
+W grupie „Formalności” status dokumentu stoi w wierszu, a notatka przy
+dokumencie pod nim, na całą szerokość ekranu, więc notatka dowolnej długości
+nie zasłania statusu.
+
 Ładunek z backendu jest znacznie większy (dokumenty, płatności, egzaminy,
 notatki, historia przypisań, propozycje, oś czasu, szacowany czas oczekiwania).
 Telefon bierze z niego to, czego potrzebuje ktoś stojący naprzeciw kursanta;
