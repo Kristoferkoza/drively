@@ -33,12 +33,6 @@ export const ACCEPTED_ADVISORIES = new Map([
             reason: 'braces reaches the repo only through build and test tooling (micromatch under Jest, Metro, fast-glob and Tailwind, which NativeWind runs at build time), which expands glob patterns from our own configuration and never from a request; no braces release fixes it yet',
         },
     ],
-    [
-        '1241332',
-        {
-            reason: 'shell-quote reaches the repo only through react-native > react-devtools-core, a development tool that quotes our own editor command and never a request; the owner chose to clear it with the Expo SDK upgrade in DEP-02 rather than an override',
-        },
-    ],
 ]);
 
 export function meetsThreshold(severity, threshold = THRESHOLD) {
