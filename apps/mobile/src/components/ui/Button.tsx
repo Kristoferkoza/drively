@@ -80,6 +80,9 @@ export function Button({
     return (
         <Pressable
             accessibilityRole="button"
+            // The spinner replaces the label, and without a label of its own Android keeps
+            // "busy" as the description after loading ends: the reader never hears the name.
+            accessibilityLabel={children}
             accessibilityState={{ disabled: isDisabled, busy: loading }}
             disabled={isDisabled}
             onPress={handlePress}

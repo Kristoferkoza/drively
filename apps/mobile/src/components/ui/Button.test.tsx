@@ -51,6 +51,20 @@ describe('Button', () => {
         expect(mockedFeedback).not.toHaveBeenCalled();
     });
 
+    it('keeps its name while loading and after, not only the busy state', () => {
+        const { rerender } = render(<Button loading>Zaloguj się</Button>);
+
+        expect(
+            screen.getByRole('button', { name: 'Zaloguj się', busy: true }),
+        ).toBeTruthy();
+
+        rerender(<Button>Zaloguj się</Button>);
+
+        expect(
+            screen.getByRole('button', { name: 'Zaloguj się', busy: false }),
+        ).toHaveProp('accessibilityLabel', 'Zaloguj się');
+    });
+
     it('stays silent when disabled', () => {
         const onPress = jest.fn();
         render(
