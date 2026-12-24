@@ -10,12 +10,8 @@ import {
 } from '@/lib/theory-exam-facts';
 
 const PLACES = [
-    'src/app/(public)/egzamin-teoretyczny/components/PublicTheoryExamHeroSection.tsx',
-    'src/app/(public)/egzamin-teoretyczny/components/TheoryExamFinalCtaSection.tsx',
+    'src/app/(public)/egzamin-teoretyczny/page.tsx',
     'src/app/(public)/egzamin-teoretyczny/start/components/GuestExamLimitState.tsx',
-    'src/app/(landing)/components/CTASection.tsx',
-    'src/app/(landing)/components/HeroSection.tsx',
-    'src/app/(landing)/components/FeaturesSection.tsx',
     'src/app/(auth)/rejestracja/page.tsx',
 ];
 

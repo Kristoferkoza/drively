@@ -22,6 +22,6 @@ const BRAND_NAME = 'Drively';
  */
 const BRAND_SLUG = 'drively';
 
-const BRAND_EMAIL = `kontakt@${BRAND_SLUG}.pl`;
+const BRAND_EMAIL = `kontakt@${BRAND_SLUG}.example`;
 
 module.exports = { BRAND_NAME, BRAND_SLUG, BRAND_EMAIL };

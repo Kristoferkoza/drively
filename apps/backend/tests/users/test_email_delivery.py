@@ -193,7 +193,7 @@ def test_a_rejected_message_explains_what_to_check():
 
 def test_the_configured_provider_decides_which_adapter_sends(settings):
     """The road out is picked in configuration, not per call site."""
-    settings.DEFAULT_FROM_EMAIL = "no-reply@drively.pl"
+    settings.DEFAULT_FROM_EMAIL = "no-reply@drively.example"
 
     settings.EMAIL_PROVIDER = "smtp"
     assert isinstance(get_email_adapter(), SmtpEmailAdapter)
@@ -321,7 +321,7 @@ def test_a_resend_429_marks_the_outcome_as_rate_limited(monkeypatch):
 
     monkeypatch.setattr("apps.users.services.email_adapters.urllib.request.urlopen", _raise_429)
 
-    outcome = ResendEmailAdapter("re_test_key", "no-reply@drively.pl").send(
+    outcome = ResendEmailAdapter("re_test_key", "no-reply@drively.example").send(
         to="student@example.com", subject="Przypomnienie", body="tresc"
     )
 
@@ -416,7 +416,7 @@ def test_a_rejected_message_is_not_asked_again():
     "refusal",
     [
         SMTPRecipientsRefused({"nieistnieje@example.com": (550, b"User unknown")}),
-        SMTPSenderRefused(550, b"Sender rejected", "no-reply@drively.pl"),
+        SMTPSenderRefused(550, b"Sender rejected", "no-reply@drively.example"),
     ],
 )
 def test_a_refused_address_ends_after_one_try_not_a_connection_retry(monkeypatch, refusal):
@@ -427,7 +427,7 @@ def test_a_refused_address_ends_after_one_try_not_a_connection_retry(monkeypatch
 
     monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
 
-    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+    outcome = SmtpEmailAdapter("no-reply@drively.example").send(
         to="nieistnieje@example.com", subject="Reset hasła", body="tresc"
     )
 
@@ -456,10 +456,10 @@ def test_a_transport_failure_waits_for_another_try_instead_of_failing(
 
     if provider == "resend":
         monkeypatch.setattr("apps.users.services.email_adapters.urllib.request.urlopen", _fail)
-        adapter = ResendEmailAdapter("re_test_key", "no-reply@drively.pl")
+        adapter = ResendEmailAdapter("re_test_key", "no-reply@drively.example")
     else:
         monkeypatch.setattr(EmailMultiAlternatives, "send", _fail)
-        adapter = SmtpEmailAdapter("no-reply@drively.pl")
+        adapter = SmtpEmailAdapter("no-reply@drively.example")
 
     outcome = adapter.send(to="student@example.com", subject="Zaproszenie", body="tresc")
     delivery = _pending_delivery("network@example.com")
@@ -557,7 +557,7 @@ def test_an_smtp_recipient_refusal_suppresses_the_address(monkeypatch):
 
     monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
 
-    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+    outcome = SmtpEmailAdapter("no-reply@drively.example").send(
         to="nieistnieje@example.com", subject="Reset hasła", body="tresc"
     )
 
@@ -578,7 +578,7 @@ def test_a_transient_smtp_refusal_does_not_suppress_the_address(monkeypatch):
 
     monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
 
-    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+    outcome = SmtpEmailAdapter("no-reply@drively.example").send(
         to="zajety@example.com", subject="Reset hasła", body="tresc"
     )
 
@@ -591,11 +591,11 @@ def test_an_smtp_sender_refusal_does_not_suppress_the_recipient(monkeypatch):
     """Our own sender being rejected is a configuration bug, not a bounce."""
 
     def _refuse(self, fail_silently=False):
-        raise SMTPSenderRefused(550, b"Sender rejected", "no-reply@drively.pl")
+        raise SMTPSenderRefused(550, b"Sender rejected", "no-reply@drively.example")
 
     monkeypatch.setattr(EmailMultiAlternatives, "send", _refuse)
 
-    outcome = SmtpEmailAdapter("no-reply@drively.pl").send(
+    outcome = SmtpEmailAdapter("no-reply@drively.example").send(
         to="niewinny@example.com", subject="Reset hasła", body="tresc"
     )
 
@@ -614,7 +614,7 @@ def test_the_notification_e_mail_carries_its_link_and_a_way_out(settings):
     A trailing slash on the app address must not double up in the link, and
     both bodies must name the screen that switches this channel off.
     """
-    settings.FRONTEND_APP_URL = "https://app.drively.pl/"
+    settings.FRONTEND_APP_URL = "https://app.drively.example/"
     _pending_delivery(action_url="/kursy/abc", action_label="Zobacz kurs")
     adapter = _RecordingAdapter(DeliveryOutcome(delivered=True, message_id="msg_link"))
 
@@ -623,12 +623,12 @@ def test_the_notification_e_mail_carries_its_link_and_a_way_out(settings):
     sent = adapter.sent[0]
     assert sent["subject"] == "Przypomnienie"
     assert sent["body"].startswith(f"{BRAND_NAME}\n\nPrzypomnienie\n\nJutro masz jazdę o 16:00.")
-    assert "\n\nhttps://app.drively.pl/kursy/abc\n\n" in sent["body"]
-    assert sent["body"].endswith("Profil > Preferencje: https://app.drively.pl/profil/preferencje")
-    assert 'href="https://app.drively.pl/kursy/abc"' in sent["html"]
+    assert "\n\nhttps://app.drively.example/kursy/abc\n\n" in sent["body"]
+    assert sent["body"].endswith("Profil > Preferencje: https://app.drively.example/profil/preferencje")
+    assert 'href="https://app.drively.example/kursy/abc"' in sent["html"]
     assert ">Zobacz kurs</a>" in sent["html"]
-    assert "https://app.drively.pl/profil/preferencje" in sent["html"]
-    assert "app.drively.pl//" not in sent["body"] + sent["html"]
+    assert "https://app.drively.example/profil/preferencje" in sent["html"]
+    assert "app.drively.example//" not in sent["body"] + sent["html"]
 
 
 def test_a_notification_without_a_link_gets_the_footer_and_no_button():
@@ -647,12 +647,12 @@ def test_a_notification_without_a_link_gets_the_footer_and_no_button():
 
 def test_the_smtp_message_id_is_minted_on_the_sender_s_domain(mailoutbox):
     """Left to Django the id carries the container's hostname."""
-    outcome = SmtpEmailAdapter("Drively <no-reply@drively.pl>").send(
+    outcome = SmtpEmailAdapter("Drively <no-reply@drively.example>").send(
         to="student@example.com", subject="Przypomnienie", body="tresc"
     )
 
     message_id = mailoutbox[0].extra_headers["Message-ID"]
-    assert message_id.endswith("@drively.pl>")
+    assert message_id.endswith("@drively.example>")
     assert outcome.message_id == message_id
 
 
@@ -669,13 +669,13 @@ def test_the_resend_message_id_is_minted_on_the_sender_s_domain(monkeypatch):
 
     monkeypatch.setattr("apps.users.services.email_adapters.urllib.request.urlopen", _accept)
 
-    outcome = ResendEmailAdapter("re_test_key", "Drively <no-reply@drively.pl>").send(
+    outcome = ResendEmailAdapter("re_test_key", "Drively <no-reply@drively.example>").send(
         to="student@example.com", subject="Przypomnienie", body="tresc", html="<p>tresc</p>"
     )
 
     payload = json.loads(requests[0].data)
     assert outcome.message_id == "re_1"
-    assert payload["headers"]["Message-ID"].endswith("@drively.pl>")
+    assert payload["headers"]["Message-ID"].endswith("@drively.example>")
     assert payload["html"] == "<p>tresc</p>"
 
 
@@ -684,7 +684,7 @@ def test_a_sender_without_an_address_falls_back_to_the_host_name():
 
     from apps.users.services.email_adapters import message_id_domain
 
-    assert message_id_domain("Drively <no-reply@drively.pl>") == "drively.pl"
+    assert message_id_domain("Drively <no-reply@drively.example>") == "drively.example"
     assert message_id_domain("Drively") == str(DNS_NAME)
 
 

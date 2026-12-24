@@ -1,23 +1,21 @@
 import { redirect } from 'next/navigation';
 
+import { ExamQuestionSection } from '@/components/marketing';
 import { PublicSiteShell, publicNavItems } from '@/components/public-site';
 
 import { BRAND_NAME } from '@/lib/brand';
-import { isModuleEnabled } from '@/lib/feature-flags';
 import { dashboardRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 import { getCurrentUserOptional } from '@/server';
 
-import { CTASection } from './components/CTASection';
-import { FAQSection } from './components/FAQSection';
-import { FeaturesSection } from './components/FeaturesSection';
+import { DemoAccountsSection } from './components/DemoAccountsSection';
 import { HeroSection } from './components/HeroSection';
-import { HowItWorksSection } from './components/HowItWorksSection';
-import { SchoolSection } from './components/SchoolSection';
+import { LessonRelaySection } from './components/LessonRelaySection';
+import { ParkingStrip } from './components/ParkingStrip';
 
 export const metadata = publicPageMetadata({
-    title: 'Prawo jazdy online: teoria, kursy i szkoły jazdy',
-    description: `Ucz się teorii na prawo jazdy${isModuleEnabled('marketplace') ? ', porównuj szkoły jazdy' : ''} i śledź postęp kursu w szkole jazdy. ${BRAND_NAME} pomaga przygotować się do egzaminu krok po kroku.`,
+    title: 'Kurs na prawo jazdy bez przepisywania kart jazdy',
+    description: `${BRAND_NAME} prowadzi kurs od teorii po ostatni podpis. Instruktor, kursant i biuro szkoły jazdy widzą ten sam wpis na swoich ekranach.`,
     canonical: '/',
 });
 
@@ -29,14 +27,13 @@ const LandingPage = async () => {
         <PublicSiteShell
             variant="landing"
             items={publicNavItems}
-            navLabel="Nawigacja landing page"
+            navLabel="Nawigacja główna"
         >
             <HeroSection />
-            <HowItWorksSection />
-            <FeaturesSection />
-            <SchoolSection />
-            <FAQSection />
-            <CTASection />
+            <LessonRelaySection />
+            <ExamQuestionSection className="lg:my-24" />
+            <DemoAccountsSection />
+            <ParkingStrip />
         </PublicSiteShell>
     );
 };

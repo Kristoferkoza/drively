@@ -45,10 +45,8 @@ export const refundsSections: LegalSectionData[] = [
                         <strong>zwrot zawsze realizuje Szkoła</strong>.
                     </li>
                     <li>
-                        Korzystanie z samej Platformy jest bezpłatne do końca
-                        2027 roku, więc z tego tytułu nie ma czego zwracać.
-                        Potem panel pracy Szkoły staje się odpłatny, z
-                        trzymiesięcznym wyprzedzeniem.
+                        Korzystanie z samej Platformy jest bezpłatne, więc z
+                        tego tytułu nie ma czego zwracać.
                     </li>
                 </ol>
             </>

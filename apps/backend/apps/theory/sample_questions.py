@@ -1,9 +1,4 @@
-"""Sample theory questions, written for this repository.
-
-The official catalog is not redistributed here, so a fresh clone gets this set instead: two full
-exams of the state blueprint, enough for the demo seed, practice and mock exams. The questions are
-original and are not a study aid.
-"""
+"""Original sample questions, enough for two state exams, so a fresh clone runs without the official catalog."""
 
 from __future__ import annotations
 

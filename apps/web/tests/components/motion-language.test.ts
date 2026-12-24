@@ -5,6 +5,10 @@ import { describe, it } from 'node:test';
 // Reduced motion means motion off everywhere, tw-animate-css included, while
 // the landing's entrance animations stay behind the no-preference gate.
 const globalsCss = readFileSync('src/app/globals.css', 'utf8');
+const landingCss = readFileSync(
+    'src/app/(landing)/components/landing.module.css',
+    'utf8',
+);
 
 describe('reduced motion switches motion off entirely', () => {
     it('the global rule zeroes animations and transitions', () => {
@@ -18,11 +22,11 @@ describe('reduced motion switches motion off entirely', () => {
     });
 
     it('landing entrances only run under no-preference', () => {
-        const noPreference = globalsCss.indexOf(
+        const noPreference = landingCss.indexOf(
             '@media (prefers-reduced-motion: no-preference)',
         );
-        const landingIn = globalsCss.indexOf('.animate-landing-in');
-        assert.ok(noPreference > -1 && landingIn > noPreference);
+        const firstAnimation = landingCss.indexOf('animation:');
+        assert.ok(noPreference > -1 && firstAnimation > noPreference);
     });
 
     it('the motion roles are documented next to the rule', () => {

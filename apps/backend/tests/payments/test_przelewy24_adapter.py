@@ -45,7 +45,7 @@ CREDENTIALS = {
     "PRZELEWY24_API_KEY": "test-api-key",
     "PRZELEWY24_CRC": "test-crc",
     "PRZELEWY24_SANDBOX": True,
-    "PAYMENTS_PUBLIC_BASE_URL": "https://api.test.drively.pl",
+    "PAYMENTS_PUBLIC_BASE_URL": "https://api.test.drively.example",
 }
 
 
@@ -59,8 +59,8 @@ def _intent(**overrides):
         "source_label": "Teoria na miesiąc",
         "scenario": PaymentScenario.SUCCESS,
         "payer_email": "kursant@example.com",
-        "return_url": "https://app.test.drively.pl/platnosci/abc",
-        "status_url": "https://api.test.drively.pl/api/v1/payments/provider-events/przelewy24/",
+        "return_url": "https://app.test.drively.example/platnosci/abc",
+        "status_url": "https://api.test.drively.example/api/v1/payments/provider-events/przelewy24/",
     }
     return CheckoutIntent(**{**base, **overrides})
 

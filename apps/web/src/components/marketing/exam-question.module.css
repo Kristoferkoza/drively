@@ -1,0 +1,8 @@
+.questionPedestrian {
+    transform: translate(530px, 62px);
+    transition: transform 2.2s cubic-bezier(0.35, 0, 0.5, 1) 0.9s;
+}
+
+.questionPedestrianCrossing {
+    transform: translate(530px, 238px);
+}

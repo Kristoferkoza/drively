@@ -28,26 +28,65 @@ for (const path of ["/rejestracja", "/zapomnialem-hasla", "/sprawdz-email"]) {
   });
 }
 
-test("both guest exam buttons state the rules before the attempt is spent", async ({
+test("the guest exam states its rules before the attempt is spent", async ({
   page,
 }) => {
   await page.goto("/egzamin-teoretyczny");
   await expect(
     page.getByRole("link", { name: "Rozpocznij darmowy egzamin" }),
-  ).toHaveCount(2);
+  ).toHaveCount(1);
   await expect(
     page.getByText(/32 pytania w 25 minut\. .*przerwany egzamin też zużywa/),
-  ).toHaveCount(2);
+  ).toHaveCount(1);
 });
 
-test("the home page tells the journey once and says sign-up is free once", async ({
+test("the home page follows one lesson from the kerb to the office", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Trzy kroki do prawa jazdy" }),
-  ).toBeVisible();
-  await expect(page.getByText("Twoja droga do prawa jazdy")).toHaveCount(0);
-  await expect(page.getByText(/karty kredytowej/i)).toHaveCount(0);
-  await expect(page.getByText("Rejestracja jest bezpłatna.")).toHaveCount(1);
+  const scene = page.locator("#jazda");
+  const showsAt = async (progress: number, text: string) => {
+    await scene.evaluate((section, part) => {
+      const scroller = section.closest("main");
+      if (!scroller) return;
+      const start =
+        section.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop;
+      scroller.scrollTo({
+        top: start + (section.clientHeight - scroller.clientHeight) * part,
+        behavior: "instant",
+      });
+    }, progress);
+    await expect(scene.getByText(text, { exact: true }).first()).toBeVisible();
+  };
+
+  await showsAt(0.02, "15:00");
+  await showsAt(0.25, "15:02");
+  await showsAt(0.6, "15:04");
+  await showsAt(0.95, "15:05");
+});
+
+test("the home page question explains the answer it was given", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Tak", exact: true }).click();
+  await expect(page.getByText("Źle, 0 punktów")).toBeVisible();
+  await page.getByRole("button", { name: "Nie", exact: true }).click();
+  await expect(page.getByText("Dobrze, 3 punkty")).toBeVisible();
+  await expect(page.getByText(/Takie omijanie jest zabronione/)).toBeVisible();
+});
+
+test("without motion the whole lesson is on the page at once", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const scene = page.locator("#jazda");
+  for (const time of ["15:02", "15:04", "15:05"]) {
+    await expect(
+      scene.locator("li:visible").getByText(time, { exact: true }).first(),
+    ).toBeVisible();
+  }
 });

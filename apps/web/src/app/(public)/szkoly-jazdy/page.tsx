@@ -1,6 +1,6 @@
 import type { SearchParams } from 'nuqs/server';
 
-import { PageHero } from '@/components/marketing';
+import { PageIntro } from '@/components/marketing';
 import { getCities, getSchools } from '@/components/school-search/api';
 import { toSchoolSearchApiParams } from '@/components/school-search/api-params';
 import { PUBLIC_SEARCH_CAPABILITIES } from '@/components/school-search/capabilities';
@@ -52,12 +52,10 @@ const PublicSchoolsPage = async ({
 
     return (
         <div className="space-y-8">
-            <PageHero
-                bleedTop
-                eyebrow="Katalog szkół jazdy"
-                title="Znajdź szkołę jazdy"
-                lede="Wskaż, gdzie szukasz, zawęź wynik filtrami i porównaj oferty. Bez zakładania konta."
-            />
+            <PageIntro title="Znajdź szkołę jazdy">
+                Wskaż, gdzie szukasz, zawęź wynik filtrami i porównaj oferty.
+                Bez zakładania konta.
+            </PageIntro>
 
             <SchoolsList
                 schools={schools.items}

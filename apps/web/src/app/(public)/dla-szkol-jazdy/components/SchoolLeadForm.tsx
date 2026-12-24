@@ -61,9 +61,8 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                     Zgłoszenie przyjęte
                 </p>
                 <p className="text-muted-foreground text-sm">
-                    Odezwiemy się telefonicznie w ciągu jednego dnia roboczego.
-                    Rozmowa jest bez zobowiązań, chcemy poznać, jak działa Wasza
-                    szkoła.
+                    Trafiło na listę zgłoszeń w panelu administratora. To pokaz,
+                    więc nikt nie oddzwoni.
                 </p>
             </div>
         );
@@ -187,7 +186,7 @@ export const SchoolLeadForm = ({ source }: { source: string }) => {
                     className="w-full sm:w-auto"
                 >
                     {pending && <Spinner />}
-                    {pending ? 'Wysyłamy…' : 'Chcę porozmawiać'}
+                    {pending ? 'Wysyłamy…' : 'Wyślij zgłoszenie'}
                 </Button>
             </form>
         </Form>

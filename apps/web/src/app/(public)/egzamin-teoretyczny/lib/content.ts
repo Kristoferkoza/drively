@@ -1,61 +1,30 @@
-import {
-    ClipboardCheck,
-    GraduationCap,
-    LineChart,
-    type LucideIcon,
-} from 'lucide-react';
-
 import { BRAND_NAME } from '@/lib/brand';
 import { publicRoutes } from '@/lib/routes';
 import { absoluteUrl } from '@/lib/site-origin';
-import {
-    theoryExamFacts,
-    theoryExamPreviewFacts,
-} from '@/lib/theory-exam-facts';
-
-type LearningStep = {
-    icon: LucideIcon;
-    title: string;
-    description: string;
-};
 
 type FaqItem = {
     question: string;
     answer: string;
 };
 
-export const examPreview = {
-    meta: `Pytanie 7 z ${theoryExamFacts.totalQuestions} · część specjalistyczna`,
-    progress: 7 / theoryExamFacts.totalQuestions,
-    timer: '18:42',
-    question:
-        'Czy kierujący pojazdem powinien zachować szczególną ostrożność podczas zbliżania się do przejścia dla pieszych?',
-    answers: [
-        { text: 'Tak', correct: true },
-        { text: 'Nie' },
-        { text: 'Tylko poza obszarem zabudowanym' },
-    ],
-    facts: theoryExamPreviewFacts,
-};
-
-export const learningSteps: LearningStep[] = [
+/** The state exam's own split; mirrors EXAM_SESSION_BLUEPRINT and the timings in the backend. */
+export const EXAM_PARTS = [
     {
-        icon: ClipboardCheck,
-        title: 'Rozwiąż próbny egzamin',
-        description:
-            'Przejdź przez pytania w formacie egzaminu państwowego. Bez logowania, bez opłat.',
+        name: 'Część podstawowa',
+        facts: [
+            { label: 'Pytania', value: '20' },
+            { label: 'Odpowiedzi', value: 'Tak albo Nie' },
+            { label: 'Na przeczytanie', value: '20 sekund' },
+            { label: 'Na odpowiedź', value: '15 sekund' },
+        ],
     },
     {
-        icon: LineChart,
-        title: 'Poznaj wynik od razu',
-        description:
-            'Od razu widzisz, ile brakuje do zdania i które tematy warto powtórzyć.',
-    },
-    {
-        icon: GraduationCap,
-        title: 'Załóż konto i ucz się dalej',
-        description:
-            'Konto zapisuje Twoje wyniki, a pełną teorię, powtórki i historię błędów otwiera Ci szkoła jazdy, w której robisz kurs.',
+        name: 'Część specjalistyczna',
+        facts: [
+            { label: 'Pytania', value: '12' },
+            { label: 'Odpowiedzi', value: 'Jedna z trzech' },
+            { label: 'Na całe pytanie', value: '50 sekund' },
+        ],
     },
 ];
 
@@ -69,8 +38,8 @@ export const faqItems: FaqItem[] = [
         answer: 'Tak. Po zakończeniu próbnego podejścia możesz założyć konto, a pełną naukę teorii otworzy Ci szkoła jazdy, w której robisz kurs.',
     },
     {
-        question: 'Co warto zrobić po niezaliczonym teście?',
-        answer: 'Najlepiej wrócić do tematów, w których pojawiły się błędy, a następnie ćwiczyć pytania w spokojnym trybie nauki.',
+        question: 'Co zrobić po niezaliczonym teście?',
+        answer: 'Wróć do pytań, w których był błąd, i ćwicz je bez zegara.',
     },
 ];
 

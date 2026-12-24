@@ -95,10 +95,9 @@ export const termsSections: LegalSectionData[] = [
                         dostęp do jego kursu w tej Szkole oraz naukę teorii.
                     </li>
                     <li>
-                        Korzystanie z Platformy jest bezpłatne do końca 2027
-                        roku. Potem panel pracy Szkoły staje się odpłatny, a
-                        Operator poinformuje o tym Szkoły z trzymiesięcznym
-                        wyprzedzeniem. Kursanci nie płacą Operatorowi.
+                        Platforma jest projektem demonstracyjnym. Korzystanie z
+                        niej jest bezpłatne, zarówno dla Szkół, jak i dla
+                        Kursantów.
                     </li>
                     <li>
                         <strong>

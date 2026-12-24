@@ -1,40 +1,48 @@
-import { LayoutDashboard, Send, UserCheck, Workflow } from 'lucide-react';
+import Link from 'next/link';
 
 import { Heading } from '@/components/Heading';
-import { FeatureCard, PageHero, SectionIntro } from '@/components/marketing';
+import { DetailItem, DetailList } from '@/components/detail-list';
+import { PageIntro } from '@/components/marketing';
 import { Button } from '@/components/ui/button';
 
 import { BRAND_NAME } from '@/lib/brand';
-import { publicRoutes } from '@/lib/routes';
+import { authRoutes, publicRoutes } from '@/lib/routes';
 import { publicPageMetadata } from '@/lib/seo/metadata';
 
 import { SchoolLeadForm } from './components/SchoolLeadForm';
 
 export const metadata = publicPageMetadata({
-    title: `${BRAND_NAME} dla szkół jazdy, system do prowadzenia szkoły bezpłatnie do końca 2027`,
+    title: `${BRAND_NAME} dla szkół jazdy: dokumenty, grafik i raty w jednym miejscu`,
     description:
-        'System do prowadzenia szkoły jazdy, bezpłatnie do końca 2027: kalendarz jazd, kursanci i elektroniczna dokumentacja szkolenia. Zostaw kontakt i porozmawiajmy.',
+        'Co dzieje się z kartą jazdy, książką ewidencji, grafikiem i ratami, gdy szkoła jazdy prowadzi je w jednym systemie.',
     canonical: publicRoutes.forSchools.format(),
 });
 
-const PROMISES = [
+const PAPERWORK = [
     {
-        icon: UserCheck,
-        title: 'Kursant widzi swój kurs',
-        description:
-            'Kursant widzi swoje jazdy, postęp kursu i naukę teorii, więc rzadziej dzwoni do biura z pytaniem, co dalej.',
+        paper: 'Karta przeprowadzonych zajęć',
+        inSystem:
+            'Wpis powstaje z jazdy w kalendarzu. Instruktor i kursant podpisują go na telefonach.',
     },
     {
-        icon: LayoutDashboard,
-        title: 'System szkoły za 0 zł',
-        description:
-            'Kalendarz jazd, kursanci, dokumentacja i rozliczenia instruktorów. Bezpłatnie do końca 2027, potem odpłatnie, z trzymiesięcznym wyprzedzeniem.',
+        paper: 'Książka ewidencji osób szkolonych',
+        inSystem:
+            'Uzupełnia się przy zapisie na kurs i przy jego zamknięciu. Drukujesz ją z filtrem na rocznik.',
     },
     {
-        icon: Workflow,
-        title: 'Koniec przepisywania danych',
-        description:
-            'Kursant, kalendarz, karta zajęć i dokumenty to jeden obieg. Nie przenosicie tych samych danych między zeszytem, arkuszem i telefonem.',
+        paper: 'Grafik na ścianie',
+        inSystem:
+            'Kalendarz pilnuje, żeby auto i instruktor nie mieli dwóch jazd naraz.',
+    },
+    {
+        paper: 'Zeszyt z wpłatami',
+        inSystem:
+            'Przy kursancie widać raty, zaległości i to, kto przyjął gotówkę.',
+    },
+    {
+        paper: 'Teczka kursanta',
+        inSystem:
+            'Numer PKK, badania i zgody mają swój stan, więc brak widać przed pierwszą jazdą.',
     },
 ];
 
@@ -46,59 +54,62 @@ const SchoolLeadPage = async ({ searchParams }: PageProps) => {
     const { source } = await searchParams;
 
     return (
-        <div className="space-y-12">
-            <PageHero
-                bleedTop
-                eyebrow="Dla szkół jazdy"
-                title="Prowadźcie szkołę jazdy bez papieru"
-                lede={`${BRAND_NAME} to system do prowadzenia szkoły jazdy, z elektroniczną dokumentacją szkolenia, bezpłatny do końca 2027. Startujemy w Warszawie i Toruniu, szukamy szkół, które wejdą w to z nami od początku.`}
+        <div className="space-y-16 lg:space-y-24">
+            <PageIntro
+                title="Co znika z biurka w szkole jazdy"
                 actions={
-                    <Button asChild icon={Send}>
-                        <a href="#zgloszenie">Zgłoś szkołę</a>
+                    <Button asChild>
+                        <Link href={authRoutes.login.format()}>
+                            Zaloguj się na konto pokazowe
+                        </Link>
                     </Button>
                 }
-            />
+            >
+                {BRAND_NAME} prowadzi dokumenty, grafik i rozliczenia ośrodka
+                szkolenia kierowców. Każdą rzecz zapisuje się raz, tam gdzie
+                powstaje.
+            </PageIntro>
 
-            <section aria-labelledby="promises-heading" className="space-y-8">
-                <SectionIntro
-                    align="left"
-                    titleId="promises-heading"
-                    title={`Co daje ${BRAND_NAME} szkole`}
-                />
-                <div className="grid gap-6 sm:grid-cols-3">
-                    {PROMISES.map((promise) => (
-                        <FeatureCard
-                            key={promise.title}
-                            icon={promise.icon}
-                            title={promise.title}
-                            description={promise.description}
-                        />
+            <section aria-labelledby="paperwork-heading">
+                <Heading level={2} id="paperwork-heading" className="sr-only">
+                    Dokumenty i ich odpowiedniki
+                </Heading>
+                <DetailList
+                    unstyled
+                    className="divide-border border-border divide-y border-y"
+                >
+                    {PAPERWORK.map(({ paper, inSystem }) => (
+                        <DetailItem
+                            key={paper}
+                            label={paper}
+                            unstyled
+                            className="grid gap-x-16 gap-y-2 py-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]"
+                            labelClassName="font-heading text-lg font-bold tracking-tight"
+                            valueClassName="text-muted-foreground max-w-2xl text-lg text-pretty"
+                        >
+                            {inSystem}
+                        </DetailItem>
                     ))}
-                </div>
+                </DetailList>
             </section>
 
             <section
                 id="zgloszenie"
-                className="grid scroll-mt-24 gap-8 lg:grid-cols-[1fr_1.2fr]"
+                aria-labelledby="lead-heading"
+                className="grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16"
             >
                 <div className="space-y-4">
-                    <Heading level={2} size="lg">
-                        Porozmawiajmy
+                    <Heading level={2} size="lg" id="lead-heading">
+                        Zgłoszenie szkoły
                     </Heading>
-                    <p className="text-muted-foreground text-sm">
-                        Zostawcie kontakt, a oddzwonimy w ciągu jednego dnia
-                        roboczego. Nie zakładamy konta, nie prosimy o NIP ani o
-                        cennik, chcemy najpierw posłuchać, jak działa Wasza
-                        szkoła i czy {BRAND_NAME} ma Wam co zaoferować.
-                    </p>
-                    <p className="text-muted-foreground text-sm">
-                        Jesteście spoza Warszawy i Torunia? Zostawcie kontakt
-                        mimo to, kolejne miasta wybieramy właśnie na podstawie
-                        takich zgłoszeń.
+                    <p className="text-muted-foreground text-pretty">
+                        Formularz działa, ale {BRAND_NAME} to projekt
+                        demonstracyjny i nikt nie oddzwoni. Wpisz zmyślone dane:
+                        zgłoszenie zobaczysz w panelu administratora.
                     </p>
                 </div>
 
-                <div className="border-border bg-card rounded-md border p-6">
+                <div className="border-border bg-card rounded-lg border p-6">
                     <SchoolLeadForm source={source ?? ''} />
                 </div>
             </section>
