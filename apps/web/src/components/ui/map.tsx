@@ -22,7 +22,8 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import 'leaflet/dist/leaflet.css';
 
-import React, {
+import type React from 'react';
+import {
     Suspense,
     lazy,
     useEffect,

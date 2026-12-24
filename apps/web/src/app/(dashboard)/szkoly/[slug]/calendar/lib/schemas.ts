@@ -116,7 +116,7 @@ export type GeneratedBookableSlotCommitResponse = z.infer<
 const formTimeSchema = z
     .string()
     .transform(normalizeTimeHHmmInput)
-    .refine(isTimeHHmm, { message: 'Podaj godzinę w formacie HH:MM.' });
+    .refine(isTimeHHmm, { error: 'Podaj godzinę w formacie HH:MM.' });
 
 export const bookableSlotsFormSchema = z
     .object({
@@ -129,6 +129,6 @@ export const bookableSlotsFormSchema = z
         note: z.string(),
     })
     .refine((values) => values.endTime > values.startTime, {
-        message: 'Koniec zakresu musi być późniejszy niż początek.',
+        error: 'Koniec zakresu musi być późniejszy niż początek.',
         path: ['endTime'],
     });

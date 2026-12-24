@@ -144,12 +144,11 @@ def copy_literals(source: str) -> Iterator[str]:
                     and value is not None
                 ):
                     yield from _texts(value)
-        elif isinstance(node, ast.Assign):
-            if any(
-                isinstance(target, ast.Name) and target.id == "default_error_messages"
-                for target in node.targets
-            ):
-                yield from _texts(node.value)
+        elif isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Name) and target.id == "default_error_messages"
+            for target in node.targets
+        ):
+            yield from _texts(node.value)
 
 
 def explains_the_system(text: str) -> bool:

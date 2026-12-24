@@ -232,7 +232,7 @@ export const lessonDocumentationUpdatePayloadSchema = z
         teachingNote: lessonTeachingNoteUpdatePayloadSchema.optional(),
     })
     .refine((value) => value.officialEntry || value.teachingNote, {
-        message: 'Przekaż wpis oficjalny albo notatkę instruktorską.',
+        error: 'Przekaż wpis oficjalny albo notatkę instruktorską.',
     });
 
 export const rawLessonDocumentationSchema = createRawSchema(

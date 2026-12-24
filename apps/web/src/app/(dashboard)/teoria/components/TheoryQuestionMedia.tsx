@@ -81,7 +81,7 @@ export const TheoryQuestionMedia = ({
                         fill
                         sizes="(min-width: 1280px) 520px, (min-width: 1024px) 44vw, 100vw"
                         className="object-contain"
-                        priority={priority}
+                        preload={priority}
                     />
                 ) : media?.type === 'video' && media.src ? (
                     <video

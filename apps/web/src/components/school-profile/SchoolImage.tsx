@@ -24,7 +24,7 @@ export const SchoolImage = ({ schoolName, imageUrl }: SchoolImageProps) => {
                     src={imageSrc}
                     alt={schoolName}
                     fill
-                    priority
+                    preload
                     sizes="(max-width: 768px) 100vw, 800px"
                     className="object-cover"
                 />

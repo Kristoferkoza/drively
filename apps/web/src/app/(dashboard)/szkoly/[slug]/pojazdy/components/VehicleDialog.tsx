@@ -59,7 +59,7 @@ export const VehicleDialog = ({
                       (value) => Boolean(value.branchUuid),
                       {
                           path: ['branchUuid'],
-                          message: 'Wybierz oddział, do którego trafi pojazd.',
+                          error: 'Wybierz oddział, do którego trafi pojazd.',
                       },
                   )
                 : schoolVehicleFormSchema,

@@ -49,7 +49,7 @@ export const learnerDeclarationFormSchema = z.object({
         .trim()
         .min(1, 'Podaj datę.')
         .refine((value) => z.iso.date().safeParse(value).success, {
-            message: 'Podaj poprawną datę.',
+            error: 'Podaj poprawną datę.',
         }),
     note: z
         .string()

@@ -91,7 +91,7 @@ export const SchoolCard = ({
                         // capped with the container at 1150 px.
                         sizes="(max-width: 767px) 100vw, (max-width: 1279px) 90vw, 1150px"
                         className="object-cover"
-                        priority={coverPriority}
+                        preload={coverPriority}
                     />
                 ) : (
                     <SchoolCoverFallback schoolName={school.name} />

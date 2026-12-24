@@ -64,8 +64,7 @@ export const legalUpdateSubscriptionFormSchema = z
                 value.importantOnly,
             ),
         {
-            message:
-                'Wybierz co najmniej jeden warunek powiadomienia o zmianach prawnych.',
+            error: 'Wybierz co najmniej jeden warunek powiadomienia o zmianach prawnych.',
             path: ['city'],
         },
     );

@@ -48,7 +48,7 @@ export const StudentEnrollmentDialog = ({
                       (value) => Boolean(value.branchUuid),
                       {
                           path: ['branchUuid'],
-                          message: 'Wybierz oddział, do którego trafi zapis.',
+                          error: 'Wybierz oddział, do którego trafi zapis.',
                       },
                   )
                 : studentEnrollmentCreateFormSchema,

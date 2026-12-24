@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from rest_framework import serializers
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
 
 
 class CourseEnrollmentSelectionMixin:
-    error_messages: "dict[str, StrOrPromise]"
+    error_messages: "Mapping[str, StrOrPromise]"
 
     def _resolve_selected_theory_option(
         self,

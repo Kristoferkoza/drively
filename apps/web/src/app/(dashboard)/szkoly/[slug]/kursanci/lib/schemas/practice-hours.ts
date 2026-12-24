@@ -40,7 +40,7 @@ export const practiceHoursFormSchema = z
     })
     .refine((values) => values.amount.trim() === '' || values.dueOn !== '', {
         path: ['dueOn'],
-        message: 'Podaj termin raty za dodane godziny.',
+        error: 'Podaj termin raty za dodane godziny.',
     });
 
 export type PracticeHoursInput = z.infer<typeof practiceHoursFormSchema>;

@@ -43,7 +43,7 @@ export const TheorySessionForm = ({
                       (value) => Boolean(value.branchUuid),
                       {
                           path: ['branchUuid'],
-                          message:
+                          error:
                               'Wybierz oddział, w którym odbędą się zajęcia.',
                       },
                   )

@@ -61,7 +61,11 @@ def test_two_owners_suspending_each_other_leave_one_holder():
     for thread in threads:
         thread.join(timeout=20)
 
-    assert sorted(statuses) == [200, 403]
+    # A request that starts after the other committed meets its own suspension at the door (404)
+    # instead of the lock (403); it is refused either way.
+    assert statuses.count(200) == 1
+    assert len(statuses) == 2
+    assert set(statuses) <= {200, 403, 404}
     active = SchoolStaffMembership.objects.filter(
         school=school, status=SchoolStaffMembershipStatus.ACTIVE
     )

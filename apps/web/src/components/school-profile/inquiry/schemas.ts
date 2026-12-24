@@ -37,5 +37,5 @@ export const studentInquirySchema = z
     })
     .refine((data) => data.category !== '' || data.courseOfferUuid !== '', {
         path: ['category'],
-        message: 'Wybierz kategorię.',
+        error: 'Wybierz kategorię.',
     });

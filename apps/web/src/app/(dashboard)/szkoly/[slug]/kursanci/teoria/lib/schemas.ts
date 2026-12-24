@@ -97,7 +97,7 @@ export const theorySessionFormSchema = z
     })
     .refine((value) => value.endTime > value.startTime, {
         path: ['endTime'],
-        message: 'Zajęcia muszą kończyć się po godzinie rozpoczęcia.',
+        error: 'Zajęcia muszą kończyć się po godzinie rozpoczęcia.',
     });
 
 export type TheorySessionFormInput = z.infer<typeof theorySessionFormSchema>;

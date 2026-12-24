@@ -55,7 +55,7 @@ export const OfficeTasksBoard = ({
                       (value) => Boolean(value.branchUuid),
                       {
                           path: ['branchUuid'],
-                          message: 'Wybierz oddział, do którego trafi zadanie.',
+                          error: 'Wybierz oddział, do którego trafi zadanie.',
                       },
                   )
                 : officeTaskFormSchema,

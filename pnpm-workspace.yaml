@@ -14,14 +14,14 @@ minimumReleaseAge: 4320
 
 # Versions two manifests must agree on live here once; a manifest names them `catalog:`.
 catalog:
-  "@hookform/resolvers": "^5.9.1"
+  "@hookform/resolvers": "^7.0.24"
   "@ianvs/prettier-plugin-sort-imports": "^4.7.1"
-  "@playwright/test": "1.63.0"
-  knip: "^6.38.0"
-  playwright-core: "1.63.0"
-  prettier: "^3.9.9"
+  "@playwright/test": "1.66.1"
+  knip: "^6.57.0"
+  playwright-core: "1.66.1"
+  prettier: "^3.10.3"
   prettier-plugin-tailwindcss: "^0.8.1"
-  react-hook-form: "^7.89.0"
+  react-hook-form: "^7.94.0"
   typescript: "~5.9.3"
-  typescript-eslint: "8.70.1"
-  zod: "^4.6.5"
+  typescript-eslint: "8.76.0"
+  zod: "^4.6.7"

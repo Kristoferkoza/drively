@@ -52,7 +52,7 @@ const instructorCountValues = LEAD_INSTRUCTOR_COUNT_OPTIONS.map(
 export const schoolLeadSchema = z
     .object({
         schoolName: z.string().trim().min(2, 'Podaj nazwę szkoły.').max(200),
-        city: z.enum(cityValues, { message: 'Wybierz miasto.' }),
+        city: z.enum(cityValues, { error: 'Wybierz miasto.' }),
         cityOther: z.string().trim().max(100),
         contactName: z
             .string()
@@ -69,7 +69,7 @@ export const schoolLeadSchema = z
             ),
         email: z.email('Podaj poprawny adres e-mail.').max(254),
         instructorCount: z.enum(instructorCountValues, {
-            message: 'Wybierz liczbę instruktorów.',
+            error: 'Wybierz liczbę instruktorów.',
         }),
         interestMoreStudents: z.boolean(),
         interestSchoolSystem: z.boolean(),
@@ -82,7 +82,7 @@ export const schoolLeadSchema = z
     })
     .refine((data) => data.city !== 'OTHER' || Boolean(data.cityOther), {
         path: ['cityOther'],
-        message: 'Napisz, w jakim mieście działacie.',
+        error: 'Napisz, w jakim mieście działacie.',
     });
 
 type SchoolLeadFormValues = z.infer<typeof schoolLeadSchema>;

@@ -170,7 +170,7 @@ export const courseOfferVerificationFormSchema = z.object({
         .trim()
         .pipe(
             z.union([z.enum(COURSE_OFFER_PRICE_SOURCES), z.literal('')], {
-                message: 'Wybierz źródło ceny z listy.',
+                error: 'Wybierz źródło ceny z listy.',
             }),
         )
         .default(''),

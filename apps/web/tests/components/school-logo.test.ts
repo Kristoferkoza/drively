@@ -45,7 +45,7 @@ describe('the school logo', () => {
     it('does not hand the logo to an AvatarImage that never sees its src', () => {
         assert.match(
             avatarSource,
-            /if \(!src\) \{\s*setLoadingStatus\("error"\)/,
+            /if \(!src\) \{\s*setLoadingStatus\(ImageLoadingStatus\.Error\)/,
         );
         assert.doesNotMatch(logoSource, /<AvatarImage/);
     });

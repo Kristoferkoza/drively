@@ -36,7 +36,7 @@ export const reminderFormSchema = z.object({
         .trim()
         .min(1, 'Wybierz termin przypomnienia.')
         .refine((value) => z.iso.date().safeParse(value).success, {
-            message: 'Podaj poprawną datę.',
+            error: 'Podaj poprawną datę.',
         }),
     notifyDaysBefore: z.coerce
         .number()

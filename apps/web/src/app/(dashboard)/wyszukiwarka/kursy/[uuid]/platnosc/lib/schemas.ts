@@ -3,15 +3,15 @@ import { z } from 'zod';
 import { COURSE_THEORY_MODES } from '@/lib/course-theory-options';
 
 const acceptedTermsSchema = z.boolean().refine((value) => value, {
-    message: 'Zaakceptuj regulamin, aby kontynuować.',
+    error: 'Zaakceptuj regulamin, aby kontynuować.',
 });
 
 const acceptedPolicySchema = z.boolean().refine((value) => value, {
-    message: 'Zaakceptuj politykę zwrotów i rezygnacji, aby kontynuować.',
+    error: 'Zaakceptuj politykę zwrotów i rezygnacji, aby kontynuować.',
 });
 
 const acceptedServiceStartSchema = z.boolean().refine((value) => value, {
-    message:
+    error:
         'Wyraź zgodę na rozpoczęcie szkolenia przed upływem terminu odstąpienia, aby kontynuować.',
 });
 
