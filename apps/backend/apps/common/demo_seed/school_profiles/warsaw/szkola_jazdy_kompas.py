@@ -22,13 +22,7 @@ SZKOLA_JAZDY_KOMPAS_SCHOOL: dict[str, Any] = {
     "email": "biuro@szkola-jazdy-kompas.example",
     "website": "https://szkola-jazdy-kompas.example/",
     "image_url": "",
-    "opening_hours": (
-        "Biuro: ul. Przykładowa 1\n"
-        "Punkty kontaktowe: Metro Bródno/Bazyliańska 20, "
-        "Metro Trocka/Zamiejska, Metro Księcia Janusza/Górczewska, "
-        "Metro Młociny, Powstańców Śląskich 127A, Bora-Komorowskiego 14A, "
-        "al. Rzeczypospolitej"
-    ),
+    "opening_hours": "Biuro: pon.-pt. 8:00-20:00, sob. 9:00-14:00",
     "pass_rate": 0,
     "registry_authority": "Prezydent m.st. Warszawy",
     "is_registry_verified": False,

@@ -21,7 +21,7 @@ ZIELONA_AUTO_SZKOLA_SCHOOL: dict[str, Any] = {
     "email": "biuro@zielona-auto-szkola.example",
     "website": "https://zielona-auto-szkola.example/",
     "image_url": "",
-    "opening_hours": "Biuro: godziny niepodane publicznie",
+    "opening_hours": "Biuro: pon.-pt. 9:00-16:00",
     "pass_rate": 0,
     "registry_authority": "Prezydent m.st. Warszawy",
     "is_registry_verified": False,

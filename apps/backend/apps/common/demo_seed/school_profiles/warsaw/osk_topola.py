@@ -22,11 +22,7 @@ OSK_TOPOLA_SCHOOL: dict[str, Any] = {
     "email": "biuro@osk-topola.example",
     "website": "https://osk-topola.example/",
     "image_url": "",
-    "opening_hours": (
-        "Biuro główne: ul. Przykładowa 1\n"
-        "Punkt przy WORD: ul. Przykładowa 2\n"
-        "Jazdy: 7 dni w tygodniu 6:00-22:00"
-    ),
+    "opening_hours": "Biuro: pon.-pt. 9:00-17:00\nJazdy: 7 dni w tygodniu 6:00-22:00",
     "pass_rate": 0,
     "registry_authority": "Prezydent m.st. Warszawy",
     "is_registry_verified": False,

@@ -19,11 +19,7 @@ MOTO_BRZEG_SCHOOL: dict[str, Any] = {
     "email": "biuro@moto-brzeg.example",
     "website": "https://moto-brzeg.example/",
     "image_url": "",
-    "opening_hours": (
-        "Biuro: ul. Przykładowa 1, pon.-pt. 9:00-19:00\n"
-        "Punkty kontaktowe: ul. Przykładowa 2, "
-        "ul. Przykładowa 3"
-    ),
+    "opening_hours": "Biuro: pon.-pt. 9:00-19:00",
     "pass_rate": 0,
     "registry_authority": "Prezydent m.st. Warszawy",
     "is_registry_verified": False,

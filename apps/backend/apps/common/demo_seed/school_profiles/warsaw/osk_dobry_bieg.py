@@ -20,10 +20,7 @@ OSK_DOBRY_BIEG_SCHOOL: dict[str, Any] = {
     "email": "biuro@osk-dobry-bieg.example",
     "website": "https://osk-dobry-bieg.example/",
     "image_url": "",
-    "opening_hours": (
-        "Biuro: ul. Przykładowa 1\n"
-        "Punkty konsultacyjne: Mokotów, Grochów, Gocław i Bielany"
-    ),
+    "opening_hours": "Biuro: pon.-pt. 10:00-18:00",
     "pass_rate": 0,
     "registry_authority": "Prezydent m.st. Warszawy",
     "is_registry_verified": False,

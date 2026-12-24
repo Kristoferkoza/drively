@@ -23,7 +23,7 @@ VISTULA_DRIVING_SCHOOL_SCHOOL: dict[str, Any] = {
     "email": "biuro@vistula-driving-school.example",
     "website": "https://vistula-driving-school.example/",
     "image_url": "",
-    "opening_hours": ("Kontakt: telefon, WhatsApp i email\n" "Druga lokalizacja: ul. Przykładowa 2"),
+    "opening_hours": "Kontakt: telefon, WhatsApp i e-mail",
     "pass_rate": 0,
     "registry_authority": "Prezydent m.st. Warszawy",
     "is_registry_verified": False,
