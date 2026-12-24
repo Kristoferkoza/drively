@@ -18,10 +18,11 @@ say) is protected by the tenant floor, its module gate and the data scope, not b
 the tag. Columns are filtered only where a serializer or an export names the
 level it reads and asks the one policy,
 `can_read_sensitivity(membership, sensitivity, module=...)` in
-`apps/backend/apps/schools/sensitivity.py`. Today that is two places: the
-financial fields of the student list (`serializers/students.py`, FINANCIAL) and
-the finance CSV, whose name and e-mail columns need PERSONAL on `students`
-(`services/finance_csv.py`, through `can_export_data`).
+`apps/backend/apps/schools/sensitivity.py`. Today that is three places: the
+financial fields of the student list (`serializers/students.py`, FINANCIAL), and
+the finance overview (`services/finance_reports.py`) and its CSV
+(`services/finance_csv.py`, through `can_export_data`), whose name and e-mail
+columns need PERSONAL on `students`.
 
 A new sensitive column is therefore protected by adding that call where the
 column is serialized, with a test on the refusal, not by tagging the model.

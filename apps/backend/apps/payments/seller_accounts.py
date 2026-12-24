@@ -105,15 +105,16 @@ def submit_school_company_data(
 ) -> PaymentSellerAccount:
     """Records the numbers a school gives, and puts it in the queue to approve.
 
-    Submitting is not approving, and re-submitting takes an approval away: what was approved was the previous set of numbers, and a bank account that changes unnoticed is how money goes to the wrong place.
+    Submitting is not approving, and re-submitting takes an approval away: what was approved was the previous set of numbers, and a bank account that changes unnoticed is how money goes to the wrong place. An account the operator switched off stays off.
     """
     seller_account = ensure_school_seller_account(school)
     seller_account.tax_id = validate_tax_id(tax_id)
     seller_account.registry_id = validate_registry_id(registry_id)
     seller_account.bank_account = validate_bank_account(bank_account)
     seller_account.company_data_submitted_at = timezone.now()
-    seller_account.status = PaymentSellerAccountStatus.NEEDS_VERIFICATION
-    seller_account.onboarding_status = PaymentSellerOnboardingStatus.PENDING
+    if seller_account.status != PaymentSellerAccountStatus.DISABLED:
+        seller_account.status = PaymentSellerAccountStatus.NEEDS_VERIFICATION
+        seller_account.onboarding_status = PaymentSellerOnboardingStatus.PENDING
     seller_account.save(
         update_fields=[
             "tax_id",

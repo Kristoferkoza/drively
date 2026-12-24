@@ -67,7 +67,7 @@ def test_school_finances_overview_lists_payments_and_summaries():
     create_membership(
         manager,
         school,
-        {"canViewFinances": True},
+        {"canViewFinances": True, "canViewStudents": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
     paid_enrollment = create_enrollment(
@@ -455,7 +455,7 @@ def test_school_finances_overview_paginates_payments_without_limiting_summary():
     create_membership(
         manager,
         school,
-        {"canViewFinances": True},
+        {"canViewFinances": True, "canViewStudents": True},
         data_scope=SchoolStaffDataScope.SCHOOL,
     )
 
@@ -491,6 +491,33 @@ def test_school_finances_overview_paginates_payments_without_limiting_summary():
     )
     assert response.data["summary"]["overdueCount"] == 3
     assert response.data["summary"]["outstandingAmount"] == 9003
+
+
+def test_the_overview_hides_who_paid_from_a_bookkeeper_without_the_student_list():
+    school = create_school("OSK Same Finanse")
+    bookkeeper = create_user("finance-only@example.com")
+    create_membership(
+        bookkeeper, school, {"canViewFinances": True}, data_scope=SchoolStaffDataScope.SCHOOL
+    )
+    create_enrollment(
+        user=create_user("hidden-payer@example.com", first_name="Ewa", last_name="Ukryta"),
+        school=school,
+        category="B",
+        course_label="Kurs B",
+        status="ACTIVE",
+        started_at=date(2026, 1, 10),
+        total_price=3200,
+    )
+
+    response = authenticated_client(bookkeeper).get(
+        f"/api/v1/schools/memberships/{school.uuid}/finances/"
+    )
+
+    assert response.status_code == 200
+    [payment] = response.data["payments"]
+    assert payment["totalPrice"] == 3200
+    assert payment["studentName"] == ""
+    assert payment["studentEmail"] == ""
 
 
 def test_school_finances_export_requires_finance_permission():

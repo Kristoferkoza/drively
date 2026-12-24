@@ -111,7 +111,7 @@ describe('SchoolWorkSectionScreen', () => {
 
         renderWithProviders(<SchoolWorkSectionScreen />);
 
-        expect(screen.getByText('W przygotowaniu')).toBeTruthy();
+        expect(screen.getByText('Tylko w przeglądarce')).toBeTruthy();
         expect(screen.getByText(/w panelu szkoły w przeglądarce/)).toBeTruthy();
         // The way out is not confined to the refusals: this branch can be
         // a stack root too, so it carries the same button.

@@ -28,6 +28,7 @@ from ..selectors.finances import (
     apply_school_finance_filters,
     get_school_finance_enrollments,
 )
+from ..sensitivity import DataSensitivity, can_read_sensitivity
 from .payments import (
     count_course_settlement,
     get_finance_payment_amount,
@@ -293,12 +294,16 @@ def build_school_finance_overview_payload(membership, params):
     total_count = len(rows)
     offset, limit = params["offset"], params["limit"]
     school_wide = membership.data_scope == SchoolStaffDataScope.SCHOOL
+    payments = rows[offset : offset + limit]
+    # Same ceiling as the CSV: granting the books is not granting the address book.
+    if not can_read_sensitivity(membership, DataSensitivity.PERSONAL, module="students"):
+        payments = [{**row, "studentName": "", "studentEmail": ""} for row in payments]
 
     return {
         "summary": build_finance_summary(rows),
         "monthlyRevenue": build_finance_monthly_revenue(rows),
         "categoryTotals": build_finance_category_totals(rows),
-        "payments": rows[offset : offset + limit],
+        "payments": payments,
         "paymentsTotalCount": total_count,
         # Off with the marketplace, like the settlement tab: payouts from the platform do not exist then.
         "settlement": (

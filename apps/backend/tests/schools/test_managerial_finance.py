@@ -360,7 +360,6 @@ def test_settlements_separate_what_is_owed_from_what_arrived(school):
     assert settlements["paidAmount"] == 900
     # A cancelled payout is neither owed nor received.
     assert settlements["paidCount"] == 1
-    assert settlements["lastPaidAt"] is not None
 
 
 def test_one_school_never_sees_another_schools_money(school):

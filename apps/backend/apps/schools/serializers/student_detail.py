@@ -218,7 +218,7 @@ class SchoolStudentDetailSerializer(SchoolStudentListItemSerializer):
 
     @extend_schema_field(SchoolStudentTimelineItemSerializer(many=True))
     def get_timeline(self, enrollment):
-        timeline = build_school_student_timeline(enrollment)
+        timeline = build_school_student_timeline(enrollment, show_amounts=self._can_read_money())
         return SchoolStudentTimelineItemSerializer(timeline, many=True).data
 
     @extend_schema_field(SchoolStudentWaitEstimateSerializer)

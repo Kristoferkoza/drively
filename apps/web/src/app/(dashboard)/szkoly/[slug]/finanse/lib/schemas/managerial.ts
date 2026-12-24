@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { createRawSchema, dateTimeSchema } from '@/lib/schemas/transforms';
+import { createRawSchema } from '@/lib/schemas/transforms';
 import { formatCountPl } from '@/utils/pluralize-pl';
 
 // Its own schema file and its own endpoint, because these numbers describe the
@@ -48,7 +48,6 @@ const managerialFinanceSchema = z.object({
             inProgressCount: z.number(),
             paidAmount: z.number(),
             paidCount: z.number(),
-            lastPaidAt: dateTimeSchema.nullable(),
         })
         .nullable(),
 });

@@ -7,7 +7,7 @@ from django.conf import settings
 from django.db.models import Count, Sum
 
 from apps.payments.choices import PaymentComplaintStatus, PaymentPayoutStatus
-from apps.payments.models import PaymentComplaint, PaymentPayout
+from apps.payments.models import PaymentComplaint
 from apps.payments.seller_accounts import find_school_seller_account
 from apps.payments.settlements import get_seller_payout_totals
 
@@ -175,23 +175,15 @@ def _settlements(school) -> dict:
             "inProgressCount": 0,
             "paidAmount": 0,
             "paidCount": 0,
-            "lastPaidAt": None,
         }
 
     in_progress = get_seller_payout_totals(seller_account, *IN_PROGRESS_PAYOUT_STATUSES)
     paid = get_seller_payout_totals(seller_account, PaymentPayoutStatus.PAID)
-    last_paid = (
-        PaymentPayout.objects.filter(seller_account=seller_account, status=PaymentPayoutStatus.PAID)
-        .order_by("-paid_at")
-        .values_list("paid_at", flat=True)
-        .first()
-    )
     return {
         "inProgressAmount": in_progress["amount"],
         "inProgressCount": in_progress["count"],
         "paidAmount": paid["amount"],
         "paidCount": paid["count"],
-        "lastPaidAt": last_paid,
     }
 
 

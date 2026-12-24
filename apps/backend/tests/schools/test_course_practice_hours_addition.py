@@ -73,7 +73,7 @@ def test_the_course_history_says_who_added_how_many_and_why():
     client, school, enrollment, _office = _setup()
     client.post(_url(school, enrollment), _payload(hours="1.5"), format="json")
 
-    events = build_school_student_timeline(load_student_card(enrollment))
+    events = build_school_student_timeline(load_student_card(enrollment), show_amounts=True)
 
     added = [event for event in events if event["type"] == "PRACTICE_HOURS_ADDED"]
     assert len(added) == 1
@@ -105,7 +105,7 @@ def test_the_history_keeps_the_amount_out_of_a_view_without_money():
     client, school, enrollment, _office = _setup(total_price=3000)
     client.post(_url(school, enrollment), _payload(amount=400, dueOn="2026-11-15"), format="json")
 
-    events = build_school_student_timeline(load_student_card(enrollment))
+    events = build_school_student_timeline(load_student_card(enrollment), show_amounts=True)
 
     added = next(event for event in events if event["type"] == "PRACTICE_HOURS_ADDED")
     assert "zł" not in added["description"]

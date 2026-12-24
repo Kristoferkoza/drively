@@ -1357,6 +1357,9 @@ def test_an_override_with_a_reason_is_recorded_as_its_own_history_event():
         "created_at"
     )
     assert history.action == "PREFERENCE_OVERRIDE"
+    # The learner picked someone else, so both sides hear about the school's decision.
+    assert UserNotification.objects.filter(user=student).exists()
+    assert UserNotification.objects.filter(user=other.user).exists()
 
 
 def test_a_learner_accepting_a_proposal_is_seated_without_a_reason():

@@ -18,7 +18,9 @@ from ..selectors.course_offers import count_taken_seats
 from ..services.offer_verification import (
     clear_offer_verification,
     collect_verification_reset_fields,
+    drop_verification_if_variants_changed,
     is_offer_comparable,
+    snapshot_verified_variants,
     sync_offer_scope,
 )
 from .course_variants import PRICE_REQUIRED, SchoolCourseVariantManagementSerializer
@@ -169,7 +171,7 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
                 "Tylko jeden wariant kursu może być oznaczony jako domyślny.",
                 code="multiple_default_variants",
             )
-        names = [variant["name"].strip().lower() for variant in value]
+        names = [variant["name"].strip().lower() for variant in value if "name" in variant]
         if len(names) != len(set(names)):
             raise serializers.ValidationError(
                 "Nazwy wariantów kursu muszą być unikalne.", code="duplicate_variant_names"
@@ -254,6 +256,7 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         variants_data = validated_data.pop("variants", None)
         scope_items_data = validated_data.pop("scopeItems", None)
         category = validated_data.pop("category", None)
+        changed_category = category is not None and category != instance.category
         if category is not None:
             instance.category = category
 
@@ -287,10 +290,14 @@ class SchoolCourseOfferWriteSerializer(serializers.Serializer):
         # though it lives in another table.
         if scope_items_data is not None:
             changed_verified_fields.append("scope_items")
+        if changed_category:
+            changed_verified_fields.append("category")
         if changed_verified_fields:
             clear_offer_verification(instance)
 
         instance.save()
+        variants_before = snapshot_verified_variants(instance)
         self._sync_variants(instance, variants_data)
+        drop_verification_if_variants_changed(instance, variants_before)
         sync_offer_scope(instance, scope_items_data)
         return instance

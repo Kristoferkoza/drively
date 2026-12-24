@@ -143,7 +143,9 @@ może się oprzeć. Panel szkoły w ogóle nie ma takiego pola; ustawia je osobn
 endpoint dostępny wyłącznie dla zespołu Drively.
 
 **Edycja pola porównywanego zdejmuje weryfikację.** Zmiana ceny, godzin, rat,
-źródła ceny, daty startu albo zakresu cofa ofertę do stanu niesprawdzonej.
+źródła ceny, daty startu, kategorii albo zakresu cofa ofertę do stanu
+niesprawdzonej. Tak samo działa dodanie i usunięcie wariantu oraz zmiana jego
+ceny, godzin, domyślności lub aktywności, bo to wariant płaci kupujący.
 Bez tego „zweryfikowana" po cichu znaczyłoby „kiedyś było prawdą", co jest
 gorsze od braku odznaki, bo ktoś na tym oprze decyzję.
 

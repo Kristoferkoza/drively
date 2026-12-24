@@ -152,7 +152,7 @@ jak w oknie planowania jazdy.
 
 Telefon dostaje dwa z tych filtrów, wybrane pod czynność wykonywaną w ruchu:
 **wyszukiwanie** (imię, nazwisko, e-mail albo telefon; imię i nazwisko można wpisać razem, bo każde słowo szuka się osobno) oraz **status kursanta**
-jako cztery przełączniki: wszyscy, aktywni, zawieszeni, nieaktywni.
+jako cztery przełączniki: „Wszyscy”, „Aktywni”, „Zawieszeni” i „Zakończeni”.
 
 Oba pytają backend, a nie przeglądają wczytanej strony. Lista jest cięta na stu
 wierszach, więc filtrowanie lokalne przeszukałoby pierwszą setkę i po cichu
@@ -221,7 +221,7 @@ zakladki:
 
 - **Podsumowanie** - wartość kursu, postęp, ryzyka i notatki szkoły. Start kursu i najbliższą lekcję podaje karta u góry, więc podsumowanie ich nie powtarza. Zamknięty kurs zaczyna się od bloku „Kurs zamknięty”: powód zamknięcia, data, stan zaświadczenia o ukończeniu (numer i data wydania albo „niewydane”) i zwrotu profilu PKK do starostwa, z przejściem do formalności.
 - **Instruktor** - obecne przypisanie, propozycje przypisania, szacowany czas oczekiwania (tylko dla kursanta, który nie ma jeszcze instruktora), historia zmian oraz jedna z dwoch drog dalej, zalezna od tego, co wybral kursant. Kursant, ktory oddal wybor szkole, dostaje instruktora przypisaniem. Kursant, ktory wskazal instruktora, dostaje wlasnie jego; przypisanie kogos innego wymaga jego zgody, czyli propozycji, a gdy szkola musi zdecydowac mimo wszystko (na przyklad wybrany instruktor odszedl), podaje powod, ktory zostaje w historii kursu jako osobne zdarzenie "Przypisano wbrew wyborowi kursanta". Zgoda kursanta na propozycje przypisuje instruktora sama i o zaden powod juz nie pyta. Zapis bez zmiany instruktora (sama notatka) nie pyta o powod i nie wysyla kursantowi powiadomienia, a potwierdzenie mowi o tym wprost. Czekająca propozycja stoi zaraz pod przypisaniem, a ryzyko „Propozycja instruktora czeka na decyzję” prowadzi wprost do niej. Przypisanie z panelu, które zmienia instruktora, anuluje czekającą propozycję z wpisem w historii, bo późna zgoda kursanta cofnęłaby nowszą decyzję biura; sama notatka propozycji nie rusza. Przycisk „Zadzwoń do instruktora” nie pokazuje się instruktorowi, który jest przypisany do tego kursanta: backend oznacza to polem `instructor.isViewer`.
-- **Lekcje** - podsumowanie jazd, saldo godzin praktyki i jazdy kursu: najpierw te, które jeszcze się nie skończyły, od najbliższej, niżej minione, od najnowszej. Kolejność ustala backend. Jazdę prowadzoną przez osobę oglądającą kartę oznacza plakietka „Twoja jazda” (pole `isOwnLesson`).
+- **Jazdy** - podsumowanie jazd, saldo godzin praktyki i jazdy kursu: najpierw te, które jeszcze się nie skończyły, od najbliższej, niżej minione, od najnowszej. Kolejność ustala backend. Jazdę prowadzoną przez osobę oglądającą kartę oznacza plakietka „Twoja jazda” (pole `isOwnLesson`).
 - **Formalnosci** - checklista gotowosci, dokumenty, platnosci i egzaminy kursanta.
 - **Historia** - os czasu kursu zbudowana ze zdarzen kursu, platnosci, instruktora, dokumentow, jazd i egzaminow.
 
@@ -510,7 +510,7 @@ a lista pokazuje nowy status.
 
 ## Saldo godzin praktyki
 
-Zakladka **Lekcje** pokazuje saldo godzin praktyki: liczbe godzin wymaganych w
+Zakladka **Jazdy** pokazuje saldo godzin praktyki: liczbe godzin wymaganych w
 kursie, zrealizowanych, zaplanowanych, odwolanych i pozostalych. Obok pokazuje
 aktywne salda dodatkowych godzin jazd doszkalajacych w tej samej kategorii oraz
 osobna metryke **nieobecnosci**.
@@ -522,7 +522,7 @@ termin, którą zastąpiła nowa, się w nich nie liczy.
 
 Gdy godziny z kursu się kończą, a kursant chce jeździć dalej, biuro dopisuje je
 na karcie kursanta przyciskiem **Dodaj godziny jazd** w karcie salda godzin
-(zakładka „Lekcje”). Podaje liczbę godzin (od 0,5 do 20, co pół godziny) i powód,
+(zakładka „Jazdy”). Podaje liczbę godzin (od 0,5 do 20, co pół godziny) i powód,
 a jeśli kursant za nie płaci, także kwotę w pełnych złotych i termin raty.
 
 - Limit praktyki kursu rośnie o dodane godziny, najwyżej do 100. Planowanie jazdy
@@ -542,7 +542,7 @@ a jeśli kursant za nie płaci, także kwotę w pełnych złotych i termin raty.
 
 ## Planowanie jazd z karty kursanta
 
-Z zakladki **Lekcje** pracownik, ktory moze zarzadzac jazdami, otwiera to samo okno
+Z zakladki **Jazdy** pracownik, ktory moze zarzadzac jazdami, otwiera to samo okno
 planowania co w module lekcji, ale juz zawezone do biezacego kursu i kategorii, z
 instruktorem ustawionym domyslnie na obecnie przypisanego. Instruktorów i pojazdy
 tej kategorii zawęża backend (parametr `category` opcji planowania), a karta nie
@@ -553,7 +553,7 @@ notatke po jezdzie.
 
 Liste jazd obsluguje tez akcje **Nieobecnosc** dla zaplanowanej jazdy - zamyka ja
 bez zwiekszania postepu praktyki, z opcjonalna notatka. Nieobecnosci widac w
-przeszlych jazdach, na zakladce **Lekcje** i jako metryke w saldzie godzin.
+przeszlych jazdach, na zakladce **Jazdy** i jako metryke w saldzie godzin.
 
 ## Dokumenty, egzaminy i platnosci
 

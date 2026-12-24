@@ -33,6 +33,18 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
     lessons = visible_to(lessons, membership, owner_field="instructor")
     lessons = lessons.select_related("instructor__user").order_by("instructor_id")
 
+    # A lesson can bring in an instructor of another branch, whose rate this reader may neither
+    # see nor set, so money follows the roster's scope while hours follow the lesson's.
+    priced_instructor_ids = (
+        set(
+            apply_staff_scope(
+                SchoolStaffMembership.objects.filter(school=membership.school), membership
+            ).values_list("pk", flat=True)
+        )
+        if show_amounts
+        else set()
+    )
+
     totals: dict[int, dict] = {}
     for lesson in lessons:
         instructor = lesson.instructor
@@ -49,21 +61,20 @@ def build_instructor_settlements(membership, *, date_from, date_to) -> dict:
         instructor = entry["membership"]
         user = instructor.user
         hours = entry["hours"].quantize(Decimal("0.01"))
-        rate = instructor.hourly_rate
-        amount = (
-            int((hours * Decimal(rate)).quantize(Decimal(1))) if show_amounts and rate else None
-        )
+        shows_rate = instructor.pk in priced_instructor_ids
+        rate = instructor.hourly_rate if shows_rate else None
+        amount = int((hours * Decimal(rate)).quantize(Decimal(1))) if rate else None
         rows.append(
             {
                 "instructorUuid": user.uuid,
                 "instructorName": get_user_display_name(user),
                 "lessonCount": entry["lessonCount"],
                 "hours": hours,
-                "hourlyRate": rate if show_amounts else None,
+                "hourlyRate": rate,
                 "amount": amount,
                 # Said out loud so the panel can explain a blank instead of
                 # rendering an unexplained gap.
-                "rateMissing": show_amounts and not rate,
+                "rateMissing": shows_rate and not rate,
             }
         )
 

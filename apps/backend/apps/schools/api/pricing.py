@@ -17,6 +17,10 @@ from ..serializers.pricing import (
     SchoolCourseOfferWriteSerializer,
 )
 from ..services.course_offers import deactivate_course_offer
+from ..services.offer_verification import (
+    drop_verification_if_variants_changed,
+    snapshot_verified_variants,
+)
 from .memberships import get_school_pricing_management_membership, get_school_pricing_membership
 
 
@@ -138,7 +142,9 @@ class SchoolCourseVariantCreateView(APIView):
         offer = _locked_offer(membership, offer_uuid)
         serializer = SchoolCourseVariantWriteSerializer(data=request.data, context={"offer": offer})
         serializer.is_valid(raise_exception=True)
+        variants_before = snapshot_verified_variants(offer)
         serializer.save()
+        drop_verification_if_variants_changed(offer, variants_before)
         return _written_offer_response(offer, status.HTTP_201_CREATED)
 
 
@@ -163,11 +169,15 @@ class SchoolCourseVariantDetailView(APIView):
             variant, data=request.data, partial=True, context={"offer": offer}
         )
         serializer.is_valid(raise_exception=True)
+        variants_before = snapshot_verified_variants(offer)
         serializer.save()
+        drop_verification_if_variants_changed(offer, variants_before)
         return _written_offer_response(offer)
 
     @transaction.atomic
     def delete(self, request, school_uuid, offer_uuid, variant_uuid):
-        _offer, variant = self._locked_variant(request, school_uuid, offer_uuid, variant_uuid)
+        offer, variant = self._locked_variant(request, school_uuid, offer_uuid, variant_uuid)
+        variants_before = snapshot_verified_variants(offer)
         variant.delete()
+        drop_verification_if_variants_changed(offer, variants_before)
         return Response(status=status.HTTP_204_NO_CONTENT)

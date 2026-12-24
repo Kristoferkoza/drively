@@ -10,8 +10,11 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    Branch,
     OfficeTask,
     OfficeTaskStatus,
+    SchoolStaffDataScope,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import (
     INSTRUCTOR_WORK_PERMISSIONS,
@@ -151,3 +154,118 @@ def test_tasks_never_cross_schools():
     response = client.get(TASKS_URL.format(uuid=school.uuid))
 
     assert response.data["tasks"] == []
+
+
+def test_a_branch_office_cannot_name_a_student_of_another_branch():
+    school = create_school("OSK Zadania Oddzialy")
+    here = Branch.objects.create(school=school, name="Tu")
+    there = Branch.objects.create(school=school, name="Tam")
+    office = create_membership(
+        create_user("task-branch-office@example.com"),
+        school,
+        OWNER_WORK_PERMISSIONS,
+        data_scope=SchoolStaffDataScope.BRANCHES,
+    )
+    office.branches.set([here])
+    enrollment = create_enrollment(
+        user=create_user("task-other-branch@example.com"),
+        school=school,
+        branch=there,
+        category="B",
+        course_label="Standardowy",
+        status="ACTIVE",
+        started_at=timezone.localdate(),
+    )
+
+    response = authenticated_client(office.user).post(
+        TASKS_URL.format(uuid=school.uuid),
+        {"title": "Zadzwonić", "courseUuid": str(enrollment.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"]["courseUuid"] == "student_not_found"
+    assert not OfficeTask.objects.exists()
+
+
+@pytest.mark.parametrize(
+    "status",
+    [
+        SchoolStaffMembershipStatus.PENDING,
+        SchoolStaffMembershipStatus.SUSPENDED,
+        SchoolStaffMembershipStatus.REVOKED,
+    ],
+)
+def test_a_task_goes_only_to_somebody_who_works_here(status):
+    school = create_school("OSK Zadania Kadra")
+    client, _ = _client(school, "assigner", OWNER_WORK_PERMISSIONS)
+    _, colleague = _client(school, "gone", INSTRUCTOR_WORK_PERMISSIONS)
+    colleague.status = status
+    colleague.save(update_fields=["status"])
+
+    response = client.post(
+        TASKS_URL.format(uuid=school.uuid),
+        {"title": "Odebrać auto", "assigneeUuid": str(colleague.user.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["codes"]["assigneeUuid"] == "staff_member_not_found"
+    assert not OfficeTask.objects.exists()
+
+
+def test_a_task_cannot_go_to_the_staff_of_another_school():
+    school = create_school("OSK Zadania Nasza")
+    client, _ = _client(school, "ours", OWNER_WORK_PERMISSIONS)
+    _, stranger = _client(create_school("OSK Zadania Cudza"), "theirs", OWNER_WORK_PERMISSIONS)
+
+    response = client.post(
+        TASKS_URL.format(uuid=school.uuid),
+        {"title": "Odebrać auto", "assigneeUuid": str(stranger.user.uuid)},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert not OfficeTask.objects.exists()
+
+
+@pytest.mark.parametrize(
+    ("who", "expected"),
+    [("reader", 403), ("suspended", 404), ("stranger", 404)],
+)
+def test_writing_tasks_is_refused_to_whoever_does_not_run_this_office(who, expected):
+    school = create_school("OSK Zadania Odmowa")
+    task = OfficeTask.objects.create(school=school, title="Zamówić druki")
+    if who == "stranger":
+        client, _ = _client(create_school("OSK Zadania Inna"), who, OWNER_WORK_PERMISSIONS)
+    elif who == "suspended":
+        client, membership = _client(school, who, OWNER_WORK_PERMISSIONS)
+        membership.status = SchoolStaffMembershipStatus.SUSPENDED
+        membership.save(update_fields=["status"])
+    else:
+        client, _ = _client(school, who, {"canViewStudents": True})
+
+    created = client.post(TASKS_URL.format(uuid=school.uuid), {"title": "Nowe"}, format="json")
+    closed = client.patch(
+        TASK_URL.format(uuid=school.uuid, task=task.uuid), {"done": True}, format="json"
+    )
+
+    assert created.status_code == expected
+    assert closed.status_code == expected
+    task.refresh_from_db()
+    assert task.status == OfficeTaskStatus.OPEN
+    assert OfficeTask.objects.count() == 1
+
+
+def test_a_task_of_another_school_is_not_found_under_ones_own_address():
+    school = create_school("OSK Zadania Adres")
+    client, _ = _client(school, "address", OWNER_WORK_PERMISSIONS)
+    foreign = OfficeTask.objects.create(school=create_school("OSK Obok"), title="Cudze")
+
+    response = client.patch(
+        TASK_URL.format(uuid=school.uuid, task=foreign.uuid), {"done": True}, format="json"
+    )
+
+    assert response.status_code == 404
+    foreign.refresh_from_db()
+    assert foreign.status == OfficeTaskStatus.OPEN

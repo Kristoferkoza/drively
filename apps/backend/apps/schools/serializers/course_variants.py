@@ -60,9 +60,15 @@ class SchoolCourseVariantManagementSerializer(serializers.ModelSerializer):
         }
 
     def validate(self, attrs):
-        # A new variant sent without a price would take the model's default of 0 zł.
-        if not attrs.get("uuid") and "price" not in attrs:
-            raise serializers.ValidationError({"price": PRICE_REQUIRED}, code="price_required")
+        # A partial write skips the missing fields of a nested variant, and a new one would then
+        # take the model's defaults: no name and a price of 0 zł.
+        if not attrs.get("uuid"):
+            if "name" not in attrs:
+                raise serializers.ValidationError(
+                    {"name": "Podaj nazwę wariantu."}, code="name_required"
+                )
+            if "price" not in attrs:
+                raise serializers.ValidationError({"price": PRICE_REQUIRED}, code="price_required")
         return attrs
 
 

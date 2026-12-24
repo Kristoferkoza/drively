@@ -416,3 +416,33 @@ def test_school_service_partial_update_is_judged_with_the_stored_fields(payload,
     service.refresh_from_db()
     assert service.max_quantity == 10
     assert service.available_standalone is True
+
+
+@pytest.mark.parametrize(
+    ("payload", "field"),
+    [
+        ({"standalonePrice": 3_000_000_000}, "standalonePrice"),
+        ({"courseAddonPrice": 21_474_837}, "courseAddonPrice"),
+        (
+            {"standaloneDiscountRules": [{"minQuantity": 1, "unitPrice": 21_474_837}]},
+            "standaloneDiscountRules",
+        ),
+    ],
+)
+def test_a_service_price_must_fit_the_order_total_at_the_largest_quantity(payload, field):
+    school = create_school("OSK Usługi Granice")
+    manager = create_user("services-limits@example.com")
+    create_membership(manager, school, OWNER_WORK_PERMISSIONS)
+    client = authenticated_client(manager)
+    url = f"/api/v1/schools/memberships/{school.uuid}/services/"
+    body = {"name": "Jazda", "standalonePrice": 200, "availableStandalone": True}
+
+    refused = client.post(url, {**body, **payload}, format="json")
+    stored = client.post(url, body, format="json")
+    edited = client.patch(f"{url}{stored.data['uuid']}/", payload, format="json")
+
+    assert refused.status_code == 400
+    assert field in refused.data
+    assert edited.status_code == 400
+    assert field in edited.data
+    assert client.get(url).data[0]["standalonePrice"] == 200

@@ -55,9 +55,9 @@ export const LessonRelaySection = () => {
 
     return (
         <section id="jazda" aria-labelledby="relay-title">
-            <h2 id="relay-title" className="sr-only">
+            <Heading level={2} id="relay-title" className="sr-only">
                 Jeden wpis, trzy ekrany
-            </h2>
+            </Heading>
 
             <div
                 ref={sceneRef}

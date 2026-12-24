@@ -11,6 +11,7 @@ from apps.schools.models import (
     CourseOfferScopeItem,
     SchoolCourseOffer,
     SchoolCourseOfferScope,
+    SchoolCourseVariant,
 )
 from apps.schools.permissions import OWNER_WORK_PERMISSIONS
 from apps.schools.services.offer_verification import is_offer_comparable, verify_offer
@@ -244,3 +245,55 @@ def test_the_panel_list_tells_the_school_which_offers_are_comparable():
     # The unverified one still appears: invisible and incomparable are different
     # answers, and hiding it would punish the school for Drively's queue.
     assert by_uuid[str(bare.uuid)]["isVerified"] is False
+
+
+@pytest.mark.parametrize("write", ["add", "reprice", "remove", "nested"])
+def test_changing_what_a_variant_costs_withdraws_the_verification(write):
+    school = create_school("OSK Wariant")
+    offer = _offer(school, price_source=CourseOfferPriceSource.PRICE_LIST)
+    variant = SchoolCourseVariant.objects.create(
+        course_offer=offer, name="Standard", price=3900, theory_hours=30, practice_hours=30
+    )
+    verify_offer(
+        offer=offer, verified_by=create_user("variant-reviewer@example.com", is_staff=True)
+    )
+    client = _manager_client(school, "variant-manager@example.com")
+    variants_url = f"{_offer_url(school, offer)}variants/"
+    new_variant = {"name": "Weekend", "price": 4300, "theoryHours": 30, "practiceHours": 30}
+
+    response = {
+        "add": lambda: client.post(variants_url, new_variant, format="json"),
+        "reprice": lambda: client.patch(
+            f"{variants_url}{variant.uuid}/", {"price": 4500}, format="json"
+        ),
+        "remove": lambda: client.delete(f"{variants_url}{variant.uuid}/"),
+        "nested": lambda: client.patch(
+            _offer_url(school, offer),
+            {"variants": [{"uuid": str(variant.uuid), "price": 4500}]},
+            format="json",
+        ),
+    }[write]()
+
+    assert response.status_code in (200, 201, 204), response.content
+    offer.refresh_from_db()
+    assert offer.verified_at is None
+
+
+def test_renaming_a_variant_keeps_the_verification():
+    school = create_school("OSK Nazwa Wariantu")
+    offer = _offer(school, price_source=CourseOfferPriceSource.PRICE_LIST)
+    variant = SchoolCourseVariant.objects.create(
+        course_offer=offer, name="Standard", price=3900, theory_hours=30, practice_hours=30
+    )
+    verify_offer(offer=offer, verified_by=create_user("rename-variant@example.com", is_staff=True))
+    client = _manager_client(school, "rename-variant-manager@example.com")
+
+    response = client.patch(
+        f"{_offer_url(school, offer)}variants/{variant.uuid}/",
+        {"name": "Kurs podstawowy"},
+        format="json",
+    )
+
+    assert response.status_code == 200
+    offer.refresh_from_db()
+    assert offer.verified_at is not None

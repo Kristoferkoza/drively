@@ -175,12 +175,26 @@ SETTLEMENT_SCOPE_REASON = (
 )
 
 
+SELLER_ACCOUNT_SCOPE_REASON = (
+    "Dane firmy i rachunek wypłat należą do całej szkoły, a nie do oddziału, więc wymagają zakresu "
+    "danych całej szkoły. Twój zakres jest węższy."
+)
+
+
 def get_school_wide_finance_membership(user, school_uuid, reason=MANAGERIAL_REPORT_SCOPE_REASON):
     """``finances:view`` plus the reach of the whole school, with a named reason.
 
     Payouts hang off the seller account, which knows no branches, so a page with narrowed revenue beside school-wide payouts would be worse than a refusal that says why.
     """
     membership = get_school_finance_membership(user, school_uuid)
+    if membership.data_scope != SchoolStaffDataScope.SCHOOL:
+        raise PermissionDenied(reason, code="school_wide_scope_required")
+    return membership
+
+
+def get_school_wide_finance_management_membership(user, school_uuid, reason):
+    """``finances:manage`` plus the reach of the whole school, for what belongs to no branch."""
+    membership = get_school_finance_management_membership(user, school_uuid)
     if membership.data_scope != SchoolStaffDataScope.SCHOOL:
         raise PermissionDenied(reason, code="school_wide_scope_required")
     return membership

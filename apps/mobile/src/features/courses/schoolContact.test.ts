@@ -12,7 +12,10 @@ const course = (
 describe('schoolContacts', () => {
     it('sends a learner who can write to the course thread instead of e-mail', () => {
         const contacts = schoolContacts(
-            course(true, { phone: '22 123 45 67', email: 'biuro@autowera.example' }),
+            course(true, {
+                phone: '22 123 45 67',
+                email: 'biuro@autowera.example',
+            }),
         );
 
         expect(contacts.map((contact) => contact.kind)).toEqual([

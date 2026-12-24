@@ -188,6 +188,7 @@ def assign_course_instructor(
     if action in (
         CourseInstructorAssignmentHistoryAction.ASSIGNED,
         CourseInstructorAssignmentHistoryAction.CHANGED,
+        CourseInstructorAssignmentHistoryAction.PREFERENCE_OVERRIDE,
     ):
         notify_about_course_instructor_assignment(enrollment, instructor=instructor)
     return enrollment

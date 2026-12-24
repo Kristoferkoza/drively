@@ -194,8 +194,10 @@ z autorem, czasem i tym, co się zmieniło, a panel administracyjny Django pokaz
 konta i wypłaty tylko do odczytu, żeby nie dało się tego obejść. Tych zdarzeń, jak
 każdego zapisu platformy (dostawca `MANUAL`), nie da się w nim zmienić ani usunąć.
 
-Dane firmy widzi każdy z dostępem do finansów, ale wysłać je może tylko ktoś z
-prawem zarządzania finansami.
+Dane firmy widzi osoba z dostępem do finansów całej szkoły, a wysłać je może tylko
+ktoś z prawem zarządzania finansami w tym samym zasięgu, bo rachunek wypłat jest
+wspólny dla wszystkich oddziałów. Ponowne wysłanie danych nie włącza konta, które
+operator wyłączył.
 
 ## Co szkoła sprzedaje
 
@@ -320,7 +322,8 @@ Stawkę godzinową ustala się **per instruktor**, bo tak umawiają się szkoły
 złotych. Ustala ją na tej karcie osoba z uprawnieniem „Zarządzanie finansami”
 („Ustaw stawkę” albo „Zmień” przy stawce), w tym samym zasięgu, w jakim widzi
 wiersze rozliczenia: księgowość oddziału uzgadnia stawki instruktorów swojego
-oddziału, nie całej firmy. Kwota liczy się z bieżącej stawki, więc zmiana przelicza
+oddziału, nie całej firmy. Gdy jazdę w tym oddziale poprowadził instruktor z innego,
+wiersz pokazuje jego godziny bez stawki i kwoty. Kwota liczy się z bieżącej stawki, więc zmiana przelicza
 wypłaty we wszystkich okresach; puste pole usuwa stawkę. Osoba, która finanse
 tylko widzi, widzi stawki bez możliwości zmiany, a serwer odmawia jej zapisu.
 

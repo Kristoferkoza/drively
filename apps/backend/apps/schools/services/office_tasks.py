@@ -3,9 +3,16 @@
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
-from ..models import CourseEnrollment, OfficeTask, OfficeTaskStatus, SchoolStaffMembership
+from ..models import (
+    CourseEnrollment,
+    OfficeTask,
+    OfficeTaskStatus,
+    SchoolStaffMembership,
+    SchoolStaffMembershipStatus,
+)
 from ..presenters.users import get_user_display_name
 from ..selectors.branch_scope import apply_branch_scope_or_unfiled
+from ..selectors.students import apply_student_scope
 from .branches import resolve_creation_branch
 
 
@@ -70,7 +77,9 @@ def create_office_task(
     assignee = None
     if assignee_uuid:
         assignee = SchoolStaffMembership.objects.filter(
-            school=membership.school, user__uuid=assignee_uuid
+            school=membership.school,
+            user__uuid=assignee_uuid,
+            status=SchoolStaffMembershipStatus.ACTIVE,
         ).first()
         if assignee is None:
             raise DRFValidationError(
@@ -80,11 +89,14 @@ def create_office_task(
 
     enrollment = None
     if course_uuid:
-        # Scoped to the school, so a task cannot quietly point at someone
-        # else's student.
-        enrollment = CourseEnrollment.objects.filter(
-            school=membership.school, uuid=course_uuid
-        ).first()
+        # The creator's own reach, because the answer names the student.
+        enrollment = (
+            apply_student_scope(
+                CourseEnrollment.objects.filter(school=membership.school), membership
+            )
+            .filter(uuid=course_uuid)
+            .first()
+        )
         if enrollment is None:
             raise DRFValidationError(
                 {"courseUuid": "Nie znaleziono kursanta w tej szkole."}, code="student_not_found"

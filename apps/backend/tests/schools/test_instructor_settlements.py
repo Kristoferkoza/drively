@@ -11,8 +11,11 @@ import pytest
 from django.utils import timezone
 
 from apps.schools.models import (
+    Branch,
+    DrivingLesson,
     DrivingLessonStatus,
     SchoolStaffDataScope,
+    SchoolStaffMembershipStatus,
 )
 from apps.schools.permissions import (
     EMPTY_WORK_PERMISSIONS,
@@ -299,3 +302,88 @@ def test_the_manager_agrees_a_rate():
     assert response.status_code == 200
     instructor.refresh_from_db()
     assert instructor.hourly_rate == 55
+
+
+@pytest.mark.parametrize("instructor_branch", ["there", None])
+def test_a_branch_bookkeeper_sees_hours_but_not_the_rate_of_another_branch(instructor_branch):
+    """The lesson took place here, so its hours count; the pay is agreed where the person works."""
+    school = create_school("OSK Rozliczenia Oddzialy")
+    here = Branch.objects.create(school=school, name="Tu")
+    there = Branch.objects.create(school=school, name="Tam")
+    bookkeeper = _staff(school, "branch-books", OWNER_WORK_PERMISSIONS)
+    bookkeeper.data_scope = SchoolStaffDataScope.BRANCHES
+    bookkeeper.save(update_fields=["data_scope"])
+    bookkeeper.branches.set([here])
+    colleague = _rated_instructor(school, "colleague", 50)
+    colleague.branches.set([here])
+    visitor = _rated_instructor(school, "visitor", 90)
+    visitor.branches.set([there] if instructor_branch else [])
+    _completed_lesson(school, visitor, hours=2, slug="visiting")
+    DrivingLesson.objects.filter(school=school).update(branch=here)
+
+    response = _client(bookkeeper).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.status_code == 200
+    rows = {str(row["instructorUuid"]): row for row in response.data["rows"]}
+    visiting = rows[str(visitor.user.uuid)]
+    assert Decimal(visiting["hours"]) > 0
+    assert visiting["hourlyRate"] is None
+    assert visiting["amount"] is None
+    assert visiting["rateMissing"] is False
+    assert rows[str(colleague.user.uuid)]["hourlyRate"] == 50
+    assert response.data["missingRateCount"] == 0
+    assert response.data["totalAmount"] == sum(
+        row["amount"] for row in rows.values() if row["amount"] is not None
+    )
+
+
+@pytest.mark.parametrize(
+    "who",
+    ["stranger", SchoolStaffMembershipStatus.SUSPENDED, SchoolStaffMembershipStatus.REVOKED],
+)
+def test_settlements_do_not_exist_for_whoever_is_not_on_this_staff(who):
+    school = create_school("OSK Rozliczenia Odmowa")
+    instructor = _rated_instructor(school, "refused", 50)
+    if who == "stranger":
+        caller = _staff(create_school("OSK Rozliczenia Obok"), "outsider", OWNER_WORK_PERMISSIONS)
+    else:
+        caller = _staff(school, "former", OWNER_WORK_PERMISSIONS)
+        caller.status = who
+        caller.save(update_fields=["status"])
+    client = _client(caller)
+
+    read = client.get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+    write = client.post(
+        SETTLEMENTS_URL.format(uuid=school.uuid),
+        {"instructorUuid": str(instructor.user.uuid), "hourlyRate": 99},
+        format="json",
+    )
+
+    assert (read.status_code, write.status_code) == (404, 404)
+    instructor.refresh_from_db()
+    assert instructor.hourly_rate == 50
+
+
+def test_a_rate_cannot_be_agreed_for_an_instructor_of_another_school():
+    school = create_school("OSK Rozliczenia Nasza")
+    manager = _staff(school, "own-manager", OWNER_WORK_PERMISSIONS)
+    foreign = _rated_instructor(create_school("OSK Rozliczenia Cudza"), "foreign", 50)
+
+    response = _client(manager).post(
+        SETTLEMENTS_URL.format(uuid=school.uuid),
+        {"instructorUuid": str(foreign.user.uuid), "hourlyRate": 99},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    foreign.refresh_from_db()
+    assert foreign.hourly_rate == 50
+
+
+def test_the_books_alone_do_not_open_the_lesson_hours():
+    school = create_school("OSK Rozliczenia Bez Lekcji")
+    bookkeeper = _staff(school, "books-only", {"canViewFinances": True})
+
+    response = _client(bookkeeper).get(SETTLEMENTS_URL.format(uuid=school.uuid), _period())
+
+    assert response.status_code == 403

@@ -1,6 +1,6 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 
-import { Hammer } from 'lucide-react-native';
+import { Monitor } from 'lucide-react-native';
 
 import { Button, EmptyState, Screen } from '@/components/ui';
 import { useActiveSchool } from '@/features/memberships/ActiveSchoolProvider';
@@ -54,12 +54,10 @@ export default function SchoolWorkSectionPlaceholder() {
                 access={access}
                 deniedDescription="Nie masz uprawnień do tej sekcji lub nie jest ona dostępna."
             >
-                {/* Only a module the backend lists for mobile reaches this branch, so "w przygotowaniu"
-                    is true of it, and the second sentence says where the work is done today. */}
                 <EmptyState
-                    icon={Hammer}
-                    title="W przygotowaniu"
-                    description="Ta sekcja pojawi się w aplikacji wkrótce. Do tego czasu otworzysz ją w panelu szkoły w przeglądarce."
+                    icon={Monitor}
+                    title="Tylko w przeglądarce"
+                    description="Tę sekcję otworzysz w panelu szkoły w przeglądarce."
                 />
             </SchoolGate>
 

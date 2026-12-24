@@ -40,10 +40,8 @@ describe('managerial finance settlements', () => {
                 inProgressCount: 1,
                 paidAmount: 3400,
                 paidCount: 2,
-                lastPaidAt: '2026-09-01T10:00:00Z',
             }),
         );
         assert.equal(parsed.settlements?.paidAmount, 3400);
-        assert.ok(parsed.settlements?.lastPaidAt instanceof Date);
     });
 });

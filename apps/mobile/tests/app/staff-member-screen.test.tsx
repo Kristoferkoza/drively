@@ -45,9 +45,9 @@ const member = (overrides: Record<string, unknown> = {}) =>
         permissions: {},
         joinDate: '2026-08-27',
         categories: ['B', 'B+E'],
-        medicalExamValidUntil: '2027-03-12',
-        psychologicalExamValidUntil: '2026-11-04',
-        instructorLicenceValidUntil: '2026-06-21',
+        medicalExamValidUntil: '2099-03-12',
+        psychologicalExamValidUntil: '2099-11-04',
+        instructorLicenceValidUntil: '2020-06-21',
         ...overrides,
     }) as unknown as Awaited<ReturnType<typeof fetchStaffMember>>;
 
@@ -75,7 +75,7 @@ describe('staff member screen', () => {
 
     it('does not label valid paperwork as expired', async () => {
         mockedFetch.mockResolvedValue(
-            member({ instructorLicenceValidUntil: '2027-06-21' }),
+            member({ instructorLicenceValidUntil: '2099-06-21' }),
         );
 
         renderWithProviders(<StaffMemberScreen />);

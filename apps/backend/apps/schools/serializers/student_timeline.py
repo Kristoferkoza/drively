@@ -28,10 +28,10 @@ class SchoolStudentTimelineItemSerializer(serializers.Serializer):
     occurredAt = serializers.DateTimeField()
 
 
-def build_school_student_timeline(enrollment):
+def build_school_student_timeline(enrollment, *, show_amounts):
     events = []
     _append_course_event(events, enrollment)
-    _append_payment_events(events, enrollment)
+    _append_payment_events(events, enrollment, show_amounts=show_amounts)
     _append_instructor_events(events, enrollment)
     _append_practice_hours_events(events, enrollment)
     _append_document_events(events, enrollment)
@@ -84,7 +84,7 @@ def _append_course_event(events, enrollment):
     )
 
 
-def _append_payment_events(events, enrollment):
+def _append_payment_events(events, enrollment, *, show_amounts):
     payment = getattr(enrollment, "payment", None)
     if payment is None:
         return
@@ -106,7 +106,7 @@ def _append_payment_events(events, enrollment):
         event_type=event_type,
         category="PAYMENT",
         title=title,
-        description=f"Kwota: {_format_money(payment.amount)}",
+        description=f"Kwota: {_format_money(payment.amount)}" if show_amounts else "",
         related_uuid=str(payment.uuid),
         occurred_at=payment.paid_at or payment.created_at,
     )
@@ -119,7 +119,9 @@ def _append_payment_events(events, enrollment):
             event_type="PAYMENT_REFUNDED",
             category="PAYMENT",
             title="Zwrot płatności" if full_refund else "Częściowy zwrot płatności",
-            description=f"Kwota zwrotu: {_format_money(payment.refunded_amount)}",
+            description=(
+                f"Kwota zwrotu: {_format_money(payment.refunded_amount)}" if show_amounts else ""
+            ),
             related_uuid=str(payment.uuid),
             occurred_at=payment.refunded_at or payment.created_at,
         )

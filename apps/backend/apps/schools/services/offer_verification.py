@@ -20,6 +20,24 @@ VERIFIED_OFFER_FIELDS = (
 )
 
 
+# The same rule for a variant, which is what the buyer actually pays for.
+_VERIFIED_VARIANT_FIELDS = ("price", "theory_hours", "practice_hours", "is_default", "is_active")
+
+
+def snapshot_verified_variants(offer):
+    """The variant facts a verification vouches for, to compare before and after a write."""
+    return set(offer.variants.values_list("uuid", *_VERIFIED_VARIANT_FIELDS))
+
+
+def drop_verification_if_variants_changed(offer, before):
+    """Unverifies and saves the offer when a write changed what its variants cost or contain."""
+    if snapshot_verified_variants(offer) == before:
+        return
+    changed_fields = clear_offer_verification(offer)
+    if changed_fields:
+        offer.save(update_fields=[*changed_fields, "updated_at"])
+
+
 def is_offer_comparable(offer):
     """Whether the comparison view may line this offer up against others.
 

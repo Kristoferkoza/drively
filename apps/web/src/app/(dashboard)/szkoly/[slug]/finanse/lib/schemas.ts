@@ -14,8 +14,9 @@ export const financePaymentSchema = z.object({
     uuid: z.uuid(),
     enrollmentUuid: z.uuid(),
     paymentUuid: z.uuid().nullable(),
+    // Both empty for a reader without the student list.
     studentName: z.string(),
-    studentEmail: z.email(),
+    studentEmail: z.union([z.email(), z.literal('')]),
     courseLabel: z.string(),
     category: licenseCategoryCodeSchema,
     categoryName: z.string(),

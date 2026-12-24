@@ -624,7 +624,9 @@ def test_the_notification_e_mail_carries_its_link_and_a_way_out(settings):
     assert sent["subject"] == "Przypomnienie"
     assert sent["body"].startswith(f"{BRAND_NAME}\n\nPrzypomnienie\n\nJutro masz jazdę o 16:00.")
     assert "\n\nhttps://app.drively.example/kursy/abc\n\n" in sent["body"]
-    assert sent["body"].endswith("Profil > Preferencje: https://app.drively.example/profil/preferencje")
+    assert sent["body"].endswith(
+        "Profil > Preferencje: https://app.drively.example/profil/preferencje"
+    )
     assert 'href="https://app.drively.example/kursy/abc"' in sent["html"]
     assert ">Zobacz kurs</a>" in sent["html"]
     assert "https://app.drively.example/profil/preferencje" in sent["html"]

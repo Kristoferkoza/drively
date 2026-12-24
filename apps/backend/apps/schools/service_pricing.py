@@ -2,6 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from apps.common.column_ceilings import INTEGER_CEILING
+
+MAX_SERVICE_QUANTITY = 100
+# The order total is one integer column, so the dearest unit still fits it at the largest quantity.
+MAX_SERVICE_UNIT_PRICE = INTEGER_CEILING // MAX_SERVICE_QUANTITY
+
 
 def normalize_school_service_discount_rules(
     discount_rules: Any,
@@ -26,6 +32,8 @@ def normalize_school_service_discount_rules(
             return [], "Progi minQuantity muszą być unikalne."
         if not isinstance(unit_price, int) or unit_price <= 0:
             return [], "Reguła musi zawierać dodatnie unitPrice."
+        if unit_price > MAX_SERVICE_UNIT_PRICE:
+            return [], f"unitPrice nie może przekraczać {MAX_SERVICE_UNIT_PRICE}."
 
         min_quantities.add(min_quantity)
         normalized_rules.append(

@@ -23,9 +23,10 @@ from ..services.finance_reports import (
     build_school_seller_account_payload,
 )
 from .memberships import (
+    SELLER_ACCOUNT_SCOPE_REASON,
     SETTLEMENT_SCOPE_REASON,
-    get_school_finance_management_membership,
     get_school_finance_membership,
+    get_school_wide_finance_management_membership,
     get_school_wide_finance_membership,
 )
 
@@ -83,11 +84,13 @@ class SchoolManagerialFinanceView(APIView):
 class SchoolSellerAccountView(MarketplaceOnlyMixin, APIView):
     """The school's billing account: what state it is in, and its company data.
 
-    Reading takes `finances:view` and submitting `finances:manage`, both resolved through the membership so the URL reaches only the caller's own school.
+    Reading takes `finances:view` and submitting `finances:manage`, both with the reach of the whole school: the account pays out for every branch at once.
     """
 
     def get(self, request, school_uuid):
-        membership = get_school_finance_membership(request.user, school_uuid)
+        membership = get_school_wide_finance_membership(
+            request.user, school_uuid, SELLER_ACCOUNT_SCOPE_REASON
+        )
         return Response(
             SchoolSellerAccountSerializer(
                 build_school_seller_account_payload(membership.school)
@@ -99,7 +102,9 @@ class SchoolSellerAccountView(MarketplaceOnlyMixin, APIView):
         responses=SchoolSellerAccountSerializer,
     )
     def put(self, request, school_uuid):
-        membership = get_school_finance_management_membership(request.user, school_uuid)
+        membership = get_school_wide_finance_management_membership(
+            request.user, school_uuid, SELLER_ACCOUNT_SCOPE_REASON
+        )
         serializer = SchoolSellerAccountSubmissionSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
 

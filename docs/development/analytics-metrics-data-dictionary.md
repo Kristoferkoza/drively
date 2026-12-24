@@ -405,10 +405,9 @@ what was missing.
 ### rozliczenia (settlements)
 
 - `PaymentPayout` for the school's seller account. `pending` covers `DRAFT` **and** `PENDING`: from the school's side an unsent payout and an unpaid one are the same thing, namely money it does not have yet. `paid` covers `PAID` only, so `CANCELLED` and `FAILED` land in neither.
-- `lastPaidAt` is the most recent `paid_at` among paid payouts, or `null`.
 
 - **School scoping and permission:** every queryset is filtered through the school or its seller account; the endpoint resolves the caller with `get_school_wide_finance_membership`, i.e. `finances:view` **and** a `SCHOOL` data scope. A narrower reader gets 403 `school_wide_scope_required` with a named reason, because payouts hang off the seller account, which knows no branches, and the finances page renders its own refusal state for this block (`isForbidden(managerial)`) while the rest of the page stays.
-- **Timezone:** no date grouping, so no timezone dependency. `lastPaidAt` is serialised as an aware datetime.
+- **Timezone:** no date grouping, so no timezone dependency.
 - **Reference test:** `apps/backend/tests/schools/test_managerial_finance.py`
 
 

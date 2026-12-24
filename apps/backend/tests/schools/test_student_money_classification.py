@@ -120,3 +120,28 @@ def test_the_payment_ledger_tells_withheld_apart_from_unpaid(school_with_paid_st
 
     empty = _detail(school, OWNER_WORK_PERMISSIONS, "ledger-manager-2@example.com", unpaid)
     assert empty["payments"] == []
+
+
+@pytest.mark.parametrize(
+    ("permissions", "sees_money"),
+    [(INSTRUCTOR_WORK_PERMISSIONS, False), (OWNER_WORK_PERMISSIONS, True)],
+)
+def test_the_course_history_names_amounts_only_to_whoever_sees_the_money(
+    school_with_paid_student, permissions, sees_money
+):
+    school = school_with_paid_student
+    membership = create_membership(create_user("money-history@example.com"), school, permissions)
+    enrollment = CourseEnrollment.objects.get(school=school)
+    CoursePayment.objects.filter(enrollment=enrollment).update(
+        refunded_amount=1000, refunded_at=timezone.now()
+    )
+    CourseEnrollment.objects.filter(pk=enrollment.pk).update(assigned_instructor=membership)
+
+    response = authenticated_client(membership.user).get(
+        f"/api/v1/schools/memberships/{school.uuid}/students/{enrollment.uuid}/"
+    )
+
+    assert response.status_code == 200
+    payments = [event for event in response.data["timeline"] if event["category"] == "PAYMENT"]
+    assert {event["type"] for event in payments} == {"PAYMENT_SUCCEEDED", "PAYMENT_REFUNDED"}
+    assert all(("Kwota" in event["description"]) is sees_money for event in payments)

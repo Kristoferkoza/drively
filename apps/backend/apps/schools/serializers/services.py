@@ -5,12 +5,12 @@ from rest_framework import serializers
 from rest_framework.fields import get_error_detail
 from rest_framework.settings import api_settings
 
-from apps.common.column_ceilings import INTEGER_CEILING
 from apps.common.date_fields import BoundedDateTimeField
 from apps.common.exceptions import StaleWrite, is_stale_write
 from apps.licensing.models import LicenseCategory
 
 from ..models import SchoolService, SchoolServiceFulfillmentType, SchoolServiceType
+from ..service_pricing import MAX_SERVICE_QUANTITY, MAX_SERVICE_UNIT_PRICE
 
 # The write body's keys and the model fields they set.
 _MODEL_FIELDS = {
@@ -109,16 +109,20 @@ class SchoolServiceWriteSerializer(serializers.Serializer):
         default=list,
     )
     courseAddonPrice = serializers.IntegerField(
-        required=False, min_value=0, max_value=INTEGER_CEILING, default=0
+        required=False, min_value=0, max_value=MAX_SERVICE_UNIT_PRICE, default=0
     )
     standalonePrice = serializers.IntegerField(
-        required=False, min_value=0, max_value=INTEGER_CEILING, default=0
+        required=False, min_value=0, max_value=MAX_SERVICE_UNIT_PRICE, default=0
     )
     unitLabel = serializers.CharField(
         required=False, max_length=32, allow_blank=False, default="szt."
     )
-    minQuantity = serializers.IntegerField(required=False, min_value=1, max_value=100, default=1)
-    maxQuantity = serializers.IntegerField(required=False, min_value=1, max_value=100, default=1)
+    minQuantity = serializers.IntegerField(
+        required=False, min_value=1, max_value=MAX_SERVICE_QUANTITY, default=1
+    )
+    maxQuantity = serializers.IntegerField(
+        required=False, min_value=1, max_value=MAX_SERVICE_QUANTITY, default=1
+    )
     # JSON arrays; the stubs only allow an object as a JSONField default.
     courseAddonDiscountRules = serializers.JSONField(required=False, default=list)  # type: ignore[arg-type]
     standaloneDiscountRules = serializers.JSONField(required=False, default=list)  # type: ignore[arg-type]

@@ -49,7 +49,6 @@ class ManagerialSettlementsSerializer(serializers.Serializer):
     inProgressCount = serializers.IntegerField()
     paidAmount = serializers.IntegerField()
     paidCount = serializers.IntegerField()
-    lastPaidAt = serializers.DateTimeField(allow_null=True)
 
 
 class ManagerialFinanceSerializer(serializers.Serializer):

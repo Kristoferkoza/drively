@@ -5,7 +5,10 @@ does not belong to, and reading is a different permission from submitting.
 import pytest
 from rest_framework.test import APIClient
 
+from apps.payments.choices import PaymentSellerAccountStatus
 from apps.payments.models import PaymentSellerAccount
+from apps.payments.seller_accounts import find_school_seller_account
+from apps.schools.models import SchoolStaffDataScope
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import (
     approve_school_for_sale,
@@ -40,6 +43,7 @@ def make_manager(school, email="seller-manager@example.com", **permissions):
         school,
         {"canManageFinances": True, **permissions},
         categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
     )
     return manager
 
@@ -82,7 +86,13 @@ def test_reading_shows_whether_the_school_may_sell():
     school = create_school("OSK Zatwierdzona")
     approve_school_for_sale(school)
     viewer = create_user("seller-viewer@example.com")
-    create_membership(viewer, school, {"canViewFinances": True}, categories=["B"])
+    create_membership(
+        viewer,
+        school,
+        {"canViewFinances": True},
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
 
     client = authenticated_client(viewer)
 
@@ -146,7 +156,13 @@ def test_the_route_is_gone_while_the_marketplace_is_off(settings):
 def test_reading_before_any_submission_shows_the_start_and_creates_nothing():
     school = create_school("OSK Nowa")
     viewer = create_user("first-look@example.com")
-    create_membership(viewer, school, {"canViewFinances": True}, categories=["B"])
+    create_membership(
+        viewer,
+        school,
+        {"canViewFinances": True},
+        categories=["B"],
+        data_scope=SchoolStaffDataScope.SCHOOL,
+    )
 
     response = authenticated_client(viewer).get(seller_account_url(school))
 
@@ -156,3 +172,44 @@ def test_reading_before_any_submission_shows_the_start_and_creates_nothing():
     assert response.data["canSell"] is False
     assert response.data["taxId"] == ""
     assert not PaymentSellerAccount.objects.exists()
+
+
+@pytest.mark.parametrize("scope", [SchoolStaffDataScope.OWN, SchoolStaffDataScope.BRANCHES])
+def test_a_reach_narrower_than_the_school_neither_reads_nor_replaces_the_account(scope):
+    school = create_school("OSK Zakres Konta")
+    approve_school_for_sale(school)
+    member = create_user("narrow-finance@example.com")
+    create_membership(
+        member,
+        school,
+        {"canViewFinances": True, "canManageFinances": True},
+        categories=["B"],
+        data_scope=scope,
+    )
+    before = find_school_seller_account(school).bank_account
+    client = authenticated_client(member)
+
+    read = client.get(seller_account_url(school))
+    write = client.put(seller_account_url(school), VALID_COMPANY_DATA, format="json")
+
+    for response in (read, write):
+        assert response.status_code == 403
+        assert response.data["codes"] == "school_wide_scope_required"
+    assert find_school_seller_account(school).bank_account == before
+
+
+def test_new_numbers_do_not_switch_a_disabled_account_back_on():
+    school = create_school("OSK Wylaczona")
+    approve_school_for_sale(school)
+    disabled = find_school_seller_account(school)
+    disabled.status = PaymentSellerAccountStatus.DISABLED
+    disabled.save(update_fields=["status"])
+    client = authenticated_client(make_manager(school, email="disabled-account@example.com"))
+
+    response = client.put(seller_account_url(school), VALID_COMPANY_DATA, format="json")
+
+    assert response.status_code == 200
+    account = find_school_seller_account(school)
+    assert account.tax_id == "5272559528"
+    assert account.status == PaymentSellerAccountStatus.DISABLED
+    assert account.onboarding_status == disabled.onboarding_status

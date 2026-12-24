@@ -16,10 +16,14 @@ export const financePaymentColumns = [
         header: 'Kursant',
         cell: (payment) => (
             <div className="space-y-1">
-                <div className="font-bold">{payment.studentName}</div>
-                <div className="text-muted-foreground text-xs">
-                    {payment.studentEmail}
+                <div className="font-bold">
+                    {payment.studentName || 'Dane kursanta ukryte'}
                 </div>
+                {payment.studentEmail && (
+                    <div className="text-muted-foreground text-xs">
+                        {payment.studentEmail}
+                    </div>
+                )}
             </div>
         ),
     }),
