@@ -32,13 +32,14 @@ from .time_helpers import demo_datetime_at
 from .users import create_demo_admin_user, create_demo_users, reset_demo_users
 
 CATALOG_MISSING_MESSAGE = (
-    "The official theory question catalog is not imported, so demo exam attempts "
-    "cannot be built and this seed would leave a database with schools and no "
-    "accounts to log in as.\n"
-    "Import it first:\n"
+    "No theory questions are imported, so demo exam attempts cannot be built and "
+    "this seed would leave a database with schools and no accounts to log in as.\n"
+    "Import the sample set kept in this repository:\n"
+    "    python manage.py import_sample_theory_questions\n"
+    "or the official catalog:\n"
     "    python manage.py import_theory_questions <katalog>.xlsx --release-version <RRRR-MM>\n"
-    "The XLSX is official content and deliberately not part of this repository. "
-    "See docs/development/theory-question-import.md for where it comes from and "
+    "The official XLSX is deliberately not part of this repository. See "
+    "docs/development/theory-question-import.md for where it comes from and "
     "how media is handled."
 )
 

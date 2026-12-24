@@ -12,7 +12,7 @@ const course = (
 describe('schoolContacts', () => {
     it('sends a learner who can write to the course thread instead of e-mail', () => {
         const contacts = schoolContacts(
-            course(true, { phone: '22 123 45 67', email: 'kontakt@szkola.example' }),
+            course(true, { phone: '22 123 45 67', email: 'biuro@autowera.example' }),
         );
 
         expect(contacts.map((contact) => contact.kind)).toEqual([
@@ -29,7 +29,7 @@ describe('schoolContacts', () => {
         const contacts = schoolContacts(
             course(false, {
                 phone: '22 123 45 67',
-                email: 'kontakt@szkola.example',
+                email: 'biuro@autowera.example',
             }),
         );
 
@@ -39,7 +39,7 @@ describe('schoolContacts', () => {
         ]);
         expect(contacts[1]).toMatchObject({
             label: 'Napisz e-mail',
-            href: 'mailto:kontakt@szkola.example',
+            href: 'mailto:biuro@autowera.example',
         });
         expect(contacts[0]?.href).toBe('tel:221234567');
     });

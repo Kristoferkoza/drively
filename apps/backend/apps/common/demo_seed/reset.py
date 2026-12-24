@@ -1,6 +1,6 @@
 """Reset of the synthetic school-workflow demo seed scenario.
 
-Only rows registered through the seed registry are eligible for deletion, so a real school or offer is never touched.
+Only rows registered through the seed registry are eligible for deletion, so a school or offer of the base dataset is never touched.
 """
 
 from .constants import DEMO_MANAGED_SCHOOL_SLUG
@@ -32,7 +32,7 @@ def write_demo_school_reset_summary(stdout, style, *, demo_school_slug: str, del
         "slots) were removed transitively via on_delete=CASCADE."
     )
     stdout.write(
-        "\nReal DrivingSchool, SchoolCourseOffer and other non-synthetic rows for "
+        "\nDrivingSchool, SchoolCourseOffer and other non-synthetic rows for "
         "this school were never touched: only rows explicitly registered by the "
         "seeder are ever eligible for deletion."
     )

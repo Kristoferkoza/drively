@@ -1,6 +1,6 @@
 """Opt-in synthetic reviews for the demo-managed school.
 
-Separate from the real-only `seed_reviews` profile key, which runs for school profiles that documented a source for their reviews: this generates clearly synthetic rows behind `--with-synthetic-reviews` and registers every one so `--reset-demo-school-data` removes it.
+Separate from the `seed_reviews` profile key, which runs for school profiles that documented a source for their reviews: this generates clearly synthetic rows behind `--with-synthetic-reviews` and registers every one so `--reset-demo-school-data` removes it.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ from .registry import register
 # tuning has room to move without crossing either boundary.
 SYNTHETIC_REVIEW_COUNT = 40
 # Skews generation toward a realistic, not-perfect high rating; independent of
-# any real school's stored `rating` field.
+# any school's stored `rating` field.
 SYNTHETIC_REVIEW_TARGET_RATING = "4.60"
 # The seed needs all three review statuses, so two coprime cadences never
 # hitting the same index carve a pending and a hidden bucket out of an otherwise

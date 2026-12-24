@@ -15,7 +15,7 @@ from ..constants import (
     IDLE_INSTRUCTOR_USER_EMAIL,
     PRICING_CLERK_USER_EMAIL,
 )
-from ..school_profiles.real_warsaw.autowera import AUTOWERA_SCHOOL
+from ..school_profiles.warsaw.autowera import AUTOWERA_SCHOOL
 from ..staff_personas import DOCS_CLERK_WORK_PERMISSIONS, PRICING_CLERK_WORK_PERMISSIONS
 
 AUTOWERA_PRESENTATION: dict = {

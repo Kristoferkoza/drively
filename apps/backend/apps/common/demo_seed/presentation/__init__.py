@@ -6,8 +6,8 @@ A profile is the school's identity and nothing else, the scenario being shared a
 from django.core.management.base import CommandError
 
 from .autowera import AUTOWERA_PRESENTATION
-from .latarnia import LATARNIA_PRESENTATION
 from .horyzont import HORYZONT_PRESENTATION
+from .latarnia import LATARNIA_PRESENTATION
 
 # Keyed by what `seed_demo_data --presentation <key>` accepts.
 PRESENTATION_PROFILES = {

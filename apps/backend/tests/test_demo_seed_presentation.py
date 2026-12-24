@@ -19,8 +19,8 @@ from apps.common.demo_seed.constants import (
     PAPERWORK_USER_EMAIL,
     PASSED_USER_EMAIL,
 )
-from apps.common.demo_seed.presentation.latarnia import LATARNIA_PRESENTATION
 from apps.common.demo_seed.presentation.horyzont import HORYZONT_PRESENTATION
+from apps.common.demo_seed.presentation.latarnia import LATARNIA_PRESENTATION
 from apps.driver_zone.models import DriverZonePost
 from apps.schools.models import (
     Branch,
@@ -89,7 +89,7 @@ def test_presentation_profile_puts_a_named_school_under_the_shared_scenario(seed
     school = get_seeded_school(LATARNIA_PRESENTATION)
     assert school.name == "OSK Latarnia"
     assert school.city == "Warszawa"
-    assert school.street == "ul. Konwiktorska 7 lok. 5"
+    assert school.street == "ul. Przykładowa 27"
 
     offer = SchoolCourseOffer.objects.get(school=school, category__code="B")
     assert offer.base_price == 4499

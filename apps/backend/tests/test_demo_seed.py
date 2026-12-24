@@ -1909,8 +1909,8 @@ def test_seed_demo_data_command_real_only_summary_states_zero_synthetic_records(
     call_command("seed_demo_data", stdout=stdout)
 
     output = stdout.getvalue()
-    assert "REAL-only" in output
-    assert "REAL + SYNTHETIC" not in output
+    assert "SAME SZKOŁY" in output
+    assert "SZKOŁY + SCENARIUSZ" not in output
     assert "0 syntetycznych rekordów zostało dodanych" in output
     assert "AUTOWERA" in output
     assert "OSK Bulwar" in output
@@ -1928,7 +1928,7 @@ def test_seed_demo_data_command_synthetic_school_summary_counts_live_records_acr
     call_command("seed_demo_data", "--with-synthetic-school-data", stdout=stdout)
     output = stdout.getvalue()
 
-    assert "REAL + SYNTHETIC" in output
+    assert "SZKOŁY + SCENARIUSZ" in output
     assert "--reset-demo-school-data" in output
 
     # Independently derived live counts: iterate the registry (which skips dead
@@ -1976,7 +1976,7 @@ def test_seed_demo_data_command_synthetic_reviews_summary_shows_count(seeded_que
     call_command("seed_demo_data", "--with-synthetic-reviews", stdout=stdout)
 
     output = stdout.getvalue()
-    assert "REAL + SYNTHETIC" in output
+    assert "SZKOŁY + SCENARIUSZ" in output
     scenario_key = f"demo:school:{DEMO_MANAGED_SCHOOL_SLUG}"
     review_count = count_scenario_by_model(scenario_key, SchoolReview)
     assert review_count > 0
@@ -1988,10 +1988,10 @@ def test_seed_demo_data_command_honors_explicit_demo_school_slug(seeded_question
         "seed_demo_data",
         "--with-synthetic-school-data",
         "--demo-school",
-        "warszawa-auto-kurs",
+        "warszawa-auto-nurt",
     )
 
-    chosen_school = DrivingSchool.objects.get(slug="warszawa-auto-kurs")
+    chosen_school = DrivingSchool.objects.get(slug="warszawa-auto-nurt")
     default_school = DrivingSchool.objects.get(name=DEMO_MANAGED_SCHOOL_NAME)
 
     assert SchoolStaffMembership.objects.filter(school=chosen_school).exists()
@@ -2018,7 +2018,7 @@ def test_seed_demo_data_command_rejects_demo_school_missing_required_offer(seede
             "seed_demo_data",
             "--with-synthetic-school-data",
             "--demo-school",
-            "warszawa-dobra-auto-szkola",
+            "warszawa-zielona-auto-szkola",
         )
 
 

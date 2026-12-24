@@ -20,8 +20,8 @@ describe('the panel addresses a school by slug only', () => {
     it('leaves real slugs alone, including ones full of hyphens and digits', () => {
         for (const slug of [
             'warszawa-autowera',
-            'torun-as-majer',
-            'warszawa-auto-kurs',
+            'torun-centrum-wiatrak',
+            'warszawa-auto-nurt',
             'osk-123',
             'a',
         ]) {

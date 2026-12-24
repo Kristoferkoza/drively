@@ -9,21 +9,21 @@ describe('buildGeocodingQuery', () => {
         // Warsaw address; without them it resolves.
         assert.equal(
             buildGeocodingQuery({
-                street: 'ul. Przykładowa 1',
+                street: 'ul. Marcina Przykładowego 19/21 lok. 113',
                 postalCode: '01-211',
                 city: 'Warszawa',
             }),
-            'Marcina Kasprzaka 19/21, 01-211, Warszawa',
+            'Marcina Przykładowego 19/21, 01-211, Warszawa',
         );
     });
 
     it('keeps a compound building number, which is one address in Poland', () => {
         assert.equal(
             buildGeocodingQuery({
-                street: 'Kasprzaka 19/21',
+                street: 'Przykładowa 19/21',
                 city: 'Warszawa',
             }),
-            'Kasprzaka 19/21, Warszawa',
+            'Przykładowa 19/21, Warszawa',
         );
     });
 

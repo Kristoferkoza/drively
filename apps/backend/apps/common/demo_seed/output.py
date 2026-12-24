@@ -76,16 +76,12 @@ def write_demo_seed_summary(
     if with_synthetic_school_data or with_synthetic_reviews:
         stdout.write(
             style.WARNING(
-                "Tryb: REAL + SYNTHETIC - aktywny opt-in synthetic school workflow "
-                "dla prawdziwej szkoły demo."
+                "Tryb: SZKOŁY + SCENARIUSZ - z danymi kursantów, kadry i lekcji " "w szkole demo."
             )
         )
     else:
         stdout.write(
-            style.SUCCESS(
-                "Tryb: REAL-only - żadne dane syntetyczne nie zostały dodane do "
-                "prawdziwych szkół."
-            )
+            style.SUCCESS("Tryb: SAME SZKOŁY - bez danych kursantów, kadry i lekcji " "w szkołach.")
         )
     stdout.write("\nDemo users:")
     placeholders = {
@@ -164,7 +160,7 @@ def write_demo_seed_summary(
         )
     else:
         stdout.write(
-            f"\nReal-only run: no synthetic school workflow was added to {school_name} or "
+            f"\nSchools-only run: no synthetic school workflow was added to {school_name} or "
             f"{DEMO_SECONDARY_SCHOOL_NAME}. Pass --with-synthetic-school-data to enrich them "
             "for demo."
         )

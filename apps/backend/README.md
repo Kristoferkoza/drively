@@ -49,10 +49,10 @@ Import the official theory question catalog before creating demo progress:
 podman compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx --release-version 2026-07
 ```
 
-Seed demo data when needed. By default this is real-only: it creates demo user
+Seed demo data when needed. By default it creates only the schools: demo user
 personas, theory progress, promotions and driver-zone content, but does not
 attach any synthetic enrollments, staff, lessons, documents, payments or exams
-to the real AUTOWERA/OSK Bulwar schools:
+to the invented AUTOWERA/OSK Bulwar schools:
 
 ```bash
 podman compose exec backend python manage.py seed_demo_data
@@ -67,18 +67,18 @@ join requests, vehicle operations and a standalone service purchase):
 podman compose exec backend python manage.py seed_demo_data --with-synthetic-school-data
 ```
 
-Pass `--demo-school <slug>` to enrich a different real school instead of
+Pass `--demo-school <slug>` to enrich a different school instead of
 AUTOWERA. The slug must belong to a school already created by
 `seed_school_course_offers` and must have active A and B course offers. The
 secondary multi-school instructor scenario always uses OSK Bulwar:
 
 ```bash
 podman compose exec backend python manage.py seed_demo_data \
-  --with-synthetic-school-data --demo-school warszawa-auto-kurs
+  --with-synthetic-school-data --demo-school warszawa-auto-nurt
 ```
 
 Pass `--reset-demo-school-data` (optionally with `--demo-school <slug>`) to
-remove the synthetic school workflow created above without touching the real
+remove the synthetic school workflow created above without touching the
 school, its offers or provenance. It only deletes rows explicitly registered
 by the seeder under the scenario key for that slug, is a safe no-op if the
 scenario was never seeded, and is safe to run more than once in a row. This
@@ -86,7 +86,7 @@ does not seed anything by itself:
 
 ```bash
 podman compose exec backend python manage.py seed_demo_data \
-  --reset-demo-school-data --demo-school warszawa-auto-kurs
+  --reset-demo-school-data --demo-school warszawa-auto-nurt
 ```
 
 The command prints a summary distinguishing the registry-tracked rows it
@@ -96,7 +96,7 @@ Pass `--with-synthetic-reviews` to generate 40 clearly synthetic `SchoolReview`
 rows (public and pending, spread across many months) for `--demo-school`. This
 is independent of `--with-synthetic-school-data`: either flag can be passed
 alone, or both together. It reuses the same rating-pattern and comment banks
-as the real-only reviews service, is idempotent, and is registered under the
+as the base reviews service, is idempotent, and is registered under the
 same scenario key, so `--reset-demo-school-data` removes it too:
 
 ```bash

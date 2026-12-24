@@ -11,7 +11,7 @@ import { studentLeadDeleteSchema } from '@/app/(dashboard)/szkoly/[slug]/operacj
 describe('studentLeadDeleteSchema', () => {
     it('accepts the school slug and inquiry uuid', () => {
         const result = studentLeadDeleteSchema.safeParse({
-            schoolSlug: 'torun-start',
+            schoolSlug: 'torun-osk-przeslo',
             leadUuid: 'a5e6f6e2-1a2b-4c3d-9e8f-1234567890ab',
         });
 
@@ -29,7 +29,7 @@ describe('studentLeadDeleteSchema', () => {
 
     it('rejects a missing inquiry uuid', () => {
         const result = studentLeadDeleteSchema.safeParse({
-            schoolSlug: 'torun-start',
+            schoolSlug: 'torun-osk-przeslo',
             leadUuid: '',
         });
 

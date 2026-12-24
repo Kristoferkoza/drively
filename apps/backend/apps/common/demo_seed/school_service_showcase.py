@@ -21,7 +21,7 @@ def get_demo_standalone_service_school() -> DrivingSchool:
         )
     except DrivingSchool.DoesNotExist as exc:
         raise CommandError(
-            "Demo standalone service purchase requires AUTOWERA from the real "
+            "Demo standalone service purchase requires AUTOWERA from the base "
             "Warsaw seed. Run seed_school_course_offers before seed_demo_data "
             "or omit --skip-offers."
         ) from exc

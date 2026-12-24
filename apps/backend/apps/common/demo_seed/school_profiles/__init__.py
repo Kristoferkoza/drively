@@ -1,13 +1,13 @@
-from .real_torun import REAL_TORUN_SCHOOLS
-from .real_warsaw import REAL_WARSAW_SCHOOLS
+from .torun import TORUN_SCHOOLS
+from .warsaw import WARSAW_SCHOOLS
 
 SCHOOLS = [
-    *REAL_WARSAW_SCHOOLS,
-    *REAL_TORUN_SCHOOLS,
+    *WARSAW_SCHOOLS,
+    *TORUN_SCHOOLS,
 ]
 
 __all__ = [
-    "REAL_TORUN_SCHOOLS",
-    "REAL_WARSAW_SCHOOLS",
     "SCHOOLS",
+    "TORUN_SCHOOLS",
+    "WARSAW_SCHOOLS",
 ]

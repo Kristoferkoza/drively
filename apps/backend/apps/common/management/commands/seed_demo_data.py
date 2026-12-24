@@ -20,10 +20,10 @@ from apps.common.demo_seed.runner import print_demo_seed_summary, seed_demo_data
 class Command(BaseCommand):
     help = (
         "Seed local demo users and demo progress based on imported theory questions. "
-        "Real-only by default: does not attach synthetic enrollments, staff, lessons, "
-        "documents, payments or exams to real schools (AUTOWERA, OSK Bulwar). Pass "
+        "Schools only by default: does not attach synthetic enrollments, staff, lessons, "
+        "documents, payments or exams to the invented schools (AUTOWERA, OSK Bulwar). Pass "
         "--with-synthetic-school-data to opt into the full synthetic school workflow, "
-        "and --demo-school <slug> to choose which real school it enriches. "
+        "and --demo-school <slug> to choose which school it enriches. "
         "Intended for development only."
     )
 
@@ -78,7 +78,7 @@ class Command(BaseCommand):
             "--demo-school",
             default=None,
             help=(
-                "Stable slug of the real Warsaw school to enrich with synthetic "
+                "Stable slug of the Warsaw school to enrich with synthetic "
                 "operational workflow when --with-synthetic-school-data is passed. "
                 f"Defaults to the school of --presentation, that is '{DEMO_MANAGED_SCHOOL_SLUG}' "
                 "(AUTOWERA). The school must exist (via seed_school_course_offers) and "
@@ -114,7 +114,7 @@ class Command(BaseCommand):
             help=(
                 "Do not seed. Instead, delete the registry-tracked synthetic school "
                 "workflow rows (see --with-synthetic-school-data) for --demo-school "
-                "and print a summary. Never touches real DrivingSchool/"
+                "and print a summary. Never touches DrivingSchool/"
                 "SchoolCourseOffer rows. Safe to run on an unseeded scenario (reports "
                 "0 deleted) and safe to run repeatedly."
             ),

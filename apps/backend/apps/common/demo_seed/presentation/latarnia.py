@@ -1,7 +1,4 @@
-"""OSK Latarnia, Warszawa: the profile for the first live demo.
-
-Public data only and every person invented: the name, address, hours, categories and prices come from what the school publishes and the map pin is the street rounded, while the office and instructor accounts and every car but the one the school names are demo furniture.
-"""
+"""OSK Latarnia, Warszawa: an invented single-category school, the smallest profile the scenario runs on."""
 
 from __future__ import annotations
 
@@ -47,17 +44,16 @@ LATARNIA_SCHOOL: dict = {
     "key": "warszawa-latarnia",
     "name": "OSK Latarnia",
     "description": (
-        "Ośrodek szkolenia kierowców Latarnia przy ul. Konwiktorskiej w Warszawie. "
-        "Publicznie dostępna oferta obejmuje kurs kategorii B w trybie weekendowym, "
+        "Zmyślony ośrodek szkolenia kierowców z danych pokazowych. "
+        "Oferta obejmuje kurs kategorii B w trybie weekendowym, "
         "wariant na skrzyni automatycznej oraz jazdy doszkalające."
     ),
     "city": "Warszawa",
-    "street": "ul. Konwiktorska 7 lok. 5",
+    "street": "ul. Przykładowa 27",
     "postal_code": "00-216",
-    # The street, rounded to four decimals. A demo map pin, not a survey.
-    "latitude": "52.2560",
-    "longitude": "20.9970",
-    "phone": "+48 504 610 674",
+    "latitude": "52.2512",
+    "longitude": "20.9891",
+    "phone": "+48 500 100 500",
     "email": "osk@latarnia.example",
     "website": "https://www.latarnia.example/",
     "image_url": "",
@@ -65,8 +61,8 @@ LATARNIA_SCHOOL: dict = {
     "pass_rate": 0,
     "registry_authority": "Prezydent m.st. Warszawy",
     "is_registry_verified": False,
-    "data_source_url": "https://www.latarnia.example/",
-    "data_verified_at": "2026-09-09",
+    "data_source_url": "",
+    "data_verified_at": "",
     "is_active": True,
     "plate_prefix": "WAK",
     "seed_reviews": False,

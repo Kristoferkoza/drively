@@ -5,6 +5,7 @@ from django.core.management import call_command
 from django.test import override_settings
 from rest_framework.test import APIClient
 
+from apps.common.demo_seed.school_profiles import SCHOOLS
 from apps.licensing.models import LicenseCategory
 from apps.schools.models import (
     Branch,
@@ -324,14 +325,14 @@ def test_seed_school_course_offers_uses_theory_options_without_legacy_variants()
     # no longer lists that category. Auto-Top's B+E offer is theory_hours=0
     # the same way and still exercises this path.
     none_theory_option = SchoolCourseTheoryOption.objects.filter(
-        course_offer__school__slug="warszawa-auto-top",
+        course_offer__school__slug="warszawa-auto-przelecz",
         course_offer__category__code="B+E",
         mode=CourseTheoryMode.NONE,
     ).get()
     assert none_theory_option.is_default is True
 
 
-def test_seed_school_course_offers_expands_real_service_catalog():
+def test_seed_school_course_offers_expands_service_catalog():
     call_command("seed_school_course_offers", verbosity=0)
 
     services = SchoolService.objects.filter(
@@ -347,15 +348,15 @@ def test_seed_school_course_offers_expands_real_service_catalog():
     for service in services:
         service.full_clean()
 
-    auto_kurs = DrivingSchool.objects.get(slug="warszawa-auto-kurs")
-    auto_kurs_b = SchoolService.objects.get(
-        school=auto_kurs,
+    auto_nurt = DrivingSchool.objects.get(slug="warszawa-auto-nurt")
+    auto_nurt_b = SchoolService.objects.get(
+        school=auto_nurt,
         name="Jazda doszkalająca B",
     )
-    assert auto_kurs_b.service_type == SchoolServiceType.DRIVING_HOURS
-    assert auto_kurs_b.fulfillment_type == (SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE)
+    assert auto_nurt_b.service_type == SchoolServiceType.DRIVING_HOURS
+    assert auto_nurt_b.fulfillment_type == (SchoolServiceFulfillmentType.DRIVING_HOUR_BALANCE)
     assert (
-        auto_kurs_b.get_unit_price_for_quantity(
+        auto_nurt_b.get_unit_price_for_quantity(
             10,
             purchase_context=SchoolServicePurchaseContext.STANDALONE,
         )
@@ -370,14 +371,14 @@ def test_seed_school_course_offers_expands_real_service_catalog():
     assert tarvo_medical.available_standalone is False
     assert tarvo_medical.course_addon_price == 0
 
-    max_prawko_return = SchoolService.objects.get(
-        school__slug="warszawa-osk-max-prawko",
+    refresher = SchoolService.objects.get(
+        school__slug="warszawa-osk-dobry-bieg",
         name="Powrót za kółko B",
     )
-    assert max_prawko_return.min_quantity == 10
-    assert max_prawko_return.max_quantity == 10
+    assert refresher.min_quantity == 10
+    assert refresher.max_quantity == 10
     assert (
-        max_prawko_return.calculate_total_price(
+        refresher.calculate_total_price(
             10,
             purchase_context=SchoolServicePurchaseContext.STANDALONE,
         )
@@ -385,11 +386,11 @@ def test_seed_school_course_offers_expands_real_service_catalog():
     )
 
 
-def test_seed_school_course_offers_exposes_real_standalone_and_free_addon_services():
+def test_seed_school_course_offers_exposes_standalone_and_free_addon_services():
     call_command("seed_school_course_offers", verbosity=0)
 
     client = APIClient()
-    school = DrivingSchool.objects.get(slug="warszawa-warsaw-driving-school")
+    school = DrivingSchool.objects.get(slug="warszawa-vistula-driving-school")
     school_response = client.get(f"/api/v1/schools/public/{school.uuid}/")
 
     assert school_response.status_code == 200
@@ -403,7 +404,7 @@ def test_seed_school_course_offers_exposes_real_standalone_and_free_addon_servic
     }.issubset(standalone_service_names)
 
     course_offer = SchoolCourseOffer.objects.get(
-        school__slug="warszawa-osk-test",
+        school__slug="warszawa-osk-aleja",
         category__code="B",
     )
     course_response = client.get(f"/api/v1/schools/course-offers/{course_offer.uuid}/")
@@ -422,6 +423,7 @@ def test_seed_school_course_offers_exposes_real_standalone_and_free_addon_servic
 @override_settings(FEATURE_MARKETPLACE=True)
 def test_seed_school_course_offers_supports_public_search_variants():
     call_command("seed_school_course_offers", verbosity=0)
+    autowera = next(school for school in SCHOOLS if school["key"] == "warszawa-autowera")
 
     client = APIClient()
     warsaw_response = client.get(
@@ -432,9 +434,9 @@ def test_seed_school_course_offers_supports_public_search_variants():
         "/api/v1/schools/search/",
         {"category": "B", "city": "Toruń", "sort": "price"},
     )
-    auto_top_response = client.get(
+    named_response = client.get(
         "/api/v1/schools/search/",
-        {"category": "B", "query": "Auto-Top"},
+        {"category": "B", "query": "Auto-Przełęcz"},
     )
     professional_response = client.get(
         "/api/v1/schools/search/",
@@ -444,8 +446,8 @@ def test_seed_school_course_offers_supports_public_search_variants():
         "/api/v1/schools/search/",
         {
             "category": "B",
-            "latitude": "52.228482",
-            "longitude": "20.970629",
+            "latitude": autowera["latitude"],
+            "longitude": autowera["longitude"],
             "radiusKm": "2",
             "sort": "distance",
         },
@@ -456,7 +458,7 @@ def test_seed_school_course_offers_supports_public_search_variants():
     )
     profile_only_response = client.get(
         "/api/v1/schools/search/",
-        {"query": "SKILL"},
+        {"query": "LIPA"},
     )
     inactive_response = client.get(
         "/api/v1/schools/search/",
@@ -478,9 +480,9 @@ def test_seed_school_course_offers_supports_public_search_variants():
             for item in torun_response.data["items"]
         )
 
-    assert auto_top_response.status_code == 200
-    assert auto_top_response.data["totalCount"] == 1
-    assert auto_top_response.data["items"][0]["name"] == "Auto-Top"
+    assert named_response.status_code == 200
+    assert named_response.data["totalCount"] == 1
+    assert named_response.data["items"][0]["name"] == "Auto-Przełęcz"
 
     assert professional_response.status_code == 200
     assert professional_response.data["totalCount"] >= 1
@@ -511,63 +513,18 @@ def test_seed_school_course_offers_supports_public_search_variants():
     assert inactive_response.data["totalCount"] == 0
 
 
-def test_seed_school_course_offers_adds_real_skill_profile_only():
+@pytest.mark.parametrize(
+    "profile",
+    [school for school in SCHOOLS if not school["offers"]],
+    ids=lambda school: school["key"],
+)
+def test_a_school_without_offers_gets_its_profile_and_nothing_invented_around_it(profile):
     call_command("seed_school_course_offers", verbosity=0)
 
-    school = DrivingSchool.objects.get(slug="warszawa-szkola-nauki-jazdy-skill")
+    school = DrivingSchool.objects.get(slug=profile["key"])
 
-    assert school.name == "Szkoła Nauki Jazdy SKILL"
-    assert school.city == "Warszawa"
-    assert school.street == "ul. Przykładowa 1"
-    assert school.postal_code == "03-310"
-    assert school.phone == "+48 500 100 300"
-    assert school.email == ""
-    assert school.website == "https://szkola.example/"
-    assert school.reviews.count() == 0
-    assert school.pass_rate == 0
-    assert not school.is_registry_verified
-
-    assert school.course_offers.count() == 0
-    assert SchoolVehicle.objects.filter(school=school).count() == 0
-    assert SchoolReview.objects.filter(school=school).count() == 0
-    assert CourseExam.objects.filter(school=school).count() == 0
-
-
-def test_seed_school_course_offers_adds_real_mdk_profile_only():
-    call_command("seed_school_course_offers", verbosity=0)
-
-    school = DrivingSchool.objects.get(slug="warszawa-nauka-jazdy-mdk")
-
-    assert school.name == "Nauka Jazdy KLON"
-    assert school.city == "Warszawa"
-    assert school.street == "ul. Przykładowa 1"
-    assert school.postal_code == "01-905"
-    assert school.phone == "+48 500 100 300"
-    assert school.email == ""
-    assert school.website == "https://szkola.example/"
-    assert school.reviews.count() == 0
-    assert school.pass_rate == 0
-    assert not school.is_registry_verified
-
-    assert school.course_offers.count() == 0
-    assert SchoolVehicle.objects.filter(school=school).count() == 0
-    assert SchoolReview.objects.filter(school=school).count() == 0
-    assert CourseExam.objects.filter(school=school).count() == 0
-
-
-def test_seed_school_course_offers_adds_real_bosk_profile_only():
-    call_command("seed_school_course_offers", verbosity=0)
-
-    school = DrivingSchool.objects.get(slug="warszawa-bosk-bialolecki-osrodek-szkolenia-kierowcow")
-
-    assert school.name == "NOSK - Nadrzeczny Ośrodek Szkolenia Kierowców"
-    assert school.city == "Warszawa"
-    assert school.street == "ul. Przykładowa 1"
-    assert school.postal_code == "03-126"
-    assert school.phone == "+48 500 100 300"
-    assert school.email == ""
-    assert school.website == ""
-    assert school.reviews.count() == 0
+    for field in ("name", "city", "street", "postal_code", "phone", "email", "website"):
+        assert getattr(school, field) == profile[field]
     assert school.pass_rate == 0
     assert not school.is_registry_verified
 
@@ -578,26 +535,17 @@ def test_seed_school_course_offers_adds_real_bosk_profile_only():
 
 
 @pytest.mark.django_db
-def test_seed_school_course_offers_records_public_data_provenance():
-    """A real profile carries the public source its identity was confirmed against and the day of it,
-    always together, and neither implies the official OSK register was checked.
-    """
+def test_seeded_schools_claim_no_source_and_reach_nobody():
+    """The schools are invented, so none may claim a public source or point at a live address."""
     call_command("seed_school_course_offers", reset=True)
 
     seeded = DrivingSchool.objects.filter(registry_number__startswith=SEED_REGISTRY_PREFIX)
     assert seeded.exists()
 
-    verified = seeded.filter(data_verified_at__isnull=False)
-    assert verified.exists(), "expected at least one profile verified against a public source"
-    for school in verified:
-        assert school.data_source_url, f"{school.name} carries a date but no source"
-
-    for school in seeded.filter(data_source_url=""):
-        assert (
-            school.data_verified_at is None
-        ), f"{school.name} claims a verification date without a source"
-
-    # Registry verification is deliberately NOT implied by source verification:
-    # the official OSK register was not machine-readable, so nothing claims it.
+    assert not seeded.exclude(data_source_url="").exists()
+    assert not seeded.filter(data_verified_at__isnull=False).exists()
     assert not seeded.filter(is_registry_verified=True).exists()
     assert not seeded.filter(registry_verified_at__isnull=False).exists()
+    for school in seeded:
+        assert school.email.endswith(".example")
+        assert school.website.endswith(".example/")

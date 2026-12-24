@@ -81,6 +81,7 @@ MANUAL_COMMANDS: frozenset[str] = frozenset(
         # confirmed they meant.
         "seed_demo_data",
         "seed_school_course_offers",
+        "import_sample_theory_questions",
         # The official theory catalog, driven by a file that arrives a few times
         # a year, and run last because it recomputes hashes and bundle sizes.
         "import_theory_questions",

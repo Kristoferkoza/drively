@@ -73,7 +73,7 @@ def get_demo_secondary_school() -> DrivingSchool:
     except DrivingSchool.DoesNotExist as exc:
         raise CommandError(
             f"Demo multi-school instructor workflow requires {DEMO_SECONDARY_SCHOOL_NAME} "
-            "from the real Warsaw seed. Run seed_school_course_offers before "
+            "from the base Warsaw seed. Run seed_school_course_offers before "
             "seed_demo_data or omit --skip-offers."
         ) from exc
 
@@ -83,9 +83,9 @@ def get_demo_managed_school(*, slug: str = DEMO_MANAGED_SCHOOL_SLUG) -> DrivingS
         return DrivingSchool.objects.get(slug=slug)
     except DrivingSchool.DoesNotExist as exc:
         raise CommandError(
-            f"Demo school workflow requires a real school with slug '{slug}'. Run "
+            f"Demo school workflow requires a seeded school with slug '{slug}'. Run "
             "seed_school_course_offers before seed_demo_data or omit --skip-offers, "
-            "or pass --demo-school with a slug from a seeded real school."
+            "or pass --demo-school with a slug of a seeded school."
         ) from exc
 
 

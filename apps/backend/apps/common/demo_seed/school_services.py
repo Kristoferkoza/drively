@@ -317,7 +317,7 @@ TARVO_SERVICES = [
     ),
 ]
 
-AUTO_KURS_SERVICES = [
+AUTO_NURT_SERVICES = [
     driving_hours_service(
         "Jazda doszkalająca A1",
         "Godzina jazdy doszkalającej kategorii A1 z progiem pakietu 10 godzin.",
@@ -392,7 +392,7 @@ AUTO_KURS_SERVICES = [
     ),
 ]
 
-DOBRA_AUTO_SZKOLA_SERVICES = [
+ZIELONA_AUTO_SZKOLA_SERVICES = [
     school_service(
         "Badania lekarskie",
         ("Badania lekarskie wymagane do profilu PKK, zgodnie z publicznym cennikiem szkoły."),
@@ -406,7 +406,7 @@ DOBRA_AUTO_SZKOLA_SERVICES = [
     ),
 ]
 
-OSK_TEST_SERVICES = [
+OSK_ALEJA_SERVICES = [
     driving_hours_service(
         "Jazda doszkalająca B",
         (
@@ -509,7 +509,7 @@ BULWAR_SERVICES = [
     ),
 ]
 
-WARSAW_DRIVING_SCHOOL_SERVICES = [
+VISTULA_SERVICES = [
     driving_hours_service(
         "Single driving lesson B",
         "Single category B driving lesson with a lower unit price from a 10-hour package.",
@@ -557,7 +557,7 @@ WARSAW_DRIVING_SCHOOL_SERVICES = [
     ),
 ]
 
-MAX_PRAWKO_SERVICES = [
+DOBRY_BIEG_SERVICES = [
     driving_hours_service(
         "Powrót za kółko B",
         ("Samodzielny pakiet 10 godzin praktyki dla osób wracających do prowadzenia samochodu."),
