@@ -20,20 +20,31 @@ const firstRowTop = async (page: Page) => {
 };
 
 const bottomBarTop = async (page: Page) => {
-  const box = await page.getByRole("navigation", { name: "Nawigacja główna" }).boundingBox();
+  const box = await page
+    .getByRole("navigation", { name: "Nawigacja główna" })
+    .boundingBox();
   return box?.y ?? 844;
 };
 
 test.describe("at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const path of ["kursanci", "kursanci/dokumenty", "kursanci/egzaminy", "finanse/zamowienia"]) {
-    test(`the first row of ${path} is on the first screen`, async ({ page }) => {
+  for (const path of [
+    "kursanci",
+    "kursanci/dokumenty",
+    "kursanci/egzaminy",
+    "finanse/zamowienia",
+  ]) {
+    test(`the first row of ${path} is on the first screen`, async ({
+      page,
+    }) => {
       const telemetry = trackPageTelemetry(page);
       await signInAs(page, "owner");
       await page.goto(`${SCHOOL}/${path}`);
 
-      expect((await firstRowTop(page)) + READABLE).toBeLessThanOrEqual(await bottomBarTop(page));
+      expect((await firstRowTop(page)) + READABLE).toBeLessThanOrEqual(
+        await bottomBarTop(page),
+      );
 
       expectNoPageErrors(telemetry);
     });
@@ -45,25 +56,38 @@ test.describe("at 390 px", () => {
 
     const tiles = page.locator("main .grid.grid-cols-2 > *");
     await expect(tiles).toHaveCount(4);
-    const [first, second] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
+    const [first, second] = await Promise.all([
+      tiles.nth(0).boundingBox(),
+      tiles.nth(1).boundingBox(),
+    ]);
     expect(first?.y).toBe(second?.y);
   });
 });
 
-test("an instructor sees only the counters they can act on", async ({ page }) => {
+test("an instructor sees only the counters they can act on", async ({
+  page,
+}) => {
   await signInAs(page, "instructor");
   await page.goto(`${SCHOOL}/kursanci`);
 
   await expect(page.getByText("Twoi kursanci", { exact: true })).toBeVisible();
-  await expect(page.getByText("Bez instruktora", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Płatności do sprawdzenia", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Bez instruktora", { exact: true })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByText("Płatności do sprawdzenia", { exact: true }),
+  ).toHaveCount(0);
 });
 
-test("the counters name the whole school and a search leaves them as they were", async ({ page }) => {
+test("the counters name the whole school and a search leaves them as they were", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
   await page.goto(`${SCHOOL}/kursanci`);
 
-  const total = page.locator("main .grid > *").filter({ hasText: "Kursanci w szkole" });
+  const total = page
+    .locator("main .grid > *")
+    .filter({ hasText: "Kursanci w szkole" });
   const before = (await total.textContent()) ?? "";
   expect(before).toMatch(/\d/);
 

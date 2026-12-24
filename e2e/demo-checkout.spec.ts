@@ -14,7 +14,9 @@ import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 // SCOPE-02 put the price list behind the marketplace flag, so the default pilot
 // build answers 404 here and the spec skips. The lane that exercises it is
 // `node scripts/claude/web-e2e.mjs --marketplace e2e/<this file>`.
-test("demo learner buys theory access and sees the confirmation", async ({ page }) => {
+test("demo learner buys theory access and sees the confirmation", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "student");

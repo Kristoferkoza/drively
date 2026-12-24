@@ -17,23 +17,36 @@ import { demoStudent, signInWithCredentials } from "./helpers";
 // `a11y-critical-routes.spec.ts`, which shares the collector in
 // `./heading-outline`.
 
-test("a table keeps the same outline on a phone as on a desktop", async ({ page }) => {
+test("a table keeps the same outline on a phone as on a desktop", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
   await page.goto("/szkoly/warszawa-autowera/kursanci");
   const desktop = await settledOutline(page, "/kursanci at 1280px");
   await page.setViewportSize({ width: 390, height: 844 });
   const phone = await settledOutline(page, "/kursanci at 390px");
-  expect(renderOutline(phone), "the card layout must not add or drop headings").toBe(renderOutline(desktop));
+  expect(
+    renderOutline(phone),
+    "the card layout must not add or drop headings",
+  ).toBe(renderOutline(desktop));
 });
 
-test("the relations tab keeps a sound outline on both tabs", async ({ page }) => {
+test("the relations tab keeps a sound outline on both tabs", async ({
+  page,
+}) => {
   await signInAs(page, "student");
   await page.goto("/profil/powiazania");
   await settledOutline(page, "/profil/powiazania (default tab)");
   await page.getByRole("tab", { name: "Instruktor" }).click();
-  expectSoundOutline(await collectOutline(page), "/profil/powiazania (instructor tab)");
+  expectSoundOutline(
+    await collectOutline(page),
+    "/profil/powiazania (instructor tab)",
+  );
   await page.getByRole("tab", { name: "Kursant" }).click();
-  expectSoundOutline(await collectOutline(page), "/profil/powiazania (student tab)");
+  expectSoundOutline(
+    await collectOutline(page),
+    "/profil/powiazania (student tab)",
+  );
 });
 
 test("the consent gate has its title as the only h1", async ({ page }) => {
@@ -48,11 +61,15 @@ test("the consent gate has its title as the only h1", async ({ page }) => {
   // Accepting the gate once makes the account current, so after a QA click on
   // "Akceptuję" this lands on the home page instead: the fixture is consumed
   // until the next `seed_demo_data`.
-  await page.waitForURL((url) => url.pathname === "/zgody", { timeout: 15000 }).catch(() => {
-    throw new Error(
-      `reconsent@drively.com was not sent to /zgody (landed on ${page.url()}): the account owes no acceptance any more, reseed the demo data before rerunning`,
-    );
-  });
+  await page
+    .waitForURL((url) => url.pathname === "/zgody", { timeout: 15000 })
+    .catch(() => {
+      throw new Error(
+        `reconsent@drively.com was not sent to /zgody (landed on ${page.url()}): the account owes no acceptance any more, reseed the demo data before rerunning`,
+      );
+    });
   const outline = await settledOutline(page, "/zgody");
-  expect(outline[0]?.text, "the card title opens the outline").toContain("Zmieniliśmy");
+  expect(outline[0]?.text, "the card title opens the outline").toContain(
+    "Zmieniliśmy",
+  );
 });

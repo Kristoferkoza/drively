@@ -46,9 +46,13 @@ test("the pricing hours label stays on one line", async ({ page }) => {
 
     const pageOverflow = await page.evaluate(() =>
       Math.round(
-        document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
       ),
     );
-    expect(pageOverflow, `the page scrolls sideways at ${viewport.width} px`).toBe(0);
+    expect(
+      pageOverflow,
+      `the page scrolls sideways at ${viewport.width} px`,
+    ).toBe(0);
   }
 });

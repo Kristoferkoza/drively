@@ -1,7 +1,7 @@
 # Opinie o szkołach
 
-> **Moduł działa, jeden wyjątek do 2027.** Opinia nie ma dziś gdzie pomóc w
-> wyborze szkoły, bo nie ma ani profilu publicznego, ani wyszukiwarki
+> **Moduł działa, z jednym wyjątkiem.** Opinia nie pomaga w wyborze
+> szkoły, bo profil publiczny i wyszukiwarka są domyślnie wyłączone
 > (`PRODUCT.md` §13). Wystawianie, moderacja i widok w panelu działają
 > normalnie: opinia jest sygnałem zwrotnym dla szkoły, a nie materiałem
 > porównawczym dla kupującego.

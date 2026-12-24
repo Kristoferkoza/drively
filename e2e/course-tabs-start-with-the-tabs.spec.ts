@@ -14,7 +14,12 @@ test("only the course overview carries the progress card, and the title appears 
     .locator('a[href^="/moje-kursy/"]')
     .evaluateAll((links) =>
       links
-        .map((link) => /^\/moje-kursy\/[0-9a-f-]{36}/.exec(link.getAttribute("href") ?? "")?.[0])
+        .map(
+          (link) =>
+            /^\/moje-kursy\/[0-9a-f-]{36}/.exec(
+              link.getAttribute("href") ?? "",
+            )?.[0],
+        )
         .find((href): href is string => Boolean(href)),
     );
   expect(course, "seed demo nie ma żadnego kursu kursanta").toBeTruthy();
@@ -26,6 +31,8 @@ test("only the course overview carries the progress card, and the title appears 
   for (const tab of ["jazdy", "formalnosci", "egzaminy", "wiadomosci"]) {
     await page.goto(`${course}/${tab}`);
     await expect(page.getByRole("heading", { name: /^Kat\. / })).toHaveCount(1);
-    await expect(page.getByText("Postęp kursu", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("Postęp kursu", { exact: true })).toHaveCount(
+      0,
+    );
   }
 });

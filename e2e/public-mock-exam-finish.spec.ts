@@ -19,7 +19,9 @@ test("free mock exam finishes with a shape the browser reads", async ({
   expect(created.status()).toBe(201);
 
   const session = await created.json();
-  expect(typeof session.startedAtMs, "start sesji przychodzi jako liczba").toBe("number");
+  expect(typeof session.startedAtMs, "start sesji przychodzi jako liczba").toBe(
+    "number",
+  );
 
   const finished = await request.post(
     `/api/public/theory/exam-session/${session.sessionId}/finish`,
@@ -33,9 +35,14 @@ test("free mock exam finishes with a shape the browser reads", async ({
   // rather than by shape: a snapshot would have passed on the broken version too,
   // because the object was full, just full of the wrong keys.
   for (const field of ["startedAtMs", "serverNowMs", "globalDeadlineAtMs"]) {
-    expect(typeof payload[field], `${field} po zakończeniu egzaminu`).toBe("number");
+    expect(typeof payload[field], `${field} po zakończeniu egzaminu`).toBe(
+      "number",
+    );
   }
   for (const field of ["startedAt", "serverNow", "globalDeadlineAt"]) {
-    expect(payload[field], `${field} nie powinno przeciec z Django`).toBeUndefined();
+    expect(
+      payload[field],
+      `${field} nie powinno przeciec z Django`,
+    ).toBeUndefined();
   }
 });

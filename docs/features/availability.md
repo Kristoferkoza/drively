@@ -1,27 +1,27 @@
-# Dostepnosc i wolne terminy jazd
+# Dostępność i wolne terminy jazd
 
-Opisuje, jak szkola i instruktorzy ustawiaja swoja dostepnosc oraz jak przeklada
-sie ona na konkretne wolne terminy, ktore kursant widzi i moze zarezerwowac.
+Opisuje, jak szkoła i instruktorzy ustawiają swoją dostępność oraz jak przekłada
+się ona na konkretne wolne terminy, które kursant widzi i może zarezerwować.
 
 ## Tygodniowy grafik
 
-Szkola i kazdy instruktor maja wlasny staly grafik tygodniowy. Dla kazdego dnia
-tygodnia mozna go wlaczyc albo wylaczyc i ustawic jeden lub kilka przedzialow
-godzin. Kilka przedzialow w jednym dniu pozwala odwzorowac przerwy, prace na
-zmiany albo dostepnosc wieczorna bez tworzenia recznych wyjatkow. Przedzialy w
-tym samym dniu nie moga na siebie nachodzic. Pod edytorem widac podglad
+Szkoła i każdy instruktor maja własny stały grafik tygodniowy. Dla każdego dnia
+tygodnia można go włączyć albo wyłączyć i ustawić jeden lub kilka przedziałów
+godzin. Kilka przedziałów w jednym dniu pozwala odwzorować przerwy, prace na
+zmiany albo dostępność wieczorna bez tworzenia ręcznych wyjątków. Przedziały w
+tym samym dniu nie mogą na siebie nachodzić. Pod edytorem widać podgląd
 ustawionego grafiku.
 
-Grafik szkoly (**Godziny pracy**) opisuje ogolne godziny otwarcia, a grafik
-instruktora (**Grafik i dostępność**) - godziny konkretnego prowadzacego. Nagłówek
+Grafik szkoły (**Godziny pracy**) opisuje ogólne godziny otwarcia, a grafik
+instruktora (**Grafik i dostępność**) - godziny konkretnego prowadzącego. Nagłówek
 grafiku instruktora ma imię i nazwisko tej osoby i odsyła do „Godzin pracy” po
 godziny szkoły. Instruktor bez prawa edycji ustawień szkoły trafia z kafla
 „Szkoła” prosto na swój grafik (pierwsza zakładka), a odmowa na „Godzinach pracy”
 ma przycisk „Przejdź do swojego grafiku”. Grafik
-instruktora moze objac dzien, ktory grafik szkoly oznacza jako zamkniety (np.
-sobote) - to instruktor rozstrzyga wtedy pierwszenstwo, a godziny szkoly
-zostaja bez zmian. System o tym uprzedza, zamiast blokowac zapis: ostrzezenie
-"Szkola zwykle zamknieta tego dnia" pojawia sie zarowno przy planowaniu jazdy w
+instruktora może objąć dzień, który grafik szkoły oznacza jako zamknięty (np.
+sobotę) - to instruktor rozstrzyga wtedy pierwszeństwo, a godziny szkoły
+zostają bez zmian. System o tym uprzedza, zamiast blokować zapis: ostrzeżenie
+"Szkoła zwykle zamknięta tego dnia" pojawia się zarówno przy planowaniu jazdy w
 takim terminie, jak i przy dodawaniu samego dodatkowego terminu.
 
 Grafik instruktora widzi i zmienia tylko ktoś, kogo zakres danych po niego
@@ -49,52 +49,52 @@ tydzień”) i dodane albo usunięte wyjątki obowiązują dopiero po zapisie. Z
 zakładki, link w panelu i wyjście ze strony przed zapisem pytają najpierw
 „Odrzucić niezapisane zmiany?”, zamiast po cichu wracać do starych godzin.
 
-## Urlopy, zamkniecia i dodatkowe terminy
+## Urlopy, zamknięcia i dodatkowe terminy
 
-Poza stalym grafikiem mozna ustawiac jednorazowe wyjatki dla konkretnych dat:
+Poza stałym grafikiem można ustawiać jednorazowe wyjątki dla konkretnych dat:
 
-- **Urlopy** - instruktor zaznacza zakres dat od-do; wybrane dni staja sie w
-  calosci niedostepne. Na liscie caly dzien pokazuje sie jako "Caly dzien".
-- **Zamkniecia szkoly** - dzien, w ktorym szkola jest nieczynna (np. swieto),
-  ustawiany w godzinach pracy szkoly. Nowe zamkniecie domyslnie obejmuje caly
-  dzien (00:00-23:59), wiec zadna godzina tego dnia nie zostaje do rezerwacji;
-  krotsze zamkniecie ustawia sie, zmieniajac godziny.
+- **Urlopy** - instruktor zaznacza zakres dat od-do; wybrane dni staja się w
+  całości niedostępne. Na liście cały dzień pokazuje się jako "Cały dzień".
+- **Zamknięcia szkoły** - dzień, w którym szkoła jest nieczynna (np. święto),
+  ustawiany w godzinach pracy szkoły. Nowe zamknięcie domyślnie obejmuje cały
+  dzień (00:00-23:59), więc żadna godzina tego dnia nie zostaje do rezerwacji;
+  krótsze zamknięcie ustawia się, zmieniając godziny.
   Zamknięcie obowiązuje każdego instruktora tak samo jak jego własna
   niedostępność: wolny termin opublikowany wcześniej na zamknięte godziny znika
   z listy i kalendarza kursanta, a jego rezerwacja kończy się odmową; generator
   nie proponuje w nich terminów, a dodanie albo przeniesienie wolnego terminu w
   zamknięte godziny jest odrzucane. Biuro może nadal ręcznie zaplanować jazdę w
   dniu zamknięcia, ale podpowiedzi wolnych terminów tych godzin nie pokazują.
-- **Dodatkowe terminy** - jednorazowe okno pracy poza stalym grafikiem, np.
-  dyzur w weekend.
+- **Dodatkowe terminy** - jednorazowe okno pracy poza stałym grafikiem, np.
+  dyżur w weekend.
 
-Przy zapisie urlopu system pokazuje podsumowanie: zakres dat, liczbe dni, ile z
-nich normalnie jest dniem pracy oraz lekcje, ktore koliduja z urlopem. Jesli sa
-konflikty, trzeba najpierw przelozyc albo odwolac te lekcje - dopoki kolizja
+Przy zapisie urlopu system pokazuje podsumowanie: zakres dat, liczbę dni, ile z
+nich normalnie jest dniem pracy oraz lekcje, które kolidują z urlopem. Jeśli są
+konflikty, trzeba najpierw przełożyć albo odwołać te lekcje - dopóki kolizja
 istnieje, potwierdzenie urlopu jest zablokowane.
-Okno wymienia wszystkie kolidujace jazdy zakresu, a przy kazdej, ktora czytajacy
-moze prowadzic, ma od razu „Zmień termin” i „Odwołaj”: podglad niesie cala jazde
-z uprawnieniami czytajacego, wiec dziala to tak samo w „Moim grafiku” i na karcie
-pracownika. Jazda spoza zasiegu czytajacego zostaje bez nazwiska i bez akcji.
-Gdy nowy urlop naklada sie z istniejacym wpisem tego samego dnia, komunikat
-podaje date tego dnia.
+Okno wymienia wszystkie kolidujące jazdy zakresu, a przy każdej, która czytający
+może prowadzić, ma od razu „Zmień termin” i „Odwołaj”: podgląd niesie całą jazdę
+z uprawnieniami czytającego, więc działa to tak samo w „Moim grafiku” i na karcie
+pracownika. Jazda spoza zasięgu czytającego zostaje bez nazwiska i bez akcji.
+Gdy nowy urlop nakłada się z istniejącym wpisem tego samego dnia, komunikat
+podaje datę tego dnia.
 Brak dat („Wybierz pierwszy i ostatni dzień urlopu.”) albo zakres dłuższy niż
 rok („Urlop może trwać najwyżej 366 dni.”) aplikacja zgłasza pod polem zakresu,
 z fokusem na nim, bez przesuwania przycisku „Dodaj urlop”.
 
-Dodatkowy termin ostrzega, gdy pokrywa sie ze standardowym grafikiem, i
-proponuje zapisanie tylko tej czesci, ktora naprawde wykracza poza grafik. Jesli
-w danym dniu jest juz urlop, aplikacja poprosi najpierw o usuniecie tej
-niedostepnosci; jesli taki sam zakres juz istnieje, pokaze przyjazne ostrzezenie
-zamiast bledu. Brak dnia („Wybierz dzień dodatkowego terminu.”) i koniec nie
+Dodatkowy termin ostrzega, gdy pokrywa się ze standardowym grafikiem, i
+proponuje zapisanie tylko tej części, która naprawdę wykracza poza grafik. Jeśli
+w danym dniu jest już urlop, aplikacja poprosi najpierw o usunięcie tej
+niedostępności; jeśli taki sam zakres już istnieje, pokaże przyjazne ostrzeżenie
+zamiast błędu. Brak dnia („Wybierz dzień dodatkowego terminu.”) i koniec nie
 później niż początek („Musi być po 08:00.” pod polem „Do”) są zgłaszane pod
 polem, którego dotyczą, z fokusem na nim, bez przesuwania przycisku zapisu.
 
-Wszystkie zapisane urlopy i dodatkowe terminy widac na liscie pod formularzem,
-kazdy z opcja usuniecia. Data wyjątku na telefonie zawija się do kolejnej linii,
-nigdy nie jest ucięta. Zanim usuniecie moglo by wyrzucic zaplanowana lekcje
-poza dostepnosc, aplikacja pokazuje liste tych lekcji i blokuje operacje do czasu
-ich przelozenia lub odwolania. Przycisk potwierdzenia usunięcia jest czerwony.
+Wszystkie zapisane urlopy i dodatkowe terminy widać na liście pod formularzem,
+każdy z opcją usunięcia. Data wyjątku na telefonie zawija się do kolejnej linii,
+nigdy nie jest ucięta. Zanim usunięcie mogłoby wyrzucić zaplanowaną lekcję
+poza dostępność, aplikacja pokazuje listę tych lekcji i blokuje operacje do czasu
+ich przełożenia lub odwołania. Przycisk potwierdzenia usunięcia jest czerwony.
 Zablokowane usunięcie ma tytuł „Nie można usunąć terminu”, a każda blokująca
 lekcja (z datą i godziną) otwiera listę nadchodzących lekcji tego kursanta; panel
 nie ma osobnej strony jednej lekcji.
@@ -102,12 +102,12 @@ nie ma osobnej strony jednej lekcji.
 ## Kalendarz
 
 - **Lekcje > Kalendarz** to widok instruktora. Pokazuje jego lekcje, propozycje
-  terminow, wolne terminy do rezerwacji oraz jego dostepnosc i niedostepnosci. Na
-  telefonie widac jeden dzien, na wiekszych ekranach caly tydzien. Pracownik z
-  odpowiednimi uprawnieniami moze przelaczyc sie na wybranego instruktora.
-  Klikniecie pozycji otwiera panel ze szczegolami (status, notatka, instruktor,
-  akcje). Z pustej kratki godzinowej mozna dodac nowy wolny termin albo
-  wyslac kursantowi propozycje lekcji - plus pojawia sie tylko tam, gdzie nic nie
+  terminów, wolne terminy do rezerwacji oraz jego dostępność i niedostępności. Na
+  telefonie widać jeden dzień, na większych ekranach cały tydzień. Pracownik z
+  odpowiednimi uprawnieniami może przełączyć się na wybranego instruktora.
+  Kliknięcie pozycji otwiera panel ze szczegółami (status, notatka, instruktor,
+  akcje). Z pustej kratki godzinowej można dodać nowy wolny termin albo
+  wysłać kursantowi propozycję lekcji - plus pojawia się tylko tam, gdzie nic nie
   blokuje danej godziny. Opis tego okna nazywa tylko te możliwości, których
   zakładki dana osoba widzi: sam wolny termin, samą propozycję albo obie. Wpis dostępności szkoły (zamknięcie albo dodatkowy
   termin) ma w panelu link „Otwórz godziny pracy szkoły”, widoczny dla osoby,
@@ -133,18 +133,18 @@ nie ma osobnej strony jednej lekcji.
 
 ## Wolne terminy do rezerwacji
 
-Szeroka dostepnosc instruktora nie oznacza, ze kursant moze wybrac dowolna
-godzine startu. Instruktor (albo szkola) wystawia konkretne wolne terminy,
-dzielac swoje okno pracy na rowne bloki o dlugosci 60, 90 albo 120 minut. Na
-przyklad prowadzacy pracuje 08:00-16:00, ale wystawia bloki 08:00-09:30,
-09:30-11:00 itd., zeby nie tracic pol godziny przez przypadkowa rezerwacje o
-nietypowej porze. Zakres musi dzielic sie rowno na wybrana dlugosc - jesli
-zostawialby niepelna koncowke, aplikacja odrzuci zapis z jasnym komunikatem.
+Szeroka dostępność instruktora nie oznacza, że kursant może wybrać dowolną
+godzinę startu. Instruktor (albo szkoła) wystawia konkretne wolne terminy,
+dzieląc swoje okno pracy na równe bloki o długości 60, 90 albo 120 minut. Na
+przykład prowadzący pracuje 08:00-16:00, ale wystawia bloki 08:00-09:30,
+09:30-11:00 itd., żeby nie tracić pół godziny przez przypadkową rezerwację o
+nietypowej porze. Zakres musi dzielić się równo na wybrana długość - jeśli
+zostawiałby niepełną końcówkę, aplikacja odrzuci zapis z jasnym komunikatem.
 
-Zanim wolny termin trafi do kursanta, system sprawdza, czy miesci sie w aktualnej
-dostepnosci instruktora, nie koliduje z lekcjami ani propozycjami i czy jest
-wolny pojazd dla kategorii kursu. Aktywny wolny termin mozna ukryc wprost z jego
-karty w kalendarzu - od tej chwili kursanci nie moga go zobaczyc ani zarezerwowac.
+Zanim wolny termin trafi do kursanta, system sprawdza, czy mieści się w aktualnej
+dostępności instruktora, nie koliduje z lekcjami ani propozycjami i czy jest
+wolny pojazd dla kategorii kursu. Aktywny wolny termin można ukryć wprost z jego
+karty w kalendarzu - od tej chwili kursanci nie mogą go zobaczyć ani zarezerwować.
 
 Przylegające zakresy grafiku i dodatkowych terminów (np. 08:00-12:00 i
 12:00-16:00) to jedna ciągła dostępność: termin 11:00-12:30 da się wystawić i
@@ -168,23 +168,23 @@ są ustalane automatycznie, więc nie da się utworzyć dowolnego terminu wewną
 szerokiego okna dostępności. Gdy ktoś zajął termin chwilę wcześniej, kursant
 czyta „Ten termin nie jest już dostępny. Wybierz inny.”
 
-Dotkniecie terminu otwiera arkusz od dolu ekranu: godzina, dzien w formacie
-dd.mm.rrrr i instruktor stoja w nim po jednym razie, ponizej pojazd i dlugosc
-jazdy. Przycisk akcji ma wlasna stopke pod przewijana trescia, wiec przy 390 px
-widac go bez przewijania. „Przełóż termin” przy wlasnej jezdzie zamyka arkusz i
-pokazuje nad kalendarzem pasek przekladania, w ktorym wybiera sie nowy wolny
+Dotknięcie terminu otwiera arkusz od dołu ekranu: godzina, dzień w formacie
+dd.mm.rrrr i instruktor stoją w nim po jednym razie, poniżej pojazd i długość
+jazdy. Przycisk akcji ma własną stopkę pod przewijaną treścią, więc przy 390 px
+widać go bez przewijania. „Przełóż termin” przy własnej jeździe zamyka arkusz i
+pokazuje nad kalendarzem pasek przekładania, w którym wybiera się nowy wolny
 termin.
 
-Wolne terminy, ktore wymagaja wiecej godzin praktyki, niz zostalo w kursie, sa oznaczone
-(a nie ukrywane), a gdy nie zostaly juz zadne godziny praktyki, kursant widzi
-stosowny komunikat. Jesli kurs nie ma jeszcze przypisanego instruktora, zamiast
-kalendarza pojawia sie karta wyjasniajaca sytuacje wraz z lista dostepnych
-terminow.
+Wolne terminy, które wymagają więcej godzin praktyki, niż zostało w kursie, są oznaczone
+(a nie ukrywane), a gdy nie zostały już żadne godziny praktyki, kursant widzi
+stosowny komunikat. Jeśli kurs nie ma jeszcze przypisanego instruktora, zamiast
+kalendarza pojawia się karta wyjaśniająca sytuację wraz z listą dostępnych
+terminów.
 
-Wolny termin powstaje z polaczenia kilku warstw: godzin pracy szkoly, grafiku
-instruktora, urlopow i niedostepnosci, dodatkowych terminow oraz juz
+Wolny termin powstaje z połączenia kilku warstw: godzin pracy szkoły, grafiku
+instruktora, urlopów i niedostępności, dodatkowych terminów oraz już
 zaplanowanych lekcji i aktywnych propozycji. Aktywna propozycja lekcji blokuje
-termin, dopoki kursant jej nie zaakceptuje, nie odrzuci albo nie wygasnie ona 24
+termin, dopóki kursant jej nie zaakceptuje, nie odrzuci albo nie wygaśnie ona 24
 godziny przed startem.
 
 Formularz wolnego terminu w kalendarzu panelu liczy jako dostępność tylko
@@ -225,23 +225,23 @@ jazdy, które szkoła zamknęła jako odbyte.
 
 ## Ochrona zaplanowanych lekcji
 
-System nie pozwoli zapisac zmiany dostepnosci, ktora wyrzucilaby juz zaplanowana
-lekcje poza godziny pracy szkoly lub instruktora. Przed potwierdzeniem urlopu,
-zamkniecia albo usuniecia dodatkowego terminu aplikacja pokazuje liste
-kolidujacych lekcji i blokuje zapis, dopoki konflikty nie znikna - najpierw
-trzeba te lekcje przelozyc lub odwolac.
+System nie pozwoli zapisać zmiany dostępności, która wyrzuciłaby już zaplanowana
+lekcje poza godziny pracy szkoły lub instruktora. Przed potwierdzeniem urlopu,
+zamknięcia albo usunięcia dodatkowego terminu aplikacja pokazuje listę
+kolidujących lekcji i blokuje zapis, dopóki konflikty nie znikną - najpierw
+trzeba te lekcje przełożyć lub odwołać.
 
 Gdy osoba nie może przełożyć ani odwołać kolidującej lekcji (instruktor bez
 zarządzania zajęciami), okno (dodanie urlopu i usunięcie wpisu) mówi, że
 przełożenie albo odwołanie jazdy wykonuje biuro szkoły, czyli osoba z uprawnieniem
 „Zarządzanie zajęciami".
 
-Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana, wiec sprawdzane
-sa wszystkie przyszle lekcje. Dodanie pojedynczego urlopu albo usuniecie
+Zmiana tygodniowego grafiku jest traktowana jako szeroka zmiana, więc sprawdzane
+są wszystkie przyszłe lekcje. Dodanie pojedynczego urlopu albo usunięcie
 dodatkowego terminu sprawdza tylko lekcje w tym konkretnym zakresie. Samo dodanie
-dostepnosci albo zdjecie niedostepnosci nigdy nie uniewazni istniejacych lekcji.
-Niedostepnosc ustawiona na konkretna date blokuje termin nawet wtedy, gdy
-tygodniowy grafik normalnie by go dopuszczal.
+dostępności albo zdjęcie niedostępności nigdy nie unieważni istniejących lekcji.
+Niedostępność ustawiona na konkretną datę blokuje termin nawet wtedy, gdy
+tygodniowy grafik normalnie by go dopuszczał.
 
 ## Moja dostępność w aplikacji mobilnej
 

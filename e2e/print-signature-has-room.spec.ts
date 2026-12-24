@@ -19,7 +19,10 @@ const roomAboveLine = (caption: Locator) =>
     const block = line.parentElement!;
     const above = [...block.children]
       .slice(0, [...block.children].indexOf(line))
-      .filter((child) => child.getBoundingClientRect().height > 0 && child.textContent?.trim());
+      .filter(
+        (child) =>
+          child.getBoundingClientRect().height > 0 && child.textContent?.trim(),
+      );
     const top = above.length
       ? above[above.length - 1].getBoundingClientRect().bottom
       : block.getBoundingClientRect().top;
@@ -30,11 +33,15 @@ const expectRoomToSign = async (page: Page, captions: string[]) => {
   await page.emulateMedia({ media: "print" });
   for (const caption of captions) {
     const room = await roomAboveLine(page.getByText(caption, { exact: true }));
-    expect(room, `room above "${caption}"`).toBeGreaterThanOrEqual(THREE_CM - 0.5);
+    expect(room, `room above "${caption}"`).toBeGreaterThanOrEqual(
+      THREE_CM - 0.5,
+    );
   }
 };
 
-test("the certificate leaves room for the stamp and the manager's signature", async ({ page }) => {
+test("the certificate leaves room for the stamp and the manager's signature", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
   await signInAs(page, "owner");
 

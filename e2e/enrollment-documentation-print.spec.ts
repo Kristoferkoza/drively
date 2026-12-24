@@ -6,7 +6,9 @@ import { trackPageTelemetry } from "./helpers";
 // L26-DOC-03 s3: trasa wydruku karty zajęć renderuje dokument z jawną wersją
 // wzoru i działa w medium print. Etykieta „zgodny" celowo nie istnieje,
 // zgodność z załącznikiem nr 3 czeka na akceptację praktyków OSK.
-test("lesson card print carries the document and an explicit template version", async ({ page }) => {
+test("lesson card print carries the document and an explicit template version", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "owner");

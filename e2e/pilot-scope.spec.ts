@@ -25,10 +25,15 @@ const DISABLED_PREFIXES = [
 // that settle money already taken. Restated here rather than imported: this
 // spec reads the running product, and a filter that shared the app's module
 // would agree with it by construction.
-const PAYMENT_ROUTES_THAT_STAY = ["/platnosci/operacje", "/platnosci/reklamacje"];
+const PAYMENT_ROUTES_THAT_STAY = [
+  "/platnosci/operacje",
+  "/platnosci/reklamacje",
+];
 
 const isUnder = (href: string, prefix: string) =>
-  href === prefix || href.startsWith(`${prefix}/`) || href.startsWith(`${prefix}?`);
+  href === prefix ||
+  href.startsWith(`${prefix}/`) ||
+  href.startsWith(`${prefix}?`);
 
 const pointsIntoDisabledTree = (href: string) =>
   !PAYMENT_ROUTES_THAT_STAY.some((route) => isUnder(href, route)) &&
@@ -52,7 +57,10 @@ const DISABLED_ROUTES: { path: string; as: Visitor }[] = [
   { path: "/strefa-kierowcy/formalnosci", as: "anonymous" },
   { path: "/strefa-kierowcy/egzamin", as: "anonymous" },
   { path: "/strefa-kierowcy/po-zdaniu", as: "anonymous" },
-  { path: "/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach", as: "anonymous" },
+  {
+    path: "/strefa-kierowcy/po-zdaniu/szkolenie-po-12-punktach",
+    as: "anonymous",
+  },
   { path: "/strefa-kierowcy/aktualnosci", as: "anonymous" },
   { path: "/strefa-kierowcy/materialy", as: "anonymous" },
   { path: "/strefa-kierowcy/materialy/zapisane", as: "student" },
@@ -85,7 +93,9 @@ async function visitAs(page: Page, who: Visitor) {
 async function hrefsOn(page: Page): Promise<string[]> {
   return page
     .locator("a[href]")
-    .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute("href") ?? ""),
+    );
 }
 
 test("every switched-off route answers 404 and every control route answers 200", async ({
@@ -102,34 +112,50 @@ test("every switched-off route answers 404 and every control route answers 200",
     const response = await page.goto(route.path);
     expect(response?.status(), `${route.path} has to be gone`).toBe(404);
     // The site's own not-found page, not a blank tab and not a login redirect.
-    await expect(page.getByRole("heading", { name: "Nie znaleziono strony" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Nie znaleziono strony" }),
+    ).toBeVisible();
   }
 });
 
-test("the funnel beacon is gone with the search it measured", async ({ request }) => {
+test("the funnel beacon is gone with the search it measured", async ({
+  request,
+}) => {
   const response = await request.post("/api/funnel", {
     data: { eventType: "SCHOOL_LISTED", sessionKey: "pilot-scope-spec" },
   });
   expect(response.status()).toBe(404);
 });
 
-test("the sitemap advertises none of the switched-off trees", async ({ request }) => {
+test("the sitemap advertises none of the switched-off trees", async ({
+  request,
+}) => {
   const response = await request.get("/sitemap.xml");
   expect(response.status()).toBe(200);
 
-  const paths = [...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-    (match) => new URL(match[1]).pathname,
-  );
+  const paths = [
+    ...(await response.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
+  ].map((match) => new URL(match[1]).pathname);
   expect(paths).toContain("/");
   expect(paths).toContain("/regulamin");
   expect(paths.filter(pointsIntoDisabledTree)).toEqual([]);
 });
 
-test("no menu on the public site points at a switched-off route", async ({ page }) => {
-  for (const path of ["/", "/dla-szkol-jazdy", "/egzamin-teoretyczny", "/regulamin"]) {
+test("no menu on the public site points at a switched-off route", async ({
+  page,
+}) => {
+  for (const path of [
+    "/",
+    "/dla-szkol-jazdy",
+    "/egzamin-teoretyczny",
+    "/regulamin",
+  ]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(path);
-    expect((await hrefsOn(page)).filter(pointsIntoDisabledTree), `${path} at 1440px`).toEqual([]);
+    expect(
+      (await hrefsOn(page)).filter(pointsIntoDisabledTree),
+      `${path} at 1440px`,
+    ).toEqual([]);
   }
 
   // The drawer renders its links only once opened.
@@ -137,21 +163,29 @@ test("no menu on the public site points at a switched-off route", async ({ page 
   await page.goto("/");
   await page.getByRole("button", { name: "Otwórz menu" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  expect((await hrefsOn(page)).filter(pointsIntoDisabledTree), "the drawer").toEqual([]);
+  expect(
+    (await hrefsOn(page)).filter(pointsIntoDisabledTree),
+    "the drawer",
+  ).toEqual([]);
 });
 
 // The profile tab sits outside /platnosci, so the switch does not take it: without
 // online sales it must hold only the access a school opens, under its own name.
-test("the profile keeps only the theory access, under its own name", async ({ page }) => {
+test("the profile keeps only the theory access, under its own name", async ({
+  page,
+}) => {
   await signInAs(page, "student");
   await page.goto("/profil/platnosci");
 
-  await expect(page.getByRole("link", { name: "Dostęp do teorii" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(page.getByRole("heading", { level: 2, name: "Dostęp do teorii" })).toBeVisible();
-  await expect(page.getByText("Aktywne dostępy", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Dostęp do teorii" }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Dostęp do teorii" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Aktywne dostępy", { exact: true }),
+  ).toBeVisible();
   for (const card of [
     "Kod promocyjny",
     "Wykorzystane kody promocyjne",
@@ -163,7 +197,9 @@ test("the profile keeps only the theory access, under its own name", async ({ pa
   }
 });
 
-test("no menu in the panel points at a switched-off route", async ({ page }) => {
+test("no menu in the panel points at a switched-off route", async ({
+  page,
+}) => {
   await signInAs(page, "student");
   for (const path of [
     "/strona-glowna",
@@ -177,7 +213,10 @@ test("no menu in the panel points at a switched-off route", async ({ page }) => 
   ]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(path);
-    expect((await hrefsOn(page)).filter(pointsIntoDisabledTree), `${path} at 1440px`).toEqual([]);
+    expect(
+      (await hrefsOn(page)).filter(pointsIntoDisabledTree),
+      `${path} at 1440px`,
+    ).toEqual([]);
   }
 
   // The bottom bar keeps the remaining views in a sheet.
@@ -185,13 +224,21 @@ test("no menu in the panel points at a switched-off route", async ({ page }) => 
   await page.goto("/strona-glowna");
   await page.getByRole("button", { name: "Pokaż więcej widoków" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  expect((await hrefsOn(page)).filter(pointsIntoDisabledTree), "the overflow sheet").toEqual([]);
+  expect(
+    (await hrefsOn(page)).filter(pointsIntoDisabledTree),
+    "the overflow sheet",
+  ).toEqual([]);
 
   await signInAs(page, "owner");
   await page.setViewportSize({ width: 1440, height: 900 });
   const schoolSlug = await firstSchoolSlug(page, "demo właścicielki");
-  for (const path of [`/szkoly/${schoolSlug}`, `/szkoly/${schoolSlug}/analityka`]) {
+  for (const path of [
+    `/szkoly/${schoolSlug}`,
+    `/szkoly/${schoolSlug}/analityka`,
+  ]) {
     await page.goto(path);
-    expect((await hrefsOn(page)).filter(pointsIntoDisabledTree), path).toEqual([]);
+    expect((await hrefsOn(page)).filter(pointsIntoDisabledTree), path).toEqual(
+      [],
+    );
   }
 });

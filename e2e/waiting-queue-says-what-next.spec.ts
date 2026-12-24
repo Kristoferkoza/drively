@@ -19,14 +19,18 @@ test("at 1440 px the queue fits, says what to do next beside the name and names 
   const table = page.locator("main table").first();
   await expect(table).toBeVisible();
   // The wrapper names itself a sideways-scrolling region only when it overflows.
-  await expect(page.getByRole("region", { name: "Tabela przewijana w poziomie" })).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Tabela przewijana w poziomie" }),
+  ).toHaveCount(0);
 
-  const headers = (await table.locator("thead th").allInnerTexts()).map((text) =>
-    text.trim().toLowerCase(),
+  const headers = (await table.locator("thead th").allInnerTexts()).map(
+    (text) => text.trim().toLowerCase(),
   );
   expect(headers.slice(0, 2)).toEqual(["kursant", "co dalej"]);
   expect(headers).toContain("formalności i płatność");
-  await expect(table.getByRole("link", { name: "Przypisz instruktora" }).first()).toBeVisible();
+  await expect(
+    table.getByRole("link", { name: "Przypisz instruktora" }).first(),
+  ).toBeVisible();
 
   expectNoPageErrors(telemetry);
 });

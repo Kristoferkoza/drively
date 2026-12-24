@@ -21,8 +21,8 @@ The task names a run directory and an area. Read:
   and `known-false-alarms.md`;
 - the feature docs the chunk packets list (`packets/<chunk>.md`);
 - `PRODUCT.md` §3, §4, §9 and `DESIGN.md` §5, §6, §9 when a candidate leans on them;
-- `docs/backlog/zadania.md`, `docs/audits/uwagi-wlasciciela.md` and earlier
-  reports in `docs/audits/` whose name contains `audyt-ux`, for known issues.
+- `docs/backlog/zadania.md`, `docs/ograniczenia.md` and earlier audit reports
+  whose name contains `audyt-ux`, for known issues.
 
 ## Per candidate
 

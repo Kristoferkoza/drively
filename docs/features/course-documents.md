@@ -1,10 +1,10 @@
 # Dokumenty kursanta
 
-Kazdy kurs ma liste wymaganych dokumentow, ktore kursant musi dostarczyc, zanim
-bedzie w pelni gotowy do nauki i egzaminu. Kursant dostarcza dokumenty szkole
-poza systemem, a szkola odnotowuje je przy samym dokumencie: na karcie kursanta
-albo w zakladce Kursanci > Dokumenty. Kursant widzi stan kazdej pozycji w
-szczegolach swojego kursu (Moje kursy).
+Każdy kurs ma listę wymaganych dokumentów, które kursant musi dostarczyć, zanim
+będzie w pełni gotowy do nauki i egzaminu. Kursant dostarcza dokumenty szkole
+poza systemem, a szkoła odnotowuje je przy samym dokumencie: na karcie kursanta
+albo w zakładce Kursanci > Dokumenty. Kursant widzi stan każdej pozycji w
+szczegółach swojego kursu (Moje kursy).
 
 Zakładka Formalności kursanta, ta sama zakładka na karcie kursanta w panelu
 szkoły i ekran formalności w aplikacji mobilnej pokazują **każdy wymóg
@@ -19,14 +19,14 @@ przynieś do biura szkoły albo pokaż go przed jazdą. Szkoła sama zmieni jego
 stan.” Biuro tego zdania nie widzi. Nagłówek karty mówi „Spełnione: X z Y”,
 liczone z pozycji, które dotyczą kursu (bez „nie dotyczy”).
 
-## Jakie dokumenty sa wymagane
+## Jakie dokumenty są wymagane
 
-Dla kazdego aktywnego zapisu na kurs system tworzy liste wymaganych dokumentow:
+Dla każdego aktywnego zapisu na kurs system tworzy listę wymaganych dokumentów:
 
 - **PKK** - Profil Kandydata na Kierowce,
-- **Orzeczenie lekarskie** - badanie lekarskie dopuszczajace do kursu,
-- **Zgoda opiekuna** - zgoda rodzica lub opiekuna, wymagana dla osob, ktore w dniu
-  rozpoczecia szkolenia byly ponizej 18 lat,
+- **Orzeczenie lekarskie** - badanie lekarskie dopuszczające do kursu,
+- **Zgoda opiekuna** - zgoda rodzica lub opiekuna, wymagana dla osób, które w dniu
+  rozpoczęcia szkolenia były poniżej 18 lat,
 - **Orzeczenie psychologiczne** - wymagane dla kategorii zawodowych.
 
 Wiersze powstają w chwili zapisu kursanta na kurs, niezależnie od tego, którą
@@ -52,23 +52,23 @@ Zgoda rodzica lub opiekuna jest widoczna tylko wtedy, gdy jest wymagana, albo
 gdy ktoś ją już dostarczył. Pełnoletni kursant bez dostarczonej zgody nie widzi
 tej pozycji wcale.
 
-Lista dokumentow zalezy od kategorii prawa jazdy i wieku kursanta - osoby niepelnoletnie
-dostaja zgode opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne. Wiek
-liczy sie raz, w dniu rozpoczecia szkolenia: kursant, ktory konczy 18 lat w trakcie
-kursu, nie przestaje potrzebowac zgody, ktorej nigdy nie dostarczyl - wymog nie znika
+Lista dokumentów zależy od kategorii prawa jazdy i wieku kursanta - osoby niepełnoletnie
+dostają zgodę opiekuna, a kategorie zawodowe dodatkowo orzeczenie psychologiczne. Wiek
+liczy się raz, w dniu rozpoczęcia szkolenia: kursant, który kończy 18 lat w trakcie
+kursu, nie przestaje potrzebować zgody, której nigdy nie dostarczył - wymóg nie znika
 z checklisty razem z jego pelnoletniescia.
 
 ## Obieg profilu PKK
 
-Profil kandydata fizycznie wedruje: biuro pobiera go ze starostwa przed szkoleniem
-i oddaje po jego zakonczeniu. To nie jest dokument, ktory produkt drukuje, tylko
-rzecz, ktora ktos przenosi, wiec formularz formalnosci ma dwa osobne pola:
-**Profil PKK pobrany ze starostwa** i **Profil PKK zwrocony do starostwa**.
+Profil kandydata fizycznie wędruje: biuro pobiera go ze starostwa przed szkoleniem
+i oddaje po jego zakończeniu. To nie jest dokument, który produkt drukuje, tylko
+rzecz, która ktoś przenosi, więc formularz formalności ma dwa osobne pola:
+**Profil PKK pobrany ze starostwa** i **Profil PKK zwrócony do starostwa**.
 
-Biuro zaznacza pole, a date zapisuje serwer i pokazuje ja pod polem. Ponowne
-zaznaczenie nie przesuwa daty (profil wrocil wtedy, kiedy wrocil), a odznaczenie
-kasuje zapis, bo pomylke trzeba dac sie cofnac. Pozycja **Zwrot profilu PKK do
-starostwa** w pakiecie ukonczenia odhacza sie dokladnie tym polem.
+Biuro zaznacza pole, a datę zapisuje serwer i pokazuje ją pod polem. Ponowne
+zaznaczenie nie przesuwa daty (profil wrócił wtedy, kiedy wrócił), a odznaczenie
+kasuje zapis, bo pomyłkę trzeba dać się cofnąć. Pozycja **Zwrot profilu PKK do
+starostwa** w pakiecie ukończenia odhacza się dokładnie tym polem.
 
 Profil jest jeden na osobę i kategorię, a w danej chwili może go trzymać tylko
 jedna szkoła. Gdy kursant ma kurs w dwóch szkołach, a profil pobrała ta druga,
@@ -94,31 +94,31 @@ kursu zapisują się, gdy oba pola powtarzają zamrożony stan; ich zmiana końc
 komunikatem „Kurs jest zamknięty, obiegu profilu PKK nie można już zmienić.”
 Zwrot profilu trzeba więc odnotować przed zamknięciem kursu.
 
-## Dostarczanie dokumentow
+## Dostarczanie dokumentów
 
 Kursant dostarcza dokument szkole poza systemem: przynosi go do biura albo
-pokazuje przed jazda. Szkola odnotowuje ten fakt, zmieniajac status pozycji i
-wpisujac numer dokumentu, jesli dokument go ma.
+pokazuje przed jazdą. Szkoła odnotowuje ten fakt, zmieniając status pozycji i
+wpisując numer dokumentu, jeśli dokument go ma.
 
-**Produkt nie przechowuje skanow ani zdjec dokumentow.** Trzyma wylacznie
-rekord: rodzaj dokumentu, status, numer, notatke oraz to, kto i kiedy go
-zweryfikowal. Skan orzeczenia lekarskiego to dana o zdrowiu, a jej
-przechowywanie pociaga za soba obowiazki, ktorych sam rekord nie generuje, wiec
-szkola oglada papier u siebie i zapisuje wylacznie wynik.
+**Produkt nie przechowuje skanów ani zdjęć dokumentów.** Trzyma wyłącznie
+rekord: rodzaj dokumentu, status, numer, notatkę oraz to, kto i kiedy go
+zweryfikował. Skan orzeczenia lekarskiego to dana o zdrowiu, a jej
+przechowywanie pociąga za sobą obowiązki, których sam rekord nie generuje, więc
+szkoła ogląda papier u siebie i zapisuje wyłącznie wynik.
 
 ## Statusy dokumentu
 
-Kazdy dokument ma jeden ze statusow:
+Każdy dokument ma jeden ze statusów:
 
-- **Brak** - dokument nie zostal jeszcze dostarczony,
-- **Otrzymany** - szkola dostala dokument poza systemem, ale jeszcze go nie zaakceptowala; w panelu szkoly ma te sama plakietke co Oczekuje, „Do weryfikacji”, a nazwe „Otrzymany” widac tylko przy wyborze statusu,
-- **Oczekuje** - dokument czeka na decyzje szkoly,
+- **Brak** - dokument nie został jeszcze dostarczony,
+- **Otrzymany** - szkoła dostała dokument poza systemem, ale jeszcze go nie zaakceptowała; w panelu szkoły ma te samą plakietkę co Oczekuje, „Do weryfikacji”, a nazwę „Otrzymany” widać tylko przy wyborze statusu,
+- **Oczekuje** - dokument czeka na decyzję szkoły,
 - **Do poprawy** - dokument wymaga poprawy,
-- **Zaakceptowany** - szkola zaakceptowala dokument,
-- **Odrzucony** - szkola odrzucila dokument.
+- **Zaakceptowany** - szkoła zaakceptowała dokument,
+- **Odrzucony** - szkoła odrzuciła dokument.
 
-Samo dostarczenie dokumentu nie oznacza jeszcze spelnienia wymogu - musi on
-zostac sprawdzony i zaakceptowany przez szkole.
+Samo dostarczenie dokumentu nie oznacza jeszcze spełnienia wymogu - musi on
+zostać sprawdzony i zaakceptowany przez szkołę.
 
 Formalności czytają te statusy jako **cztery stany**, te same dla kursanta i
 dla szkoły:
@@ -158,7 +158,7 @@ Kończąca się data trafia do **skrzynki spraw operacyjnych** tak samo jak
 terminy pracowników i pojazdów, więc biuro widzi ją razem z resztą zaległości
 zamiast szukać po kartach poszczególnych kursantów.
 
-## Akceptacja i gotowosc do kursu
+## Akceptacja i gotowość do kursu
 
 Zakładka **Dokumenty** kursantów ma nad listą cztery kafle, po jednym na każdy
 z czterech stanów, więc sumują się do liczby dokumentów: **Do weryfikacji**
@@ -167,9 +167,9 @@ poprawy** i **Zaakceptowane**. Kafel jest linkiem: zawęża listę do swojego st
 (`?stan=do-weryfikacji` i podobnie), a kliknięty drugi raz zdejmuje filtr.
 Nazwisko w wierszu otwiera **Formalności** kursu tego kursanta.
 
-Pracownik szkoly oglada dostarczony dokument i moze go zaakceptowac, odrzucic albo poprosic
-o poprawe. Przy okazji szkola moze zapisac numer dokumentu i dodac notatke (np. co
-poprawic) - notatke widzi kursant.
+Pracownik szkoły ogląda dostarczony dokument i może go zaakceptować, odrzucić albo poprosić
+o poprawę. Przy okazji szkoła może zapisać numer dokumentu i dodać notatkę (np. co
+poprawić) - notatkę widzi kursant.
 
 Dopiero przyjęty dokument spełnia wymóg. Kiedy wszystkie wymagane dokumenty są
 przyjęte, kursant ma z głowy formalności potrzebne do dalszych kroków kursu i
@@ -177,44 +177,42 @@ egzaminu.
 
 ## Czego produkt nie przechowuje
 
-Skanow i zdjec dokumentow kursanta nie ma w systemie i nigdy nie trafiaja na
-dysk serwera. Zostaje sam rekord, ktory znika razem z kursem i kursantem.
+Skanów i zdjęć dokumentów kursanta nie ma w systemie i nigdy nie trafiają na
+dysk serwera. Zostaje sam rekord, który znika razem z kursem i kursantem.
 
-Dlatego nie ma tu ani okresu retencji plikow, ani zadania czyszczacego, ani
-kopii skanu w archiwum kopii zapasowych: nie ma czego kasowac. Wczesniej
-zalaczniki wygasaly po 24 miesiacach i kasowala je osobna komenda, ale caly ten
-mechanizm zniknal razem z przechowywaniem plikow.
+Dlatego nie ma tu ani okresu retencji plików, ani zadania czyszczacego, ani
+kopii skanu w archiwum kopii zapasowych: nie ma czego kasować. Wcześniej
+załączniki wygasały po 24 miesiącach i kasowała je osobna komenda, ale cały ten
+mechanizm zniknął razem z przechowywaniem plików.
 
+## Kto może odnotowywać i weryfikować dokumenty
 
-## Kto moze odnotowywac i weryfikowac dokumenty
+Moduł Dokumenty ma **jedno uprawnienie**, niezależnie od tego, skąd wchodzisz.
+Zmiana statusu z karty kursanta i zmiana go z listy dokumentów to ta sama
+czynność, więc pyta o to samo: uprawnienie do zarządzania dokumentami.
 
-Modul Dokumenty ma **jedno uprawnienie**, niezaleznie od tego, skad wchodzisz.
-Zmiana statusu z karty kursanta i zmiana go z listy dokumentow to ta sama
-czynnosc, wiec pyta o to samo: uprawnienie do zarzadzania dokumentami.
+Wcześniej karta kursanta pytała o zarządzanie kursantami, a lista dokumentów o
+zarządzanie dokumentami. Pracownik biura z dostępem do dokumentów, ale bez
+dostępu do kursantów, nie widział na karcie przycisku, który backend by mu
+przepuścił - i odwrotnie.
 
-Wczesniej karta kursanta pytala o zarzadzanie kursantami, a lista dokumentow o
-zarzadzanie dokumentami. Pracownik biura z dostepem do dokumentow, ale bez
-dostepu do kursantow, nie widzial na karcie przycisku, ktory backend by mu
-przepuscil - i odwrotnie.
+## Historia wygenerowanych dokumentów
 
+Wydruk powstaje zawsze z **aktualnych** danych, więc sam z siebie nie odpowiada
+na pytanie, które zadaje kontrola: **którą wersję kursant faktycznie dostał**.
+Godziny bywają korygowane, instruktor się zmienia, wzór jest poprawiany - i
+arkusz wydany w marcu przestaje być odtwarzalny w czerwcu.
 
-## Historia wygenerowanych dokumentow
+Dlatego przy generowaniu zaświadczenia i umowy zapisuje się **ślad wersji**: kto,
+kiedy, dla którego kursu, z której wersji wzoru i skrót treści, z której dokument
+powstał.
 
-Wydruk powstaje zawsze z **aktualnych** danych, wiec sam z siebie nie odpowiada
-na pytanie, ktore zadaje kontrola: **ktora wersje kursant faktycznie dostal**.
-Godziny bywaja korygowane, instruktor sie zmienia, wzor jest poprawiany - i
-arkusz wydany w marcu przestaje byc odtwarzalny w czerwcu.
-
-Dlatego przy generowaniu zaswiadczenia i umowy zapisuje sie **slad wersji**: kto,
-kiedy, dla ktorego kursu, z ktorej wersji wzoru i skrot tresci, z ktorej dokument
-powstal.
-
-Nowy wpis powstaje **tylko wtedy, gdy tresc sie roznila**. Odswiezenie strony nie
+Nowy wpis powstaje **tylko wtedy, gdy treść się różniła**. Odświeżenie strony nie
 jest zdarzeniem audytowym i nie zasypuje kilku prawdziwych wersji setkami
 identycznych.
 
-Samego pliku PDF **nie przechowujemy**. Skrot tresci wystarcza, zeby wykazac, co
-zostalo wygenerowane, bez trzymania przez dziesiec lat kopii dokumentu z danymi
+Samego pliku PDF **nie przechowujemy**. Skrót treści wystarcza, żeby wykazać, co
+zostało wygenerowane, bez trzymania przez dziesięć lat kopii dokumentu z danymi
 osobowymi.
 
 ## Formalności w aplikacji mobilnej

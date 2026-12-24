@@ -12,44 +12,44 @@ The `.env` file is ignored by Git and must contain only local or deployment-spec
 
 ## Django
 
-| Variable | Default in settings | Purpose |
-| --- | --- | --- |
-| `DJANGO_SECRET_KEY` | `unsafe-dev-key-change-me` | Django signing secret. Override it in every non-local environment. |
-| `DJANGO_DEBUG` | `False` | Enables Django debug mode. Use `True` only locally. |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated host list accepted by Django. |
-| `DJANGO_CORS_ALLOWED_ORIGINS` | `http://localhost:3001` | Comma-separated frontend origins allowed by CORS. |
-| `DJANGO_NUM_PROXIES` | `0` | How many proxies in front append a trusted address to `X-Forwarded-For`. `0` counts rate limits per socket address and ignores the header, which is the only safe default: with the header trusted by accident, rotating it makes every anonymous limit unreachable. Raise it to the real number of trusted hops, never higher. |
-| `DJANGO_CACHE_URL` | `filecache:///var/tmp/drively-cache` | Any django-environ cache URL for the default cache (page fragments, cached reads). Rate-limit counters do not live here unless `DJANGO_THROTTLE_REDIS_URL` is empty. |
-| `DJANGO_THROTTLE_REDIS_URL` | empty | Redis URL for the `throttle` cache alias, where the rate-limit counters live (`config/settings.py`, `docs/development/rate-limiting.md`). `docker-compose.yml` sets `redis://redis:6379/0`; empty falls back to the default cache and the atomicity guarantee drops to one process. |
-| `BACKEND_HOST_PATH` | `.` | Read by `docker-compose.yml`, not by Django: the checkout the `backend` and `scheduler` containers mount as `/app`. The worktree wrapper (`scripts/claude/backend-worktree-check.ps1`) points it at another checkout so the same compose file tests that tree. |
-| `DJANGO_THROTTLE_RATE_MULTIPLIER` | `1` | Multiplies the request count of every throttle rate, periods untouched (`config/throttle_scaling.py`). `docker-compose.yml` sets `100` for the local stack so a browser suite run several times a day never spends a production budget such as `guest_exam_create` 5/day (QA-16). Leave it at `1` everywhere else. |
-| `DJANGO_LOG_LEVEL` | `INFO` | Level of the application loggers (`build_logging` in `config/settings.py`). |
-| `DJANGO_SECURE_SSL_REDIRECT` | `True`, read only with `DJANGO_DEBUG` off | Redirects plain HTTP to HTTPS. `compose.prod.yml` sets it to `false`; **Production stack** below says when to turn it on. |
-| `DJANGO_SECURE_HSTS_SECONDS` | `31536000`, read only with `DJANGO_DEBUG` off | `Strict-Transport-Security` max-age, sent with subdomains and preload. A browser keeps that promise for the whole period, so lower it only for a host that is not yet HTTPS everywhere. |
-| `DRIVELY_BUILD_ID` | empty | Build identifier baked into the image (`compose.prod.yml` passes it as a build argument) and reported by `/healthz`, so two deployments can be told apart; empty says none was baked in. |
-| `SCHEDULER_HEARTBEAT_PATH` | empty | Where the scheduler leaves proof that it completed a pass; empty falls back to the module default. `compose.prod.yml` sets `/tmp/drively-scheduler-heartbeat`. |
-| `MOBILE_APP_SCHEME` | the brand slug (`BRAND_SLUG`) | Custom URL scheme the Expo app registers, used for the app link sent beside the web link. Empty sends the web link alone, which a deployment without a published app wants. |
-| `DRIVER_ZONE_EDITORIAL_INGEST_KEY` | empty | Shared key the legal-sources automation presents to `POST /driver-zone/editorial/legal-updates/`, so publishing never runs on an account. |
+| Variable                           | Default in settings                           | Purpose                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DJANGO_SECRET_KEY`                | `unsafe-dev-key-change-me`                    | Django signing secret. Override it in every non-local environment.                                                                                                                                                                                                                                                              |
+| `DJANGO_DEBUG`                     | `False`                                       | Enables Django debug mode. Use `True` only locally.                                                                                                                                                                                                                                                                             |
+| `DJANGO_ALLOWED_HOSTS`             | `localhost,127.0.0.1`                         | Comma-separated host list accepted by Django.                                                                                                                                                                                                                                                                                   |
+| `DJANGO_CORS_ALLOWED_ORIGINS`      | `http://localhost:3001`                       | Comma-separated frontend origins allowed by CORS.                                                                                                                                                                                                                                                                               |
+| `DJANGO_NUM_PROXIES`               | `0`                                           | How many proxies in front append a trusted address to `X-Forwarded-For`. `0` counts rate limits per socket address and ignores the header, which is the only safe default: with the header trusted by accident, rotating it makes every anonymous limit unreachable. Raise it to the real number of trusted hops, never higher. |
+| `DJANGO_CACHE_URL`                 | `filecache:///var/tmp/drively-cache`          | Any django-environ cache URL for the default cache (page fragments, cached reads). Rate-limit counters do not live here unless `DJANGO_THROTTLE_REDIS_URL` is empty.                                                                                                                                                            |
+| `DJANGO_THROTTLE_REDIS_URL`        | empty                                         | Redis URL for the `throttle` cache alias, where the rate-limit counters live (`config/settings.py`, `docs/development/rate-limiting.md`). `docker-compose.yml` sets `redis://redis:6379/0`; empty falls back to the default cache and the atomicity guarantee drops to one process.                                             |
+| `BACKEND_HOST_PATH`                | `.`                                           | Read by `docker-compose.yml`, not by Django: the checkout the `backend` and `scheduler` containers mount as `/app`. The worktree wrapper (`scripts/claude/backend-worktree-check.ps1`) points it at another checkout so the same compose file tests that tree.                                                                  |
+| `DJANGO_THROTTLE_RATE_MULTIPLIER`  | `1`                                           | Multiplies the request count of every throttle rate, periods untouched (`config/throttle_scaling.py`). `docker-compose.yml` sets `100` for the local stack so a browser suite run several times a day never spends a production budget such as `guest_exam_create` 5/day (QA-16). Leave it at `1` everywhere else.              |
+| `DJANGO_LOG_LEVEL`                 | `INFO`                                        | Level of the application loggers (`build_logging` in `config/settings.py`).                                                                                                                                                                                                                                                     |
+| `DJANGO_SECURE_SSL_REDIRECT`       | `True`, read only with `DJANGO_DEBUG` off     | Redirects plain HTTP to HTTPS. `compose.prod.yml` sets it to `false`; **Production stack** below says when to turn it on.                                                                                                                                                                                                       |
+| `DJANGO_SECURE_HSTS_SECONDS`       | `31536000`, read only with `DJANGO_DEBUG` off | `Strict-Transport-Security` max-age, sent with subdomains and preload. A browser keeps that promise for the whole period, so lower it only for a host that is not yet HTTPS everywhere.                                                                                                                                         |
+| `DRIVELY_BUILD_ID`                 | empty                                         | Build identifier baked into the image (`compose.prod.yml` passes it as a build argument) and reported by `/healthz`, so two deployments can be told apart; empty says none was baked in.                                                                                                                                        |
+| `SCHEDULER_HEARTBEAT_PATH`         | empty                                         | Where the scheduler leaves proof that it completed a pass; empty falls back to the module default. `compose.prod.yml` sets `/tmp/drively-scheduler-heartbeat`.                                                                                                                                                                  |
+| `MOBILE_APP_SCHEME`                | the brand slug (`BRAND_SLUG`)                 | Custom URL scheme the Expo app registers, used for the app link sent beside the web link. Empty sends the web link alone, which a deployment without a published app wants.                                                                                                                                                     |
+| `DRIVER_ZONE_EDITORIAL_INGEST_KEY` | empty                                         | Shared key the legal-sources automation presents to `POST /driver-zone/editorial/legal-updates/`, so publishing never runs on an account.                                                                                                                                                                                       |
 
 ## Database
 
 The backend uses PostgreSQL. Docker Compose passes the same database variables to the `backend` and `db` services.
 
-| Variable | Local value | Purpose |
-| --- | --- | --- |
-| `POSTGRES_DB` | `drively` | Database name. |
-| `POSTGRES_USER` | `drively` | Database user. |
-| `POSTGRES_PASSWORD` | `drively` | Database password. Change it outside local development. |
-| `POSTGRES_HOST` | `db` | Database hostname from the backend container. |
-| `POSTGRES_PORT` | `5432` | Database port. |
+| Variable            | Local value | Purpose                                                 |
+| ------------------- | ----------- | ------------------------------------------------------- |
+| `POSTGRES_DB`       | `drively`   | Database name.                                          |
+| `POSTGRES_USER`     | `drively`   | Database user.                                          |
+| `POSTGRES_PASSWORD` | `drively`   | Database password. Change it outside local development. |
+| `POSTGRES_HOST`     | `db`        | Database hostname from the backend container.           |
+| `POSTGRES_PORT`     | `5432`      | Database port.                                          |
 
 ## Frontend links and JWT
 
-| Variable | Default in settings | Purpose |
-| --- | --- | --- |
-| `FRONTEND_APP_URL` | `http://localhost:3001` | Base URL used in e-mail links and frontend redirects. |
-| `ACCESS_TOKEN_LIFETIME_MINUTES` | `15` | JWT access token lifetime. |
-| `REFRESH_TOKEN_LIFETIME_DAYS` | `7` | JWT refresh token lifetime. |
+| Variable                        | Default in settings     | Purpose                                               |
+| ------------------------------- | ----------------------- | ----------------------------------------------------- |
+| `FRONTEND_APP_URL`              | `http://localhost:3001` | Base URL used in e-mail links and frontend redirects. |
+| `ACCESS_TOKEN_LIFETIME_MINUTES` | `15`                    | JWT access token lifetime.                            |
+| `REFRESH_TOKEN_LIFETIME_DAYS`   | `7`                     | JWT refresh token lifetime.                           |
 
 ## OAuth social login
 
@@ -60,40 +60,40 @@ http://localhost:8000/api/v1/auth/oauth/google/callback/
 http://localhost:8000/api/v1/auth/oauth/facebook/callback/
 ```
 
-| Variable | Default in settings | Purpose |
-| --- | --- | --- |
-| `OAUTH_HTTP_TIMEOUT_SECONDS` | `8` | Timeout for provider token/profile HTTP calls. |
-| `OAUTH_STATE_MAX_AGE_SECONDS` | `300` | Lifetime of the signed CSRF state cookie used during provider redirects. |
-| `SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES` | `10` | Lifetime of one-time frontend exchange tokens after provider callback. |
-| `GOOGLE_OAUTH_CLIENT_ID` | empty | Google OAuth web client ID. |
-| `GOOGLE_OAUTH_CLIENT_SECRET` | empty | Google OAuth web client secret. |
-| `GOOGLE_OAUTH_REDIRECT_URI` | empty | Optional explicit Google callback URI. When empty, the backend builds it from the current request. |
-| `FACEBOOK_OAUTH_CLIENT_ID` | empty | Meta/Facebook app ID. |
-| `FACEBOOK_OAUTH_CLIENT_SECRET` | empty | Meta/Facebook app secret. |
-| `FACEBOOK_OAUTH_REDIRECT_URI` | empty | Optional explicit Facebook callback URI. When empty, the backend builds it from the current request. |
-| `FACEBOOK_GRAPH_API_VERSION` | `v25.0` | Graph API version used for Facebook OAuth and profile requests. |
+| Variable                             | Default in settings | Purpose                                                                                              |
+| ------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `OAUTH_HTTP_TIMEOUT_SECONDS`         | `8`                 | Timeout for provider token/profile HTTP calls.                                                       |
+| `OAUTH_STATE_MAX_AGE_SECONDS`        | `300`               | Lifetime of the signed CSRF state cookie used during provider redirects.                             |
+| `SOCIAL_AUTH_TOKEN_LIFETIME_MINUTES` | `10`                | Lifetime of one-time frontend exchange tokens after provider callback.                               |
+| `GOOGLE_OAUTH_CLIENT_ID`             | empty               | Google OAuth web client ID.                                                                          |
+| `GOOGLE_OAUTH_CLIENT_SECRET`         | empty               | Google OAuth web client secret.                                                                      |
+| `GOOGLE_OAUTH_REDIRECT_URI`          | empty               | Optional explicit Google callback URI. When empty, the backend builds it from the current request.   |
+| `FACEBOOK_OAUTH_CLIENT_ID`           | empty               | Meta/Facebook app ID.                                                                                |
+| `FACEBOOK_OAUTH_CLIENT_SECRET`       | empty               | Meta/Facebook app secret.                                                                            |
+| `FACEBOOK_OAUTH_REDIRECT_URI`        | empty               | Optional explicit Facebook callback URI. When empty, the backend builds it from the current request. |
+| `FACEBOOK_GRAPH_API_VERSION`         | `v25.0`             | Graph API version used for Facebook OAuth and profile requests.                                      |
 
 ## E-mail
 
 Local development defaults to Django's console e-mail backend.
 
-| Variable | Default in settings | Purpose |
-| --- | --- | --- |
-| `DEFAULT_FROM_EMAIL` | `no-reply@drively.local` | Sender address for application e-mails. |
-| `EMAIL_PROVIDER` | `smtp` | Which road a message takes. `email-delivery.md` describes the roads; the settings reject a provider whose key is missing. |
-| `EMAIL_BACKEND` | `django.core.mail.backends.console.EmailBackend` | Django e-mail backend. |
-| `EMAIL_HOST` | empty | SMTP hostname. |
-| `EMAIL_PORT` | `587` | SMTP port. |
-| `EMAIL_HOST_USER` | empty | SMTP username. |
-| `EMAIL_HOST_PASSWORD` | empty | SMTP password. |
-| `EMAIL_USE_TLS` | `True` | Enables STARTTLS. |
-| `EMAIL_USE_SSL` | `False` | Enables SMTP over SSL. Do not enable both SSL and TLS. |
-| `EMAIL_TIMEOUT` | `10` | SMTP timeout in seconds. |
-| `EMAIL_DEBUG_LINKS` | `False` | Adds generated verification/reset links to API responses for local development and tests. Keep it disabled in production. |
-| `RESEND_API_KEY` | empty | Resend key for `EMAIL_PROVIDER=resend`. No key means no sending, and the queue records why (`email-delivery.md`). Required by `compose.prod.yml`. |
-| `RESEND_WEBHOOK_SECRET` | empty | Signing secret (`whsec_...`) of Resend's bounce and complaint webhook, verified in `apps/users/providers/resend.py`. Required by `compose.prod.yml`. |
-| `NOTIFICATION_EMAIL_FROM` | empty | Sender of notification e-mails, so they can keep a different From address than account mail on the same verified domain. Empty falls back to `DEFAULT_FROM_EMAIL`. |
-| `NOTIFICATION_EMAIL_BLOCKED_DOMAINS` | the demo domain (`DEMO_EMAIL_DOMAIN`) | Comma-separated domains nothing is sent to. Demo accounts live on a domain nobody reads, and bounces from it would burn the sending reputation before the first real message. |
+| Variable                             | Default in settings                              | Purpose                                                                                                                                                                       |
+| ------------------------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEFAULT_FROM_EMAIL`                 | `no-reply@drively.local`                         | Sender address for application e-mails.                                                                                                                                       |
+| `EMAIL_PROVIDER`                     | `smtp`                                           | Which road a message takes. `email-delivery.md` describes the roads; the settings reject a provider whose key is missing.                                                     |
+| `EMAIL_BACKEND`                      | `django.core.mail.backends.console.EmailBackend` | Django e-mail backend.                                                                                                                                                        |
+| `EMAIL_HOST`                         | empty                                            | SMTP hostname.                                                                                                                                                                |
+| `EMAIL_PORT`                         | `587`                                            | SMTP port.                                                                                                                                                                    |
+| `EMAIL_HOST_USER`                    | empty                                            | SMTP username.                                                                                                                                                                |
+| `EMAIL_HOST_PASSWORD`                | empty                                            | SMTP password.                                                                                                                                                                |
+| `EMAIL_USE_TLS`                      | `True`                                           | Enables STARTTLS.                                                                                                                                                             |
+| `EMAIL_USE_SSL`                      | `False`                                          | Enables SMTP over SSL. Do not enable both SSL and TLS.                                                                                                                        |
+| `EMAIL_TIMEOUT`                      | `10`                                             | SMTP timeout in seconds.                                                                                                                                                      |
+| `EMAIL_DEBUG_LINKS`                  | `False`                                          | Adds generated verification/reset links to API responses for local development and tests. Keep it disabled in production.                                                     |
+| `RESEND_API_KEY`                     | empty                                            | Resend key for `EMAIL_PROVIDER=resend`. No key means no sending, and the queue records why (`email-delivery.md`). Required by `compose.prod.yml`.                             |
+| `RESEND_WEBHOOK_SECRET`              | empty                                            | Signing secret (`whsec_...`) of Resend's bounce and complaint webhook, verified in `apps/users/providers/resend.py`. Required by `compose.prod.yml`.                          |
+| `NOTIFICATION_EMAIL_FROM`            | empty                                            | Sender of notification e-mails, so they can keep a different From address than account mail on the same verified domain. Empty falls back to `DEFAULT_FROM_EMAIL`.            |
+| `NOTIFICATION_EMAIL_BLOCKED_DOMAINS` | the demo domain (`DEMO_EMAIL_DOMAIN`)            | Comma-separated domains nothing is sent to. Demo accounts live on a domain nobody reads, and bounces from it would burn the sending reputation before the first real message. |
 
 ## Payment operator
 
@@ -101,11 +101,11 @@ Which adapter takes the money is configuration, not an import. Adapters register
 themselves in `apps/payments/providers/registry.py`; the checkout asks the
 registry for the configured one.
 
-| Variable | Default in settings | Purpose |
-| --- | --- | --- |
-| `PAYMENTS_PROVIDER` | `DEMO` | Code of the operator that opens checkouts, `DEMO` or `PRZELEWY24`. `DEMO` decides the outcome locally from the requested scenario and is the only value a development stack should use. |
-| `PAYMENTS_DEMO_WEBHOOK_SECRET` | empty | Shared secret the demo operator signs its webhooks with. Empty means the demo webhook endpoint verifies nothing and refuses everything, which is the safe default. |
-| `PAYMENTS_PUBLIC_BASE_URL` | empty | Public base URL an operator can reach this backend at, used to build the notification address. Empty locally on purpose: an operator told to call `localhost` retries into nothing. |
+| Variable                       | Default in settings | Purpose                                                                                                                                                                                 |
+| ------------------------------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PAYMENTS_PROVIDER`            | `DEMO`              | Code of the operator that opens checkouts, `DEMO` or `PRZELEWY24`. `DEMO` decides the outcome locally from the requested scenario and is the only value a development stack should use. |
+| `PAYMENTS_DEMO_WEBHOOK_SECRET` | empty               | Shared secret the demo operator signs its webhooks with. Empty means the demo webhook endpoint verifies nothing and refuses everything, which is the safe default.                      |
+| `PAYMENTS_PUBLIC_BASE_URL`     | empty               | Public base URL an operator can reach this backend at, used to build the notification address. Empty locally on purpose: an operator told to call `localhost` retries into nothing.     |
 
 A code with no registered adapter raises `ImproperlyConfigured` at checkout
 instead of falling back to `DEMO`. The fallback is the expensive bug: a stack
@@ -113,14 +113,14 @@ misconfigured that way looks healthy, marks orders paid and moves no money.
 
 ### Przelewy24
 
-| Variable | Default in settings | Purpose |
-| --- | --- | --- |
-| `PRZELEWY24_MERCHANT_ID` | `0` | Merchant identifier from the operator's panel. |
-| `PRZELEWY24_POS_ID` | `0` | POS identifier, also the HTTP Basic username. Falls back to the merchant id when left at `0`, which is the usual single-POS setup. |
-| `PRZELEWY24_API_KEY` | empty | HTTP Basic password for the REST API. |
-| `PRZELEWY24_CRC` | empty | Shared key every signature is built from. It never leaves the environment file and never appears in a request body. |
-| `PRZELEWY24_SANDBOX` | `True` | Which host answers, `sandbox.przelewy24.pl` or `secure.przelewy24.pl`. Refused outside `DEBUG`: the sandbox moves no money, so a production stack pointed at it would report paid orders nobody paid for. |
-| `PRZELEWY24_HTTP_TIMEOUT_SECONDS` | `10` | Timeout for the register and verify calls. |
+| Variable                          | Default in settings | Purpose                                                                                                                                                                                                   |
+| --------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PRZELEWY24_MERCHANT_ID`          | `0`                 | Merchant identifier from the operator's panel.                                                                                                                                                            |
+| `PRZELEWY24_POS_ID`               | `0`                 | POS identifier, also the HTTP Basic username. Falls back to the merchant id when left at `0`, which is the usual single-POS setup.                                                                        |
+| `PRZELEWY24_API_KEY`              | empty               | HTTP Basic password for the REST API.                                                                                                                                                                     |
+| `PRZELEWY24_CRC`                  | empty               | Shared key every signature is built from. It never leaves the environment file and never appears in a request body.                                                                                       |
+| `PRZELEWY24_SANDBOX`              | `True`              | Which host answers, `sandbox.przelewy24.pl` or `secure.przelewy24.pl`. Refused outside `DEBUG`: the sandbox moves no money, so a production stack pointed at it would report paid orders nobody paid for. |
+| `PRZELEWY24_HTTP_TIMEOUT_SECONDS` | `10`                | Timeout for the register and verify calls.                                                                                                                                                                |
 
 Two things about this integration are worth knowing before configuring it.
 
@@ -145,12 +145,12 @@ The backend re-encodes uploaded JPG, PNG and WebP files to WebP with fixed dimen
 
 Theory question imports can store media URLs directly or upload media through Django storage.
 
-| Variable | Default in settings | Purpose |
-| --- | --- | --- |
-| `THEORY_MEDIA_BASE_URL` | empty | Optional public base URL used when importing media references from the catalog. |
-| `THEORY_MEDIA_STORAGE_BACKEND` | `local` | Use `local` for filesystem storage or `s3` for S3-compatible object storage. |
-| `THEORY_MEDIA_STORAGE_PREFIX` | `theory/questions` | Storage prefix for imported theory question media. |
-| `THEORY_GUEST_EXAM_COOKIE_NAME` | `<brand slug>_guest_exam` | Cookie that ties a guest's mock exam to the browser, kept for 90 days. |
+| Variable                        | Default in settings       | Purpose                                                                         |
+| ------------------------------- | ------------------------- | ------------------------------------------------------------------------------- |
+| `THEORY_MEDIA_BASE_URL`         | empty                     | Optional public base URL used when importing media references from the catalog. |
+| `THEORY_MEDIA_STORAGE_BACKEND`  | `local`                   | Use `local` for filesystem storage or `s3` for S3-compatible object storage.    |
+| `THEORY_MEDIA_STORAGE_PREFIX`   | `theory/questions`        | Storage prefix for imported theory question media.                              |
+| `THEORY_GUEST_EXAM_COOKIE_NAME` | `<brand slug>_guest_exam` | Cookie that ties a guest's mock exam to the browser, kept for 90 days.          |
 
 When `THEORY_MEDIA_STORAGE_BACKEND=local`, media files are stored under Django `MEDIA_ROOT`.
 
@@ -158,15 +158,15 @@ When `THEORY_MEDIA_STORAGE_BACKEND=local`, media files are stored under Django `
 
 Set `THEORY_MEDIA_STORAGE_BACKEND=s3` to use `django-storages` with an S3-compatible backend. This mode requires `AWS_STORAGE_BUCKET_NAME`.
 
-| Variable | Purpose |
-| --- | --- |
-| `AWS_ACCESS_KEY_ID` | Object storage access key. |
-| `AWS_SECRET_ACCESS_KEY` | Object storage secret key. |
-| `AWS_STORAGE_BUCKET_NAME` | Bucket name. Required for S3 mode. |
-| `AWS_S3_REGION_NAME` | Region name. For Cloudflare R2 this is often `auto`. |
-| `AWS_S3_ENDPOINT_URL` | Custom endpoint for R2 or MinIO, for example `http://minio:9000`. |
-| `AWS_S3_CUSTOM_DOMAIN` | Public CDN/custom domain used to build media URLs. |
-| `AWS_QUERYSTRING_AUTH` | Whether generated URLs should include signed query parameters. Use `False` for public CDN media. |
+| Variable                  | Purpose                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `AWS_ACCESS_KEY_ID`       | Object storage access key.                                                                       |
+| `AWS_SECRET_ACCESS_KEY`   | Object storage secret key.                                                                       |
+| `AWS_STORAGE_BUCKET_NAME` | Bucket name. Required for S3 mode.                                                               |
+| `AWS_S3_REGION_NAME`      | Region name. For Cloudflare R2 this is often `auto`.                                             |
+| `AWS_S3_ENDPOINT_URL`     | Custom endpoint for R2 or MinIO, for example `http://minio:9000`.                                |
+| `AWS_S3_CUSTOM_DOMAIN`    | Public CDN/custom domain used to build media URLs.                                               |
+| `AWS_QUERYSTRING_AUTH`    | Whether generated URLs should include signed query parameters. Use `False` for public CDN media. |
 
 Examples:
 
@@ -194,17 +194,17 @@ AWS_QUERYSTRING_AUTH=False
 (`apps/web/.env.local` locally; process env overrides both). None of them is
 read from the backend `.env`.
 
-| Variable | Used by | Purpose |
-| --- | --- | --- |
-| `INTERNAL_API_URL` | server code (`src/server/env.ts`, `src/server/api.ts`, `src/proxy.ts`) | Base URL the Next.js server uses for backend calls (SSR, server actions, token refresh). |
-| `BACKEND_TIMEOUT_MS` | server code (`src/server/env.ts`, read by `api`, `backendFetch` and `publicQuery`) | How long the Next.js server waits for a backend request, headers and body, before aborting it; a positive number of milliseconds, `30000` when unset or invalid. An aborted read reaches the route error boundary and an aborted mutation returns the generic form error. Keep it below gunicorn `--timeout 60` so the web answers first. The document download proxy streams through `api`, so a scan slower than this is cut off. |
-| `PUBLIC_API_URL` | server code (social login URLs, proxy fallback) | Public backend base URL embedded into browser-facing redirects (OAuth). Social login buttons are disabled when unset. |
-| `NEXT_PUBLIC_API_URL` | client bundle (`src/lib/media-url.ts`, `next.config.ts` image `remotePatterns`) | Public backend base URL used to resolve `/media/...` upload URLs (avatars, school covers) and to allow-list the host for `next/image`. |
-| `NEXT_PUBLIC_PUBLIC_API_URL` | client bundle | Fallback for `NEXT_PUBLIC_API_URL`. |
-| `INTERNAL_WEB_URL` | server code (`src/server/env.ts`, the course package route) | Where the server reaches its own print pages, with the reader's cookies, when it renders documents to PDF. Unset means `http://localhost:$PORT` (3001 without `PORT`), never the request's origin, because that comes from a `Host` header the caller writes. The image sets `http://127.0.0.1:3000`, so a changed `PORT` needs it changed too. |
-| `CHROMIUM_EXECUTABLE_PATH` | server code (`src/server/env.ts`, the course package route) | The Chromium binary `playwright-core` launches to print those pages. Unset uses the browser Playwright installed, which is what a development machine has; the image sets its system Chromium. |
-| `NEXT_PUBLIC_APP_ORIGIN` | public pages (`src/lib/site-origin.ts`) | Canonical origin of the public pages, used in canonical tags, the sitemap and JSON-LD. Unset falls back to the brand origin. Compiled in, so a change needs a rebuild. |
-| `NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS` | `next.config.ts` image `remotePatterns` | Comma-separated origins theory media images are served from, allow-listed for `next/image` the way `NEXT_PUBLIC_API_URL` is for uploads. |
+| Variable                                         | Used by                                                                            | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `INTERNAL_API_URL`                               | server code (`src/server/env.ts`, `src/server/api.ts`, `src/proxy.ts`)             | Base URL the Next.js server uses for backend calls (SSR, server actions, token refresh).                                                                                                                                                                                                                                                                                                                                            |
+| `BACKEND_TIMEOUT_MS`                             | server code (`src/server/env.ts`, read by `api`, `backendFetch` and `publicQuery`) | How long the Next.js server waits for a backend request, headers and body, before aborting it; a positive number of milliseconds, `30000` when unset or invalid. An aborted read reaches the route error boundary and an aborted mutation returns the generic form error. Keep it below gunicorn `--timeout 60` so the web answers first. The document download proxy streams through `api`, so a scan slower than this is cut off. |
+| `PUBLIC_API_URL`                                 | server code (social login URLs, proxy fallback)                                    | Public backend base URL embedded into browser-facing redirects (OAuth). Social login buttons are disabled when unset.                                                                                                                                                                                                                                                                                                               |
+| `NEXT_PUBLIC_API_URL`                            | client bundle (`src/lib/media-url.ts`, `next.config.ts` image `remotePatterns`)    | Public backend base URL used to resolve `/media/...` upload URLs (avatars, school covers) and to allow-list the host for `next/image`.                                                                                                                                                                                                                                                                                              |
+| `NEXT_PUBLIC_PUBLIC_API_URL`                     | client bundle                                                                      | Fallback for `NEXT_PUBLIC_API_URL`.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `INTERNAL_WEB_URL`                               | server code (`src/server/env.ts`, the course package route)                        | Where the server reaches its own print pages, with the reader's cookies, when it renders documents to PDF. Unset means `http://localhost:$PORT` (3001 without `PORT`), never the request's origin, because that comes from a `Host` header the caller writes. The image sets `http://127.0.0.1:3000`, so a changed `PORT` needs it changed too.                                                                                     |
+| `CHROMIUM_EXECUTABLE_PATH`                       | server code (`src/server/env.ts`, the course package route)                        | The Chromium binary `playwright-core` launches to print those pages. Unset uses the browser Playwright installed, which is what a development machine has; the image sets its system Chromium.                                                                                                                                                                                                                                      |
+| `NEXT_PUBLIC_APP_ORIGIN`                         | public pages (`src/lib/site-origin.ts`)                                            | Canonical origin of the public pages, used in canonical tags, the sitemap and JSON-LD. Unset falls back to the brand origin. Compiled in, so a change needs a rebuild.                                                                                                                                                                                                                                                              |
+| `NEXT_PUBLIC_THEORY_MEDIA_IMAGE_REMOTE_PATTERNS` | `next.config.ts` image `remotePatterns`                                            | Comma-separated origins theory media images are served from, allow-listed for `next/image` the way `NEXT_PUBLIC_API_URL` is for uploads.                                                                                                                                                                                                                                                                                            |
 
 Consequences of a missing `NEXT_PUBLIC_API_URL` in development: media URLs
 stay relative (`/media/...`), the Next dev server has no route for them, and
@@ -244,25 +244,25 @@ container image sets nothing, so it builds without one.
 variables so the browser bundle can resolve them; see
 `src/lib/feature-flags` and `docs/development/architecture.md` for the
 mechanism. Every flag defaults to disabled when unset: two modules are off by
-the pilot decision (SCOPE-01, `docs/backlog/pilot-2026.md` par.1) and Premium
+the pilot scope (SCOPE-01, `PRODUCT.md` par.13) and Premium
 stays deferred per `PRODUCT.md` par.9 (QA-DOCS-003), so each needs an explicit
 opt-in rather than an explicit opt-out. Only `true`/`1`/`on` enables a module.
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
+| Variable                          | Default          | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| --------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_FEATURE_MARKETPLACE` | disabled (unset) | When on, brings back the public school catalogue (`/szkoly-jazdy`), the in-app search with the offer pages and the course checkout (`/wyszukiwarka`), the funnel beacon (`/api/funnel`) and the school's leads tab (`/szkoly/{szkoła}/operacje/zapytania`), which only the public search fills. Off, those routes answer 404 (`src/proxy.ts`) and leave the sitemap and every menu, and `trackFunnelEvent` sends nothing. Goes together with the backend `FEATURE_MARKETPLACE` below. |
-| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | disabled (unset) | When on, brings back Strefa kierowcy, public guides and signed-in hub alike (`/strefa-kierowcy`), together with the editorial queue (`/redakcja`). Off, the same 404 treatment as the marketplace. |
-| `NEXT_PUBLIC_FEATURE_PREMIUM` | disabled (unset) | When `true`/`1`/`on`, shows the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Unset or any other value hides them; backend catalog and checkout are unchanged either way. |
+| `NEXT_PUBLIC_FEATURE_DRIVER_ZONE` | disabled (unset) | When on, brings back Strefa kierowcy, public guides and signed-in hub alike (`/strefa-kierowcy`), together with the editorial queue (`/redakcja`). Off, the same 404 treatment as the marketplace.                                                                                                                                                                                                                                                                                    |
+| `NEXT_PUBLIC_FEATURE_PREMIUM`     | disabled (unset) | When `true`/`1`/`on`, shows the Drively Premium purchase surfaces (cennik section + the "Zobacz Drively Premium" CTA). Unset or any other value hides them; backend catalog and checkout are unchanged either way.                                                                                                                                                                                                                                                                    |
 
 ## Backend feature flags
 
 The backend has one, and it is the other half of a web flag rather than a
 separate switch.
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
+| Variable              | Default | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FEATURE_MARKETPLACE` | `False` | When on, the anonymous discovery API answers (`/api/v1/schools/search/`, `/api/v1/schools/public/…` apart from `school-leads/`, the course offer and its `enroll/`) and a purchase can start: `POST /api/v1/payments/checkout-sessions/`, `/api/v1/payments/promotion-codes/preview/` and `/api/v1/payments/promotion-codes/redeem/`. Off, those answer 404 with the code `feature_disabled` before authentication or throttling (`apps/common/feature_flags.py`). What was already bought stays readable: the checkout list and detail, complaints, promotion redemptions and the payment admin panels. |
-| `FEATURE_DRIVER_ZONE` | `False` | The backend side of `NEXT_PUBLIC_FEATURE_DRIVER_ZONE`. Today only `seed_demo_data` reads it: off, the demo accounts get no notification whose link leads into `/strefa-kierowcy`, which the web answers with 404. |
+| `FEATURE_DRIVER_ZONE` | `False` | The backend side of `NEXT_PUBLIC_FEATURE_DRIVER_ZONE`. Today only `seed_demo_data` reads it: off, the demo accounts get no notification whose link leads into `/strefa-kierowcy`, which the web answers with 404.                                                                                                                                                                                                                                                                                                                                                                                        |
 
 **Set it together with `NEXT_PUBLIC_FEATURE_MARKETPLACE`.** The two guard the
 same product surface from two sides, and only one of them being on is the state
@@ -270,7 +270,7 @@ the pair exists to prevent: with the web flag off and the backend flag on, the
 pages answer 404 while the API behind them still lists every school's offers to
 anyone who reads a network tab, which is the public matchmaking the pilot
 dropped for a regulatory reason (SCOPE-01 and SCOPE-03,
-`docs/backlog/pilot-2026.md` par.1). With the web flag on and the backend flag
+`PRODUCT.md` par.13). With the web flag on and the backend flag
 off, the catalogue renders empty and blames the network.
 
 The local Compose stack sets it on (`apps/backend/docker-compose.yml`) because
@@ -296,12 +296,12 @@ Its default command is the production one: `gunicorn config.wsgi:application`
 on port 8000 with three workers. Development does not get a second image, it
 overrides `command:` in `docker-compose.yml`, which is what Compose is for.
 
-| Concern | Where it is decided |
-| --- | --- |
-| Worker count, timeouts, access logging | `GUNICORN_CMD_ARGS` in the environment, no rebuild |
-| Secret key, hosts, database, mail | Environment variables at run time |
-| Static files | Collected into `/app/staticfiles` during the build |
-| Hosting provider | Nowhere: the image names none (decision C3, 2026-08-01) |
+| Concern                                | Where it is decided                                     |
+| -------------------------------------- | ------------------------------------------------------- |
+| Worker count, timeouts, access logging | `GUNICORN_CMD_ARGS` in the environment, no rebuild      |
+| Secret key, hosts, database, mail      | Environment variables at run time                       |
+| Static files                           | Collected into `/app/staticfiles` during the build      |
+| Hosting provider                       | Nowhere: the image names none (decision C3, 2026-08-01) |
 
 `collectstatic` runs in the build with `DJANGO_DEBUG=true` set for that single
 command. The settings module refuses to import in a non-DEBUG environment until
@@ -343,11 +343,11 @@ to guess, Next traces from `apps/web` and the standalone bundle comes out
 without the hoisted `node_modules`, which fails at the first request instead of
 at build time.
 
-| Variable | When it is read |
-| --- | --- |
-| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PUBLIC_API_URL` | Build time, as `--build-arg`: they are compiled into the browser bundle |
-| `INTERNAL_API_URL`, `PUBLIC_API_URL`, `BACKEND_TIMEOUT_MS`, `INTERNAL_WEB_URL`, `CHROMIUM_EXECUTABLE_PATH` | Run time, as environment variables; the image sets the last two |
-| `PORT`, `HOSTNAME` | Run time; the image defaults to `3000` on `0.0.0.0` |
+| Variable                                                                                                   | When it is read                                                         |
+| ---------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PUBLIC_API_URL`                                                        | Build time, as `--build-arg`: they are compiled into the browser bundle |
+| `INTERNAL_API_URL`, `PUBLIC_API_URL`, `BACKEND_TIMEOUT_MS`, `INTERNAL_WEB_URL`, `CHROMIUM_EXECUTABLE_PATH` | Run time, as environment variables; the image sets the last two         |
+| `PORT`, `HOSTNAME`                                                                                         | Run time; the image defaults to `3000` on `0.0.0.0`                     |
 
 The build arguments default to empty on purpose. An image built without them
 serves media from relative paths, which is wrong but visible; an image built
@@ -428,10 +428,10 @@ Rebuilding the images does not touch either volume.
 
 ### Published ports and HTTPS
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `BACKEND_PUBLISH_PORT` | `8000` | Host port the backend is published on. |
-| `WEB_PUBLISH_PORT` | `3000` | Host port the web server is published on. |
+| Variable               | Default | Purpose                                   |
+| ---------------------- | ------- | ----------------------------------------- |
+| `BACKEND_PUBLISH_PORT` | `8000`  | Host port the backend is published on.    |
+| `WEB_PUBLISH_PORT`     | `3000`  | Host port the web server is published on. |
 
 `DJANGO_SECURE_SSL_REDIRECT` is `false` here, because the file does not know
 what sits in front of it. Set it to `true` once the stack runs behind a proxy
@@ -468,19 +468,19 @@ rebuild, not a restart.
 
 ```bash
 podman compose -f compose.prod.yml exec backend python manage.py migrate
-podman compose -f compose.prod.yml exec backend python manage.py import_theory_questions <katalog>.xlsx --release-version <RRRR-MM>
+podman compose -f compose.prod.yml exec backend python manage.py import_sample_theory_questions
 podman compose -f compose.prod.yml exec backend python manage.py seed_demo_data
 ```
 
 The import is a step, not a footnote. `seed_demo_data` builds demo exam attempts
-from real questions, so without the official catalog it has nothing to build
-them from and **refuses to start** (`L26-RUN-06`), naming the file and the
-command that produces it. It used to write schools and offers first and fail
+from the questions in the database, so with none it has nothing to build them
+from and **refuses to start**, naming the two commands that fill it. It used to write schools and offers first and fail
 afterwards, which left a database that looked seeded and had no account to log
 in as.
 
-The XLSX is not in the repository and cannot be: it is official content, and the
-licensing decision for text and media is still open (`L26-THEORY-L01`). See
+The repository ships 64 questions of its own, enough for two full mock exams. The
+official XLSX is not included, because it is the ministry's content; a copy you
+download yourself goes in with `import_theory_questions`. See
 [`theory-question-import.md`](theory-question-import.md) for where it comes from,
 how question media is synced, and why the WMV videos have to be converted before
 a browser can play them.
@@ -489,8 +489,8 @@ a browser can play them.
 
 **Django admin styling.** The backend image collects static files but serves
 none: with `DEBUG` off Django refuses to, so `/static/...` answers 404. Serving
-`/app/staticfiles` belongs to whatever proxy the hosting choice brings, and that
-choice is still open (decision C3). Nothing in the product depends on it, the
+`/app/staticfiles` belongs to whatever proxy the hosting brings, and the project
+was never deployed (`docs/ograniczenia.md`). Nothing in the product depends on it, the
 JSON API, the admin's HTML and every user-facing page work without it.
 
 **The first hour after a fresh build.** Public pages with `revalidate`

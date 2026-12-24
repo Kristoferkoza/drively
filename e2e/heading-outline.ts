@@ -16,7 +16,9 @@ export type Heading = { level: number; text: string };
 // (a screen reader announces them), `display: none` ones excluded (it does not).
 export const collectOutline = (page: Page): Promise<Heading[]> =>
   page.evaluate(() =>
-    Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]'))
+    Array.from(
+      document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"]'),
+    )
       .filter((element) => element.getClientRects().length > 0)
       .map((element) => ({
         // An element with role="heading" and no aria-level is level 2 per ARIA.
@@ -25,7 +27,10 @@ export const collectOutline = (page: Page): Promise<Heading[]> =>
           : /^H[1-6]$/.test(element.tagName)
             ? Number(element.tagName.slice(1))
             : 2,
-        text: (element.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 60),
+        text: (element.textContent ?? "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 60),
       })),
   );
 
@@ -34,7 +39,10 @@ export const renderOutline = (outline: Heading[]) =>
     // `aria-level="0"` is invalid but reachable from a component, and an
     // indentation of -1 would throw a RangeError out of the renderer instead of
     // reporting the outline that is wrong.
-    .map((heading) => `${"  ".repeat(Math.max(0, heading.level - 1))}h${heading.level} ${heading.text}`)
+    .map(
+      (heading) =>
+        `${"  ".repeat(Math.max(0, heading.level - 1))}h${heading.level} ${heading.text}`,
+    )
     .join("\n");
 
 // Soft, so a broken outline is reported without ending the test: the
@@ -44,7 +52,10 @@ export const renderOutline = (outline: Heading[]) =>
 export const expectSoundOutline = (outline: Heading[], label: string) => {
   const rendered = renderOutline(outline);
   expect
-    .soft(outline.filter((heading) => heading.level === 1), `${label}: exactly one h1\n${rendered}`)
+    .soft(
+      outline.filter((heading) => heading.level === 1),
+      `${label}: exactly one h1\n${rendered}`,
+    )
     .toHaveLength(1);
   outline.forEach((heading, index) => {
     if (index === 0) return;

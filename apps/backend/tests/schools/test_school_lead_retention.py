@@ -1,5 +1,5 @@
 """A declined or unresponsive school lead is anonymised after
-a year, the command behind the decision recorded in `decyzje-2026.md`.
+a year.
 """
 
 from datetime import timedelta

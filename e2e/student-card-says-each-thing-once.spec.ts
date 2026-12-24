@@ -1,7 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { demoPaperwork, demoStudent, expectNoPageErrors, trackPageTelemetry } from "./helpers";
+import {
+  demoPaperwork,
+  demoStudent,
+  expectNoPageErrors,
+  trackPageTelemetry,
+} from "./helpers";
 
 /*
  * The learner's card said the start and the next lesson twice, buried a waiting
@@ -34,7 +39,9 @@ test("the overview says the start once and a waiting proposal comes first on its
 
   await page.goto(`${card}/podsumowanie`);
   await expect(page.getByText("Start kursu", { exact: true })).toHaveCount(1);
-  await expect(page.getByText("Najbliższa lekcja", { exact: true })).toHaveCount(1);
+  await expect(
+    page.getByText("Najbliższa lekcja", { exact: true }),
+  ).toHaveCount(1);
 
   // The seed gives this learner a proposal waiting on the office.
   await page.getByRole("link", { name: "Sprawdź propozycję" }).first().click();
@@ -57,7 +64,9 @@ test("an instructor on their own learner's card has no estimate and no call to t
   await page.goto(`${card}/instruktor`);
   await expect(page.getByRole("heading", { name: "Instruktor" })).toBeVisible();
   await expect(page.getByText("Szacowanie kolejki")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Zadzwoń do instruktora" })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Zadzwoń do instruktora" }),
+  ).toHaveCount(0);
 
   expectNoPageErrors(telemetry);
 });

@@ -1,7 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { PANEL_MUTATION_TIMEOUT, expectNoPageErrors, trackPageTelemetry } from "./helpers";
+import {
+  PANEL_MUTATION_TIMEOUT,
+  expectNoPageErrors,
+  trackPageTelemetry,
+} from "./helpers";
 
 /*
  * On a sheet of about ninety learners the only "Zapisz obecność" sat under the
@@ -47,20 +51,27 @@ test("the attendance sheet keeps its count and its save in reach and says what i
 
   // An untouched row reads as no entry yet, not as a chosen answer.
   const firstRow = page.getByRole("radiogroup").first();
-  await expect(firstRow.getByRole("radio", { name: "Bez wpisu" })).toHaveAttribute(
-    "aria-checked",
-    "true",
-  );
+  await expect(
+    firstRow.getByRole("radio", { name: "Bez wpisu" }),
+  ).toHaveAttribute("aria-checked", "true");
 
   await save.click();
-  await expect(page.getByText("Nic nie zapisano: nikt na liście nie ma jeszcze wpisu.")).toBeVisible();
+  await expect(
+    page.getByText("Nic nie zapisano: nikt na liście nie ma jeszcze wpisu."),
+  ).toBeVisible();
 
   // A bulk mark under a search changes the rows on screen only.
-  const firstName = (await firstRow.getAttribute("aria-label"))?.replace("Obecność: ", "") ?? "";
+  const firstName =
+    (await firstRow.getAttribute("aria-label"))?.replace("Obecność: ", "") ??
+    "";
   await page.getByLabel("Szukaj kursanta").fill(firstName);
-  await page.getByRole("button", { name: "Zaznacz widocznych jako obecnych" }).click();
+  await page
+    .getByRole("button", { name: "Zaznacz widocznych jako obecnych" })
+    .click();
   const total = Number((await counter.textContent())?.match(/z (\d+)$/)?.[1]);
-  const marked = Number((await counter.textContent())?.match(/^Zaznaczono (\d+)/)?.[1]);
+  const marked = Number(
+    (await counter.textContent())?.match(/^Zaznaczono (\d+)/)?.[1],
+  );
   expect(marked).toBeGreaterThan(0);
   expect(marked).toBeLessThan(total);
 

@@ -47,7 +47,9 @@ test("the e-mail switch says what turning it off leaves", async ({ page }) => {
 
   await page.goto("/profil/preferencje");
 
-  await expect(page.getByRole("switch", { name: "E-mail", exact: true })).toHaveAccessibleDescription(
+  await expect(
+    page.getByRole("switch", { name: "E-mail", exact: true }),
+  ).toHaveAccessibleDescription(
     "Przypomnienia o lekcjach i prośba o ocenę kursu przychodzą też na pocztę. Po wyłączeniu zostają tylko w Powiadomieniach.",
   );
 

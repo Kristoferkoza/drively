@@ -79,12 +79,6 @@ export const ALLOWED = new Map([
         '.claude/hooks/pr-policy-guard.mjs',
         'its regex is the character, so replacing it disarms the commit guard',
     ],
-    // The dash is inside a quotation of what the screen shows, so replacing it
-    // would make the bug report describe a screen that does not exist.
-    [
-        'docs/audits/uwagi-wlasciciela.md',
-        'quotes the dash the payout column actually renders, which is the defect being reported',
-    ],
     [
         '.claude/hooks/pr-policy-guard.test.mjs',
         'feeds the guard a body containing the character it must reject',

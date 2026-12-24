@@ -1,5 +1,13 @@
 # Theory question catalog import
 
+There are two sources, and one is enough to run the product:
+
+- **The sample set**, 64 questions written for this repository
+  (`apps/theory/sample_questions.py`), text only, category B, enough for two full
+  mock exams. Load it with `python manage.py import_sample_theory_questions`.
+- **The official catalog**, an XLSX the Ministry of Infrastructure publishes. It is
+  not in the repository; the rest of this document is about importing your copy.
+
 The official question catalog is imported through a Django management command instead of a one-off data migration. This keeps the process repeatable when the XLSX file changes.
 
 ## Command
@@ -110,9 +118,7 @@ on a re-import that changed nothing, which would make an unchanged catalog look
 like a full replacement to every device that holds it.
 
 **Detection of a new ministry file is manual, by design.** Nothing watches gov.pl.
-That is decision D4 in `docs/backlog/teoria/theory-l01-l05-offline.md`: automated
-detection belongs to the wider plan for monitoring changes in driving regulations,
-and building a second one here would duplicate it. The file lives on
+Two revisions a year do not justify a watcher. The file lives on
 <https://www.gov.pl/web/infrastruktura/prawo-jazdy> under "Baza pytań na prawo jazdy".
 
 Close every import with:
@@ -236,25 +242,24 @@ The importer code is split under `apps/theory/importers/` so each step can be te
 
 Use `from apps.theory.importers import ...` from callers such as management commands and tests. Import concrete submodules only when testing a single importer responsibility.
 
-
 ## Local demo data
 
 The project no longer ships a separate fake theory-question seed. Local demo data created by `python manage.py seed_demo_data` expects the official XLSX catalog to be imported first and then builds demo exam attempts from real active questions for the default `B` license category. Keep test-only fake questions under `tests/` so production and development seeds cannot accidentally mix synthetic questions with the official catalog.
 
 ## Spreadsheet mapping
 
-| XLSX column | Backend field |
-| --- | --- |
-| `Numer pytania` | `Question.external_id` |
-| `Pytanie` | `Question.text` |
-| `Zakres struktury` | `Question.scope` (`PODSTAWOWY` -> `basic`, `SPECJALISTYCZNY` -> `specialist`) |
-| `Liczba punktów` | `Question.points` |
-| `Poprawna odp` | `Question.correct_answer` (`T` -> `YES`, `N` -> `NO`) |
-| `Pytanie [EN]`, `[D]`, `[UA]` | `QuestionTranslation` rows (`en`, `de`, `uk`) |
-| `Odpowiedź A/B/C [EN]`, `[D]`, `[UA]` | `QuestionOptionTranslation` rows |
-| `Odpowiedź A/B/C` | `QuestionOption` rows for specialist questions |
-| `Media` | media metadata and optional public URL |
-| `Kategorie` | `LicenseCategory` rows and `QuestionLicenseCategory` links |
+| XLSX column                           | Backend field                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------------- |
+| `Numer pytania`                       | `Question.external_id`                                                        |
+| `Pytanie`                             | `Question.text`                                                               |
+| `Zakres struktury`                    | `Question.scope` (`PODSTAWOWY` -> `basic`, `SPECJALISTYCZNY` -> `specialist`) |
+| `Liczba punktów`                      | `Question.points`                                                             |
+| `Poprawna odp`                        | `Question.correct_answer` (`T` -> `YES`, `N` -> `NO`)                         |
+| `Pytanie [EN]`, `[D]`, `[UA]`         | `QuestionTranslation` rows (`en`, `de`, `uk`)                                 |
+| `Odpowiedź A/B/C [EN]`, `[D]`, `[UA]` | `QuestionOptionTranslation` rows                                              |
+| `Odpowiedź A/B/C`                     | `QuestionOption` rows for specialist questions                                |
+| `Media`                               | media metadata and optional public URL                                        |
+| `Kategorie`                           | `LicenseCategory` rows and `QuestionLicenseCategory` links                    |
 
 Basic yes/no questions receive generated `Tak` and `Nie` options because the official spreadsheet leaves answer columns empty for those rows.
 

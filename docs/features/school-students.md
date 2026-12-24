@@ -1,40 +1,40 @@
-# Kursanci szkoly
+# Kursanci szkoły
 
-Modul kursantow zbiera w panelu szkoly wszystkich zapisanych kursantow i pokazuje
-stan kazdego kursu - postep, formalnosci, instruktora, jazdy i platnosci. Szkola
-pracuje z sekcji **Szkoly > Kursanci**.
+Moduł kursantów zbiera w panelu szkoły wszystkich zapisanych kursantów i pokazuje
+stan każdego kursu - postęp, formalności, instruktora, jazdy i płatności. Szkoła
+pracuje z sekcji **Szkoły > Kursanci**.
 
-## Obszar kursantow
+## Obszar kursantów
 
-Obszar kursantow jest podzielony na zakladki. Domyslnie otwiera sie lista
-aktywnych kursantow. Pozostale zakladki - **Kolejka do instruktora**, **Dokumenty**
-i **Egzaminy** - widoczne sa tylko dla pracownikow z odpowiednimi uprawnieniami;
-kto ma dostep wylacznie do podgladu kursantow, nie zobaczy kolejki ani nie otworzy
-jej bezposrednio z adresu. Dokumenty i egzaminy celowo zyja wewnatrz obszaru
-kursantow, a nie jako osobne sekcje szkoly. Kafelek **Kursanci** na pulpicie
-pojawia sie, gdy pracownik moze otworzyc przynajmniej jedna z tych zakladek.
+Obszar kursantów jest podzielony na zakładki. Domyślnie otwiera się lista
+aktywnych kursantów. Pozostałe zakładki - **Kolejka do instruktora**, **Dokumenty**
+i **Egzaminy** - widoczne są tylko dla pracowników z odpowiednimi uprawnieniami;
+kto ma dostęp wyłącznie do podglądu kursantów, nie zobaczy kolejki ani nie otworzy
+jej bezpośrednio z adresu. Dokumenty i egzaminy celowo żyją wewnątrz obszaru
+kursantów, a nie jako osobne sekcje szkoły. Kafelek **Kursanci** na pulpicie
+pojawia się, gdy pracownik może otworzyć przynajmniej jedną z tych zakładek.
 
-## Kogo pracownik widzi na liscie
+## Kogo pracownik widzi na liście
 
-Modul kursantow nie pokazuje kazdemu pracownikowi calej szkoly:
+Moduł kursantów nie pokazuje każdemu pracownikowi całej szkoły:
 
-- **wlasciciel i manager** widza wszystkich kursantow szkoly,
-- **biuro** widzi cala szkole albo - jesli ma przypisane oddzialy - kursantow
-  swoich oddzialow,
-- **instruktor** widzi wylacznie swoich kursantow: przypisanych do niego oraz
-  tych, ktorych jazdy prowadzi (zastepstwo za kolege). Zastępstwo tworzy jazda
+- **właściciel i manager** widza wszystkich kursantów szkoły,
+- **biuro** widzi całą szkołę albo - jeśli ma przypisane oddziały - kursantów
+  swoich oddziałów,
+- **instruktor** widzi wyłącznie swoich kursantów: przypisanych do niego oraz
+  tych, których jazdy prowadzi (zastępstwo za kolegę). Zastępstwo tworzy jazda
   zaproponowana, zaplanowana, odbyta albo z nieobecnością kursanta; odwołana i
-  wygasła nie dają wglądu w kursanta. Kursanci czekajacy na
-  przypisanie instruktora nalezaja jeszcze do nikogo, wiec zostaja w kolejce
+  wygasła nie dają wglądu w kursanta. Kursanci czekający na
+  przypisanie instruktora nalezaja jeszcze do nikogo, więc zostają w kolejce
   biura,
-- pracownik z recznie nadanym samym podgladem kursantow, bez zadnej z powyzszych
-  rol, widzi cala szkole - tak jak to uprawnienie znaczylo do tej pory.
+- pracownik z ręcznie nadanym samym podglądem kursantów, bez żadnej z powyższych
+  ról, widzi całą szkołę - tak jak to uprawnienie znaczyło do tej pory.
 
 Zakres obowiązuje wszędzie tam, gdzie moduł czyta kursanta: listę, wyszukiwarkę
 (instruktor nie znajdzie po nazwisku kursanta, którego nie uczy), kartę kursanta,
 checklistę gotowości, przypisywanie instruktora, czat kursu, kartę dokumentacji
 jazd, raty i płatności oraz liczby analityki. Karta kursanta spoza zakresu nie
-otwiera sie - strona pokazuje "nie znaleziono", a nie pusta karte.
+otwiera się - strona pokazuje "nie znaleziono", a nie pustą kartę.
 
 Pracownik przypisany do **kilku oddziałów** wskazuje oddział w formularzu, gdy
 zapisuje kursanta z panelu albo planuje zajęcia teoretyczne: pole jest wymagane
@@ -72,14 +72,14 @@ tworzy drugi dokument, który ktoś prędzej czy później złoży staroście ja
 książkę. To samo dotyczy listy uczestników i rocznego sprawozdania, bo oba idą
 do starosty za cały ośrodek.
 
-## Lista kursantow
+## Lista kursantów
 
 Pusta lista mówi to, co zmieni ją dla czytającego: osobie zapisującej, że
 kursant pojawi się po zapisie, instruktorowi, że po przypisaniu go przez biuro.
 
-Lista pokazuje kursy kursantow wraz z najwazniejszymi danymi: kursant i jego
-kontakt, kategoria, kurs, status, instruktor, postep, cena, status platnosci oraz
-daty ostatniej i najblizszej jazdy.
+Lista pokazuje kursy kursantów wraz z najważniejszymi danymi: kursant i jego
+kontakt, kategoria, kurs, status, instruktor, postęp, cena, status płatności oraz
+daty ostatniej i najbliższej jazdy.
 
 Nad listą widać liczniki: ilu kursantów w zakresie patrzącego, ilu aktywnych, ilu bez
 instruktora i przy ilu płatność wymaga sprawdzenia. „Bez instruktora” widzi tylko
@@ -112,7 +112,7 @@ szkole na tego instruktora, także dla pracownika, który widzi tylko swój
 oddział: kafelek liczy wyłącznie widoczne mu kursy, ale z tym samym miejscem,
 które pokazuje ich wiersz.
 
-Liste mozna filtrowac i sortowac:
+Listę można filtrować i sortować:
 
 - **szukaj** - po imieniu, nazwisku, e-mailu lub numerze telefonu,
 - **kategoria** prawa jazdy,
@@ -122,7 +122,7 @@ Liste mozna filtrowac i sortowac:
 - **postęp** - „Praktyka ukończona”, „Praktyka w toku” albo „Bez pierwszej jazdy” (aktywny kurs z instruktorem, bez odbytej ani zaplanowanej jazdy; ta sama reguła co karta **Pierwsza jazda** w Operacjach),
 - **sortowanie**.
 
-Filtry sa zapamietane w adresie strony, a dluga lista jest stronicowana.
+Filtry są zapamiętane w adresie strony, a długa lista jest stronicowana.
 
 ### Stan płatności kursu
 
@@ -185,10 +185,10 @@ wprost, zamiast udawać, że da się je zrobić w ruchu.
 
 ## Kolejka do instruktora
 
-Kolejka pokazuje aktywne kursy, ktore nie maja jeszcze przypisanego
-instruktora. Dla kazdego kursanta widac kategorie, liczbe dni oczekiwania i
+Kolejka pokazuje aktywne kursy, które nie maja jeszcze przypisanego
+instruktora. Dla każdego kursanta widać kategorię, liczbę dni oczekiwania i
 szacowany czas oczekiwania, pozycje w kolejce, preferowanego instruktora,
-podsumowanie formalnosci, status platnosci oraz ewentualna aktywna propozycje
+podsumowanie formalności, status płatności oraz ewentualną aktywną propozycję
 przypisania.
 
 Zaraz po kursancie stoi kolumna **Co dalej**: wysłana propozycja przypisania
@@ -205,31 +205,31 @@ tego instruktora, ale dostał innego, obciąża tego, kto go uczy.
 
 ## Kolejka preferowanego instruktora
 
-Z kolejki ogolnej albo z karty kursanta mozna otworzyc kolejke konkretnego
-**preferowanego instruktora** - liste kursantow, ktorzy wskazali tego instruktora
-i wciaz czekaja na przypisanie. Widok korzysta z tych samych zakladek, metryk i
-tabeli co kolejka ogolna, a nad tabela pokazuje, ktorego instruktora dotyczy.
+Z kolejki ogólnej albo z karty kursanta można otworzyć kolejkę konkretnego
+**preferowanego instruktora** - listę kursantów, którzy wskazali tego instruktora
+i wciąż czekają na przypisanie. Widok korzysta z tych samych zakładek, metryk i
+tabeli co kolejka ogólna, a nad tabelą pokazuje, którego instruktora dotyczy.
 Metryki nazywają tego instruktora („Czekają na instruktora: …”), a licznika „Z
 preferencją” nie ma, bo w tej kolejce zawsze równa się liczbie oczekujących.
 
 ## Karta kursanta
 
-Karta kursanta to widok jednego kursu, podzielony na zakladki. U gory zawsze widac
-skrocona karte z podstawowymi danymi: imie i nazwisko, kategoria, status, status
-platnosci, e-mail, telefon, instruktor i najblizsza jazda. Ponizej otwieraja sie
-zakladki:
+Karta kursanta to widok jednego kursu, podzielony na zakładki. U góry zawsze widać
+skróconą kartę z podstawowymi danymi: imię i nazwisko, kategoria, status, status
+płatności, e-mail, telefon, instruktor i najbliższa jazda. Poniżej otwierają się
+zakładki:
 
 - **Podsumowanie** - wartość kursu, postęp, ryzyka i notatki szkoły. Start kursu i najbliższą lekcję podaje karta u góry, więc podsumowanie ich nie powtarza. Zamknięty kurs zaczyna się od bloku „Kurs zamknięty”: powód zamknięcia, data, stan zaświadczenia o ukończeniu (numer i data wydania albo „niewydane”) i zwrotu profilu PKK do starostwa, z przejściem do formalności.
-- **Instruktor** - obecne przypisanie, propozycje przypisania, szacowany czas oczekiwania (tylko dla kursanta, który nie ma jeszcze instruktora), historia zmian oraz jedna z dwoch drog dalej, zalezna od tego, co wybral kursant. Kursant, ktory oddal wybor szkole, dostaje instruktora przypisaniem. Kursant, ktory wskazal instruktora, dostaje wlasnie jego; przypisanie kogos innego wymaga jego zgody, czyli propozycji, a gdy szkola musi zdecydowac mimo wszystko (na przyklad wybrany instruktor odszedl), podaje powod, ktory zostaje w historii kursu jako osobne zdarzenie "Przypisano wbrew wyborowi kursanta". Zgoda kursanta na propozycje przypisuje instruktora sama i o zaden powod juz nie pyta. Zapis bez zmiany instruktora (sama notatka) nie pyta o powod i nie wysyla kursantowi powiadomienia, a potwierdzenie mowi o tym wprost. Czekająca propozycja stoi zaraz pod przypisaniem, a ryzyko „Propozycja instruktora czeka na decyzję” prowadzi wprost do niej. Przypisanie z panelu, które zmienia instruktora, anuluje czekającą propozycję z wpisem w historii, bo późna zgoda kursanta cofnęłaby nowszą decyzję biura; sama notatka propozycji nie rusza. Przycisk „Zadzwoń do instruktora” nie pokazuje się instruktorowi, który jest przypisany do tego kursanta: backend oznacza to polem `instructor.isViewer`.
+- **Instruktor** - obecne przypisanie, propozycję przypisania, szacowany czas oczekiwania (tylko dla kursanta, który nie ma jeszcze instruktora), historia zmian oraz jedna z dwóch dróg dalej, zależna od tego, co wybrał kursant. Kursant, który oddal wybór szkole, dostaje instruktora przypisaniem. Kursant, który wskazał instruktora, dostaje właśnie jego; przypisanie kogoś innego wymaga jego zgody, czyli propozycji, a gdy szkoła musi zdecydować mimo wszystko (na przykład wybrany instruktor odszedł), podaje powód, który zostaje w historii kursu jako osobne zdarzenie "Przypisano wbrew wyborowi kursanta". Zgoda kursanta na propozycje przypisuje instruktora sama i o żaden powód już nie pyta. Zapis bez zmiany instruktora (sama notatka) nie pyta o powód i nie wysyła kursantowi powiadomienia, a potwierdzenie mówi o tym wprost. Czekająca propozycja stoi zaraz pod przypisaniem, a ryzyko „Propozycja instruktora czeka na decyzję” prowadzi wprost do niej. Przypisanie z panelu, które zmienia instruktora, anuluje czekającą propozycję z wpisem w historii, bo późna zgoda kursanta cofnęłaby nowszą decyzję biura; sama notatka propozycji nie rusza. Przycisk „Zadzwoń do instruktora” nie pokazuje się instruktorowi, który jest przypisany do tego kursanta: backend oznacza to polem `instructor.isViewer`.
 - **Jazdy** - podsumowanie jazd, saldo godzin praktyki i jazdy kursu: najpierw te, które jeszcze się nie skończyły, od najbliższej, niżej minione, od najnowszej. Kolejność ustala backend. Jazdę prowadzoną przez osobę oglądającą kartę oznacza plakietka „Twoja jazda” (pole `isOwnLesson`).
-- **Formalnosci** - checklista gotowosci, dokumenty, platnosci i egzaminy kursanta.
-- **Historia** - os czasu kursu zbudowana ze zdarzen kursu, platnosci, instruktora, dokumentow, jazd i egzaminow.
+- **Formalności** - checklista gotowości, dokumenty, płatności i egzaminy kursanta.
+- **Historia** - oś czasu kursu zbudowana ze zdarzeń kursu, płatności, instruktora, dokumentów, jazd i egzaminów.
 
 Każda zakładka pobiera tylko to, co pokazuje: wspólne są dane kursanta i karta u
 góry, a na przykład raty, dokumentacja szkolenia i opcje planowania jazd są
 pobierane dopiero na zakładce, która ich używa.
 
-Ryzyka sa tylko podgladem wyliczonym z danych kursu - nie sa osobna lista zadan.
+Ryzyka są tylko podglądem wyliczonym z danych kursu - nie są osobna lista zadań.
 Zamknięty kurs nie przyjmuje nowych jazd, egzaminów ani przypisań, więc nie
 dostaje ryzyk, które by je podsuwały („Brak aktywności w jazdach”, „Brak
 zaplanowanej pierwszej jazdy”, ryzyk instruktora i egzaminu); zostają tylko
@@ -241,22 +241,22 @@ teorii, data urodzenia, dokumenty, zajęcia teoretyczne i egzaminy) pytają
 przycisk zapisu zostaje u dołu okna. Krótkie formularze na karcie (przypisanie
 i propozycja instruktora, zamknięcie kursu) mają zapis tuż pod polami.
 
-## Postep kursu
+## Postęp kursu
 
-Postep jest pogrupowany na trzy czesci: **teoria**, **pierwsza pomoc** i
-**praktyka**. Kazda czesc pokazuje, ile juz zrobiono z wymaganej liczby.
+Postęp jest pogrupowany na trzy części: **teoria**, **pierwsza pomoc** i
+**praktyka**. Każda część pokazuje, ile już zrobiono z wymaganej liczby.
 
-## Checklista gotowosci
+## Checklista gotowości
 
-Na zakladce **Formalnosci** szkola prowadzi checkliste gotowosci kursanta do
-egzaminu. Recznie zaznacza spelnione wymagania formalne - m.in. numer i uzyskanie
-PKK, badanie lekarskie, zgode opiekuna, badanie psychologiczne, ukonczona teorie i
-teorie zdana w WORD, pierwsza pomoc oraz, jesli wymagane, zdane wewnetrzne egzaminy
-teoretyczny i praktyczny. Mozna tez dopisac notatke - to notatka wewnetrzna,
-widoczna wylacznie dla personelu szkoly; kursant jej nie widzi na wlasnej
-karcie formalnosci (inaczej niz notatka przy dokumencie, ktora czyta kursant,
-patrz `course-documents.md`). Checklista jest jedynym miejscem recznych
-korekt gotowosci; zaktualizowany stan od razu widac na liscie kursantow i na
+Na zakładce **Formalności** szkoła prowadzi checkliste gotowości kursanta do
+egzaminu. Ręcznie zaznacza spełnione wymagania formalne - m.in. numer i uzyskanie
+PKK, badanie lekarskie, zgodę opiekuna, badanie psychologiczne, ukończoną teorię i
+teorię zdaną w WORD, pierwsza pomoc oraz, jeśli wymagane, zdane wewnętrzne egzaminy
+teoretyczny i praktyczny. Można też dopisać notatkę - to notatka wewnętrzna,
+widoczna wyłącznie dla personelu szkoły; kursant jej nie widzi na własnej
+karcie formalności (inaczej niż notatka przy dokumencie, która czyta kursant,
+patrz `course-documents.md`). Checklista jest jedynym miejscem ręcznych
+korekt gotowości; zaktualizowany stan od razu widać na liście kursantów i na
 karcie.
 
 Jeśli dwie osoby zapisują checklistę tego samego kursanta niemal jednocześnie
@@ -266,14 +266,14 @@ Druga osoba nie dostaje fałszywego potwierdzenia: widzi komunikat, że ktoś
 zapisał zmianę przed nią, a formularz pokazuje już zapisany stan, na którym może
 wprowadzić swoją zmianę ponownie.
 
-Edycja checklisty i wgrywanie dokumentow z karty kursanta sa dostepne tylko dla
-pracownikow, ktorzy moga zarzadzac kursantami.
+Edycja checklisty i wgrywanie dokumentów z karty kursanta są dostępne tylko dla
+pracowników, którzy mogą zarządzać kursantami.
 
-## Raty i wplaty
+## Raty i wpłaty
 
-Na zakladce **Formalnosci** szkola prowadzi harmonogram rat uzgodniony z
-kursantem: kwote, termin i opis kazdej raty. Wplate gotowka albo przelewem
-odnotowuje biuro osobnym przyciskiem - to **harmonogram, nie bramka platnosci**.
+Na zakładce **Formalności** szkoła prowadzi harmonogram rat uzgodniony z
+kursantem: kwotę, termin i opis każdej raty. Wpłatę gotówką albo przelewem
+odnotowuje biuro osobnym przyciskiem - to **harmonogram, nie bramka płatności**.
 
 Kwotę raty i cenę uzgodnioną przy zapisie kursanta wpisuje się w pełnych
 złotych, także ze spacją tysięcy („1 200”). Kwotę z groszami formularz odrzuca
@@ -292,99 +292,99 @@ Czytelnik, który nie otwiera żadnego z tych bloków (na przykład instruktor),
 dostaje ryzyko bez przycisku i z opisem „Rozliczenie z kursantem prowadzi biuro
 szkoły.” Decyduje o tym backend.
 
-Karta pokazuje, ile uzgodniono, ile wplacono i ile zostalo. „Uzgodniono” to cena
-kursu z zapisu, a nie suma rat, wiec po zaliczce 1000 zl przy cenie 4200 zl
-zostaje 3200 zl. „Wplacono” i „Pozostalo” licza sie tak samo jak stan platnosci
-kursu: raty zaplacone, checkout po zwrotach i wplata sprzed importu. Pod
-kwotami karta mowi, ile ceny pokrywaja raty („Raty pokrywaja 1000 zl z 4200 zl”).
-Rata po terminie jest oznaczona, a nad lista pojawia sie ostrzezenie z laczna
-zalegloscia.
+Karta pokazuje, ile uzgodniono, ile wpłacono i ile zostało. „Uzgodniono” to cena
+kursu z zapisu, a nie suma rat, więc po zaliczce 1000 zł przy cenie 4200 zł
+zostaje 3200 zł. „Wpłacono” i „Pozostało” liczą się tak samo jak stan płatności
+kursu: raty zapłacone, checkout po zwrotach i wpłata sprzed importu. Pod
+kwotami karta mówi, ile ceny pokrywają raty („Raty pokrywają 1000 zł z 4200 zł”).
+Rata po terminie jest oznaczona, a nad listą pojawia się ostrzeżenie z łączną
+zaległością.
 
-**Raty nie przekraczaja ceny.** Rate, ktora razem z pozostalymi ratami
-przekroczylaby cene uzgodniona przy zapisie, backend odrzuca z kwota nadwyzki
-(„Raty przekroczylyby cene kursu (4200 zl) o 300 zl.”), takze przy podwyzszeniu
-raty. Pieniadze wplacone poza ratami (checkout, wplata sprzed importu) licza sie
-do „Wplacono”, ale limitu rat nie zmniejszaja. Obnizenie raty zawsze przechodzi, wiec harmonogram
-sprzed tej zasady da sie zmniejszyc. Cena 0 zl oznacza cene jeszcze
+**Raty nie przekraczają ceny.** Ratę, która razem z pozostałymi ratami
+przekroczyłaby cenę uzgodnioną przy zapisie, backend odrzuca z kwotą nadwyżki
+(„Raty przekroczyłyby cenę kursu (4200 zł) o 300 zł.”), także przy podwyższeniu
+raty. Pieniądze wpłacone poza ratami (checkout, wpłata sprzed importu) liczą się
+do „Wpłacono”, ale limitu rat nie zmniejszają. Obniżenie raty zawsze przechodzi, więc harmonogram
+sprzed tej zasady da się zmniejszyć. Cena 0 zł oznacza cenę jeszcze
 nieuzgodniona: taki kurs przyjmuje raty bez limitu, a karta nie pokazuje zdania
 o pokryciu.
 
-**Zaleglosc niczego nie blokuje.** Jazdy planuje sie dalej, a decyzje o
-wstrzymaniu szkolenia podejmuje szkola. Produkt, ktory odmawia nauki z powodu
-kilkudniowego opoznienia, psuje relacje szkoly z kursantem i niczego nie
-poprawia w jej przeplywach.
+**Zaległość niczego nie blokuje.** Jazdy planuje się dalej, a decyzję o
+wstrzymaniu szkolenia podejmuje szkoła. Produkt, który odmawia nauki z powodu
+kilkudniowego opóźnienia, psuje relację szkoły z kursantem i niczego nie
+poprawia w jej przepływach.
 
-Kurs zamkniety zachowuje historie rat, ale nowych rat sie do niego nie dopisuje.
+Kurs zamknięty zachowuje historię rat, ale nowych rat się do niego nie dopisuje.
 
 ## Nauka teorii w aplikacji
 
-Na zakladce **Formalnosci** karta **Nauka teorii w aplikacji** pokazuje wyniki
-egzaminow probnych, ktore kursant rozwiazal w bazie pytan Drively: date, wynik
-punktowy i to, czy proba bylaby zdana.
+Na zakładce **Formalności** karta **Nauka teorii w aplikacji** pokazuje wyniki
+egzaminów próbnych, które kursant rozwiązał w bazie pytań Drively: datę, wynik
+punktowy i to, czy próba byłaby zdana.
 
-Podglad jest **wylacznie informacyjny**. Rozwiazanie bazy pytan nie jest zdaniem
-egzaminu, o ktorym mowi ustawa, wiec nic tutaj nie zaznacza checklisty gotowosci
-ani nie zblizajac kursanta do zaswiadczenia. Formalne pozycje pozostaja decyzja
+Podgląd jest **wyłącznie informacyjny**. Rozwiązanie bazy pytań nie jest zdaniem
+egzaminu, o którym mówi ustawa, więc nic tutaj nie zaznacza checklisty gotowości
+ani nie zbliżając kursanta do zaświadczenia. Formalne pozycje pozostają decyzją
 pracownika.
 
-Konto teorii kursanta jest **globalne** - istnieje niezaleznie od szkoly.
-Dlatego szkola widzi te dane wylacznie przez kursanta, ktorego szkoli: inna
-szkola nie odczyta jego postepow tylko dlatego, ze konto istnieje.
+Konto teorii kursanta jest **globalne** - istnieje niezależnie od szkoły.
+Dlatego szkoła widzi te dane wyłącznie przez kursanta, którego szkoli: inna
+szkoła nie odczyta jego postępów tylko dlatego, że konto istnieje.
 
 ## Umowa o szkolenie
 
-Z pakietu zakonczenia kursu otwiera sie **umowa o szkolenie**: strony, zakres
-szkolenia z liczba godzin, cena i harmonogram rat, obowiazki obu stron oraz
+Z pakietu zakończenia kursu otwiera się **umowa o szkolenie**: strony, zakres
+szkolenia z liczbą godzin, cena i harmonogram rat, obowiązki obu stron oraz
 miejsce na dwa podpisy.
 
-Ustawa **nie wymaga** pisemnej umowy - to wartosc dla kursanta, nie obowiazek
-prawny. Umowa porzadkuje to, co szkola i kursant i tak ustalili.
+Ustawa **nie wymaga** pisemnej umowy - to wartość dla kursanta, nie obowiązek
+prawny. Umowa porządkuje to, co szkoła i kursant i tak ustalili.
 
-Warunki platnosci biora sie z **ceny kursu i harmonogramu rat**, a kwote, ktorej
+Warunki płatności biorą się z **ceny kursu i harmonogramu rat**, a kwotę, której
 harmonogram nie pokrywa, umowa bierze z tego samego podsumowania rat co karta.
-Gdy harmonogram nie pokrywa calej ceny, umowa podaje sume harmonogramu i osobna
-linie z kwota, ktora pozostaje do uzgodnienia poza harmonogramem. Gdy szkola nie
-ustalila rat, umowa podaje sama cene i o ratach milczy - wymyslenie warunkow,
-ktorych nikt nie uzgodnil, byloby gorsze niz ich brak.
+Gdy harmonogram nie pokrywa całej ceny, umowa podaje sumę harmonogramu i osobną
+linię z kwotą, która pozostaje do uzgodnienia poza harmonogramem. Gdy szkoła nie
+ustaliła rat, umowa podaje samą cenę i o ratach milczy - wymyślenie warunków,
+których nikt nie uzgodnił, byłoby gorsze niż ich brak.
 
-Wzor jest **projektem do weryfikacji prawnej** i nosi to wprost w naglowku.
-Produkt nigdzie nie twierdzi, ze tresc zostala sprawdzona przez prawnika.
+Wzór jest **projektem do weryfikacji prawnej** i nosi to wprost w nagłówku.
+Produkt nigdzie nie twierdzi, że treść została sprawdzona przez prawnika.
 
-Umowa zawiera tez **informacje o przetwarzaniu danych osobowych**. Szkola nie
-prosi kursanta o zgode, bo nie na zgodzie opiera przetwarzanie: podstawa jest
-wykonanie umowy oraz obowiazek prawny - ksiazka ewidencji osob szkolonych i
-zgloszenia do starosty. Zgoda sugerowalaby prawo do wycofania jej i usuniecia
-danych, ktorego przy tej dokumentacji nie ma (art. 17 ust. 3 lit. b RODO).
-Dlatego produkt **informuje**, zamiast zbierac zgode, ktorej i tak nie moglby
-uszanowac.
+Umowa zawiera też **informacje o przetwarzaniu danych osobowych**. Szkoła nie
+prosi kursanta o zgodę, bo nie na zgodzie opiera przetwarzanie: podstawa jest
+wykonanie umowy oraz obowiązek prawny - książka ewidencji osób szkolonych i
+zgłoszenia do starosty. Zgoda sugerowałaby prawo do wycofania jej i usunięcia
+danych, którego przy tej dokumentacji nie ma (art. 17 ust. 3 lit. b RODO).
+Dlatego produkt **informuje**, zamiast zbierać zgodę, której i tak nie mógłby
+uszanować.
 
-Umowe otwiera pracownik zarzadzajacy kursantami - dokument niesie cene i warunki
-platnosci, co nie nalezy do pracy instruktora.
+Umowę otwiera pracownik zarządzający kursantami - dokument niesie cenę i warunki
+płatności, co nie należy do pracy instruktora.
 
-## Pakiet zakonczenia kursu
+## Pakiet zakończenia kursu
 
-Na zakladce **Formalnosci** karta **Pakiet zakonczenia kursu** zbiera w jednym
-miejscu wszystko, co szkola wydaje kursantowi na koniec: zaswiadczenie o
-ukonczeniu szkolenia, harmonogram zajec teoretycznych, karte przeprowadzonych
-zajec, arkusz egzaminu wewnetrznego i rozliczenie.
+Na zakładce **Formalności** karta **Pakiet zakończenia kursu** zbiera w jednym
+miejscu wszystko, co szkoła wydaje kursantowi na koniec: zaświadczenie o
+ukończeniu szkolenia, harmonogram zajęć teoretycznych, kartę przeprowadzonych
+zajęć, arkusz egzaminu wewnętrznego i rozliczenie.
 
-Pakiet **niczego nowego nie generuje** - kazdy z tych dokumentow juz istnieje w
-panelu. Brakowalo jednego miejsca, do ktorego biuro zaglada w chwili konczenia
+Pakiet **niczego nowego nie generuje** - każdy z tych dokumentów już istnieje w
+panelu. Brakowało jednego miejsca, do którego biuro zagląda w chwili kończenia
 kursu.
 
-Dokument, ktorego jeszcze nie da sie wydac, **mowi dlaczego** zamiast po cichu
-znikac: "brak" i "jeszcze niespelnione przeslanki" to dwie rozne odpowiedzi.
+Dokument, którego jeszcze nie da się wydać, **mówi dlaczego** zamiast po cichu
+znikać: "brak" i "jeszcze niespełnione przesłanki" to dwie różne odpowiedzi.
 
-Kazda pozycja ma **wlasne uprawnienie**. Rozliczenie kursanta widzi wylacznie
-pracownik z dostepem do finansow - kto prowadzi tylko dokumentacje jazd, nie
-zobaczy, ile kursant zaplacil.
+Każda pozycja ma **własne uprawnienie**. Rozliczenie kursanta widzi wyłącznie
+pracownik z dostępem do finansów - kto prowadzi tylko dokumentację jazd, nie
+zobaczy, ile kursant zapłacił.
 
 Rozliczenie podaje kwotę, która zostaje do zapłaty za kurs, policzoną tak samo jak
 na karcie rat i na liście finansów. Od ceny kursu odejmuje wszystko, co wpłynęło:
 opłacone raty (także zaliczkę), płatność online po zwrotach i kwotę wpłaconą przed
 importem. Część ceny, której nie rozpisano jeszcze na raty, też jest do zapłaty.
 
-## Zakonczenie kursu
+## Zakończenie kursu
 
 Na zakładce **Formalności** zaświadczenie o ukończeniu, pakiet zakończenia i
 zamknięcie kursu stoją w jednej sekcji „Zaświadczenie i zamknięcie kursu”.
@@ -427,10 +427,10 @@ wpisano, też zatrzymuje zamknięcie: serwer odmawia osobnym kodem z listą term
 bo zamknięty kurs nie przyjmuje już żadnej z tych zmian. Egzamin oceniony albo
 odwołany nie przeszkadza.
 
-Zamkniecie jest **jednokierunkowe**. Od tego momentu:
+Zamknięcie jest **jednokierunkowe**. Od tego momentu:
 
-- wpis trafia do ksiazki ewidencji osob szkolonych (wymog § 17),
-- kurs przestaje przyjmowac nowe jazdy - proba zaplanowania konczy sie jasnym
+- wpis trafia do książki ewidencji osób szkolonych (wymóg § 17),
+- kurs przestaje przyjmować nowe jazdy - próba zaplanowania kończy się jasnym
   komunikatem, a nie „nie znaleziono kursanta". Ten sam komunikat, „Kurs jest
   zamknięty, więc nie można już w nim niczego zmieniać.”, odpowiada na każdą
   zmianę zamkniętego kursu (raty, egzaminu, instruktora, godzin), więc nie
@@ -438,14 +438,14 @@ Zamkniecie jest **jednokierunkowe**. Od tego momentu:
 - kurs nie przyjmuje nowego egzaminu, z tym samym komunikatem; egzaminu
   zamkniętego kursu nie da się też zmienić, ocenić ani przenieść na inny kurs,
   a egzaminu innego kursu nie da się przenieść na zamknięty,
-- jazdy umowionej przed zamknieciem nie da sie juz zakonczyc ani oznaczyc
-  nieobecnosci: przyciski znikaja w webie i w aplikacji, a serwer odrzuca taka
-  probe tym samym komunikatem, bo rozliczenie zmieniloby zapisany wpis,
+- jazdy umówionej przed zamknięciem nie da się już zakończyć ani oznaczyć
+  nieobecności: przyciski znikają w webie i w aplikacji, a serwer odrzuca taka
+  probe tym samym komunikatem, bo rozliczenie zmieniłoby zapisany wpis,
 - wznowienie szkolenia wymaga nowego zapisu kursanta, tak jak w papierowej
-  ksiazce ewidencji.
+  książce ewidencji.
 
-Godziny zapisane przy zamknieciu to **stan na ten dzien**. Pozniejsze korekty
-licznikow nie zmieniaja wpisu, ktory szkola juz wykazala.
+Godziny zapisane przy zamknięciu to **stan na ten dzień**. Późniejsze korekty
+liczników nie zmieniają wpisu, który szkoła już wykazała.
 
 Każdy przycisk otwiera własne potwierdzenie, którego tytuł i przycisk nazywają
 skutek („Zakończyć szkolenie?”, „Przerwać szkolenie?”), a treść wymienia wpis do
@@ -455,30 +455,30 @@ samymi zdaniami co pakiet. Kwotę widzi tylko osoba z dostępem do finansów. To
 ostrzeżenie, nie blokada: kurs można zakończyć, a zaświadczenie wydać i
 rozliczenie domknąć później.
 
-## Zaswiadczenie o ukonczeniu szkolenia
+## Zaświadczenie o ukończeniu szkolenia
 
-Na zakladce **Formalnosci** karta kursanta pokazuje stan zaswiadczenia o
-ukonczeniu szkolenia wraz z trzema przeslankami z ustawy: uczestnictwem w co
-najmniej 80% zajec teoretycznych, odbyciem calosci praktyki i zdanym egzaminem
-wewnetrznym. Przy kazdej przeslance widac, czy jest spelniona, a pod spodem
-liczby, z ktorych to wynika.
+Na zakładce **Formalności** karta kursanta pokazuje stan zaświadczenia o
+ukończeniu szkolenia wraz z trzema przesłankami z ustawy: uczestnictwem w co
+najmniej 80% zajęć teoretycznych, odbyciem całości praktyki i zdanym egzaminem
+wewnętrznym. Przy każdej przesłance widać, czy jest spełniona, a pod spodem
+liczby, z których to wynika.
 
-Zaswiadczenie wydaje **kierownik szkoly** - biuro widzi stan, ale nie podpisuje.
+Zaświadczenie wydaje **kierownik szkoły** - biuro widzi stan, ale nie podpisuje.
 Dopóki któraś przesłanka nie jest spełniona, przycisk **Wydaj zaświadczenie**
 jest nieaktywny i odsyła czytnik ekranu do listy przesłanek nad nim, zamiast
 powtarzać ją pod spodem. Backend sprawdza to samo:
 próba wydania z pominięciem panelu kończy się odmową z listą braków i zostawia
 ślad w rejestrze, więc późniejsze pytanie „dlaczego kursant tego nie dostał” ma
-odpowiedź. Wydane zaswiadczenie ma numer kolejny w szkole i roku, date oraz
-osobe wydajaca; jednemu kursowi odpowiada jedno zaswiadczenie.
+odpowiedź. Wydane zaświadczenie ma numer kolejny w szkole i roku, datę oraz
+osobę wydającą; jednemu kursowi odpowiada jedno zaświadczenie.
 
-Ustawienie szkoly „egzamin wewnetrzny wymagany" dotyczy checklisty gotowosci i
-nie zwalnia z ustawowego warunku zdanego egzaminu wewnetrznego.
+Ustawienie szkoły „egzamin wewnętrzny wymagany" dotyczy checklisty gotowości i
+nie zwalnia z ustawowego warunku zdanego egzaminu wewnętrznego.
 
-Wydane zaswiadczenie mozna **otworzyc jako wydruk** - ustawa dopuszcza
-elektroniczna dokumentacje kursu z wylaczeniem zaswiadczenia, wiec wydruk jest ta
-forma, ktora kursant faktycznie otrzymuje. Dokument nosi numer, date wydania,
-dane szkoly i osoby szkolonej, zakres i przebieg szkolenia oraz miejsce na pieczęć
+Wydane zaświadczenie można **otworzyć jako wydruk** - ustawa dopuszcza
+elektroniczną dokumentację kursu z wyłączeniem zaświadczenia, więc wydruk jest ta
+forma, która kursant faktycznie otrzymuje. Dokument nosi numer, datę wydania,
+dane szkoły i osoby szkolonej, zakres i przebieg szkolenia oraz miejsce na pieczęć
 ośrodka i odręczny podpis kierownika: nad każdą linią zostają 3 cm wolnego papieru,
 a nazwisko kierownika stoi pod linią. Ten układ to wersja 2 wzoru zaświadczenia
 („wersja szablonu 2” na wydruku). Procent obecności na teorii kursu bez list
@@ -495,12 +495,12 @@ zaświadczenie niesie tożsamość, którą przy usunięciu konta zachowała ksi
 ewidencji. Kurs otwarty w chwili wydania zostaje na zaświadczeniu bez daty
 zamknięcia.
 
-Przed wydaniem **nie ma czego drukowac** - trasa wydruku odpowiada "nie
-znaleziono". Arkusz wygladajacy jak zaswiadczenie bylby zaswiadczeniem dla
-kazdego, kto go dostanie.
+Przed wydaniem **nie ma czego drukować** - trasa wydruku odpowiada "nie
+znaleziono". Arkusz wyglądający jak zaświadczenie byłby zaświadczeniem dla
+każdego, kto go dostanie.
 
-Uklad wydruku jest **robocza wersja z jawna adnotacja**; produkt nigdzie nie
-twierdzi, ze dokument jest zgodny z urzedowym wzorem.
+Układ wydruku jest **robocza wersja z jawną adnotacją**; produkt nigdzie nie
+twierdzi, że dokument jest zgodny z urzędowym wzorem.
 
 Wszystkie wydruki kursu otwiera się z „Formalności” (zaświadczenie, umowa,
 harmonogram teorii, karta dokumentacji, arkusz egzaminu wewnętrznego), więc
@@ -510,10 +510,10 @@ a lista pokazuje nowy status.
 
 ## Saldo godzin praktyki
 
-Zakladka **Jazdy** pokazuje saldo godzin praktyki: liczbe godzin wymaganych w
-kursie, zrealizowanych, zaplanowanych, odwolanych i pozostalych. Obok pokazuje
-aktywne salda dodatkowych godzin jazd doszkalajacych w tej samej kategorii oraz
-osobna metryke **nieobecnosci**.
+Zakładka **Jazdy** pokazuje saldo godzin praktyki: liczbę godzin wymaganych w
+kursie, zrealizowanych, zaplanowanych, odwołanych i pozostałych. Obok pokazuje
+aktywne salda dodatkowych godzin jazd doszkalających w tej samej kategorii oraz
+osobną metrykę **nieobecności**.
 
 Godziny **odwołane** to jazdy odwołane naprawdę: jazda przełożona na inny
 termin, którą zastąpiła nowa, się w nich nie liczy.
@@ -542,26 +542,26 @@ a jeśli kursant za nie płaci, także kwotę w pełnych złotych i termin raty.
 
 ## Planowanie jazd z karty kursanta
 
-Z zakladki **Jazdy** pracownik, ktory moze zarzadzac jazdami, otwiera to samo okno
-planowania co w module lekcji, ale juz zawezone do biezacego kursu i kategorii, z
-instruktorem ustawionym domyslnie na obecnie przypisanego. Instruktorów i pojazdy
+Z zakładki **Jazdy** pracownik, który może zarządzać jazdami, otwiera to samo okno
+planowania co w module lekcji, ale już zawężone do bieżącego kursu i kategorii, z
+instruktorem ustawionym domyślnie na obecnie przypisanego. Instruktorów i pojazdy
 tej kategorii zawęża backend (parametr `category` opcji planowania), a karta nie
 filtruje ich drugi raz. Przy planowaniu lub
-przekladaniu jazdy mozna ustawic **temat** jazdy oraz miejsce i notatke o miejscu
-startu. Ostatnie i najblizsze jazdy pokazuja etykiete tematu, a zakonczone jazdy -
-notatke po jezdzie.
+przekładaniu jazdy można ustawić **temat** jazdy oraz miejsce i notatkę o miejscu
+startu. Ostatnie i najbliższe jazdy pokazują etykietę tematu, a zakończone jazdy -
+notatkę po jeździe.
 
-Liste jazd obsluguje tez akcje **Nieobecnosc** dla zaplanowanej jazdy - zamyka ja
-bez zwiekszania postepu praktyki, z opcjonalna notatka. Nieobecnosci widac w
-przeszlych jazdach, na zakladce **Jazdy** i jako metryke w saldzie godzin.
+Listę jazd obsługuje też akcję **Nieobecność** dla zaplanowanej jazdy - zamyka ją
+bez zwiększania postępu praktyki, z opcjonalną notatką. Nieobecności widać w
+przeszłych jazdach, na zakładce **Jazdy** i jako metrykę w saldzie godzin.
 
-## Dokumenty, egzaminy i platnosci
+## Dokumenty, egzaminy i płatności
 
-Karta kursanta jest widokiem zbiorczym - pokazuje powiazane dokumenty, egzaminy,
-platnosci i jazdy, ale nie zastepuje ich wlasciwych modulow. Wgrac dokument mozna
-z karty w kontekscie kursu, natomiast weryfikacja dokumentow, tworzenie i edycja
-egzaminow oraz umawianie i zamykanie jazd dziala w swoich zakladkach i modulach.
-Zmiany tam wprowadzone od razu odswiezaja karte kursanta.
+Karta kursanta jest widokiem zbiorczym - pokazuje powiązane dokumenty, egzaminy,
+płatności i jazdy, ale nie zastępuje ich właściwych modułów. Wgrać dokument można
+z karty w kontekście kursu, natomiast weryfikacja dokumentów, tworzenie i edycja
+egzaminów oraz umawianie i zamykanie jazd działa w swoich zakładkach i modułach.
+Zmiany tam wprowadzone od razu odświeżają kartę kursanta.
 
 ## Karta kursanta w aplikacji mobilnej
 

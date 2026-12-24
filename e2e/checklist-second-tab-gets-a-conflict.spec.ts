@@ -12,7 +12,9 @@ const saveNote = async (page: Page, note: string) => {
 };
 
 // The note is the field no other spec reads, and the test puts it back.
-test("a second tab saving the checklist from the same read is told to reopen the form", async ({ page }) => {
+test("a second tab saving the checklist from the same read is told to reopen the form", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "owner");

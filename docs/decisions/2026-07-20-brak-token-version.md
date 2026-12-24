@@ -40,6 +40,5 @@ uwierzytelniania nie ma się o co oprzeć: token nie wie, o którą szkołę pyt
 - Jeżeli kiedyś pojawi się potrzeba unieważnienia tokenu natychmiast i globalnie
   (nie per szkoła), właściwym miejscem jest warstwa tokenów, a nie członkostwo.
 
-Zapisane przy usuwaniu `docs/backlog/refactor-cykl-zycia-czlonkostwa.md`, którego
-wszystkie wiersze są zamknięte. Reszta tamtego dokumentu opisuje stan wdrożony
-i jest odtwarzalna z kodu; ta decyzja, jako negatywna, nie jest.
+Decyzja jest zapisana osobno, bo jest negatywna: kod pokazuje, co zbudowano, a nie
+to, z czego zrezygnowano.

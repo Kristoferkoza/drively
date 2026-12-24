@@ -1,26 +1,27 @@
 # Lekcje jazdy
 
-Modul lekcji laczy w jednym miejscu umawianie, prowadzenie i dokumentowanie jazd
-praktycznych. Szkola i instruktor pracuja z panelu szkoly (**Szkoly > Lekcje**),
-a kursant umawia i sledzi swoje jazdy w sekcji **Moje kursy**.
+Moduł lekcji łączy w jednym miejscu umawianie, prowadzenie i dokumentowanie jazd
+praktycznych. Szkoła i instruktor pracują z panelu szkoły (**Szkoły > Lekcje**),
+a kursant umawia i śledzi swoje jazdy w sekcji **Moje kursy**.
 
 ## Widok lekcji w szkole
 
-Panel lekcji szkoly jest podzielony na zakladki:
+Panel lekcji szkoły jest podzielony na zakładki:
 
-- **Przeglad** - podsumowanie z licznikami i skrotami do pozostalych zakladek. Zaczyna od zaległości: karty „Jazdy do potwierdzenia” i „Dokumentacja do uzupełnienia” stoją pierwsze, a „Historia lekcji” na końcu. Liczniki nad kartami to płaskie kafle bez ramki karty, bo nic nie otwierają; otwiera karta z przyciskiem „Otwórz”. Karta „Dzisiejsze jazdy” liczy dzisiejsze jazdy w zakresie patrzącego i otwiera „Nadchodzące” z filtrem „Dzisiaj”, więc liczba i lista dotyczą tych samych jazd; kalendarz instruktora otwiera się z własnej zakładki.
-- **Nadchodzace** - lista zaplanowanych lekcji z filtrami (pusta mówi planującemu, kiedy pojawi się „Zaplanuj jazdę”, i prowadzi go do kursantów tylko wtedy, gdy ma wgląd w ich listę, a instruktorowi, że jazdy przyjdą po przypisaniu kursantów); mozna zawezic do dzis, jutro albo najblizszych 7 dni, szukac po imieniu, nazwisku lub e-mailu kursanta oraz filtrowac po kategorii prawa jazdy, a w szkole z więcej niż jednym instruktorem także po instruktorze (parametr `instruktor`). Filtr instruktora zawęża tylko zakres patrzącego: instruktor widzący wyłącznie swoje jazdy go nie ma, a osoba bez zarządzania lekcjami nie dostaje listy instruktorów. Okno wycofania pojazdu otwiera tę listę zawężoną do jednego pojazdu (parametr `pojazd`); nad listą stoi wtedy informacja „Pokazujesz jazdy jednego pojazdu.” z linkiem „Pokaż wszystkie”.
-- **Kalendarz** - grafik instruktora. Instruktor widzi swoj wlasny grafik; pracownik z szerszymi uprawnieniami moze wybrac, ktorego instruktora oglada.
-- **Jazdy do potwierdzenia** - minione jazdy, ktore czekaja na zamkniecie (oznaczenie jako zakonczona albo nieobecnosc). Zakladka jest widoczna tylko dla instruktorow i pracownikow zarzadzajacych lekcjami. Link do jednej jazdy (z karty „Do potwierdzenia” w Operacjach albo ze skrzynki) otwiera ją z wyróżnioną jazdą (parametr `jazda`).
+- **Przegląd** - podsumowanie z licznikami i skrótami do pozostałych zakładek. Zaczyna od zaległości: karty „Jazdy do potwierdzenia” i „Dokumentacja do uzupełnienia” stoją pierwsze, a „Historia lekcji” na końcu. Liczniki nad kartami to płaskie kafle bez ramki karty, bo nic nie otwierają; otwiera karta z przyciskiem „Otwórz”. Karta „Dzisiejsze jazdy” liczy dzisiejsze jazdy w zakresie patrzącego i otwiera „Nadchodzące” z filtrem „Dzisiaj”, więc liczba i lista dotyczą tych samych jazd; kalendarz instruktora otwiera się z własnej zakładki.
+- **Nadchodzące** - lista zaplanowanych lekcji z filtrami (pusta mówi planującemu, kiedy pojawi się „Zaplanuj jazdę”, i prowadzi go do kursantów tylko wtedy, gdy ma wgląd w ich listę, a instruktorowi, że jazdy przyjdą po przypisaniu kursantów); można zawęzić do dziś, jutro albo najbliższych 7 dni, szukać po imieniu, nazwisku lub e-mailu kursanta oraz filtrować po kategorii prawa jazdy, a w szkole z więcej niż jednym instruktorem także po instruktorze (parametr `instruktor`). Filtr instruktora zawęża tylko zakres patrzącego: instruktor widzący wyłącznie swoje jazdy go nie ma, a osoba bez zarządzania lekcjami nie dostaje listy instruktorów. Okno wycofania pojazdu otwiera tę listę zawężoną do jednego pojazdu (parametr `pojazd`); nad listą stoi wtedy informacja „Pokazujesz jazdy jednego pojazdu.” z linkiem „Pokaż wszystkie”.
+- **Kalendarz** - grafik instruktora. Instruktor widzi swój własny grafik; pracownik z szerszymi uprawnieniami może wybrać, którego instruktora ogląda.
+- **Jazdy do potwierdzenia** - minione jazdy, które czekają na zamknięcie (oznaczenie jako zakończona albo nieobecność). Zakładka jest widoczna tylko dla instruktorów i pracowników zarządzających lekcjami. Link do jednej jazdy (z karty „Do potwierdzenia” w Operacjach albo ze skrzynki) otwiera ją z wyróżnioną jazdą (parametr `jazda`).
 
-**Kto zamyka jazde.** Zakonczenie jazdy i oznaczenie nieobecnosci to czynnosc
-instruktora, ktory ja prowadzil - nie tylko pracownika zarzadzajacego lekcjami.
-Instruktor zamyka **wylacznie swoje** jazdy; zeby zamknac cudza, trzeba
-uprawnienia do zarzadzania lekcjami. Wczesniej trasa zadala uprawnienia do
-zarzadzania, wiec panel pokazywal instruktorowi przycisk **Zakoncz**, ktory
-konczyl sie odmowa - zakladka Jazdy do potwierdzenia byla dla niego widoczna i bezuzyteczna
-jednoczesnie.
-- **Przeszle** - historia lekcji zakonczonych, odwolanych, nieobecnosci i starszych zaplanowanych. Ma wyszukiwanie kursanta, filtr kategorii i filtr instruktora jak „Nadchodzące”; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu. Zaczyna od najnowszych: pierwsza strona to ostatnie jazdy, które już się zaczęły, a starsze są na kolejnych. Jazda odwołana na termin w przyszłości też należy do historii, ale stoi za nimi wszystkimi. „Nadchodzące” i „Jazdy do potwierdzenia” idą od najwcześniejszej.
+**Kto zamyka jazdę.** Zakończenie jazdy i oznaczenie nieobecności to czynność
+instruktora, który ją prowadził - nie tylko pracownika zarzadzajacego lekcjami.
+Instruktor zamyka **wyłącznie swoje** jazdy; żeby zamknąć cudza, trzeba
+uprawnienia do zarządzania lekcjami. Wcześniej trasa zadała uprawnienia do
+zarządzania, więc panel pokazywał instruktorowi przycisk **Zakończ**, który
+kończył się odmowa - zakładka Jazdy do potwierdzenia była dla niego widoczna i bezużyteczna
+jednocześnie.
+
+- **Przeszłe** - historia lekcji zakończonych, odwołanych, nieobecności i starszych zaplanowanych. Ma wyszukiwanie kursanta, filtr kategorii i filtr instruktora jak „Nadchodzące”; filtra terminu nie ma, bo jego zakresy (dziś, jutro, 7 dni) patrzą do przodu. Zaczyna od najnowszych: pierwsza strona to ostatnie jazdy, które już się zaczęły, a starsze są na kolejnych. Jazda odwołana na termin w przyszłości też należy do historii, ale stoi za nimi wszystkimi. „Nadchodzące” i „Jazdy do potwierdzenia” idą od najwcześniejszej.
 
 **Jedno „dziś”.** Dzisiejsze jazdy to te, które zaczynają się dziś i jeszcze się
 nie skończyły: jazda trwająca się liczy, zakończona przechodzi do jazd do potwierdzenia.
@@ -60,9 +61,9 @@ do zakładki nie widzi ani jej, ani liczby.
 
 ## Umawianie lekcji przez szkole
 
-Szkola umawia lekcje w oknie planowania. Najpierw wybiera **zrodlo lekcji** -
+Szkoła umawia lekcję w oknie planowania. Najpierw wybiera **źródło lekcji** -
 aktywny kurs kursanta albo wykupione **saldo godzin** (jazdy bez kursu). Potem
-wskazuje instruktora, pojazd, date i czas trwania jazdy (zwykle 60, 90 lub 120
+wskazuje instruktora, pojazd, datę i czas trwania jazdy (zwykle 60, 90 lub 120
 minut). Z czasu trwania wynikają godziny praktyki zapisane przy jeździe: 60
 minut to jedna godzina, więc jazda 90-minutowa to 1,5 godz. Ta sama reguła ma
 jedno miejsce w backendzie i liczy godziny także w danych demo, dzięki czemu
@@ -79,12 +80,12 @@ saldo godzin.”, „Wybierz instruktora.” i „Wybierz pojazd.”. Kursant, k
 kategorii nie uczy wybrany instruktor albo nie ma wybranego pojazdu, czyści te
 pola zamiast podstawiać pierwsze pasujące.
 
-- **Rozroznienie kursow tej samej osoby** - wiersz kursu na liscie zrodel niesie date rozpoczecia kursu („od DD.MM.RRRR"), bo bez niej dwa zapisy tej samej osoby na te sama kategorie wygladaja identycznie. To ta sama odpowiedz, ktora okno egzaminu dostalo wczesniej, i z tego samego powodu: nazwa kursu bywa u jednej osoby ta sama, instruktor czesto nie jest przypisany, a data rozpoczecia jest zawsze wypelniona i zawsze inna. Kursy jednej osoby ida od najnowszego, tak jak wszedzie indziej w produkcie, wiec aktualny stoi na liscie pierwszy.
-- **Podpowiedzi wolnych terminow** - zamiast recznie porownywac grafiki, szkola widzi gotowa liste realnie wolnych okienek wybranego instruktora. Lista uwzglednia godziny pracy szkoly i instruktora, jego urlopy i dodatkowe terminy oraz zajete juz lekcje instruktora, pojazdu i kursanta. Nie podpowiada godzin w zamknięciu szkoły ani dnia, w którym kursant ma już dzienny limit jazd z § 11 (ta sama reguła, którą sprawdza zapis); taki dzień mówi, dlaczego jest pusty („Szkoła jest zamknięta: …”, „Kursant ma już tego dnia dzienny limit jazd z § 11.”). Klikniecie podpowiedzi wstawia date i godzine; godzine mozna tez wpisac recznie.
-- **Dopasowanie do kategorii** - do wybranej kategorii da sie przypisac tylko instruktora i pojazd, ktore ja obsluguja. Jesli nie ma pasujacego instruktora ani aktywnego pojazdu, lekcji nie da sie zapisac.
+- **Rozróżnienie kursów tej samej osoby** - wiersz kursu na liście źródeł niesie datę rozpoczęcia kursu („od DD.MM.RRRR"), bo bez niej dwa zapisy tej samej osoby na tę samą kategorię wyglądają identycznie. To ta sama odpowiedź, która okno egzaminu dostało wcześniej, i z tego samego powodu: nazwa kursu bywa u jednej osoby ta sama, instruktor często nie jest przypisany, a data rozpoczęcia jest zawsze wypełniona i zawsze inna. Kursy jednej osoby idą od najnowszego, tak jak wszędzie indziej w produkcie, więc aktualny stoi na liście pierwszy.
+- **Podpowiedzi wolnych terminów** - zamiast ręcznie porównywać grafiki, szkoła widzi gotową listę realnie wolnych okienek wybranego instruktora. Lista uwzględnia godziny pracy szkoły i instruktora, jego urlopy i dodatkowe terminy oraz zajęte już lekcje instruktora, pojazdu i kursanta. Nie podpowiada godzin w zamknięciu szkoły ani dnia, w którym kursant ma już dzienny limit jazd z § 11 (ta sama reguła, którą sprawdza zapis); taki dzień mówi, dlaczego jest pusty („Szkoła jest zamknięta: …”, „Kursant ma już tego dnia dzienny limit jazd z § 11.”). Kliknięcie podpowiedzi wstawia datę i godzinę; godzinę można też wpisać ręcznie.
+- **Dopasowanie do kategorii** - do wybranej kategorii da się przypisać tylko instruktora i pojazd, które ją obsługują. Jeśli nie ma pasującego instruktora ani aktywnego pojazdu, lekcji nie da się zapisać.
 - **Zasięg oddziału** - pracownik z zasięgiem oddziałów widzi na liście źródeł i pojazdów tylko to, co należy do jego oddziałów. Saldo godzin sięga tak daleko jak zamówienie, z którego powstało: zamówienie złożone w oddziale należy do tego oddziału, a zamówienie bez oddziału (np. zakup kursanta z aplikacji) jest dostępne dla całej szkoły. Pojazdy zawężają się jak lista pojazdów, a kursy jak lista kursantów. Podgląd wolnych terminów, zapis jazdy, wpis jazdy wstecz i przeniesienie jazdy stosują tę samą regułę, więc saldo, kurs albo pojazd spoza zasięgu są dla tej osoby niedostępne; jazdę, która już ma kurs, można przenieść bez zmiany kursu.
-- **Temat i miejsce startu** - do lekcji mozna dopisac temat oraz miejsce i notatke o miejscu rozpoczecia (np. plac manewrowy). Miejsce startu widac potem na liscie lekcji i na karcie kursanta.
-- **Kolizje** - jesli termin sie nie zgadza, system pokazuje przy odpowiednim polu, co jest zajete: instruktor, pojazd albo kursant ma juz lekcje w tym czasie, albo zabraklo godzin praktyki. Ostateczna kontrola odbywa sie przy zapisie, wiec dwie osoby nie zarezerwuja tego samego okienka.
+- **Temat i miejsce startu** - do lekcji można dopisać temat oraz miejsce i notatkę o miejscu rozpoczęcia (np. plac manewrowy). Miejsce startu widać potem na liście lekcji i na karcie kursanta.
+- **Kolizje** - jeśli termin się nie zgadza, system pokazuje przy odpowiednim polu, co jest zajęte: instruktor, pojazd albo kursant ma już lekcję w tym czasie, albo zabrakło godzin praktyki. Ostateczna kontrola odbywa się przy zapisie, więc dwie osoby nie zarezerwują tego samego okienka.
 - **Limit godzin dziennie (§ 11)** - kursant może mieć w jednym dniu najwyżej 2 godziny jazd przez pierwsze 8 godzin szkolenia praktycznego (pierwsze 4 godziny dla kategorii AM, A1, A2 i A), potem 3 godziny; 4 godziny dziennie dopuszczają wyłącznie kategorie ciężarowe i autobusowe (C1, C1+E, C, C+E, D1, D1+E, D, D+E). O fazie szkolenia decydują godziny zaliczone w kursie przed tym dniem razem z jazdami zaplanowanymi na wcześniejsze dni; odwołanie jednej z tych wcześniejszych jazd nie sprawdza ponownie jazd zaplanowanych po niej. Do sumy dnia liczą się jazdy zaplanowane, zaproponowane i zakończone tego dnia w tej samej kategorii, z kursu i z salda razem; odwołane, wygasłe i nieobecności nie liczą się wcale. Jazda ponad limit jest odrzucana z komunikatem nazywającym § 11 ust. 1 rozporządzenia w sprawie szkolenia osób ubiegających się o uprawnienia do kierowania pojazdami oraz sumę godzin tego dnia. Ta sama reguła obowiązuje przy zmianie terminu, wpisie wstecznym i samodzielnej rezerwacji kursanta. Teorii limit nie dotyczy.
 - **Zaległość przy źródle lekcji** - jeśli kursant ma nieopłaconą, przeterminowaną ratę, jego pozycja na liście źródeł niesie kwotę zaległości od razu, bez przechodzenia na kartę kursanta. Ostrzeżenie niczego nie blokuje, decyzję o wstrzymaniu szkolenia podejmuje szkoła (L26-FIN-02).
 
@@ -129,37 +130,37 @@ miejsca, to jest naturalny moment odmowy. Brak górnego limitu, jak daleko
 wstecz można wpisać jazdę - jedynym zabezpieczeniem przed nadużyciem jest
 uprawnienie, ślad audytowy i proces podpisu instruktora i kursanta.
 
-## Propozycje terminow
+## Propozycje terminów
 
-Zamiast od razu planowac jazde, szkola moze wyslac ja jako **propozycje terminu**.
-Taka lekcja czeka na decyzje kursanta i juz blokuje instruktora, pojazd oraz
-godziny praktyki, zeby termin nie zostal zajety podwojnie. Propozycja musi
-zaczynac sie pozniej niz za 24 godziny, aby kursant mial czas na odpowiedz.
+Zamiast od razu planować jazdę, szkoła może wysłać ją jako **propozycję terminu**.
+Taka lekcja czeka na decyzję kursanta i już blokuje instruktora, pojazd oraz
+godziny praktyki, żeby termin nie został zajęty podwójnie. Propozycja musi
+zaczynać się później niż za 24 godziny, aby kursant miał czas na odpowiedź.
 Gdy kursant nie ma jeszcze aktywnego konta, okno ostrzega, że propozycji nie
 zobaczy, dopóki nie ustawi hasła, i podsuwa zaproszenie do konta (`auth.md`).
 
-Kursant widzi propozycje z terminem waznosci i moze ja **potwierdzic** albo
-**odrzucic**. Potwierdzona propozycja staje sie zaplanowana lekcja, odrzucona
+Kursant widzi propozycję z terminem ważności i może ją **potwierdzić** albo
+**odrzucić**. Potwierdzona propozycja staje się zaplanowana lekcja, odrzucona
 zwalnia termin. Propozycja bez odpowiedzi wygasa na 24 godziny przed planowanym
 startem.
 
 ## Wolne terminy i grafik instruktora
 
 Kalendarz instruktora pokazuje jego lekcje, wolne terminy do rezerwacji, bloki
-niedostepnosci i tlo z jego dostepnoscia. Jazda spoza zasięgu czytającego (np. jazda
+niedostępności i tło z jego dostępnością. Jazda spoza zasięgu czytającego (np. jazda
 innego oddziału instruktora pracującego w kilku oddziałach) zostaje w kalendarzu jako
 zajęty termin podpisany „Kursant poza Twoim zasięgiem”, bez miejsca zbiórki, kursu i
-akcji zakończenia, tak jak w podglądzie zmian dostępności. Instruktor (lub szkola) przygotowuje
-**wolne terminy**, ktore kursant moze potem sam zarezerwowac:
+akcji zakończenia, tak jak w podglądzie zmian dostępności. Instruktor (lub szkoła) przygotowuje
+**wolne terminy**, które kursant może potem sam zarezerwować:
 
-- **Reczne dodawanie** - z pustego miejsca w kalendarzu mozna utworzyc pojedynczy wolny termin; formularz podpowiada standardowy zakres i od razu pokazuje, czy termin miesci sie w dostepnosci, czy koliduje z inna pozycja.
-- **Generowanie wolnych terminow** - dla wybranego zakresu dat instruktor tworzy wolne terminy hurtowo. Najpierw widzi **podglad** propozycji pogrupowanych po dniach (terminy 60, 90 i 120 minut, z priorytetem preferowanej dlugosci jazdy), moze je edytowac, dodawac, kopiowac na kolejny dzien lub usuwac, a dopiero potem zapisuje. Nic nie zapisuje sie przed zatwierdzeniem. Wynik podgladu mowi o liczbie z poprawna odmiana, np. „Wygenerowano 2 proponowane terminy.”
-- **Szczegóły dni** - podglad tlumaczy, dlaczego dany dzien nie dostal terminow albo ma luki: brak dostepnosci, dzien calkowicie zablokowany, dzien przeszly, za krotki zakres albo zakres zajety lekcja, niedostepnoscia lub istniejacym wolnym terminem.
-- **Kolejnosc w oknie** - po kliknieciu „Wygeneruj podgląd” okno przewija sie do wyniku: najpierw lista propozycji, notatka i „Zapisz wygenerowane terminy”, a pod nimi „Szczegóły dni”, ktorej dni sa domyslnie zwiniete. Podglad bez propozycji to spokojna informacja, a nie czerwony blad. Zakres dat zaczyna sie od dzis, a gdy widoczny tydzien juz minal, od nastepnego tygodnia.
-- **Zastepowanie wolnych terminow** - opcjonalnie mozna zastapic dotychczasowe wolne, przyszle terminy nowymi, zeby w kalendarzu nie zostawaly nieaktualne okienka. Termin zajety juz lekcja nigdy nie zostaje usuniety.
+- **Ręczne dodawanie** - z pustego miejsca w kalendarzu można utworzyć pojedynczy wolny termin; formularz podpowiada standardowy zakres i od razu pokazuje, czy termin mieści się w dostępności, czy koliduje z inną pozycją.
+- **Generowanie wolnych terminów** - dla wybranego zakresu dat instruktor tworzy wolne terminy hurtowo. Najpierw widzi **podgląd** propozycji pogrupowanych po dniach (terminy 60, 90 i 120 minut, z priorytetem preferowanej długości jazdy), może je edytować, dodawać, kopiować na kolejny dzień lub usuwać, a dopiero potem zapisuje. Nic nie zapisuje się przed zatwierdzeniem. Wynik podglądu mówi o liczbie z poprawną odmianą, np. „Wygenerowano 2 proponowane terminy.”
+- **Szczegóły dni** - podgląd tłumaczy, dlaczego dany dzień nie dostał terminów albo ma luki: brak dostępności, dzień całkowicie zablokowany, dzień przeszły, za krótki zakres albo zakres zajęty lekcja, niedostępnością lub istniejącym wolnym terminem.
+- **Kolejność w oknie** - po kliknięciu „Wygeneruj podgląd” okno przewija się do wyniku: najpierw lista propozycji, notatka i „Zapisz wygenerowane terminy”, a pod nimi „Szczegóły dni”, której dni są domyślnie zwinięte. Podgląd bez propozycji to spokojna informacja, a nie czerwony błąd. Zakres dat zaczyna się od dziś, a gdy widoczny tydzień już minął, od następnego tygodnia.
+- **Zastępowanie wolnych terminów** - opcjonalnie można zastąpić dotychczasowe wolne, przyszłe terminy nowymi, żeby w kalendarzu nie zostawały nieaktualne okienka. Termin zajęty już lekcja nigdy nie zostaje usunięty.
 
-Instruktor ustawia tez swoja **preferowana dlugosc jazdy** (60, 90 lub 120 minut),
-od ktorej startuje generator.
+Instruktor ustawia też swoją **preferowaną długość jazdy** (60, 90 lub 120 minut),
+od której startuje generator.
 
 ### Czytanie kalendarza
 
@@ -197,10 +198,10 @@ kolumn na telefonie jest nieczytelne.
 
 ## Rezerwacja lekcji przez kursanta
 
-Kursant aktywnego kursu moze sam zarezerwowac jazde u przypisanego instruktora.
-Widzi przygotowane przez niego wolne terminy, moze je filtrowac po dlugosci (60,
-90 lub 120 minut) i wybrac konkretne okienko - pojazd i dokladny czas sa juz
-przypisane do terminu. Ten sam widok jest dostepny jako kalendarz, gdzie kursant
+Kursant aktywnego kursu może sam zarezerwować jazdę u przypisanego instruktora.
+Widzi przygotowane przez niego wolne terminy, może je filtrować po długości (60,
+90 lub 120 minut) i wybrać konkretne okienko - pojazd i dokładny czas są już
+przypisane do terminu. Ten sam widok jest dostępny jako kalendarz, gdzie kursant
 widzi swoje jazdy i wolne terminy obok siebie.
 
 Gdy w oglądanym tygodniu kalendarza nie ma żadnego wolnego terminu, nad siatką
@@ -220,10 +221,10 @@ godziny, które zostały w kursie. Dni liczy backend dla oglądanego miesiąca
 dni. Czytnik ekranu dopisuje do daty „są wolne terminy”. Kropka, tak jak siatka,
 nie sprawdza dobowego limitu z § 11; ten sprawdza dopiero zapis.
 
-Kursant nie zarezerwuje wiecej godzin, niz zostalo mu w kursie - juz zaplanowane i
-zaproponowane jazdy pomniejszaja dostepna pule. Obowiązuje go też dobowy limit
-godzin z § 11, ten sam co w panelu szkoły. Jesli kurs nie ma aktywnego
-przypisanego instruktora, samodzielna rezerwacja jest niedostepna.
+Kursant nie zarezerwuje więcej godzin, niż zostało mu w kursie - już zaplanowane i
+zaproponowane jazdy pomniejszają dostępną pulę. Obowiązuje go też dobowy limit
+godzin z § 11, ten sam co w panelu szkoły. Jeśli kurs nie ma aktywnego
+przypisanego instruktora, samodzielna rezerwacja jest niedostępna.
 
 O tym, czy jazdę można jeszcze przełożyć albo odwołać i czy odwołanie kosztuje
 godziny, decyduje backend: każde zdarzenie jazdy w kalendarzu kursanta niesie
@@ -235,15 +236,15 @@ odpowiedzi tylko po to, żeby napisać kursantowi treść zasady.
 
 ## Prowadzenie i dokumentowanie lekcji
 
-Po lekcji szkola dokumentuje jej przebieg:
+Po lekcji szkoła dokumentuje jej przebieg:
 
-- **Zakonczona** - jazda sie odbyla; dopiero wtedy zuzywaja sie godziny praktyki.
-- **Nieobecnosc** - kursant sie nie stawil. Nieobecnosci nie mozna pozniej oznaczyc jako zakonczonej.
-- **Przelozenie** - zaplanowana lekcje lub propozycje mozna przeniesc na inny termin; stary termin zostaje zwolniony, a w jego miejsce powstaje nowy z tym samym statusem.
-- **Odwolanie** - zaplanowana lekcje lub propozycje mozna odwolac, co zwalnia termin i zarezerwowane godziny; okno odwołania mówi o tym przed potwierdzeniem.
+- **Zakończona** - jazda się odbyła; dopiero wtedy zużywają się godziny praktyki.
+- **Nieobecność** - kursant się nie stawił. Nieobecności nie można później oznaczyć jako zakończonej.
+- **Przełożenie** - zaplanowaną lekcję lub propozycję można przenieść na inny termin; stary termin zostaje zwolniony, a w jego miejsce powstaje nowy z tym samym statusem.
+- **Odwołanie** - zaplanowaną lekcję lub propozycję można odwołać, co zwalnia termin i zarezerwowane godziny; okno odwołania mówi o tym przed potwierdzeniem.
 
-Kazda lekcja ma czytelny status: do potwierdzenia (propozycja), zaplanowana,
-zakonczona, odwolana, nieobecnosc albo wygasla.
+Każda lekcja ma czytelny status: do potwierdzenia (propozycja), zaplanowana,
+zakończona, odwołana, nieobecność albo wygasła.
 
 Dokumentację jazdy otwiera zarządzanie zajęciami w zasięgu danych tej osoby:
 całej szkoły albo jej oddziałów. Jazda z innego oddziału jest niedostępna także
@@ -326,40 +327,40 @@ się jej przeoczyć.
 
 ## Retencja dokumentacji szkoleniowej
 
-Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, ze ktos
-wyrazil zgode - dlatego kursant nie moze zazadac jej usuniecia, a system nie
-kasuje jej przy okazji usuwania konta, szkoly czy lekcji. Obowiazuja dwa rozne
-okresy (par. 18 rozporzadzenia, Dz.U. 2018 poz. 1885):
+Dokumentacja jest przechowywana, bo wymaga tego prawo, a nie dlatego, że ktoś
+wyraził zgodę - dlatego kursant nie może zażądać jej usunięcia, a system nie
+kasuje jej przy okazji usuwania konta, szkoły czy lekcji. Obowiązują dwa różne
+okresy (par. 18 rozporządzenia, Dz.U. 2018 poz. 1885):
 
-- **Karta przeprowadzonych zajec** - wpisy z jazd zyja **24 miesiace od
-  ostatniego wpisu** i sa wtedy niszczone. Jedna nowa jazda przedluza cala
-  karte, bo zegar liczy sie od najnowszego wpisu, nie od kazdego z osobna.
-- **Ksiazka ewidencji osob szkolonych** - wiersz kursanta zyje **10 lat** i
+- **Karta przeprowadzonych zajęć** - wpisy z jazd żyją **24 miesiące od
+  ostatniego wpisu** i są wtedy niszczone. Jedna nowa jazda przedłuża całą
+  kartę, bo zegar liczy się od najnowszego wpisu, nie od każdego z osobna.
+- **Książka ewidencji osób szkolonych** - wiersz kursanta żyje **10 lat** i
   przezywa zniszczenie karty.
 
-Zanim karta zostanie zniszczona, **suma godzin przepisuje sie do ksiazki
-ewidencji** (par. 18 ust. 3) - w jednej transakcji, wiec karta nie moze zniknac
-bez pozostawienia po sobie godzin. Wpis, ktory nie jest powiazany z kursem, nie
-jest niszczony nigdy: nie ma dokad przepisac jego godzin.
+Zanim karta zostanie zniszczona, **suma godzin przepisuje się do książki
+ewidencji** (par. 18 ust. 3) - w jednej transakcji, więc karta nie może zniknąć
+bez pozostawienia po sobie godzin. Wpis, który nie jest powiązany z kursem, nie
+jest niszczony nigdy: nie ma dokąd przepisać jego godzin.
 
-Niszczona jest **karta, nie dziennik dostepow**: log audytu dokumentacji
-przezywa zniszczenie i dostaje wpis „zniszczono karte zajec po okresie
-retencji", wiec pozostaje datowany dowod, ze zniszczenie nastapilo i bylo
+Niszczona jest **karta, nie dziennik dostępów**: log audytu dokumentacji
+przezywa zniszczenie i dostaje wpis „zniszczono kartę zajęć po okresie
+retencji", więc pozostaje datowany dowód, że zniszczenie nastąpiło i było
 terminowe.
 
-Sama lekcja zostaje w systemie - jest rekordem operacyjnym i finansowym. Zeby
-zniszczenie nie dalo sie cofnac, proba odtworzenia wpisu z ocalalej lekcji
-(edycja, podpis, korekta, eksport) jest **odrzucana**, a panel nie zglasza
-zniszczonej karty jako brakujacego wpisu do uzupelnienia.
+Sama lekcja zostaje w systemie - jest rekordem operacyjnym i finansowym. Żeby
+zniszczenie nie dało się cofnąć, próba odtworzenia wpisu z ocalałej lekcji
+(edycja, podpis, korekta, eksport) jest **odrzucana**, a panel nie zgłasza
+zniszczonej karty jako brakującego wpisu do uzupełnienia.
 
 Zniszczenie uruchamia komenda `destroy_expired_lesson_cards` (z `--dry-run` do
-podgladu, ile kart jest wymagalnych). Komenda jest idempotentna, ale nie ma
-jeszcze harmonogramu - dzis uruchamia sie ja recznie.
+podglądu, ile kart jest wymagalnych). Komenda jest idempotentna, ale nie ma
+jeszcze harmonogramu - dziś uruchamia się ją ręcznie.
 
 ## Saldo godzin praktyki
 
-- **Godziny w ramach kursu** - lekcje kursowe rezerwuja pozostale godziny praktyki juz w chwili umawiania, wiec ani szkola, ani kursant nie zaplanuja wiecej jazd, niz przewiduje kurs. Godziny wliczaja sie ostatecznie dopiero po zakonczeniu lekcji.
-- **Saldo godzin bez kursu** - jazdy doszkalajace nie wymagaja zakladania kursu. Po zakupie odpowiedniej uslugi kursant dostaje **saldo godzin**, z ktorego szkola umawia pojedyncze lekcje. Saldo pokazuje godziny dostepne, zarezerwowane i zuzyte. Zaplanowane lekcje i propozycje rezerwuja godziny, ale zuzywaja je dopiero po zakonczeniu jazdy; odwolanie lub przelozenie zwalnia rezerwacje. Lekcje z salda sa oznaczone plakietka **Saldo godzin**.
+- **Godziny w ramach kursu** - lekcje kursowe rezerwują pozostałe godziny praktyki już w chwili umawiania, więc ani szkoła, ani kursant nie zaplanują więcej jazd, niż przewiduje kurs. Godziny wliczają się ostatecznie dopiero po zakończeniu lekcji.
+- **Saldo godzin bez kursu** - jazdy doszkalające nie wymagają zakładania kursu. Po zakupie odpowiedniej usługi kursant dostaje **saldo godzin**, z którego szkoła umawia pojedyncze lekcje. Saldo pokazuje godziny dostępne, zarezerwowane i zużyte. Zaplanowane lekcje i propozycje rezerwują godziny, ale zużywają je dopiero po zakończeniu jazdy; odwołanie lub przełożenie zwalnia rezerwacje. Lekcje z salda są oznaczone plakietka **Saldo godzin**.
 
 ## Jazda w aplikacji mobilnej
 
@@ -382,8 +383,8 @@ Ekran układa jazdę w kolejności, w jakiej instruktor jej potrzebuje:
 - **Jak się skończyła**, zakończenie, nieobecność, odwołanie albo wygaśnięcie
   propozycji, wraz z notatką i osobą, która zamknęła jazdę. Sekcja pojawia się
   dopiero wtedy, gdy jazda nie jest już otwarta.
-- **Zamknij jazdę**, notatka po jeździe oraz dwa przyciski: *Zakończ jazdę*
-  i *Kursant się nie stawił*. Sekcja pokazuje się tylko wtedy, gdy backend
+- **Zamknij jazdę**, notatka po jeździe oraz dwa przyciski: _Zakończ jazdę_
+  i _Kursant się nie stawił_. Sekcja pokazuje się tylko wtedy, gdy backend
   pozwala na to dla tej konkretnej jazdy; klient nazywa uprawnienie, nie
   wylicza go samodzielnie. Backend odmawia obu akcji, dopóki jazda się nie
   zacznie: rozstrzygnięcie o przebiegu jazdy nie może wyprzedzać samej jazdy,

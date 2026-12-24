@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
-import { BRAND_NAME } from '@/lib/brand';
+import { BRAND_NAME, BRAND_SLUG } from '@/lib/brand';
 import { authRoutes } from '@/lib/routes';
 
 // Accounts created by `seed_demo_data`; the password is the seed's own and opens nothing else.
@@ -11,17 +11,17 @@ const ACCOUNTS = [
     {
         role: 'Kursantka',
         sees: 'Swój kurs, najbliższe jazdy, karty do podpisania i naukę teorii',
-        email: 'enrolled@drively.com',
+        email: `enrolled@${BRAND_SLUG}.com`,
     },
     {
         role: 'Instruktor',
         sees: 'Dzisiejsze jazdy, kursantów i wpisy, które czekają na podpis',
-        email: 'instructor@drively.com',
+        email: `instructor@${BRAND_SLUG}.com`,
     },
     {
         role: 'Właścicielka szkoły',
         sees: 'Cały panel: kalendarz, dokumenty, płatności i statystyki',
-        email: 'owner@drively.com',
+        email: `owner@${BRAND_SLUG}.com`,
     },
 ];
 const DEMO_PASSWORD = 'StrongPass123!';

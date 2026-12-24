@@ -51,7 +51,9 @@ const scrollTop = async (page: Page) =>
   (await scroller(page)).evaluate((el) => (el ? Math.round(el.scrollTop) : -1));
 
 const scrollToBottom = async (page: Page) => {
-  await (await scroller(page)).evaluate((el) => {
+  await (
+    await scroller(page)
+  ).evaluate((el) => {
     if (el) el.scrollTop = el.scrollHeight;
   });
   await expect.poll(() => scrollTop(page)).toBeGreaterThan(200);
@@ -65,16 +67,22 @@ test.describe("school students list", () => {
     await expect(page.getByText(/1-10 z \d+/).first()).toBeVisible();
   });
 
-  test("paging returns the reader to the top of the results", async ({ page }) => {
+  test("paging returns the reader to the top of the results", async ({
+    page,
+  }) => {
     await scrollToBottom(page);
 
-    await page.getByRole("button", { name: "Przejdź do następnej strony" }).click();
+    await page
+      .getByRole("button", { name: "Przejdź do następnej strony" })
+      .click();
 
     await expect(page.getByText(/11-20 z \d+/).first()).toBeVisible();
     await expect.poll(() => scrollTop(page)).toBe(0);
   });
 
-  test("narrowing the search returns the reader to the top of the results", async ({ page }) => {
+  test("narrowing the search returns the reader to the top of the results", async ({
+    page,
+  }) => {
     await scrollToBottom(page);
 
     // One letter keeps more than a page of names, so the list still scrolls

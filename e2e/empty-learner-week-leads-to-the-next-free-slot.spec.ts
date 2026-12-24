@@ -37,6 +37,10 @@ test("an empty learner calendar week leads to the next free slot", async ({
   let found = false;
   for (const course of courses) {
     await page.goto(`${course}/jazdy?dzien=${pastDay}`);
+    // Whichever the course answers with; an inactive one cannot be booked at all.
+    await expect(
+      jump.or(page.getByText("Rezerwacja niedostępna")).first(),
+    ).toBeVisible();
     if (await jump.isVisible()) {
       found = true;
       break;

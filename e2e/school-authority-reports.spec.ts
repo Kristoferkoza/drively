@@ -47,31 +47,43 @@ test("the starosta reports render and print", async ({ page }) => {
   expectNoPageErrors(telemetry);
 });
 
-test("the participants report names its intake, or warns that it cannot be filed", async ({ page }) => {
+test("the participants report names its intake, or warns that it cannot be filed", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
 
   await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia");
   await expect(page.getByText("Wybierz początek naboru")).toBeVisible();
 
-  await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia?naborOd=2026-09-01");
+  await page.goto(
+    "/szkoly/warszawa-autowera/operacje/zgloszenia?naborOd=2026-09-01",
+  );
   await expect(page.getByText("Wybierz początek naboru")).toBeHidden();
   await expect(page.getByText(/Nabór od/)).toContainText("01.09.2026");
 
   // ANL-03: the page passes the intake's end to the report; which courses it keeps is the backend test's.
-  await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia?naborOd=2026-09-01&naborDo=2026-09-30");
+  await page.goto(
+    "/szkoly/warszawa-autowera/operacje/zgloszenia?naborOd=2026-09-01&naborDo=2026-09-30",
+  );
   await expect(page.getByText(/Nabór od/)).toContainText("do 30.09.2026");
   await expect(page.getByRole("button", { name: "Do dnia" })).toBeEnabled();
 });
 
-test("the annual report names its full deadline and lets the office pick the running year", async ({ page }) => {
+test("the annual report names its full deadline and lets the office pick the running year", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
   const thisYear = new Date().getFullYear();
 
   await page.goto("/szkoly/warszawa-autowera/operacje/zgloszenia");
-  await expect(page.getByText(`rok ${thisYear - 1} · termin złożenia: 31.01.${thisYear}`)).toBeVisible();
+  await expect(
+    page.getByText(`rok ${thisYear - 1} · termin złożenia: 31.01.${thisYear}`),
+  ).toBeVisible();
 
   await page.getByRole("combobox", { name: "Rok sprawozdania" }).click();
   await page.getByRole("option", { name: String(thisYear) }).click();
   await page.waitForURL(new RegExp(`[?&]rok=${thisYear}`));
-  await expect(page.getByText(`rok ${thisYear} · termin złożenia: 31.01.${thisYear + 1}`)).toBeVisible();
+  await expect(
+    page.getByText(`rok ${thisYear} · termin złożenia: 31.01.${thisYear + 1}`),
+  ).toBeVisible();
 });

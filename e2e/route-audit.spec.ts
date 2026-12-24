@@ -44,7 +44,10 @@ const IGNORED_CONSOLE = [
  * end of the walk, because a report covering every address is worth more than
  * stopping at the first one.
  */
-async function open(page: Page, path: string): Promise<{ status: number; navigationError?: string }> {
+async function open(
+  page: Page,
+  path: string,
+): Promise<{ status: number; navigationError?: string }> {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const response = await page.goto(path, { waitUntil: "domcontentloaded" });
@@ -59,12 +62,17 @@ async function open(page: Page, path: string): Promise<{ status: number; navigat
       }
       // Then the traffic may stop, so content streamed late is counted; a page
       // that never goes quiet is measured as it is.
-      await page.waitForLoadState("networkidle", { timeout: 1500 }).catch(() => {});
+      await page
+        .waitForLoadState("networkidle", { timeout: 1500 })
+        .catch(() => {});
       return { status: response?.status() ?? 0 };
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       if (attempt === 0 && message.includes("ERR_ABORTED")) continue;
-      return { status: 0, navigationError: message.split(String.fromCharCode(10))[0] };
+      return {
+        status: 0,
+        navigationError: message.split(String.fromCharCode(10))[0],
+      };
     }
   }
   return { status: 0, navigationError: "nie udało się otworzyć" };
@@ -91,8 +99,10 @@ test.describe("audit tras", () => {
 
   test("every route under app/ has a role that visits it", async () => {
     const patterns = scanAppRoutes();
-    expect(patterns.length, "app/ has no pages, so the scan is looking in the wrong place").
-      toBeGreaterThan(50);
+    expect(
+      patterns.length,
+      "app/ has no pages, so the scan is looking in the wrong place",
+    ).toBeGreaterThan(50);
 
     // buildPlan throws naming any pattern it cannot place, which is the guard:
     // a new route with an unknown dynamic segment fails here.
@@ -109,7 +119,9 @@ test.describe("audit tras", () => {
     expect(missing, `routes nobody visits: ${missing.join(", ")}`).toEqual([]);
   });
 
-  test("every route responds, has one heading and makes no noise", async ({ context }) => {
+  test("every route responds, has one heading and makes no noise", async ({
+    context,
+  }) => {
     let page = await context.newPage();
     const { ids, placeholders } = await resolveSeedIds(page);
     if (placeholders.length) {
@@ -126,7 +138,8 @@ test.describe("audit tras", () => {
     const listen = (target: Page) => {
       target.on("console", (message) => {
         if (message.type() !== "error") return;
-        if (IGNORED_CONSOLE.some((noise) => message.text().includes(noise))) return;
+        if (IGNORED_CONSOLE.some((noise) => message.text().includes(noise)))
+          return;
         consoleErrors.push(message.text());
       });
       target.on("pageerror", (error) => pageErrors.push(error.message));
@@ -144,7 +157,9 @@ test.describe("audit tras", () => {
     let currentVisitor: Visitor | null = null;
 
     // Grouped by visitor so the run signs in four times, not once per address.
-    const ordered = [...planned].sort((left, right) => left.as.localeCompare(right.as));
+    const ordered = [...planned].sort((left, right) =>
+      left.as.localeCompare(right.as),
+    );
 
     // One tab walking every address grows until the machine runs out; the
     // session lives in the context, so a fresh tab costs nothing but keeps the
@@ -178,16 +193,20 @@ test.describe("audit tras", () => {
       if (navigationError) problems.push(`nawigacja: ${navigationError}`);
 
       if (route.expect === "disabled") {
-        if (status !== 404) problems.push(`oczekiwano 404 od proxy, dostano ${status}`);
+        if (status !== 404)
+          problems.push(`oczekiwano 404 od proxy, dostano ${status}`);
       } else if (status >= 400) {
         problems.push(`status ${status}`);
       }
 
       const headings = await page.locator("h1").count();
       if (headings !== 1) problems.push(`nagłówków h1: ${headings}`);
-      if (consoleErrors.length) problems.push(`konsola: ${consoleErrors.join(" | ")}`);
-      if (pageErrors.length) problems.push(`nieobsłużone: ${pageErrors.join(" | ")}`);
-      if (serverErrors.length) problems.push(`API 5xx: ${serverErrors.join(" | ")}`);
+      if (consoleErrors.length)
+        problems.push(`konsola: ${consoleErrors.join(" | ")}`);
+      if (pageErrors.length)
+        problems.push(`nieobsłużone: ${pageErrors.join(" | ")}`);
+      if (serverErrors.length)
+        problems.push(`API 5xx: ${serverErrors.join(" | ")}`);
 
       if (problems.length) {
         reports.push({ route: `${route.as} ${route.pattern}`, problems });
@@ -195,7 +214,9 @@ test.describe("audit tras", () => {
     }
 
     const summary = reports
-      .map((report) => `- ${report.route}\n    ${report.problems.join("\n    ")}`)
+      .map(
+        (report) => `- ${report.route}\n    ${report.problems.join("\n    ")}`,
+      )
       .join("\n");
     expect(reports, `\n${summary}\n`).toEqual([]);
   });

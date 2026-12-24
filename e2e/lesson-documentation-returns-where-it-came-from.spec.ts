@@ -24,7 +24,9 @@ test("documentation opened from the outstanding queue returns to it with its fil
     .getByRole("link", { name: /^Historia i korekty dokumentacji/ })
     .first()
     .click();
-  await expect(page.getByRole("heading", { name: "Dokumentacja jazdy" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Dokumentacja jazdy" }),
+  ).toBeVisible();
 
   await page.getByRole("link", { name: "Wróć do lekcji" }).click();
   await expect(page).toHaveURL(queue);
@@ -32,7 +34,9 @@ test("documentation opened from the outstanding queue returns to it with its fil
   expectNoPageErrors(telemetry);
 });
 
-test("documentation opened from the history tab returns to it", async ({ page }) => {
+test("documentation opened from the history tab returns to it", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
   await signInAs(page, "owner");
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -47,13 +51,17 @@ test("documentation opened from the history tab returns to it", async ({ page })
   for (let pageNumber = 1; pageNumber <= 6; pageNumber += 1) {
     historyPage = `${SCHOOL}/lekcje/przeszle?strona=${pageNumber}`;
     await page.goto(historyPage);
-    await expect(page.getByRole("button", { name: "Akcje lekcji" }).first()).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Akcje lekcji" }).first(),
+    ).toBeVisible();
     if (await completed.count()) break;
   }
 
   await completed.getByRole("button", { name: "Akcje lekcji" }).click();
   await page.getByRole("link", { name: "Historia i korekty" }).click();
-  await expect(page.getByRole("heading", { name: "Dokumentacja jazdy" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Dokumentacja jazdy" }),
+  ).toBeVisible();
 
   await page.getByRole("link", { name: "Wróć do lekcji" }).click();
   await expect(page).toHaveURL(historyPage);
@@ -61,7 +69,9 @@ test("documentation opened from the history tab returns to it", async ({ page })
   expectNoPageErrors(telemetry);
 });
 
-test("an instructor without the change history gets no link to it", async ({ page }) => {
+test("an instructor without the change history gets no link to it", async ({
+  page,
+}) => {
   await signInAs(page, "instructor");
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${SCHOOL}/lekcje/do-uzupelnienia`);
@@ -91,7 +101,9 @@ test("the document dialog closes once its save succeeds", async ({ page }) => {
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Zapisz" }).click();
 
-  await expect(page.getByText("Status dokumentu został zaktualizowany.")).toBeVisible();
+  await expect(
+    page.getByText("Status dokumentu został zaktualizowany."),
+  ).toBeVisible();
   await expect(dialog).toBeHidden();
 
   expectNoPageErrors(telemetry);

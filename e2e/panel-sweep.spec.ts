@@ -3,7 +3,11 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import { signInAs, type DemoRole } from "./auth-state";
 import { KNOWN_PANEL_FINDINGS, findingKey } from "./panel-sweep/baseline";
-import { buildPlan, scanAppRoutes, type PlannedRoute } from "./route-audit/plan";
+import {
+  buildPlan,
+  scanAppRoutes,
+  type PlannedRoute,
+} from "./route-audit/plan";
 import { PLACEHOLDER_UUID, resolveSeedIds } from "./route-audit/seed-ids";
 import { PHONE, undersizedTargets } from "./touch-targets";
 
@@ -29,7 +33,13 @@ import { PHONE, undersizedTargets } from "./touch-targets";
 const DESKTOP = { width: 1280, height: 900 };
 // A stranger walks the public part and the auth pages, which no signed-in role
 // reaches: signing in is exactly what those addresses are for.
-const SWEPT_ROLES = ["owner", "office", "instructor", "student", "anonymous"] as const;
+const SWEPT_ROLES = [
+  "owner",
+  "office",
+  "instructor",
+  "student",
+  "anonymous",
+] as const;
 const THEMES = ["light", "dark"] as const;
 
 // A panel screen can take half a minute when three workers share one local
@@ -61,19 +71,26 @@ type Viewport = { width: number; height: number };
 function routesFor(role: string, ids: Record<string, string>): PlannedRoute[] {
   return buildPlan(scanAppRoutes(), ids).filter(
     (route) =>
-      route.as === role && route.expect === "ok" && !route.path.includes(PLACEHOLDER_UUID),
+      route.as === role &&
+      route.expect === "ok" &&
+      !route.path.includes(PLACEHOLDER_UUID),
   );
 }
 
 /** How far the page can be scrolled sideways, which on a phone should be none. */
 async function horizontalOverflow(page: Page): Promise<number> {
   return page.evaluate(() =>
-    Math.round(document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    Math.round(
+      document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
+    ),
   );
 }
 
 async function colourContrastViolations(page: Page): Promise<string[]> {
-  const results = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  const results = await new AxeBuilder({ page })
+    .withRules(["color-contrast"])
+    .analyze();
   return results.violations.flatMap((violation) =>
     violation.nodes.slice(0, 3).map((node) => node.html.slice(0, 120)),
   );
@@ -107,11 +124,18 @@ async function thumbProblems(page: Page): Promise<string[]> {
  */
 async function openSettled(page: Page, path: string): Promise<string | null> {
   try {
-    await page.goto(path, { waitUntil: "domcontentloaded", timeout: NAVIGATION_TIMEOUT });
-    await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {});
+    await page.goto(path, {
+      waitUntil: "domcontentloaded",
+      timeout: NAVIGATION_TIMEOUT,
+    });
+    await page
+      .waitForLoadState("networkidle", { timeout: 3000 })
+      .catch(() => {});
     return null;
   } catch (error) {
-    return error instanceof Error ? error.message.split(String.fromCharCode(10))[0] : String(error);
+    return error instanceof Error
+      ? error.message.split(String.fromCharCode(10))[0]
+      : String(error);
   }
 }
 
@@ -159,7 +183,10 @@ async function walk(
     // Measuring after a failed navigation measures whatever the previous
     // address left on screen, and reports its controls against this one.
     if (navigationError) {
-      findings.push({ route: key, problems: [`navigation: ${navigationError}`] });
+      findings.push({
+        route: key,
+        problems: [`navigation: ${navigationError}`],
+      });
       continue;
     }
 
@@ -174,7 +201,10 @@ async function walk(
 function report(findings: Finding[]): void {
   const newline = String.fromCharCode(10);
   const summary = findings
-    .map((finding) => `- ${finding.route}${newline}    ${finding.problems.join(`${newline}    `)}`)
+    .map(
+      (finding) =>
+        `- ${finding.route}${newline}    ${finding.problems.join(`${newline}    `)}`,
+    )
     .join(newline);
   expect(findings, `${newline}${summary}${newline}`).toEqual([]);
 }
@@ -189,12 +219,21 @@ test.describe("application sweep @sweep", () => {
   for (const role of SWEPT_ROLES) {
     test(`${role}: every screen fits a phone`, async ({ context }) => {
       report(
-        await walk(context, role, PHONE, null, (pattern) => findingKey(role, pattern), thumbProblems),
+        await walk(
+          context,
+          role,
+          PHONE,
+          null,
+          (pattern) => findingKey(role, pattern),
+          thumbProblems,
+        ),
       );
     });
 
     for (const theme of THEMES) {
-      test(`${role}: contrast holds in the ${theme} theme`, async ({ context }) => {
+      test(`${role}: contrast holds in the ${theme} theme`, async ({
+        context,
+      }) => {
         report(
           await walk(
             context,

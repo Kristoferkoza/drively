@@ -1,7 +1,7 @@
-# Operacje szkoly
+# Operacje szkoły
 
-> **Sekcja działa, dwa wyjątki do 2027.** Obie karmi profil publiczny, którego
-> nie ma (`PRODUCT.md` §13). Lejek pozyskania liczy wyświetlenia w wyszukiwarce
+> **Sekcja działa, z dwoma wyjątkami.** Oba zasila profil publiczny, domyślnie
+> wyłączony (`PRODUCT.md` §13). Lejek pozyskania liczy wyświetlenia w wyszukiwarce
 > i na profilu, a na końcu opłacone zapisy, więc nie ma skąd brać danych.
 > Zakładka Zapytania jest kolejką pytań wysyłanych z tego profilu, więc nic do
 > niej nie wpada. Dlatego przy wyłączonym marketplace zakładki nie ma w
@@ -9,61 +9,61 @@
 > obsługa kolejki działa i wraca razem z wejściem. Reszta,
 > czyli skrzynka spraw, zgłoszenia do starosty i ewidencja, jest sednem pilota.
 
-Sekcja **Szkoly > Operacje** zbiera biezaca prace biura: sprawy wymagajace
-reakcji, kursantow czekajacych na instruktora, planowanie pierwszej jazdy,
-propozycje przypisan i jazdy do potwierdzenia. Kazda zakladka jest widoczna tylko
+Sekcja **Szkoły > Operacje** zbiera bieżącą pracę biura: sprawy wymagające
+reakcji, kursantów czekających na instruktora, planowanie pierwszej jazdy,
+propozycje przypisań i jazdy do potwierdzenia. Każda zakładka jest widoczna tylko
 dla pracownika z odpowiednim uprawnieniem.
 
-„Do zrobienia” i „Skrzynka” czytaja skrzynke spraw, ktora backend daje tylko
-osobie z wgladem w kadre (`staff:view`), wiec bez tego uprawnienia obu zakladek
-nie widac. Instruktor bez wgladu w kadre wchodzi z kafla „Operacje” (i z adresu
-`/operacje`) prosto na swoje jazdy do potwierdzenia; ta zakladka stoi u niego
-pierwsza i nazywa sie „Moje jazdy do potwierdzenia”. Wlasna skrzynka spraw
+„Do zrobienia” i „Skrzynka” czytają skrzynkę spraw, która backend daje tylko
+osobie z wglądem w kadrę (`staff:view`), więc bez tego uprawnienia obu zakładek
+nie widać. Instruktor bez wglądu w kadrę wchodzi z kafla „Operacje” (i z adresu
+`/operacje`) prosto na swoje jazdy do potwierdzenia; ta zakładka stoi u niego
+pierwsza i nazywa się „Moje jazdy do potwierdzenia”. Własna skrzynka spraw
 instruktora przyjdzie po pilocie.
 
 ## Do zrobienia
 
-Domyslna zakladka pokazuje kafle z najwazniejszymi sprawami. Kafel **Skrzynka
-spraw operacyjnych** jest podgladem: prezentuje kilka najpilniejszych spraw i
-prowadzi do pelnej skrzynki. Zakladki nie widzi pracownik bez wgladu w kadre;
-wejscie na jej adres przenosi go tam, gdzie moze pracowac.
+Domyślna zakładka pokazuje kafle z najważniejszymi sprawami. Kafel **Skrzynka
+spraw operacyjnych** jest podglądem: prezentuje kilka najpilniejszych spraw i
+prowadzi do pełnej skrzynki. Zakładki nie widzi pracownik bez wglądu w kadrę;
+wejście na jej adres przenosi go tam, gdzie może pracować.
 
 ## Skrzynka spraw
 
-Zakladka **Skrzynka** pokazuje wszystkie sprawy, jakie widzi dany pracownik,
-pogrupowane wedlug terminu: **Po terminie**, **Dzis**, **W tym tygodniu**,
-**Pozniej**. Sprawy sa uporzadkowane od najpilniejszych: najpierw kubelek, potem
-oznaczenie pilnosci, na koncu sam termin.
+Zakładka **Skrzynka** pokazuje wszystkie sprawy, jakie widzi dany pracownik,
+pogrupowane według terminu: **Po terminie**, **Dziś**, **W tym tygodniu**,
+**Później**. Sprawy są uporządkowane od najpilniejszych: najpierw kubełek, potem
+oznaczenie pilności, na końcu sam termin.
 
 Kafel **Operacje** w centrum szkoły pokazuje tę samą liczbę spraw i spraw po
 terminie, co ta zakładka (`docs/features/school-hub.md`).
 
-Skrzynka pokazuje domyslnie **50 spraw na strone**, bo przy kilkuset sprawach
-dziesiec na strone oznaczalo przewijanie stron zamiast czytania. Sprawa
-dokumentacji jazdy (brak wpisu albo podpisu) mowi w wierszu **„Jazda z <data>”**
-i ile dni minelo od terminu („2 dni po terminie”): grupa sprawy wynika z terminu
-przypomnienia, wiec bez daty jazdy sprawa z grupy „Dzisiaj” czytala sie jak
+Skrzynka pokazuje domyślnie **50 spraw na stronę**, bo przy kilkuset sprawach
+dziesięć na stronę oznaczało przewijanie stron zamiast czytania. Sprawa
+dokumentacji jazdy (brak wpisu albo podpisu) mówi w wierszu **„Jazda z <data>”**
+i ile dni minęło od terminu („2 dni po terminie”): grupa sprawy wynika z terminu
+przypomnienia, więc bez daty jazdy sprawa z grupy „Dzisiaj” czytała się jak
 dzisiejsza jazda.
 
 Sprawa bez własnego terminu dostaje **czas na obsługę**, liczony od chwili, w
 której powstała, i dopiero po nim trafia do „Po terminie”. Czasy stoją w jednej
 tabeli backendu (`HANDLING_TIME` w `selectors/operations_inbox_items.py`):
 
-| Sprawa | Czas na obsługę | Liczony od |
-|---|---|---|
-| Kurs bez pierwszej jazdy | 3 dni | przypisania instruktora |
-| Kursant czeka na instruktora | 2 dni | dnia rozpoczęcia kursu |
-| Prośba o dołączenie do kadry | 2 dni | wysłania prośby |
-| Korekta wpisu do rozpatrzenia | 2 dni | zgłoszenia korekty |
+| Sprawa                        | Czas na obsługę | Liczony od              |
+| ----------------------------- | --------------- | ----------------------- |
+| Kurs bez pierwszej jazdy      | 3 dni           | przypisania instruktora |
+| Kursant czeka na instruktora  | 2 dni           | dnia rozpoczęcia kursu  |
+| Prośba o dołączenie do kadry  | 2 dni           | wysłania prośby         |
+| Korekta wpisu do rozpatrzenia | 2 dni           | zgłoszenia korekty      |
 
 Termin sprawy (`dueAt`) to koniec czasu na obsługę, a chwila powstania zostaje w
 `stateSince`. Karta **Pierwsza jazda** czyta ten sam termin z API, więc karta i
 skrzynka w tej samej chwili uznają sprawę za zaległą.
 
-Skrzynka zbiera sprawy z calego panelu - brak dokumentacji jazdy, brak podpisu
-wpisu, propozycje instruktora do decyzji, jazdy do rozliczenia, zblizajace sie
-egzaminy, konczace sie dokumenty pojazdow i konczace sie orzeczenia lekarskie
-kursantow. Kazda pozycja jest klikalna i prowadzi do wlasciwego kontekstu
+Skrzynka zbiera sprawy z całego panelu - brak dokumentacji jazdy, brak podpisu
+wpisu, propozycje instruktora do decyzji, jazdy do rozliczenia, zbliżające się
+egzaminy, kończące się dokumenty pojazdów i kończące się orzeczenia lekarskie
+kursantów. Każda pozycja jest klikalna i prowadzi do właściwego kontekstu
 pracy.
 
 Do skrzynki wracają też sprawy, które czekają na szkołę po cudzym ruchu:
@@ -72,19 +72,19 @@ Do skrzynki wracają też sprawy, które czekają na szkołę po cudzym ruchu:
 - **Prośba o dołączenie do kadry**: wiek liczy się od wysłania prośby. Widzi ją osoba, która może rozpatrywać zgłoszenia pracowników. „Rozpatrz prośbę” otwiera listę oczekujących w **Pracownikach**.
 - **Zaległa płatność**: kurs ma co najmniej jedną nieopłaconą ratę po terminie. Pozycja podaje zaległą kwotę z rozliczenia kursu (ta sama, co „Zaległość” w harmonogramie rat), a jej termin to najstarsza zaległa rata, więc zawsze jest po terminie. Widzi ją tylko osoba z wglądem w finanse, w zakresie swoich kursantów. „Odnotuj wpłatę” otwiera harmonogram rat na zakładce **Formalności** kursanta; w aplikacji mobilnej pozycja nie ma odnośnika.
 
-**Korekta wpisu do rozpatrzenia** to sprawa dla osoby, ktora moze ja zatwierdzic
-albo odrzucic: te sama regula pyta skrzynka i przyciski decyzji (pelny dostep do
-dokumentacji w szkole, a pracownik z zakresem oddzialu albo wlasnych jazd tylko w
-swoim zakresie). Pozycja nazywa poprawiane pole, a klikniecie otwiera
-dokumentacje tej jazdy, gdzie lezy decyzja. Korekta ma dwa dni na decyzję, potem
+**Korekta wpisu do rozpatrzenia** to sprawa dla osoby, która może ją zatwierdzić
+albo odrzucić: tę samą regułę pyta skrzynka i przyciski decyzji (pełny dostęp do
+dokumentacji w szkole, a pracownik z zakresem oddziału albo własnych jazd tylko w
+swoim zakresie). Pozycja nazywa poprawiane pole, a kliknięcie otwiera
+dokumentację tej jazdy, gdzie leży decyzja. Korekta ma dwa dni na decyzję, potem
 jest po terminie, bo wstrzymuje wpis w księdze.
 
-Zakladka i karta nazywaja sie **Do potwierdzenia** („rozliczenie” znaczy w
-panelu tylko pieniadze); u osoby, ktora prowadzi jazdy bez zarzadzania nimi,
-zakladka to **Moje jazdy do potwierdzenia**, a pusta lista mowi „Nie masz
-zaleglych jazd”. Wlasciciel i biuro widza w tym miejscu jazdy calej szkoly,
-wiec u nich zakladka nazywa sie **Jazdy do potwierdzenia**, a pusta lista
-„Brak zaleglych jazd”. Każdy wiersz karty ma przyciski „Zakończ” i
+Zakładka i karta nazywają się **Do potwierdzenia** („rozliczenie” znaczy w
+panelu tylko pieniądze); u osoby, która prowadzi jazdy bez zarządzania nimi,
+zakładka to **Moje jazdy do potwierdzenia**, a pusta lista mówi „Nie masz
+zaległych jazd”. Właściciel i biuro widzą w tym miejscu jazdy całej szkoły,
+więc u nich zakładka nazywa się **Jazdy do potwierdzenia**, a pusta lista
+„Brak zaległych jazd”. Każdy wiersz karty ma przyciski „Zakończ” i
 „Nieobecność”, te same okna co w menu jazdy; każdy pokazuje się tylko wtedy,
 gdy backend pozwala tej osobie zapisać dany wynik. Po zapisie jazda znika z
 karty. Nazwisko na karcie otwiera zakładkę **Jazdy do potwierdzenia** w Lekcjach
@@ -106,70 +106,70 @@ Wiersz skrzynki w panelu nazywa typ sprawy ikoną i tytułem, bez osobnej plakie
 
 Data w wierszu ma podpis. Sprawa z terminem mówi „Termin: <data>”, z godziną tylko wtedy, gdy termin ją ma; termin wzięty z daty w kalendarzu (ważność dokumentu pojazdu, uprawnień instruktora, orzeczenia lekarskiego, zaległa rata) pokazuje samą datę, bo backend oznacza go polem `dueDateOnly`, a jego północ nie jest godziną. **Kursant czeka na instruktora** zamiast terminu mówi, jak długo czeka: „Czeka od 5 dni”, liczone od dnia rozpoczęcia kursu. Gdy instruktor sprawy jest zarazem osobą odpowiedzialną, wiersz wymienia go raz, jako instruktora.
 
-### Filtry i powrot do stanu
+### Filtry i powrót do stanu
 
-Nad lista sa trzy filtry:
+Nad listą są trzy filtry:
 
-- **Termin** - jeden z czterech kubelkow; przy kazdym widac, ile spraw w nim
-  czeka. Liczniki dotycza calej skrzynki, nie biezacego filtra, wiec po
-  zawezeniu widoku dalej wiadomo, ile spraw zostalo poza nim.
-- **Rodzaj sprawy** - rodzaje, ktore sa teraz w skrzynce, z liczba spraw kazdego
-  (np. „Zaległa płatność (3)”). Nazwy rodzajow podaje backend (`counts.byType`
+- **Termin** - jeden z czterech kubełków; przy każdym widać, ile spraw w nim
+  czeka. Liczniki dotyczą całej skrzynki, nie bieżącego filtra, więc po
+  zawężeniu widoku dalej wiadomo, ile spraw zostało poza nim.
+- **Rodzaj sprawy** - rodzaje, które są teraz w skrzynce, z liczbą spraw każdego
+  (np. „Zaległa płatność (3)”). Nazwy rodzajów podaje backend (`counts.byType`
   niesie `label`), a w adresie filtr to `rodzaj`. Nieznany rodzaj backend
-  odrzuca kodem 400 (`invalid_event_type`), a panel go do backendu nie wysyla.
+  odrzuca kodem 400 (`invalid_event_type`), a panel go do backendu nie wysyła.
 - **Priorytet** - **Tylko pilne**, czyli sprawy przeterminowane albo z terminem
-  w ciagu najblizszej doby. Pilnosc przecina sie z terminami, dlatego jest
-  osobnym filtrem, a nie kolejnym kubelkiem.
+  w ciągu najbliższej doby. Pilność przecina się z terminami, dlatego jest
+  osobnym filtrem, a nie kolejnym kubełkiem.
 
-Filtry i numer strony sa zapisane w adresie strony. Przejscie do sprawy i powrot
-przegladarka wraca do tego samego, przefiltrowanego widoku, a link mozna wyslac
-wspolpracownikowi.
+Filtry i numer strony są zapisane w adresie strony. Przejście do sprawy i powrót
+przeglądarka wraca do tego samego, przefiltrowanego widoku, a link można wysłać
+współpracownikowi.
 
-Dluga lista jest stronicowana. Nagłówek każdego kubełka na liście i na karcie
+Długa lista jest stronicowana. Nagłówek każdego kubełka na liście i na karcie
 w przeglądzie operacji podaje, ile spraw kubełek ma po zastosowaniu filtrów na
 wszystkich stronach, liczone przez backend, a nie ile z nich zmieściło się na
 bieżącej stronie. Przy włączonym „Tylko pilne” nagłówek liczy więc tylko pilne
 sprawy kubełka, a filtr **Termin** dalej pokazuje całą skrzynkę.
 
-Gdy filtry nic nie zwracaja, skrzynka mowi wprost,
-ze to wynik filtrow, i proponuje ich zmiane - inaczej niz przy naprawde pustej
-skrzynce, ktora oznacza, ze nic nie wymaga reakcji.
+Gdy filtry nic nie zwracają, skrzynka mówi wprost,
+ze to wynik filtrów, i proponuje ich zmianę - inaczej niż przy naprawdę pustej
+skrzynce, która oznacza, że nic nie wymaga reakcji.
 
-## Zapytania kursantow
+## Zapytania kursantów
 
-Zakladka **Operacje > Zapytania** to kolejka pytan wyslanych z publicznego
-profilu szkoly przez osoby, ktore nie sa jeszcze zapisane. Pelny opis:
+Zakładka **Operacje > Zapytania** to kolejka pytań wysłanych z publicznego
+profilu szkoły przez osoby, które nie są jeszcze zapisane. Pełny opis:
 [`student-leads.md`](student-leads.md).
 
 ## Zadania biura
 
-Zakladka **Operacje > Zadania biura** trzyma sprawy, ktorych skrzynka nie
-policzy sama - bo istnieja **tylko dlatego, ze ktos sie na nie umowil**:
-"zamowic papier na zaswiadczenia", "oddzwonic do Anny w sprawie zmiany godzin".
+Zakładka **Operacje > Zadania biura** trzyma sprawy, których skrzynka nie
+policzy sama - bo istnieją **tylko dlatego, że ktoś się na nie umówił**:
+"zamówić papier na zaświadczenia", "oddzwonić do Anny w sprawie zmiany godzin".
 
-Rozdzielenie jest celowe. Skrzynka mowi, **co produkt widzi** w danych; zadania
-mowia, **na co sie umowilismy**. Zmieszanie jednego z drugim sprawiloby, ze
-ktores zaczyna klamac: wpis wyliczony z danych, ktorego nikt nie moze zamknac,
-albo wpis reczny, ktory znika po cichu, gdy zmieni sie stan gdzie indziej.
+Rozdzielenie jest celowe. Skrzynka mówi, **co produkt widzi** w danych; zadania
+mówią, **na co się umówiliśmy**. Zmieszanie jednego z drugim sprawiłoby, że
+któreś zaczyna kłamać: wpis wyliczony z danych, którego nikt nie może zamknąć,
+albo wpis ręczny, który znika po cichu, gdy zmieni się stan gdzie indziej.
 
-Zadanie ma tytul, opcjonalna notatke, termin i moze wskazywac **kursanta tej
-szkoly** - wskazanie kursanta z innej szkoly jest odrzucane. Statusy sa dwa:
-do zrobienia i zrobione. "W toku" byloby trzecim stanem, na ktory nikt nie
-reaguje inaczej, a kazda tablica, ktora go ma, konczy z zadaniami parkowanymi
-tam miesiacami.
+Zadanie ma tytuł, opcjonalną notatkę, termin i może wskazywać **kursanta tej
+szkoły** - wskazanie kursanta z innej szkoły jest odrzucane. Statusy są dwa:
+do zrobienia i zrobione. "W toku" byłoby trzecim stanem, na który nikt nie
+reaguje inaczej, a każda tablica, która go ma, kończy z zadaniami parkowanymi
+tam miesiącami.
 
-Zadania po terminie sa oznaczone. Zamkniecie i przywrocenie to ta sama akcja z
-innym argumentem, wiec pomylka kosztuje jedno klikniecie. Zamknięcie zadania,
+Zadania po terminie są oznaczone. Zamknięcie i przywrócenie to ta sama akcja z
+innym argumentem, wiec pomyłka kosztuje jedno kliknięcie. Zamknięcie zadania,
 które już jest zamknięte (na przykład z drugiej karty z nieświeżym widokiem),
 niczego nie zmienia: zostaje czas pierwszego zamknięcia.
 
 ## Szybkie akcje w skrzynce
 
-Sprawa, ktora da sie zamknac jednym ruchem, zamyka sie **w skrzynce**, bez
+Sprawa, która da się zamknąć jednym ruchem, zamyka się **w skrzynce**, bez
 otwierania karty kursanta.
 
-**Kursant czeka na instruktora** - wpis pokazuje, kogo kursant sobie zyczyl, i
-pozwala przypisac te osobe jednym klikniecem. Wpis liczy czas oczekiwania od
+**Kursant czeka na instruktora** - wpis pokazuje, kogo kursant sobie życzył, i
+pozwala przypisać tę osobę jednym klikniecem. Wpis liczy czas oczekiwania od
 **daty rozpoczęcia kursu**; dwa dni bez instruktora od tej daty i sprawa jest po
 terminie.
 
@@ -179,23 +179,23 @@ listy kursantów i jej licznik, kafelek na pulpicie, lejek kursantów i
 szacowanie czasu oczekiwania, z jednej definicji w backendzie
 (`selectors/enrollment_state.py`), tak samo jak „praktyka wyjeżdżona”.
 
-Gdy kursant nie wskazal nikogo, wiersz nie zgaduje - kieruje na zakladke
-**Instruktor** na karcie kursanta, gdzie wybor jest decyzja, a nie klikniecem.
-Tak samo dziala "Wybierz innego".
+Gdy kursant nie wskazał nikogo, wiersz nie zgaduje - kieruje na zakładkę
+**Instruktor** na karcie kursanta, gdzie wybór jest decyzja, a nie klikniecem.
+Tak samo działa "Wybierz innego".
 
-Po przypisaniu wpis znika ze skrzynki, bo skrzynka czyta stan zrodlowy, a nie
-wlasna liste zadan.
+Po przypisaniu wpis znika ze skrzynki, bo skrzynka czyta stan źródłowy, a nie
+własną listę zadań.
 
-**Kurs bez pierwszej jazdy** - kursant ma juz instruktora, ale praktyka sie nie
-zaczela. Wpis liczy czas od **przypisania instruktora**, nie od zapisu na kurs:
-zanim kursant ma kogos, kto go uczy, sprawa jest tym drugim wpisem, a dwa wiersze
-o jednym problemie liczylyby te sama prace dwa razy. Po trzech dniach od
+**Kurs bez pierwszej jazdy** - kursant ma już instruktora, ale praktyka się nie
+zaczęła. Wpis liczy czas od **przypisania instruktora**, nie od zapisu na kurs:
+zanim kursant ma kogoś, kto go uczy, sprawa jest tym drugim wpisem, a dwa wiersze
+o jednym problemie liczyłyby tę samą pracę dwa razy. Po trzech dniach od
 przypisania sprawa jest po terminie, a plakietka na karcie **Pierwsza jazda**
 robi się czerwona w tej samej chwili.
 
 Ta akcja **nie jest jednym klikniecem i nie udaje, ze jest**: zaplanowanie jazdy
 to termin, pojazd i instruktor. Przycisk otwiera od razu okno planowania na
-karcie kursanta, zamiast zostawiac biuro na poczatku tej samej sciezki.
+karcie kursanta, zamiast zostawiać biuro na początku tej samej ścieżki.
 
 **Wygasający dokument pojazdu** - „Uzupełnij terminy pojazdu” otwiera listę
 pojazdów od razu z oknem edycji tego pojazdu, w którym zmienia się daty
@@ -209,10 +209,10 @@ AC jest opcjonalne.
 
 ## Zakres pracownika
 
-Skrzynka pokazuje wylacznie sprawy z uprawnien danego pracownika: typ sprawy,
-ktorego nie wolno mu ogladac, nie pojawia sie wcale. Skrzynka wymaga wgladu w
-kadre, wiec instruktor bez niego jej nie widzi; swoje zalegle jazdy ma na
-zakladce „Moje jazdy do potwierdzenia”.
+Skrzynka pokazuje wyłącznie sprawy z uprawnień danego pracownika: typ sprawy,
+którego nie wolno mu oglądać, nie pojawia się wcale. Skrzynka wymaga wglądu w
+kadrę, więc instruktor bez niego jej nie widzi; swoje zaległe jazdy ma na
+zakładce „Moje jazdy do potwierdzenia”.
 
 Kończące się dokumenty pojazdów obejmują te same auta, co lista floty: wszystkie
 poza wycofanymi, więc także auto w serwisie, a pracownik z zakresem oddziału
@@ -237,11 +237,10 @@ Zapytanie z publicznego formularza nie ma oddziału, bo formularz o oddziałach 
 „widzi cała szkoła", nie „oddział domyślny"; to samo dotyczy zadania bez
 oddziału. Pracownik z zakresem całej szkoły widzi wszystko jak dotąd.
 
+## Zgłoszenia do starosty
 
-## Zgloszenia do starosty
-
-Zakladka **Operacje > Zgloszenia** przygotowuje dokumenty, ktore szkola musi
-zlozyc staroscie na podstawie art. 27 ustawy o kierujacych pojazdami:
+Zakładka **Operacje > Zgłoszenia** przygotowuje dokumenty, które szkoła musi
+złożyć staroście na podstawie art. 27 ustawy o kierujących pojazdami:
 
 - **listę uczestników z terminem pierwszych zajęć** (art. 27 ust. 1 pkt 1)
   jednego naboru: biuro wybiera dzień, w którym nabór się zaczął (parametr
@@ -262,14 +261,14 @@ zlozyc staroscie na podstawie art. 27 ustawy o kierujacych pojazdami:
   bieżący, w którym liczby jeszcze rosną, albo wcześniejszy rok z kursami szkoły.
   Listę lat i termin wyznacza backend.
 
-Zgloszenia z terminami egzaminow wewnetrznych (dawny pkt 3) i danymi
-uczestnikow po zakonczeniu kursu (dawny pkt 4) zostaly usuniete: oba przepisy
-sa dzis uchylone w ustawie o kierujacych pojazdami, a drugi z nich dodatkowo
-ujawnial staroscie PESEL, date i miejsce urodzenia oraz adres absolwenta bez
-waznej podstawy prawnej.
+Zgłoszenia z terminami egzaminów wewnętrznych (dawny pkt 3) i danymi
+uczestników po zakończeniu kursu (dawny pkt 4) zostały usunięte: oba przepisy
+są dziś uchylone w ustawie o kierujących pojazdami, a drugi z nich dodatkowo
+ujawniał staroście PESEL, datę i miejsce urodzenia oraz adres absolwenta bez
+ważnej podstawy prawnej.
 
-Produkt **generuje dokument, nie wysyla go** - to ta sama decyzja co przy PKK:
-nie udajemy integracji, ktorej nie ma. Obie sekcje mozna wydrukowac albo zapisac
+Produkt **generuje dokument, nie wysyła go** - to ta sama decyzja co przy PKK:
+nie udajemy integracji, której nie ma. Obie sekcje można wydrukować albo zapisać
 jako PDF; w wydruku znika nawigacja i przyciski.
 
 Oba zgłoszenia, tak jak książka ewidencji, wymagają zakresu danych całej szkoły:
@@ -277,29 +276,29 @@ pracownik z zakresem oddziałów albo własnych kursantów dostaje odmowę z naz
 powodem. Uzasadnienie tej decyzji jest przy opisie zakresu w
 `docs/features/school-students.md`.
 
-Gdy szkola nie ma jeszcze zaplanowanych zajec teoretycznych, dokument mowi o tym
-wprost zamiast podawac wymyslona date.
+Gdy szkoła nie ma jeszcze zaplanowanych zajęć teoretycznych, dokument mówi o tym
+wprost zamiast podawać wymyśloną datę.
 
-Sprawozdanie roczne liczy sie **z dat zapisow**, a nie z osobnego rejestru:
-kurs, ktory sie zaczal, po prostu sie zaczal, a drugie miejsce na te sama
-informacje byloby tylko drugim miejscem, w ktorym moze sie rozjechac. Kurs
-trwajacy na przelomie roku jest **rozpoczety i jeszcze niezakonczony** - i tak
-jest pokazany, zamiast na sile domykac go w statystyce.
+Sprawozdanie roczne liczy się **z dat zapisów**, a nie z osobnego rejestru:
+kurs, który się zaczął, po prostu się zaczął, a drugie miejsce na tę samą
+informację byłoby tylko drugim miejscem, w którym może się rozjechać. Kurs
+trwający na przełomie roku jest **rozpoczęty i jeszcze niezakończony** - i tak
+jest pokazany, zamiast na sile domykać go w statystyce.
 
-## Ksiazka ewidencji osob szkolonych
+## Książka ewidencji osób szkolonych
 
-Zakladka **Operacje > Ksiazka ewidencji** prowadzi rejestr osob szkolonych
-wymagany § 6 rozporzadzenia szkoleniowego. Wpis powstaje z chwila zapisania
-kursanta na kurs i zawiera liczbe porzadkowa, imie i nazwisko, date urodzenia,
-numer PKK, zakres szkolenia, date rozpoczecia, instruktora wraz z jego numerem
-ewidencyjnym, liczbe zrealizowanych godzin oraz date i powod zakonczenia.
+Zakładka **Operacje > Książka ewidencji** prowadzi rejestr osób szkolonych
+wymagany § 6 rozporządzenia szkoleniowego. Wpis powstaje z chwilą zapisania
+kursanta na kurs i zawiera liczbę porządkową, imię i nazwisko, datę urodzenia,
+numer PKK, zakres szkolenia, datę rozpoczęcia, instruktora wraz z jego numerem
+ewidencyjnym, liczbę zrealizowanych godzin oraz datę i powód zakończenia.
 
-Ksiazka **nie jest osobna tabela do wypelniania** - wynika z danych, ktore
-szkola juz prowadzi. Kurs zamkniety pokazuje godziny, numer porzadkowy, numer PKK, dane
-kursanta i instruktora z chwili zamkniecia (§ 17) - zamkniety wpis juz sie nie
+Książka **nie jest osobna tabela do wypełniania** - wynika z danych, które
+szkoła już prowadzi. Kurs zamknięty pokazuje godziny, numer porządkowy, numer PKK, dane
+kursanta i instruktora z chwili zamknięcia (§ 17) - zamknięty wpis już się nie
 zmienia, nawet gdy kursant zmieni potem nazwisko na koncie albo do kursu
-zostanie przypisany inny instruktor. Kurs w toku pokazuje stan biezacy i jest
-tak oznaczony, zeby nikt nie odczytal biezacego licznika jako wpisu koncowego.
+zostanie przypisany inny instruktor. Kurs w toku pokazuje stan bieżący i jest
+tak oznaczony, żeby nikt nie odczytał bieżącego licznika jako wpisu końcowego.
 
 Godziny zrealizowane liczą w sobie także jazdy odbyte z pakietu godzin
 kupionego w trakcie kursu (dopasowane do niego po kursancie, szkole i
@@ -325,32 +324,31 @@ ani po nim (pilnuje tego też baza danych), a wpisy rocznika stoją w kolejnośc
 numerów. Numer wpisu nie zmienia się po przełączeniu widoku na pojedynczy rocznik
 ani, dla wpisu zamkniętego, w czasie.
 
-Tozsamosc kursanta identyfikuje **data urodzenia, nie PESEL** - § 6 pyta o date,
-a produkt nie zbiera numeru, ktory musialby potem chronic przez dziesiec lat.
+Tożsamość kursanta identyfikuje **data urodzenia, nie PESEL** - § 6 pyta o datę,
+a produkt nie zbiera numeru, który musiałby potem chronić przez dziesięć lat.
 
-Ksiazke prowadzi szkola, wiec zakladke widzi pracownik zarzadzajacy kursantami;
-instruktor jej nie otwiera, bo jego zakres obejmuje wylacznie wlasnych kursantow.
-Dokument mozna wydrukowac albo zapisac jako PDF.
+Książkę prowadzi szkoła, więc zakładkę widzi pracownik zarządzający kursantami;
+instruktor jej nie otwiera, bo jego zakres obejmuje wyłącznie własnych kursantów.
+Dokument można wydrukować albo zapisać jako PDF.
 
 Pole „Szukaj osoby” (parametr `szukaj` w adresie) zawęża widok do wpisów, których
 imię i nazwisko pasuje do wpisanego tekstu, także wpisanego bez polskich liter.
 Wpis zachowuje swój numer porządkowy, a filtr działa na wpisach już pobranych,
 bez zmiany API.
 
+## Analityka szkoły
 
-## Analityka szkoly
+Zakładka **Analityka i raporty** odpowiada na cztery pytania, które właściciel
+szkoły zadaje naprawdę:
 
-Zakladka **Analityka i raporty** odpowiada na cztery pytania, ktore wlasciciel
-szkoly zadaje naprawde:
-
-- **czy przybywa kursantow** - nowe zapisy w kolejnych miesiacach,
-- **czy auta pracuja** - zrealizowane jazdy w miesiacach,
-- **czy pieniadze wplywaja** - wplacone raty i zaleglosc (tylko dla dostepu do
-  finansow); obie kwoty sa **lacznie**, od poczatku, i tak sa podpisane
-  („Wplacone raty lacznie”, „Pozostalo do zaplaty lacznie”). Kafel finansow w
-  centrum szkoly pokazuje za to **biezacy miesiac** („Wplywy w tym miesiacu”,
-  „Zapisy w tym miesiacu”), wiec obu liczb nie da sie wziac za ten sam okres,
-- **gdzie stoja kursanci** - aktywne kursy wedlug postepu praktyki.
+- **czy przybywa kursantów** - nowe zapisy w kolejnych miesiącach,
+- **czy auta pracują** - zrealizowane jazdy w miesiącach,
+- **czy pieniądze wpływają** - wpłacone raty i zaległość (tylko dla dostępu do
+  finansów); obie kwoty są **łącznie**, od początku, i tak są podpisane
+  („Wpłacone raty łącznie”, „Pozostało do zapłaty łącznie”). Kafel finansów w
+  centrum szkoły pokazuje za to **bieżący miesiąc** („Wpływy w tym miesiącu”,
+  „Zapisy w tym miesiącu”), więc obu liczb nie da się wziąć za ten sam okres,
+- **gdzie stoją kursanci** - aktywne kursy według postępu praktyki.
 
 Strona zaczyna się od **kafli z odpowiedziami**: niedobór godzin na najbliższe
 tygodnie, wpisy po terminie (wpisy z okna raportu czasu obsługi, które dłużej
@@ -359,65 +357,65 @@ raportu niżej i otwiera go kliknięciem, a raport, którego czytający nie widz
 nie ma też kafla. Za kaflami stoją najważniejsze liczby i wykresy, a dopiero za
 nimi lejki i raporty szczegółowe, które te liczby objaśniają.
 
-Wykresow jest **kilka, nie kilkanascie**. Tablica dwudziestu paneli, ktorej nikt
-nie czyta, jest gorsza od czterech liczb, na ktore ktos reaguje.
+Wykresów jest **kilka, nie kilkanaście**. Tablica dwudziestu paneli, której nikt
+nie czyta, jest gorsza od czterech liczb, na które ktoś reaguje.
 
-Kazdy wykres ma **tabele z tymi samymi liczbami** - dane musza byc dostepne bez
-odczytywania ksztaltu slupka.
+Każdy wykres ma **tabele z tymi samymi liczbami** - dane muszą być dostępne bez
+odczytywania kształtu słupka.
 
-Wykresy miesieczne (zapisy i jazdy) maja zawsze **dwanascie punktow**: od
-miesiaca sprzed jedenastu miesiecy do biezacego, a miesiac bez zapisow albo jazd
-to zero, a nie dziura. Okno konczy sie dzisiaj, wiec data rozpoczecia wpisana w
-przyszlosc nie tworzy na wykresie wlasnego miesiaca.
+Wykresy miesięczne (zapisy i jazdy) maja zawsze **dwanaście punktów**: od
+miesiąca sprzed jedenastu miesięcy do bieżącego, a miesiąc bez zapisów albo jazd
+to zero, a nie dziura. Okno kończy się dzisiaj, więc data rozpoczęcia wpisana w
+przyszłość nie tworzy na wykresie własnego miesiąca.
 
-Kurs zamkniety nie pojawia sie w podziale wedlug postepu: kurs, ktory sie
-skonczyl, nie stoi w miejscu.
+Kurs zamknięty nie pojawia się w podziale według postępu: kurs, który się
+skończył, nie stoi w miejscu.
 
-### Skad biora sie kursanci
+### Skąd biorą się kursanci
 
-Pod wykresami stoi lejek pozyskania: ile osob **zobaczylo szkole w wynikach**,
-ile **otworzylo jej profil**, ile **otworzylo oferte** i ile **oplacilo zapis**.
-Przy kazdym kroku procent liczony jest od kroku **powyzej**, bo „polowa osob,
-ktore otworzyly oferte, zaplacila" to zdanie, na ktore da sie zareagowac, a ten
-sam wynik odniesiony do szczytu lejka ukrywa, ktory krok przecieka.
+Pod wykresami stoi lejek pozyskania: ile osób **zobaczyło szkole w wynikach**,
+ile **otworzyło jej profil**, ile **otworzyło ofertę** i ile **opłaciło zapis**.
+Przy każdym kroku procent liczony jest od kroku **powyżej**, bo „polowa osób,
+które otworzyły ofertę, zapłaciła" to zdanie, na które da się zareagować, a ten
+sam wynik odniesiony do szczytu lejka ukrywa, który krok przecieka.
 
-**Szkola widzi wylacznie swoje liczby.** Nie ma zadnego porownania z rynkiem ani
-sredniej dla miasta - przy kilkunastu szkolach w miescie srednia bywa odwracalna
-do pojedynczego konkurenta (rozstrzygniecie wlasciciela z 31.07.2026).
+**Szkoła widzi wyłącznie swoje liczby.** Nie ma żadnego porównania z rynkiem ani
+średniej dla miasta - przy kilkunastu szkołach w mieście średnia bywa odwracalna
+do pojedynczego konkurenta (rozstrzygnięcie właściciela z 31.07.2026).
 
-Liczymy **osoby, nie odslony**: ta sama osoba odswiezajaca profil to jedno
-otwarcie. Ostatni krok pochodzi z **oplaconych zapisow**, nie z pomiaru w
-przegladarce - platnosc jest w ksiegach, a licznik w przegladarce da sie
-zablokowac. Kursant, ktorego szkola dopisala sama, nie jest liczony: nie
-przeszedl tej drogi.
+Liczymy **osoby, nie odsłony**: ta sama osoba odświeżająca profil to jedno
+otwarcie. Ostatni krok pochodzi z **opłaconych zapisów**, nie z pomiaru w
+przeglądarce - płatność jest w księgach, a licznik w przeglądarce da się
+zablokować. Kursant, którego szkoła dopisała sama, nie jest liczony: nie
+przeszedł tej drogi.
 
-Gdy w oknie nie ma zadnego zapisanego kroku, sekcja mowi **„nie mamy jeszcze
+Gdy w oknie nie ma żadnego zapisanego kroku, sekcja mówi **„nie mamy jeszcze
 pomiaru"**, a nie pokazuje czterech zer - brak odpowiedzi to nie to samo, co
-odpowiedz „nikt nie przyszedl".
+odpowiedź „nikt nie przyszedł".
 
 ### Od zapytania do egzaminu
 
-Drugi lejek zaczyna sie tam, gdzie tamten sie konczy, i sledzi **wlasnych
-kursantow szkoly**: zapytanie, zapis, pierwsza jazda, egzamin panstwowy. Domyslne
-okno to rok, bo tyle mniej wiecej trwa droga, ktora mierzy - trzydziestodniowe
-okno pokazywaloby zapasc na egzaminie, ktora bylaby kalendarzem, a nie szkola.
+Drugi lejek zaczyna się tam, gdzie tamten się kończy, i śledzi **własnych
+kursantów szkoły**: zapytanie, zapis, pierwsza jazda, egzamin państwowy. Domyślne
+okno to rok, bo tyle mniej więcej trwa droga, która mierzy - trzydziestodniowe
+okno pokazywałoby zapaść na egzaminie, która byłaby kalendarzem, a nie szkoła.
 
-Kroki od zapisu w dol to **ta sama grupa osob**, liczona coraz dalej. Zapytanie
-stoi osobno i jest tak podpisane: lead nie ma konta, wiec nie da sie go
-przesledzic do zapisu, a narysowanie jednego ciaglego lejka twierdziloby, ze
-zmierzylismy konwersje, ktorej nikt nie zmierzyl.
+Kroki od zapisu w dół to **ta sama grupa osób**, liczona coraz dalej. Zapytanie
+stoi osobno i jest tak podpisane: lead nie ma konta, więc nie da się go
+prześledzić do zapisu, a narysowanie jednego ciągłego lejka twierdziłoby, że
+zmierzyliśmy konwersje, której nikt nie zmierzył.
 
-Co liczy sie jako krok:
+Co liczy się jako krok:
 
-- **pierwsza jazda** - jazda ze statusem „zakonczona"; odwolana sie nie liczy,
-- **egzamin panstwowy** - egzamin WORD **zdany albo niezdany**, czyli taki,
-  ktory ktos naprawde zdawal. Termin w kalendarzu to plan, nie egzamin.
-  Egzamin wewnetrzny to inny etap i tu sie nie liczy.
+- **pierwsza jazda** - jazda ze statusem „zakończona"; odwołana się nie liczy,
+- **egzamin państwowy** - egzamin WORD **zdany albo niezdany**, czyli taki,
+  który ktoś naprawdę zdawał. Termin w kalendarzu to plan, nie egzamin.
+  Egzamin wewnętrzny to inny etap i tu się nie liczy.
 
-**Przerwane kursy** (churn) to zamkniecia z powodem „szkolenie przerwane" z
-`KUR-03` - ukonczenie kursu nie jest rezygnacja. Osobno pokazujemy, ile z nich
-przerwano **przed pierwsza jazda**: ktos, kto zaplacil i nigdy nie usiadl za
-kierownica, to inny problem niz ktos, kto odpuscil w polowie.
+**Przerwane kursy** (churn) to zamknięcia z powodem „szkolenie przerwane" z
+`KUR-03` - ukończenie kursu nie jest rezygnacja. Osobno pokazujemy, ile z nich
+przerwano **przed pierwszą jazdą**: ktoś, kto zapłacił i nigdy nie usiadł za
+kierownica, to inny problem niż ktoś, kto odpuścił w połowie.
 
 ### Siedem dalszych raportów
 
@@ -481,17 +479,17 @@ lepszy niż wiersz prowadzący na pusty ekran.
 Cel wynika z **typu zdarzenia**, tak jak w panelu web, bo sam typ obiektu nie
 odróżnia jazdy do rozliczenia od jazdy, której korekta czeka w dokumentacji:
 
-| Zdarzenie | Ekran |
-|---|---|
-| kursant czeka na instruktora, kurs bez pierwszej jazdy, kończy się orzeczenie lekarskie | karta kursanta |
-| propozycja instruktora bez odpowiedzi | karta kursanta, którego dotyczy |
-| jazda do rozliczenia | jazda |
-| korekta wpisu do rozpatrzenia | dokumentacja tej jazdy |
-| brak dokumentacji albo podpisu | lista zaległej dokumentacji |
-| kończy się dokument pojazdu | pojazd |
-| kończą się uprawnienia instruktora | karta pracownika |
-| zbliżający się egzamin | brak, aplikacja nie ma ekranu egzaminów szkoły |
-| opłacona usługa do realizacji, prośba o dołączenie do kadry | brak, aplikacja nie ma ekranu zamówień ani zgłoszeń pracowników |
+| Zdarzenie                                                                               | Ekran                                                           |
+| --------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| kursant czeka na instruktora, kurs bez pierwszej jazdy, kończy się orzeczenie lekarskie | karta kursanta                                                  |
+| propozycja instruktora bez odpowiedzi                                                   | karta kursanta, którego dotyczy                                 |
+| jazda do rozliczenia                                                                    | jazda                                                           |
+| korekta wpisu do rozpatrzenia                                                           | dokumentacja tej jazdy                                          |
+| brak dokumentacji albo podpisu                                                          | lista zaległej dokumentacji                                     |
+| kończy się dokument pojazdu                                                             | pojazd                                                          |
+| kończą się uprawnienia instruktora                                                      | karta pracownika                                                |
+| zbliżający się egzamin                                                                  | brak, aplikacja nie ma ekranu egzaminów szkoły                  |
+| opłacona usługa do realizacji, prośba o dołączenie do kadry                             | brak, aplikacja nie ma ekranu zamówień ani zgłoszeń pracowników |
 
 Test mapy w aplikacji czyta rejestr dostawców skrzynki z backendu, więc nowe
 zdarzenie bez decyzji o ekranie (albo o jego braku) nie przejdzie.

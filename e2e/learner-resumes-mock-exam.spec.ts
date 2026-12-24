@@ -27,7 +27,9 @@ const examPosition = async (page: Page) => {
 
 const openExam = async (page: Page) => {
   await page.goto("/teoria");
-  const examEntry = page.getByRole("link", { name: /^(Wznów|Rozpocznij) egzamin/ }).first();
+  const examEntry = page
+    .getByRole("link", { name: /^(Wznów|Rozpocznij) egzamin/ })
+    .first();
   await expect(examEntry).toBeVisible();
   await examEntry.click();
   await page.waitForURL("**/teoria/egzamin-probny**");
@@ -40,15 +42,25 @@ const secondsLeftOnQuestion = async () => {
   const api = await request.newContext({ baseURL: BACKEND });
   const token = await api.post("/api/v1/auth/token/", { data: demoStudent });
   const headers = { Authorization: `Bearer ${(await token.json()).access}` };
-  const summary = await (await api.get("/api/v1/theory/summary/", { headers })).json();
+  const summary = await (
+    await api.get("/api/v1/theory/summary/", { headers })
+  ).json();
   const sessionId = summary.inProgressExam?.sessionId;
   const session = sessionId
-    ? await (await api.get(`/api/v1/theory/exam-sessions/${sessionId}/`, { headers })).json()
+    ? await (
+        await api.get(`/api/v1/theory/exam-sessions/${sessionId}/`, { headers })
+      ).json()
     : null;
   await api.dispose();
   if (!session?.currentQuestion) return Infinity;
-  const left = (Date.parse(session.currentQuestion.deadlineAt) - Date.parse(session.serverNow)) / 1000;
-  expect(left, "the session payload names deadlineAt and serverNow").not.toBeNaN();
+  const left =
+    (Date.parse(session.currentQuestion.deadlineAt) -
+      Date.parse(session.serverNow)) /
+    1000;
+  expect(
+    left,
+    "the session payload names deadlineAt and serverNow",
+  ).not.toBeNaN();
   return left;
 };
 
@@ -81,12 +93,17 @@ test("the learner leaves a mock exam and resumes it at the same question from th
 
   // Start offers the same way back, ahead of practising.
   await expect(
-    page.getByRole("link", { name: `Wznów egzamin (pytanie ${questionNumber} z 32`, exact: false }),
+    page.getByRole("link", {
+      name: `Wznów egzamin (pytanie ${questionNumber} z 32`,
+      exact: false,
+    }),
   ).toBeVisible();
 
   await page.goto("/teoria");
   const resume = page.getByRole("link", { name: RESUME }).first();
-  await expect(resume).toContainText(`Wznów egzamin (pytanie ${questionNumber} z 32`);
+  await expect(resume).toContainText(
+    `Wznów egzamin (pytanie ${questionNumber} z 32`,
+  );
   await expect(resume).toHaveAttribute("href", /podejscie=/);
 
   // The address carries the attempt, so a browser that stored nothing comes back too.

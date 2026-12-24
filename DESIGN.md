@@ -2,7 +2,7 @@
 
 **Stan:** obowiązujący kontekst projektowy
 
-**Ostatnia aktualizacja:** 2026-07-22
+**Ostatnia aktualizacja:** 2026-12-24
 
 Ten dokument prowadzi audyty i implementację UI na webie i mobile. Uzupełnia
 `PRODUCT.md`; nie zastępuje tokenów ani reguł technicznych opisanych w
@@ -38,18 +38,10 @@ blokuje dalszy proces. Alert operacyjny i następny krok wyprzedzają statystyki
 
 ### Osoba zapisywana na kurs
 
-Do końca 2026 kurs sprzedaje szkoła poza Drively, więc pierwszym ekranem
-kursanta nie jest wynik wyszukiwania, tylko zaproszenie do konta założonego
-przez biuro.
-
-Docelowa kolejność: zaproszenie → ustawienie hasła i potwierdzenie adresu → co
-szkoła już o mnie wie → czego jeszcze ode mnie potrzebuje → następny krok.
-
-**Ta ścieżka jeszcze nie istnieje i to jest opis celu, nie stanu.** Konta z
-importu powstają dziś bez używalnego hasła (`PANEL-03`), a konto kursanta
-pokazuje „Brak płatności", bo API oddaje `payment: null` (`PANEL-02`). Zasady
-poniżej są warunkiem odbioru tych dwóch wierszy, nie opisem dzisiejszych
-ekranów.
+Kurs sprzedaje szkoła poza Drively, więc pierwszym ekranem kursanta nie jest wynik
+wyszukiwania, tylko zaproszenie do konta założonego przez biuro. Kolejność:
+zaproszenie, ustawienie hasła, co szkoła już o mnie wie, czego jeszcze ode mnie
+potrzebuje, następny krok.
 
 - Kursant widzi uzgodniony harmonogram wpłat i kwoty przyjęte przez szkołę poza
   systemem, a nie „Brak płatności".
@@ -58,8 +50,8 @@ ekranów.
 - Brak danych, których szkoła jeszcze nie wprowadziła, jest nazwany, a nie
   pokazany jak zero.
 
-Ścieżka zakupowa, od miasta przez wyniki i checkout do statusu płatności, wraca
-razem z marketplace'em w 2027, patrz `PRODUCT.md` §13.
+Ścieżka zakupowa, od miasta przez wyniki i checkout do statusu płatności, należy do
+modułu wyłączonego domyślnie, patrz `PRODUCT.md` §13.
 
 ### Kursant
 
@@ -150,8 +142,29 @@ i obrysu na interakcjach), **potwierdzenie** (toast po akcji), **błąd**
 
 Twarde ograniczenia (decyzja właściciela 2026-07-16, potwierdzona 2026-07-22):
 niebieski zostaje kolorem głównym, oba motywy zostają, to **nie jest** redesign.
-Stan faktyczny systemu tokenów opisuje
-[`docs/design/00-tokeny-i-system.md`](docs/design/00-tokeny-i-system.md).
+Stan faktyczny tokenów jest w plikach wymienionych niżej, a makiety, od których
+system się zaczął, w [`docs/design/`](docs/design/system.html).
+
+### Strony publiczne, „jedna lekcja”
+
+Landing, strona dla szkół i egzamin próbny nie są panelem i nie są też broszurą o
+funkcjach. Opowiadają **jedną jazdę**: auto z tablicą „L” podjeżdża do krawężnika,
+wpis z lekcji pojawia się u instruktora, kursanta i w biurze, a na końcu to samo auto
+parkuje.
+
+- **Ruch coś tłumaczy.** Scena ma odpowiadać na pytanie (kto widzi wpis, czego nie
+  widać zza ciężarówki, jak zmieścić się w luce), a jej stan wynika z położenia
+  przewijania, więc link z menu prowadzi do gotowego widoku.
+- **Droga ma własne tokeny**: `--road`, `--road-line`, `--pavement`, `--kerb`. Nie
+  wchodzą do panelu.
+- **Geometria jest policzona, nie narysowana na oko.** Tor auta i pole widzenia
+  liczą `lib/lesson.ts`, `lib/relay.ts` i `lib/parking.ts`, a test pilnuje, że auto
+  nie dotyka innych aut ani krawężnika.
+- **Ekrany pokazują prawdziwy produkt** i dane z seeda. Bez opinii, liczb klientów i
+  obietnic, bo projekt nie ma klientów.
+- Przy `prefers-reduced-motion` każda scena stoi w stanie końcowym i nic nie znika.
+- Nie używamy siatki jednakowych kart z ikonami, etykiet wersalikami nad każdym
+  nagłówkiem, gradientów ani sekcji „dlaczego my”.
 
 ### Źródła tokenów
 
@@ -177,7 +190,7 @@ Jeśli token musi powstać, aktualizujemy jego źródło i dokumentujemy semanty
   (TableCell i MetricTile mają to w prymitywie).
 - Unikamy nadmiaru wielkich nagłówków i wielu wag fontu na jednym ekranie.
 - Skala nagłówków ma trzy rozmiary i jedną rodzinę klas (`font-heading
-  font-bold tracking-tight`): `lg` (`text-2xl`) to tytuł strony, jeden `h1`
+font-bold tracking-tight`): `lg` (`text-2xl`) to tytuł strony, jeden `h1`
   na ekran, w panelu przez `DashboardHeader`; `md` (`text-lg`) to sekcja,
   zwykle `h2`, ten sam rozmiar co `CardTitle`; `sm` (`text-sm`) to
   podsekcja. Etykieta wersalikami (`text-label`, `SectionHeader`) jest
@@ -454,7 +467,7 @@ Minimum dla każdej zmiany UI:
 
 ## 12. Priorytet audytów
 
-1. dzień instruktora i dokumentowanie lekcji, bo tam pilot wygrywa albo przegrywa;
+1. dzień instruktora i dokumentowanie lekcji, bo tam panel zastępuje papier albo nie;
 2. kursanckie „Co teraz?” i formalności;
 3. karta kursanta i dokument PDF;
 4. booking i zmiana jazdy;
@@ -463,10 +476,8 @@ Minimum dla każdej zmiany UI:
 7. dashboard/analityka;
 8. ustawienia i powierzchnie rzadko używane.
 
-Lista wymienia wyłącznie powierzchnie, które istnieją, bo audyt bez ekranu nie
-ma czego oglądać. Zapis kursanta przez biuro wchodzi na nią, gdy powstanie
-(`PANEL-01`), a zakup kursu i status płatności razem z marketplace'em w 2027,
-patrz `PRODUCT.md` §13.
+Zakup kursu i status płatności należą do modułu wyłączonego domyślnie, więc nie ma
+ich na tej liście, patrz `PRODUCT.md` §13.
 
 ## 13. Definition of Done UI
 

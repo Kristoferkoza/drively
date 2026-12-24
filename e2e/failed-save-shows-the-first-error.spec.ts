@@ -37,7 +37,9 @@ test("a failed lesson plan brings the learner select into view and focus", async
   expectNoPageErrors(telemetry);
 });
 
-test("a failed exam brings the learner select into view and focus", async ({ page }) => {
+test("a failed exam brings the learner select into view and focus", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
   await page.goto(`${SCHOOL}/kursanci/egzaminy`);
   await page.getByRole("button", { name: "Dodaj egzamin" }).first().click();
@@ -50,7 +52,9 @@ test("a failed exam brings the learner select into view and focus", async ({ pag
   await expect(learner).toBeInViewport();
   await expect(dialog.getByText("Wybierz kursanta.")).toBeInViewport();
   // No time picker opened by itself over the messages: it waits for a tap.
-  await expect(page.getByRole("dialog", { name: "Wybór godziny" })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Wybór godziny" })).toHaveCount(
+    0,
+  );
 
   expectNoPageErrors(telemetry);
 });

@@ -1,30 +1,30 @@
-# Ustawienia szkoly
+# Ustawienia szkoły
 
-> **Widoczność publiczna wyłączona do 2027.** Profil szkoły, dane rejestrowe i
+> **Widoczność publiczna jest domyślnie wyłączona.** Profil szkoły, dane rejestrowe i
 > oddziały działają, bo czyta je panel. Zgaszone jest to, co pokazuje szkołę na
 > zewnątrz: w zakładce **Preferencje** przełącznik widoczności w wyszukiwarce
 > (minimalne wyprzedzenie zmian rezerwacji zostaje), sortowanie wyników po
 > odległości i obietnica, że logo i zdjęcie pokażą się w wyszukiwarce. Wszystko
-> to wraca z flagą `marketplace`. Powód i termin powrotu: `PRODUCT.md` §13.
+> to wraca z flagą `marketplace`. Powód: `PRODUCT.md` §13.
 
-Pozwala szkole zarzadzac wlasnym profilem, danymi rejestrowymi i widocznoscia w
-serwisie. Ustawienia sa w panelu szkoly w sekcji **Szkola**, w zakladkach **Dane
-szkoly**, **Organizacja** i **Preferencje**. Wiekszosc tego, co szkola tu ustawi,
-kursanci widza pozniej w wyszukiwarce i na profilu szkoly.
+Pozwala szkole zarządzać własnym profilem, danymi rejestrowymi i widocznością w
+serwisie. Ustawienia są w panelu szkoły w sekcji **Szkoła**, w zakładkach **Dane
+szkoły**, **Organizacja** i **Preferencje**. Większość tego, co szkoła tu ustawi,
+kursanci widza później w wyszukiwarce i na profilu szkoły.
 
-Dostep jest osobno kontrolowany - czlonek zespolu moze miec prawo tylko do
-podgladu ustawien albo takze do ich edycji, niezaleznie od dostepu do cennika,
-finansow czy pozostalych modulow.
+Dostęp jest osobno kontrolowany - członek zespołu może mieć prawo tylko do
+podglądu ustawień albo także do ich edycji, niezależnie od dostępu do cennika,
+finansów czy pozostałych modułów.
 
-## Dane szkoly
+## Dane szkoły
 
-Publiczny profil szkoly widoczny dla kursantow. Szkola ustawia tu:
+Publiczny profil szkoły widoczny dla kursantów. Szkoła ustawia tu:
 
-- **nazwe** i **opis** szkoly,
+- **nazwę** i **opis** szkoły,
 - **adres** - miasto, ulice i kod pocztowy,
-- **telefon**, **e-mail** i **strone www**,
-- **godziny kontaktu** - dowolny, wielolinijkowy opis (np. osobno biuro, infolinia, godziny jazd), z gotowymi szablonami do szybkiego uzupelnienia,
-- **dokladna lokalizacje na mapie** - wspolrzedne ustawia sie i czysci zawsze razem. Bez nich na profilu znika link do Map Google, a szkola nie pojawia sie w wynikach wyszukiwania wg odleglosci.
+- **telefon**, **e-mail** i **stronę www**,
+- **godziny kontaktu** - dowolny, wielolinijkowy opis (np. osobno biuro, infolinia, godziny jazd), z gotowymi szablonami do szybkiego uzupełnienia,
+- **dokładną lokalizację na mapie** - współrzędne ustawia się i czyści zawsze razem. Bez nich na profilu znika link do Map Google, a szkoła nie pojawia się w wynikach wyszukiwania wg odległości.
 
 Formularz dzieli te pola na trzy grupy z nagłówkami: „Szkoła” (nazwa i opis),
 „Adres” (adres i położenie na mapie) oraz „Kontakt” (telefon, e-mail, strona i
@@ -39,29 +39,29 @@ pytania: zmiana zakładki, link w panelu i wyjście ze strony najpierw pytają
 u dołu ekranu, gdy formularz jest dłuższy niż ekran. Okno edycji ogłoszenia
 pyta o to samo, zanim zamknie się ze zmienioną treścią.
 
-## Logo i zdjecie szkoly
+## Logo i zdjęcie szkoły
 
-Na tej samej zakladce szkola wgrywa **zdjecie w tle** (kadr 16:9) i **logo** (kadr
-kwadratowy), z podgladem karty szkoly i kadrowaniem przed zapisem. Obslugiwane
+Na tej samej zakładce szkoła wgrywa **zdjęcie w tle** (kadr 16:9) i **logo** (kadr
+kwadratowy), z podglądem karty szkoły i kadrowaniem przed zapisem. Obsługiwane
 formaty to JPG, PNG i WebP.
 
-Poza tym podgladem obrazy pokazuja sie tylko w wyszukiwarce i na publicznym
-profilu szkoly, wiec w pilocie strona mowi wprost, ze na razie widac je tylko w
-podgladzie, zamiast odsylac do wyszukiwarki.
+Poza tym podglądem obrazy pokazują się tylko w wyszukiwarce i na publicznym
+profilu szkoły, więc w pilocie strona mówi wprost, że na razie widać je tylko w
+podglądzie, zamiast odsyłać do wyszukiwarki.
 
 Wszędzie, gdzie stoi logo szkoły (podgląd, lista szkół, nagłówek profilu), widać wgrany obraz. Inicjały nazwy szkoły pojawiają się tylko wtedy, gdy szkoła nie ma logo albo obraz nie dał się wczytać.
 
-Podmiana grafik jest ograniczona - zdjecie w tle i logo mozna zmienic najwyzej
-raz na 12 godzin. Gdy limit zostal wykorzystany, przyciski wgrywania sa chwilowo
-zablokowane z informacja, kiedy bedzie mozna sprobowac ponownie.
+Podmiana grafik jest ograniczona - zdjęcie w tle i logo można zmienić najwyżej
+raz na 12 godzin. Gdy limit został wykorzystany, przyciski wgrywania są chwilowo
+zablokowane z informacją, kiedy będzie można spróbować ponownie.
 
-## Oddzialy
+## Oddziały
 
-Zakladka **Oddzialy** pokazuje lokalizacje szkoly. Kazda szkola ma **oddzial
-glowny** zalozony z jej adresu - jest zawsze i **nie da sie go wylaczyc**, bo to
-oddzial, do ktorego trafiaja nowo tworzone zasoby.
+Zakładka **Oddziały** pokazuje lokalizacje szkoły. Każda szkoła ma **oddział
+główny** założony z jej adresu - jest zawsze i **nie da się go wyłączyć**, bo to
+oddział, do którego trafiają nowo tworzone zasoby.
 
-Kolejne oddzialy dodaje sie, gdy szkola pracuje z wiecej niz jednej lokalizacji.
+Kolejne oddziały dodaje się, gdy szkoła pracuje z więcej niż jednej lokalizacji.
 Pole „Miasto” w formularzu „Dodaj oddział” zaczyna od miasta szkoły i można je
 zmienić.
 Dwa aktywne oddziały nie mogą mieć tej samej nazwy (bez względu na wielkość
@@ -69,16 +69,16 @@ liter), bo każda lista wyboru pokazuje oddział tylko z nazwy: drugi dostaje �
 ma już oddział o tej nazwie.”. Nazwa wyłączonego oddziału jest wolna. Kod pocztowy
 oddziału i szkoły ma postać 00-000 albo zostaje pusty; inny dostaje „Podaj kod
 pocztowy w formacie 00-000.”.
-Kazdy ma nazwe i adres, a przy nim widac, ile osob jest przypisanych **wylacznie**
-do niego (osoby z dostepem do calej szkoly nie sa liczone - siegaja wszedzie, wiec
-liczenie ich sugerowaloby obsade, ktorej nikt nie przydzielil).
+Każdy ma nazwę i adres, a przy nim widać, ile osób jest przypisanych **wyłącznie**
+do niego (osoby z dostępem do całej szkoły nie są liczone - sięgają wszędzie, więc
+liczenie ich sugerowałoby obsadę, której nikt nie przydzielił).
 
-Oddzialu **nie usuwa sie, tylko wylacza**. Lekcje, pojazdy i zapisy nadal do niego
-naleza, wiec usuniecie albo by sie nie powiodlo, albo zabraloby historie.
-Wylaczony oddzial przestaje sie pojawiac przy nowych przypisaniach.
+Oddziału **nie usuwa się, tylko wyłącza**. Lekcje, pojazdy i zapisy nadal do niego
+należą, więc usunięcie albo by się nie powiodło, albo zabrałoby historię.
+Wyłączony oddział przestaje się pojawiać przy nowych przypisaniach.
 
-Zmiana struktury oddzialow wymaga prawa do edycji ustawien szkoly; sam podglad
-listy wystarczy prawo do ich przegladania. Osoba bez prawa edycji widzi na tej
+Zmiana struktury oddziałów wymaga prawa do edycji ustawień szkoły; sam podgląd
+listy wystarczy prawo do ich przeglądania. Osoba bez prawa edycji widzi na tej
 zakładce ten sam pasek „tylko podgląd” co na pozostałych.
 
 ### Szczegóły oddziału
@@ -100,43 +100,43 @@ ma pojazdów" i „nie możesz oglądać pojazdów" to dwie różne informacje.
 
 ## Organizacja
 
-Dane rejestrowe i podsumowanie dzialalnosci szkoly.
+Dane rejestrowe i podsumowanie działalności szkoły.
 
-Szkola edytuje tu:
+Szkoła edytuje tu:
 
 - **numer w rejestrze** (OSK),
 - **organ rejestrowy** (np. Prezydent miasta),
-- **przelacznik "dolaczanie przez kod"** - po wylaczeniu nikt nie wysle
-  zgloszenia tym kodem. Zapisuje sie od razu po kliknieciu, bez "Zapisz
-  organizacje", ktore dotyczy tylko numeru i organu rejestrowego; nieudany zapis
-  cofa przelacznik.
+- **przełącznik "dołączanie przez kod"** - po wyłączeniu nikt nie wyśle
+  zgłoszenia tym kodem. Zapisuje się od razu po kliknięciu, bez "Zapisz
+  organizacje", które dotyczy tylko numeru i organu rejestrowego; nieudany zapis
+  cofa przełącznik.
 
-Obok kodu dolaczenia jest **Wygeneruj nowy kod**. Stary kod przestaje dzialac
-natychmiast, wiec kazdy, kto go ma, traci mozliwosc wyslania zgloszenia i nowy
-kod trzeba przekazac zespolowi od nowa. Dlatego akcja prosi o potwierdzenie.
+Obok kodu dołączenia jest **Wygeneruj nowy kod**. Stary kod przestaje działać
+natychmiast, więc każdy, kto go ma, traci możliwość wysłania zgłoszenia i nowy
+kod trzeba przekazać zespołowi od nowa. Dlatego akcja prosi o potwierdzenie.
 
-Te dwie rzeczy sa niezalezne i sluza do czego innego. Wylaczenie zamyka
-dolaczanie, ale **nie zmienia kodu** - jesli kod wyciekl, trzeba wygenerowac
-nowy. Kod, ktory zostal wylaczony albo uniewazniony, odpowiada dokladnie tak
-samo jak kod bledny: system nie potwierdza, ze taki kod kiedykolwiek istnial.
+Te dwie rzeczy są niezależne i służą do czego innego. Wyłączenie zamyka
+dołączanie, ale **nie zmienia kodu** - jeśli kod wyciekł, trzeba wygenerować
+nowy. Kod, który został wyłączony albo unieważniony, odpowiada dokładnie tak
+samo jak kod błędny: system nie potwierdza, że taki kod kiedykolwiek istniał.
 
-Pozostale informacje sa tylko do odczytu:
+Pozostałe informacje są tylko do odczytu:
 
-- **kod dolaczenia dla pracownikow** - kod, ktorym nowi czlonkowie zespolu dolaczaja do szkoly,
+- **kod dołączenia dla pracowników** - kod, którym nowi członkowie zespołu dołączają do szkoły,
 - **stan weryfikacji w rejestrze**,
-- **liczniki aktywnych** pracownikow, pojazdow, ofert kursow i kursantow - każdy kafelek prowadzi wprost do odpowiedniego modułu panelu, ale tylko osobę, która ten moduł otworzy. Instruktor bez wglądu w kadrę widzi liczbę pracowników bez odnośnika, zamiast trafiać na odmowę. Kafel „Aktywni kursanci” liczy całą szkołę bez względu na to, kto patrzy, i mówi to podpisem „Liczone dla całej szkoły.”, bo lista, którą otwiera, pokazuje instruktorowi tylko jego kursantów.
+- **liczniki aktywnych** pracowników, pojazdów, ofert kursów i kursantów - każdy kafelek prowadzi wprost do odpowiedniego modułu panelu, ale tylko osobę, która ten moduł otworzy. Instruktor bez wglądu w kadrę widzi liczbę pracowników bez odnośnika, zamiast trafiać na odmowę. Kafel „Aktywni kursanci” liczy całą szkołę bez względu na to, kto patrzy, i mówi to podpisem „Liczone dla całej szkoły.”, bo lista, którą otwiera, pokazuje instruktorowi tylko jego kursantów.
 
 ## Preferencje
 
-Steruje **widocznoscia szkoly** w serwisie. Przelacznik aktywnosci decyduje, czy
-szkola jest aktywna i widoczna w wyszukiwarce oraz innych publicznych miejscach,
-w ktorych kursanci znajduja szkoly. Po wylaczeniu szkola znika z publicznego
+Steruje **widocznością szkoły** w serwisie. Przełącznik aktywności decyduje, czy
+szkoła jest aktywna i widoczna w wyszukiwarce oraz innych publicznych miejscach,
+w których kursanci znajdują szkoły. Po wyłączeniu szkoła znika z publicznego
 wyszukiwania.
 
-W pilocie (flaga `marketplace` wylaczona) przelacznika nie ma, a zapis
-preferencji w ogole nie wysyla aktywnosci szkoly, wiec nie zmieni jej wartosc
-pola, ktorego nikt nie widzial. Zostaje **minimalne wyprzedzenie**, z jakim
-kursant moze sam odwolac albo przelozyc jazde. Opis zakładki mówi wtedy tylko o
+W pilocie (flaga `marketplace` wyłączona) przełącznika nie ma, a zapis
+preferencji w ogóle nie wysyła aktywności szkoły, więc nie zmieni jej wartość
+pola, którego nikt nie widział. Zostaje **minimalne wyprzedzenie**, z jakim
+kursant może sam odwołać albo przełożyć jazdę. Opis zakładki mówi wtedy tylko o
 tym wyprzedzeniu, bez widoczności w wyszukiwarce.
 
 ## Zapis z nieaktualnej strony
@@ -153,7 +153,7 @@ Na telefonie edytowalne jest to, co właściciel realnie poprawia w biegu:
 **telefon, e-mail, strona, godziny otwarcia i opis**.
 
 **Nazwa, miasto i adres są tylko do odczytu.** Zasilają wizytówkę publiczną,
-slug i pozycję na mapie, więc ich zmiana to decyzja podejmowana z widokiem na
+sług i pozycję na mapie, więc ich zmiana to decyzja podejmowana z widokiem na
 konsekwencje, a nie poprawka wpisana przy krawężniku. Ekran mówi to wprost,
 zamiast po prostu nie pokazywać pól.
 

@@ -3,8 +3,7 @@ import { expect, test } from "@playwright/test";
 import { signInAs, type DemoRole } from "./auth-state";
 
 const SCHOOL = "/szkoly/warszawa-autowera";
-const UUID =
-  /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const MAX_PAGES = 150;
 
 // Refusals a link may still lead to, each with its reason.

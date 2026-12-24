@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoPageErrors, signInWithCredentials, trackPageTelemetry } from "./helpers";
+import {
+  expectNoPageErrors,
+  signInWithCredentials,
+  trackPageTelemetry,
+} from "./helpers";
 
 // Launch blockers 3 and 4. The consent at checkout named a regulamin nobody
 // could open from the screen where money leaves the account, and the pricing
@@ -31,7 +35,9 @@ test("the pricing page opens what it asks you to accept, and says what a purchas
 
   // Blocker 4: the badge carries the date and the page says the next purchase
   // adds to it, which is what the backend now actually does.
-  await expect(page.getByText(/Masz dostęp do \d{2}\.\d{2}\.\d{4}/)).toBeVisible();
+  await expect(
+    page.getByText(/Masz dostęp do \d{2}\.\d{2}\.\d{4}/),
+  ).toBeVisible();
   await expect(page.getByText(/Kolejny zakup/)).toBeVisible();
   await expect(page.getByText(/Nie tracisz opłaconych dni/)).toBeVisible();
 

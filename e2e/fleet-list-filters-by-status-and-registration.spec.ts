@@ -22,14 +22,25 @@ test("the fleet narrows to a status and to one registration number", async ({
   await expect(rows).not.toHaveCount(0);
 
   const registration = (
-    await rows.first().locator("td").first().locator("span").first().textContent()
+    await rows
+      .first()
+      .locator("td")
+      .first()
+      .locator("span")
+      .first()
+      .textContent()
   )?.trim();
-  expect(registration, "the retired car has a registration number").toBeTruthy();
+  expect(
+    registration,
+    "the retired car has a registration number",
+  ).toBeTruthy();
 
   await page.getByRole("combobox", { name: "Status pojazdu" }).click();
   await page.getByRole("option", { name: "Każdy status" }).click();
   await page.getByLabel("Szukaj pojazdu").fill(registration!);
-  await page.waitForURL((url) => url.searchParams.get("szukaj") === registration);
+  await page.waitForURL(
+    (url) => url.searchParams.get("szukaj") === registration,
+  );
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText(registration!);
 

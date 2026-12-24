@@ -55,7 +55,7 @@ presenters   payload-formatting helpers shared by the three layers above
 models       persistence and low-level domain constraints
 ```
 
-Presenters sit *below* serializers on purpose: selectors and services
+Presenters sit _below_ serializers on purpose: selectors and services
 often need the same formatting but must not import DTO classes from
 `serializers/` (that inverts the direction and risks import cycles), so
 shared formatting lives in `presenters/`. Nothing below the API layer
@@ -74,7 +74,7 @@ imports from `serializers/`.
   are abstract, so inheriting them changes no migration state.
 - Import serializers from concrete modules (e.g. `serializers/lessons.py`
   or `serializers/documents/read.py`). The `serializers` package
-  `__init__` deliberately does *not* re-export, so each API module's
+  `__init__` deliberately does _not_ re-export, so each API module's
   dependencies stay visible and there is no barrel to form import cycles.
 - URL modules import view classes directly from concrete
   `api/<domain>.py` modules.
@@ -173,10 +173,10 @@ permission logic, then pass `school`, `membership` and `permissions` down:
 
 ```tsx
 const access = await getSchoolAccessOrForbidden(slug, {
-    requireCapabilitiesAny: ['students:view'],
+  requireCapabilitiesAny: ["students:view"],
 });
 if (isSchoolAreaDenied(access)) {
-    return <SchoolAreaForbidden schoolSlug={slug} denied={access.requirement} />;
+  return <SchoolAreaForbidden schoolSlug={slug} denied={access.requirement} />;
 }
 ```
 
@@ -265,8 +265,7 @@ instead of keeping timeline rendering in the feature folder.
 `src/lib/feature-flags` is a generic module-visibility mechanism (env-var
 backed, default-off) so a whole module can be switched off without new
 infrastructure. Three module IDs are registered: `marketplace` and
-`driverZone`, both off for the pilot (SCOPE-01, `docs/backlog/pilot-2026.md`
-par.1, back in 2027), and `premium`, deferred per `PRODUCT.md` par.9
+`driverZone`, both off for the pilot (SCOPE-01, `PRODUCT.md` par.13), and `premium`, deferred per `PRODUCT.md` par.9
 (QA-DOCS-003). A module is on only when its `NEXT_PUBLIC_FEATURE_*` variable
 holds an explicit enabling value, so a deployment that forgets one cannot put a
 surface live by accident. The variables are listed in

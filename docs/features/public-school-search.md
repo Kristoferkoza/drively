@@ -1,24 +1,23 @@
 # Wyszukiwarka szkol jazdy
 
-> **Wyłączone do 2027.** Do końca 2026 nie ma publicznej wyszukiwarki: kursant
+> **Domyślnie wyłączone.** Bez publicznej wyszukiwarki kursant
 > trafia do Drively przez szkołę, która go zapisała, a nie odwrotnie. Trasy
 > `/szkoly-jazdy/**` i `/wyszukiwarka/**` (katalog, profil szkoły, oferta i
 > checkout) odpowiadają 404 i nie ma ich w mapie witryny ani w nawigacji,
-> dopóki wdrożenie nie włączy `NEXT_PUBLIC_FEATURE_MARKETPLACE`. Poniższy opis
-> dotyczy kodu, który istnieje i jest zgaszony. Powód i termin powrotu:
+> dopóki wdrożenie nie włączy `NEXT_PUBLIC_FEATURE_MARKETPLACE`. Powód:
 > `PRODUCT.md` §13.
 
-Pozwala kursantowi znalezc i porownac szkoly jazdy, obejrzec szczegoly oferty i
-przejsc do platnosci. Strona: **Wyszukiwarka > Szkoly**.
+Pozwala kursantowi znaleźć i porównać szkoły jazdy, obejrzeć szczegóły oferty i
+przejść do płatności. Strona: **Wyszukiwarka > Szkoły**.
 
-## Czego szuka uzytkownik
+## Czego szuka użytkownik
 
 Wyszukiwarka startuje od **wyboru kategorii prawa jazdy** - bez niej lista nie
-pokazuje wynikow (widac zachete do wybrania kategorii). Po wyborze kategorii
-mozna zawezac wyniki:
+pokazuje wyników (widać zachętę do wybrania kategorii). Po wyborze kategorii
+można zawężać wyniki:
 
-- **nazwa** szkoly i **miasto**,
-- **lokalizacja + promien** - po zgodzie na geolokalizacje wyniki sortuja sie wg odleglosci (domyslnie 10 km),
+- **nazwa** szkoły i **miasto**,
+- **lokalizacja + promień** - po zgodzie na geolokalizacje wyniki sortują się wg odległości (domyślnie 10 km),
 
 ### Promień jest wskazówką, nie deklaracją o podaży
 
@@ -45,57 +44,58 @@ sam ustawił, to inny rodzaj wprowadzania w błąd.
 Rozszerzenia **nie ogłaszamy**, gdy dalszy filtr (np. minimalna zdawalność) i
 tak opróżnił listę, komunikat „poszerzyliśmy wyszukiwanie" nad pustką jest
 szumem.
-- **cena kursu** (od-do) i **raty**,
-- **minimalna ocena** szkoly,
-- **zdawalnosc** - obliczony procent zdanych egzaminow praktycznych WORD,
-- **minimalna liczba godzin praktyki**,
-- **tylko zweryfikowane** szkoly (z rejestru),
-- **dostepne dla mnie teraz** - tylko kursy, ktore uzytkownik moze rozpoczac zgodnie z wymaganiami kategorii,
-- **wariant kursu** - np. standardowy, weekendowy, ekspres, indywidualny, automat, tylko praktyka,
-- **sortowanie**: ocena, cena, zdawalnosc albo odleglosc (odleglosc tylko przy wlaczonej lokalizacji).
 
-Podstawowe kontrolki (nazwa, kategoria, wariant, sortowanie) sa zawsze widoczne;
-reszta filtrow chowa sie w wysuwanym panelu. Przycisk panelu liczy kazdy
-wlaczony filtr z panelu (takze tryb teorii, date startu i weekendy), a
-lokalizacje jako jeden. Aktywne filtry pokazuja sie jako
-klikalne chipy z opcja usuniecia, jest tez "Wyczysc wszystkie filtry".
+- **cena kursu** (od-do) i **raty**,
+- **minimalna ocena** szkoły,
+- **zdawalność** - obliczony procent zdanych egzaminów praktycznych WORD,
+- **minimalna liczba godzin praktyki**,
+- **tylko zweryfikowane** szkoły (z rejestru),
+- **dostępne dla mnie teraz** - tylko kursy, które użytkownik może rozpocząć zgodnie z wymaganiami kategorii,
+- **wariant kursu** - np. standardowy, weekendowy, ekspres, indywidualny, automat, tylko praktyka,
+- **sortowanie**: ocena, cena, zdawalność albo odległość (odległość tylko przy włączonej lokalizacji).
+
+Podstawowe kontrolki (nazwa, kategoria, wariant, sortowanie) są zawsze widoczne;
+reszta filtrów chowa się w wysuwanym panelu. Przycisk panelu liczy każdy
+włączony filtr z panelu (także tryb teorii, datę startu i weekendy), a
+lokalizacje jako jeden. Aktywne filtry pokazują się jako
+klikalne chipy z opcją usunięcia, jest też "Wyczyść wszystkie filtry".
 
 ## Wyniki
 
-Kazda karta szkoly pokazuje to, co wazne dla filtrow: cene, dostepnosc rat,
-liczbe godzin praktyki i procent zdawalnosci WORD, a takze logo i zdjecie szkoly.
-Przy wyszukiwaniu z lokalizacja karta pokazuje odleglosc i link do Map Google.
-Publicznie pokazujemy tylko procent zdawalnosci, nigdy listy pojedynczych podejsc
+Każda karta szkoły pokazuje to, co ważne dla filtrów: cenę, dostępność rat,
+liczbę godzin praktyki i procent zdawalności WORD, a także logo i zdjęcie szkoły.
+Przy wyszukiwaniu z lokalizacją karta pokazuje odległość i link do Map Google.
+Publicznie pokazujemy tylko procent zdawalności, nigdy listy pojedynczych podejść
 do egzaminu.
 
 ### Filtry lokalne
 
-Poza cena, ocena i zdawalnoscia lista filtruje sie po czterech rzeczach, ktore
+Poza cena, ocena i zdawalnościa lista filtruje się po czterech rzeczach, które
 kursant realnie wybiera:
 
-- **raty** - deklaracja szkoly na ofercie;
-- **tryb teorii** (zdalna, stacjonarna, bez teorii) - szkola deklaruje tryby jako
-  osobne pozycje oferty, wiec filtr czyta fakt, a nie opis;
+- **raty** - deklaracja szkoły na ofercie;
+- **tryb teorii** (zdalna, stacjonarna, bez teorii) - szkoła deklaruje tryby jako
+  osobne pozycje oferty, więc filtr czyta fakt, a nie opis;
 - **kurs startuje do** wskazanej daty - oferta bez podanej daty startu **nie
-  jest** dopasowaniem, bo pytania „czy zdazy przed wrzesniem" nie da sie dla niej
-  odpowiedziec, a potraktowanie pustej daty jak „dowolna" stawialoby najslabiej
-  opisane oferty na poczatku;
-- **terminy weekendowe** - liczone z **opublikowanych** slotow w sobote lub
-  niedziele, nie z deklaracji. Szkola uczaca w weekendy, ktora nie prowadzi
-  grafiku w Drively, w tym filtrze sie nie pojawi, i etykieta filtra mowi to
+  jest** dopasowaniem, bo pytania „czy zdąży przed wrześniem" nie da się dla niej
+  odpowiedzieć, a potraktowanie pustej daty jak „dowolna" stawiałoby najsłabiej
+  opisane oferty na początku;
+- **terminy weekendowe** - liczone z **opublikowanych** slotów w sobotę lub
+  niedziele, nie z deklaracji. Szkoła ucząca w weekendy, która nie prowadzi
+  grafiku w Drively, w tym filtrze się nie pojawi, i etykieta filtra mówi to
   wprost.
 
-**Filtr obslugiwanego WORD-u nie istnieje.** Zaden model nie przechowuje, ktory
-osrodek egzaminacyjny obsluguje szkola, a checkbox dopasowujacy po cichu
-wszystko albo nic jest gorszy niz jego brak. Do wprowadzenia razem z polem na
-ofercie lub profilu szkoly, nie wczesniej.
+**Filtr obsługiwanego WORD-u nie istnieje.** Żaden model nie przechowuje, który
+ośrodek egzaminacyjny obsługuje szkoła, a checkbox dopasowujący po cichu
+wszystko albo nic jest gorszy niż jego brak. Do wprowadzenia razem z polem na
+ofercie lub profilu szkoły, nie wcześniej.
 
 ### Wybrane miasto to nie to samo co wpisane
 
 Wyszukiwarka ma dwa filtry miasta i to nie jest dublowanie.
 
 - **`citySlug`** dopasowuje **dokładnie** i jest tym, czego używa wybór miasta
-  z listy oraz strona lądowania miasta. Slug nie jest kolumną w bazie:
+  z listy oraz strona lądowania miasta. Sług nie jest kolumną w bazie:
   serializery liczą go przez `polish_slugify`, więc backend rozwiązuje go z
   powrotem na nazwy miast, zamiast pisać drugą definicję slugu w SQL-u.
 - **`city`** dopasowuje przez `icontains` i zostaje dla wywołań, które mają
@@ -123,57 +123,57 @@ strona lądowania nadal istnieje i pokazuje pusty stan „Żadna szkoła w tym
 mieście nie przyjmuje teraz zapisów", więc nadal zasługuje na wewnętrzny link
 z katalogu.
 
-### Najblizszy wolny termin
+### Najbliższy wolny termin
 
-Cena mowi, ile kurs kosztuje; nie mowi, czy szkola przyjmie kursanta w tym
-miesiacu. Karta odpowiada na to drugie pytanie polem `nearestAvailability`:
-najblizszy wolny termin jazdy w oknie **30 dni** wraz z data ostatniej zmiany
+Cena mówi, ile kurs kosztuje; nie mówi, czy szkoła przyjmie kursanta w tym
+miesiącu. Karta odpowiada na to drugie pytanie polem `nearestAvailability`:
+najbliższy wolny termin jazdy w oknie **30 dni** wraz z datą ostatniej zmiany
 grafiku przez szkole.
 
-Trzy zasady wynikaja z danych, nie z UI:
+Trzy zasady wynikają z danych, nie z UI:
 
 - **Zarezerwowana godzina nie jest wolna.** Rezerwacja nie wygasza wolnego terminu, tylko
-  tworzy nachodzaca na niego lekcje, wiec sam `is_active` reklamowalby zajete
+  tworzy nachodzącą na niego lekcję, więc sam `is_active` reklamowałby zajęte
   godziny.
-- **Brak terminu to normalna odpowiedz, nie blad.** Szkola z importu rejestrowego
-  nie ma konta w Drively i nie prowadzi grafiku, wiec `nearestAvailability` jest
-  `null`, a karta proponuje kontakt zamiast zmyslonej daty.
-- **Data zmiany grafiku jest miara wiarygodnosci** terminu obok niej: grafik
-  sprzed miesiaca to zgadywanie, nie informacja.
+- **Brak terminu to normalna odpowiedź, nie błąd.** Szkoła z importu rejestrowego
+  nie ma konta w Drively i nie prowadzi grafiku, więc `nearestAvailability` jest
+  `null`, a karta proponuje kontakt zamiast zmyślonej daty.
+- **Data zmiany grafiku jest miara wiarygodności** terminu obok niej: grafik
+  sprzed miesiąca to zgadywanie, nie informacja.
 
 Okno 30 dni jest celowe. Pierwsza wolna godzina za siedem tygodni nie jest
-argumentem przy wyborze szkoly, a kontakt sluzy kursantowi lepiej niz odlegla
+argumentem przy wyborze szkoły, a kontakt służy kursantowi lepiej niż odległa
 data.
 
-## Porownanie szkol
+## Porównanie szkół
 
-Kursant zaznacza na karcie **Porownaj** i zestawia do trzech szkol obok siebie.
-Zestawienie pokazuje cene, godziny teorii i praktyki, raty, zakres ceny,
-zdawalnosc, ocene, najblizszy termin, odleglosc i stan weryfikacji oferty.
+Kursant zaznacza na karcie **Porównaj** i zestawia do trzech szkół obok siebie.
+Zestawienie pokazuje cenę, godziny teorii i praktyki, raty, zakres ceny,
+zdawalność, ocenę, najbliższy termin, odległość i stan weryfikacji oferty.
 
-Zasada, ktora rzadzi tym widokiem: **brak danych nigdy nie wyglada jak dana**.
-Zamiast kreski pojawia sie zdanie mowiace, czego brakuje:
+Zasada, która rządzi tym widokiem: **brak danych nigdy nie wygląda jak dana**.
+Zamiast kreski pojawia się zdanie mówiące, czego brakuje:
 
-- cena bez podanego zrodla nie jest pokazywana jako cena porownywalna;
+- cena bez podanego źródła nie jest pokazywana jako cena porównywalna;
 - zakres nieopisany przez szkole to brak opisu, a nie „nic nie w cenie" -
-  pozycja, na ktora szkola nie odpowiedziala, w ogole nie ma wiersza;
-- zdawalnosc policzona z mniej niz pieciu podejsc jest ukryta razem z powodem,
-  bo 100 procent z dwoch podejsc i 78 z dziewiecdziesieciu to nie jest to samo
-  twierdzenie. Procent zawsze idzie z liczba podejsc;
+  pozycja, na która szkoła nie odpowiedziała, w ogóle nie ma wiersza;
+- zdawalność policzona z mniej niż pięciu podejść jest ukryta razem z powodem,
+  bo 100 procent z dwóch podejść i 78 z dziewięćdziesięciu to nie jest to samo
+  twierdzenie. Procent zawsze idzie z liczbą podejść;
 - ocena bez ani jednej opinii nie jest pokazywana.
 
-Gdy zadna z wybranych ofert nie jest zweryfikowana i opisana, widok mowi to
-wprost, zamiast pokazywac dziesiec wierszy „brak danych" - takie zestawienie
-sugerowaloby, ze szkoly sa podobne, podczas gdy prawda jest, ze nie wiemy nic o
-zadnej z nich.
+Gdy żadna z wybranych ofert nie jest zweryfikowana i opisana, widok mówi to
+wprost, zamiast pokazywać dziesięć wierszy „brak danych" - takie zestawienie
+sugerowałoby, że szkoły są podobne, podczas gdy prawda jest, że nie wiemy nic o
+żadnej z nich.
 
-**Zawezenie wynikow nie zaweza porownania.** Wybor trzyma dane szkoly, a nie sam
-identyfikator, wiec zmiana promienia, miasta czy filtrow nie usuwa po cichu
-szkoly z zestawienia, ktore kursant sam zlozyl.
+**Zawężenie wyników nie zawęża porównania.** Wybór trzyma dane szkoły, a nie sam
+identyfikator, więc zmiana promienia, miasta czy filtrów nie usuwa po cichu
+szkoły z zestawienia, które kursant sam złożył.
 
-## Szczegoly szkoly
+## Szczegóły szkoły
 
-Profil szkoly pokazuje oferty kursow, opinie i uslugi do samodzielnego zakupu.
+Profil szkoły pokazuje oferty kursów, opinie i usługi do samodzielnego zakupu.
 
 ### Telefon, e-mail i strona szkoły nie są publiczne
 
@@ -200,10 +200,10 @@ jednostronną publikacją.
 („Moje kursy"), a e-mail i telefon szkoły zostają dla kursu, którego wątek jest
 tylko do odczytu. Wtedy strony mają już relację i nie ma czego chronić.
 
-- **Dostepnosc ofert** - kursy niedostepne dla danego uzytkownika zostaja widoczne, ale wyszarzone, z wyjasnieniem dlaczego (np. za wczesnie, brak daty urodzenia, wymagana inna kategoria, szkoła nie może jeszcze przyjmować płatności bo jej konto rozliczeniowe czeka na weryfikację). Ta sama zasada obowiazuje przy przejsciu do platnosci - zapisu na niedostepny kurs nie da sie obejsc. Powód niedostępności widać już na ofercie, przed wyborem wariantu i dodatków, a nie dopiero po ostatnim kliknięciu płatności.
-- **Wariant i teoria** - przy kursie uzytkownik wybiera wariant (zakres i tempo) oraz osobno sposob realizacji teorii: online, stacjonarnie albo bez teorii. Teoria moze miec doplate lub rabat.
-- **Dodatki** - do kursu mozna dokupic uslugi (np. jazdy doszkalajace, badanie lekarskie, wynajem auta na egzamin) z iloscia i progami rabatowymi. Darmowe dodatki sa oznaczone jako "darmowe".
-- **Uslugi samodzielne** - szkola moze oferowac uslugi do kupienia niezaleznie od zapisu na kurs. Dziala to jak koszyk: uzytkownik zaznacza uslugi, ustawia ilosci, widzi sume i placi jedna platnoscia. Zalogowany kursant szkoly moze dostac nizsza cene kursanta.
+- **Dostępność ofert** - kursy niedostępne dla danego użytkownika zostają widoczne, ale wyszarzone, z wyjaśnieniem dlaczego (np. za wcześnie, brak daty urodzenia, wymagana inna kategoria, szkoła nie może jeszcze przyjmować płatności bo jej konto rozliczeniowe czeka na weryfikację). Ta sama zasada obowiązuje przy przejściu do płatności - zapisu na niedostępny kurs nie da się obejść. Powód niedostępności widać już na ofercie, przed wyborem wariantu i dodatków, a nie dopiero po ostatnim kliknięciu płatności.
+- **Wariant i teoria** - przy kursie użytkownik wybiera wariant (zakres i tempo) oraz osobno sposób realizacji teorii: online, stacjonarnie albo bez teorii. Teoria może mieć dopłatę lub rabat.
+- **Dodatki** - do kursu można dokupić usługi (np. jazdy doszkalające, badanie lekarskie, wynajem auta na egzamin) z ilością i progami rabatowymi. Darmowe dodatki są oznaczone jako "darmowe".
+- **Usługi samodzielne** - szkoła może oferować usługi do kupienia niezależnie od zapisu na kurs. Działa to jak koszyk: użytkownik zaznacza usługi, ustawia ilości, widzi sumę i płaci jedną płatnością. Zalogowany kursant szkoły może dostać niższą cenę kursanta.
 
 ### Profil otwarty spoza aplikacji, który akurat się nie wczyta
 
@@ -216,7 +216,7 @@ błędu nie może zależeć wyłącznie od niego.
 
 ## Opinie
 
-Na profilu jest krotki podglad opinii; pelna lista jest pod "Opinie". Mozna
-filtrowac po ocenie (1-5 gwiazdek), kategorii i frazie oraz sortowac po dacie i
-ocenie. Nad lista jest wykres rozkladu ocen (5-1 gwiazdek) - klikniecie slupka
-filtruje liste po tej ocenie.
+Na profilu jest krótki podgląd opinii; pełna lista jest pod "Opinie". Można
+filtrować po ocenie (1-5 gwiazdek), kategorii i frazie oraz sortować po dacie i
+ocenie. Nad listą jest wykres rozkładu ocen (5-1 gwiazdek) - kliknięcie słupka
+filtruje listę po tej ocenie.

@@ -221,7 +221,8 @@ export const demoPassed = {
 /** The platform's payment desk: the complaint queue and its refund decisions. */
 export const demoPaymentsStaff = {
   email:
-    process.env.DRIVELY_E2E_PAYMENTS_STAFF_EMAIL ?? "payments-staff@drively.com",
+    process.env.DRIVELY_E2E_PAYMENTS_STAFF_EMAIL ??
+    "payments-staff@drively.com",
   password: process.env.DRIVELY_E2E_PASSWORD ?? "StrongPass123!",
 };
 

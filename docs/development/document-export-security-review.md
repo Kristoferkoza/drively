@@ -59,8 +59,7 @@ e2e test asserts. The renderer prints in `browser.newContext()`, a
 non-persistent context that keeps cookies and cache in memory, and closes the
 browser in a `finally`. During the e2e run no Playwright profile directory was
 left behind in the temporary folder. There is therefore no retention period to
-align with `docs/legal/umowa-powierzenia.md`: the archive exists only for the
-length of the request.
+set: the archive exists only for the length of the request.
 
 **Rate.** The download has its own budget, `document_bulk_download` at 12 an
 hour per user, apart from the preview's 30, plus the global burst ceiling

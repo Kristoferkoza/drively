@@ -37,20 +37,33 @@ async function dialogFitsTheScreen(dialog: Locator, width: number) {
 }
 
 for (const width of [1440, 390]) {
-  test(`at ${width} px a course with an overdue amount stays inside its field`, async ({ page }) => {
+  test(`at ${width} px a course with an overdue amount stays inside its field`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
-    const dialog = await openDialog(page, "lekcje/nadchodzace", "Zaplanuj jazdę");
+    const dialog = await openDialog(
+      page,
+      "lekcje/nadchodzace",
+      "Zaplanuj jazdę",
+    );
 
     // The list is labelled like its field, so the field is asked for by role and
     // measured once the list has closed.
-    const field = dialog.getByRole("combobox", { name: "Kursant lub saldo godzin" });
+    const field = dialog.getByRole("combobox", {
+      name: "Kursant lub saldo godzin",
+    });
     await field.click();
-    await page.getByRole("option", { name: /Zaległość/ }).first().click();
+    await page
+      .getByRole("option", { name: /Zaległość/ })
+      .first()
+      .click();
     await expect(page.getByRole("listbox")).toBeHidden();
     await expect(field).toContainText("Zaległość");
 
     const box = await field.boundingBox();
-    const neighbour = await dialog.getByLabel("Instruktor", { exact: true }).boundingBox();
+    const neighbour = await dialog
+      .getByLabel("Instruktor", { exact: true })
+      .boundingBox();
     const content = await dialog.evaluate((element) => {
       const rect = element.getBoundingClientRect();
       return rect.right - parseFloat(getComputedStyle(element).paddingRight);
@@ -58,19 +71,27 @@ for (const width of [1440, 390]) {
     expect(box && neighbour).toBeTruthy();
     // Beside the instructor on a wide screen, above it on a phone: never under it.
     const overlapsVertically =
-      neighbour!.y < box!.y + box!.height && box!.y < neighbour!.y + neighbour!.height;
+      neighbour!.y < box!.y + box!.height &&
+      box!.y < neighbour!.y + neighbour!.height;
     if (overlapsVertically) {
-      expect(box!.x + box!.width, JSON.stringify({ box, neighbour })).toBeLessThanOrEqual(
-        neighbour!.x,
-      );
+      expect(
+        box!.x + box!.width,
+        JSON.stringify({ box, neighbour }),
+      ).toBeLessThanOrEqual(neighbour!.x);
     }
     expect(box!.x + box!.width).toBeLessThanOrEqual(content + 0.5);
-    expect(await field.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+    expect(
+      await field.evaluate(
+        (element) => element.scrollWidth - element.clientWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
     await dialogFitsTheScreen(dialog, width);
   });
 }
 
-test("on a phone the internal exam dialog fits the screen", async ({ page }) => {
+test("on a phone the internal exam dialog fits the screen", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 900 });
   const dialog = await openDialog(page, "kursanci/egzaminy", "Dodaj egzamin");
 

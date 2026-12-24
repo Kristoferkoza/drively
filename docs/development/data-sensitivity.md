@@ -8,7 +8,7 @@ does not replace any:
 1. **The tenant scope** decides which rows exist for this subject at all.
 2. **The module's `view` gate** decides whether the panel section opens.
 3. **A named sensitivity check** decides, at the few places that call it,
-   whether sensitive columns of an *already visible* row are readable.
+   whether sensitive columns of an _already visible_ row are readable.
 
 ## The attribute describes, the call site checks
 
@@ -29,12 +29,12 @@ column is serialized, with a test on the refusal, not by tagging the model.
 
 ## Four levels
 
-| Level | What it covers | Who reads it |
-|---|---|---|
-| `PUBLIC` | the school's public profile, ratings | anyone the module gate let in |
-| `OPERATIONAL` | course progress, lessons, calendar | anyone the module gate let in |
-| `PERSONAL` | PKK, medical certificates, document numbers | the `view` gate of the module the data belongs to (`{module}:view`), nothing else |
-| `FINANCIAL` | amounts, settlements, pay | `finances:view` and nothing else |
+| Level         | What it covers                              | Who reads it                                                                      |
+| ------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `PUBLIC`      | the school's public profile, ratings        | anyone the module gate let in                                                     |
+| `OPERATIONAL` | course progress, lessons, calendar          | anyone the module gate let in                                                     |
+| `PERSONAL`    | PKK, medical certificates, document numbers | the `view` gate of the module the data belongs to (`{module}:view`), nothing else |
+| `FINANCIAL`   | amounts, settlements, pay                   | `finances:view` and nothing else                                                  |
 
 `OPERATIONAL` and `PUBLIC` add no second gate, and that is exactly what makes the
 other two levels mean something. If everything were sensitive, nothing would be.
@@ -51,7 +51,7 @@ class CoursePayment(models.Model):
     data_sensitivity = DataSensitivity.FINANCIAL
 ```
 
-Deliberately **not a database column**. The value is a property of the *type*,
+Deliberately **not a database column**. The value is a property of the _type_,
 identical in every row: a column would store the same constant a million times
 and invite editing it per row, which is precisely how a classification stops
 meaning anything.

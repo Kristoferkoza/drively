@@ -1,6 +1,6 @@
-# Finanse szkoly
+# Finanse szkoły
 
-> **Rozliczenia z platformą wyłączone do 2027.** Kurs kupuje się u szkoły poza
+> **Rozliczenia z platformą są domyślnie wyłączone.** Kurs kupuje się u szkoły poza
 > Drively, więc nie ma czego dzielić. Zakładka „Wypłaty z Drively”
 > (`/finanse/rozliczenia`), karta „Rozliczenia szkoły” na Przeglądzie i dwa
 > kafle rozliczeń w karcie „Podsumowanie dla całej szkoły” należą do modułu `marketplace`: przy
@@ -17,21 +17,21 @@
 > Eksport CSV zachowuje wszystkie kolumny, z zerami, bo arkusze czytające plik
 > zakładają stałą liczbę kolumn. Powód i termin powrotu: `PRODUCT.md` §13.
 
-Panel finansowy daje szkole podglad przychodow, platnosci kursantow i rozliczen
-z platforma. Strona: **Panel szkoly > Finanse**.
+Panel finansowy daje szkole podgląd przychodów, płatności kursantów i rozliczeń
+z platformą. Strona: **Panel szkoły > Finanse**.
 
-## Przeglad
+## Przegląd
 
-Zakladka startowa pokazuje finanse szkoly w jednym miejscu:
+Zakładka startowa pokazuje finanse szkoły w jednym miejscu:
 
-- podsumowanie przychodow,
-- przychody miesiac po miesiacu (szkoła bez przychodu widzi zamiast wykresu
+- podsumowanie przychodów,
+- przychody miesiąc po miesiącu (szkoła bez przychodu widzi zamiast wykresu
   zer pusty stan, jak przy podziale na kategorie),
-- przychody w podziale na kategorie kursow (liczba płatności w kategorii i w
+- przychody w podziale na kategorie kursów (liczba płatności w kategorii i w
   „Przychodzie według oferty” liczy zapłacone raty i płatności opłacone, także
   później zwrócone; kurs bez wpłaty widać w zaległościach, nie w liczbie płatności),
-- kwoty zalegle (jeszcze nierozliczone),
-- skrocone rozliczenie z platforma (tylko z wlaczonym modulem `marketplace`).
+- kwoty zaległe (jeszcze nierozliczone),
+- skrócone rozliczenie z platformą (tylko z włączonym modułem `marketplace`).
 
 **Opłacony kurs to kurs spłacony w całości: jego stan rozliczenia jest
 „Opłacona”, czyli wpłaty pokrywają cenę kursu.** Wpłaty to zapłacone raty,
@@ -61,33 +61,33 @@ który przeszedł filtr, wnosi wszystkie swoje wpłaty, także raty spoza wybran
 zakresu. Zakres dat dobiera kurs po dniu płatności przez operatora, a kurs bez
 niej po dniu rozpoczęcia.
 
-## Platnosci
+## Płatności
 
-Pelna lista platnosci kursantow za kursy. Kazda platnosc ma swoj status:
+Pełna lista płatności kursantów za kursy. Każda płatność ma swój status:
 
-- oplacona - platnosc zakonczona sukcesem,
-- czesciowo zwrocona - czesc wplaty wrocila do kursanta,
-- zwrocona - cala wplata wrocila do kursanta,
-- nieudana - platnosc sie nie powiodla,
-- brak platnosci - nie ma zapisu platnosci dla danego zapisu na kurs (przydatne do audytu).
+- opłacona - płatność zakończona sukcesem,
+- częściowo zwrócona - część wpłaty wróciła do kursanta,
+- zwrócona - cała wpłata wróciła do kursanta,
+- nieudana - płatność się nie powiodła,
+- brak płatności - nie ma zapisu płatności dla danego zapisu na kurs (przydatne do audytu).
 
-Zwroty wykonane w systemie platnosci (reklamacje, korekty) sa od razu widoczne
-po stronie szkoly: status platnosci sie zmienia, przychody i "nalezne szkole"
-licza sie netto (po odjeciu zwrotow), a zwrocona kwota wraca do naleznosci
+Zwroty wykonane w systemie płatności (reklamacje, korekty) są od razu widoczne
+po stronie szkoły: status płatności się zmienia, przychody i "należne szkole"
+liczą się netto (po odjęciu zwrotów), a zwrócona kwota wraca do należności
 kursanta.
 
-"Nalezne szkole" (tabela platnosci, kafle podsumowania, suma per kategoria,
+"Należne szkole" (tabela płatności, kafle podsumowania, suma per kategoria,
 eksport CSV) jest kwota po obu kosztach transakcji: prowizji Drively i kosztu
-obslugi platnosci u operatora. Zakladka rozliczen pokazuje ten sam koszt w
-dwoch krokach: "Po prowizji Drively" (bez odjetego jeszcze kosztu operatora,
-odpowiada wewnetrznej kwocie sprzed potracenia operatora) i "Po kosztach
-platnosci" (kwota koncowa, rowna "naleznemu szkole" z zakladki platnosci dla
+obsługi płatności u operatora. Zakładka rozliczeń pokazuje ten sam koszt w
+dwóch krokach: "Po prowizji Drively" (bez odjętego jeszcze kosztu operatora,
+odpowiada wewnętrznej kwocie sprzed potracenia operatora) i "Po kosztach
+płatności" (kwota końcowa, równa "należnemu szkole" z zakładki płatności dla
 tej samej transakcji).
 
-Liste mozna zawezac po kursancie, kategorii, statusie i dacie. Wyniki mozna
-wyeksportowac do pliku CSV - eksport obejmuje wszystkie platnosci pasujace do
-ustawionych filtrow (z osobna kolumna "Zwrocono"), a nie tylko te widoczne na
-biezacej stronie.
+Listę można zawężać po kursancie, kategorii, statusie i dacie. Wyniki można
+wyeksportować do pliku CSV - eksport obejmuje wszystkie płatności pasujące do
+ustawionych filtrów (z osobną kolumną "Zwrócono"), a nie tylko te widoczne na
+bieżącej stronie.
 
 Kliknięcie nagłówka „Kwota brutto”, „Należne szkole”, „Data” albo „Zaległość”
 sortuje całą listę po stronie serwera, nie tylko bieżącą stronę: pierwsze
@@ -112,7 +112,7 @@ kolumn.
 
 ## Rozliczenia
 
-Zakladka pokazuje rozliczenia szkoly z platforma: wyplaty od operatora platnosci
+Zakładka pokazuje rozliczenia szkoły z platformą: wypłaty od operatora płatności
 i pojedyncze transakcje rozliczeniowe.
 
 Każda kwota wypłat ma jedną nazwę na obu ekranach finansów:
@@ -249,14 +249,14 @@ osoba cofnęłaby po cichu cenę albo nazwę, którą pierwsza właśnie poprawi
 odmowie wystarczy odświeżyć stronę i zapisać jeszcze raz. Zapis bez znacznika,
 na przykład z innego klienta API, działa jak dotąd.
 
-## Kto ma dostep
+## Kto ma dostęp
 
-Przychody, platnosci, rozliczenia i zamowienia uslug widza pracownicy z
-dostepem do finansow. Cennik i uslugi szkoly widza pracownicy z dostepem do
-oferty. Pracownik z dostepem tylko do oferty trafia od razu do cennika, bez
-podgladu przychodow, także gdy wpisze adres przeglądu finansów wprost: panel
-przenosi go do cennika zamiast pokazać odmowę. Nikt nie widzi zakladek, ktorych
-nie moze otworzyc. Kafel „Finanse” w centrum szkoły pokazuje takiej osobie oferty
+Przychody, płatności, rozliczenia i zamówienia usług widza pracownicy z
+dostępem do finansów. Cennik i usługi szkoły widza pracownicy z dostępem do
+oferty. Pracownik z dostępem tylko do oferty trafia od razu do cennika, bez
+podglądu przychodów, także gdy wpisze adres przeglądu finansów wprost: panel
+przenosi go do cennika zamiast pokazać odmowę. Nikt nie widzi zakładek, których
+nie może otworzyć. Kafel „Finanse” w centrum szkoły pokazuje takiej osobie oferty
 i zapisy, bez wpływów: liczby, której nie może zobaczyć, nie ma na kaflu wcale.
 Tak samo karta kursanta pomija kafel „Wartość kursu”, gdy backend nie podaje
 kwoty.
@@ -292,22 +292,22 @@ oddziału ani do instruktora: zawęziłaby się tylko sprzedaż na dole lejka, a
 konwersja liczona z dwóch różnych zakresów podawałaby nieprawdę. Ten jeden ekran
 odmawia węższemu zasięgowi z nazwanym powodem, tak samo jak podsumowanie dla całej szkoły.
 
-## Trzy rozne "rozliczenia"
+## Trzy różne "rozliczenia"
 
-Slowo "rozliczenie" znaczylo w panelu trzy rozne rzeczy naraz. Kazde ma teraz
-wlasna nazwe i wlasne miejsce:
+Słowo "rozliczenie" znaczyło w panelu trzy różne rzeczy naraz. Każde ma teraz
+własną nazwę i własne miejsce:
 
-- **Jazdy do potwierdzenia** (Jazdy) - jazdy, ktore sie odbyly i czekaja na
-  domkniecie dokumentacji. Nie chodzi o pieniadze.
-- **Wyplaty z Drively** (Finanse) - pieniadze, ktore platforma przekazuje
-  szkole po platnosciach kursantow.
-- **Wyplaty instruktorow** (Finanse) - pieniadze, ktore szkola placi wlasnym
+- **Jazdy do potwierdzenia** (Jazdy) - jazdy, które się odbyły i czekają na
+  domkniecie dokumentacji. Nie chodzi o pieniądze.
+- **Wypłaty z Drively** (Finanse) - pieniądze, które platforma przekazuje
+  szkole po płatnościach kursantów.
+- **Wypłaty instruktorów** (Finanse) - pieniądze, które szkoła płaci własnym
   instruktorom za przejechane godziny.
 
-Kierunek pieniedzy jest inny w kazdym przypadku, wiec wspolna nazwa
-kosztowala biuro chwile zastanowienia za kazdym wejsciem.
+Kierunek pieniędzy jest inny w każdym przypadku, więc wspólna nazwa
+kosztowała biuro chwilę zastanowienia za każdym wejściem.
 
-## Rozliczenie instruktorow
+## Rozliczenie instruktorów
 
 Zakładka **Finanse > Wypłaty instruktorów** pokazuje, ile godzin przejeździł każdy
 instruktor w wybranym okresie i ile mu za to przysługuje. Liczone są wyłącznie
@@ -336,8 +336,8 @@ nie ma wcale („Suma kwot nieznana: żaden instruktor nie ma ustalonej stawki.�
 Obok zdania stoi „Ustaw stawkę” dla pierwszego instruktora bez stawki; kto nie
 zarządza finansami, czyta zamiast tego, kto stawki ustawia.
 
-**Kwoty widzi tylko osoba z dostepem do finansow.** Kierownik sprawdzajacy, kto
-ile jezdzil, widzi godziny; zarobki kolegi to nie jest informacja, ktora
+**Kwoty widzi tylko osoba z dostępem do finansów.** Kierownik sprawdzający, kto
+ile jeździł, widzi godziny; zarobki kolegi to nie jest informacja, która
 potrzebuje do tej pracy.
 
 Na karcie kursanta sekcja „Zapłata za kurs” odróżnia dwa puste stany. Osoba bez

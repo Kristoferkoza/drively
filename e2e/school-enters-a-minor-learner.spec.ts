@@ -25,7 +25,9 @@ const enterLearner = async (page: Page, slug: string, birthDate?: string) => {
   await dialog.getByLabel("Uzgodniona cena (zł)").fill("3000");
   if (birthDate) {
     // A react-aria segmented input, typed rather than filled.
-    await dialog.getByRole("group", { name: "Data urodzenia (opcjonalnie)" }).click();
+    await dialog
+      .getByRole("group", { name: "Data urodzenia (opcjonalnie)" })
+      .click();
     await page.keyboard.type(birthDate);
   }
   await dialog.getByLabel("Kurs z cennika").click();
@@ -34,7 +36,9 @@ const enterLearner = async (page: Page, slug: string, birthDate?: string) => {
   await expect(dialog).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
 
   // One row means the search has landed: the address is unique to this run.
-  await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
+  await page.goto(
+    `/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`,
+  );
   const learnerCards = async () => [
     ...new Set(
       await page
@@ -46,12 +50,16 @@ const enterLearner = async (page: Page, slug: string, birthDate?: string) => {
         ),
     ),
   ];
-  await expect.poll(async () => (await learnerCards()).length, { timeout: 15000 }).toBe(1);
+  await expect
+    .poll(async () => (await learnerCards()).length, { timeout: 15000 })
+    .toBe(1);
   const [card] = await learnerCards();
   return card!;
 };
 
-test("a learner the office enters as a 17-year-old is asked for guardian consent", async ({ page }) => {
+test("a learner the office enters as a 17-year-old is asked for guardian consent", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
   const slug = await firstSchoolSlug(page, "owner");
 
@@ -63,7 +71,9 @@ test("a learner the office enters as a 17-year-old is asked for guardian consent
   await expect(page.getByText(GUARDIAN_CONSENT).first()).toBeVisible();
 });
 
-test("the card fills in a birth date the office did not have at enrolment", async ({ page }) => {
+test("the card fills in a birth date the office did not have at enrolment", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
   const slug = await firstSchoolSlug(page, "owner");
 
@@ -79,7 +89,9 @@ test("the card fills in a birth date the office did not have at enrolment", asyn
     timeout: PANEL_MUTATION_TIMEOUT,
   });
   await expect(page.getByText("Data urodzenia:")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Uzupełnij datę urodzenia" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Uzupełnij datę urodzenia" }),
+  ).toHaveCount(0);
 
   await page.goto(`${card}/formalnosci`);
   await expect(page.getByText(GUARDIAN_CONSENT).first()).toBeVisible();

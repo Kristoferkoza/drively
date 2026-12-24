@@ -1,28 +1,28 @@
 # Egzaminy
 
-> **Moduł działa, jeden wyjątek do 2027.** Zdawalność WORD nie jest nigdzie
-> pokazywana publicznie, bo do końca 2026 nie ma ani profilu szkoły, ani
-> wyszukiwarki (`PRODUCT.md` §13). Reszta opisu dotyczy pilota.
+> **Moduł działa, z jednym wyjątkiem.** Zdawalność WORD nie jest nigdzie
+> pokazywana publicznie, bo profil szkoły i wyszukiwarka są domyślnie
+> wyłączone (`PRODUCT.md` §13).
 
-Modul egzaminow zbiera w jednym miejscu egzaminy zwiazane z kursem: wewnetrzne
-egzaminy szkoly jazdy oraz panstwowe egzaminy WORD - ich terminy, statusy i
-wyniki. Kursant widzi swoje egzaminy przy szczegolach kursu, a szkola prowadzi je
+Moduł egzaminów zbiera w jednym miejscu egzaminy związane z kursem: wewnętrzne
+egzaminy szkoły jazdy oraz państwowe egzaminy WORD - ich terminy, statusy i
+wyniki. Kursant widzi swoje egzaminy przy szczegółach kursu, a szkoła prowadzi je
 w panelu pracownika: **Kursanci > Egzaminy**.
 
 Na razie nie ma automatycznej integracji z WORD, dlatego terminy i wyniki
-egzaminow panstwowych wpisuje sie recznie.
+egzaminów państwowych wpisuje się ręcznie.
 
-## Rodzaje egzaminow
+## Rodzaje egzaminów
 
-Kazdy egzamin ma rodzaj i typ:
+Każdy egzamin ma rodzaj i typ:
 
-- **rodzaj** - wewnetrzny (egzamin w szkole jazdy) albo WORD (egzamin panstwowy),
+- **rodzaj** - wewnętrzny (egzamin w szkole jazdy) albo WORD (egzamin państwowy),
 - **typ** - teoretyczny albo praktyczny.
 
-## Kto co moze zrobic
+## Kto co może zrobić
 
-- **Kursant** - dodaje i aktualizuje wlasne terminy egzaminow WORD dla swoich
-  kursow. Nie zaklada sobie egzaminow wewnetrznych.
+- **Kursant** - dodaje i aktualizuje własne terminy egzaminów WORD dla swoich
+  kursów. Nie zakłada sobie egzaminów wewnętrznych.
   - **Wynik teorii w WORD wpisuje sam kursant**, w webie na zakładce Egzaminy
     trwającego kursu: przy terminie, który już minął, wybiera
     „Zdany” albo „Niezdany”, a potem może wynik poprawić przyciskiem „Zmień na
@@ -37,9 +37,9 @@ Kazdy egzamin ma rodzaj i typ:
     też statusu, typu ani terminu tego egzaminu (serwer odmawia kodem
     `state_practical_result_locked`), bo każda z tych zmian wyjęłaby podejście
     ze zdawalności; notatkę może dalej uzupełnić.
-- **Szkola** - pracownicy z uprawnieniami do egzaminow prowadza egzaminy
-  wewnetrzne: ustawiaja termin, status i wynik. Egzaminy WORD sa w panelu szkoly
-  widoczne, ale tylko do podgladu - szkola ich nie edytuje. Rodzaj egzaminu nie
+- **Szkoła** - pracownicy z uprawnieniami do egzaminów prowadzą egzaminy
+  wewnętrzne: ustawiają termin, status i wynik. Egzaminy WORD są w panelu szkoły
+  widoczne, ale tylko do podglądu - szkoła ich nie edytuje. Rodzaj egzaminu nie
   zmienia się po utworzeniu, więc biuro nie zamieni egzaminu WORD na wewnętrzny
   (odmowa `internal_only`).
 
@@ -67,7 +67,7 @@ to dzień zapisu) dostają ten sam wiersz, bo nic więcej ich nie różni.
 
 ## Terminy i statusy
 
-Egzamin ma zaplanowana date i godzine oraz status:
+Egzamin ma zaplanowaną datę i godzinę oraz status:
 
 - **zaplanowany** - termin ustalony, egzamin przed nami,
 - **zdany**,
@@ -106,29 +106,28 @@ zmianę na tym stanie.
 
 ## Wyniki
 
-Wynik zalezy od typu egzaminu:
+Wynik zależy od typu egzaminu:
 
 - **teoria** - liczba punktów (na 74); egzamin wewnętrzny jest zdany od 68 pkt,
-  jak państwowy, więc wynik sprzeczny z punktami (zdany z 10 pkt, niezdany z
-  74) zapis odrzuca,
-- **praktyka** - zdany albo niezdany, mozna dodac notatke lub powod,
-- egzamin bez wyniku pokazuje myslnik.
+  jak państwowy, więc wynik sprzeczny z punktami (zdany z 10 pkt, niezdany z 74) zapis odrzuca,
+- **praktyka** - zdany albo niezdany, można dodać notatkę lub powód,
+- egzamin bez wyniku pokazuje myślnik.
 
-Zdanie egzaminu przesuwa kurs do przodu: zdany wewnetrzny egzamin teoretyczny lub
-praktyczny oraz zdana teoria WORD oznaczaja dany etap kursu jako zaliczony. Liczy
-sie kazde podejscie - pozniejszy niezdany albo anulowany termin nie kasuje
-wczesniej zdanego egzaminu.
+Zdanie egzaminu przesuwa kurs do przodu: zdany wewnętrzny egzamin teoretyczny lub
+praktyczny oraz zdana teoria WORD oznaczają dany etap kursu jako zaliczony. Liczy
+się każde podejście - późniejszy niezdany albo anulowany termin nie kasuje
+wcześniej zdanego egzaminu.
 
 ## Powiadomienia
 
-Gdy zmieni sie termin lub wynik egzaminu, kursant dostaje powiadomienie w
-aplikacji z linkiem do szczegolow kursu. Na razie sa to powiadomienia o zmianie,
-a nie przypomnienia wysylane przed terminem egzaminu. Treść powiadomienia
+Gdy zmieni się termin lub wynik egzaminu, kursant dostaje powiadomienie w
+aplikacji z linkiem do szczegółów kursu. Na razie są to powiadomienia o zmianie,
+a nie przypomnienia wysyłane przed terminem egzaminu. Treść powiadomienia
 zawiera datę egzaminu, jeśli jest ustawiona, a przy wyniku egzaminu
 teoretycznego także liczbę zdobytych punktów - dwa różne egzaminy tego samego
 kursanta dają więc różne, rozpoznawalne wiadomości.
 
-## Widok w panelu szkoly
+## Widok w panelu szkoły
 
 Nad listą egzaminów szkoła widzi liczniki: egzaminy zaplanowane, zdane, niezdane
 oraz **do potwierdzenia**, czyli zaplanowane, których termin już minął, a wyniku
@@ -138,15 +137,15 @@ górze), potem wyniki od najnowszych. Listę można filtrować i sortować:
 
 - **szukaj** kursanta,
 - **kategoria** prawa jazdy,
-- **rodzaj** (wewnetrzny albo WORD),
+- **rodzaj** (wewnętrzny albo WORD),
 - **typ** (teoria albo praktyka),
 - **status** (zaplanowany, zdany, niezdany, anulowany),
 - **zakres dat** terminu,
 - **sortowanie**: „Najpierw zaplanowane” (domyślne), termin rosnąco albo
   malejąco, albo kursant A-Z.
 
-Kazdy egzamin jest powiazany z konkretnym kursem kursanta, wiec przy egzaminie
-widac imie i nazwisko kursanta, kurs i kategorie prawa jazdy.
+Każdy egzamin jest powiązany z konkretnym kursem kursanta, więc przy egzaminie
+widać imię i nazwisko kursanta, kurs i kategorię prawa jazdy.
 
 Okno „Dodaj egzamin wewnętrzny” otwarte z listy zaczyna z pustym polem
 „Kursant”: wynik egzaminu trafia do arkusza i książki ewidencji, więc kursanta
@@ -155,14 +154,13 @@ kursanta.”.
 
 ## Zdawalnosc
 
-Zdawalnosc szkoly to procent zdanych praktycznych egzaminow WORD. Pokazujemy go
-publicznie na profilu i w wyszukiwarce szkol. Publicznie widac tylko sam procent -
-nigdy pojedynczych podejsc konkretnych kursantow.
+Zdawalnosc szkoły to procent zdanych praktycznych egzaminów WORD. Pokazujemy go
+publicznie na profilu i w wyszukiwarce szkół. Publicznie widać tylko sam procent -
+nigdy pojedynczych podejść konkretnych kursantów.
 
+## Arkusz przebiegu egzaminu wewnętrznego
 
-## Arkusz przebiegu egzaminu wewnetrznego
-
-Egzamin wewnetrzny ma wlasny dokument: **arkusz przebiegu**. Zbiera zakres
+Egzamin wewnętrzny ma własny dokument: **arkusz przebiegu**. Zbiera zakres
 egzaminu, przebieg i uwagi, wynik oraz egzaminatora, a na końcu miejsce na
 podpis egzaminatora wraz z datą złożenia podpisu. Podpisu osoby szkolonej arkusz
 nie ma. Nad linią podpisu zostają 3 cm wolnego papieru, a nazwisko stoi pod
@@ -175,15 +173,15 @@ odwołany”.
 
 Podpis egzaminatora ma swoje warunki:
 
-- arkusz podpisuje sie **po zapisaniu wyniku** - podpis pod pustym wynikiem
+- arkusz podpisuje się **po zapisaniu wyniku** - podpis pod pustym wynikiem
   niczego nie potwierdza,
 - arkusz podpisuje **przypisany egzaminator** - dopóki egzamin nie ma
   egzaminatora, backend odmawia podpisu, a strona arkusza zamiast przycisku
   prosi o przypisanie go w edycji egzaminu,
-- podpisu nie sklada sie dwa razy.
+- podpisu nie składa się dwa razy.
 
-Arkusz dotyczy wylacznie egzaminow wewnetrznych; egzamin panstwowy dokumentuje
-WORD. Strone mozna wydrukowac lub zapisac jako PDF - w wydruku znikaja przyciski.
+Arkusz dotyczy wyłącznie egzaminów wewnętrznych; egzamin państwowy dokumentuje
+WORD. Stronę można wydrukować lub zapisać jako PDF - w wydruku znikają przyciski.
 
 **Dostęp do arkusza.** Przy każdym egzaminie wewnętrznym na liście **Kursanci >
 Egzaminy** jest przycisk „Arkusz”, który otwiera dokument tego egzaminu; dostęp

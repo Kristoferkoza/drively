@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { PANEL_MUTATION_TIMEOUT, demoStudent, firstSchoolSlug } from "./helpers";
+import {
+  PANEL_MUTATION_TIMEOUT,
+  demoStudent,
+  firstSchoolSlug,
+} from "./helpers";
 
 // PANEL-02, and the row's criterion word for word: after the office records a
 // cash payment, the learner's own account shows an amount paid and an amount
@@ -58,10 +62,7 @@ test("what the office records in cash, the learner reads in their account", asyn
   await expect(dialog).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
 
   // The money arrives in cash at the desk, so the office ticks it off by hand.
-  await page
-    .getByRole("button", { name: "Odnotuj wpłatę" })
-    .first()
-    .click();
+  await page.getByRole("button", { name: "Odnotuj wpłatę" }).first().click();
   // Money, so it asks first and names the amount.
   const confirm = page.getByRole("alertdialog", { name: /Odnotować wpłatę/ });
   await expect(confirm).toContainText("zł");

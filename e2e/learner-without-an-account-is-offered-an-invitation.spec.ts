@@ -17,7 +17,9 @@ test("chat and a date proposal warn about a learner without an account and offer
   const email = `bez.konta.${Date.now()}@example.com`;
   await page.goto(`/szkoly/${slug}/kursanci`);
   await page.getByRole("button", { name: "Zapisz kursanta" }).click();
-  const enrollDialog = page.getByRole("dialog", { name: "Zapisz kursanta na kurs" });
+  const enrollDialog = page.getByRole("dialog", {
+    name: "Zapisz kursanta na kurs",
+  });
   await enrollDialog.getByLabel("Adres e-mail kursanta").fill(email);
   await enrollDialog.getByLabel("Imię").fill("Zenon");
   // Sorts last, so a spec that opens the first learner on the list never lands here.
@@ -30,7 +32,9 @@ test("chat and a date proposal warn about a learner without an account and offer
   await expect(enrollDialog).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
 
   // One row means the search has landed: the address is unique to this run.
-  await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
+  await page.goto(
+    `/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`,
+  );
   const learnerCards = async () => [
     ...new Set(
       await page
@@ -42,7 +46,9 @@ test("chat and a date proposal warn about a learner without an account and offer
         ),
     ),
   ];
-  await expect.poll(async () => (await learnerCards()).length, { timeout: 15000 }).toBe(1);
+  await expect
+    .poll(async () => (await learnerCards()).length, { timeout: 15000 })
+    .toBe(1);
   const [card] = await learnerCards();
   const courseUuid = card!.split("/").pop();
 
@@ -54,7 +60,9 @@ test("chat and a date proposal warn about a learner without an account and offer
   const lessonDialog = page.getByRole("dialog", { name: "Zaplanuj jazdę" });
   await expect(lessonDialog).toBeVisible();
   await expect(lessonDialog.getByText(NO_ACCOUNT)).toHaveCount(0);
-  await lessonDialog.getByRole("checkbox", { name: "Wyślij jako propozycję terminu" }).click();
+  await lessonDialog
+    .getByRole("checkbox", { name: "Wyślij jako propozycję terminu" })
+    .click();
   await expect(lessonDialog.getByText(NO_ACCOUNT)).toBeVisible();
 
   // The invitation sits inside the lesson form, so sending it must not submit the lesson.

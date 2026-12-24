@@ -5,7 +5,9 @@ import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-TEO-03: the course's theory schedule is a document the school can print.
 // The route is reached the way a user reaches it, from the student's card.
-test("the theory schedule renders as a printable document", async ({ page }) => {
+test("the theory schedule renders as a printable document", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "owner");
@@ -21,7 +23,10 @@ test("the theory schedule renders as a printable document", async ({ page }) => 
   await page.goto(`${coursePath}/harmonogram-teorii`);
 
   await expect(
-    page.getByRole("heading", { name: "Harmonogram zajęć teoretycznych", exact: true }),
+    page.getByRole("heading", {
+      name: "Harmonogram zajęć teoretycznych",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByText("art. 27 ust. 1 pkt 2a")).toBeVisible();
   // The product never claims the layout matches an official template.
@@ -29,7 +34,10 @@ test("the theory schedule renders as a printable document", async ({ page }) => 
 
   await page.emulateMedia({ media: "print" });
   await expect(
-    page.getByRole("heading", { name: "Harmonogram zajęć teoretycznych", exact: true }),
+    page.getByRole("heading", {
+      name: "Harmonogram zajęć teoretycznych",
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: /Drukuj/ })).toBeHidden();
 

@@ -99,7 +99,9 @@ async function measure(
 
 const expectWithinBudget = (sample: PerformanceSample, label: string) => {
   expect(sample.lcp, `LCP for ${label} was recorded`).not.toBeNull();
-  expect(sample.lcp ?? 0, `LCP for ${label} (ms)`).toBeLessThanOrEqual(LCP_BUDGET_MS);
+  expect(sample.lcp ?? 0, `LCP for ${label} (ms)`).toBeLessThanOrEqual(
+    LCP_BUDGET_MS,
+  );
   expect(
     sample.longestTask,
     `longest task for ${label} (ms), ${sample.longTasks} long task(s)`,
@@ -107,14 +109,21 @@ const expectWithinBudget = (sample: PerformanceSample, label: string) => {
 };
 
 for (const route of PUBLIC_ROUTES) {
-  test(`${route} stays within the LCP and long-task budget`, async ({ page }) => {
+  test(`${route} stays within the LCP and long-task budget`, async ({
+    page,
+  }) => {
     expectWithinBudget(await measure(page, route), route);
   });
 }
 
 for (const route of SWITCHED_OFF_ROUTES) {
-  test(`${route} stays within the budget once its flag returns`, async ({ page }) => {
-    expectWithinBudget(await measure(page, route, { mayBeSwitchedOff: true }), route);
+  test(`${route} stays within the budget once its flag returns`, async ({
+    page,
+  }) => {
+    expectWithinBudget(
+      await measure(page, route, { mayBeSwitchedOff: true }),
+      route,
+    );
   });
 }
 

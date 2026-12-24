@@ -44,13 +44,21 @@ test("at 390 px the lessons tab leads with the open instructor proposal and says
     "seed demo nie ma otwartej propozycji instruktora dla paperwork; uruchom seed_demo_data",
   ).toBe(true);
 
-  await expect(card.getByRole("button", { name: "Akceptuję zmianę" })).toBeVisible();
-  await expect(card.getByRole("button", { name: "Wolę poczekać" })).toBeVisible();
+  await expect(
+    card.getByRole("button", { name: "Akceptuję zmianę" }),
+  ).toBeVisible();
+  await expect(
+    card.getByRole("button", { name: "Wolę poczekać" }),
+  ).toBeVisible();
   await expect(card).toContainText("nie ma wolnych terminów");
-  await expect(card).toContainText("Kalendarz poniżej pokazuje wolne terminy obecnego instruktora");
+  await expect(card).toContainText(
+    "Kalendarz poniżej pokazuje wolne terminy obecnego instruktora",
+  );
 
   // The decision comes before the days it explains.
-  const calendarDay = page.getByRole("button", { name: /Następny dzień/ }).first();
+  const calendarDay = page
+    .getByRole("button", { name: /Następny dzień/ })
+    .first();
   const cardBox = await card.boundingBox();
   const dayBox = await calendarDay.boundingBox();
   expect(cardBox && dayBox && cardBox.y < dayBox.y).toBe(true);

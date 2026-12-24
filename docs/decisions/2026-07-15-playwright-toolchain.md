@@ -14,11 +14,11 @@ pinujemy i który nie działa deterministycznie w trybie headless `claude -p`.
 Trzy narzędzia o rozłącznych rolach, wszystkie przypięte w `package.json`
 i `pnpm-lock.yaml` (dokładne wersje, bez `^`/`~`/`@latest`):
 
-| Narzędzie | Wersja | Rola |
-|---|---|---|
-| `@playwright/test` | 1.61.1 | deterministyczna regresja: trwałe specy w `e2e/`, uruchamiane `pnpm exec playwright test` |
-| `@playwright/mcp` | 0.0.78 | długa eksploracja z utrzymywanym stanem przeglądarki: snapshoty accessibility, konsola, requesty, zmiana viewportu, złożone flow |
-| `@axe-core/playwright` | 4.12.1 | podstawowa kontrola accessibility w specach regresyjnych |
+| Narzędzie              | Wersja | Rola                                                                                                                             |
+| ---------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `@playwright/test`     | 1.61.1 | deterministyczna regresja: trwałe specy w `e2e/`, uruchamiane `pnpm exec playwright test`                                        |
+| `@playwright/mcp`      | 0.0.78 | długa eksploracja z utrzymywanym stanem przeglądarki: snapshoty accessibility, konsola, requesty, zmiana viewportu, złożone flow |
+| `@axe-core/playwright` | 4.12.1 | podstawowa kontrola accessibility w specach regresyjnych                                                                         |
 
 Zasada wyboru: krótka, powtarzalna kontrola → CLI/Test; eksploracja, diagnoza
 interakcji i utrzymywany stan → MCP; utrwalony scenariusz regresyjny → Test.
@@ -26,7 +26,7 @@ interakcji i utrzymywany stan → MCP; utrwalony scenariusz regresyjny → Test.
 ## Konfiguracja
 
 - `.mcp.json` (project scope) startuje serwer przez `node
-  node_modules/@playwright/mcp/cli.js`, bez `npx`, więc wersja pochodzi
+node_modules/@playwright/mcp/cli.js`, bez `npx`, więc wersja pochodzi
   wyłącznie z lockfile i działa identycznie na Windows.
 - Serwer działa w trybie `--isolated --headless`, z `--allowed-origins`
   ograniczonym do `localhost`/`127.0.0.1` (porty 3001 i 8000) i artefaktami w

@@ -1,98 +1,98 @@
-# Uslugi szkoly
+# Usługi szkoły
 
-> **Sprzedaż wyłączona do 2027.** Katalog usług, saldo godzin i sposób
+> **Sprzedaż jest domyślnie wyłączona.** Katalog usług, saldo godzin i sposób
 > realizacji działają, bo szkoła prowadzi je w panelu. Zgaszone jest wszystko,
 > co prowadzi przez checkout: samodzielny zakup usługi, koszyk, kody
-> promocyjne i status opłacenia. Powód i termin powrotu: `PRODUCT.md` §13.
+> promocyjne i status opłacenia. Powód: `PRODUCT.md` §13.
 
-Poza samym kursem prawa jazdy szkola moze oferowac dodatkowe uslugi. To jeden
-katalog, z ktorego korzysta profil szkoly, szczegoly oferty kursu i platnosci.
-Te same uslugi moga byc dodatkiem do kursu, samodzielnym zakupem albo obiema
+Poza samym kursem prawa jazdy szkoła może oferować dodatkowe usługi. To jeden
+katalog, z którego korzysta profil szkoły, szczegóły oferty kursu i płatności.
+Te same usługi mogą być dodatkiem do kursu, samodzielnym zakupem albo obiema
 rzeczami naraz, z osobnymi cenami.
 
-## Czym sa uslugi szkoly
+## Czym są usługi szkoły
 
-Usluga szkoly to produkt, ktory nie jest pelnym kursem, np.:
+Usługa szkoły to produkt, który nie jest pełnym kursem, np.:
 
-- **jazdy doszkalajace** i pakiety godzin,
+- **jazdy doszkalające** i pakiety godzin,
 - **podstawienie auta albo motocykla na egzamin**,
 - **badania lekarskie** i **psychologiczne**,
-- **dodatkowe zajecia pierwszej pomocy**,
-- **nauka online** oraz **materialy** drukowane lub cyfrowe,
-- **wypozyczenie pojazdu albo wyposazenia**,
+- **dodatkowe zajęcia pierwszej pomocy**,
+- **nauka online** oraz **materiały** drukowane lub cyfrowe,
+- **wypożyczenie pojazdu albo wyposażenia**,
 - **przechowywanie pojazdu**, np. zimowanie motocykla,
-- **oplata organizacyjna** i inne uslugi.
+- **opłata organizacyjna** i inne usługi.
 
-Czesc uslug jest organizacyjna - nie tworzy kursu ani godzin praktyki, tylko
-zalatwia konkretna sprawe.
+Część usług jest organizacyjna - nie tworzy kursu ani godzin praktyki, tylko
+załatwia konkretną sprawę.
 
 ## Dodatek do kursu czy osobny zakup
 
-Kazda usluga ma dwa niezalezne ustawienia: czy jest dostepna jako **dodatek do
-kursu** i czy jako **samodzielny zakup**. Daje to cztery mozliwosci:
+Każda usługa ma dwa niezależne ustawienia: czy jest dostępna jako **dodatek do
+kursu** i czy jako **samodzielny zakup**. Daje to cztery możliwości:
 
-- **tylko z kursem** - np. automat zamiast manuala albo pakiet materialow dokupiony przy zapisie,
-- **tylko osobno** - np. badania lekarskie, zimowanie motocykla, wypozyczenie wyposazenia,
-- **z kursem i osobno** - np. jazdy doszkalajace, podstawienie auta na egzamin,
-- **archiwalna** - usluga wycofana ze sprzedazy, zachowana w historii panelu.
+- **tylko z kursem** - np. automat zamiast manuala albo pakiet materiałów dokupiony przy zapisie,
+- **tylko osobno** - np. badania lekarskie, zimowanie motocykla, wypożyczenie wyposażenia,
+- **z kursem i osobno** - np. jazdy doszkalające, podstawienie auta na egzamin,
+- **archiwalna** - usługa wycofana ze sprzedaży, zachowana w historii panelu.
 
-Dodatki do kursu uzytkownik wybiera przy zapisie na kurs, razem z iloscia.
-Uslugi samodzielne mozna kupic niezaleznie od zapisu do szkoly - dzialaja jak
-koszyk: uzytkownik zaznacza uslugi, ustawia ilosci, widzi sume i placi jedna
-platnoscia. Koszyk moze laczyc rozne uslugi, ale wszystkie musza nalezec do
-jednej szkoly.
+Dodatki do kursu użytkownik wybiera przy zapisie na kurs, razem z ilością.
+Usługi samodzielne można kupić niezależnie od zapisu do szkoły - działają jak
+koszyk: użytkownik zaznacza usługi, ustawia ilości, widzi sumę i płaci jedną
+płatnością. Koszyk może łączyć różne usługi, ale wszystkie muszą należeć do
+jednej szkoły.
 
 ## Ceny i rabaty
 
-Usluga ma osobna cene jako dodatek do kursu i osobna jako samodzielny zakup:
+Usługa ma osobną cenę jako dodatek do kursu i osobna jako samodzielny zakup:
 
-- **cena kursanta** (dodatku do kursu) moze byc nizsza niz cena osobnego zakupu,
-- **zalogowany kursant szkoly** dostaje cene kursanta takze przy samodzielnym zakupie, jesli ma w tej szkole aktywny albo zakonczony kurs,
-- **rabaty ilosciowe** ustawia sie osobno dla dodatku do kursu i dla osobnego zakupu, np. 10 godzin jazd doszkalajacych taniej dla kursanta niz dla osoby z zewnatrz,
-- kazdy zakup ma ilosc w widelkach min-max ustawionych przez szkole.
+- **cena kursanta** (dodatku do kursu) może być niższa niż cena osobnego zakupu,
+- **zalogowany kursant szkoły** dostaje cenę kursanta także przy samodzielnym zakupie, jeśli ma w tej szkole aktywny albo zakończony kurs,
+- **rabaty ilościowe** ustawia się osobno dla dodatku do kursu i dla osobnego zakupu, np. 10 godzin jazd doszkalających taniej dla kursanta niż dla osoby z zewnątrz,
+- każdy zakup ma ilość w widełkach min-max ustawionych przez szkołę.
 
 Ceny i ceny progów wpisuje się w pełnych złotych, także ze spacją tysięcy, w
 polach z „(zł)” w etykiecie; kwotę z groszami formularz odrzuca zdaniem
 „Podaj kwotę w pełnych złotych, np. 1200.”. Puste pole ceny znaczy 0 zł.
 
-Dodatek do kursu moze byc **darmowy** - np. gdy szkola finansuje badania
+Dodatek do kursu może być **darmowy** - np. gdy szkoła finansuje badania
 lekarskie przy zakupie kursu; darmowy dodatek jest oznaczony jako "darmowy".
-Darmowa cena dodatku nie zamienia jednak osobnego zakupu w darmowa platnosc -
-samodzielny zakup zawsze rozlicza sie wg ceny osobnej.
+Darmowa cena dodatku nie zamienia jednak osobnego zakupu w darmowa płatność -
+samodzielny zakup zawsze rozlicza się wg ceny osobnej.
 
-Przy platnosci mozna wpisac kod promocyjny i zobaczyc rabat, zanim sie zaplaci,
-zarowno dla jednej uslugi, jak i dla calego koszyka.
+Przy płatności można wpisać kod promocyjny i zobaczyć rabat, zanim się zapłaci,
+zarówno dla jednej usługi, jak i dla całego koszyka.
 
 ## Saldo godzin
 
-Jazdy doszkalajace i pakiety godzin tworza **saldo godzin**. Na osobnej stronie
-uzytkownik widzi liczbe godzin kupionych, wykorzystanych i aktualnie
-dostepnych. Saldo moze byc przypisane do konkretnej kategorii prawa jazdy, a
-jego godziny wykorzystuje sie przy planowaniu jazd w terminarzu. Saldo kupione
-razem z kursem dziala tak samo jak kupione osobno.
+Jazdy doszkalające i pakiety godzin tworzą **saldo godzin**. Na osobnej stronie
+użytkownik widzi liczbę godzin kupionych, wykorzystanych i aktualnie
+dostępnych. Saldo może być przypisane do konkretnej kategorii prawa jazdy, a
+jego godziny wykorzystuje się przy planowaniu jazd w terminarzu. Saldo kupione
+razem z kursem działa tak samo jak kupione osobno.
 
-## Twoje uslugi
+## Twoje usługi
 
-Kupione uslugi samodzielne uzytkownik znajduje na stronie swoich uslug. Widzi
-tam szkole, rodzaj uslugi, ilosc, kwote, status platnosci i status realizacji
-przez szkole oraz ewentualna notatke. Jedna platnosc za kilka uslug pokazuje
-sie jako osobne pozycje, zeby szkola mogla obsluzyc kazda oddzielnie. Liste
-mozna filtrowac i przeszukiwac.
+Kupione usługi samodzielne użytkownik znajduje na stronie swoich usług. Widzi
+tam szkole, rodzaj usługi, ilość, kwotę, status płatności i status realizacji
+przez szkołę oraz ewentualną notatkę. Jedna płatność za kilka usług pokazuje
+się jako osobne pozycje, żeby szkoła mogła obsłużyć każdą oddzielnie. Listę
+można filtrować i przeszukiwać.
 
-## Realizacja i panel szkoly
+## Realizacja i panel szkoły
 
-Szkola prowadzi swoj katalog uslug w panelu i ustawia dla kazdej pozycji ceny,
-rabaty, ilosci oraz to, czy jest dostepna jako dodatek, osobno, czy wcale.
-Wycofana usluga nie znika z historii - zostaje oznaczona jako nieaktywna, zeby
-wczesniejsze zamowienia dalej na nia wskazywaly.
+Szkoła prowadzi swój katalog usług w panelu i ustawia dla każdej pozycji ceny,
+rabaty, ilości oraz to, czy jest dostępna jako dodatek, osobno, czy wcale.
+Wycofana usługa nie znika z historii - zostaje oznaczona jako nieaktywna, żeby
+wcześniejsze zamówienia dalej na nią wskazywały.
 
 „Dezaktywuj usługę” i „Dezaktywuj ofertę” w cenniku najpierw pytają, nazywając pozycję i skutek: kursanci nie kupią jej ani nie zapiszą się na nią, a istniejące zamówienia, zapisy i płatności zostają. Przycisk ma obrys, a nie czerwone wypełnienie, bo sam niczego jeszcze nie zmienia; czerwony jest dopiero przycisk w oknie potwierdzenia.
 
-Status realizacji jest niezalezny od statusu platnosci: oplacona usluga moze
-czekac na realizacje. Szkola sama ustawia status realizacji (oczekuje, w toku,
-zrealizowane, anulowane). Uslugi automatyczne, jak saldo godzin, sa oznaczane
-jako zrealizowane od razu po utworzeniu salda; uslugi wymagajace obslugi reka
-zostaja przy statusie "oczekuje", zeby szkola mogla sie nimi zajac.
+Status realizacji jest niezależny od statusu płatności: opłacona usługa może
+czekać na realizację. Szkoła sama ustawia status realizacji (oczekuje, w toku,
+zrealizowane, anulowane). Usługi automatyczne, jak saldo godzin, są oznaczane
+jako zrealizowane od razu po utworzeniu salda; usługi wymagające obsługi ręką
+zostają przy statusie "oczekuje", żeby szkoła mogła się nimi zająć.
 
 Lista zamówień w Finansach zaczyna się od najnowszego zakupu (data płatności,
 a przy nieopłaconym zamówieniu data jego złożenia). Kliknięcie nagłówka „Daty”

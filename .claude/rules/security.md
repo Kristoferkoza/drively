@@ -20,8 +20,9 @@ is the single source for secrets and data handling; nothing repeats it.
   third-party code on this machine.
 - Migrations and `seed_demo_data` may run against the local development
   database without asking; preparing data before a QA session is the expected
-  use. So may `import_theory_questions` of the official catalog already in
-  `apps/backend/.local-import/`, which the seed refuses to run without. A
+  use. So may `import_sample_theory_questions`, or `import_theory_questions` of an
+  official catalog already in `apps/backend/.local-import/`; the seed refuses to
+  run without questions. A
   production or unidentified database requires approval, and which one you are
   pointed at is confirmed, never assumed. Seed and migrations reset state and
   have no dry run.

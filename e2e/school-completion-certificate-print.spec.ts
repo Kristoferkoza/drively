@@ -6,7 +6,9 @@ import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 // L26-DOC-07 slice 2/2: art. 27 allows electronic course records except the
 // certificate, so the printed sheet is the only form the law recognises. The
 // demo seed issues one for the student who meets every statutory condition.
-test("an issued certificate opens as a printable document", async ({ page }) => {
+test("an issued certificate opens as a printable document", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "owner");
@@ -25,7 +27,10 @@ test("an issued certificate opens as a printable document", async ({ page }) => 
   await page.waitForURL("**/zaswiadczenie");
 
   await expect(
-    page.getByRole("heading", { level: 2, name: "Zaświadczenie o ukończeniu szkolenia" }),
+    page.getByRole("heading", {
+      level: 2,
+      name: "Zaświadczenie o ukończeniu szkolenia",
+    }),
   ).toBeVisible();
   await expect(page.getByText("art. 27 ust. 4-5")).toBeVisible();
   // L26-DOC-09: the sheet names the template version it came from, so two

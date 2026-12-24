@@ -144,11 +144,11 @@ tie-break; rows built in Python (payments, workload) go through `sort_rows`
 (`apps/backend/apps/common/row_sorting.py`), which keeps empty values last in
 both directions. The keys per endpoint:
 
-| Endpoint | `sortBy` keys | Default |
-|---|---|---|
-| `memberships/<school>/finances/` and `finances/export/` | `amount`, `seller`, `paid-at`, `outstanding` | newest payment first |
-| `memberships/<school>/service-orders/` | `purchased`, `amount` | `purchased-desc` |
-| `memberships/<school>/staff/workload/` | `available`, `scheduled`, `free-hours`, `queue` | `free-hours-desc` |
+| Endpoint                                                | `sortBy` keys                                   | Default              |
+| ------------------------------------------------------- | ----------------------------------------------- | -------------------- |
+| `memberships/<school>/finances/` and `finances/export/` | `amount`, `seller`, `paid-at`, `outstanding`    | newest payment first |
+| `memberships/<school>/service-orders/`                  | `purchased`, `amount`                           | `purchased-desc`     |
+| `memberships/<school>/staff/workload/`                  | `available`, `scheduled`, `free-hours`, `queue` | `free-hours-desc`    |
 
 `service-orders/` also takes `dateFrom` and `dateTo` (`YYYY-MM-DD`, inclusive)
 over the purchase date, the payment date or the creation date of an unpaid order.

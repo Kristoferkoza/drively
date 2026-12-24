@@ -1,17 +1,17 @@
 # Logowanie i rejestracja
 
-Pozwala zalozyc konto, zalogowac sie - e-mailem albo przez Google lub Facebook -
-potwierdzic adres e-mail i odzyskac dostep po zapomnianym hasle.
+Pozwala założyć konto, zalogować się - e-mailem albo przez Google lub Facebook -
+potwierdzić adres e-mail i odzyskać dostęp po zapomnianym haśle.
 
-## Zakladanie konta
+## Zakładanie konta
 
-Rejestracja przebiega w kilku krokach. Uzytkownik podaje:
+Rejestracja przebiega w kilku krokach. Użytkownik podaje:
 
-- **imie i nazwisko**,
-- **date urodzenia**,
+- **imię i nazwisko**,
+- **datę urodzenia**,
 - **adres e-mail** i **numer telefonu**,
-- **haslo** wraz z jego potwierdzeniem,
-- **zgody** - potwierdzenie poprawnosci danych oraz akceptacje regulaminu i polityki prywatnosci.
+- **hasło** wraz z jego potwierdzeniem,
+- **zgody** - potwierdzenie poprawności danych oraz akceptacje regulaminu i polityki prywatności.
 
 Trzeci krok nazywa się „Zgody” i na pasku kroków, i w nagłówku. Rejestracja i
 ekrany odzyskiwania dostępu (`/zapomnialem-hasla`, `/sprawdz-email`) mają jedno
@@ -19,9 +19,9 @@ wyjście do logowania, w nagłówku ekranu; na rejestracji i `/sprawdz-email`
 zachowuje ono adres powrotu (`next`). Pierwszy krok rejestracji nie ma więc przycisku „Powrót”, a pod
 formularzami nie ma drugiego linku „Zaloguj się”.
 
-Po zalozeniu konta uzytkownik trafia na ekran z prosba o sprawdzenie skrzynki -
-na podany adres wysylamy wiadomosc weryfikacyjna. Gdy e-mail jest juz zajety albo
-dane sa niepoprawne, formularz pokazuje czytelny komunikat.
+Po założeniu konta użytkownik trafia na ekran z prośbą o sprawdzenie skrzynki -
+na podany adres wysyłamy wiadomość weryfikacyjna. Gdy e-mail jest już zajęty albo
+dane są niepoprawne, formularz pokazuje czytelny komunikat.
 
 Gdy wiadomości weryfikacyjnej nie da się wysłać (poczta chwilowo niedostępna),
 rejestracja **nie kończy się sukcesem**: formularz prosi o ponowną próbę za
@@ -84,8 +84,8 @@ przeglądarkę już teraz.
 
 ## Logowanie
 
-Uzytkownik loguje sie adresem e-mail i haslem. Po poprawnym zalogowaniu trafia na
-swoja strone glowna. Bledne dane koncza sie komunikatem o nieprawidlowym
+Użytkownik loguje się adresem e-mail i hasłem. Po poprawnym zalogowaniu trafia na
+swoją stronę główną. Błędne dane kończą się komunikatem o nieprawidłowym
 logowaniu.
 
 **Wielkość liter w adresie nie ma znaczenia.** Każde konto zapisuje adres
@@ -101,34 +101,34 @@ szerokości to ten sam adres, to samo konto i ten sam limit co zapisana zwykłym
 literami, a domena z polskimi znakami jest zapisana jako `xn--…`. Tak samo
 liczą panel szkoły i import listy kursantów.
 
-Na stronach publicznych logowanie jest w naglowku obok „Załóż konto”. Na
-telefonie (ponizej 640 px) obok przycisku rejestracji nie ma na nie miejsca, wiec
-„Zaloguj się” jest w menu otwieranym ikona w naglowku. Zalogowany uzytkownik
+Na stronach publicznych logowanie jest w nagłówku obok „Załóż konto”. Na
+telefonie (poniżej 640 px) obok przycisku rejestracji nie ma na nie miejsca, więc
+„Zaloguj się” jest w menu otwieranym ikona w nagłówku. Zalogowany użytkownik
 widzi zamiast tego „Wróć do panelu” (na telefonie „Panel”).
 
-Jesli konto istnieje, ale adres e-mail nie zostal jeszcze potwierdzony,
-uzytkownik trafia na ekran weryfikacji e-mail, gdzie moze poprosic o ponowna
-wiadomosc.
+Jeśli konto istnieje, ale adres e-mail nie został jeszcze potwierdzony,
+użytkownik trafia na ekran weryfikacji e-mail, gdzie może poprosić o ponowna
+wiadomość.
 
 ## Logowanie przez Google i Facebook
 
-Na stronie logowania sa przyciski **Zaloguj przez Google** i **Zaloguj przez
-Facebook** - dzialaja zarowno do logowania, jak i do zakladania konta. Gdy
-logowanie zewnetrzne jest chwilowo niedostepne, przycisk pokazuje sie jako
-nieaktywny, a sama strona logowania dziala normalnie.
+Na stronie logowania są przyciski **Zaloguj przez Google** i **Zaloguj przez
+Facebook** - działają zarówno do logowania, jak i do zakładania konta. Gdy
+logowanie zewnętrzne jest chwilowo niedostępne, przycisk pokazuje się jako
+nieaktywny, a sama strona logowania działa normalnie.
 
-- **Istniejace konto** - jesli konto jest juz polaczone z Google lub Facebookiem, uzytkownik wchodzi od razu.
-- **Nowe konto** - przy pierwszym logowaniu przez Google lub Facebook uzytkownik uzupelnia krotki formularz. Adres e-mail pochodzi od dostawcy i nie mozna go zmienic, imie i nazwisko sa juz wypelnione, jesli dostawca je przekazal, a uzytkownik dodaje date urodzenia i numer telefonu oraz akceptuje regulamin i polityke prywatnosci. Konto zalozone w ten sposob ma od razu potwierdzony e-mail - osobna weryfikacja nie jest potrzebna.
+- **Istniejące konto** - jeśli konto jest już połączone z Google lub Facebookiem, użytkownik wchodzi od razu.
+- **Nowe konto** - przy pierwszym logowaniu przez Google lub Facebook użytkownik uzupełnia krótki formularz. Adres e-mail pochodzi od dostawcy i nie można go zmienić, imię i nazwisko są już wypełnione, jeśli dostawca je przekazał, a użytkownik dodaje datę urodzenia i numer telefonu oraz akceptuje regulamin i politykę prywatności. Konto założone w ten sposób ma od razu potwierdzony e-mail - osobna weryfikacja nie jest potrzebna.
 
 ## Weryfikacja adresu e-mail
 
-Po rejestracji na podany adres trafia wiadomosc z linkiem potwierdzajacym. Na
-ekranie weryfikacji uzytkownik moze wyslac wiadomosc jeszcze raz, gdyby ta nie
-dotarla. Klikniecie linku potwierdza adres i pozwala przejsc do logowania.
-Nieprawidlowy lub przeterminowany link konczy sie komunikatem.
-Otwarty bez adresu, na przyklad z wygaslego linku, ekran nie twierdzi, ze link
-wyslano: prosi o adres e-mail i wysyla na niego nowy link potwierdzajacy, a
-odpowiedz jest taka sama bez wzgledu na to, czy konto istnieje.
+Po rejestracji na podany adres trafia wiadomość z linkiem potwierdzającym. Na
+ekranie weryfikacji użytkownik może wysłać wiadomość jeszcze raz, gdyby ta nie
+dotarła. Kliknięcie linku potwierdza adres i pozwala przejść do logowania.
+Nieprawidłowy lub przeterminowany link kończy się komunikatem.
+Otwarty bez adresu, na przykład z wygasłego linku, ekran nie twierdzi, że link
+wysłano: prosi o adres e-mail i wysyła na niego nowy link potwierdzający, a
+odpowiedź jest taka sama bez względu na to, czy konto istnieje.
 
 Wiadomości na jeden adres mają limit niezależny od tego, skąd przychodzą
 zapytania: ponowne wysłanie linku weryfikacyjnego i rejestracja na ten sam adres
@@ -138,9 +138,9 @@ cudzym adresem nie blokują jego właścicielowi rejestracji. Po wyczerpaniu lim
 użytkownik dostaje komunikat o zbyt wielu zapytaniach, taki sam dla adresu z kontem
 i bez niego.
 
-Na telefonie stopka ekranow logowania i rejestracji lezy pod formularzem i
-przewija sie razem z nim, wiec nie zaslania przycisku glownego; od szerokosci
-`lg` przewija sie tylko kolumna formularza obok przypietego panelu marki.
+Na telefonie stopka ekranów logowania i rejestracji leży pod formularzem i
+przewija się razem z nim, więc nie zasłania przycisku głównego; od szerokości
+`lg` przewija się tylko kolumna formularza obok przypiętego panelu marki.
 
 ## Zaproszenie od szkoły
 
@@ -175,18 +175,18 @@ zaproszenie.”, bo kursant o żaden reset nie prosił, a nowy link wysyła szko
 Strona sprawdza link od razu przy wejściu: martwy link pokazuje to zdanie i
 „Przejdź do logowania” bez formularza, zanim kursant wpisze hasło.
 
-## Reset hasla
+## Reset hasła
 
-Po wybraniu opcji przypomnienia hasla uzytkownik podaje adres e-mail; adres wpisany
+Po wybraniu opcji przypomnienia hasła użytkownik podaje adres e-mail; adres wpisany
 wcześniej na logowaniu jest już w polu. Przechodzi przez pamięć karty przeglądarki
-(`sessionStorage`), nie przez adres strony, więc nie zostaje w historii ani w logach. Ze wzgledow
-bezpieczenstwa komunikat jest zawsze neutralny - nie zdradza, czy konto o tym
-adresie istnieje - i kieruje uzytkownika do skrzynki. Z otrzymanej wiadomosci
-uzytkownik przechodzi do formularza, w ktorym ustawia nowe haslo i potwierdza je.
-Strona sprawdza link od razu przy wejsciu (osobnym punktem API, ktory linku nie
-zuzywa i ma limit zapytan wspolny na konto z samym ustawieniem hasla).
-Nieprawidlowy lub przeterminowany link pokazuje komunikat i „Poproś o nowy link”
-bez formularza; gdy sprawdzenie sie nie uda (limit, awaria), strona pokazuje
+(`sessionStorage`), nie przez adres strony, więc nie zostaje w historii ani w logach. Ze względów
+bezpieczeństwa komunikat jest zawsze neutralny - nie zdradza, czy konto o tym
+adresie istnieje - i kieruje użytkownika do skrzynki. Z otrzymanej wiadomości
+użytkownik przechodzi do formularza, w którym ustawia nowe hasło i potwierdza je.
+Strona sprawdza link od razu przy wejściu (osobnym punktem API, który linku nie
+zużywa i ma limit zapytań wspólny na konto z samym ustawieniem hasła).
+Nieprawidłowy lub przeterminowany link pokazuje komunikat i „Poproś o nowy link”
+bez formularza; gdy sprawdzenie się nie uda (limit, awaria), strona pokazuje
 formularz, a decyduje zapis.
 
 Każda wiadomość z linkiem (potwierdzenie adresu, reset hasła, zaproszenie

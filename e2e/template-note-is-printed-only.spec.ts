@@ -7,7 +7,9 @@ import { firstSchoolSlug } from "./helpers";
 // "układ roboczy v1 … oczekuje na potwierdzenie praktyków OSK". On paper it dates
 // the layout; on screen a school read it as an internal note. The printout keeps it.
 for (const route of ["operacje/ksiazka-ewidencji", "operacje/zgloszenia"]) {
-  test(`${route} keeps the template line for the printout only`, async ({ page }) => {
+  test(`${route} keeps the template line for the printout only`, async ({
+    page,
+  }) => {
     await signInAs(page, "owner");
     const slug = await firstSchoolSlug(page, "owner");
     await page.goto(`/szkoly/${slug}/${route}`);

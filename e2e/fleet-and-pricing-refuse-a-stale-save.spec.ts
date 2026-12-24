@@ -1,14 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { signInAs } from "./auth-state";
-import { expectNoPageErrors, firstSchoolSlug, trackPageTelemetry } from "./helpers";
+import {
+  expectNoPageErrors,
+  firstSchoolSlug,
+  trackPageTelemetry,
+} from "./helpers";
 
 const STALE = "Ten wpis zmienił się, zanim zapisałeś swoje zmiany.";
 
 // Two tabs of one manager. Both save what they loaded unchanged, so the demo
 // data stays as it was; the first save alone moves the record past the second
 // tab's read.
-const openTwice = async (page: Page, path: (slug: string) => Promise<string>) => {
+const openTwice = async (
+  page: Page,
+  path: (slug: string) => Promise<string>,
+) => {
   await signInAs(page, "owner");
   const url = await path(await firstSchoolSlug(page, "owner"));
   await page.goto(url);
@@ -75,10 +82,7 @@ test.describe("the fleet", () => {
     const telemetry = trackPageTelemetry(page);
     const stale = await openTwice(page, async (slug) => {
       await page.goto(`/szkoly/${slug}/pojazdy/serwis`);
-      await page
-        .getByRole("link", { name: "Zmień termin" })
-        .first()
-        .click();
+      await page.getByRole("link", { name: "Zmień termin" }).first().click();
       await page.waitForURL(/\/pojazdy\?pojazd=[0-9a-f-]{36}$/);
       return page.url();
     });

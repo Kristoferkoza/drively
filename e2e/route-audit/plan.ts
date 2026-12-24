@@ -13,7 +13,11 @@ import path from "node:path";
 const APP_DIR = path.join("apps", "web", "src", "app");
 
 export type Visitor =
-  "anonymous" | "owner" | "office" | "instructor" | "student";
+  | "anonymous"
+  | "owner"
+  | "office"
+  | "instructor"
+  | "student";
 
 /** What the audit expects the address to answer. */
 export type RouteExpectation = "ok" | "disabled";

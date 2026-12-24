@@ -7,7 +7,9 @@ import { PANEL_MUTATION_TIMEOUT, firstSchoolSlug } from "./helpers";
 // used to push it past the right edge of the screen.
 const LONG_SURNAME = "Wielkopolskakowalska".repeat(8).slice(0, 145);
 
-test("a long surname wraps inside the learner card header", async ({ page }) => {
+test("a long surname wraps inside the learner card header", async ({
+  page,
+}) => {
   await signInAs(page, "owner");
   const slug = await firstSchoolSlug(page, "owner");
   // A fresh address every run, so the card opened below is the one created here.
@@ -24,7 +26,9 @@ test("a long surname wraps inside the learner card header", async ({ page }) => 
   await dialog.getByRole("button", { name: "Zapisz kursanta" }).click();
   await expect(dialog).toBeHidden({ timeout: PANEL_MUTATION_TIMEOUT });
 
-  await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
+  await page.goto(
+    `/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`,
+  );
   await page.getByRole("link", { name: "Szczegóły" }).first().click();
   await page.waitForURL("**/kursanci/**");
 

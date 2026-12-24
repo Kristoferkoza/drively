@@ -113,9 +113,9 @@ test("the drawer reaches every section the wide header does", async ({
   ]);
 });
 
-// AUD-68: a school owner is asked for a contact, so the for-schools page offers
-// the lead form instead of learner registration; other public pages keep it.
-test("the for-schools page leads to the lead form instead of registration", async ({
+// The demo has nobody to call a school back, so the page leads to a demo account
+// and the form says so; learner registration is not offered to a school owner.
+test("the for-schools page leads to the demo account and labels its form", async ({
   page,
 }) => {
   for (const width of [360, 1280]) {
@@ -125,10 +125,12 @@ test("the for-schools page leads to the lead form instead of registration", asyn
     await expect(
       page.getByRole("banner").getByRole("link", { name: /Załóż/ }),
     ).toHaveCount(0);
-    const toForm = page.getByRole("link", { name: "Zgłoś szkołę" });
-    await expect(toForm).toBeInViewport();
-    await toForm.click();
-    await expect(page.locator("#zgloszenie")).toBeInViewport();
+    await expect(
+      page.getByRole("link", { name: "Zaloguj się na konto pokazowe" }),
+    ).toBeInViewport();
+    await expect(page.locator("#zgloszenie")).toContainText(
+      "nikt nie oddzwoni",
+    );
   }
 
   await page.goto("/");

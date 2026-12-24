@@ -48,7 +48,6 @@ for (const testCase of cases) {
 }
 
 const vendoredCases = [
-  [".claude/skills/commercial-legal-pl/references/INDEX.md", true],
   [".claude/skills/drively-web/SKILL.md", false],
   [".claude/rules/security.md", false],
 ];

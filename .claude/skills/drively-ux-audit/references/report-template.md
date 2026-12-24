@@ -1,6 +1,6 @@
 # Report and finding format
 
-The report is for the owner, so it is Polish, like `docs/audits/uwagi-wlasciciela.md`.
+The report is for the owner, so it is Polish.
 It is written to `docs/audits/<RRRR-MM-DD>-audyt-ux-<zakres>.md` only in the
 synthesis phase; during the run everything stays under
 `.claude/runtime/ux-audit/<run>/`.

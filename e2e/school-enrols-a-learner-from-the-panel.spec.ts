@@ -52,7 +52,9 @@ test("the office enrols a learner from the roster page", async ({ page }) => {
   // close to a hundred learners and the list is sorted by name, so a new row
   // lands wherever the alphabet puts it. The roster is still the proof the row
   // asks for, the search is only how it is reached.
-  await page.goto(`/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`);
+  await page.goto(
+    `/szkoly/${slug}/kursanci?szukaj=${encodeURIComponent(email)}`,
+  );
   // `.first()` because the roster draws each learner twice, once for the table
   // and once for the card layout a narrow screen gets; only one of them is on
   // screen at a time.

@@ -1,22 +1,21 @@
 # Zgłoszenie szkoły jazdy do Drively
 
-Strona **„Dla szkół jazdy"** (`/dla-szkol-jazdy`) to publiczna powierzchnia dla
-właścicieli ośrodków szkolenia kierowców. Odpowiada na jedno pytanie: czy szkoła
-w ogóle chce wejść na platformę. Nie zakłada konta, nie prosi o NIP ani o
-cennik - zbiera tyle, ile potrzeba, żeby oddzwonić.
+Strona **„Dla szkół jazdy"** (`/dla-szkol-jazdy`) pokazuje właścicielowi ośrodka
+szkolenia kierowców, co z papierowej pracy przejmuje system, i ma formularz
+zgłoszenia szkoły. Formularz nie zakłada konta i nie prosi o NIP ani o cennik.
+
+> Drively jest projektem demonstracyjnym, więc strona mówi wprost, że nikt nie
+> oddzwoni, i prosi o zmyślone dane. Cały proces po stronie zespołu działa: to
+> zgłoszenie można przejść do końca w panelu administratora.
 
 Nie mylić z leadem **kursanta** do szkoły - to inny kierunek i inna funkcja.
 
 ## Co widzi właściciel szkoły
 
-Landing z obietnicą dla szkoły (kursanci bez abonamentu, system bezpłatny do
-końca 2027, potem odpłatny z trzymiesięcznym wyprzedzeniem, bez podanej kwoty,
-koniec przepisywania danych) i formularz kontaktowy. Ten sam termin i to samo
-następstwo podają regulamin i polityka zwrotów (od wersji 1.2). Na pierwszym ekranie
-stoi przycisk „Zgłoś szkołę” prowadzący do formularza, a nagłówek tej strony nie
-ma „Załóż konto”, bo właściciela szkoły prosimy o kontakt, nie o konto kursanta. Po wysłaniu formularz
-znika, a na jego miejscu pojawia się potwierdzenie z deklaracją kontaktu w
-ciągu jednego dnia roboczego.
+Zestawienie pięciu rzeczy z biurka (karta zajęć, książka ewidencji, grafik, zeszyt
+z wpłatami, teczka kursanta) z tym, co je zastępuje w panelu, przycisk do logowania
+na konto pokazowe i formularz zgłoszenia. Po wysłaniu formularz znika, a na jego
+miejscu pojawia się potwierdzenie.
 
 Formularz pyta o: nazwę szkoły, miasto, osobę kontaktową, telefon, e-mail i
 liczbę instruktorów, opcjonalnie o to, czego szkoła szuka. Wymagana jest zgoda

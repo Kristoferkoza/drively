@@ -38,19 +38,19 @@ Canonical action shape:
 
 ```ts
 const saveEntityMutation = createMutationAction<Input, Result, FormState>({
-    parse: getEntityInput,
-    mutate: saveEntityService,
-    isSuccess: (result) => result.success && Boolean(result.data),
-    failure: ({ result }) => ({ success: false, message: result.error?.message }),
-    revalidate: ({ input }) => [
-        schoolRoutes.dashboard.format({ schoolSlug: input.schoolSlug }),
-    ],
-    success: () => ({ success: true, message: 'ok' }),
-    logLabel: 'saveEntity',
+  parse: getEntityInput,
+  mutate: saveEntityService,
+  isSuccess: (result) => result.success && Boolean(result.data),
+  failure: ({ result }) => ({ success: false, message: result.error?.message }),
+  revalidate: ({ input }) => [
+    schoolRoutes.dashboard.format({ schoolSlug: input.schoolSlug }),
+  ],
+  success: () => ({ success: true, message: "ok" }),
+  logLabel: "saveEntity",
 });
 
 export async function saveEntity(prev: FormState, data: FormData) {
-    return saveEntityMutation(prev, data);
+  return saveEntityMutation(prev, data);
 }
 ```
 
@@ -131,16 +131,16 @@ outcomes once:
 
 ```ts
 export const reserveMyCourseLesson = async (
-    input: ReserveMyCourseLesson,
+  input: ReserveMyCourseLesson,
 ): Promise<MyCourseLessonReservationMutationResult> => {
-    const response = await api.post(path, payload);
+  const response = await api.post(path, payload);
 
-    return readMutation(response, {
-        key: 'lesson',
-        parse: (raw) => rawDrivingLessonSchema.parse(raw),
-        fallbackMessage: 'Nie udało się zarezerwować jazdy.',
-        failureCode: 'MY_COURSE_LESSON_RESERVATION_FAILED',
-    });
+  return readMutation(response, {
+    key: "lesson",
+    parse: (raw) => rawDrivingLessonSchema.parse(raw),
+    fallbackMessage: "Nie udało się zarezerwować jazdy.",
+    failureCode: "MY_COURSE_LESSON_RESERVATION_FAILED",
+  });
 };
 ```
 
@@ -198,8 +198,13 @@ RHF forms compose it through `InputFormField`; use `TimeRangeFormFields` for
 paired from/to inputs. Keep time-to-payload conversion in the schema or action.
 
 ```tsx
-<InputFormField control={form.control} name="startTime"
-    label="Godzina" inputComponent={TimeInput} required />
+<InputFormField
+  control={form.control}
+  name="startTime"
+  label="Godzina"
+  inputComponent={TimeInput}
+  required
+/>
 ```
 
 ## Static table
@@ -227,10 +232,10 @@ its domain icon (`GraduationCap` for courses, `ShoppingBag` for services).
 
 ```tsx
 export const paymentColumns = [
-    createColumn<Payment>({
-        header: 'Kursant',
-        cell: (payment) => <span>{payment.studentName}</span>,
-    }),
+  createColumn<Payment>({
+    header: "Kursant",
+    cell: (payment) => <span>{payment.studentName}</span>,
+  }),
 ];
 ```
 
@@ -245,7 +250,9 @@ Use the most direct form for the branch:
 - Group `||` before `&&`: `(title || description) && (...)`.
 
 ```tsx
-{exam.resultNote && <div className="text-xs">{exam.resultNote}</div>}
+{
+  exam.resultNote && <div className="text-xs">{exam.resultNote}</div>;
+}
 ```
 
 ## School panel conventions

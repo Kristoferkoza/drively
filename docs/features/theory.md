@@ -1,8 +1,8 @@
 # Nauka teorii
 
-> **Moduł działa, jeden wyjątek do 2027.** Kupno dostępu w Cenniku jest
-> zgaszone razem z checkoutem (`PRODUCT.md` §13). Do końca 2026 czasowy dostęp
-> do teorii nadaje biuro szkoły, co buduje wiersz `PANEL-04`. Sama nauka,
+> **Moduł działa, z jednym wyjątkiem.** Kupno dostępu w Cenniku jest
+> domyślnie wyłączone razem z checkoutem (`PRODUCT.md` §13). Czasowy dostęp
+> do teorii nadaje wtedy biuro szkoły. Sama nauka,
 > egzaminy próbne i praca nad błędami działają bez zmian.
 
 Nauka teorii pozwala kursantowi przygotować się do egzaminu teoretycznego:
@@ -58,7 +58,7 @@ przechodzi na pierwszą odpowiedź.
 
 ## Skąd bierze się pełny dostęp
 
-Pełny dostęp do teorii można mieć na dwa sposoby, a do 2027 realny jest tylko
+Pełny dostęp do teorii można mieć na dwa sposoby, a domyślnie działa tylko
 drugi, bo płatności w Drively są wyłączone.
 
 Pierwszy to zakup w Drively: dostęp trwa tyle, ile wykupiony plan. Cennik i

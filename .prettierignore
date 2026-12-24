@@ -9,4 +9,3 @@ node_modules
 # these stay out of code formatting. Product docs (docs/features,
 # docs/development) remain formatted.
 docs/backlog/
-docs/superpowers/

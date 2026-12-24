@@ -1,10 +1,9 @@
 # Language convention (PL vs EN)
 
-The owner decided this on 2026-07-16 and 2026-07-17; `L26-STD-01` to
-`L26-STD-05` carried it out. This document is the standing source of truth and
-turns those decisions into executable rules for new code across `apps/backend`,
+Decided on 2026-07-16 and 2026-07-17. This document is the standing source of
+truth and turns those decisions into executable rules for new code across `apps/backend`,
 `apps/web` and `apps/mobile`. It is forward-only: the one-off sweep of existing code against it is
-done, and its decisions are recorded in `docs/backlog/decyzje-2026.md`.
+done, and its decisions are recorded in `docs/decisions/2026-decyzje-projektowe.md`.
 
 ## Summary
 
@@ -18,7 +17,7 @@ done, and its decisions are recorded in `docs/backlog/decyzje-2026.md`.
 - **The whole user-visible URL stays Polish** - route segments and query
   parameters alike (SEO/UX, consistent with public routes). This is a deliberate
   presentation-layer exception; which routes were shortened was decided
-  separately and is recorded in `docs/backlog/decyzje-2026.md`, not covered here.
+  separately and is recorded in `docs/decisions/2026-decyzje-projektowe.md`, not covered here.
 - **The API contract is English.** The address bar speaks Polish, the code speaks
   English, and the mapping between them sits at the `server-only` boundary.
 
@@ -85,7 +84,7 @@ half-Polish URL, which is worse than either language on its own.
 
 Route file/folder structure otherwise follows each framework's conventions.
 Which routes keep a uuid rather than a slug was decided separately and is
-recorded in `docs/backlog/decyzje-2026.md`; it is out of scope here.
+recorded in `docs/decisions/2026-decyzje-projektowe.md`; it is out of scope here.
 
 One Polish param name collides with the language: `do` (the `od`/`do` date pair)
 is a JavaScript reserved word, so it survives as a property key but never as a
@@ -108,9 +107,9 @@ So a Polish query param is translated to its English API name at the
 // apps/web/src/app/(dashboard)/szkoly/[slug]/kursanci/page.tsx
 const { szukaj, kategoria, instruktor } = await loadSearchParams(searchParams);
 const students = await getSchoolStudents(uuid, {
-    search: szukaj,          // URL is Polish, API is English
-    category: kategoria,
-    instructor: instruktor,
+  search: szukaj, // URL is Polish, API is English
+  category: kategoria,
+  instructor: instruktor,
 });
 ```
 
@@ -212,11 +211,11 @@ The language split is enforced for one shape of mistake, in each app's own
 test lane: copy that is English end to end, sitting in a position a person
 reads it from (QA-23, after the web guard of 2026-09-04).
 
-| App | Gate | What it reads |
-|---|---|---|
-| `apps/web` | `tests/ui-copy-language.test.ts` (`pnpm nx test web`) | `aria-label`, `aria-description`, `alt`, `title`, `placeholder` |
-| `apps/mobile` | `src/uiCopyLanguage.test.ts` (`pnpm --dir apps/mobile test`) | `accessibilityLabel`, `accessibilityHint`, `alt`, `title`, `placeholder` as props under `app/` and `src/`, and `title:` as an object key (`options={{ title }}` of a router screen) |
-| `apps/backend` | `tests/test_copy_language.py` (`pnpm nx check backend`) | keyword arguments and dictionary keys named `detail`, `message`, `title`, `subject`, `label`, `description`, `error`, `help_text`, `verbose_name`, `note`, `notes`; the message of `ValidationError`, `PermissionDenied`, `NotFound`, `ParseError`, `APIException` and the e-mail delivery errors; `default_error_messages` |
+| App            | Gate                                                         | What it reads                                                                                                                                                                                                                                                                                                               |
+| -------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web`     | `tests/ui-copy-language.test.ts` (`pnpm nx test web`)        | `aria-label`, `aria-description`, `alt`, `title`, `placeholder`                                                                                                                                                                                                                                                             |
+| `apps/mobile`  | `src/uiCopyLanguage.test.ts` (`pnpm --dir apps/mobile test`) | `accessibilityLabel`, `accessibilityHint`, `alt`, `title`, `placeholder` as props under `app/` and `src/`, and `title:` as an object key (`options={{ title }}` of a router screen)                                                                                                                                         |
+| `apps/backend` | `tests/test_copy_language.py` (`pnpm nx check backend`)      | keyword arguments and dictionary keys named `detail`, `message`, `title`, `subject`, `label`, `description`, `error`, `help_text`, `verbose_name`, `note`, `notes`; the message of `ValidationError`, `PermissionDenied`, `NotFound`, `ParseError`, `APIException` and the e-mail delivery errors; `default_error_messages` |
 
 All three are a word list, not a language detector, and all three stay quiet
 on a single borrowed word (PDF, SMS, WORD), because one word is not a

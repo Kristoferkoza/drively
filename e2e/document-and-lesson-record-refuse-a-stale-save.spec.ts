@@ -36,7 +36,9 @@ test("a lesson record opened before a colleague's save refuses to overwrite it",
   const refused = await editFirstLessonRecord(stale);
 
   await first.getByRole("button", { name: "Zapisz dokumentację" }).click();
-  await expect(first.getByText("Dokumentacja jazdy została zapisana.")).toBeVisible();
+  await expect(
+    first.getByText("Dokumentacja jazdy została zapisana."),
+  ).toBeVisible();
 
   await refused.getByRole("button", { name: "Zapisz dokumentację" }).click();
   await expect(refused.getByText(STALE)).toBeVisible();
@@ -47,7 +49,9 @@ test("a lesson record opened before a colleague's save refuses to overwrite it",
   // The first tab took the saved record as its new read, so it saves again.
   await first.getByRole("button", { name: "Edytuj" }).click();
   await first.getByRole("button", { name: "Zapisz dokumentację" }).click();
-  await expect(first.getByText("Dokumentacja jazdy została zapisana.")).toBeVisible();
+  await expect(
+    first.getByText("Dokumentacja jazdy została zapisana."),
+  ).toBeVisible();
   await expect(first.getByText(STALE)).toHaveCount(0);
 
   expectNoPageErrors(telemetry);
@@ -73,7 +77,9 @@ test("a document opened before a colleague's review refuses to overwrite it", as
   const refused = await openFirstDocument(stale);
 
   await first.getByRole("button", { name: "Zapisz" }).click();
-  await expect(page.getByText("Status dokumentu został zaktualizowany.")).toBeVisible();
+  await expect(
+    page.getByText("Status dokumentu został zaktualizowany."),
+  ).toBeVisible();
 
   await refused.getByRole("button", { name: "Zapisz" }).click();
   await expect(stale.getByText(STALE)).toBeVisible();

@@ -7,7 +7,7 @@ Everything the product sends leaves through one channel, configured by
   and drained by the scheduled command below. Without a provider they are
   marked `skipped` with the reason: nothing is broken, nothing is silently lost,
   and "we never sent it" always has an answer.
-- **Account mail.** Address verification and password reset. These *are* the
+- **Account mail.** Address verification and password reset. These _are_ the
   account, so a message that does not leave raises `EmailDeliveryError` and the
   API answers `503` with a Polish message instead of reporting success. A
   registration whose verification mail fails also rolls the account back, so the
@@ -15,10 +15,10 @@ Everything the product sends leaves through one channel, configured by
 
 ## Choosing the road out
 
-| `EMAIL_PROVIDER` | What it uses | When to pick it |
-|---|---|---|
+| `EMAIL_PROVIDER` | What it uses                                                            | When to pick it                                                                        |
+| ---------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `smtp` (default) | `django.core.mail`, that is `EMAIL_BACKEND` and the `EMAIL_HOST` family | Any provider with an SMTP relay, which is all of them. Console backend in development. |
-| `resend` | the REST adapter in `apps/users/services/email_delivery.py` | Resend specifically, when the per-message provider id is worth a vendor client. |
+| `resend`         | the REST adapter in `apps/users/services/email_delivery.py`             | Resend specifically, when the per-message provider id is worth a vendor client.        |
 
 **The process refuses to start when the channel cannot send.**
 `config/startup_checks.py` raises `ImproperlyConfigured` for a provider name
@@ -30,8 +30,8 @@ without `RESEND_WEBHOOK_SECRET`. Every one of those used to look like a working
 deployment that sent nothing, or that sent and never heard a bounce.
 
 The provider decision behind the default is recorded in
-`docs/backlog/decyzje-2026.md` (`L26-KOM-02`, Resend through the standard
-library; `L26-ONB-02`, the purchase of a transactional provider deferred).
+`docs/decisions/2026-decyzje-projektowe.md` (Resend through the standard
+library, no SDK).
 
 ## SMTP setup (`EMAIL_PROVIDER=smtp`)
 
@@ -53,14 +53,14 @@ that part is the same whichever road the message takes.
 
 1. **Create a Resend account** at <https://resend.com>. The free tier covers
    3 000 e-mails per month, which is well above what a single school sends.
-2. **Verify the sending domain.** In Resend, open *Domains → Add Domain*, enter
+2. **Verify the sending domain.** In Resend, open _Domains → Add Domain_, enter
    the domain you send from (for example `drively.pl`), and add the DNS records
    it shows (SPF, DKIM, and the return-path CNAME) at your DNS provider.
    Verification usually completes within minutes.
-   *Skipping this step is possible for testing*. Resend allows sending from
+   _Skipping this step is possible for testing_. Resend allows sending from
    `onboarding@resend.dev` to your own address only.
-3. **Create an API key**: *API Keys → Create API Key*, permission `Sending
-   access`. Copy it once; Resend will not show it again.
+3. **Create an API key**: _API Keys → Create API Key_, permission `Sending
+access`. Copy it once; Resend will not show it again.
 4. **Put the key in the environment**, never in the repository:
 
    ```bash
@@ -77,6 +77,7 @@ that part is the same whichever road the message takes.
 
    `NOTIFICATION_EMAIL_FROM` must use the domain verified in step 2, otherwise
    the provider rejects the message.
+
 5. **Restart the backend** so the new environment is read:
    `podman compose restart backend`.
 6. **Send the queue once** and read the summary:
@@ -90,6 +91,7 @@ that part is the same whichever road the message takes.
    still holds for a later pass (the batch cap leaves due rows behind) and how
    many of those are waiting out a retry (`scheduled_at` in the future), so a
    pass with nothing failed and something left does not read as all clear.
+
 7. **Do not schedule it.** The `scheduler` service already runs this command
    every five minutes through `run_scheduled_tasks`, so a second timer is not
    redundancy, it is double delivery: draining does not lock the row
@@ -124,7 +126,7 @@ sending domain's reputation for nothing. Two tables close that gap:
   stays suppressed for every school that might otherwise send to it.
 
 **The webhook.** Resend posts to `POST /api/v1/auth/email-events/resend/`
-(configure it in the Resend dashboard, *Webhooks → Add Endpoint*, subscribed
+(configure it in the Resend dashboard, _Webhooks → Add Endpoint_, subscribed
 to `email.bounced`, `email.complained`, `email.delivery_delayed`,
 `suppression.added` and `suppression.removed`). The request is signed through
 Svix (`svix-id`, `svix-timestamp`, `svix-signature` headers), verified in
@@ -139,19 +141,19 @@ and complaints would never be attributed to anything.
 
 **What each event does** (`apps/users/services/email_suppression.py`):
 
-| Event | Effect |
-|---|---|
-| `email.bounced` | Suppresses the address immediately (`reason=hard_bounce`). Resend limits this event to permanent rejections; there is no separate "soft" `email.bounced`. |
-| `email.complained` | Suppresses the address immediately (`reason=complaint`). A spam complaint is never treated more leniently than a bounce. |
-| `email.delivery_delayed` | A temporary signal (full mailbox, transient server error), not a bounce by itself. Counted toward the threshold below. |
-| `suppression.added` (`origin=manual`) | Suppresses the address if it is not already tracked (`reason=manual`), so a manual addition in Resend's own dashboard is honoured here too. |
-| `suppression.removed` | Lifts an existing suppression (sets `released_at`). This is the only way besides Django admin to un-suppress an address. |
+| Event                                 | Effect                                                                                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `email.bounced`                       | Suppresses the address immediately (`reason=hard_bounce`). Resend limits this event to permanent rejections; there is no separate "soft" `email.bounced`. |
+| `email.complained`                    | Suppresses the address immediately (`reason=complaint`). A spam complaint is never treated more leniently than a bounce.                                  |
+| `email.delivery_delayed`              | A temporary signal (full mailbox, transient server error), not a bounce by itself. Counted toward the threshold below.                                    |
+| `suppression.added` (`origin=manual`) | Suppresses the address if it is not already tracked (`reason=manual`), so a manual addition in Resend's own dashboard is honoured here too.               |
+| `suppression.removed`                 | Lifts an existing suppression (sets `released_at`). This is the only way besides Django admin to un-suppress an address.                                  |
 
 **Soft failures escalate after three distinct messages.** Repeated
 `email.delivery_delayed` events for **different** `provider_message_id`
 values, without a confirmed `email.delivered` between them, within a 30-day
 window, suppress the address the same way a hard bounce does
-(`reason=repeated_soft_failure`). Retries of the *same* message's own
+(`reason=repeated_soft_failure`). Retries of the _same_ message's own
 delivery attempt do not count more than once - the count is of unresolved
 messages, not of events. An address that eventually delivers resets the
 streak. (Owner-confirmed starting point, 2026-08-27: the threshold and window
@@ -170,7 +172,7 @@ Registration treats `EmailSuppressedError` like any other delivery failure
 and answers `503`, because the spec's owner-confirmed decision is that a
 brand-new registration on a suppressed address deserves an early, readable
 error rather than a silent loop. Password reset and e-mail verification
-catch it *separately* and answer with the same neutral response they already
+catch it _separately_ and answer with the same neutral response they already
 give for an address with no account at all: answering `503` only when an
 account exists would turn the suppression list into an account-existence
 oracle, exactly what those two endpoints' neutral responses exist to prevent.
@@ -217,12 +219,12 @@ means real messages go to addresses nobody reads.
 
 ## What each delivery status means
 
-| Status | Meaning |
-|---|---|
-| `pending` | Waiting for the next run of the command. If `scheduled_at` is in the future it is waiting out a retry, and `error_message` says which attempt failed and why. |
-| `delivered` | The provider accepted the message; `provider_message_id` holds Resend's id, or the `Message-ID` the message went out with over SMTP (Django's backend reports no provider id). |
-| `skipped` | Nothing was attempted, and `error_message` says why (no key, no sender, recipient without an address). Not an error. |
-| `failed` | Final. Either the provider rejected the message outright, or four attempts (over about an hour for a broken provider, over up to four days for a spent daily quota) all found it unreachable. `error_message` says which. |
+| Status      | Meaning                                                                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pending`   | Waiting for the next run of the command. If `scheduled_at` is in the future it is waiting out a retry, and `error_message` says which attempt failed and why.                                                             |
+| `delivered` | The provider accepted the message; `provider_message_id` holds Resend's id, or the `Message-ID` the message went out with over SMTP (Django's backend reports no provider id).                                            |
+| `skipped`   | Nothing was attempted, and `error_message` says why (no key, no sender, recipient without an address). Not an error.                                                                                                      |
+| `failed`    | Final. Either the provider rejected the message outright, or four attempts (over about an hour for a broken provider, over up to four days for a spent daily quota) all found it unreachable. `error_message` says which. |
 
 ## What the message carries
 

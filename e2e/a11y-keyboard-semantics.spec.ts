@@ -160,7 +160,7 @@ test("landing sections point aria-labelledby at existing headings", async ({
 }) => {
   await page.goto("/");
 
-  for (const id of ["features-title", "how-it-works-title"]) {
+  for (const id of ["relay-title", "question-title", "demo-title"]) {
     const heading = page.locator(`#${id}`);
     await expect(heading, `brak nagłówka #${id}`).toHaveCount(1);
     const section = page.locator(`section[aria-labelledby="${id}"]`);

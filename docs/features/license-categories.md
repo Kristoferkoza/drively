@@ -22,9 +22,9 @@ wiek („od X lat").
 
 ## Wybór kategorii
 
-> **Ta strona wraca w 2027 razem z wyszukiwarką** (`PRODUCT.md` §13). W
-> pilocie kategoria jest etykietą: nie jest odnośnikiem i nigdzie sama nie
-> prowadzi. Opis niżej to zachowanie ekranu wyboru, a nie droga dostępna dziś.
+> **Ta strona działa razem z wyszukiwarką**, domyślnie wyłączoną (`PRODUCT.md` §13). Bez
+> niej kategoria jest etykietą: nie jest odnośnikiem i nigdzie sama nie
+> prowadzi. Opis niżej to zachowanie ekranu wyboru, a nie domyślna droga.
 
 Wyszukiwanie szkoły zaczyna się od strony wyboru kategorii - dopóki użytkownik
 jej nie wskaże, lista szkół nie pokazuje wyników. Każda kategoria to osobna

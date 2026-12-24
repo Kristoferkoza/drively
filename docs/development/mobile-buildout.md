@@ -49,11 +49,11 @@ So the **non-visual** layers are what may be shared, and UI stays per platform.
 
 ### What to share, three tiers
 
-| Tier | Share? | What | Why it's safe |
-|------|--------|------|---------------|
-| **1, share on first duplication** | ✅ now | TypeScript DTO/types, **Zod schemas**, domain constants/enums, pure formatters (money PLN, dates, phone), API **endpoint path builders**, React Query **query-key factories** | Pure TS, zero platform/framework imports, identical on both sides |
-| **2, share only once it clearly pays** | ⚠️ later | Platform-agnostic React Query **hooks** (with the fetch client injected per platform), validation/business rules that outgrow a single schema | Shareable but adds indirection; wait until the same hook exists on both sides |
-| **3, never share** | ❌ | UI components, styling, navigation, the **HTTP client itself** (web = `drively_*` cookies via `proxy.ts`; mobile = `Authorization: Bearer` + SecureStore), platform APIs | Fundamentally platform-specific |
+| Tier                                   | Share?   | What                                                                                                                                                                          | Why it's safe                                                                 |
+| -------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **1, share on first duplication**      | ✅ now   | TypeScript DTO/types, **Zod schemas**, domain constants/enums, pure formatters (money PLN, dates, phone), API **endpoint path builders**, React Query **query-key factories** | Pure TS, zero platform/framework imports, identical on both sides             |
+| **2, share only once it clearly pays** | ⚠️ later | Platform-agnostic React Query **hooks** (with the fetch client injected per platform), validation/business rules that outgrow a single schema                                 | Shareable but adds indirection; wait until the same hook exists on both sides |
+| **3, never share**                     | ❌       | UI components, styling, navigation, the **HTTP client itself** (web = `drively_*` cookies via `proxy.ts`; mobile = `Authorization: Bearer` + SecureStore), platform APIs      | Fundamentally platform-specific                                               |
 
 **Design tokens are not shared code.** The web keeps its colour tokens as CSS
 variables in `apps/web/src/app/globals.css`; mobile reads its own from
@@ -85,7 +85,7 @@ differ.
 
 Do **not** pre-build `libs/shared/*`. The trigger is concrete: **the moment a mobile
 screen needs a type, schema or util that already exists in `apps/web`** (or the
-other way round), extract *that one thing* to `libs/shared/<domain>` and import it
+other way round), extract _that one thing_ to `libs/shared/<domain>` and import it
 from both. The extraction is its own pull request. Until then, a rule that
 genuinely has to exist on both sides gets one named home per app and a
 `scripts/claude/validate-*-parity.mjs` that fails when the two drift (root

@@ -43,5 +43,7 @@ test("the course checkout offers no instructor and claims none is missing", asyn
   await page.waitForURL(/\/wyszukiwarka\/kursy\//);
 
   await expect(page.getByText(/Brak instruktorów/)).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Wybierz instruktora" })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: "Wybierz instruktora" }),
+  ).toHaveCount(0);
 });

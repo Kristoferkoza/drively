@@ -1,65 +1,65 @@
 # Powiadomienia
 
-Powiadomienia zbieraja w jednym miejscu wazne zdarzenia na koncie - platnosci,
-jazdy i nowosci w Strefie kierowcy. Strona: **Powiadomienia**.
+Powiadomienia zbierają w jednym miejscu ważne zdarzenia na koncie - płatności,
+jazdy i nowości w Strefie kierowcy. Strona: **Powiadomienia**.
 
-## Jakie powiadomienia dostaje uzytkownik
+## Jakie powiadomienia dostaje użytkownik
 
-- **Platnosci** - status platnosci, zwrot pieniedzy, sprawy subskrypcji i reklamacji.
-- **Przypomnienia o jazdach** - o nadchodzacej jezdzie (np. "Twoja jazda rozpocznie sie jutro").
-- **Przypomnienia o terminach** - prywatne przypomnienia kierowcy, ktore sam sobie ustawiles.
-- **Strefa kierowcy - aktualnosci prawne** - nowe aktualnosci pasujace do zapisanych powiadomien. Wazne zmiany przychodza jako pilne, wyroznione ostrzezeniem.
+- **Płatności** - status płatności, zwrot pieniędzy, sprawy subskrypcji i reklamacji.
+- **Przypomnienia o jazdach** - o nadchodzącej jeździe (np. "Twoja jazda rozpocznie się jutro").
+- **Przypomnienia o terminach** - prywatne przypomnienia kierowcy, które sam sobie ustawiłeś.
+- **Strefa kierowcy - aktualności prawne** - nowe aktualności pasujące do zapisanych powiadomień. Ważne zmiany przychodzą jako pilne, wyróżnione ostrzeżeniem.
 
-Kazde powiadomienie ma tytul i tresc, a jesli jest dokad przejsc - przycisk
-prowadzacy prosto do sprawy (np. do kursu, aktualnosci prawnej albo listy przypomnien).
-Niektore pokazuja tez nazwe szkoly. Powiadomienie o egzaminie otwiera zakladke
-Egzaminy kursu, a decyzja o zgloszeniu do Strefy kierowcy otwiera opublikowany
-material albo aktualnosc; odrzucone lub do poprawy prowadzi do Strefy kierowcy,
-bo osobnego ekranu wlasnych zgloszen jeszcze nie ma. Kazdy adres, pod ktory
-prowadzi powiadomienie, jest sprawdzany testem wobec stron, ktore web
+Każde powiadomienie ma tytuł i treść, a jeśli jest dokąd przejść - przycisk
+prowadzący prosto do sprawy (np. do kursu, aktualności prawnej albo listy przypomnień).
+Niektóre pokazują też nazwę szkoły. Powiadomienie o egzaminie otwiera zakładkę
+Egzaminy kursu, a decyzja o zgłoszeniu do Strefy kierowcy otwiera opublikowany
+materiał albo aktualność; odrzucone lub do poprawy prowadzi do Strefy kierowcy,
+bo osobnego ekranu własnych zgłoszeń jeszcze nie ma. Każdy adres, pod który
+prowadzi powiadomienie, jest sprawdzany testem wobec stron, które web
 faktycznie ma.
 
-## Skrzynka powiadomien
+## Skrzynka powiadomień
 
-Powiadomienia sa pogrupowane wg daty: dzisiaj, wczoraj, ostatnie 7 dni, ostatnie
-30 dni i starsze. Gdy jest ich duzo, dzielimy je na strony. Kiedy skrzynka jest
-pusta, widac czytelna informacje zamiast pustej listy.
+Powiadomienia są pogrupowane wg daty: dzisiaj, wczoraj, ostatnie 7 dni, ostatnie
+30 dni i starsze. Gdy jest ich dużo, dzielimy je na strony. Kiedy skrzynka jest
+pusta, widać czytelną informację zamiast pustej listy.
 
-Liczba nieprzeczytanych pokazuje sie jako plakietka w nawigacji - w bocznym menu
-i na dolnym pasku na telefonie. Plakietka aktualizuje sie od razu, gdy cos przeczytasz.
+Liczba nieprzeczytanych pokazuje się jako plakietka w nawigacji - w bocznym menu
+i na dolnym pasku na telefonie. Plakietka aktualizuje się od razu, gdy coś przeczytasz.
 
 ## Czytanie i oznaczanie
 
-- Klikniecie powiadomienia oznacza je jako przeczytane i przenosi do powiazanej sprawy.
+- Kliknięcie powiadomienia oznacza je jako przeczytane i przenosi do powiązanej sprawy.
   W aplikacji mobilnej kursant trafia na ekran natywny: kurs z jego jazdami,
-  wiadomosciami i egzaminami, platnosc, platnosci i preferencje w profilu oraz
-  strefe kierowcy (lista, aktualnosci, wpis). Sprawa, ktorej aplikacja nie ma
-  (panel szkoly, kolejka reklamacji, przypomnienia po zdaniu), zostaje karta bez
-  przejscia.
-- Jednym przyciskiem mozna oznaczyc wszystkie jako przeczytane.
-- Licznik nieprzeczytanych i plakietka w nawigacji od razu sie zeruja.
+  wiadomościami i egzaminami, płatność, płatności i preferencje w profilu oraz
+  strefę kierowcy (lista, aktualności, wpis). Sprawa, której aplikacja nie ma
+  (panel szkoły, kolejka reklamacji, przypomnienia po zdaniu), zostaje kartą bez
+  przejścia.
+- Jednym przyciskiem można oznaczyć wszystkie jako przeczytane.
+- Licznik nieprzeczytanych i plakietka w nawigacji od razu się zerują.
 
 ## Czym sterujesz
 
-Czesc powiadomien zalezy od Twoich wlasnych ustawien:
+Część powiadomień zależy od Twoich własnych ustawień:
 
-- **Zapisane aktualnosci prawne** - powiadomienia o zmianach przychodza z tematow, ktore obserwujesz.
-- **Prywatne przypomnienia** - sam ustawiasz, o czym i kiedy chcesz dostac przypomnienie.
+- **Zapisane aktualności prawne** - powiadomienia o zmianach przychodzą z tematów, które obserwujesz.
+- **Prywatne przypomnienia** - sam ustawiasz, o czym i kiedy chcesz dostać przypomnienie.
 
-Sposob dostarczania (e-mail) i ogolne rodzaje powiadomien wlaczasz
+Sposób dostarczania (e-mail) i ogólne rodzaje powiadomień włączasz
 w **Profil > Preferencje**.
 
-## Dostarczanie powiadomien e-mail
+## Dostarczanie powiadomień e-mail
 
-Powiadomienie zapisuje sie osobno dla kazdego kanalu. Kanal **platforma** widac
-od razu w skrzynce w panelu. Kanal **e-mail** oproznia zaplanowane zadanie po
-stronie serwera - dotad wpisy e-mailowe czekaly w nieskonczonosc, czyli produkt
-obiecywal cos, czego nie robil.
+Powiadomienie zapisuje się osobno dla każdego kanału. Kanał **platforma** widać
+od razu w skrzynce w panelu. Kanał **e-mail** opróżnia zaplanowane zadanie po
+stronie serwera - dotąd wpisy e-mailowe czekały w nieskonczonosc, czyli produkt
+obiecywał coś, czego nie robił.
 
-Dopoki szkola nie skonfiguruje dostawcy poczty, produkt **niczego nie wysyla i
-mowi o tym wprost**: kazdy wpis dostaje status "pominiete" z powodem. Nic nie
+Dopóki szkoła nie skonfiguruje dostawcy poczty, produkt **niczego nie wysyła i
+mówi o tym wprost**: każdy wpis dostaje status "pominięte" z powodem. Nic nie
 jest zepsute i nic nie ginie po cichu - na pytanie "dlaczego kursant tego nie
-dostal" zawsze jest odpowiedz.
+dostał" zawsze jest odpowiedź.
 
 Wiadomość e-mail niesie to samo, co wpis w skrzynce: tytuł, treść i odnośnik,
 dla którego powiadomienie powstało (na przykład do kursu albo do płatności),
@@ -71,65 +71,65 @@ dostaje nazwy przypadkowego kontenera.
 
 Statusy dostarczenia:
 
-- **oczekuje** - czeka na najblizsze uruchomienie wysylki albo, po chwilowym
+- **oczekuje** - czeka na najbliższe uruchomienie wysyłki albo, po chwilowym
   błędzie dostawcy, odczekuje przerwę przed kolejną próbą; raport z każdego
   opróżnienia kolejki podaje, ile wiadomości odłożył do ponowienia, ile zostaje
   w kolejce na następny przebieg i ile z nich czeka na kolejną próbę,
-- **dostarczono** - dostawca przyjal wiadomosc,
-- **pominiete** - nic nie probowano wyslac i wpis mowi dlaczego (brak klucza,
-  brak nadawcy, odbiorca bez adresu); to nie jest blad,
-- **blad** - dostawca odrzucil wiadomosc albo byl nieosiagalny.
+- **dostarczono** - dostawca przyjął wiadomość,
+- **pominięte** - nic nie próbowano wysłać i wpis mówi dlaczego (brak klucza,
+  brak nadawcy, odbiorca bez adresu); to nie jest błąd,
+- **błąd** - dostawca odrzucił wiadomość albo był nieosiągalny.
 
-Instrukcja konfiguracji krok po kroku znajduje sie w dokumentacji technicznej
+Instrukcja konfiguracji krok po kroku znajduje się w dokumentacji technicznej
 (docs/development/email-delivery.md).
 
 ### Adresy demonstracyjne
 
-Konta z danych demo maja adresy, ktorych nikt nie czyta. Produkt **nigdy na nie
-nie wysyla** - wpis dostaje status "pominiete" z ta informacja. Seria odbic z
-fikcyjnych adresow zepsulaby reputacje nadawcy, zanim wyszedlby pierwszy
+Konta z danych demo maja adresy, których nikt nie czyta. Produkt **nigdy na nie
+nie wysyła** - wpis dostaje status "pominięte" z ta informacja. Seria odbić z
+fikcyjnych adresów zepsułaby reputacje nadawcy, zanim wyszedłby pierwszy
 prawdziwy mail.
 
-### Kanaly SMS i push
+### Kanały SMS i push
 
-Model dostarczen zna te kanaly, ale **nic na nich nie wysyla**, wiec ekran
-preferencji ich nie oferuje. Przelacznik obiecujacy kanal, ktorego nikt nie
-obsluguje, jest gorszy niz jego brak - uzytkownik jest przekonany, ze cos
-wlaczyl. Wroca razem z realna wysylka.
+Model dostarczeń zna te kanały, ale **nic na nich nie wysyła**, więc ekran
+preferencji ich nie oferuje. Przełącznik obiecujący kanał, którego nikt nie
+obsługuje, jest gorszy niż jego brak - użytkownik jest przekonany, że coś
+włączył. Wrócą razem z realną wysyłką.
 
 ## Przypomnienia o jazdach
 
-Kursant dostaje przypomnienie o zaplanowanej jezdzie na **dobe przed** jej
-rozpoczeciem: date, godzine i instruktora, z przejsciem do szczegolow jazdy.
+Kursant dostaje przypomnienie o zaplanowanej jeździe na **dobę przed** jej
+rozpoczęciem: datę, godzinę i instruktora, z przejściem do szczegółów jazdy.
 
-Przypomnienie powstaje **raz na jazde**. Zadanie generujace mozna uruchamiac co
-kilka minut - kursant nie dostanie dwunastu wiadomosci na godzine.
+Przypomnienie powstaje **raz na jazdę**. Zadanie generujące można uruchamiać co
+kilka minut - kursant nie dostanie dwunastu wiadomości na godzinę.
 
-Dwa przelaczniki w preferencjach znacza dwie rozne rzeczy:
+Dwa przełączniki w preferencjach znaczą dwie różne rzeczy:
 
-- **Przypomnienia o lekcjach** wylaczone - przypomnienie w ogole nie powstaje,
-- **E-mail** wylaczony przy wlaczonych przypomnieniach - przypomnienie trafia do
+- **Przypomnienia o lekcjach** wyłączone - przypomnienie w ogóle nie powstaje,
+- **E-mail** wyłączony przy włączonych przypomnieniach - przypomnienie trafia do
   skrzynki w aplikacji, ale nie na pocztę.
 
-Przypomnien nie dostaje sie o jazdach **odwolanych i zakonczonych** ani o takich,
-ktore zaczynaja sie za chwile - wiadomosc, ktora przychodzi, gdy kursant juz
-wyjechal z domu, jest szumem, nie pomoca.
+Przypomnień nie dostaje się o jazdach **odwołanych i zakończonych** ani o takich,
+które zaczynają się za chwilę - wiadomość, która przychodzi, gdy kursant już
+wyjechał z domu, jest szumem, nie pomocą.
 
-## Szablony komunikatow szkoly
+## Szablony komunikatów szkoły
 
-Szkola moze napisac wlasna tresc przypomnienia - wiadomosc wychodzi pod jej
-nazwa, nie nasza. Ustawienia komunikatow prowadzi ta sama osoba, ktora zarzadza
-ogloszeniami, bo to ta sama praca: decydowanie, co szkola mowi kursantom.
+Szkoła może napisać własną treść przypomnienia - wiadomość wychodzi pod jej
+nazwa, nie nasza. Ustawienia komunikatów prowadzi ta sama osoba, która zarządza
+ogłoszeniami, bo to ta sama praca: decydowanie, co szkoła mówi kursantom.
 
-Szablon **nie jest dowolna interpolacja**. Kazdy typ komunikatu ma **zamkniete
-listy zmiennych** (dla przypomnienia: imie, data, godzina, instruktor, szkola),
+Szablon **nie jest dowolna interpolacja**. Każdy typ komunikatu ma **zamknięte
+listy zmiennych** (dla przypomnienia: imię, data, godzina, instruktor, szkoła),
 a wpisanie czegokolwiek innego jest odrzucane **w chwili zapisu**, z informacja,
-co jest dozwolone. Literowka psuje sie wtedy, gdy kierownik ja pisze, a nie po
+co jest dozwolone. Literówka psuje się wtedy, gdy kierownik ją pisze, a nie po
 cichu o trzeciej w nocy, gdy wychodzi przypomnienie.
 
-Gdy zmienna nie ma wartosci, w tresci pojawia sie pusty ciag zamiast bledu.
-Wiadomosc krotsza o jedno slowo jest warta wiecej niz wiadomosc, ktora nie
-wyszla.
+Gdy zmienna nie ma wartości, w treści pojawia się pusty ciąg zamiast błędu.
+Wiadomość krótszą o jedno słowo jest warta więcej niż wiadomość, która nie
+wyszła.
 
-Szkola, ktora nic nie napisala, uzywa **naszej domyslnej tresci** - i panel mowi
-to wprost, zamiast udawac, ze to jej szablon.
+Szkoła, która nic nie napisała, używa **naszej domyślnej treści** - i panel mówi
+to wprost, zamiast udawać, że to jej szablon.

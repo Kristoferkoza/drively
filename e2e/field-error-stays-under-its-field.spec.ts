@@ -33,7 +33,10 @@ test("an empty course message is refused under the field without moving the send
   const telemetry = trackPageTelemetry(page);
   await signInAs(page, "student");
   await page.goto("/moje-kursy");
-  const thread = await page.getByRole("link", { name: "Skontaktuj się" }).first().getAttribute("href");
+  const thread = await page
+    .getByRole("link", { name: "Skontaktuj się" })
+    .first()
+    .getAttribute("href");
   await page.goto(thread!);
 
   const field = page.getByRole("textbox", { name: "Treść wiadomości" });
@@ -44,7 +47,9 @@ test("an empty course message is refused under the field without moving the send
   await send.click();
   const text = "Wiadomość nie może być pusta.";
   // The server action decides, the same shared-backend round trip as a panel mutation.
-  await expect(page.getByText(text, { exact: true })).toBeVisible({ timeout: PANEL_MUTATION_TIMEOUT });
+  await expect(page.getByText(text, { exact: true })).toBeVisible({
+    timeout: PANEL_MUTATION_TIMEOUT,
+  });
   await expect(field).toBeFocused();
   await expect(field).toHaveAccessibleDescription(text);
   expect(await topWithin(send, "form")).toBe(before);
@@ -89,10 +94,16 @@ test("a refund without a type is refused under the type field without moving the
   await page.goto("/platnosci/reklamacje");
 
   // The seed keeps one refund request in review with no refund yet; only such a card offers one.
-  const toggle = page.getByRole("checkbox", { name: "Utwórz zwrot po zaakceptowaniu reklamacji" }).first();
+  const toggle = page
+    .getByRole("checkbox", {
+      name: "Utwórz zwrot po zaakceptowaniu reklamacji",
+    })
+    .first();
   const form = page.locator("form").filter({ has: toggle });
   await toggle.check();
-  const save = form.getByRole("button", { name: "Zapisz decyzję i utwórz zwrot" });
+  const save = form.getByRole("button", {
+    name: "Zapisz decyzję i utwórz zwrot",
+  });
   const type = form.getByRole("combobox", { name: "Typ zwrotu" });
   const before = await topWithin(save, "form");
 
@@ -109,14 +120,26 @@ test("a refund without a type is refused under the type field without moving the
   await amount.fill("999999");
   await save.click();
   await expect(amount).toBeFocused();
-  await expect(amount).toHaveAccessibleDescription(/^Podaj kwotę od 1\szł do .+\szł\.$/);
+  await expect(amount).toHaveAccessibleDescription(
+    /^Podaj kwotę od 1\szł do .+\szł\.$/,
+  );
   expect(await topWithin(save, "form")).toBe(before);
   expectNoPageErrors(telemetry);
 });
 
 for (const [segment, button, fieldId, text] of [
-  ["urlopy", "Dodaj urlop", "vacation-date-range", "Wybierz pierwszy i ostatni dzień urlopu."],
-  ["dodatkowa-dostepnosc", "Dodaj dodatkowy termin", "extra-availability-date", "Wybierz dzień dodatkowego terminu."],
+  [
+    "urlopy",
+    "Dodaj urlop",
+    "vacation-date-range",
+    "Wybierz pierwszy i ostatni dzień urlopu.",
+  ],
+  [
+    "dodatkowa-dostepnosc",
+    "Dodaj dodatkowy termin",
+    "extra-availability-date",
+    "Wybierz dzień dodatkowego terminu.",
+  ],
 ] as const) {
   test(`${segment}: a missing date is refused under the date field without moving the add button`, async ({
     page,
@@ -133,7 +156,11 @@ for (const [segment, button, fieldId, text] of [
     await add.click();
     await expect(page.getByText(text, { exact: true })).toBeVisible();
     // The day field is a group of date segments, so focus lands inside it, not on it.
-    await expect.poll(() => field.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+    await expect
+      .poll(() =>
+        field.evaluate((element) => element.contains(document.activeElement)),
+      )
+      .toBe(true);
     await expect(field).toHaveAccessibleDescription(text);
     expect(await topWithin(add, "form")).toBe(before);
     await expectBelow(page.getByText(text, { exact: true }), field);

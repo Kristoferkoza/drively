@@ -69,13 +69,13 @@ Important concepts:
 
 Access is two independent answers, and neither is derived from the other:
 
-| Dimension | Question | Where |
-|---|---|---|
-| `permissions` | what may this person do | JSON map of `canX` keys |
-| `data_scope` | whose records may they do it to | `SchoolStaffMembership.data_scope` |
+| Dimension     | Question                        | Where                              |
+| ------------- | ------------------------------- | ---------------------------------- |
+| `permissions` | what may this person do         | JSON map of `canX` keys            |
+| `data_scope`  | whose records may they do it to | `SchoolStaffMembership.data_scope` |
 
 `data_scope` is `OWN`, `BRANCHES` or `SCHOOL`, and it is a **cascade, not three
-buckets**: `BRANCHES` reaches its branches' rows *or* the member's own, so an
+buckets**: `BRANCHES` reaches its branches' rows _or_ the member's own, so an
 instructor assigned to one branch keeps the lesson they teach in another. The
 object-scope engine ORs the terms together for exactly this reason.
 
@@ -306,8 +306,8 @@ membership and emits the answer as `capabilities`; web and mobile only name the
 capability they need:
 
 ```ts
-hasCapability(capabilities, 'students:view');
-hasCapability(capabilities, 'action:export_lesson_documentation');
+hasCapability(capabilities, "students:view");
+hasCapability(capabilities, "action:export_lesson_documentation");
 ```
 
 The naming is the backend's: `"<module>:view"`, `"<module>:manage"` and
@@ -325,8 +325,13 @@ which platforms it belongs on. The session endpoints emit only the modules the
 membership reaches:
 
 ```json
-{ "key": "lessons", "label": "Lekcje", "description": "…",
-  "icon": "CalendarDays", "platforms": ["web", "mobile"] }
+{
+  "key": "lessons",
+  "label": "Lekcje",
+  "description": "…",
+  "icon": "CalendarDays",
+  "platforms": ["web", "mobile"]
+}
 ```
 
 Each client adds presentation only: the icon component for the shared lucide
@@ -366,10 +371,10 @@ School panel pages should use:
 
 ```tsx
 const access = await getSchoolAccessOrForbidden(slug, {
-    requireCapabilitiesAny: ['students:view'],
+  requireCapabilitiesAny: ["students:view"],
 });
 if (isSchoolAreaDenied(access)) {
-    return <SchoolAreaForbidden schoolSlug={slug} denied={access.requirement} />;
+  return <SchoolAreaForbidden schoolSlug={slug} denied={access.requirement} />;
 }
 ```
 
@@ -427,11 +432,11 @@ surface narrows it through `HasStaffPermission` (`apps/common/permissions.py`)
 to one Django permission, so an account given staff status for one duty does
 not inherit the others:
 
-| Surface | Class | Permission | Granted through |
-|---|---|---|---|
-| Payment administration | `IsPaymentAdmin` | `payments.manage_payment_admin` | the "Finanse" group |
-| Content-report queue | `IsContentModerator` | `schools.manage_content_moderation` | a direct grant |
-| Driver Zone moderation | `IsDriverZoneModerator` | `driver_zone.manage_driver_zone_moderation` | a direct grant |
+| Surface                | Class                   | Permission                                  | Granted through     |
+| ---------------------- | ----------------------- | ------------------------------------------- | ------------------- |
+| Payment administration | `IsPaymentAdmin`        | `payments.manage_payment_admin`             | the "Finanse" group |
+| Content-report queue   | `IsContentModerator`    | `schools.manage_content_moderation`         | a direct grant      |
+| Driver Zone moderation | `IsDriverZoneModerator` | `driver_zone.manage_driver_zone_moderation` | a direct grant      |
 
 A superuser holds every permission. In the demo data `payments-staff@drively.com`
 is in the "Finanse" group only, so it reaches payments and is refused by both
@@ -526,10 +531,10 @@ Three limits of the floor itself:
 
 Two session settings carry the scope:
 
-| Setting | Written in | Means |
-|---|---|---|
-| `app.current_school` | `api/memberships.py::resolve_active_membership` | a staff membership in this school was just verified |
-| `app.current_user` | `selectors/students.py::get_user_course_enrollments` and the other learner-side entry points | the request is acting on its own account |
+| Setting              | Written in                                                                                   | Means                                               |
+| -------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `app.current_school` | `api/memberships.py::resolve_active_membership`                                              | a staff membership in this school was just verified |
+| `app.current_user`   | `selectors/students.py::get_user_course_enrollments` and the other learner-side entry points | the request is acting on its own account            |
 
 Both are written where the request proves what it may reach, with one
 deliberate exception: the public inquiry form
@@ -557,7 +562,7 @@ with global_scope():
 ```
 
 Requests declare it automatically (the middleware wraps the whole request, admin
-included, there, the question is not *which* school but whether anything is
+included, there, the question is not _which_ school but whether anything is
 accountable for the query at all). Everything else says it in the open. Retention
 and the demo seed do, because sweeping the whole database is exactly their job:
 scoping `destroy_expired_lesson_cards` to a tenant would quietly stop it
@@ -567,7 +572,7 @@ Forgetting still fails, it just fails at the first query with a message naming
 the way out, instead of silently returning other schools' rows.
 
 The test suite declares a scope globally (`tests/conftest.py`), because a test
-*is* the scope it builds, usually two schools at once. The guard is exercised by
+_is_ the scope it builds, usually two schools at once. The guard is exercised by
 `tests/schools/test_tenant_scope_guard.py`, which takes that back.
 
 `SET ROLE` is undone by `RESET ROLE`, so this stops a forgotten filter, not an
@@ -577,7 +582,7 @@ is ever added, connect as a dedicated login role instead of entering it.
 
 ### A new table cannot skip the floor (SEC-09)
 
-Migration `0074` grants the application role every *future* table through
+Migration `0074` grants the application role every _future_ table through
 `ALTER DEFAULT PRIVILEGES`. That is deliberate, a table nobody granted would
 fail loudly with a permission error instead of quietly returning nothing, but
 it also means a table created later is readable by default and leaves the
@@ -591,7 +596,7 @@ that predate the gate, and that list is only allowed to get shorter. A table
 that gains a floor and stays on the list fails the same file, so the number of
 entries keeps meaning what it says.
 
-The rule follows a *direct* foreign key. A table that reaches a school through
+The rule follows a _direct_ foreign key. A table that reaches a school through
 an enrollment (the shape the three covered tables have) is outside it, on
 purpose: a graph walk would trade a rule anyone can check for one people argue
 about.

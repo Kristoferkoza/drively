@@ -1,10 +1,10 @@
 # Kursy
 
-> **Zakup wyłączony do 2027.** Do końca 2026 kurs sprzedaje szkoła poza
-> Drively, więc wybór oferty w wyszukiwarce, checkout i blokowanie zapisu na
+> **Zakup jest domyślnie wyłączony.** Kurs sprzedaje szkoła poza Drively, więc
+> wybór oferty w wyszukiwarce, checkout i blokowanie zapisu na
 > pojemności są zgaszone (flaga `NEXT_PUBLIC_FEATURE_MARKETPLACE`, trasy
 > odpowiadają 404). Cykl życia kursu po zapisie, czyli dokumenty, jazdy,
-> teoria i egzaminy, działa normalnie. Powód i termin powrotu: `PRODUCT.md` §13.
+> teoria i egzaminy, działa normalnie. Powód: `PRODUCT.md` §13.
 
 ## Zapis kursanta przez szkołę
 
@@ -42,10 +42,10 @@ Każdy zapis notuje, kto go utworzył.
 Import z linii poleceń zostaje dla przenoszenia całego rocznika naraz.
 
 Kurs to nauka jazdy w konkretnej szkole na wybrana kategorie prawa jazdy - od
-zapisu i platnosci, przez dokumenty i jazdy, az po egzaminy. Kursant wybiera i
-kupuje kurs w wyszukiwarce oraz na profilu szkoly (**Wyszukiwarka > Szkoly**), a
-potem prowadzi go w sekcji **Moje kursy**. Szkola uklada oferte kursow w swoim
-panelu i obsluguje kursantow w zakladce **Kursanci**.
+zapisu i płatności, przez dokumenty i jazdy, aż po egzaminy. Kursant wybiera i
+kupuje kurs w wyszukiwarce oraz na profilu szkoły (**Wyszukiwarka > Szkoły**), a
+potem prowadzi go w sekcji **Moje kursy**. Szkoła układa ofertę kursów w swoim
+panelu i obsługuje kursantów w zakładce **Kursanci**.
 
 Pusta lista **Moje kursy** mówi, że kurs pojawi się, gdy szkoła wpisze zapis, a przy
 zapisie, który już był, każe odezwać się do szkoły. Gdy aktywny kurs nie ma
@@ -57,14 +57,14 @@ to tutaj.”, bez obiecanego czasu odpowiedzi, bo ten zależy od szkoły.
 
 ## Czym jest kurs i jego warianty
 
-Szkola publikuje oferte kursu dla danej kategorii - z nazwa, cena bazowa oraz
-liczba godzin teorii i praktyki. Liczba godzin teorii to godziny wykladow razem
-z godzinami pierwszej pomocy - dla kat. B to 26 h wykladow + 4 h pierwszej
-pomocy = 30 h razem, zgodnie z § 9 ust. 1 pkt 1 rozporzadzenia szkoleniowego
+Szkoła publikuje ofertę kursu dla danej kategorii - z nazwą, ceną bazową oraz
+liczba godzin teorii i praktyki. Liczba godzin teorii to godziny wykładów razem
+z godzinami pierwszej pomocy - dla kat. B to 26 h wykładów + 4 h pierwszej
+pomocy = 30 h razem, zgodnie z § 9 ust. 1 pkt 1 rozporządzenia szkoleniowego
 (Dz.U. 2018 poz. 1885); pierwsza pomoc nigdy nie jest doliczana osobno ani
-przed, ani po zaplacie. W obrebie jednej oferty kurs moze miec kilka
-**wariantow**, czyli sposobow realizacji tego samego kursu bazowego. Przyklady
-wariantow:
+przed, ani po zapłacie. W obrębie jednej oferty kurs może mieć kilka
+**wariantów**, czyli sposobów realizacji tego samego kursu bazowego. Przykłady
+wariantów:
 
 - **standardowy**,
 - **przyspieszony** (ekspres),
@@ -73,12 +73,12 @@ wariantow:
 - **automat**,
 - **tylko praktyka**.
 
-Wariant to nie to samo co sposob realizacji teorii - teorie wybiera sie osobno.
-Kazdy wariant ma wlasna cene (wieksza od 0 zl; wariant ani oferta bez ceny nie
-przyjmuja zapisu przez checkout) oraz liczbe godzin teorii i praktyki, dlatego na
-karcie szkoly cena "od" uwzglednia najtanszy dostepny wariant. W szczegolach
-szkoly warianty widac w cenniku kursu, razem z cena i liczba godzin. Wariant
-kursu jest tez jednym z podstawowych filtrow wyszukiwarki - obok kategorii i
+Wariant to nie to samo co sposób realizacji teorii - teorię wybiera się osobno.
+Każdy wariant ma własną cenę (większa od 0 zł; wariant ani oferta bez ceny nie
+przyjmują zapisu przez checkout) oraz liczbę godzin teorii i praktyki, dlatego na
+karcie szkoły cena "od" uwzględnia najtańszy dostępny wariant. W szczegółach
+szkoły warianty widać w cenniku kursu, razem z ceną i liczbą godzin. Wariant
+kursu jest też jednym z podstawowych filtrów wyszukiwarki - obok kategorii i
 sortowania.
 
 Cenę bazową i cenę wariantu wpisuje się w pełnych złotych, także ze spacją
@@ -87,79 +87,79 @@ etykiecie „(zł)”, a pola teorii i praktyki „(godz.)”.
 
 ## Liczba miejsc w ofercie
 
-Szkola moze podac, ile osob przyjmuje na dana oferte. To pole jest
-**opcjonalne**, a jego brak znaczy „szkola nic o tym nie powiedziala" - nie
+Szkoła może podać, ile osób przyjmuje na daną ofertę. To pole jest
+**opcjonalne**, a jego brak znaczy „szkoła nic o tym nie powiedziała" - nie
 „bez limitu". Oferta bez podanej liczby miejsc nie pokazuje o nich zdania,
-zamiast pokazywac kreske albo zmyslona liczbe.
+zamiast pokazywać kreskę albo zmyśloną liczbę.
 
-Miejsce zajmuje kurs, ktory sie nie zakonczyl - takze kurs **zawieszony**,
-bo kursant ma do czego wrocic. Kurs zakonczony zwalnia miejsce.
+Miejsce zajmuje kurs, który się nie zakończył - także kurs **zawieszony**,
+bo kursant ma do czego wrócić. Kurs zakończony zwalnia miejsce.
 
-Kiedy miejsc zabraknie, wyszukiwarka i profil pisza „Brak wolnych miejsc", a
-przycisk zapisu znika: wyslanie kogos do zalozenia konta na kurs, ktorego nie da
-sie kupic, to slepy zaulek. Checkout odmawia jeszcze raz po swojej stronie, w
-tej samej transakcji co platnosc i za blokada na wierszu oferty - dlatego dwie
-osoby kupujace ostatnie miejsce w tej samej chwili ustawiaja sie w kolejce, a
-druga dostaje odmowe **przed** obciazeniem, nie zwrot po nim. Miejsca nie sa
-rezerwowane bez pieniedzy, wiec nie ma czegos takiego jak wygasajaca rezerwacja.
+Kiedy miejsc zabraknie, wyszukiwarka i profil piszą „Brak wolnych miejsc", a
+przycisk zapisu znika: wysłanie kogoś do założenia konta na kurs, którego nie da
+się kupić, to słępy zaułek. Checkout odmawia jeszcze raz po swojej stronie, w
+tej samej transakcji co płatność i za blokada na wierszu oferty - dlatego dwie
+osoby kupujące ostatnie miejsce w tej samej chwili ustawiają się w kolejce, a
+druga dostaje odmowę **przed** obciążeniem, nie zwrot po nim. Miejsca nie są
+rezerwowane bez pieniędzy, więc nie ma czegoś takiego jak wygasająca rezerwacja.
 
-Szkola moze obnizyc liczbe miejsc ponizej liczby juz zapisanych - tak sie
-zamyka sprzedaz - i nikt przez to nie wypada z kursu.
+Szkoła może obniżyć liczbę miejsc poniżej liczby już zapisanych - tak się
+zamyka sprzedaż - i nikt przez to nie wypada z kursu.
 
-Zainteresowanie kursem w komplecie nie przepada: przy pelnej ofercie stoi
-formularz **listy oczekujacych**, opisany w
+Zainteresowanie kursem w komplecie nie przepada: przy pełnej ofercie stoi
+formularz **listy oczekujących**, opisany w
 [`student-leads.md`](student-leads.md).
 
-## Sposob realizacji teorii
+## Sposób realizacji teorii
 
 Teorie kursant wybiera osobno od wariantu, w trzech opcjach:
 
 - **online** - teoria zdalna,
 - **stacjonarnie** - teoria w szkole,
-- **bez teorii** - kurs bez czesci teoretycznej.
+- **bez teorii** - kurs bez części teoretycznej.
 
-Przy kazdej opcji widac jej status po prawej stronie: **w cenie kursu**,
-**doplata** albo **niedostepne**. Opcji, ktorej szkola nie oferuje, nie da sie
-wybrac, ale zostaje widoczna z wyjasnieniem. Jesli wybrany wariant zawiera
-obowiazkowe godziny teorii, opcja "bez teorii" jest niedostepna; a gdy wariant
-nie ma zadnych godzin teorii, "bez teorii" jest wybierane automatycznie.
+Przy każdej opcji widać jej status po prawej stronie: **w cenie kursu**,
+**dopłatą** albo **niedostępne**. Opcji, której szkoła nie oferuje, nie da się
+wybrać, ale zostaje widoczna z wyjaśnieniem. Jeśli wybrany wariant zawiera
+obowiązkowe godziny teorii, opcja "bez teorii" jest niedostępna; a gdy wariant
+nie ma żadnych godzin teorii, "bez teorii" jest wybierane automatycznie.
 
 ## Dodatki do kursu
 
-Do kursu mozna dokupic dodatkowe uslugi - to osobna rzecz niz wariant. Typowy
-dodatek to **jazdy doszkalajace**, ktore dobiera sie ilosciowo (np. 10 godzin), w
-zakresie ustawionym przez szkole i z progami rabatowymi (im wiecej godzin, tym
-nizsza cena za godzine). Darmowe dodatki, np. badanie lekarskie w cenie kursu, sa
-zaznaczone od razu i opisane jako **darmowe**. Wybor wariantu, teorii i dodatkow
-zostaje zapamietany, wiec mozna wrocic do niego z platnosci bez utraty ustawien.
+Do kursu można dokupić dodatkowe usługi - to osobna rzecz niż wariant. Typowy
+dodatek to **jazdy doszkalające**, które dobiera się ilościowo (np. 10 godzin), w
+zakresie ustawionym przez szkołę i z progami rabatowymi (im więcej godzin, tym
+niższa cena za godzinę). Darmowe dodatki, np. badanie lekarskie w cenie kursu, są
+zaznaczone od razu i opisane jako **darmowe**. Wybór wariantu, teorii i dodatków
+zostaje zapamiętany, więc można wrócić do niego z płatności bez utraty ustawień.
 
-## Cykl zycia kursu
+## Cykl życia kursu
 
-Kurs przechodzi przez kolejne etapy - od wyboru oferty do egzaminu panstwowego:
+Kurs przechodzi przez kolejne etapy - od wyboru oferty do egzaminu państwowego:
 
-1. **Oferta** - kursant wybiera kurs, wariant, sposob realizacji teorii oraz
+1. **Oferta** - kursant wybiera kurs, wariant, sposób realizacji teorii oraz
    ewentualne dodatki.
-2. **Platnosc** - kursant placi za kurs; kurs zostaje zalozony dopiero po udanej
-   platnosci.
+2. **Płatność** - kursant płaci za kurs; kurs zostaje założony dopiero po udanej
+   płatności.
 3. **Zapis** - powstaje aktywny kurs kursanta w danej szkole i kategorii, z data
    startu, cena i statusem.
 4. **Dokumenty** - kursant dostarcza wymagane dokumenty (m.in. PKK, orzeczenie
-   lekarskie, zgoda opiekuna dla niepelnoletnich), a szkola je akceptuje.
-5. **Lekcje** - kursant jezdzi na jazdach praktycznych; zakonczone jazdy zliczaja
-   sie do postepu praktyki.
-6. **Egzaminy wewnetrzne** - szkola przeprowadza wewnetrzny egzamin teoretyczny i
+   lekarskie, zgoda opiekuna dla niepełnoletnich), a szkoła je akceptuje.
+5. **Lekcje** - kursant jeździ na jazdach praktycznych; zakończone jazdy zliczają
+   się do postępu praktyki.
+6. **Egzaminy wewnętrzne** - szkoła przeprowadza wewnętrzny egzamin teoretyczny i
    praktyczny.
-7. **Egzaminy WORD** - kursant wpisuje terminy i wyniki panstwowych egzaminow
+7. **Egzaminy WORD** - kursant wpisuje terminy i wyniki państwowych egzaminów
    WORD; na razie nie ma automatycznej integracji z WORD.
 
-Zdane egzaminy wewnetrzne, zdana teoria i zrealizowane jazdy odhaczaja pozycje
-na **liscie gotowosci** kursanta. Dokumenty stoja obok niej, kazdy dokladnie raz,
-w jednym z czterech stanow: brakuje, dostarczony (szkola sprawdza), do poprawy,
-przyjety. Gotowosc do egzaminu liczy sie z tych samych dokumentow. Pozycja
-liczona z samych dokumentow nazywa sie **„Dokumenty do egzaminu teoretycznego”**
-(„Spelnione, gdy komplet dokumentow jest przyjety”): obok „Teoria ukonczona:
-Brakuje” dawna nazwa „Gotowosc do egzaminu teoretycznego” czytala sie jak
-ukonczona teoria. Klucz w API (`theoryExamReady`) jest bez zmian.
+Zdane egzaminy wewnętrzne, zdana teoria i zrealizowane jazdy odhaczają pozycje
+na **liście gotowości** kursanta. Dokumenty stoją obok niej, każdy dokładnie raz,
+w jednym z czterech stanów: brakuje, dostarczony (szkoła sprawdza), do poprawy,
+przyjęty. Gotowość do egzaminu liczy się z tych samych dokumentów. Pozycja
+liczona z samych dokumentów nazywa się **„Dokumenty do egzaminu teoretycznego”**
+(„Spełnione, gdy komplet dokumentów jest przyjęty”): obok „Teoria ukończona:
+Brakuje” dawna nazwa „Gotowość do egzaminu teoretycznego” czytała się jak
+ukończona teoria. Klucz w API (`theoryExamReady`) jest bez zmian.
 
 ## Postęp kursu
 
@@ -309,10 +309,10 @@ Akcje siedzą **przy jeździe na liście**, a nie na osobnym ekranie szczegółu
 karta i tak niesie wszystko, co o jeździe wiadomo, więc dodatkowe kliknięcie
 prowadziłoby do tej samej treści.
 
-- **Propozycja od szkoły**. *Potwierdzam* albo *Nie mogę*. O tym, czy
+- **Propozycja od szkoły**. _Potwierdzam_ albo _Nie mogę_. O tym, czy
   propozycja jest jeszcze do odpowiedzi, decyduje backend (`proposalActionable`),
   a nie aplikacja licząca czas do wygaśnięcia po swojemu.
-- **Potwierdzona jazda**. *Przełóż* i *Odwołaj*.
+- **Potwierdzona jazda**. _Przełóż_ i _Odwołaj_.
 
 Te dwie akcje rządzą się **różnymi regułami** i aplikacja to pokazuje:
 
@@ -355,26 +355,26 @@ też oddaje je przed sprawdzeniem limitu; aplikacja nie dzieli minut przez
 długość jednostki. Komunikat o wykorzystanym limicie pojawia się, gdy do
 zarezerwowania została mniej niż godzina, czyli mniej niż najkrótszy termin.
 
-## Co widzi szkola
+## Co widzi szkoła
 
-Szkola prowadzi kursy kursantow w panelu (**Kursanci**). Dla kazdego kursu ma
-kompletna karte kursanta:
+Szkoła prowadzi kursy kursantów w panelu (**Kursanci**). Dla każdego kursu ma
+kompletną kartę kursanta:
 
-- **os czasu** - historia kursu w jednym miejscu: zapis, platnosc, przypisania
+- **oś czasu** - historia kursu w jednym miejscu: zapis, płatność, przypisania
   instruktora, dokumenty, lekcje i egzaminy,
-- **ryzyka** - biezace ostrzezenia operacyjne, np. brak przypisanego instruktora,
-  brakujace dokumenty czy zblizajacy sie egzamin praktyczny,
-- **kolejka do instruktora** - dla kursantow czekajacych na preferowanego
-  instruktora szkola widzi pozycje w kolejce i szacowany czas oczekiwania,
-- **saldo godzin** - wymagane, zrealizowane, zaplanowane i pozostale godziny
+- **ryzyka** - bieżące ostrzeżenia operacyjne, np. brak przypisanego instruktora,
+  brakujące dokumenty czy zbliżający się egzamin praktyczny,
+- **kolejka do instruktora** - dla kursantów czekających na preferowanego
+  instruktora szkoła widzi pozycje w kolejce i szacowany czas oczekiwania,
+- **saldo godzin** - wymagane, zrealizowane, zaplanowane i pozostałe godziny
   praktyki kursanta.
 
-## Ukonczenie kursu
+## Ukończenie kursu
 
-Kurs jest gotowy do zamkniecia, gdy kursant przejdzie caly cykl - ma komplet
-zaakceptowanych dokumentow, zrealizowane godziny praktyki, zaliczone egzaminy
-wewnetrzne i zdany egzamin WORD. Ukonczony kurs przestaje byc aktywny i zostaje w
-historii kursanta, obok ewentualnych wczesniejszych kursow na inne kategorie.
+Kurs jest gotowy do zamknięcia, gdy kursant przejdzie cały cykl - ma komplet
+zaakceptowanych dokumentów, zrealizowane godziny praktyki, zaliczone egzaminy
+wewnętrzne i zdany egzamin WORD. Ukończony kurs przestaje być aktywny i zostaje w
+historii kursanta, obok ewentualnych wcześniejszych kursów na inne kategorie.
 
 Szkoła zamyka kurs z jednym z dwóch powodów: **szkolenie ukończone** albo
 **szkolenie przerwane** (patrz „Zakończenie kursu" w opisie panelu szkoły).

@@ -43,13 +43,14 @@ Run migrations:
 podman compose exec backend python manage.py migrate
 ```
 
-Import the official theory question catalog before creating demo progress:
+Load the sample theory questions before creating demo progress (the official
+catalog is optional, see [the import guide](../../docs/development/theory-question-import.md)):
 
 ```bash
-podman compose exec backend python manage.py import_theory_questions /tmp/theory-catalog.xlsx --release-version 2026-07
+podman compose exec backend python manage.py import_sample_theory_questions
 ```
 
-Seed demo data when needed. By default it creates only the schools: demo user
+Seed demo data when needed. By default it creates only the schools, demo user
 personas, theory progress, promotions and driver-zone content, but does not
 attach any synthetic enrollments, staff, lessons, documents, payments or exams
 to the invented AUTOWERA/OSK Bulwar schools:

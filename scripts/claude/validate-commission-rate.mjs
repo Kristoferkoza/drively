@@ -11,7 +11,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 export const SOURCES = {
   product: "PRODUCT.md",
   constants: "apps/backend/apps/payments/constants.py",
-  adr: "docs/backlog/finanse/adr-2026-07-21-model-prowizji.md",
+  adr: "docs/decisions/2026-07-21-model-prowizji.md",
 };
 
 // "Główny przychód: prowizja 5% pełnej ceny kursu" - the sentence that decides it.

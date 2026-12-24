@@ -1,14 +1,13 @@
 # Zapytanie kursanta do szkoły
 
-> **Wejście wyłączone do 2027.** Karta „Zapytaj o kurs" stoi na profilu
-> publicznym i w wyszukiwarce, a żadnego z nich do końca 2026 nie ma
-> (`PRODUCT.md` §13), więc dziś nie ma jak złożyć zapytania. Kolejka, statusy i
-> retencja opisane niżej to zachowanie panelu i wracają razem z wejściem, a nie
-> zamiast niego. Do tego czasu pusta lista zapytań mówi właśnie to, a nie, że nikt
+> **Wejście jest domyślnie wyłączone.** Karta „Zapytaj o kurs" stoi na profilu
+> publicznym i w wyszukiwarce, a oba włącza flaga `marketplace`
+> (`PRODUCT.md` §13), więc bez niej nie ma jak złożyć zapytania. Kolejka, statusy i
+> retencja opisane niżej to zachowanie panelu przy włączonej fladze. Bez niej pusta lista zapytań mówi właśnie to, a nie, że nikt
 > nie zapytał.
 
-Kiedy profil szkoły wróci, publiczny (`/szkoly-jazdy/{miasto}/{szkola}`) i ten w
-wyszukiwarce po zalogowaniu, obok karty „Adres i godziny" stanie karta **„Zapytaj
+Przy włączonym profilu szkoły, publicznym (`/szkoly-jazdy/{miasto}/{szkola}`) i tym w
+wyszukiwarce po zalogowaniu, obok karty „Adres i godziny" stoi karta **„Zapytaj
 o kurs"**. Odpowiada na sytuację, której cała reszta wyszukiwarki nie obsługuje:
 ktoś jest zainteresowany, ale nie jest gotowy się zapisać ani nawet założyć
 konta.

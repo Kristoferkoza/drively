@@ -27,7 +27,7 @@ nie da się dodać ani zapisać po edycji. Pojazdy dodane wcześniej bez numeru
 dostały znacznik `BRAK-<numer>` do zastąpienia prawdziwą tablicą w edycji pojazdu.
 
 Numer zapisuje się zawsze tak samo, wielkimi literami i z pojedynczymi spacjami,
-zarówno z formularza, jak i z importu floty z pliku. Dlatego „wx  12345” w pliku
+zarówno z formularza, jak i z importu floty z pliku. Dlatego „wx 12345” w pliku
 to to samo auto co „WX 12345” dodane formularzem i import je pomija.
 
 ## Statusy pojazdu

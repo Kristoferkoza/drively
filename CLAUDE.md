@@ -2,20 +2,22 @@
 
 ## Repository map
 
-Drively is an Nx 23 + pnpm 10 monorepo for a Polish driving-school platform.
+Drively is an Nx 23 + pnpm 10 monorepo for a Polish driving-school platform. It is a
+finished portfolio project: nothing is deployed, and every school and person in the
+data is invented.
 
-| Path | Responsibility |
-|---|---|
-| `apps/web` | Next.js 16 / React 19 web product and school panel |
-| `apps/mobile` | Expo SDK 54 / React Native mobile client |
-| `apps/backend` | Django 5.2 / DRF REST API through Podman Compose |
-| `PRODUCT.md` | product direction, users, scope and launch gates |
-| `DESIGN.md` | cross-platform UX/UI principles and audit process |
-| `docs/features` | user-visible feature behavior |
-| `docs/development` | architecture, API, permissions, testing and workflows |
-| `docs/backlog/zadania.md` | the only active task list, and the only status legend |
+| Path                         | Responsibility                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `apps/web`                   | Next.js 16 / React 19 web product and school panel                                                              |
+| `apps/mobile`                | Expo SDK 54 / React Native mobile client                                                                        |
+| `apps/backend`               | Django 5.2 / DRF REST API through Podman Compose                                                                |
+| `PRODUCT.md`                 | product context, users and scope                                                                                |
+| `DESIGN.md`                  | cross-platform UX/UI principles and audit process                                                               |
+| `docs/features`              | user-visible feature behavior                                                                                   |
+| `docs/development`           | architecture, API, permissions, testing and workflows                                                           |
+| `docs/backlog/zadania.md`    | the task list, empty since the project was finished, and the only status legend                                 |
 | `docs/backlog/propozycje.md` | findings of the parallel analysis session awaiting the owner; not a task list, the delivery loop never reads it |
-| `docs/backlog` | supporting specifications: one folder per module, one flat file per refactor |
+| `docs/ograniczenia.md`       | known limitations: what a production version would still need                                                   |
 
 Read the target row in `docs/backlog/zadania.md`, the file its `Spec` column
 names, and the nearest nested `CLAUDE.md` before changing an app; open
@@ -73,12 +75,12 @@ browser QA), which are still yours to run.
 A lesson that cost a correction, a red gate or a wasted turn goes, before the
 session closes, to the one place read at the right moment:
 
-| What the lesson is about | Where it goes |
-|---|---|
-| How to carry out a step correctly | the skill that governs that step |
-| A trap tied to a path or a stack | the matching `.claude/rules/*.md` |
-| Something crossing apps or the whole workflow | this file |
-| This machine, this owner, this repository's history | the session memory directory |
+| What the lesson is about                            | Where it goes                     |
+| --------------------------------------------------- | --------------------------------- |
+| How to carry out a step correctly                   | the skill that governs that step  |
+| A trap tied to a path or a stack                    | the matching `.claude/rules/*.md` |
+| Something crossing apps or the whole workflow       | this file                         |
+| This machine, this owner, this repository's history | the session memory directory      |
 
 One place each: a lesson written twice goes stale in one copy. Promoting a lesson
 from memory into a skill or rule deletes the memory entry. A lesson that only
@@ -121,18 +123,18 @@ restates a file is not a lesson; correct the stale sentence instead.
 
 Full rules: `docs/development/language-convention.md`.
 
-| Artifact | Language |
-|---|---|
-| Identifiers, types, enum members and their stored values | **English** |
-| Code comments and docstrings, in every app and every file type | **English** |
-| Test names: `it`, `describe`, `test`, `def test_`, test IDs | **English** |
-| Commit messages and PR titles (the title becomes the commit subject) | **English** |
-| Developer-facing text: logs, assertions, internal exceptions, error keys | **English** |
-| `docs/development/` and agent instruction files (`CLAUDE.md`, `.claude/**`) | **English** |
-| UI strings and any text a user can read, including backend-produced error text | **Polish** |
-| URL segments and query params (the whole visible address) | **Polish** |
-| PR descriptions, review replies | **Polish** |
-| `docs/features/`, `docs/backlog/`, `PRODUCT.md`, `DESIGN.md` | **Polish** |
+| Artifact                                                                       | Language    |
+| ------------------------------------------------------------------------------ | ----------- |
+| Identifiers, types, enum members and their stored values                       | **English** |
+| Code comments and docstrings, in every app and every file type                 | **English** |
+| Test names: `it`, `describe`, `test`, `def test_`, test IDs                    | **English** |
+| Commit messages and PR titles (the title becomes the commit subject)           | **English** |
+| Developer-facing text: logs, assertions, internal exceptions, error keys       | **English** |
+| `docs/development/` and agent instruction files (`CLAUDE.md`, `.claude/**`)    | **English** |
+| UI strings and any text a user can read, including backend-produced error text | **Polish**  |
+| URL segments and query params (the whole visible address)                      | **Polish**  |
+| PR descriptions, review replies                                                | **Polish**  |
+| `docs/features/`, `docs/backlog/`, `PRODUCT.md`, `DESIGN.md`                   | **Polish**  |
 
 Three traps: a Polish feature does not license a Polish comment (an English
 comment quoting a Polish label is correct); test names follow the code, not the

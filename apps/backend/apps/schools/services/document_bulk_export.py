@@ -17,7 +17,7 @@ from .completion_package import build_completion_package
 MAX_COURSES_PER_EXPORT = 200
 
 # The download prints every document inside one request, about 4.2 s a course
-# with four renderers (docs/backlog/eksport-dokumentow.md), so ten is what fits.
+# with four renderers, so ten is what fits.
 MAX_COURSES_PER_DOWNLOAD = 10
 
 NOTHING_READY_REASON = "Kurs nie ma ani jednego gotowego dokumentu."

@@ -5,7 +5,9 @@ import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
 
 // L26-TEO-02: practice in the question bank is information for the school, not
 // statutory readiness, and the card has to say so.
-test("the theory practice card is explicitly informational", async ({ page }) => {
+test("the theory practice card is explicitly informational", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
 
   await signInAs(page, "owner");

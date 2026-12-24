@@ -65,7 +65,7 @@ def pick_demo_practice_questions() -> list[Question]:
     if not questions:
         raise CommandError(
             "Not enough active theory questions for demo practice history. "
-            "Import the official theory question catalog before running seed_demo_data."
+            "Run import_sample_theory_questions before seed_demo_data."
         )
     return questions
 
@@ -138,10 +138,13 @@ def create_practice_history(
     answers = []
     total_answers = correct_answers + wrong_answers
     question_count = len(questions)
+    # The rest come first and are answered right later, or a small catalog would end mostly wrong.
+    open_mistakes = min(wrong_answers, max(1, question_count // 10))
+    corrected_mistakes = wrong_answers - open_mistakes
 
     for index in range(total_answers):
         question = questions[index % question_count]
-        is_correct = index < correct_answers
+        is_correct = corrected_mistakes <= index < total_answers - open_mistakes
         answers.append(
             TheoryPracticeAnswer(
                 user=user,

@@ -19,7 +19,9 @@ import { demoOwner } from "./helpers";
 test.describe("public forms refuse bad input", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
-  test("signing in with a wrong password stays put and says so", async ({ page }) => {
+  test("signing in with a wrong password stays put and says so", async ({
+    page,
+  }) => {
     await page.goto("/logowanie");
     await page.locator("input[type=email]").fill(demoOwner.email);
     await page.locator("input[type=password]").fill("na-pewno-nie-to-haslo");
@@ -31,7 +33,9 @@ test.describe("public forms refuse bad input", () => {
     await expect(page).toHaveURL(/\/logowanie/);
   });
 
-  test("registration refuses to leave a step it could not accept", async ({ page }) => {
+  test("registration refuses to leave a step it could not accept", async ({
+    page,
+  }) => {
     await page.goto("/rejestracja");
     await page.locator('input[name="firstName"]').fill("A");
     await page.locator('input[name="phone"]').fill("nie-telefon");
@@ -44,12 +48,16 @@ test.describe("public forms refuse bad input", () => {
     await expect(page).toHaveURL(/\/rejestracja/);
   });
 
-  test("the password reminder refuses a malformed address", async ({ page }) => {
+  test("the password reminder refuses a malformed address", async ({
+    page,
+  }) => {
     await page.goto("/zapomnialem-hasla");
     await page.locator('input[name="email"]').fill("nie-jest-adresem");
     await page.locator("button[type=submit]").click();
 
-    const refused = page.locator('[aria-invalid="true"], [role="alert"]').first();
+    const refused = page
+      .locator('[aria-invalid="true"], [role="alert"]')
+      .first();
     await expect(refused).toBeVisible();
     await expect(page).toHaveURL(/\/zapomnialem-hasla/);
   });

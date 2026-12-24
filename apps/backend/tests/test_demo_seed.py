@@ -1673,6 +1673,7 @@ def test_demo_theory_progress_builds_realistic_learning_personas(seeded_question
     theory_heavy_summary = get_theory_summary(users["theory_heavy"])
     assert theory_heavy_summary["accuracy"] == 97
     assert theory_heavy_summary["mistakesCount"] > 0
+    assert theory_heavy_summary["answeredQuestions"] > theory_heavy_summary["mistakesCount"]
 
     enrolled_summary = get_theory_summary(users["enrolled"])
     assert enrolled_summary["answeredQuestions"] > 0

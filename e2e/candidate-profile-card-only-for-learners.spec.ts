@@ -10,14 +10,18 @@ for (const [role, shown] of [
   ["owner", false],
   ["student", true],
 ] as const) {
-  test(`${role}: the personal data tab ${shown ? "shows" : "omits"} the candidate profile card`, async ({ page }) => {
+  test(`${role}: the personal data tab ${shown ? "shows" : "omits"} the candidate profile card`, async ({
+    page,
+  }) => {
     const telemetry = trackPageTelemetry(page);
     await signInAs(page, role);
 
     await page.goto("/profil/dane");
 
     await expect(page.getByRole("button", { name: "Edytuj" })).toBeVisible();
-    await expect(page.getByText(CARD_TITLE, { exact: true })).toHaveCount(shown ? 1 : 0);
+    await expect(page.getByText(CARD_TITLE, { exact: true })).toHaveCount(
+      shown ? 1 : 0,
+    );
     expectNoPageErrors(telemetry);
   });
 }

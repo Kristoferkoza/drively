@@ -8,11 +8,18 @@ import { demoStudent, trackPageTelemetry } from "./helpers";
 test("demo learner logs in and sees the home page", async ({ page }) => {
   const telemetry = trackPageTelemetry(page);
   await page.goto("/logowanie");
-  await page.getByRole("textbox", { name: "Adres e-mail" }).fill(demoStudent.email);
+  await page
+    .getByRole("textbox", { name: "Adres e-mail" })
+    .fill(demoStudent.email);
   await page.getByRole("textbox", { name: "Hasło" }).fill(demoStudent.password);
   await page.getByRole("button", { name: /zaloguj/i }).click();
   await page.waitForURL(/strona-glowna/, { timeout: 20000 });
   await expect(page.locator("body")).not.toBeEmpty();
-  const authErrors = telemetry.failedRequests.filter((entry) => !entry.includes("401"));
-  expect(authErrors, `Nieudane requesty po zalogowaniu:\n${authErrors.join("\n")}`).toEqual([]);
+  const authErrors = telemetry.failedRequests.filter(
+    (entry) => !entry.includes("401"),
+  );
+  expect(
+    authErrors,
+    `Nieudane requesty po zalogowaniu:\n${authErrors.join("\n")}`,
+  ).toEqual([]);
 });

@@ -1,27 +1,94 @@
-# Drively monorepo
+# Drively
 
-Nx + pnpm workspace for the Drively driving-school platform.
+A platform for Polish driving schools: a panel for the office, a phone-sized workday
+for the instructor and an account for the learner. A lesson is recorded once and shows
+up where each of them needs it.
 
-## Layout
+It is a finished portfolio project. Nothing is deployed, and every school and person
+in the data is invented. The interface is in Polish, the code in English.
 
-- `apps/web`: Next.js 16 / React 19 / TypeScript frontend ([CLAUDE.md](apps/web/CLAUDE.md))
-- `apps/backend`: Django 5.2 + DRF API, run with Podman Compose ([README](apps/backend/README.md))
-- `apps/mobile`: Expo SDK 54 / React Native client, Expo Router + NativeWind
+![The landing page: a training car pulls up to the kerb](docs/assets/landing.png)
+
+| Lesson calendar                                                  | Learners                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| ![Week view of lessons per instructor](docs/assets/calendar.png) | ![List of learners with payments and progress](docs/assets/learners.png) |
+
+## What it does
+
+- **Learner:** one list of what to do next, booking lessons, theory practice and mock
+  exams, documents and payments the school recorded.
+- **Instructor:** the day on a phone, closing a lesson, the official lesson card and
+  signatures.
+- **Office:** an inbox of matters that need a decision, the calendar with conflict
+  checks, enrolment, exams, registers and printable documents.
+- **Owner:** staff permissions, branches, finances and analytics with export.
+
+A school search with online checkout and an editorial section for drivers are written
+and tested, but switched off by default ([why](PRODUCT.md#13-moduły-wyłączone-domyślnie)).
+
+## Where to look in the code
+
+| Topic                                                                                        | Start here                                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One school never sees another's data, enforced by PostgreSQL row level security on 13 tables | [`tests/schools/test_row_level_security.py`](apps/backend/tests/schools/test_row_level_security.py), [permissions](docs/development/permissions.md) |
+| Finding a free slot: instructor, car, working hours, daily limits                            | [`services/bookable_slots.py`](apps/backend/apps/schools/services/bookable_slots.py)                                                                |
+| A calendar with drag and drop that also works from the keyboard                              | [`components/schedule-calendar`](apps/web/src/components/schedule-calendar)                                                                         |
+| Rules that web and mobile must agree on, checked by scripts                                  | [`scripts/claude/validate-*-parity.mjs`](scripts/claude)                                                                                            |
+| Scroll scenes computed from geometry, with a test that the car never touches the kerb        | [`(landing)/lib`](<apps/web/src/app/(landing)/lib>)                                                                                                 |
+
+## Stack
+
+- `apps/web`: Next.js 16, React 19, TypeScript, Tailwind CSS 4, React Hook Form, Zod
+- `apps/mobile`: Expo SDK 54, React Native, Expo Router, NativeWind
+- `apps/backend`: Django 5.2, Django REST Framework, PostgreSQL, Redis for rate limits
+- Nx and pnpm for the workspace; Playwright, node:test, Jest and pytest for tests
+
+## Run it locally
+
+You need Node.js 24 (`.node-version`), pnpm 10 and Podman or Docker with Compose.
+
+```bash
+pnpm install
+cp apps/backend/.env.example apps/backend/.env
+cp apps/web/.env.example apps/web/.env.local
+
+pnpm nx serve backend    # API on http://localhost:8000, keep it running
+
+# in a second terminal, from apps/backend
+podman compose exec backend python manage.py migrate
+podman compose exec backend python manage.py import_sample_theory_questions
+podman compose exec backend python manage.py seed_demo_data --with-synthetic-school-data --with-synthetic-reviews
+
+pnpm nx serve web        # from the root: http://localhost:3001
+```
+
+Sign in as `enrolled@drively.com` (learner), `instructor@drively.com` or
+`owner@drively.com`. The landing page shows the same accounts, and their shared password
+is in [`demo_seed/constants.py`](apps/backend/apps/common/demo_seed/constants.py).
+
+## How it was built
+
+I built Drively alone between December 2025 and December 2026, and learned to work with
+Claude Code on it. At first I gave the agent too much: it worked at night without
+supervision, and I switched that off after three weeks because it made more mess than
+progress. What replaced it is in this repository:
+
+- a queue with one task at a time, now empty ([`docs/backlog`](docs/backlog/zadania.md)),
+- rules the tools enforce instead of rules somebody has to remember
+  ([`.claude/hooks`](.claude/hooks)),
+- a review for risky changes: permissions, migrations and payments,
+- decisions written down with the reason, including the ones not to build something
+  ([`docs/decisions`](docs/decisions)).
 
 ## Documentation
 
-All project documentation lives in [`docs/`](docs/README.md); the app directories hold code only. Start points: [product direction](PRODUCT.md), [cross-platform design](DESIGN.md), [development docs](docs/development/), [feature behavior](docs/features/), [the task list](docs/backlog/zadania.md), [architecture decisions](docs/decisions/), [dependency major-upgrade plan](docs/major-upgrades.md), [Nx module boundaries](docs/nx-module-boundaries.md).
-
-## Requirements
-
-- Node.js 24 (`.node-version`) and pnpm 10 (`packageManager` is pinned in `package.json`)
-- Podman with `podman compose` for the backend containers
+[Product](PRODUCT.md), [design rules](DESIGN.md), [features](docs/features/),
+[development](docs/development/), [decisions](docs/decisions/) and
+[known limitations](docs/ograniczenia.md). The index is [`docs/README.md`](docs/README.md).
 
 ## Common commands
 
-```powershell
-pnpm install
-
+```bash
 pnpm nx serve web        # frontend dev server (port 3001, fixed)
 pnpm nx check web        # typecheck + lint + prettier
 pnpm nx test web
@@ -47,65 +114,8 @@ pnpm nx knip mobile      # same as web; see apps/mobile/CLAUDE.md for the three 
 pnpm nx affected -t check   # only projects affected by your changes
 ```
 
-## Local environment
+Port conflicts, the phone QR code and reaching the backend from a phone:
+[local environment](docs/development/local-environment.md).
 
-`node scripts/claude/dev-env.mjs diagnose` before blaming the config. It reports
-port conflicts, tells you whether the thing answering on a port is actually this
-project, and never touches a process it did not start. Full guide:
-[browser QA](docs/development/browser-qa.md).
-
-**Ports 3001 (web) and 8000 (backend) are fixed, not negotiable per run.** If
-`serve web` dies with `EADDRINUSE: :::3001`, something else already holds the
-port; another project's `next dev` is the usual answer, and `diagnose` will say
-so rather than reporting the port as healthy. Find the owner with:
-
-```powershell
-Get-CimInstance Win32_Process -Filter "ProcessId = (Get-NetTCPConnection -LocalPort 3001 -State Listen).OwningProcess" | Select-Object ProcessId,CommandLine
-```
-
-Stop that server in its own terminal. Do not free the port by killing the PID
-blind: on this machine the two ports are also used by container port forwards,
-and `docs/development/browser-qa.md` documents the stale podman DNAT rules on
-8000 that a kill does not fix.
-
-**Start the mobile dev server with `pnpm --dir apps/mobile start`, not through
-Nx, whenever you want to open the app on a phone.** Expo only renders the QR code
-and the key menu when `process.stdout.isTTY` is true. Nx runs a target through a
-pseudo-terminal when the platform supports one, and `PseudoTerminal.isSupported()`
-is falsy here, so the target's output is piped and Expo drops to its headless
-branch: it prints `Waiting on http://localhost:8081` and nothing to scan. The Nx
-target is still the right one for CI-shaped, non-interactive use.
-
-The project has no `expo-dev-client`, so that QR code targets Expo Go directly;
-there is no launch target to switch. If the phone cannot reach the server after
-scanning, the next thing to check is the Windows firewall on port 8081, not the
-Expo config.
-
-### Reaching the backend from a phone
-
-Nothing to configure, and nothing to redo when you change network. The app takes
-the API host from the address it downloaded its bundle from, so a new Wi-Fi means
-a new Metro host and the API follows it. `DJANGO_ALLOWED_HOSTS` is `*` while
-`DEBUG` is on, so a new address needs no entry either.
-
-Two things make that work, and both start on their own:
-
-- `pnpm nx serve backend` also runs `scripts/claude/lan-proxy.mjs`. Docker
-  Desktop's `wslrelay` publishes port 8000 on `127.0.0.1` only, and neither
-  `0.0.0.0:8000:8000` in compose nor `daemon.json` changes it, so the bridge
-  takes the same port on every interface. Windows serves loopback from the more
-  specific socket, so nothing that already worked changes. Where the runtime
-  publishes correctly the bind fails with `EADDRINUSE` and the bridge exits 0.
-- `pnpm --dir apps/mobile start` gives the phone a QR code (see above).
-
-Pin an address by hand only for a case the derivation cannot see: a tunnel, a
-staging host, or the Android emulator, which reaches this machine through
-`10.0.2.2` rather than a LAN address. `EXPO_PUBLIC_API_URL` and
-`EXPO_PUBLIC_WEB_URL` still win when set.
-
-There is no GitHub CI. Local gates are authoritative: run `pnpm nx check` /
-`pnpm nx test` for the affected apps and the `scripts/claude/*` validators before
-opening a PR, and merge once those pass. (GitHub Actions were removed, they only
-produced billing-blocked red runs that never gated anything.)
-
-Backend containers reuse the pre-monorepo compose project name `drively-backend`, so existing local database volumes keep working.
+There is no GitHub CI. The gates run locally: `pnpm nx check` and `pnpm nx test` for
+the affected apps, plus the `scripts/claude/*` validators.

@@ -1,16 +1,14 @@
 # Strefa kierowcy
 
-> **Wyłączona do 2027.** Do końca 2026 Strefa kierowcy nie jest osiągalna:
-> trasy `/strefa-kierowcy/**`, publiczne i panelowe, oraz kolejka redakcyjna
+> **Domyślnie wyłączona.** Trasy `/strefa-kierowcy/**`, publiczne i panelowe, oraz kolejka redakcyjna
 > `/redakcja` odpowiadają 404 i nie ma ich w mapie witryny ani w nawigacji,
-> dopóki wdrożenie nie włączy `NEXT_PUBLIC_FEATURE_DRIVER_ZONE`. Poniższy opis
-> dotyczy kodu, który istnieje i jest zgaszony. Powód i termin powrotu:
-> `docs/backlog/pilot-2026.md` §1 i `PRODUCT.md` §13.
+> dopóki wdrożenie nie włączy `NEXT_PUBLIC_FEATURE_DRIVER_ZONE`. Powód:
+> `PRODUCT.md` §13.
 
-Strefa kierowcy zbiera w jednym miejscu tresci edukacyjne i praktyczne dla
-kursanta oraz swiezo upieczonego kierowcy - to, co nie naleza do jednego kursu
-w szkole jazdy, ale pomaga przejsc cala droge do prawa jazdy i pierwsze
-miesiace za kierownica. Znajdziesz ja w panelu po zalogowaniu, w menu jako
+Strefa kierowcy zbiera w jednym miejscu treści edukacyjne i praktyczne dla
+kursanta oraz świeżo upieczonego kierowcy - to, co nie należą do jednego kursu
+w szkole jazdy, ale pomaga przejść całą drogę do prawa jazdy i pierwsze
+miesiące za kierownica. Znajdziesz ją w panelu po zalogowaniu, w menu jako
 **Strefa kierowcy**.
 
 ## Co czytasz bez konta, a co wymaga logowania
@@ -101,61 +99,61 @@ Strona główna strefy odpowiada na jedno pytanie i układa się w jedną kolumn
 
 ## Obszary strefy
 
-- **Materialy** - dodatkowe filmy, poradniki, checklisty i materialy do nauki od instruktorow i tworcow zewnetrznych.
-- **Aktualnosci** - zmiany prawne i przepisy, publikowane przez redakcje Drively.
-- **Droga do prawa jazdy** - Twoja sciezka krok po kroku, od wyboru kategorii do pierwszych dni po egzaminie.
-- **Poradniki tematyczne** - Egzamin, Formalnosci i Po zdaniu.
+- **Materiały** - dodatkowe filmy, poradniki, checklisty i materiały do nauki od instruktorów i twórców zewnętrznych.
+- **Aktualności** - zmiany prawne i przepisy, publikowane przez redakcje Drively.
+- **Droga do prawa jazdy** - Twoja ścieżka krok po kroku, od wyboru kategorii do pierwszych dni po egzaminie.
+- **Poradniki tematyczne** - Egzamin, Formalności i Po zdaniu.
 
-## Przegladanie tresci
+## Przeglądanie treści
 
-Listy materialow i aktualnosci dzialaja tak samo: masz
-wyszukiwarke, kilka najwazniejszych filtrow widocznych od razu i sortowanie, a
-pozostale filtry chowaja sie w bocznym panelu z licznikiem aktywnych filtrow i
+Listy materiałów i aktualności działają tak samo: masz
+wyszukiwarkę, kilka najważniejszych filtrów widocznych od razu i sortowanie, a
+pozostałe filtry chowają się w bocznym panelu z licznikiem aktywnych filtrów i
 opcja ich wyczyszczenia.
 
-Sortowac mozna wg **Najnowsze** (domyslnie), **Polecane** (najpierw tresci
-wyroznione przez Drively) i **Najpopularniejsze**.
+Sortować można wg **Najnowsze** (domyślnie), **Polecane** (najpierw treści
+wyróżnione przez Drively) i **Najpopularniejsze**.
 
-Filtry zalezne od sekcji:
+Filtry zależne od sekcji:
 
-- **Materialy** - typ materialu, temat nauki, etap kursu, poziom trudnosci, czas nauki, status autora (zweryfikowany instruktor, szkola albo partner Drively), kategoria prawa jazdy, miasto i tagi.
-- **Aktualnosci** - zakres (krajowy albo lokalny), poziom wplywu, tylko alerty oraz daty publikacji, obowiazywania i ostatniej weryfikacji.
+- **Materiały** - typ materiału, temat nauki, etap kursu, poziom trudności, czas nauki, status autora (zweryfikowany instruktor, szkoła albo partner Drively), kategoria prawa jazdy, miasto i tagi.
+- **Aktualności** - zakres (krajowy albo lokalny), poziom wpływu, tylko alerty oraz daty publikacji, obowiązywania i ostatniej weryfikacji.
 
-Karty tresci moga pokazywac odznake **Polecane**, licznik wyswietlen oraz
-ostrzezenie o swiezosci, gdy tresc jest oznaczona jako nieaktualna, archiwalna
-albo czekajaca na ponowna weryfikacje.
+Karty treści mogą pokazywać odznakę **Polecane**, licznik wyświetleń oraz
+ostrzeżenie o świeżości, gdy treść jest oznaczona jako nieaktualna, archiwalna
+albo czekająca na ponowną weryfikację.
 
-## Materialy do nauki
+## Materiały do nauki
 
-Materialy to filmy, poradniki i checklisty. Szczegoly kazdego materialu pokazuja
-opis, informacje o autorze, poziom trudnosci, szacowany czas nauki i cel nauki.
+Materiały to filmy, poradniki i checklisty. Szczegóły każdego materiału pokazują
+opis, informacje o autorze, poziom trudności, szacowany czas nauki i cel nauki.
 Autor jest pokazany z imienia i nazwiska. Gdy konto ich nie ma, wpis podpisuje
 zespół Drively, nigdy adres e-mail.
-Przy materiale mozesz:
+Przy materiale możesz:
 
-- **Zapisac** go na pozniej - masz osobna liste zapisanych materialow.
-- **Oznaczyc jako przerobiony** - masz osobna liste przerobionych; zapisanie i przerobienie sa niezalezne.
+- **Zapisać** go na później - masz osobną listę zapisanych materiałów.
+- **Oznaczyć jako przerobiony** - masz osobną listę przerobionych; zapisanie i przerobienie są niezależne.
 
 Materiał czyta się na miejscu. Nie ma z niego wyjścia do cudzego serwisu i nie
 ma profilu zewnętrznego autora: te dwa przyciski prowadziły do adresu, którego
 serwer weba nie obsługiwał, i zwracały 404, a po rozstrzygnięciu z 2026-08-10
 materiał jest tekstem redakcji Drively.
 
-## Aktualnosci prawne
+## Aktualności prawne
 
-Aktualnosci to zmiany prawne i przepisy przygotowane przez redakcje Drively.
-Kazda aktualnosc pokazuje zakres i poziom wplywu, date obowiazywania, zrodlo,
-date weryfikacji oraz sekcje **Co to oznacza dla Ciebie?** dla konkretnych grup
-(kursanci, szkoly, instruktorzy, kierowcy zawodowi). Przycisk **Zobacz źródło**
-prowadzi wprost do dziennika, z ktorego zmiana pochodzi. To jedyne wyjscie z
-tresci strefy na zewnatrz i jest celowe: artykul, ktory nie pokazuje zrodla
-przepisu, kaze wierzyc na slowo.
+Aktualności to zmiany prawne i przepisy przygotowane przez redakcje Drively.
+Każda aktualność pokazuje zakres i poziom wpływu, datę obowiązywania, źródło,
+datę weryfikacji oraz sekcje **Co to oznacza dla Ciebie?** dla konkretnych grup
+(kursanci, szkoły, instruktorzy, kierowcy zawodowi). Przycisk **Zobacz źródło**
+prowadzi wprost do dziennika, z którego zmiana pochodzi. To jedyne wyjście z
+treści strefy na zewnątrz i jest celowe: artykuł, który nie pokazuje źródła
+przepisu, każe wierzyć na słowo.
 
-Najwazniejsze zmiany moga byc oznaczone jako alerty - pojawiaja sie na pulpicie
-i na stronie glownej strefy, a po wygasnieciu wracaja do zwyklej listy.
+Najważniejsze zmiany mogą być oznaczone jako alerty - pojawiają się na pulpicie
+i na stronie głównej strefy, a po wygaśnięciu wracają do zwykłej listy.
 
-Mozesz wlaczyc powiadomienia o nowych aktualnosciach dopasowane do wybranych
-kryteriow: kategoria, miasto, zakres, poziom wplywu albo tylko wazne alerty.
+Możesz włączyć powiadomienia o nowych aktualnościach dopasowane do wybranych
+kryteriów: kategoria, miasto, zakres, poziom wpływu albo tylko ważne alerty.
 
 Powiadomienie przychodzi raz na przebieg zadania (raz na dobę) i obejmuje wpisy
 opublikowane od poprzedniego. Ten sam wpis nie trafia do dwóch powiadomień, także
@@ -166,25 +164,25 @@ wygasł, także gdy nie mieści się w trzech tytułach pokazanych w treści.
 
 ## Twoja droga do prawa jazdy
 
-Ta czesc prowadzi Cie przez cala sciezke krok po kroku: od wyboru kategorii,
-przez PKK i wybor szkoly, teorie i praktyke, az po przygotowanie do egzaminu w
-WORD i pierwsze kroki po zdaniu. Widzisz plan i to, na ktorym kroku jestes.
+Ta część prowadzi Cię przez całą ścieżkę krok po kroku: od wyboru kategorii,
+przez PKK i wybór szkoły, teorię i praktykę, aż po przygotowanie do egzaminu w
+WORD i pierwsze kroki po zdaniu. Widzisz plan i to, na którym kroku jesteś.
 
-Etap **wynika z Twojego kursu**, nie z ustawien: z postepu teorii, godzin jazd i
-statusu egzaminow panstwowych. Zdany egzamin praktyczny konczy sciezke, a
-zaplanowany albo niezdany stawia Cie na kroku egzaminu niezaleznie od licznika
-godzin, bo to jest rzecz, ktora masz przed soba. Egzamin wewnetrzny jest
-sprawdzeniem szkoly i nie przesuwa sciezki. Bez zapisu na kurs widzisz sam plan,
-ten sam dla kazdego.
+Etap **wynika z Twojego kursu**, nie z ustawień: z postępu teorii, godzin jazd i
+statusu egzaminów państwowych. Zdany egzamin praktyczny kończy ścieżkę, a
+zaplanowany albo niezdany stawia Cię na kroku egzaminu niezależnie od licznika
+godzin, bo to jest rzecz, która masz przed sobą. Egzamin wewnętrzny jest
+sprawdzeniem szkoły i nie przesuwa ścieżki. Bez zapisu na kurs widzisz sam plan,
+ten sam dla każdego.
 
 ## Poradniki tematyczne
 
-Cztery poradniki zbieraja w jednym miejscu materialy, checklisty i wskazowki
-wokol jednego tematu:
+Cztery poradniki zbierają w jednym miejscu materiały, checklisty i wskazówki
+wokół jednego tematu:
 
-- **Egzamin** - checklisty egzaminacyjne, materialy do teorii i praktyki, najczestsze bledy, plan na ostatni tydzien i istotne zmiany prawne.
-- **Formalnosci** - kroki PKK i WORD, checklisty formalne, co robic po wyniku oraz krotki slowniczek pojec (m.in. PKK, WORD, OSK).
-- **Po zdaniu** - odbior dokumentow, pierwszy samochod, eksploatacja, bezpieczna jazda i slowniczek dla swiezego kierowcy.
+- **Egzamin** - checklisty egzaminacyjne, materiały do teorii i praktyki, najczęstsze błędy, plan na ostatni tydzień i istotne zmiany prawne.
+- **Formalności** - kroki PKK i WORD, checklisty formalne, co robić po wyniku oraz krótki słowniczek pojęć (m.in. PKK, WORD, OSK).
+- **Po zdaniu** - odbiór dokumentów, pierwszy samochód, eksploatacja, bezpieczna jazda i słowniczek dla świeżego kierowcy.
 
 ## Okres próbny
 
@@ -239,12 +237,12 @@ pokazuje znacznik, stoi też w liście pod nią.
 
 ## Przypomnienia
 
-Jako swiezy kierowca mozesz ustawic przypomnienia o terminach: OC, przeglad
-techniczny, wymiana opon, badania lekarskie, koniec waznosci prawa jazdy albo
-wlasny termin. Ustawiasz, na ile dni wczesniej chcesz dostac powiadomienie.
-Przypomnienie mozna wstrzymac, oznaczyc jako wykonane albo usunac. Przypomnienia
-cykliczne po wykonaniu same przesuwaja sie na kolejny termin. Powiadomienia
-trafiaja do skrzynki.
+Jako świeży kierowca możesz ustawić przypomnienia o terminach: OC, przegląd
+techniczny, wymiana opon, badania lekarskie, koniec ważności prawa jazdy albo
+własny termin. Ustawiasz, na ile dni wcześniej chcesz dostać powiadomienie.
+Przypomnienie można wstrzymać, oznaczyć jako wykonane albo usunąć. Przypomnienia
+cykliczne po wykonaniu same przesuwają się na kolejny termin. Powiadomienia
+trafiają do skrzynki.
 
 ## Redakcja aktualności prawnych
 

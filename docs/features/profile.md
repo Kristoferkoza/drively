@@ -1,15 +1,15 @@
-# Profil uzytkownika
+# Profil użytkownika
 
-Profil to miejsce, w ktorym uzytkownik zarzadza swoim kontem: danymi
-osobowymi, zdjeciem, bezpieczenstwem i ustawieniami. Strona: **Profil**.
-Profil dzieli sie na zakladki opisane ponizej.
+Profil to miejsce, w którym użytkownik zarządza swoim kontem: danymi
+osobowymi, zdjęciem, bezpieczeństwem i ustawieniami. Strona: **Profil**.
+Profil dzieli się na zakładki opisane poniżej.
 
 ## Dane osobowe
 
-Uzytkownik moze podejrzec i edytowac swoje dane:
+Użytkownik może podejrzeć i edytować swoje dane:
 
-- **imie** i **nazwisko**,
-- **data urodzenia** - wplywa na dostepnosc kursow zaleznych od wieku,
+- **imię** i **nazwisko**,
+- **data urodzenia** - wpływa na dostępność kursów zależnych od wieku,
 - **numer telefonu**.
 
 Adres **e-mail** oraz identyfikator konta są widoczne, ale tylko do odczytu -
@@ -36,39 +36,39 @@ można wgrać nowe. Usunięcie zdjęcia wymaga potwierdzenia w oknie dialogowym.
 
 ## Konto
 
-Zakladka pokazuje podstawowe informacje o koncie, tylko do odczytu:
+Zakładka pokazuje podstawowe informacje o koncie, tylko do odczytu:
 
 - data założenia konta i ostatniego logowania, obie w formacie dd.mm.rrrr
   (ostatnie logowanie z godziną), jak pozostałe daty na tej karcie,
 - status konta i status weryfikacji,
 - kiedy zweryfikowano adres e-mail,
-- czy wlaczone jest logowanie dwuskladnikowe,
-- kiedy ostatnio zmieniano haslo.
+- czy włączone jest logowanie dwuskładnikowe,
+- kiedy ostatnio zmieniano hasło.
 
-Jesli konto nie jest jeszcze zweryfikowane, uzytkownik moze stad wyslac nowy
+Jeśli konto nie jest jeszcze zweryfikowane, użytkownik może stąd wysłać nowy
 e-mail weryfikacyjny.
 
-## Powiazania
+## Powiązania
 
-Przegladowa lista powiazan uzytkownika ze szkolami - osobno jako kursant i jako
-instruktor. To widok tylko do odczytu; samo zapisywanie sie na kursy czy
-dolaczanie do szkol dzieje sie w innych miejscach aplikacji.
+Przeglądowa lista powiązań użytkownika ze szkołami - osobno jako kursant i jako
+instruktor. To widok tylko do odczytu; samo zapisywanie się na kursy czy
+dołączanie do szkół dzieje się w innych miejscach aplikacji.
 
-- **Jako kursant** - karty kursow z kategoria, statusem kursu, nazwa i miastem
-  szkoly, danymi instruktora, data startu, ostatnia i najblizsza lekcja oraz
-  postepem teorii, pierwszej pomocy i praktyki.
-- **Jako instruktor** - karty szkol z kategoriami, ktorych uczy, liczba
-  aktywnych kursantow, najblizsza lekcja i uprawnieniami.
+- **Jako kursant** - karty kursów z kategorią, statusem kursu, nazwa i miastem
+  szkoły, danymi instruktora, data startu, ostatnia i najbliższa lekcja oraz
+  postępem teorii, pierwszej pomocy i praktyki.
+- **Jako instruktor** - karty szkół z kategoriami, których uczy, liczba
+  aktywnych kursantów, najbliższa lekcja i uprawnieniami.
 
-## Bezpieczenstwo
+## Bezpieczeństwo
 
-Uzytkownik moze zmienic haslo - podaje obecne haslo, nowe oraz jego
-potwierdzenie, a nowe haslo musi miec co najmniej 10 znakow. Zakladka pokazuje
-tez historie logowan do konta.
+Użytkownik może zmienić hasło - podaje obecne hasło, nowe oraz jego
+potwierdzenie, a nowe hasło musi mieć co najmniej 10 znaków. Zakładka pokazuje
+też historię logowań do konta.
 
 ## Preferencje
 
-Ustawienia powiadomien i wygladu panelu maja osobna zakladke - opisano je w
+Ustawienia powiadomień i wyglądu panelu mają osobną zakładkę - opisano je w
 [preferencjach profilu](profile-preferences.md).
 
 ## Akcje konta

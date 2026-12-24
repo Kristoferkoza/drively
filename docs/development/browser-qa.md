@@ -23,13 +23,13 @@ decision (Playwright Test vs CLI vs MCP) is documented in
 
 `node scripts/claude/dev-env.mjs <command>`:
 
-| Command | Effect |
-|---|---|
-| `diagnose` | port conflicts, foreign processes on 8000, missing prerequisites |
-| `start` | starts only missing services (backend via podman compose, web dev on 3001), waits for readiness, records owned PIDs in `.claude/runtime/dev-env/state.json` |
-| `status` / `health` | current port/HTTP state; `health` exits non-zero when not ready |
-| `stop` | stops only processes dev-env itself started (never foreign ones) |
-| `cleanup` | removes logs older than 7 days from `.claude/runtime/dev-env/logs` |
+| Command             | Effect                                                                                                                                                      |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `diagnose`          | port conflicts, foreign processes on 8000, missing prerequisites                                                                                            |
+| `start`             | starts only missing services (backend via podman compose, web dev on 3001), waits for readiness, records owned PIDs in `.claude/runtime/dev-env/state.json` |
+| `status` / `health` | current port/HTTP state; `health` exits non-zero when not ready                                                                                             |
+| `stop`              | stops only processes dev-env itself started (never foreign ones)                                                                                            |
+| `cleanup`           | removes logs older than 7 days from `.claude/runtime/dev-env/logs`                                                                                          |
 
 The script never resets data, never reads `.env` contents (it only checks that
 `apps/backend/.env` exists), and never kills processes it did not start.
@@ -65,10 +65,10 @@ that server renders but **does not hydrate**, so anything driven by client state
 (a form submit, a dialog, a filter) looks dead while the code is fine. Do not
 read that as a product bug.
 
-| Path | When |
-|---|---|
+| Path                                                    | When                                                                                                                                                                                                |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `node scripts/claude/web-e2e.mjs [spec] [--skip-build]` | Default for any real browser check. Builds the app, serves the production bundle on a free port and runs Playwright with `DRIVELY_WEB_URL` pointed at it. `--skip-build` reuses the previous build. |
-| `dev-env start` + `pnpm exec playwright test` | Only when the check does not depend on hydration, or on a machine where `next dev` hydrates. |
+| `dev-env start` + `pnpm exec playwright test`           | Only when the check does not depend on hydration, or on a machine where `next dev` hydrates.                                                                                                        |
 
 `next start` is not a third option: it refuses the `output: standalone` bundle
 this project produces, which is exactly why `web-e2e.mjs` exists.
@@ -139,11 +139,11 @@ Real, machine-specific cold-start numbers measured 2026-07-17 on the reference
 Windows dev machine (Windows 11, podman machine, warm images) from a
 `pnpm install`ed tree, order-of-magnitude, not a guarantee (`L26-FND-03`).
 
-| App | Command | Cold time to ready | Notes |
-|---|---|---|---|
-| Backend | `podman compose … up -d` + `GET /api/schema/` | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on a side port while the stale DNAT rules above held 8000. |
-| Web | `pnpm nx serve web` + `GET :3001/` | ~24 s | Next.js dev "Ready" in <1 s; the number is Nx spin-up + first-request compile (first `GET /` ~5 s, then ~0.4 s). |
-| Mobile | `pnpm --dir apps/mobile exec expo export --platform android` | ~61 s | Headless Metro bundle, not one of the mobile gates (those are in `apps/mobile/CLAUDE.md`), exit 0, 7.24 MB Hermes bundle. Native device/emulator UI is **not** available in-session and was not run; interactive `expo start` not timed. |
+| App     | Command                                                      | Cold time to ready                         | Notes                                                                                                                                                                                                                                    |
+| ------- | ------------------------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backend | `podman compose … up -d` + `GET /api/schema/`                | ~28 s (3 s compose-up + ~25 s Django boot) | Measured on a side port while the stale DNAT rules above held 8000.                                                                                                                                                                      |
+| Web     | `pnpm nx serve web` + `GET :3001/`                           | ~24 s                                      | Next.js dev "Ready" in <1 s; the number is Nx spin-up + first-request compile (first `GET /` ~5 s, then ~0.4 s).                                                                                                                         |
+| Mobile  | `pnpm --dir apps/mobile exec expo export --platform android` | ~61 s                                      | Headless Metro bundle, not one of the mobile gates (those are in `apps/mobile/CLAUDE.md`), exit 0, 7.24 MB Hermes bundle. Native device/emulator UI is **not** available in-session and was not run; interactive `expo start` not timed. |
 
 Backend + web are the `dev-env.mjs start` path; mobile is a separate Expo/Metro
 toolchain that `dev-env.mjs` does not manage.
@@ -207,7 +207,7 @@ regresses to an h3 would otherwise stop nothing. The collector lives in
   and the public mock exam start page. `/logowanie` in both themes belongs to
   the accessibility gate above. Requires a seeded backend.
 - `pnpm nx perf web` (or `pnpm exec playwright test
-  e2e/public-pages-performance-budget.spec.ts` against a served build), the
+e2e/public-pages-performance-budget.spec.ts` against a served build), the
   public pages against the audit budget (QA-03): Largest Contentful Paint
   within 2.5 s and no task blocking the main thread longer than 200 ms, read
   from `PerformanceObserver` on the production bundle. Lab numbers on the

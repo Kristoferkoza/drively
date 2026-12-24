@@ -19,9 +19,15 @@ test("the time field takes 8.30 and 0915, names what it cannot read and opens on
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${SCHOOL}/szkola/godziny-pracy`);
   // Each day keeps its hours folded until opened.
-  await page.getByRole("button", { name: /Zmień godziny/ }).first().click();
+  await page
+    .getByRole("button", { name: /Zmień godziny/ })
+    .first()
+    .click();
 
-  const field = page.locator('main input[aria-haspopup="dialog"]').filter({ visible: true }).first();
+  const field = page
+    .locator('main input[aria-haspopup="dialog"]')
+    .filter({ visible: true })
+    .first();
   const picker = page.getByRole("dialog", { name: "Wybór godziny" });
 
   await field.focus();
@@ -39,7 +45,9 @@ test("the time field takes 8.30 and 0915, names what it cannot read and opens on
   await field.pressSequentially("8,3x");
   await field.press("Tab");
   await expect(
-    page.getByText("Nie rozpoznaliśmy godziny „8,3x”. Wpisz np. 9:15 albo 0915. Zostaje 09:15."),
+    page.getByText(
+      "Nie rozpoznaliśmy godziny „8,3x”. Wpisz np. 9:15 albo 0915. Zostaje 09:15.",
+    ),
   ).toBeVisible();
   await expect(field).toHaveValue("09:15");
   await expect(field).toHaveAttribute("aria-invalid", "true");

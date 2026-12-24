@@ -13,7 +13,9 @@ async function signInAsOwner(page: import("@playwright/test").Page) {
   await signInAs(page, "owner");
 }
 
-test("branch list opens a detail with the team, the fleet and the lessons", async ({ page }) => {
+test("branch list opens a detail with the team, the fleet and the lessons", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
   await signInAsOwner(page);
   await page.goto(BRANCHES_PATH);
@@ -25,7 +27,9 @@ test("branch list opens a detail with the team, the fleet and the lessons", asyn
     .getByRole("listitem")
     .filter({ hasText: /Przypisani wyłącznie tutaj/ })
     .first();
-  const countText = (await staffedBranch.getByText(/Przypisani wyłącznie tutaj/).innerText()).trim();
+  const countText = (
+    await staffedBranch.getByText(/Przypisani wyłącznie tutaj/).innerText()
+  ).trim();
   const expectedStaff = Number(countText.split(":").at(-1)?.trim());
   expect(expectedStaff).toBeGreaterThan(0);
 
@@ -42,13 +46,19 @@ test("branch list opens a detail with the team, the fleet and the lessons", asyn
   expect((await staffTable.getByRole("row").count()) - 1).toBe(expectedStaff);
 
   expect(await hasHorizontalOverflow(page)).toBe(false);
-  const errors = telemetry.consoleErrors.filter((entry) => !entry.includes("401"));
+  const errors = telemetry.consoleErrors.filter(
+    (entry) => !entry.includes("401"),
+  );
   expect(errors, `Błędy konsoli:\n${errors.join("\n")}`).toEqual([]);
 });
 
-test("missing branch shows a not-found state, not an empty page", async ({ page }) => {
+test("missing branch shows a not-found state, not an empty page", async ({
+  page,
+}) => {
   await signInAsOwner(page);
   await page.goto(`${BRANCHES_PATH}/00000000-0000-4000-8000-000000000000`);
 
-  await expect(page.getByRole("heading", { name: "Nie znaleziono strony" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Nie znaleziono strony" }),
+  ).toBeVisible();
 });

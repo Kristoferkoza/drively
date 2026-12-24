@@ -13,4 +13,5 @@
  */
 export const KNOWN_ROUTE_FAILURES: Record<string, string> = {};
 
-export const failureKey = (visitor: string, pattern: string) => `${visitor} ${pattern}`;
+export const failureKey = (visitor: string, pattern: string) =>
+  `${visitor} ${pattern}`;

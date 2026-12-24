@@ -24,5 +24,7 @@ test("the staff card shows the phone number as text beside the call button", asy
   await expect(shown).toBeVisible();
   expect((await shown.textContent())?.replace(/\s/g, "")).toBe(number);
   await expect(shown.locator("xpath=ancestor::a")).toHaveCount(0);
-  expect(await shown.evaluate((node) => getComputedStyle(node).userSelect)).not.toBe("none");
+  expect(
+    await shown.evaluate((node) => getComputedStyle(node).userSelect),
+  ).not.toBe("none");
 });

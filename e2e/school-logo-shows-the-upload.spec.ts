@@ -8,7 +8,9 @@ import { expectNoPageErrors, trackPageTelemetry } from "./helpers";
  * by a `src` it was never given (`asChild` around next/image) and reported it
  * failed. The settings preview showed "A" beside the uploaded mark.
  */
-test("the media preview shows the uploaded school logo, not its initials", async ({ page }) => {
+test("the media preview shows the uploaded school logo, not its initials", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
   await signInAs(page, "owner");
   await page.goto("/szkoly/warszawa-autowera/szkola/zdjecia");

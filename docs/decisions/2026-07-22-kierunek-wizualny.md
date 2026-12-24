@@ -76,12 +76,12 @@ białą literą, montowany obowiązkowo na dachu pojazdu szkoleniowego i
 **podświetlany** przy słabej widoczności. Każde auto OSK w Polsce fizycznie nosi
 ten znak. To daje cztery cechy, które przekładamy na interfejs:
 
-| Cecha tablicy | Przełożenie na UI |
-|---|---|
-| kwadrat, nie owal | promień maleje w głąb: powierzchnia sekcji 16 px, wnętrze 8 px, wiersz i komórka bez promienia (skorygowane 2026-07-27) |
-| kontrast biało-niebieski | marker `--primary` na krawędzi, nie wypełnienie tła |
-| **świeci w ciemności** | w motywie ciemnym marker jaśnieje, nie przygasa (poświata wycofana 2026-07-27) |
-| jest na dachu, widoczna z daleka | znak jest na krawędzi sekcji, w stałym miejscu, a nie rozproszony po ekranie |
+| Cecha tablicy                    | Przełożenie na UI                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| kwadrat, nie owal                | promień maleje w głąb: powierzchnia sekcji 16 px, wnętrze 8 px, wiersz i komórka bez promienia (skorygowane 2026-07-27) |
+| kontrast biało-niebieski         | marker `--primary` na krawędzi, nie wypełnienie tła                                                                     |
+| **świeci w ciemności**           | w motywie ciemnym marker jaśnieje, nie przygasa (poświata wycofana 2026-07-27)                                          |
+| jest na dachu, widoczna z daleka | znak jest na krawędzi sekcji, w stałym miejscu, a nie rozproszony po ekranie                                            |
 
 Konsekwencje dla warstwy wizualnej:
 

@@ -1,49 +1,49 @@
-# Pracownicy szkoly
+# Pracownicy szkoły
 
-Pozwala szkole zarzadzac swoja kadra - przegladac zespol, sprawdzac szczegoly
-pracownikow, przyjmowac nowe osoby i pilnowac, kto czym moze zarzadzac w panelu.
-Modul jest w panelu szkoly w sekcji **Pracownicy**, w zakladkach **Zespol**,
-**Zgloszenia** i **Obciazenie**.
+Pozwala szkole zarządzać swoją kadrą - przeglądać zespół, sprawdzać szczegóły
+pracowników, przyjmować nowe osoby i pilnować, kto czym może zarządzać w panelu.
+Moduł jest w panelu szkoły w sekcji **Pracownicy**, w zakładkach **Zespół**,
+**Zgłoszenia** i **Obciążenie**.
 
-Dostep jest osobno kontrolowany - czesc czlonkow zespolu moze tylko przegladac
-kadre, a dopiero wyzsze uprawnienia pozwalaja zarzadzac pracownikami i
-rozpatrywac zgloszenia o dolaczenie. Osoba bez prawa do podgladu kadry w ogole
-nie widzi tego modulu.
+Dostęp jest osobno kontrolowany - część członków zespołu może tylko przeglądać
+kadrę, a dopiero wyższe uprawnienia pozwalają zarządzać pracownikami i
+rozpatrywać zgłoszenia o dołączenie. Osoba bez prawa do podglądu kadry w ogóle
+nie widzi tego modułu.
 
-Osoba, ktora wyslala prosbe o dolaczenie, widzi ja na **stronie glownej** jako
-osobny blok („Szkola jeszcze nie rozpatrzyla Twojej prosby”, szkola, miasto i
-data wyslania) az do decyzji szkoly; sama decyzja przychodzi powiadomieniem.
+Osoba, która wysłała prośbę o dołączenie, widzi ją na **stronie głównej** jako
+osobny blok („Szkoła jeszcze nie rozpatrzyła Twojej prośby”, szkoła, miasto i
+data wysłania) aż do decyzji szkoły; sama decyzja przychodzi powiadomieniem.
 Przycisk bloku „Sprawdź prośbę” (przy kilku „Sprawdź prośby”) otwiera sekcję
 **Prośby o dołączenie** na stronie wyboru szkoły (`/szkoly#prosby-o-dolaczenie`),
 a nie samą listę szkół.
 
 Nowa prośba powiadamia od razu każdą osobę, która może ją rozpatrzyć („Nowa prośba o dołączenie do kadry”, z linkiem do listy oczekujących). Ponowne wysłanie tego samego kodu nie powiadamia drugi raz. Dopóki prośba czeka, jest też sprawą w skrzynce Operacji, z liczbą dni od wysłania.
 
-## Kogo widac na liscie zespolu
+## Kogo widać na liście zespołu
 
-Wlasciciel, manager i biuro widza cala kadre szkoly. Pracownik, ktory wylacznie
-uczy, widzi **wylacznie siebie** - takze w wyszukiwarce, na karcie pracownika i w
-zestawieniu obciazenia instruktorow. Prowadzenie jazd nie jest powodem do
-ogladania danych kontaktowych kolegow; jesli szkola nada instruktorowi podglad
-kadry, dostaje wlasny wiersz, a nie caly zespol.
+Właściciel, manager i biuro widzą całą kadrę szkoły. Pracownik, który wyłącznie
+uczy, widzi **wyłącznie siebie** - także w wyszukiwarce, na karcie pracownika i w
+zestawieniu obciążenia instruktorów. Prowadzenie jazd nie jest powodem do
+oglądania danych kontaktowych kolegów; jeśli szkoła nada instruktorowi podgląd
+kadry, dostaje własny wiersz, a nie cały zespół.
 
-Pracownik z recznie zlozonym zestawem uprawnien, ktory nie jest ani instruktorem,
-ani rola biurowa (np. koordynator z samym podgladem kadry), widzi cala kadre - to
-znaczenie, ktore uprawnienie „Kadra" mialo od poczatku.
+Pracownik z ręcznie złożonym zestawem uprawnień, który nie jest ani instruktorem,
+ani rola biurowa (np. koordynator z samym podglądem kadry), widzi całą kadrę - to
+znaczenie, które uprawnienie „Kadra" miało od początku.
 
-## Zespol
+## Zespół
 
-Lista wszystkich pracownikow szkoly. Nad lista widac, ilu jest pracownikow i ile
-zgloszen czeka na rozpatrzenie. Wyniki mozna zawezac i uporzadkowac:
+Lista wszystkich pracowników szkoły. Nad listą widać, ilu jest pracowników i ile
+zgłoszeń czeka na rozpatrzenie. Wyniki można zawężać i uporządkować:
 
 - **wyszukiwanie** po imieniu, nazwisku lub adresie e-mail; kilka wpisanych słów musi trafić każde w któreś z tych pól, więc imię i nazwisko razem znajdują tę samą osobę co samo nazwisko,
 - **rola** - np. instruktor albo inna rola w szkole,
 - **status** pracownika (np. aktywny),
-- **poziom dostepu** - filtr po zakresie przyznanych uprawnien,
+- **poziom dostępu** - filtr po zakresie przyznanych uprawnień,
 - **sortowanie** listy.
 
-Kazdy wiersz pokazuje pracownika w skrocie: imie i nazwisko, role, status, dane
-kontaktowe i date dolaczenia do szkoly.
+Każdy wiersz pokazuje pracownika w skrócie: imię i nazwisko, rolę, status, dane
+kontaktowe i datę dołączenia do szkoły.
 
 Kolumna **Status** pokazuje pełny status członkostwa tym samym słowem i kolorem
 co karta członkostwa w szczegółach pracownika: „Zaproszony”, „Oczekujący”,
@@ -51,24 +51,24 @@ co karta członkostwa w szczegółach pracownika: „Zaproszony”, „Oczekują
 cofnąć, nie wygląda więc jak trwałe zakończenie. Filtr „Nieaktywni” nadal zbiera
 oba te stany. Aplikacja mobilna używa tych samych słów i kolorów: na liście kadry
 oznacza każdego, kto nie jest aktywny, a profil pracownika podaje status w
-nagłówku. Jesli sa oczekujace zgloszenia, a
-uzytkownik moze je rozpatrywac, nad lista pojawia sie przypomnienie z przejsciem
-do zakladki **Zgloszenia**.
+nagłówku. Jeśli są oczekujące zgłoszenia, a
+użytkownik może je rozpatrywać, nad listą pojawia się przypomnienie z przejściem
+do zakładki **Zgłoszenia**.
 
-## Szczegoly pracownika
+## Szczegóły pracownika
 
-Profil pojedynczego pracownika zbiera to, co szkola o nim wie. Zakres zalezy od
-roli - dla instruktora widac przede wszystkim jego prace z kursantami:
+Profil pojedynczego pracownika zbiera to, co szkoła o nim wie. Zakres zależy od
+roli - dla instruktora widać przede wszystkim jego pracę z kursantami:
 
 - **podsumowanie** - liczba aktywnych kursantów, nadchodzące jazdy i kategorie, których uczy. Obie liczby obejmują cały zbiór, a nie tylko pokazany podgląd: aktywny kursant to ten sam kursant, którego liczą pulpit, powiązania i obciążenie (przypisany na stałe albo prowadzony w zastępstwie, na otwartym kursie), także jeśli nie miał jeszcze żadnej jazdy,
 - **kursanci** - podgląd do ośmiu przypisanych kursantów z przejściem do ich profili,
 - **jazdy** - podgląd do ośmiu nadchodzących i ośmiu historycznych lekcji z oznaczeniem statusu. Kursantów i ich liczbę widzi tylko osoba z dostępem do podglądu kursantów, a jazdy i ich liczbę tylko osoba z dostępem do podglądu jazd. Obie listy obejmują wyłącznie to, co czytający widzi na własnych listach kursantów i jazd: biuro jednego oddziału nie zobaczy na karcie instruktora kursantów ani jazd z drugiego oddziału, w którym ten instruktor też uczy,
 - **kontakt** - e-mail i opcjonalnie telefon: numer stoi cyframi, do skopiowania, a obok niego przycisk „Zadzwoń”,
-- **uprawnienia** - co dana osoba moze robic w panelu, pokazane jako lista przyznanych dostepow,
-- **dostepnosc** - tygodniowy grafik oraz wyjatki od niego, w tym urlopy i inne odstepstwa.
+- **uprawnienia** - co dana osoba może robić w panelu, pokazane jako lista przyznanych dostępów,
+- **dostępność** - tygodniowy grafik oraz wyjątki od niego, w tym urlopy i inne odstępstwa.
 
-Szczegoly pracownika sluza do podgladu. Sam grafik dostepnosci ustawia sie w
-module dostepnosci szkoly, a nie na profilu pracownika.
+Szczegóły pracownika służą do podglądu. Sam grafik dostępności ustawia się w
+module dostępności szkoły, a nie na profilu pracownika.
 
 ## Kategorie i numer ewidencyjny instruktora
 
@@ -90,13 +90,13 @@ Gdy przy planowaniu jazdy dla danej kategorii nie ma instruktora, podpowiedź
 „Dodaj instruktora z kategorią B” jest linkiem do listy pracowników, skąd
 przechodzi się na kartę instruktora.
 
-## Uprawnienia i waznosci instruktora
+## Uprawnienia i ważności instruktora
 
-Karta pracownika pokazuje terminy, po ktorych instruktor przestaje moc uczyc:
+Karta pracownika pokazuje terminy, po których instruktor przestaje moc uczyć:
 **badania lekarskie**, **badania psychologiczne** i **legitymacja instruktora**.
-Kazdy termin ma status: wazny, konczacy sie w ciagu 30 dni albo po terminie.
-Termin, ktorego szkola nie prowadzi, jest opisany jako nieprowadzony - to inna
-informacja niz „po terminie".
+Każdy termin ma status: ważny, kończący się w ciągu 30 dni albo po terminie.
+Termin, którego szkoła nie prowadzi, jest opisany jako nieprowadzony - to inna
+informacja niż „po terminie".
 
 Lista pracowników ma kolumnę „Najbliższy termin” z jedną plakietką: najbliższy
 z prowadzonych terminów wraz z nazwą („Legitymacja za 7 dni”, „Badania lekarskie
@@ -104,16 +104,16 @@ po terminie”), a gdy wszystkie są dalej niż 30 dni, „Ważne”. Pracownik 
 żadnego prowadzonego terminu nie ma plakietki, bo puste pole znaczy, że szkoła
 go nie prowadzi. Lista widzi te daty w tym samym zakresie co karta pracownika.
 
-Osoba z prawem do zarzadzania uprawnieniami kadry **wpisuje i zmienia** te
-terminy z tej samej karty; puste pole zapisuje sie jako „nieprowadzony". W
-odroznieniu od edycji uprawnien i oddzialow nizej, wlasnych terminow tutaj
-**nie blokuje sie** - to zapis stanu faktycznego, a nie przyznanie dostepu,
-wiec jednoosobowa szkola (wlasciciel-instruktor) moze prowadzic wlasne terminy
+Osoba z prawem do zarządzania uprawnieniami kadry **wpisuje i zmienia** te
+terminy z tej samej karty; puste pole zapisuje się jako „nieprowadzony". W
+odróżnieniu od edycji uprawnień i oddziałów niżej, własnych terminów tutaj
+**nie blokuje się** - to zapis stanu faktycznego, a nie przyznanie dostępu,
+więc jednoosobowa szkoła (właściciel-instruktor) może prowadzić własne terminy
 bez drugiego administratora.
 
-Konczace sie terminy trafiaja do **skrzynki spraw operacyjnych** tak samo jak
-terminy pojazdow, wiec biuro widzi je razem z reszta zaleglosci zamiast szukac
-po kartach pracownikow.
+Kończące się terminy trafiają do **skrzynki spraw operacyjnych** tak samo jak
+terminy pojazdów, więc biuro widzi je razem z resztą zaległości zamiast szukać
+po kartach pracowników.
 
 ## Zapis z nieaktualnej karty
 
@@ -121,19 +121,19 @@ Karta pracownika zapamiętuje, w jakim stanie ją otwarto. Zapis dostępu (upraw
 
 Trzy sekcje karty dzielą jeden znacznik, a każdy zapis odświeża stronę, więc kolejne zapisy z tej samej otwartej karty przechodzą. Odmowę wywoła też zmiana dokonana gdzie indziej, na przykład zmiana statusu członkostwa albo zmiana domyślnej długości jazdy instruktora w kalendarzu. Aplikacja mobilna wysyła ten sam znacznik przy zapisie dostępu i pokazuje tę samą odmowę. Po odmowie wystarczy pociągnąć ekran w dół: karta wczyta bieżący dostęp, a zmiany zaczyna się od niego.
 
-## Zgloszenia i dolaczanie do szkoly
+## Zgłoszenia i dołączanie do szkoły
 
-Nowi pracownicy dolaczaja do szkoly **kodem dolaczenia** - szkola przekazuje im
-swoj kod, a oni wysylaja zgloszenie o dolaczenie. Kod jest widoczny na tej
-zakladce, gotowy do udostepnienia. Zakładka **Zespół** ma w nagłówku stały
+Nowi pracownicy dołączają do szkoły **kodem dołączenia** - szkoła przekazuje im
+swój kod, a oni wysyłają zgłoszenie o dołączenie. Kod jest widoczny na tej
+zakładce, gotowy do udostępnienia. Zakładka **Zespół** ma w nagłówku stały
 przycisk **Zaproś pracownika** dla osoby, która zarządza kadrą: otwiera okno z
 tym samym kodem, więc szkoła z samym właścicielem nie szuka drogi do pierwszego
 pracownika w zakładce nazwanej od zgłoszeń.
 
-Zakladka **Zgloszenia** zbiera osoby czekajace na akceptacje. Przy kazdym
-zgloszeniu widac imie, nazwisko, e-mail, telefon i date wyslania. Szkola moze
-**zatwierdzic** albo **odrzucic** kazde zgloszenie. Rozpatrywanie zgloszen jest
-dostepne tylko dla osob z prawem do zarzadzania kadra.
+Zakładka **Zgłoszenia** zbiera osoby czekające na akceptacje. Przy każdym
+zgłoszeniu widać imię, nazwisko, e-mail, telefon i datę wysłania. Szkoła może
+**zatwierdzić** albo **odrzucić** każde zgłoszenie. Rozpatrywanie zgłoszeń jest
+dostępne tylko dla osób z prawem do zarządzania kadra.
 
 Zatwierdzenie wymaga wyboru zestawu uprawnień (instruktor, sekretariat albo
 pełny dostęp) i nadaje dokładnie ten zestaw, nic domyślnie. Zakres danych idzie
@@ -152,7 +152,7 @@ bezpośrednio ze szkołą. Zakończenie członkostwa jest stanem końcowym (patr
 „Zawieszenie i zakończenie członkostwa" niżej), więc produkt nie pozwala obejść
 go nowym zgłoszeniem.
 
-## Zmiana uprawnien pracownika
+## Zmiana uprawnień pracownika
 
 Karta „Dostęp" odpowiada na dwa pytania, i to są dwa niezależne pytania:
 
@@ -193,20 +193,20 @@ mówi to wprost pod grupą „Dokumentacja jazd", z podpisem, skąd to wynika.
 Kontrolka, która milczy o cudzym uprawnieniu, czyta się jak cała prawda i nią
 nie jest.
 
-Zmiana obowiazuje **od razu** i zostawia wpis w historii czlonkostwa: kto,
-kiedy i co zmienil.
+Zmiana obowiązuje **od razu** i zostawia wpis w historii członkostwa: kto,
+kiedy i co zmienił.
 
 „Zapisz zmiany” zostaje u dołu ekranu pod długą listą przełączników, a
 niezapisany wybór nie ginie bez pytania: link w panelu i wyjście ze strony
 najpierw pytają „Odrzucić niezapisane zmiany?”.
 
-Dwie rzeczy sa niemozliwe:
+Dwie rzeczy są niemożliwe:
 
-- **nadanie uprawnienia, ktorego samemu sie nie ma** - odmowa nazywa brakujace
+- **nadanie uprawnienia, którego samemu się nie ma** - odmowa nazywa brakujące
   uprawnienie;
-- **zmiana wlasnych uprawnien** - jedno klikniecie dzieli od zamkniecia sobie
-  dostepu do wlasnej szkoly, a nie ma gwarancji, ze jest druga osoba, ktora to
-  cofnie. Swoj zestaw zmienia ktos inny z prawem do kadry.
+- **zmiana własnych uprawnień** - jedno kliknięcie dzieli od zamknięcia sobie
+  dostępu do własnej szkoły, a nie ma gwarancji, że jest druga osoba, która to
+  cofnie. Swój zestaw zmienia ktoś inny z prawem do kadry.
 
 ## Zawieszenie i zakończenie członkostwa
 
@@ -257,30 +257,30 @@ Zmiana kategorii albo numeru ewidencyjnego instruktora też zostawia wpis
 urzędową kartę zajęć, więc jego zmiana musi mieć autora. Zapis bez zmiany wartości
 nie dodaje wpisu.
 
-## Cofniecie dostepu a aplikacja mobilna
+## Cofniecie dostępu a aplikacja mobilna
 
-Cofniecie albo zawieszenie czlonkostwa dziala natychmiast po stronie serwera, ale
-telefon moze jeszcze przez chwile pokazywac dane szkoly z pamieci. Aplikacja
-mobilna reaguje przy **najblizszym zadaniu**: odmowa z ekranu szkoly kaze jej
-przeczytac liste szkol od nowa. Jesli szkoly juz na niej nie ma, aplikacja
-kasuje jej dane z pamieci, wraca do centrum pracy i pisze wprost, ze dostep
-zostal cofniety.
+Cofniecie albo zawieszenie członkostwa działa natychmiast po stronie serwera, ale
+telefon może jeszcze przez chwilę pokazywać dane szkoły z pamięci. Aplikacja
+mobilna reaguje przy **najbliższym zadaniu**: odmowa z ekranu szkoły każe jej
+przeczytać listę szkół od nowa. Jeśli szkoły już na niej nie ma, aplikacja
+kasuje jej dane z pamięci, wraca do centrum pracy i pisze wprost, że dostęp
+został cofnięty.
 
-Uzytkownik **nie jest wylogowywany** - strata jednej szkoly to zmiana kontekstu,
-a nie koniec sesji. Jesli pracuje w kilku szkolach, przechodzi do nastepnej.
+Użytkownik **nie jest wylogowywany** - strata jednej szkoły to zmiana kontekstu,
+a nie koniec sesji. Jeśli pracuje w kilku szkołach, przechodzi do następnej.
 
-Nie da sie nadac uprawnien, ktorych sie samemu nie ma - proba konczy sie
-odmowa z nazwa brakujacego uprawnienia. Kod dolaczenia jest wspolnym sekretem i
-sam z siebie nie daje zadnego dostepu; gdyby zatwierdzenie moglo wykroczyc poza
-zakres zatwierdzajacego, wyciek kodu stalby sie droga do pelnych uprawnien.
+Nie da się nadać uprawnień, których się samemu nie ma - próba kończy się
+odmowa z nazwą brakującego uprawnienia. Kod dołączenia jest wspólnym sekretem i
+sam z siebie nie daje żadnego dostępu; gdyby zatwierdzenie mogło wykroczyć poza
+zakres zatwierdzającego, wyciek kodu stałby się droga do pełnych uprawnień.
 
-## Obciazenie instruktorow
+## Obciążenie instruktorów
 
-Zakladka **Obciazenie** pokazuje tygodniowe zestawienie aktywnych instruktorow
-szkoly, jeden wiersz na instruktora: kategorie, ktorych uczy, dostepnosc w
-godzinach, juz zaplanowane jazdy, wolne godziny (dostepnosc pomniejszona o
-zaplanowane jazdy) oraz liczbe kursantow w jego kolejce. Celem jest szybka
-decyzja, komu przypisac nowego kursanta w danym tygodniu.
+Zakładka **Obciążenie** pokazuje tygodniowe zestawienie aktywnych instruktorów
+szkoły, jeden wiersz na instruktora: kategorie, których uczy, dostępność w
+godzinach, już zaplanowane jazdy, wolne godziny (dostępność pomniejszona o
+zaplanowane jazdy) oraz liczbę kursantów w jego kolejce. Celem jest szybka
+decyzja, komu przypisać nowego kursanta w danym tygodniu.
 
 Dlatego lista zaczyna się od instruktora z największą liczbą wolnych godzin.
 Kliknięcie nagłówka kolumny z godzinami albo kolejki sortuje po niej (pierwsze
@@ -296,13 +296,13 @@ zakładce, blok „Twoja praca” na stronie głównej i karta szkoły w
 osoba, także właściciel czy kierownik, którego panel szkoły pokazuje wszystkich
 kursantów; ikona „i” obok mówi, kogo liczą.
 
-Widok dziala tydzien po tygodniu - nawigacja pozwala przejsc do poprzedniego
-lub nastepnego tygodnia albo wrocic do biezacego; wybrany zakres dat jest
-widoczny w naglowku. Tydzień spoza lat 1900–2100 w adresie strony pokazuje
-bieżący tydzień, tak samo jak data, której nie da się odczytać. Dostep do
-zakladki maja te same osoby, ktore widza liste **Zespol**.
+Widok działa tydzień po tygodniu - nawigacja pozwala przejść do poprzedniego
+lub następnego tygodnia albo wrócić do bieżącego; wybrany zakres dat jest
+widoczny w nagłówku. Tydzień spoza lat 1900–2100 w adresie strony pokazuje
+bieżący tydzień, tak samo jak data, której nie da się odczytać. Dostęp do
+zakładki mają te same osoby, które widzą listę **Zespół**.
 
-## Uprawnienia pracownikow
+## Uprawnienia pracowników
 
 Dostęp pracownika opisują dwie niezależne rzeczy. **Uprawnienia** mówią, co ta
 osoba może robić, obszar po obszarze, i osobno rozstrzygają podgląd od

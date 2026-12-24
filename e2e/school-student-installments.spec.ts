@@ -22,14 +22,14 @@ test("the instalment card states arrears without blocking anything", async ({
   );
   await page.goto(`${coursePath}/formalnosci`);
 
-  await expect(page.getByText("Harmonogram rat", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("Harmonogram rat", { exact: true }),
+  ).toBeVisible();
   // The card states the amount; the header badge reads the same course as overdue.
   await expect(page.getByText(/Zaległość\s\d/)).toBeVisible();
   await expect(page.getByText("Zaległość", { exact: true })).toBeVisible();
   await expect(page.getByText(/^Raty pokrywają .+ z .+\.$/)).toBeVisible();
-  await expect(
-    page.getByText(/jazdy planujesz dalej/),
-  ).toBeVisible();
+  await expect(page.getByText(/jazdy planujesz dalej/)).toBeVisible();
 
   // The dialog collects the instalment; the date is a segmented field, not a
   // native date input (project rule).
@@ -39,11 +39,19 @@ test("the instalment card states arrears without blocking anything", async ({
 
   // A schedule above the course price is refused, and the office reads by how much.
   await dialog.getByLabel("Kwota (zł)").fill("999999");
-  await dialog.getByRole("spinbutton", { name: "dzień, Termin płatności" }).fill("01");
-  await dialog.getByRole("spinbutton", { name: "miesiąc, Termin płatności" }).fill("12");
-  await dialog.getByRole("spinbutton", { name: "rok, Termin płatności" }).fill("2026");
+  await dialog
+    .getByRole("spinbutton", { name: "dzień, Termin płatności" })
+    .fill("01");
+  await dialog
+    .getByRole("spinbutton", { name: "miesiąc, Termin płatności" })
+    .fill("12");
+  await dialog
+    .getByRole("spinbutton", { name: "rok, Termin płatności" })
+    .fill("2026");
   await dialog.getByRole("button", { name: "Dodaj ratę" }).click();
-  await expect(page.getByText(/Raty przekroczyłyby cenę kursu \(.+\) o .+ zł\./)).toBeVisible();
+  await expect(
+    page.getByText(/Raty przekroczyłyby cenę kursu \(.+\) o .+ zł\./),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Anuluj" }).click();
 
   expectNoPageErrors(telemetry);
@@ -55,7 +63,9 @@ test("the roster reads a course's payment from its instalments, not the checkout
   await signInAs(page, "owner");
   await page.goto("/szkoly/warszawa-autowera/kursanci?platnosc=OVERDUE");
 
-  const badges = page.locator("tbody").getByText(/^(Zaległość|Opłacona|Częściowo opłacona|Brak wpłat)$/);
+  const badges = page
+    .locator("tbody")
+    .getByText(/^(Zaległość|Opłacona|Częściowo opłacona|Brak wpłat)$/);
   await expect(badges.first()).toBeVisible();
   for (const label of await badges.allTextContents()) {
     expect(label).toBe("Zaległość");

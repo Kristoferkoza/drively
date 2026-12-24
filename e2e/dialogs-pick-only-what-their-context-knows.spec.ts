@@ -32,7 +32,9 @@ test("scheduling from the lessons overview starts empty and says what is missing
   );
 
   await dialog.getByRole("button", { name: "Zaplanuj", exact: true }).click();
-  await expect(dialog.getByText("Wybierz kursanta albo saldo godzin.")).toBeVisible();
+  await expect(
+    dialog.getByText("Wybierz kursanta albo saldo godzin."),
+  ).toBeVisible();
   await expect(dialog.getByText("Wybierz instruktora.")).toBeVisible();
   await expect(dialog.getByText("Wybierz pojazd.")).toBeVisible();
 
@@ -59,7 +61,9 @@ test("an exam from the exams list waits for the learner and asks for one", async
   expectNoPageErrors(telemetry);
 });
 
-test("scheduling from a learner card fills that learner's course", async ({ page }) => {
+test("scheduling from a learner card fills that learner's course", async ({
+  page,
+}) => {
   const telemetry = trackPageTelemetry(page);
   await signInAs(page, "owner");
   await page.setViewportSize({ width: 1440, height: 900 });

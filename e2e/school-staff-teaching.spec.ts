@@ -23,7 +23,9 @@ test("the office records an instructor's categories and record number on their c
   await card.getByRole("button", { name: "Edytuj" }).click();
 
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByLabel("Numer ewidencyjny instruktora")).toBeVisible();
+  await expect(
+    dialog.getByLabel("Numer ewidencyjny instruktora"),
+  ).toBeVisible();
   // Saved unchanged, so the demo data other specs read stays as it was.
   await dialog.getByRole("button", { name: "Zapisz" }).click();
 

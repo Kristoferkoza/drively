@@ -25,17 +25,23 @@ for (const width of [1440, 390]) {
 
     const result = dialog.getByRole("heading", { name: "Proponowane terminy" });
     await expect(result).toBeInViewport();
-    await expect(dialog.getByText("Popraw propozycje przed zapisem")).toHaveCount(0);
+    await expect(
+      dialog.getByText("Popraw propozycje przed zapisem"),
+    ).toHaveCount(0);
 
     // The result and its save button come before the diagnostics of the days,
     // which open only on request.
-    const save = dialog.getByRole("button", { name: "Zapisz wygenerowane terminy" });
+    const save = dialog.getByRole("button", {
+      name: "Zapisz wygenerowane terminy",
+    });
     const diagnostics = dialog.getByRole("heading", {
       name: "Szczegóły dni",
     });
     const saveBox = await save.boundingBox();
     const diagnosticsBox = await diagnostics.boundingBox();
-    expect(saveBox && diagnosticsBox && saveBox.y < diagnosticsBox.y).toBe(true);
+    expect(saveBox && diagnosticsBox && saveBox.y < diagnosticsBox.y).toBe(
+      true,
+    );
     const days = diagnostics
       .locator("xpath=ancestor::div[.//button[@aria-expanded]][1]")
       .locator("button[aria-expanded]");
