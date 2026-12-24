@@ -11,8 +11,7 @@ const acceptedPolicySchema = z.boolean().refine((value) => value, {
 });
 
 const acceptedServiceStartSchema = z.boolean().refine((value) => value, {
-    error:
-        'Wyraź zgodę na rozpoczęcie szkolenia przed upływem terminu odstąpienia, aby kontynuować.',
+    error: 'Wyraź zgodę na rozpoczęcie szkolenia przed upływem terminu odstąpienia, aby kontynuować.',
 });
 
 const paymentScenarioSchema = z.enum(['success', 'failure']);
