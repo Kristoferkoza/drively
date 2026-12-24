@@ -9,7 +9,7 @@ export const HeroRoad = () => (
     <svg
         viewBox="0 0 1600 260"
         preserveAspectRatio="xMaxYMid slice"
-        className="h-44 w-full shrink-0 sm:h-56 lg:h-64"
+        className={cn('h-44 w-full shrink-0 sm:h-56 lg:h-64', styles.heroRoad)}
         aria-hidden="true"
     >
         <rect width="1600" height="260" className="fill-pavement" />

@@ -4,6 +4,7 @@ import { Heading } from '@/components/Heading';
 import { Button } from '@/components/ui/button';
 
 import { BRAND_NAME } from '@/lib/brand';
+import { cn } from '@/lib/cn';
 import { publicRoutes } from '@/lib/routes';
 
 import { HeroRoad } from './HeroRoad';
@@ -12,11 +13,24 @@ import styles from './landing.module.css';
 
 export const HeroSection = () => (
     <section className="relative flex min-h-[calc(100dvh-4rem)] flex-col overflow-hidden">
-        <div className="mx-auto grid w-full max-w-7xl grow gap-10 px-5 pt-12 pb-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end lg:gap-16 lg:pt-16 lg:pb-10 xl:px-16">
-            <div className="max-w-3xl space-y-7 self-center">
+        <div
+            className={cn(
+                'mx-auto grid w-full max-w-7xl grow gap-10 px-5 pt-12 pb-8 sm:px-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end lg:gap-16 lg:pt-16 lg:pb-10 xl:px-16',
+                styles.heroBody,
+            )}
+        >
+            <div
+                className={cn(
+                    'max-w-3xl space-y-7 self-center',
+                    styles.heroCopy,
+                )}
+            >
                 <Heading
                     level={1}
-                    className="text-[2.375rem] leading-[1.06] sm:text-3xl lg:text-4xl xl:text-[4rem]"
+                    className={cn(
+                        'text-[2.375rem] leading-[1.06] sm:text-3xl lg:text-4xl xl:text-[4rem]',
+                        styles.heroTitle,
+                    )}
                 >
                     <span className="block text-balance">
                         Instruktor domyka jazdę przy krawężniku.

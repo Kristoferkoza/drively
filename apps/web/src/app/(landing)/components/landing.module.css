@@ -1,6 +1,25 @@
 /* Scenes of the landing page. Each one rests in its final state, so without motion (or before the
    script runs) nothing is missing. */
 
+/* A laptop window is short: the car has to pull up inside the first screen, not below it. */
+@media (min-width: 64rem) and (max-height: 53rem) {
+    .heroBody {
+        padding-block: 2rem 1.5rem;
+    }
+
+    .heroCopy > * + * {
+        margin-top: 1.25rem;
+    }
+
+    .heroTitle {
+        font-size: 2.875rem;
+    }
+
+    .heroRoad {
+        height: max(12rem, 14vw);
+    }
+}
+
 .heroCar {
     transform: translate(1290px, 190px);
 }
