@@ -6,6 +6,7 @@ from django.urls import reverse
 
 from apps.schools.models import CourseEnrollment, SchoolCourseOffer
 from apps.schools.permissions import INSTRUCTOR_WORK_PERMISSIONS, OWNER_WORK_PERMISSIONS
+from apps.schools.service_pricing import MAX_SERVICE_UNIT_PRICE
 from tests.helpers.api import authenticated_client
 from tests.helpers.schools import create_membership, create_school, create_user, get_category
 
@@ -13,6 +14,7 @@ pytestmark = pytest.mark.django_db
 
 # Three billion zloty, past the integer column every price is stored in.
 TOO_LARGE = 3_000_000_000
+COLUMN_CEILING = 2_147_483_647
 
 
 def _school_url(school, path):
@@ -74,17 +76,18 @@ def _hourly_rate(school):
 
 
 @pytest.mark.parametrize(
-    ("request_for", "field"),
+    ("request_for", "field", "ceiling"),
     [
-        (_enrolment, "totalPrice"),
-        (_offer, "basePrice"),
-        (_addon_service, "courseAddonPrice"),
-        (_standalone_service, "standalonePrice"),
-        (_hourly_rate, "hourlyRate"),
+        (_enrolment, "totalPrice", COLUMN_CEILING),
+        (_offer, "basePrice", COLUMN_CEILING),
+        # Lower than the column: a basket multiplies a service by its quantity.
+        (_addon_service, "courseAddonPrice", MAX_SERVICE_UNIT_PRICE),
+        (_standalone_service, "standalonePrice", MAX_SERVICE_UNIT_PRICE),
+        (_hourly_rate, "hourlyRate", COLUMN_CEILING),
     ],
     ids=["enrolment", "offer", "addon-service", "standalone-service", "hourly-rate"],
 )
-def test_a_price_past_the_column_is_refused_at_its_field(request_for, field):
+def test_a_price_past_the_column_is_refused_at_its_field(request_for, field, ceiling):
     school = create_school(f"OSK Sufit {field}")
     manager = create_membership(
         create_user(f"sufit-{field.lower()}@example.com"), school, OWNER_WORK_PERMISSIONS
@@ -94,7 +97,7 @@ def test_a_price_past_the_column_is_refused_at_its_field(request_for, field):
     response = authenticated_client(manager.user).post(url, payload, format="json")
 
     assert response.status_code == 400
-    assert "2147483647" in str(response.data[field])
+    assert f"{ceiling}." in str(response.data[field])
 
 
 def test_an_oversized_enrolment_price_creates_neither_the_learner_nor_the_course():
