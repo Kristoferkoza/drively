@@ -119,3 +119,9 @@ Port conflicts, the phone QR code and reaching the backend from a phone:
 
 There is no GitHub CI. The gates run locally: `pnpm nx check` and `pnpm nx test` for
 the affected apps, plus the `scripts/claude/*` validators.
+
+## License
+
+[MIT](LICENSE). Two parts come from elsewhere and keep their own licenses: the
+[`design-motion-principles`](apps/web/.claude/skills/design-motion-principles/UPSTREAM.md)
+skill (MIT) and the Archivo and Manrope fonts (SIL Open Font License).
