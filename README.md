@@ -7,11 +7,17 @@ up where each of them needs it.
 It is a finished portfolio project. Nothing is deployed, and every school and person
 in the data is invented. The interface is in Polish, the code in English.
 
-![The landing page: a training car pulls up to the kerb](docs/assets/landing.png)
+![The landing page, scrolled from top to bottom: one lesson seen by the instructor, the learner and the office](docs/assets/landing.gif)
+
+## A look inside
 
 | Lesson calendar                                                  | Learners                                                                 |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | ![Week view of lessons per instructor](docs/assets/calendar.png) | ![List of learners with payments and progress](docs/assets/learners.png) |
+
+| Learner's record                                                                        | On a phone: the learner's day and the instructor's                                       |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![A learner's record with what still blocks the course](docs/assets/learner-record.png) | ![The learner's next step and the instructor's lessons to close](docs/assets/phones.png) |
 
 ## What it does
 
